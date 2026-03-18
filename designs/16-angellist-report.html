@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post-Quantum Security — 2026 Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#001D21;--bg-card:#002A30;--border:#003D45;
+--accent:#A87BF0;--accent-light:#C4A4F7;--accent-dim:rgba(168,123,240,.12);
+--white:#FFFFFF;--muted:#8BA8AD;--dark-text:#0A1A1D;
+--font-display:'Space Grotesk',sans-serif;
+--font-body:'Inter',sans-serif;
+--font-mono:'DM Mono',monospace;
+}
+html{scroll-behavior:smooth;scrollbar-color:var(--border) var(--bg)}
+body{background:var(--bg);color:var(--white);font-family:var(--font-body);font-weight:400;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--accent);color:var(--bg)}
+
+/* Side Navigation */
+.side-nav{position:fixed;left:0;top:0;width:64px;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;z-index:1000;padding:20px 0}
+.side-nav .brand{position:absolute;top:28px;writing-mode:vertical-rl;text-orientation:mixed;font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);transform:rotate(180deg)}
+.side-nav a{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .3s ease;position:relative}
+.side-nav a.active{background:var(--accent);box-shadow:0 0 12px rgba(168,123,240,.5)}
+.side-nav a:hover{background:var(--accent-light)}
+.side-nav a .tooltip{position:absolute;left:24px;top:50%;transform:translateY(-50%);background:var(--bg-card);border:1px solid var(--border);padding:4px 12px;border-radius:4px;font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+.side-nav a:hover .tooltip{opacity:1}
+
+/* Main content */
+main{margin-left:64px}
+
+/* Section base */
+section{position:relative;padding:100px 80px;overflow:hidden}
+.section-inner{max-width:1200px;margin:0 auto}
+
+/* Fade-in animation */
+.fade-in{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+.fade-in-delay-1{transition-delay:.15s}
+.fade-in-delay-2{transition-delay:.3s}
+.fade-in-delay-3{transition-delay:.45s}
+
+/* Divider */
+.section-divider{width:100%;height:1px;background:var(--border);margin:0}
+.accent-divider{width:60px;height:2px;background:var(--accent);margin:32px 0}
+
+/* ===================== HERO ===================== */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:60px;padding-bottom:60px;position:relative}
+.hero-label{font-family:var(--font-mono);font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:48px}
+.hero-headline{font-family:var(--font-display);font-weight:300;font-size:clamp(48px,8vw,96px);line-height:1.05;margin-bottom:16px;letter-spacing:-2px}
+.hero-sub{font-size:20px;color:var(--muted);max-width:560px;line-height:1.6;font-weight:300}
+.scroll-indicator{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll-indicator span{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.scroll-arrow{width:20px;height:20px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);animation:scrollBounce 2s infinite}
+@keyframes scrollBounce{0%,100%{transform:rotate(45deg) translate(0,0);opacity:.4}50%{transform:rotate(45deg) translate(4px,4px);opacity:1}}
+
+/* ===================== INTRO ===================== */
+#intro{padding-top:120px;padding-bottom:120px}
+.intro-text{font-size:18px;line-height:1.9;color:var(--muted);max-width:800px;margin-bottom:40px}
+.intro-text p{margin-bottom:24px}
+.intro-italic{font-style:italic;font-size:15px;color:var(--accent-light);border-left:2px solid var(--accent);padding-left:24px;max-width:760px;line-height:1.8}
+
+/* ===================== STATS ===================== */
+#stats{padding-top:120px;padding-bottom:120px;background:var(--bg)}
+.stats-label{font-family:var(--font-mono);font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:64px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:60px 48px}
+.stat-card{padding:32px 0;border-top:1px solid var(--border);position:relative}
+.stat-card::before{content:'';position:absolute;top:-1px;left:0;width:0;height:1px;background:var(--accent);transition:width 1.2s ease}
+.stat-card.visible::before{width:100%}
+.stat-number{font-family:var(--font-mono);font-size:clamp(64px,7vw,112px);font-weight:300;line-height:1;color:var(--white);margin-bottom:16px;letter-spacing:-3px}
+.stat-number .accent{color:var(--accent)}
+.stat-desc{font-size:16px;color:var(--muted);line-height:1.6;margin-bottom:8px}
+.stat-detail{font-family:var(--font-mono);font-size:12px;color:var(--accent-light);letter-spacing:1px}
+
+/* ===================== PULL QUOTE ===================== */
+.pull-quote-section{padding:100px 80px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.pull-quote{font-family:var(--font-display);font-size:clamp(24px,3.5vw,40px);font-weight:300;line-height:1.4;color:var(--accent);max-width:960px;margin:0 auto;text-align:center;position:relative;padding:0 40px}
+.pull-quote::before{content:'\201C';position:absolute;top:-20px;left:0;font-size:120px;color:var(--accent-dim);font-family:Georgia,serif;line-height:1}
+.pull-quote-attr{text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:32px}
+
+/* ===================== PROTOCOL LAYERS ===================== */
+#layers{padding-top:120px;padding-bottom:120px}
+.layers-header{margin-bottom:80px}
+.layers-header h2{font-family:var(--font-display);font-size:clamp(36px,5vw,64px);font-weight:300;line-height:1.1;margin-bottom:16px;letter-spacing:-1px}
+.layers-header p{font-size:18px;color:var(--muted);max-width:600px}
+.layer-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.layer-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:40px;transition:all .4s ease;position:relative;overflow:hidden}
+.layer-card:hover{border-color:var(--accent);box-shadow:0 0 40px rgba(168,123,240,.08)}
+.layer-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .4s}
+.layer-card:hover::after{opacity:1}
+.layer-tag{display:inline-block;font-family:var(--font-mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);padding:4px 12px;border-radius:20px;margin-bottom:20px}
+.layer-card h3{font-family:var(--font-display);font-size:24px;font-weight:500;margin-bottom:16px}
+.layer-card p{font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:12px}
+.layer-card .tech-list{list-style:none;padding:0;margin-top:16px}
+.layer-card .tech-list li{font-family:var(--font-mono);font-size:12px;color:var(--accent-light);padding:4px 0;border-bottom:1px solid rgba(0,61,69,.5)}
+.layer-card .tech-list li:last-child{border-bottom:none}
+
+/* ===================== TIMELINE / ROADMAP ===================== */
+#roadmap{padding-top:120px;padding-bottom:120px;background:var(--bg)}
+.roadmap-header{margin-bottom:80px}
+.roadmap-header h2{font-family:var(--font-display);font-size:clamp(36px,5vw,64px);font-weight:300;line-height:1.1;letter-spacing:-1px;margin-bottom:16px}
+.roadmap-header p{font-size:18px;color:var(--muted);max-width:600px}
+.timeline{position:relative;padding-left:80px;max-width:900px}
+.timeline::before{content:'';position:absolute;left:35px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--accent),var(--border) 80%,transparent)}
+.timeline-item{position:relative;padding:0 0 64px 0}
+.timeline-item:last-child{padding-bottom:0}
+.timeline-dot{position:absolute;left:-53px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);transition:all .4s;z-index:1}
+.timeline-item.visible .timeline-dot{background:var(--accent);box-shadow:0 0 20px rgba(168,123,240,.4)}
+.timeline-fork{font-family:var(--font-mono);font-size:13px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;font-weight:500}
+.timeline-title{font-family:var(--font-display);font-size:22px;font-weight:500;margin-bottom:8px}
+.timeline-layer-tag{display:inline-block;font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);background:rgba(139,168,173,.1);padding:3px 10px;border-radius:12px;margin-bottom:12px}
+.timeline-desc{font-size:14px;color:var(--muted);line-height:1.7;max-width:600px}
+.roadmap-caveat{margin-top:80px;padding:32px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;font-size:13px;color:var(--muted);line-height:1.8}
+.roadmap-caveat a{color:var(--accent-light);text-decoration:underline;text-underline-offset:3px}
+
+/* ===================== RESOURCES ===================== */
+#resources{padding-top:120px;padding-bottom:120px}
+.resources-header{margin-bottom:64px}
+.resources-header h2{font-family:var(--font-display);font-size:clamp(36px,5vw,64px);font-weight:300;line-height:1.1;letter-spacing:-1px;margin-bottom:16px}
+.resources-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.resource-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:32px;display:flex;flex-direction:column;transition:all .3s;cursor:pointer;text-decoration:none;color:inherit;position:relative;overflow:hidden}
+.resource-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.resource-cat{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.resource-card h4{font-family:var(--font-display);font-size:18px;font-weight:500;margin-bottom:8px;transition:color .3s}
+.resource-card:hover h4{color:var(--accent-light)}
+.resource-card p{font-size:13px;color:var(--muted);line-height:1.6;flex:1;margin-bottom:16px}
+.resource-arrow{font-size:20px;color:var(--accent);align-self:flex-end;transition:transform .3s}
+.resource-card:hover .resource-arrow{transform:translateX(4px)}
+
+/* ===================== FAQ ===================== */
+#faq{padding-top:120px;padding-bottom:120px;background:var(--bg)}
+.faq-header{margin-bottom:24px}
+.faq-header h2{font-family:var(--font-display);font-size:clamp(36px,5vw,64px);font-weight:300;line-height:1.1;letter-spacing:-1px;margin-bottom:16px}
+.faq-disclaimer{font-size:13px;color:var(--muted);line-height:1.8;max-width:800px;margin-bottom:64px;padding:24px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px}
+.faq-category{font-family:var(--font-mono);font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-top:48px;margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.faq-item{border-bottom:1px solid var(--border)}
+.faq-question{display:flex;justify-content:space-between;align-items:center;padding:24px 0;cursor:pointer;gap:24px;user-select:none}
+.faq-question h4{font-family:var(--font-display);font-size:17px;font-weight:400;line-height:1.4;flex:1}
+.faq-toggle{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:18px;color:var(--muted);transition:all .3s;flex-shrink:0}
+.faq-item.open .faq-toggle{background:var(--accent);border-color:var(--accent);color:var(--bg);transform:rotate(45deg)}
+.faq-answer{max-height:0;overflow:hidden;transition:max-height .5s ease,padding .3s ease}
+.faq-item.open .faq-answer{max-height:600px}
+.faq-answer-inner{padding:0 0 24px 0;font-size:14px;color:var(--muted);line-height:1.9;max-width:800px}
+
+/* ===================== ACCENT SECTION — RETREAT ===================== */
+#retreat{background:var(--accent);color:var(--dark-text);padding:120px 80px}
+#retreat .section-inner{max-width:1200px;margin:0 auto}
+.retreat-label{font-family:var(--font-mono);font-size:12px;letter-spacing:3px;text-transform:uppercase;color:rgba(10,26,29,.5);margin-bottom:24px}
+.retreat-headline{font-family:var(--font-display);font-size:clamp(36px,5vw,56px);font-weight:300;line-height:1.15;letter-spacing:-1px;margin-bottom:16px}
+.retreat-details{font-size:18px;color:rgba(10,26,29,.7);margin-bottom:48px}
+.retreat-tracks{display:flex;gap:16px;margin-bottom:48px;flex-wrap:wrap}
+.retreat-track{background:rgba(10,26,29,.1);padding:8px 20px;border-radius:24px;font-family:var(--font-mono);font-size:13px;font-weight:500}
+.retreat-form{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:700px}
+.retreat-form input,.retreat-form select,.retreat-form textarea{background:rgba(10,26,29,.08);border:1px solid rgba(10,26,29,.15);border-radius:8px;padding:14px 18px;font-family:var(--font-body);font-size:14px;color:var(--dark-text);outline:none;transition:border-color .3s}
+.retreat-form input::placeholder,.retreat-form textarea::placeholder{color:rgba(10,26,29,.4)}
+.retreat-form input:focus,.retreat-form select:focus,.retreat-form textarea:focus{border-color:var(--dark-text)}
+.retreat-form textarea{grid-column:1/-1;min-height:80px;resize:vertical}
+.retreat-form .full-width{grid-column:1/-1}
+.retreat-submit{grid-column:1/-1;background:var(--dark-text);color:var(--accent);border:none;padding:16px 32px;border-radius:8px;font-family:var(--font-display);font-size:16px;font-weight:500;cursor:pointer;transition:all .3s;justify-self:start}
+.retreat-submit:hover{background:#000;transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.retreat-contact{margin-top:24px;font-family:var(--font-mono);font-size:13px;color:rgba(10,26,29,.6)}
+.retreat-contact a{color:var(--dark-text);text-decoration:underline}
+
+/* ===================== FOOTER ===================== */
+footer{padding:80px 80px 40px;border-top:1px solid var(--border)}
+.footer-inner{max-width:1200px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:64px}
+.footer-brand{font-family:var(--font-display);font-size:18px;font-weight:500;margin-bottom:12px}
+.footer-brand-sub{font-size:13px;color:var(--muted);line-height:1.7}
+.footer-col h5{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
+.footer-col a{display:block;font-size:14px;color:var(--muted);text-decoration:none;padding:4px 0;transition:color .2s}
+.footer-col a:hover{color:var(--white)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:24px}
+.footer-copyright{font-size:12px;color:var(--muted);font-family:var(--font-mono)}
+.footer-socials{display:flex;gap:16px}
+.footer-socials a{color:var(--muted);transition:color .2s}
+.footer-socials a:hover{color:var(--accent)}
+.footer-socials svg{width:20px;height:20px}
+
+/* ===================== RESPONSIVE ===================== */
+@media(max-width:1024px){
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:40px 32px}
+  .layer-cards{grid-template-columns:1fr}
+  .resources-grid{grid-template-columns:repeat(2,1fr)}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  .side-nav{display:none}
+  main{margin-left:0}
+  section{padding:60px 24px}
+  .pull-quote-section{padding:60px 24px}
+  #retreat{padding:60px 24px}
+  footer{padding:60px 24px 24px}
+  .stats-grid{grid-template-columns:1fr}
+  .resources-grid{grid-template-columns:1fr}
+  .retreat-form{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr;gap:32px}
+  .hero-headline{letter-spacing:-1px}
+  .pull-quote::before{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Side Navigation -->
+<nav class="side-nav">
+  <span class="brand">PQ Report</span>
+  <a href="#hero" class="active" data-section="hero"><span class="tooltip">Introduction</span></a>
+  <a href="#stats" data-section="stats"><span class="tooltip">Data</span></a>
+  <a href="#layers" data-section="layers"><span class="tooltip">Protocol</span></a>
+  <a href="#roadmap" data-section="roadmap"><span class="tooltip">Roadmap</span></a>
+  <a href="#resources" data-section="resources"><span class="tooltip">Resources</span></a>
+  <a href="#faq" data-section="faq"><span class="tooltip">FAQ</span></a>
+  <a href="#retreat" data-section="retreat"><span class="tooltip">Retreat</span></a>
+</nav>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section id="hero">
+  <div class="section-inner">
+    <div class="hero-label fade-in">Ethereum Foundation &mdash; Post-Quantum Team</div>
+    <h1 class="hero-headline fade-in fade-in-delay-1">Ethereum &amp;<br>Post-Quantum<br>Security</h1>
+    <p class="hero-sub fade-in fade-in-delay-2">Securing the protocol for the next century and beyond.</p>
+    <div style="display:flex;gap:16px;margin-top:32px" class="fade-in fade-in-delay-3">
+      <a href="#roadmap" style="font-family:var(--font-mono);font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);text-decoration:none;border:1px solid var(--accent);padding:12px 28px;border-radius:4px;transition:all 0.3s">View Roadmap</a>
+      <a href="#faq" style="font-family:var(--font-mono);font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-decoration:none;border:1px solid var(--border);padding:12px 28px;border-radius:4px;transition:all 0.3s">Explore FAQ</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ============ INTRO ============ -->
+<section id="intro">
+  <div class="section-inner">
+    <div class="intro-text fade-in">
+      <p>Ethereum is designed to serve as resilient, self-sovereign infrastructure &mdash; not for decades, but for centuries. Security is one of its non-negotiable properties: things must do what they claim to do, no more and no less. That commitment extends to ensuring Ethereum can withstand fundamental shifts in how the universe processes information.</p>
+      <p>Quantum computing will eventually break the public-key cryptography that secures ownership, authentication, and consensus across all digital systems. We do not believe a cryptographically relevant quantum computer is imminent. But migrating a decentralized, global protocol takes years of coordination, engineering, and formal verification. The work must begin well before the threat arrives.</p>
+      <p>Ethereum's approach is grounded in cryptographic agility &mdash; the ability to upgrade core primitives without destabilizing the network &mdash; and in treating this transition as an opportunity to strengthen the protocol's security, simplicity, and decentralization.</p>
+    </div>
+    <div class="intro-italic fade-in fade-in-delay-1">This page outlines the post-quantum work underway across the Ethereum protocol, maintained by the Post-Quantum team within the Ethereum Foundation's Protocol cluster.</div>
+  </div>
+</section>
+
+<!-- ============ PULL QUOTE 1 ============ -->
+<div class="pull-quote-section">
+  <div class="pull-quote fade-in">Security is one of Ethereum's non-negotiable properties.</div>
+  <div class="pull-quote-attr fade-in fade-in-delay-1">&mdash; Ethereum Foundation, Post-Quantum Team</div>
+</div>
+
+<!-- ============ STATISTICS ============ -->
+<section id="stats">
+  <div class="section-inner">
+    <div class="stats-label fade-in">Key Figures</div>
+    <div class="stats-grid">
+      <div class="stat-card fade-in" data-count="3" data-prefix="" data-suffix="">
+        <div class="stat-number"><span class="counter">0</span></div>
+        <div class="stat-desc">Protocol layers undergoing post-quantum migration</div>
+        <div class="stat-detail">Execution &middot; Consensus &middot; Data</div>
+      </div>
+      <div class="stat-card fade-in fade-in-delay-1" data-count="5" data-prefix="" data-suffix="&ndash;7">
+        <div class="stat-number"><span class="counter">0</span><span class="accent">&ndash;7</span></div>
+        <div class="stat-desc">Years estimated for full transition</div>
+        <div class="stat-detail">Readiness &rarr; Adoption &rarr; Consolidation</div>
+      </div>
+      <div class="stat-card fade-in fade-in-delay-2" data-count="14" data-prefix="" data-suffix="">
+        <div class="stat-number"><span class="counter">0</span></div>
+        <div class="stat-desc">Active research questions addressed</div>
+        <div class="stat-detail">See FAQ section below</div>
+      </div>
+      <div class="stat-card fade-in fade-in-delay-3" data-count="20" data-prefix="$" data-suffix="M">
+        <div class="stat-number"><span class="accent">$</span><span class="counter">0</span><span class="accent">M</span></div>
+        <div class="stat-desc">Invested in formal verification</div>
+        <div class="stat-detail">zkEVM Formal Verification Project</div>
+      </div>
+      <div class="stat-card fade-in" data-count="10" data-prefix="~" data-suffix="">
+        <div class="stat-number"><span class="accent">~</span><span class="counter">0</span></div>
+        <div class="stat-desc">Client teams building PQ consensus clients</div>
+        <div class="stat-detail">Using leanSpec executable specification</div>
+      </div>
+      <div class="stat-card fade-in fade-in-delay-1" data-count="0.1" data-prefix="" data-suffix="%" data-decimal="true">
+        <div class="stat-number"><span class="counter">0</span><span class="accent">%</span></div>
+        <div class="stat-desc">Ethereum's exposure to quantum-vulnerable dormant funds</div>
+        <div class="stat-detail">vs. Bitcoin's ~5%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PULL QUOTE 2 ============ -->
+<div class="pull-quote-section">
+  <div class="pull-quote fade-in">We do not believe a cryptographically relevant quantum computer is imminent. But the work must begin well before the threat arrives.</div>
+  <div class="pull-quote-attr fade-in fade-in-delay-1">&mdash; Ethereum Foundation, Post-Quantum Team</div>
+</div>
+
+<!-- ============ PROTOCOL LAYERS ============ -->
+<section id="layers">
+  <div class="section-inner">
+    <div class="layers-header fade-in">
+      <h2>Protocol Layers</h2>
+      <p>Post-quantum migration spans three distinct layers of the Ethereum stack.</p>
+    </div>
+    <div class="layer-cards">
+      <!-- Execution Layer -->
+      <div class="layer-card fade-in">
+        <span class="layer-tag">Execution</span>
+        <h3>Execution Layer</h3>
+        <p>Securing user accounts, transactions, and smart contract interactions against quantum threats through account abstraction and new signature precompiles.</p>
+        <p>The execution layer roadmap follows a staged migration: EIP-8051 introduces a PQ key registry, EIP-8052 proposes PQ signature precompiles, and account abstraction provides the flexibility to adopt new cryptographic schemes without disrupting existing accounts.</p>
+        <ul class="tech-list">
+          <li>EIP-8051 &mdash; PQ key registry</li>
+          <li>EIP-8052 &mdash; PQ signature precompiles</li>
+          <li>Account abstraction for crypto agility</li>
+          <li>Falcon signature evaluation</li>
+        </ul>
+      </div>
+      <!-- Consensus Layer -->
+      <div class="layer-card fade-in fade-in-delay-1">
+        <span class="layer-tag">Consensus</span>
+        <h3>Consensus Layer</h3>
+        <p>Transitioning validator signatures from BLS to post-quantum alternatives, with SNARK-based aggregation replacing BLS's native aggregation properties.</p>
+        <p>A new XMSS-based signature scheme (leanSig) is being implemented in Rust, alongside a minimal zkVM (leanMultisig) for aggregation and an executable Python specification (leanSpec) used by approximately ten client teams.</p>
+        <ul class="tech-list">
+          <li>BLS &rarr; XMSS/LeanSig transition</li>
+          <li>leanVM &mdash; minimal zkVM</li>
+          <li>SNARK-based sig aggregation</li>
+          <li>leanSpec &mdash; executable Python spec</li>
+        </ul>
+      </div>
+      <!-- Data Layer -->
+      <div class="layer-card fade-in fade-in-delay-2">
+        <span class="layer-tag">Data</span>
+        <h3>Data Layer</h3>
+        <p>Ensuring post-quantum security extends to blob handling, data availability sampling, and the broader data infrastructure supporting the protocol.</p>
+        <p>As signature sizes grow with post-quantum schemes, SNARK-based compression and aggregation become critical for keeping bandwidth and storage costs manageable.</p>
+        <ul class="tech-list">
+          <li>PQ blob handling</li>
+          <li>PQ data availability sampling</li>
+          <li>Proof-based compression</li>
+          <li>Bandwidth optimization</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ============ ROADMAP / TIMELINE ============ -->
+<section id="roadmap">
+  <div class="section-inner">
+    <div class="roadmap-header fade-in">
+      <h2>Roadmap</h2>
+      <p>A phased approach to post-quantum migration across the Ethereum protocol.</p>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item fade-in">
+        <div class="timeline-dot"></div>
+        <div class="timeline-fork">Fork I*</div>
+        <div class="timeline-title">PQ Key Registry</div>
+        <span class="timeline-layer-tag">Consensus</span>
+        <p class="timeline-desc">Introduce a post-quantum key registry to the consensus layer, enabling validators to register PQ public keys alongside their existing BLS keys.</p>
+      </div>
+      <div class="timeline-item fade-in">
+        <div class="timeline-dot"></div>
+        <div class="timeline-fork">Fork J*</div>
+        <div class="timeline-title">PQ Signature Precompiles</div>
+        <span class="timeline-layer-tag">Execution</span>
+        <p class="timeline-desc">Deploy precompiled contracts for post-quantum signature verification, enabling smart contracts and account abstraction wallets to validate PQ signatures efficiently on-chain.</p>
+      </div>
+      <div class="timeline-item fade-in">
+        <div class="timeline-dot"></div>
+        <div class="timeline-fork">Fork L*</div>
+        <div class="timeline-title">PQ Attestations, Real-Time CL Proofs, leanVM</div>
+        <span class="timeline-layer-tag">Consensus + Data</span>
+        <p class="timeline-desc">Transition consensus attestations to post-quantum signatures. Introduce real-time consensus layer proofs and deploy leanVM for SNARK-based signature aggregation.</p>
+      </div>
+      <div class="timeline-item fade-in">
+        <div class="timeline-dot"></div>
+        <div class="timeline-fork">Fork M*</div>
+        <div class="timeline-title">PQ Signature Aggregation, PQ Blobs</div>
+        <span class="timeline-layer-tag">Execution + Data</span>
+        <p class="timeline-desc">Implement full post-quantum signature aggregation at the execution layer and extend PQ security to blob transactions and data availability.</p>
+      </div>
+      <div class="timeline-item fade-in">
+        <div class="timeline-dot"></div>
+        <div class="timeline-fork">Longer Term</div>
+        <div class="timeline-title">Full PQ Consensus, Transactions &amp; Sampling</div>
+        <span class="timeline-layer-tag">All Layers</span>
+        <p class="timeline-desc">Complete the transition: full post-quantum consensus participation, PQ transaction signatures as a first-class primitive, and post-quantum data availability sampling.</p>
+      </div>
+    </div>
+    <div class="roadmap-caveat fade-in">
+      The roadmap reflects rough consensus within EF Architecture and is subject to change as research, implementation, and community governance evolve. Final protocol direction is determined through Ethereum's open governance processes (e.g., All Core Devs). For the full roadmap, visit <a href="https://strawmap.org" target="_blank" rel="noopener">strawmap.org</a>.
+    </div>
+  </div>
+</section>
+
+<!-- ============ PULL QUOTE 3 ============ -->
+<div class="pull-quote-section">
+  <div class="pull-quote fade-in">Cryptographic agility &mdash; the ability to upgrade core primitives without destabilizing the network.</div>
+  <div class="pull-quote-attr fade-in fade-in-delay-1">&mdash; Ethereum Foundation, Post-Quantum Team</div>
+</div>
+
+<!-- ============ RESOURCES ============ -->
+<section id="resources">
+  <div class="section-inner">
+    <div class="resources-header fade-in">
+      <h2>Resources</h2>
+    </div>
+    <div class="resources-grid">
+      <a href="https://github.com/leanEthereum" target="_blank" rel="noopener" class="resource-card fade-in">
+        <span class="resource-cat">GitHub</span>
+        <h4>leanEthereum</h4>
+        <p>Organization home for all post-quantum Ethereum repositories and research code.</p>
+        <span class="resource-arrow">&rarr;</span>
+      </a>
+      <a href="https://github.com/leanEthereum/leanSpec" target="_blank" rel="noopener" class="resource-card fade-in fade-in-delay-1">
+        <span class="resource-cat">GitHub</span>
+        <h4>leanSpec</h4>
+        <p>Executable Python specification for post-quantum consensus, used by ~10 client teams.</p>
+        <span class="resource-arrow">&rarr;</span>
+      </a>
+      <a href="https://github.com/leanEthereum/leanSig" target="_blank" rel="noopener" class="resource-card fade-in fade-in-delay-2">
+        <span class="resource-cat">GitHub</span>
+        <h4>leanSig</h4>
+        <p>Rust implementation of the XMSS-based post-quantum signature scheme.</p>
+        <span class="resource-arrow">&rarr;</span>
+      </a>
+      <a href="https://github.com/leanEthereum/leanMultisig" target="_blank" rel="noopener" class="resource-card fade-in">
+        <span class="resource-cat">GitHub</span>
+        <h4>leanMultisig</h4>
+        <p>Minimal zkVM for SNARK-based post-quantum signature aggregation.</p>
+        <span class="resource-arrow">&rarr;</span>
+      </a>
+      <a href="https://eprint.iacr.org/2025/055.pdf" target="_blank" rel="noopener" class="resource-card fade-in fade-in-delay-1">
+        <span class="resource-cat">Paper</span>
+        <h4>leanSig Paper</h4>
+        <p>Academic paper detailing the leanSig signature scheme design and security proofs.</p>
+        <span class="resource-arrow">&rarr;</span>
+      </a>
+      <a href="https://youtube.com/playlist?list=PLJqWcTqh_zKEOum3uR0odkH59fmGUYuZB&si=x4kbQ260CP9DFfNu" target="_blank" rel="noopener" class="resource-card fade-in fade-in-delay-2">
+        <span class="resource-cat">Video</span>
+        <h4>PQ Transaction Signatures</h4>
+        <p>Video playlist covering post-quantum transaction signature research and implementation.</p>
+        <span class="resource-arrow">&rarr;</span>
+      </a>
+      <a href="https://youtube.com/playlist?list=PLJqWcTqh_zKF_Q9HNXBLW_AtktsjToTIu&si=mq424D7BlT3fIOY6" target="_blank" rel="noopener" class="resource-card fade-in">
+        <span class="resource-cat">Video</span>
+        <h4>PQ Interop</h4>
+        <p>Playlist on post-quantum interoperability testing and cross-client coordination.</p>
+        <span class="resource-arrow">&rarr;</span>
+      </a>
+      <a href="https://youtube.com/playlist?list=PLJqWcTqh_zKGGuO_q1dgYLsfUoX1sNhWM&si=vFtZgo79OpzRnbsm" target="_blank" rel="noopener" class="resource-card fade-in fade-in-delay-1">
+        <span class="resource-cat">Video</span>
+        <h4>lean Ethereum</h4>
+        <p>Video series on the lean Ethereum approach and formal verification efforts.</p>
+        <span class="resource-arrow">&rarr;</span>
+      </a>
+      <a href="https://leanroadmap.org" target="_blank" rel="noopener" class="resource-card fade-in fade-in-delay-2">
+        <span class="resource-cat">Roadmap</span>
+        <h4>lean Consensus Roadmap</h4>
+        <p>Interactive roadmap for post-quantum consensus layer milestones and deliverables.</p>
+        <span class="resource-arrow">&rarr;</span>
+      </a>
+      <a href="https://strawmap.org" target="_blank" rel="noopener" class="resource-card fade-in">
+        <span class="resource-cat">Roadmap</span>
+        <h4>EF Protocol L1 Roadmap</h4>
+        <p>Ethereum Foundation's comprehensive Layer 1 protocol roadmap including PQ milestones.</p>
+        <span class="resource-arrow">&rarr;</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ============ FAQ ============ -->
+<section id="faq">
+  <div class="section-inner">
+    <div class="faq-header fade-in">
+      <h2>FAQ</h2>
+    </div>
+    <div class="faq-disclaimer fade-in">
+      The following FAQ reflects the perspective of the Post-Quantum team within the Ethereum Foundation's Protocol cluster. The answers represent the team's current research, analysis, and assessment as of early 2026. The Ethereum Foundation is a non-profit steward supporting the Ethereum ecosystem &mdash; it is not Ethereum itself, nor a central authority within the network. The Foundation does not set protocol direction; it coordinates, provides substrate, and offers context that helps anyone who shares its purpose to work together. There is a healthy diversity of views across EF teams and the wider Ethereum community. Protocol direction and upgrades are determined through open community governance processes (e.g., All Core Devs), not by any single team or organization. For more on the Foundation's role and principles, see the EF Mandate.
+    </div>
+
+    <div class="faq-category fade-in">Understanding the Threat</div>
+
+    <div class="faq-item fade-in">
+      <div class="faq-question">
+        <h4>What cryptographic risk does quantum computing introduce for blockchains?</h4>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer"><div class="faq-answer-inner">The risk is concentrated in public-key cryptography &mdash; specifically digital signatures (ECDSA, BLS) and key exchange mechanisms. A sufficiently powerful quantum computer running Shor's algorithm could recover private keys from public keys, enabling forged signatures &mdash; meaning theft and impersonation. For Ethereum, this primarily affects EOA keys (secp256k1/ECDSA) and validator keys (BLS). The realistic failure mode is stolen funds and impersonation, not rewriting finalized history. Past transactions and finalized blocks remain valid. Common misconceptions include confusing confidentiality risks with authentication risks. "Harvest now, decrypt later" mainly affects encrypted data, not blockchain signatures. Another frequent misunderstanding is that immediate migration to any post-quantum scheme is obviously safer &mdash; rushed deployment of immature cryptography can introduce more risk than it removes.</div></div>
+    </div>
+
+    <div class="faq-item fade-in">
+      <div class="faq-question">
+        <h4>When is a cryptographically relevant quantum computer likely to arrive?</h4>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer"><div class="faq-answer-inner">Most engineering roadmaps place cryptographic relevance in the early-to-mid 2030s, assuming continued progress in error correction, qubit scaling, and manufacturing. Breaking elliptic-curve cryptography would require thousands of stable logical qubits and sustained fault-tolerant operation, far beyond current machines. Two factors make precise timelines uncertain. First, quantum computing is now increasingly an engineering challenge rather than a scientific one. Second, capability will likely emerge gradually: early machines may target a small number of high-value keys rather than break all encryption simultaneously. From a protocol perspective, the critical point is lead time. Upgrading decentralized global infrastructure takes many years. Even if a cryptographically relevant machine is 8&ndash;12 years away, preparation must happen now.</div></div>
+    </div>
+
+    <div class="faq-item fade-in">
+      <div class="faq-question">
+        <h4>How should we think about "harvest now, decrypt later" in the blockchain context?</h4>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer"><div class="faq-answer-inner">In blockchains, this risk mainly affects confidentiality, not ownership. Blockchains are primarily integrity systems built on digital signatures, so recording transactions today does not enable retroactive theft of funds. Where this risk clearly applies is to encrypted data surrounding the ecosystem: private communications, privacy-preserving transaction systems, custody infrastructure, and sensitive off-chain data. For signatures and user funds, the risk is forward-looking. Once a cryptographically relevant quantum computer exists, exposed public keys could be used to derive private keys and authorize new transactions &mdash; but past transactions remain unaffected.</div></div>
+    </div>
+
+    <div class="faq-category fade-in">Ethereum's Approach</div>
+
+    <div class="faq-item fade-in">
+      <div class="faq-question">
+        <h4>Is quantum risk primarily a cryptography problem or a systems-design challenge?</h4>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer"><div class="faq-answer-inner">For our team, this has never been framed purely as a problem but more as an opportunity to advance the state of the art in protocol design. Choosing a post-quantum algorithm is only part of the challenge. The harder parts include safely upgrading hundreds of millions of accounts, preventing the migration from introducing new bugs, avoiding new attack surfaces, maintaining performance, and coordinating ecosystem-wide adoption. This is why a parallel formal verification effort is critical. The Protocol Snarkification team at the Ethereum Foundation, led by Alex Hicks, is responsible for the zkEVM Formal Verification Project &mdash; a $20M initiative dedicated to formally verifying critical cryptographic components, including the SNARK primitives that underpin post-quantum signature aggregation.</div></div>
+    </div>
+
+    <div class="faq-item fade-in">
+      <div class="faq-question">
+        <h4>Why prioritize cryptographic agility over committing to a specific scheme now?</h4>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer"><div class="faq-answer-inner">Cryptographic agility avoids premature lock-in while uncertainty remains about which post-quantum schemes will prove secure, efficient, and deployable at global scale. Risks of committing too early include choosing a scheme later weakened by cryptanalysis, performance and DoS issues from large keys, implementation bugs in immature libraries, and lacking a safe rollback path. At the execution layer, account abstraction enables this agility. At the consensus layer, validator signature schemes must be far more stable and changed only when clearly necessary.</div></div>
+    </div>
+
+    <div class="faq-item fade-in">
+      <div class="faq-question">
+        <h4>How is work prioritized between execution layer and consensus layer?</h4>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer"><div class="faq-answer-inner">Work advances on both fronts in parallel. At the execution layer: staged migration roadmap, account abstraction as the central upgrade strategy, evaluation of candidate schemes (Falcon, Dilithium, SPHINCS+), and emergency preparedness. On the consensus side: a new XMSS-based signature scheme, a Rust implementation (leanSig), a minimal zkVM for aggregation (leanMultisig), and an executable Python specification (leanSpec) currently used by approximately ten client teams building post-quantum consensus clients.</div></div>
+    </div>
+
+    <div class="faq-category fade-in">Attack Surface &amp; Risk</div>
+
+    <div class="faq-item fade-in">
+      <div class="faq-question">
+        <h4>Which risk surfaces are most concerning under future quantum capability?</h4>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer"><div class="faq-answer-inner">In order of priority: (1) User accounts (EOAs) &mdash; largest pool of value, public keys exposed after first transaction. (2) High-value operational keys &mdash; exchanges, bridges, custody hot wallets. (3) Governance and upgrade keys &mdash; admin multisigs controlling protocols. (4) Validator keys &mdash; affect consensus participation rather than directly holding assets.</div></div>
+    </div>
+
+    <div class="faq-item fade-in">
+      <div class="faq-question">
+        <h4>What about long-dormant funds and abandoned wallets?</h4>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer"><div class="faq-answer-inner">Accounts that have never revealed a public key are not directly exposed. However, the question of what should be done about funds that cannot or will not migrate is ultimately a community governance question. Two natural scenarios exist: do nothing, or freeze vulnerable coins. Unlike Bitcoin, where roughly 5% of the supply is associated with early address formats widely believed to be abandoned (including Satoshi's ~1M BTC), Ethereum's exposure is closer to 0.1%. The team's focus is on making migration paths as easy, inexpensive, and widely supported as possible.</div></div>
+    </div>
+
+    <div class="faq-category fade-in">Implementation &amp; Timeline</div>
+
+    <div class="faq-item fade-in">
+      <div class="faq-question">
+        <h4>What is the expected timeline for a post-quantum transition?</h4>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer"><div class="faq-answer-inner">No single fixed date. A full transition spans roughly 5&ndash;7 years across three phases: (1) readiness and infrastructure, (2) gradual adoption, and (3) protocol-level consolidation. For detailed milestone placement, see <a href="https://strawmap.org" target="_blank" rel="noopener" style="color:var(--accent-light)">strawmap.org</a>.</div></div>
+    </div>
+
+    <div class="faq-item fade-in">
+      <div class="faq-question">
+        <h4>What are the main technical constraints limiting PQ deployment on-chain?</h4>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer"><div class="faq-answer-inner">Larger signatures increase bandwidth/storage. Verification is more computationally intensive. BLS's native aggregation has no post-quantum equivalent &mdash; SNARK-based methods are being developed. Implementation maturity requires careful auditing and formal verification. Current work focuses on aggregation, proof-based compression, and specialized precompiles.</div></div>
+    </div>
+
+    <div class="faq-item fade-in">
+      <div class="faq-question">
+        <h4>What are the economic trade-offs of migrating to post-quantum cryptography?</h4>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer"><div class="faq-answer-inner">Larger signatures could increase gas costs. Heavier verification could raise validator operating costs. However, SNARK-based aggregation and more efficient networking can offset heavier primitives and potentially improve decentralization. Early preparation is what enables this positive outcome.</div></div>
+    </div>
+
+    <div class="faq-category fade-in">Ecosystem &amp; Broader Context</div>
+
+    <div class="faq-item fade-in">
+      <div class="faq-question">
+        <h4>How do L2s and rollups need to upgrade for post-quantum security?</h4>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer"><div class="faq-answer-inner">L2 preparedness means securing high-leverage trust points: operational keys (sequencer, admin), bridges and cross-chain messaging, user accounts (via account abstraction), and for zk-rollups, the proof system itself.</div></div>
+    </div>
+
+    <div class="faq-item fade-in">
+      <div class="faq-question">
+        <h4>How important is cross-chain coordination on post-quantum standards?</h4>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer"><div class="faq-answer-inner">Coordination matters most at chain interfaces &mdash; bridges, wallets, custodians, infrastructure providers. The most effective approach is layered coordination: shared standards where interoperability matters, independent implementation where protocol details differ.</div></div>
+    </div>
+
+    <div class="faq-item fade-in">
+      <div class="faq-question">
+        <h4>Does quantum computing create new opportunities for blockchains?</h4>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer"><div class="faq-answer-inner">Yes. Moving to PQ cryptography forces cryptographic agility, reducing dependence on any single assumption. The need for efficient handling of larger objects is accelerating research into aggregation and proof-based compression &mdash; developed as open-source public goods.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RETREAT (ACCENT SECTION) ============ -->
+<section id="retreat">
+  <div class="section-inner">
+    <div class="retreat-label fade-in">Event</div>
+    <h2 class="retreat-headline fade-in">2nd Annual Post-Quantum<br>Research Retreat</h2>
+    <p class="retreat-details fade-in fade-in-delay-1">Cambridge, UK &mdash; October 9&ndash;12, 2026</p>
+    <div class="retreat-tracks fade-in fade-in-delay-2">
+      <span class="retreat-track">Researcher Track</span>
+      <span class="retreat-track">Developer Track</span>
+      <span class="retreat-track">Institutional Track</span>
+    </div>
+    <form class="retreat-form fade-in fade-in-delay-3" onsubmit="event.preventDefault();this.querySelector('.retreat-submit').textContent='Submitted!';this.querySelector('.retreat-submit').style.opacity='0.6'">
+      <input type="text" name="name" placeholder="Name" required>
+      <input type="text" name="organization" placeholder="Organization">
+      <input type="email" name="email" placeholder="Email" required>
+      <select name="track" required>
+        <option value="" disabled selected>Select track</option>
+        <option value="researcher">Researcher</option>
+        <option value="developer">Developer</option>
+        <option value="institutional">Institutional</option>
+      </select>
+      <textarea name="description" placeholder="Description (optional)"></textarea>
+      <button type="submit" class="retreat-submit">Register Interest</button>
+    </form>
+    <p class="retreat-contact fade-in">Contact: <a href="mailto:will@ethereum.org">will@ethereum.org</a></p>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Post-Quantum Security</div>
+        <p class="footer-brand-sub">Ethereum Foundation &mdash; Protocol Cluster<br>Securing the protocol for the next century and beyond.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Resources</h5>
+        <a href="https://github.com/leanEthereum" target="_blank" rel="noopener">leanEthereum GitHub</a>
+        <a href="https://github.com/leanEthereum/leanSpec" target="_blank" rel="noopener">leanSpec</a>
+        <a href="https://github.com/leanEthereum/leanSig" target="_blank" rel="noopener">leanSig</a>
+        <a href="https://github.com/leanEthereum/leanMultisig" target="_blank" rel="noopener">leanMultisig</a>
+        <a href="https://eprint.iacr.org/2025/055.pdf" target="_blank" rel="noopener">leanSig Paper</a>
+      </div>
+      <div class="footer-col">
+        <h5>Ecosystem</h5>
+        <a href="https://strawmap.org" target="_blank" rel="noopener">EF Protocol Roadmap</a>
+        <a href="https://leanroadmap.org" target="_blank" rel="noopener">Consensus Roadmap</a>
+        <a href="https://ethereum.org" target="_blank" rel="noopener">Ethereum.org</a>
+      </div>
+      <div class="footer-col">
+        <h5>Contact</h5>
+        <a href="mailto:will@ethereum.org">will@ethereum.org</a>
+        <a href="https://github.com/leanEthereum" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copyright">&copy; 2026 Ethereum Foundation. All rights reserved.</span>
+      <div class="footer-socials">
+        <a href="https://github.com/leanEthereum" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+        </a>
+        <a href="https://youtube.com/playlist?list=PLJqWcTqh_zKGGuO_q1dgYLsfUoX1sNhWM&si=vFtZgo79OpzRnbsm" target="_blank" rel="noopener" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</main>
+
+<script>
+// ==================== Intersection Observer for fade-in ====================
+const fadeObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.fade-in').forEach(el => fadeObserver.observe(el));
+
+// ==================== Animated Counters ====================
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting && !entry.target.dataset.counted) {
+      entry.target.dataset.counted = 'true';
+      const card = entry.target;
+      const counter = card.querySelector('.counter');
+      const target = parseFloat(card.dataset.count);
+      const isDecimal = card.dataset.decimal === 'true';
+      const duration = 1800;
+      const startTime = performance.now();
+
+      function easeOutExpo(t) {
+        return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      }
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easedProgress = easeOutExpo(progress);
+        const current = target * easedProgress;
+
+        if (isDecimal) {
+          counter.textContent = current.toFixed(1);
+        } else {
+          counter.textContent = Math.round(current);
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          counter.textContent = isDecimal ? target.toFixed(1) : target;
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.stat-card').forEach(el => counterObserver.observe(el));
+
+// ==================== Active Nav Section Tracking ====================
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.side-nav a');
+
+const sectionObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(link => link.classList.remove('active'));
+      const activeLink = document.querySelector(`.side-nav a[data-section="${entry.target.id}"]`);
+      if (activeLink) activeLink.classList.add('active');
+    }
+  });
+}, { threshold: 0.2, rootMargin: '-10% 0px -60% 0px' });
+
+sections.forEach(section => sectionObserver.observe(section));
+
+// ==================== FAQ Accordion ====================
+document.querySelectorAll('.faq-question').forEach(question => {
+  question.addEventListener('click', () => {
+    const item = question.parentElement;
+    const isOpen = item.classList.contains('open');
+
+    // Close all others
+    document.querySelectorAll('.faq-item.open').forEach(openItem => {
+      if (openItem !== item) {
+        openItem.classList.remove('open');
+        openItem.querySelector('.faq-answer').style.maxHeight = '0';
+      }
+    });
+
+    if (isOpen) {
+      item.classList.remove('open');
+      item.querySelector('.faq-answer').style.maxHeight = '0';
+    } else {
+      item.classList.add('open');
+      const answer = item.querySelector('.faq-answer');
+      answer.style.maxHeight = answer.scrollHeight + 'px';
+    }
+  });
+});
+
+// ==================== Timeline dots animation ====================
+const timelineObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.timeline-item').forEach(el => timelineObserver.observe(el));
+</script>
+</body>
+</html>
