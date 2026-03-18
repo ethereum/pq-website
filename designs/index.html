@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PQ Website — Design Variations</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #f2f2f2;
+            min-height: 100vh;
+            padding: 3rem 2rem 4rem;
+        }
+
+        .header {
+            max-width: 1400px;
+            margin: 0 auto 3rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #8c8dfc, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #888;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .header .count {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.35rem 1rem;
+            background: #1a1a2e;
+            border: 1px solid #333;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: #8c8dfc;
+        }
+
+        .grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: #8c8dfc;
+            box-shadow: 0 8px 30px rgba(140, 141, 252, 0.15);
+        }
+
+        .thumbnail-wrap {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            overflow: hidden;
+            background: #000;
+            cursor: pointer;
+        }
+
+        .thumbnail-wrap iframe {
+            width: 1440px;
+            height: 900px;
+            border: none;
+            transform: scale(0.3);
+            transform-origin: top left;
+            pointer-events: none;
+        }
+
+        .thumbnail-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.7));
+            z-index: 2;
+        }
+
+        .thumbnail-wrap .open-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(140, 141, 252, 0.95);
+            color: #fff;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            z-index: 3;
+        }
+
+        .card:hover .open-label {
+            opacity: 1;
+        }
+
+        .card-body {
+            padding: 1.25rem 1.5rem 1.5rem;
+        }
+
+        .card-number {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #8c8dfc;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.3rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.01em;
+        }
+
+        .card-desc {
+            font-size: 0.88rem;
+            color: #999;
+            line-height: 1.55;
+            margin-bottom: 1rem;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 0.25rem 0.65rem;
+            background: #1a1a2e;
+            border: 1px solid #2a2a3e;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: #aaa;
+        }
+
+        .card-link {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            body {
+                padding: 2rem 1rem 3rem;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .thumbnail-wrap {
+                height: 200px;
+            }
+            .thumbnail-wrap iframe {
+                transform: scale(0.22);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>pq.ethereum.org — Design Variations</h1>
+        <p>10 design directions for Ethereum's Post-Quantum Security site. Click any thumbnail to open the full design.</p>
+        <span class="count">7 designs</span>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <script>
+        const designs = [
+            {
+                file: "01-brutalist.html",
+                number: "1",
+                title: "Brutalist",
+                desc: "Raw, exposed structure. IBM Plex Mono, stark black/white/red, thick borders, uppercase headers, ASCII art decorations, jarring color-inversion hovers.",
+                tags: ["Monospace", "High Contrast", "Raw", "Dark"]
+            },
+            {
+                file: "08-neo-brutalist.html",
+                number: "2",
+                title: "Neo-Brutalist",
+                desc: "Playful modern brutalism. Lime/coral/teal pops, thick borders with offset shadows, rotated elements, scrolling marquee banners.",
+                tags: ["Colorful", "Offset Shadows", "Playful", "Bold"]
+            },
+            {
+                file: "10-ethereum-official.html",
+                number: "3",
+                title: "Ethereum.org Official",
+                desc: "Matches ethereum.org's dark theme. Brand purple (#8c8dfc), Inter font, rounded cards, animated diamond logo. Feels like a native sub-page.",
+                tags: ["Official", "Brand-Aligned", "Rounded", "Trustworthy"]
+            },
+            {
+                file: "11-orbital-purple.html",
+                number: "4",
+                title: "Orbital Purple",
+                desc: "Animated SVG orbital illustrations inspired by atomic/lattice structures. Purple palette, Space Grotesk headers, glass cards, scientific elegance.",
+                tags: ["SVG Illustrations", "Orbital", "Purple", "Animated"]
+            },
+            {
+                file: "12-ascii-editorial.html",
+                number: "5",
+                title: "ASCII Editorial",
+                desc: "Inspired by of.domains. Cream background, dot-grid texture, massive serif headlines, monospace labels, hand-crafted ASCII art, editorial broadsheet feel.",
+                tags: ["ASCII Art", "Cream", "Serif", "Editorial"]
+            },
+            {
+                file: "13-sunrise-style.html",
+                number: "6",
+                title: "Sunrise Robotics Style",
+                desc: "Inspired by sunriserobotics.co. Horizontal line transitions, warm beige, large thin-weight headlines, purple accent, decorative circle SVGs, pill buttons.",
+                tags: ["Warm", "Line Transitions", "Circles", "Elegant"]
+            },
+            {
+                file: "14-endex-style.html",
+                number: "7",
+                title: "Endex Enterprise Style",
+                desc: "Inspired by endex.ai. Deep dark teal, serif display headlines, =label prefixes, diamond gradient hero, scrolling marquee, light cards, dotted footer leaders.",
+                tags: ["Enterprise", "Serif", "Dark Teal", "Marquee"]
+            }
+        ];
+
+        const grid = document.getElementById('grid');
+
+        designs.forEach(d => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <a class="card-link" href="${d.file}" target="_blank">
+                    <div class="thumbnail-wrap">
+                        <iframe src="${d.file}" loading="lazy" sandbox="allow-scripts" tabindex="-1"></iframe>
+                        <div class="thumbnail-overlay"></div>
+                        <span class="open-label">Open Design</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-number">Design ${d.number}</div>
+                        <div class="card-title">${d.title}</div>
+                        <div class="card-desc">${d.desc}</div>
+                        <div class="tags">${d.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+                    </div>
+                </a>
+            `;
+            grid.appendChild(card);
+        });
+    </script>
+
+</body>
+</html>
