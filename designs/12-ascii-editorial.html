@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,6 +23,14 @@
   --serif: 'Playfair Display', 'Georgia', serif;
   --body-serif: 'Source Serif 4', 'Georgia', serif;
   --mono: 'IBM Plex Mono', 'Courier New', monospace;
+}
+
+[data-theme="dark"] {
+  --bg: #111111;
+  --text: #e8e4dc;
+  --text-secondary: #9a9590;
+  --line: #2a2825;
+  --dot: #1e1c1a;
 }
 
 html {
@@ -104,6 +112,127 @@ a:hover {
   opacity: 1;
 }
 
+.nav-links a.nav-active {
+  opacity: 1;
+  text-decoration: overline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.nav-links a.nav-cta {
+  opacity: 1;
+  border: 1px solid var(--text);
+  padding: 5px 14px;
+  transition: background 0.2s, color 0.2s, opacity 0.2s;
+}
+
+.nav-links a.nav-cta:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* SIDE INDICATOR LABEL (follows active dot) */
+.side-indicator-label {
+  position: fixed;
+  left: 64px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 99;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
+  opacity: 0.6;
+  white-space: nowrap;
+  pointer-events: none;
+  height: 1.4em;
+  overflow: hidden;
+}
+
+.side-indicator-text {
+  display: block;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.side-indicator-text.exiting {
+  transform: translateY(-110%);
+  opacity: 0;
+}
+
+.side-indicator-text.entering {
+  transform: translateY(110%);
+  opacity: 0;
+}
+
+/* Clickable lines track */
+.side-dots {
+  position: fixed;
+  left: 24px;
+  top: 50%;
+  z-index: 98;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.side-dot {
+  display: block;
+  width: 14px;
+  height: 1px;
+  background: var(--text);
+  opacity: 0.15;
+  transition: opacity 0.3s, width 0.3s;
+  cursor: pointer;
+  pointer-events: auto;
+  text-decoration: none;
+}
+
+.side-dot:hover {
+  opacity: 0.4;
+  width: 20px;
+}
+
+.side-dot.active {
+  opacity: 0.6;
+  width: 32px;
+  height: 2px;
+}
+
+@media (max-width: 1100px) {
+  .side-indicator { display: none; }
+  .side-dots { display: none; }
+}
+
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--text);
+  padding: 6px;
+  margin-left: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.6;
+  transition: opacity 0.2s, border-color 0.2s;
+}
+
+.theme-toggle:hover {
+  opacity: 1;
+  border-color: var(--text);
+}
+
+[data-theme="dark"] .icon-sun { display: block; }
+[data-theme="dark"] .icon-moon { display: none; }
+[data-theme="light"] .icon-sun { display: none; }
+[data-theme="light"] .icon-moon { display: block; }
+html:not([data-theme]) .icon-sun { display: none; }
+html:not([data-theme]) .icon-moon { display: block; }
+
 .nav-mobile-toggle {
   display: none;
   background: none;
@@ -122,7 +251,7 @@ a:hover {
 }
 
 .container-wide {
-  max-width: 960px;
+  max-width: 780px;
   margin: 0 auto;
   padding: 0 32px;
 }
@@ -164,15 +293,17 @@ hr {
 
 .hero-headline {
   font-family: var(--serif);
-  font-size: clamp(56px, 10vw, 160px);
+  font-size: 10vw;
   font-weight: 400;
   line-height: 0.95;
   letter-spacing: -0.02em;
   margin-bottom: 32px;
-  max-width: 1100px;
-  margin-left: auto;
-  margin-right: auto;
+  text-align: center;
   padding: 0 24px;
+}
+
+@media (min-width: 769px) {
+  .hero-headline { font-size: 8vw; }
 }
 
 .hero-subheadline {
@@ -191,8 +322,9 @@ hr {
 
 .hero-body {
   text-align: left;
-  max-width: 680px;
+  max-width: 780px;
   margin: 0 auto;
+  padding: 0 32px;
 }
 
 .hero-body p {
@@ -580,8 +712,10 @@ hr {
 
 /* FOOTER */
 .footer {
-  padding: 80px 0 60px;
+  padding: 80px 32px 60px;
   text-align: center;
+  max-width: 780px;
+  margin: 0 auto;
 }
 
 .footer-columns {
@@ -642,8 +776,10 @@ hr {
 /* ASCII DIVIDER */
 .ascii-divider {
   text-align: center;
-  padding: 48px 0;
+  padding: 48px 32px;
   overflow: hidden;
+  max-width: 780px;
+  margin: 0 auto;
 }
 
 /* RESOURCE NOTE */
@@ -749,107 +885,162 @@ hr {
 
 <!-- NAV -->
 <nav class="nav">
-  <a href="#" class="nav-wordmark">EF / PQ</a>
+  <a href="#" class="nav-wordmark">PQ</a>
   <button class="nav-mobile-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Toggle menu">+</button>
-  <ul class="nav-links">
-    <li><a href="#overview">Overview</a></li>
-    <li><a href="#roadmap">Roadmap</a></li>
-    <li><a href="#resources">Resources</a></li>
-    <li><a href="#faq">FAQ</a></li>
-    <li><a href="#retreat">Get in Touch</a></li>
-    <li><a href="https://strawmap.org" target="_blank">View Roadmap</a></li>
-  </ul>
+  <div style="display:flex;align-items:center;gap:0;">
+    <ul class="nav-links">
+      <li><a href="12-ascii-editorial.html" class="nav-active">Home</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="https://strawmap.org" target="_blank">Protocol Roadmap <span style="font-size:1.3em;line-height:0;vertical-align:-0.05em">&nearr;</span></a></li>
+      <li><a href="#retreat" class="nav-cta">Get in Touch</a></li>
+    </ul>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+      <!-- Sun icon (shown in dark mode) -->
+      <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/>
+        <line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <!-- Moon icon (shown in light mode) -->
+      <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </div>
 </nav>
 
+<!-- SIDE LABEL (follows the active line) -->
+<div class="side-indicator-label" id="sideIndicatorLabel">
+  <span class="side-indicator-text" id="sideLabel">Start</span>
+</div>
+
+<!-- SIDE LINES (all sections, group shifts so active is at center) -->
+<div class="side-dots" id="sideDots">
+  <a href="#start" class="side-dot active" data-section="start" data-index="0"></a>
+  <a href="#overview" class="side-dot" data-section="overview" data-index="1"></a>
+  <a href="#layers" class="side-dot" data-section="layers" data-index="2"></a>
+  <a href="#roadmap" class="side-dot" data-section="roadmap" data-index="3"></a>
+  <a href="#resources" class="side-dot" data-section="resources" data-index="4"></a>
+  <a href="#faq" class="side-dot" data-section="faq" data-index="5"></a>
+  <a href="#retreat" class="side-dot" data-section="retreat" data-index="6"></a>
+</div>
+
 <!-- HERO -->
-<section class="hero" id="overview">
-  <h1 class="hero-headline fade-in">Ethereum &<br>Post-Quantum<br>Security</h1>
+<section class="hero" id="start">
+  <h1 class="hero-headline fade-in"><span style="white-space:nowrap">Ethereum &amp;</span><br><span style="white-space:nowrap">Post-Quantum</span><br>Security</h1>
   <p class="hero-subheadline fade-in">Securing the protocol for the next century and beyond.</p>
 
   <div class="hero-ascii fade-in">
-    <svg class="line-illustration line-illustration-large" width="560" height="320" viewBox="0 0 560 320" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- Lattice grid -->
-      <g stroke="#1a1a1a" stroke-width="1" opacity="0.5">
-        <!-- Row 1 connections -->
-        <line x1="200" y1="40" x2="280" y2="40"/>
-        <line x1="280" y1="40" x2="360" y2="40"/>
-        <!-- Diagonal connections row 1-2 -->
-        <line x1="200" y1="40" x2="160" y2="100"/>
-        <line x1="200" y1="40" x2="240" y2="100"/>
-        <line x1="280" y1="40" x2="240" y2="100"/>
-        <line x1="280" y1="40" x2="320" y2="100"/>
-        <line x1="360" y1="40" x2="320" y2="100"/>
-        <line x1="360" y1="40" x2="400" y2="100"/>
-        <!-- Row 2 connections -->
-        <line x1="120" y1="100" x2="160" y2="100"/>
-        <line x1="160" y1="100" x2="240" y2="100"/>
-        <line x1="240" y1="100" x2="320" y2="100"/>
-        <line x1="320" y1="100" x2="400" y2="100"/>
-        <line x1="400" y1="100" x2="440" y2="100"/>
-        <!-- Diagonal connections row 2-3 -->
-        <line x1="120" y1="100" x2="160" y2="160"/>
-        <line x1="160" y1="100" x2="200" y2="160"/>
-        <line x1="240" y1="100" x2="200" y2="160"/>
-        <line x1="240" y1="100" x2="280" y2="160"/>
-        <line x1="320" y1="100" x2="280" y2="160"/>
-        <line x1="320" y1="100" x2="360" y2="160"/>
-        <line x1="400" y1="100" x2="360" y2="160"/>
-        <line x1="440" y1="100" x2="400" y2="160"/>
-        <!-- Row 3 connections -->
-        <line x1="160" y1="160" x2="200" y2="160"/>
-        <line x1="200" y1="160" x2="280" y2="160"/>
-        <line x1="280" y1="160" x2="360" y2="160"/>
-        <line x1="360" y1="160" x2="400" y2="160"/>
-        <!-- Diagonal connections row 3-4 -->
-        <line x1="160" y1="160" x2="200" y2="220"/>
-        <line x1="200" y1="160" x2="240" y2="220"/>
-        <line x1="280" y1="160" x2="240" y2="220"/>
-        <line x1="280" y1="160" x2="320" y2="220"/>
-        <line x1="360" y1="160" x2="320" y2="220"/>
-        <line x1="400" y1="160" x2="360" y2="220"/>
-        <!-- Row 4 connections -->
-        <line x1="200" y1="220" x2="240" y2="220"/>
-        <line x1="240" y1="220" x2="320" y2="220"/>
-        <line x1="320" y1="220" x2="360" y2="220"/>
+    <style>
+      @keyframes orbit-spin-1 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes orbit-spin-2 { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+      @keyframes orbit-spin-3 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes rays-pulse { 0%,100% { opacity: 0.18; } 50% { opacity: 0.35; } }
+      @keyframes core-pulse { 0%,100% { r: 24; } 50% { r: 27; } }
+      .orbital-svg { max-width: 480px; width: 100%; height: auto; display: block; margin: 0 auto; }
+      .orbit-group-1 { animation: orbit-spin-1 30s linear infinite; transform-origin: 250px 250px; }
+      .orbit-group-2 { animation: orbit-spin-2 45s linear infinite; transform-origin: 250px 250px; }
+      .orbit-group-3 { animation: orbit-spin-3 60s linear infinite; transform-origin: 250px 250px; }
+      .rays-group { animation: rays-pulse 8s ease-in-out infinite; }
+      .core-circle { animation: core-pulse 6s ease-in-out infinite; }
+    </style>
+    <svg class="orbital-svg" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Radiating lines -->
+      <g class="rays-group" stroke="currentColor" stroke-width="0.8" opacity="0.2">
+        <line x1="250" y1="250" x2="250" y2="30"/>
+        <line x1="250" y1="250" x2="283" y2="33"/>
+        <line x1="250" y1="250" x2="313" y2="43"/>
+        <line x1="250" y1="250" x2="339" y2="60"/>
+        <line x1="250" y1="250" x2="360" y2="83"/>
+        <line x1="250" y1="250" x2="376" y2="110"/>
+        <line x1="250" y1="250" x2="386" y2="140"/>
+        <line x1="250" y1="250" x2="393" y2="171"/>
+        <line x1="250" y1="250" x2="396" y2="204"/>
+        <line x1="250" y1="250" x2="470" y2="250"/>
+        <line x1="250" y1="250" x2="396" y2="296"/>
+        <line x1="250" y1="250" x2="393" y2="329"/>
+        <line x1="250" y1="250" x2="386" y2="360"/>
+        <line x1="250" y1="250" x2="376" y2="390"/>
+        <line x1="250" y1="250" x2="360" y2="417"/>
+        <line x1="250" y1="250" x2="339" y2="440"/>
+        <line x1="250" y1="250" x2="313" y2="457"/>
+        <line x1="250" y1="250" x2="283" y2="467"/>
+        <line x1="250" y1="250" x2="250" y2="470"/>
+        <line x1="250" y1="250" x2="217" y2="467"/>
+        <line x1="250" y1="250" x2="187" y2="457"/>
+        <line x1="250" y1="250" x2="161" y2="440"/>
+        <line x1="250" y1="250" x2="140" y2="417"/>
+        <line x1="250" y1="250" x2="124" y2="390"/>
+        <line x1="250" y1="250" x2="114" y2="360"/>
+        <line x1="250" y1="250" x2="107" y2="329"/>
+        <line x1="250" y1="250" x2="104" y2="296"/>
+        <line x1="250" y1="250" x2="30" y2="250"/>
+        <line x1="250" y1="250" x2="104" y2="204"/>
+        <line x1="250" y1="250" x2="107" y2="171"/>
+        <line x1="250" y1="250" x2="114" y2="140"/>
+        <line x1="250" y1="250" x2="124" y2="110"/>
+        <line x1="250" y1="250" x2="140" y2="83"/>
+        <line x1="250" y1="250" x2="161" y2="60"/>
+        <line x1="250" y1="250" x2="187" y2="43"/>
+        <line x1="250" y1="250" x2="217" y2="33"/>
       </g>
-      <!-- Nodes -->
-      <g fill="none" stroke="#1a1a1a" stroke-width="1.5">
-        <!-- Row 1 -->
-        <circle cx="200" cy="40" r="4"/>
-        <circle cx="280" cy="40" r="4"/>
-        <circle cx="360" cy="40" r="4"/>
-        <!-- Row 2 -->
-        <circle cx="120" cy="100" r="3"/>
-        <circle cx="160" cy="100" r="4"/>
-        <circle cx="240" cy="100" r="5"/>
-        <circle cx="320" cy="100" r="4"/>
-        <circle cx="400" cy="100" r="4"/>
-        <circle cx="440" cy="100" r="3"/>
-        <!-- Row 3 -->
-        <circle cx="160" cy="160" r="4"/>
-        <circle cx="200" cy="160" r="4"/>
-        <circle cx="280" cy="160" r="6"/>
-        <circle cx="360" cy="160" r="4"/>
-        <circle cx="400" cy="160" r="4"/>
-        <!-- Row 4 -->
-        <circle cx="200" cy="220" r="3"/>
-        <circle cx="240" cy="220" r="4"/>
-        <circle cx="320" cy="220" r="4"/>
-        <circle cx="360" cy="220" r="3"/>
+
+      <!-- Concentric circles (core rings) -->
+      <circle cx="250" cy="250" r="140" stroke="currentColor" stroke-width="2.5" opacity="0.5"/>
+      <circle cx="250" cy="250" r="100" stroke="currentColor" stroke-width="2" opacity="0.35"/>
+      <circle cx="250" cy="250" r="65" stroke="currentColor" stroke-width="1.5" opacity="0.25"/>
+      <circle cx="250" cy="250" r="40" stroke="currentColor" stroke-width="1" opacity="0.15"/>
+
+      <!-- Orbital ellipse 1 — tilted ~25deg -->
+      <g class="orbit-group-1">
+        <ellipse cx="250" cy="250" rx="180" ry="90" stroke="currentColor" stroke-width="2.5" opacity="0.6" transform="rotate(25 250 250)"/>
+        <!-- Dot on orbit -->
+        <circle cx="430" cy="250" r="4" fill="currentColor" opacity="0.5" transform="rotate(25 250 250)"/>
       </g>
-      <!-- Decorative dots -->
-      <g fill="#1a1a1a" opacity="0.25">
-        <circle cx="80" cy="60" r="1.5"/>
-        <circle cx="480" cy="60" r="1.5"/>
-        <circle cx="100" cy="200" r="1.5"/>
-        <circle cx="460" cy="200" r="1.5"/>
-        <circle cx="280" cy="280" r="1.5"/>
-        <circle cx="60" cy="140" r="1.5"/>
-        <circle cx="500" cy="140" r="1.5"/>
+
+      <!-- Orbital ellipse 2 — tilted ~-30deg -->
+      <g class="orbit-group-2">
+        <ellipse cx="250" cy="250" rx="170" ry="85" stroke="currentColor" stroke-width="2.5" opacity="0.5" transform="rotate(-30 250 250)"/>
+        <circle cx="80" cy="250" r="3.5" fill="currentColor" opacity="0.4" transform="rotate(-30 250 250)"/>
+      </g>
+
+      <!-- Orbital ellipse 3 — tilted ~70deg -->
+      <g class="orbit-group-3">
+        <ellipse cx="250" cy="250" rx="160" ry="75" stroke="currentColor" stroke-width="2" opacity="0.4" transform="rotate(70 250 250)"/>
+        <circle cx="410" cy="250" r="3" fill="currentColor" opacity="0.35" transform="rotate(70 250 250)"/>
+      </g>
+
+      <!-- Inner glow rings -->
+      <circle cx="250" cy="250" r="34" stroke="currentColor" stroke-width="0.5" opacity="0.1"/>
+      <circle cx="250" cy="250" r="30" fill="currentColor" opacity="0.06"/>
+
+      <!-- Core filled circle -->
+      <circle class="core-circle" cx="250" cy="250" r="24" fill="currentColor" opacity="0.7"/>
+
+      <!-- Ethereum diamond logo (line art) -->
+      <g stroke="currentColor" fill="none" stroke-width="1.2" opacity="0.9">
+        <!-- Top half (upper diamond) -->
+        <path d="M250 228 L240 248 L250 244 L260 248 Z"/>
+        <!-- Bottom half (lower diamond) -->
+        <path d="M250 272 L240 252 L250 256 L260 252 Z"/>
+        <!-- Middle line -->
+        <line x1="238" y1="250" x2="262" y2="250" stroke-width="0.6" opacity="0.5"/>
       </g>
     </svg>
   </div>
 
+</section>
+
+<section class="section" id="overview" style="padding-top:80px;">
+  <div class="container fade-in">
+    <p class="section-label">Overview</p>
+  </div>
   <div class="hero-body container fade-in">
     <p>Ethereum is designed to serve as resilient, self-sovereign infrastructure — not for decades, but for centuries. Security is one of its non-negotiable properties: things must do what they claim to do, no more and no less. That commitment extends to ensuring Ethereum can withstand fundamental shifts in how the universe processes information.</p>
 
@@ -866,36 +1057,76 @@ hr {
   </div>
 </section>
 
-<hr>
-
 <!-- LINE DIVIDER: Key / Lock -->
-<div class="ascii-divider fade-in">
-  <svg class="line-illustration" width="400" height="120" viewBox="0 0 400 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<div class="ascii-divider fade-in" style="padding:60px 0;">
+  <svg class="line-illustration" width="520" height="200" viewBox="0 0 520 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <style>
+      @keyframes orbit-key { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes pulse-dot { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.5; } }
+    </style>
+    <!-- Orbital background elements -->
+    <g opacity="1">
+      <!-- Concentric circles -->
+      <circle cx="260" cy="100" r="90" stroke="currentColor" stroke-width="0.6" opacity="0.1" fill="none"/>
+      <circle cx="260" cy="100" r="65" stroke="currentColor" stroke-width="0.5" opacity="0.08" fill="none"/>
+      <circle cx="260" cy="100" r="42" stroke="currentColor" stroke-width="0.4" opacity="0.06" fill="none"/>
+      <!-- Radiating lines (full radius) -->
+      <g stroke="currentColor" stroke-width="0.5" opacity="0.1">
+        <line x1="260" y1="100" x2="260" y2="0"/>
+        <line x1="260" y1="100" x2="310" y2="5"/>
+        <line x1="260" y1="100" x2="355" y2="25"/>
+        <line x1="260" y1="100" x2="390" y2="55"/>
+        <line x1="260" y1="100" x2="410" y2="100"/>
+        <line x1="260" y1="100" x2="390" y2="145"/>
+        <line x1="260" y1="100" x2="355" y2="175"/>
+        <line x1="260" y1="100" x2="310" y2="195"/>
+        <line x1="260" y1="100" x2="260" y2="200"/>
+        <line x1="260" y1="100" x2="210" y2="195"/>
+        <line x1="260" y1="100" x2="165" y2="175"/>
+        <line x1="260" y1="100" x2="130" y2="145"/>
+        <line x1="260" y1="100" x2="110" y2="100"/>
+        <line x1="260" y1="100" x2="130" y2="55"/>
+        <line x1="260" y1="100" x2="165" y2="25"/>
+        <line x1="260" y1="100" x2="210" y2="5"/>
+        <line x1="260" y1="100" x2="285" y2="2"/>
+        <line x1="260" y1="100" x2="235" y2="2"/>
+        <line x1="260" y1="100" x2="375" y2="38"/>
+        <line x1="260" y1="100" x2="145" y2="38"/>
+        <line x1="260" y1="100" x2="375" y2="162"/>
+        <line x1="260" y1="100" x2="145" y2="162"/>
+        <line x1="260" y1="100" x2="285" y2="198"/>
+        <line x1="260" y1="100" x2="235" y2="198"/>
+      </g>
+      <!-- Orbiting ellipse -->
+      <g style="transform-origin: 260px 100px; animation: orbit-key 40s linear infinite;">
+        <ellipse cx="260" cy="100" rx="90" ry="50" stroke="currentColor" stroke-width="0.6" opacity="0.12" fill="none"/>
+        <!-- Traveling dot -->
+        <circle cx="350" cy="100" r="2" fill="currentColor" opacity="0.25"/>
+      </g>
+    </g>
     <!-- Key -->
-    <g stroke="#1a1a1a" stroke-width="1.2" opacity="0.6">
-      <circle cx="120" cy="50" r="24"/>
-      <circle cx="120" cy="50" r="10" stroke-dasharray="3 3"/>
-      <line x1="144" y1="50" x2="200" y2="50"/>
-      <line x1="185" y1="50" x2="185" y2="62"/>
-      <line x1="195" y1="50" x2="195" y2="58"/>
+    <g stroke="currentColor" stroke-width="1.8" opacity="0.6">
+      <circle cx="130" cy="100" r="42"/>
+      <circle cx="130" cy="100" r="18" stroke-dasharray="4 4"/>
+      <line x1="172" y1="100" x2="265" y2="100"/>
+      <line x1="240" y1="100" x2="240" y2="120"/>
+      <line x1="255" y1="100" x2="255" y2="115"/>
     </g>
     <!-- Arrow -->
-    <g stroke="#1a1a1a" stroke-width="1" opacity="0.35">
-      <line x1="210" y1="50" x2="230" y2="50"/>
-      <line x1="225" y1="45" x2="230" y2="50"/>
-      <line x1="225" y1="55" x2="230" y2="50"/>
+    <g stroke="currentColor" stroke-width="1.2" opacity="0.35">
+      <line x1="278" y1="100" x2="308" y2="100"/>
+      <line x1="300" y1="92" x2="308" y2="100"/>
+      <line x1="300" y1="108" x2="308" y2="100"/>
     </g>
     <!-- Lock -->
-    <g stroke="#1a1a1a" stroke-width="1.2" opacity="0.6">
-      <rect x="250" y="45" width="36" height="30" rx="2"/>
-      <path d="M257 45 V35 a11 11 0 0 1 22 0 V45" fill="none"/>
-      <circle cx="268" cy="60" r="3" fill="#1a1a1a"/>
-      <line x1="268" y1="63" x2="268" y2="68"/>
+    <g stroke="currentColor" stroke-width="1.8" opacity="0.6">
+      <rect x="325" y="82" width="60" height="50" rx="3"/>
+      <path d="M337 82 V65 a18 18 0 0 1 36 0 V82" fill="none"/>
+      <circle cx="355" cy="107" r="5" fill="currentColor"/>
+      <line x1="355" y1="112" x2="355" y2="120"/>
     </g>
   </svg>
 </div>
-
-<hr>
 
 <!-- LAYERS -->
 <section class="section" id="layers">
@@ -933,52 +1164,109 @@ hr {
 <hr>
 
 <!-- LINE DIVIDER: Timeline / Roadmap path -->
-<div class="ascii-divider fade-in">
-  <svg class="line-illustration" width="680" height="160" viewBox="0 0 680 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+<div class="ascii-divider fade-in" style="padding:80px 32px;">
+  <svg class="line-illustration" width="780" height="280" viewBox="0 0 780 280" fill="none" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;">
     <style>
-      .timeline-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; fill: #1a1a1a; }
-      .timeline-sublabel { font-family: 'IBM Plex Mono', monospace; font-size: 9px; fill: #666666; }
+      .timeline-label { font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; fill: var(--text); }
+      .timeline-sublabel { font-family: 'IBM Plex Mono', monospace; font-size: 11px; fill: var(--text-secondary); }
+      .timeline-layer { font-family: 'IBM Plex Mono', monospace; font-size: 10px; fill: var(--text-secondary); letter-spacing: 1px; }
+      @keyframes orbit-roadmap { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes travel-timeline { 0% { cx: 40; } 100% { cx: 740; } }
     </style>
+    <!-- Orbital background elements -->
+    <g opacity="1">
+      <!-- Concentric circles -->
+      <circle cx="390" cy="140" r="130" stroke="currentColor" stroke-width="0.5" opacity="0.07" fill="none"/>
+      <circle cx="390" cy="140" r="95" stroke="currentColor" stroke-width="0.4" opacity="0.06" fill="none"/>
+      <circle cx="390" cy="140" r="60" stroke="currentColor" stroke-width="0.4" opacity="0.05" fill="none"/>
+      <!-- Radiating lines (full radius from center) -->
+      <g stroke="currentColor" stroke-width="0.4" opacity="0.08">
+        <line x1="390" y1="140" x2="390" y2="0"/>
+        <line x1="390" y1="140" x2="455" y2="5"/>
+        <line x1="390" y1="140" x2="515" y2="20"/>
+        <line x1="390" y1="140" x2="565" y2="50"/>
+        <line x1="390" y1="140" x2="600" y2="90"/>
+        <line x1="390" y1="140" x2="620" y2="140"/>
+        <line x1="390" y1="140" x2="600" y2="190"/>
+        <line x1="390" y1="140" x2="565" y2="230"/>
+        <line x1="390" y1="140" x2="515" y2="260"/>
+        <line x1="390" y1="140" x2="455" y2="275"/>
+        <line x1="390" y1="140" x2="390" y2="280"/>
+        <line x1="390" y1="140" x2="325" y2="275"/>
+        <line x1="390" y1="140" x2="265" y2="260"/>
+        <line x1="390" y1="140" x2="215" y2="230"/>
+        <line x1="390" y1="140" x2="180" y2="190"/>
+        <line x1="390" y1="140" x2="160" y2="140"/>
+        <line x1="390" y1="140" x2="180" y2="90"/>
+        <line x1="390" y1="140" x2="215" y2="50"/>
+        <line x1="390" y1="140" x2="265" y2="20"/>
+        <line x1="390" y1="140" x2="325" y2="5"/>
+        <line x1="390" y1="140" x2="540" y2="35"/>
+        <line x1="390" y1="140" x2="240" y2="35"/>
+        <line x1="390" y1="140" x2="540" y2="245"/>
+        <line x1="390" y1="140" x2="240" y2="245"/>
+      </g>
+      <!-- Large faint orbiting ellipse -->
+      <g style="transform-origin: 400px 140px; animation: orbit-roadmap 90s linear infinite;">
+        <ellipse cx="400" cy="140" rx="350" ry="120" stroke="currentColor" stroke-width="0.5" opacity="0.05" fill="none"/>
+      </g>
+      <!-- Traveling dot along timeline -->
+      <circle r="2.5" fill="currentColor" opacity="0.2">
+        <animate attributeName="cx" from="40" to="740" dur="20s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="100" dur="20s" repeatCount="indefinite"/>
+      </circle>
+    </g>
     <!-- Main timeline line -->
-    <line x1="40" y1="60" x2="640" y2="60" stroke="#1a1a1a" stroke-width="1.2" opacity="0.5"/>
+    <line x1="40" y1="100" x2="740" y2="100" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
     <!-- Phase markers -->
-    <g stroke="#1a1a1a" stroke-width="1.5" opacity="0.7">
-      <circle cx="80" cy="60" r="5" fill="none"/>
-      <circle cx="220" cy="60" r="5" fill="none"/>
-      <circle cx="380" cy="60" r="5" fill="none"/>
-      <circle cx="520" cy="60" r="5" fill="none"/>
-      <circle cx="640" cy="60" r="4" fill="#1a1a1a" opacity="0.3"/>
+    <g stroke="currentColor" stroke-width="2" opacity="0.7">
+      <circle cx="90" cy="100" r="8" fill="none"/>
+      <circle cx="250" cy="100" r="8" fill="none"/>
+      <circle cx="430" cy="100" r="8" fill="none"/>
+      <circle cx="590" cy="100" r="8" fill="none"/>
+      <circle cx="740" cy="100" r="6" fill="currentColor" opacity="0.3"/>
+    </g>
+    <!-- Inner dots -->
+    <g fill="currentColor" opacity="0.35">
+      <circle cx="90" cy="100" r="3"/>
+      <circle cx="250" cy="100" r="3"/>
+      <circle cx="430" cy="100" r="3"/>
+      <circle cx="590" cy="100" r="3"/>
     </g>
     <!-- Vertical tick lines -->
-    <g stroke="#1a1a1a" stroke-width="0.8" opacity="0.3" stroke-dasharray="3 3">
-      <line x1="80" y1="25" x2="80" y2="140"/>
-      <line x1="220" y1="25" x2="220" y2="140"/>
-      <line x1="380" y1="25" x2="380" y2="140"/>
-      <line x1="520" y1="25" x2="520" y2="140"/>
+    <g stroke="currentColor" stroke-width="0.8" opacity="0.2" stroke-dasharray="4 4">
+      <line x1="90" y1="35" x2="90" y2="240"/>
+      <line x1="250" y1="35" x2="250" y2="240"/>
+      <line x1="430" y1="35" x2="430" y2="240"/>
+      <line x1="590" y1="35" x2="590" y2="240"/>
     </g>
-    <!-- Phase labels -->
-    <text x="80" y="18" class="timeline-label" text-anchor="middle">I*</text>
-    <text x="220" y="18" class="timeline-label" text-anchor="middle">J*</text>
-    <text x="380" y="18" class="timeline-label" text-anchor="middle">L*</text>
-    <text x="520" y="18" class="timeline-label" text-anchor="middle">M*</text>
-    <text x="640" y="18" class="timeline-label" text-anchor="middle" opacity="0.5">Future</text>
-    <!-- Descriptions -->
-    <text x="80" y="88" class="timeline-sublabel" text-anchor="middle">PQ key</text>
-    <text x="80" y="100" class="timeline-sublabel" text-anchor="middle">registry</text>
-    <text x="220" y="88" class="timeline-sublabel" text-anchor="middle">PQ sig</text>
-    <text x="220" y="100" class="timeline-sublabel" text-anchor="middle">precompiles</text>
-    <text x="380" y="88" class="timeline-sublabel" text-anchor="middle">PQ attestations</text>
-    <text x="380" y="100" class="timeline-sublabel" text-anchor="middle">leanVM</text>
-    <text x="520" y="88" class="timeline-sublabel" text-anchor="middle">PQ aggregation</text>
-    <text x="520" y="100" class="timeline-sublabel" text-anchor="middle">PQ blobs</text>
-    <text x="640" y="88" class="timeline-sublabel" text-anchor="middle" opacity="0.5">Full PQ</text>
-    <!-- Layer labels -->
-    <text x="150" y="130" class="timeline-sublabel" text-anchor="middle" opacity="0.4">consensus</text>
-    <text x="300" y="130" class="timeline-sublabel" text-anchor="middle" opacity="0.4">execution</text>
-    <text x="450" y="130" class="timeline-sublabel" text-anchor="middle" opacity="0.4">consensus + data</text>
-    <text x="580" y="130" class="timeline-sublabel" text-anchor="middle" opacity="0.4">all layers</text>
-    <!-- Progress arrow -->
-    <line x1="40" y1="148" x2="640" y2="148" stroke="#1a1a1a" stroke-width="0.5" opacity="0.2" stroke-dasharray="6 4"/>
+    <!-- Phase labels (top) -->
+    <text x="90" y="25" class="timeline-label" text-anchor="middle">I*</text>
+    <text x="250" y="25" class="timeline-label" text-anchor="middle">J*</text>
+    <text x="430" y="25" class="timeline-label" text-anchor="middle">L*</text>
+    <text x="590" y="25" class="timeline-label" text-anchor="middle">M*</text>
+    <text x="740" y="25" class="timeline-label" text-anchor="middle" opacity="0.4">Future</text>
+    <!-- Descriptions (below line) -->
+    <text x="90" y="135" class="timeline-sublabel" text-anchor="middle">PQ key</text>
+    <text x="90" y="150" class="timeline-sublabel" text-anchor="middle">registry</text>
+    <text x="250" y="135" class="timeline-sublabel" text-anchor="middle">PQ sig</text>
+    <text x="250" y="150" class="timeline-sublabel" text-anchor="middle">precompiles</text>
+    <text x="430" y="135" class="timeline-sublabel" text-anchor="middle">PQ attestations</text>
+    <text x="430" y="150" class="timeline-sublabel" text-anchor="middle">+ leanVM</text>
+    <text x="590" y="135" class="timeline-sublabel" text-anchor="middle">PQ aggregation</text>
+    <text x="590" y="150" class="timeline-sublabel" text-anchor="middle">+ PQ blobs</text>
+    <text x="740" y="135" class="timeline-sublabel" text-anchor="middle" opacity="0.4">Full PQ</text>
+    <text x="740" y="150" class="timeline-sublabel" text-anchor="middle" opacity="0.4">consensus</text>
+    <!-- Layer labels (bottom) -->
+    <text x="90" y="185" class="timeline-layer" text-anchor="middle" opacity="0.4">CONSENSUS</text>
+    <text x="250" y="185" class="timeline-layer" text-anchor="middle" opacity="0.4">EXECUTION</text>
+    <text x="430" y="185" class="timeline-layer" text-anchor="middle" opacity="0.4">CONSENSUS + DATA</text>
+    <text x="590" y="185" class="timeline-layer" text-anchor="middle" opacity="0.4">EXECUTION + DATA</text>
+    <text x="740" y="185" class="timeline-layer" text-anchor="middle" opacity="0.3">ALL LAYERS</text>
+    <!-- Progress arrow at bottom -->
+    <line x1="40" y1="250" x2="740" y2="250" stroke="currentColor" stroke-width="0.6" opacity="0.15" stroke-dasharray="8 5"/>
+    <line x1="730" y1="245" x2="740" y2="250" stroke="currentColor" stroke-width="0.6" opacity="0.15"/>
+    <line x1="730" y1="255" x2="740" y2="250" stroke="currentColor" stroke-width="0.6" opacity="0.15"/>
   </svg>
 </div>
 
@@ -1045,7 +1333,53 @@ hr {
 <!-- LINE DIVIDER: Network nodes -->
 <div class="ascii-divider fade-in">
   <svg class="line-illustration" width="480" height="160" viewBox="0 0 480 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <g stroke="#1a1a1a" stroke-width="0.8" opacity="0.4">
+    <style>
+      @keyframes orbit-network { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes pulse-network-dot { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.45; } }
+    </style>
+    <!-- Orbital background elements -->
+    <g opacity="1">
+      <!-- Concentric circles -->
+      <circle cx="240" cy="80" r="75" stroke="currentColor" stroke-width="0.5" opacity="0.08" fill="none"/>
+      <circle cx="240" cy="80" r="55" stroke="currentColor" stroke-width="0.4" opacity="0.07" fill="none"/>
+      <circle cx="240" cy="80" r="35" stroke="currentColor" stroke-width="0.4" opacity="0.05" fill="none"/>
+      <!-- Radiating lines (full radius from center) -->
+      <g stroke="currentColor" stroke-width="0.4" opacity="0.09">
+        <line x1="240" y1="80" x2="240" y2="0"/>
+        <line x1="240" y1="80" x2="290" y2="3"/>
+        <line x1="240" y1="80" x2="335" y2="15"/>
+        <line x1="240" y1="80" x2="375" y2="40"/>
+        <line x1="240" y1="80" x2="400" y2="80"/>
+        <line x1="240" y1="80" x2="375" y2="120"/>
+        <line x1="240" y1="80" x2="335" y2="145"/>
+        <line x1="240" y1="80" x2="290" y2="157"/>
+        <line x1="240" y1="80" x2="240" y2="160"/>
+        <line x1="240" y1="80" x2="190" y2="157"/>
+        <line x1="240" y1="80" x2="145" y2="145"/>
+        <line x1="240" y1="80" x2="105" y2="120"/>
+        <line x1="240" y1="80" x2="80" y2="80"/>
+        <line x1="240" y1="80" x2="105" y2="40"/>
+        <line x1="240" y1="80" x2="145" y2="15"/>
+        <line x1="240" y1="80" x2="190" y2="3"/>
+        <line x1="240" y1="80" x2="355" y2="27"/>
+        <line x1="240" y1="80" x2="125" y2="27"/>
+        <line x1="240" y1="80" x2="355" y2="133"/>
+        <line x1="240" y1="80" x2="125" y2="133"/>
+        <line x1="240" y1="80" x2="265" y2="1"/>
+        <line x1="240" y1="80" x2="215" y2="1"/>
+        <line x1="240" y1="80" x2="265" y2="159"/>
+        <line x1="240" y1="80" x2="215" y2="159"/>
+      </g>
+      <!-- Orbiting ellipse with traveling dot -->
+      <g style="transform-origin: 240px 100px; animation: orbit-network 35s linear infinite;">
+        <ellipse cx="240" cy="100" rx="100" ry="55" stroke="currentColor" stroke-width="0.6" opacity="0.1" fill="none"/>
+        <circle cx="340" cy="100" r="2" fill="currentColor" opacity="0.2"/>
+      </g>
+      <!-- Pulsing dots at bridge nodes -->
+      <circle cx="200" cy="100" r="2" fill="currentColor" style="animation: pulse-network-dot 3s ease-in-out infinite;"/>
+      <circle cx="280" cy="100" r="2" fill="currentColor" style="animation: pulse-network-dot 3s ease-in-out infinite; animation-delay: 1.5s;"/>
+    </g>
+    <g stroke="currentColor" stroke-width="0.8" opacity="0.4">
       <!-- Left cluster -->
       <line x1="120" y1="20" x2="80" y2="60"/>
       <line x1="120" y1="20" x2="120" y2="60"/>
@@ -1085,7 +1419,7 @@ hr {
       <line x1="360" y1="100" x2="360" y2="140"/>
     </g>
     <!-- Nodes -->
-    <g fill="none" stroke="#1a1a1a" stroke-width="1.2" opacity="0.6">
+    <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6">
       <!-- Left cluster -->
       <circle cx="120" cy="20" r="4"/>
       <circle cx="80" cy="60" r="3.5"/>
@@ -1332,36 +1666,230 @@ hr {
   </div>
 </section>
 
-<hr>
-
 <!-- LINE DIVIDER: Cambridge skyline -->
-<div class="ascii-divider fade-in">
-  <svg class="line-illustration" width="560" height="100" viewBox="0 0 560 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <g stroke="#1a1a1a" stroke-width="1" opacity="0.45">
-      <!-- Skyline silhouette -->
-      <polyline points="0,90 40,90 45,70 55,50 60,70 65,90 100,90 105,65 110,55 115,65 120,90 140,90 140,60 160,60 160,45 165,40 170,45 170,60 180,60 180,90 200,90 200,55 220,55 220,50 225,42 230,50 230,55 250,55 250,90 270,90 275,75 280,65 285,55 290,40 295,20 300,10 305,20 310,40 315,55 320,65 325,75 330,90 360,90 360,70 370,70 370,50 380,50 380,70 390,70 390,90 420,90 425,60 430,45 435,40 440,45 445,60 450,90 480,90 480,75 490,75 490,60 495,55 500,60 500,75 510,75 510,90 560,90" fill="none"/>
-      <!-- Ground line -->
-      <line x1="0" y1="90" x2="560" y2="90" stroke-width="1.2"/>
-      <!-- Decorative dots along ground -->
-      <line x1="0" y1="95" x2="560" y2="95" stroke-width="0.5" stroke-dasharray="2 6" opacity="0.5"/>
+<div class="ascii-divider fade-in" style="padding:80px 32px;">
+  <svg class="line-illustration" width="780" height="220" viewBox="0 0 780 220" fill="none" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;">
+    <style>
+      @keyframes orbit-cambridge { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes pulse-sky-dot { 0%, 100% { opacity: 0.04; } 50% { opacity: 0.18; } }
+    </style>
+    <!-- Orbital background elements -->
+    <g opacity="1">
+      <!-- Concentric arcs behind skyline -->
+      <path d="M190,195 A200,200 0 0,1 590,195" stroke="currentColor" stroke-width="0.6" opacity="0.09" fill="none"/>
+      <path d="M230,195 A160,160 0 0,1 550,195" stroke="currentColor" stroke-width="0.5" opacity="0.07" fill="none"/>
+      <path d="M270,195 A120,120 0 0,1 510,195" stroke="currentColor" stroke-width="0.5" opacity="0.06" fill="none"/>
+      <path d="M310,195 A80,80 0 0,1 470,195" stroke="currentColor" stroke-width="0.4" opacity="0.04" fill="none"/>
+      <!-- Radiating lines upward from center (full reach) -->
+      <g stroke="currentColor" stroke-width="0.4" opacity="0.08">
+        <line x1="390" y1="195" x2="390" y2="0"/>
+        <line x1="390" y1="195" x2="420" y2="2"/>
+        <line x1="390" y1="195" x2="450" y2="8"/>
+        <line x1="390" y1="195" x2="480" y2="18"/>
+        <line x1="390" y1="195" x2="510" y2="32"/>
+        <line x1="390" y1="195" x2="538" y2="52"/>
+        <line x1="390" y1="195" x2="562" y2="75"/>
+        <line x1="390" y1="195" x2="580" y2="102"/>
+        <line x1="390" y1="195" x2="594" y2="132"/>
+        <line x1="390" y1="195" x2="602" y2="164"/>
+        <line x1="390" y1="195" x2="360" y2="2"/>
+        <line x1="390" y1="195" x2="330" y2="8"/>
+        <line x1="390" y1="195" x2="300" y2="18"/>
+        <line x1="390" y1="195" x2="270" y2="32"/>
+        <line x1="390" y1="195" x2="242" y2="52"/>
+        <line x1="390" y1="195" x2="218" y2="75"/>
+        <line x1="390" y1="195" x2="200" y2="102"/>
+        <line x1="390" y1="195" x2="186" y2="132"/>
+        <line x1="390" y1="195" x2="178" y2="164"/>
+        <line x1="390" y1="195" x2="435" y2="5"/>
+        <line x1="390" y1="195" x2="345" y2="5"/>
+        <line x1="390" y1="195" x2="550" y2="62"/>
+        <line x1="390" y1="195" x2="230" y2="62"/>
+        <line x1="390" y1="195" x2="465" y2="12"/>
+        <line x1="390" y1="195" x2="315" y2="12"/>
+      </g>
+      <!-- Elliptical orbit in sky -->
+      <g style="transform-origin: 390px 80px; animation: orbit-cambridge 50s linear infinite;">
+        <ellipse cx="390" cy="80" rx="200" ry="60" stroke="currentColor" stroke-width="0.5" opacity="0.08" fill="none"/>
+        <circle cx="590" cy="80" r="2" fill="currentColor" opacity="0.2"/>
+      </g>
+      <!-- Scattered sky dots pulsing -->
+      <circle cx="120" cy="40" r="1.2" fill="currentColor" style="animation: pulse-sky-dot 4s ease-in-out infinite;"/>
+      <circle cx="250" cy="25" r="1" fill="currentColor" style="animation: pulse-sky-dot 5s ease-in-out infinite; animation-delay: 1s;"/>
+      <circle cx="340" cy="50" r="1.3" fill="currentColor" style="animation: pulse-sky-dot 3.5s ease-in-out infinite; animation-delay: 0.5s;"/>
+      <circle cx="450" cy="35" r="1.1" fill="currentColor" style="animation: pulse-sky-dot 4.5s ease-in-out infinite; animation-delay: 2s;"/>
+      <circle cx="530" cy="55" r="1.2" fill="currentColor" style="animation: pulse-sky-dot 5.5s ease-in-out infinite; animation-delay: 1.5s;"/>
+      <circle cx="650" cy="30" r="1" fill="currentColor" style="animation: pulse-sky-dot 4s ease-in-out infinite; animation-delay: 3s;"/>
+      <circle cx="700" cy="60" r="1.3" fill="currentColor" style="animation: pulse-sky-dot 3s ease-in-out infinite; animation-delay: 0.8s;"/>
+      <circle cx="180" cy="65" r="1.1" fill="currentColor" style="animation: pulse-sky-dot 6s ease-in-out infinite; animation-delay: 2.5s;"/>
+      <circle cx="490" cy="20" r="1" fill="currentColor" style="animation: pulse-sky-dot 4.2s ease-in-out infinite; animation-delay: 1.8s;"/>
     </g>
-    <!-- Window dots -->
-    <g fill="#1a1a1a" opacity="0.2">
-      <circle cx="150" cy="68" r="1.5"/>
-      <circle cx="155" cy="68" r="1.5"/>
-      <circle cx="210" cy="65" r="1.5"/>
-      <circle cx="215" cy="65" r="1.5"/>
-      <circle cx="210" cy="72" r="1.5"/>
-      <circle cx="240" cy="65" r="1.5"/>
-      <circle cx="365" cy="58" r="1.5"/>
-      <circle cx="375" cy="58" r="1.5"/>
-      <circle cx="435" cy="55" r="1.5"/>
-      <circle cx="495" cy="68" r="1.5"/>
+    <!-- Ground line -->
+    <line x1="0" y1="195" x2="780" y2="195" stroke="currentColor" stroke-width="1.2" opacity="0.4"/>
+
+    <!-- === Left: Gate tower with arch (inspired by King's College gatehouse) === -->
+    <g stroke="currentColor" stroke-width="1" opacity="0.5" fill="none">
+      <!-- Tower body -->
+      <rect x="20" y="110" width="50" height="85"/>
+      <!-- Crenellations -->
+      <polyline points="20,110 20,105 28,105 28,110 35,110 35,102 42,102 42,110 50,110 50,105 58,105 58,110 65,110 65,102 70,102 70,110"/>
+      <!-- Corner turrets -->
+      <rect x="15" y="100" width="12" height="95"/>
+      <polyline points="15,100 15,94 18,88 21,82 24,88 27,94 27,100"/>
+      <rect x="63" y="100" width="12" height="95"/>
+      <polyline points="63,100 63,94 66,88 69,82 72,88 75,94 75,100"/>
+      <!-- Gate arch -->
+      <path d="M32,195 L32,165 Q45,148 58,165 L58,195"/>
+      <!-- Windows -->
+      <rect x="30" y="120" width="8" height="14" rx="4"/>
+      <rect x="52" y="120" width="8" height="14" rx="4"/>
+    </g>
+
+    <!-- === King's College Chapel (tall gothic with buttresses) === -->
+    <g stroke="currentColor" stroke-width="1" opacity="0.55" fill="none">
+      <!-- Main body -->
+      <rect x="100" y="80" width="110" height="115"/>
+      <!-- Roof -->
+      <polyline points="95,80 155,55 215,80"/>
+      <!-- Tall pinnacles -->
+      <line x1="100" y1="80" x2="100" y2="60"/>
+      <polyline points="96,60 100,48 104,60"/>
+      <line x1="130" y1="80" x2="130" y2="60"/>
+      <polyline points="126,60 130,45 134,60"/>
+      <line x1="155" y1="55" x2="155" y2="30"/>
+      <polyline points="151,30 155,18 159,30"/>
+      <line x1="180" y1="80" x2="180" y2="60"/>
+      <polyline points="176,60 180,45 184,60"/>
+      <line x1="210" y1="80" x2="210" y2="60"/>
+      <polyline points="206,60 210,48 214,60"/>
+      <!-- Large gothic window -->
+      <path d="M125,100 L125,165 L185,165 L185,100 Q155,75 125,100"/>
+      <!-- Window tracery -->
+      <line x1="155" y1="85" x2="155" y2="165"/>
+      <path d="M125,120 Q140,108 155,120" />
+      <path d="M155,120 Q170,108 185,120" />
+      <!-- Buttresses -->
+      <line x1="100" y1="195" x2="92" y2="80"/>
+      <line x1="210" y1="195" x2="218" y2="80"/>
+      <!-- Side windows -->
+      <rect x="102" y="130" width="6" height="20" rx="3"/>
+      <rect x="102" y="160" width="6" height="20" rx="3"/>
+      <rect x="202" y="130" width="6" height="20" rx="3"/>
+      <rect x="202" y="160" width="6" height="20" rx="3"/>
+    </g>
+
+    <!-- === Senate House / central gothic building === -->
+    <g stroke="currentColor" stroke-width="1" opacity="0.5" fill="none">
+      <!-- Main body -->
+      <rect x="240" y="100" width="100" height="95"/>
+      <!-- Peaked roof -->
+      <polyline points="235,100 290,65 345,100"/>
+      <!-- Central spire -->
+      <line x1="290" y1="65" x2="290" y2="35"/>
+      <polyline points="286,38 290,25 294,38"/>
+      <!-- Side spires -->
+      <polyline points="257,92 260,78 263,92"/>
+      <polyline points="317,92 320,78 323,92"/>
+      <!-- Gothic entrance -->
+      <path d="M270,195 L270,160 Q290,142 310,160 L310,195"/>
+      <!-- Rose window -->
+      <circle cx="290" cy="115" r="12"/>
+      <circle cx="290" cy="115" r="8"/>
+      <line x1="290" y1="103" x2="290" y2="127"/>
+      <line x1="278" y1="115" x2="302" y2="115"/>
+      <!-- Upper windows -->
+      <rect x="248" y="110" width="7" height="16" rx="3.5"/>
+      <rect x="325" y="110" width="7" height="16" rx="3.5"/>
+    </g>
+
+    <!-- === Clock tower (tall, like St John's) === -->
+    <g stroke="currentColor" stroke-width="1" opacity="0.55" fill="none">
+      <!-- Tower -->
+      <rect x="380" y="50" width="40" height="145"/>
+      <!-- Spire -->
+      <polyline points="375,50 400,10 425,50"/>
+      <!-- Clock face -->
+      <circle cx="400" cy="80" r="12"/>
+      <line x1="400" y1="80" x2="400" y2="72"/>
+      <line x1="400" y1="80" x2="407" y2="80"/>
+      <!-- Belfry arches -->
+      <path d="M385,98 Q392,88 400,98"/>
+      <path d="M400,98 Q408,88 415,98"/>
+      <!-- Windows down tower -->
+      <rect x="393" y="110" width="14" height="20" rx="7"/>
+      <rect x="393" y="140" width="14" height="20" rx="7"/>
+      <rect x="393" y="170" width="14" height="16" rx="3"/>
+      <!-- Corner pinnacles -->
+      <polyline points="376,50 378,40 380,50"/>
+      <polyline points="420,50 422,40 424,50"/>
+    </g>
+
+    <!-- === Row of college buildings with dormers === -->
+    <g stroke="currentColor" stroke-width="1" opacity="0.45" fill="none">
+      <!-- Main block -->
+      <rect x="450" y="120" width="140" height="75"/>
+      <!-- Roof -->
+      <polyline points="445,120 520,90 595,120"/>
+      <!-- Dormers -->
+      <polyline points="468,120 475,108 482,120"/>
+      <rect x="471" y="112" width="8" height="8"/>
+      <polyline points="508,120 515,108 522,120"/>
+      <rect x="511" y="112" width="8" height="8"/>
+      <polyline points="548,120 555,108 562,120"/>
+      <rect x="551" y="112" width="8" height="8"/>
+      <!-- Chimneys -->
+      <rect x="488" y="95" width="6" height="15"/>
+      <rect x="538" y="95" width="6" height="15"/>
+      <!-- Windows row 1 -->
+      <rect x="458" y="132" width="10" height="16" rx="5"/>
+      <rect x="478" y="132" width="10" height="16" rx="5"/>
+      <rect x="498" y="132" width="10" height="16" rx="5"/>
+      <rect x="518" y="132" width="10" height="16" rx="5"/>
+      <rect x="538" y="132" width="10" height="16" rx="5"/>
+      <rect x="558" y="132" width="10" height="16" rx="5"/>
+      <rect x="578" y="132" width="10" height="16" rx="5"/>
+      <!-- Windows row 2 -->
+      <rect x="458" y="160" width="10" height="16" rx="2"/>
+      <rect x="478" y="160" width="10" height="16" rx="2"/>
+      <rect x="498" y="160" width="10" height="16" rx="2"/>
+      <rect x="518" y="160" width="10" height="16" rx="2"/>
+      <rect x="538" y="160" width="10" height="16" rx="2"/>
+      <rect x="558" y="160" width="10" height="16" rx="2"/>
+      <rect x="578" y="160" width="10" height="16" rx="2"/>
+      <!-- Door -->
+      <path d="M510,195 L510,178 Q520,170 530,178 L530,195"/>
+    </g>
+
+    <!-- === Right: arcade / cloister building === -->
+    <g stroke="currentColor" stroke-width="1" opacity="0.4" fill="none">
+      <!-- Main block -->
+      <rect x="620" y="130" width="140" height="65"/>
+      <!-- Roof line -->
+      <line x1="615" y1="130" x2="765" y2="130"/>
+      <!-- Parapet -->
+      <polyline points="620,130 620,125 630,125 630,130 640,130 640,125 650,125 650,130 660,130 660,125 670,125 670,130 680,130 680,125 690,125 690,130 700,130 700,125 710,125 710,130 720,130 720,125 730,125 730,130 740,130 740,125 750,125 750,130 760,130"/>
+      <!-- Arcade arches -->
+      <path d="M625,195 L625,165 Q637,152 650,165 L650,195"/>
+      <path d="M650,195 L650,165 Q662,152 675,165 L675,195"/>
+      <path d="M675,195 L675,165 Q687,152 700,165 L700,195"/>
+      <path d="M700,195 L700,165 Q712,152 725,165 L725,195"/>
+      <path d="M725,195 L725,165 Q737,152 750,165 L750,195"/>
+      <!-- Upper windows -->
+      <rect x="630" y="138" width="8" height="12" rx="4"/>
+      <rect x="655" y="138" width="8" height="12" rx="4"/>
+      <rect x="680" y="138" width="8" height="12" rx="4"/>
+      <rect x="705" y="138" width="8" height="12" rx="4"/>
+      <rect x="730" y="138" width="8" height="12" rx="4"/>
+    </g>
+
+    <!-- Bridge of Sighs style connector between left gate and chapel -->
+    <g stroke="currentColor" stroke-width="0.8" opacity="0.3" fill="none">
+      <path d="M75,170 Q87,160 100,170"/>
+      <line x1="75" y1="170" x2="75" y2="195"/>
+      <line x1="100" y1="170" x2="100" y2="195"/>
     </g>
   </svg>
 </div>
-
-<hr>
 
 <!-- RETREAT -->
 <section class="section" id="retreat">
@@ -1460,6 +1988,20 @@ hr {
 </footer>
 
 <script>
+// Theme toggle
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  localStorage.setItem('pq-theme', isDark ? 'light' : 'dark');
+}
+
+// Restore saved theme
+(function() {
+  const saved = localStorage.getItem('pq-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+
 // FAQ toggle
 function toggleFaq(button) {
   const item = button.closest('.faq-item');
@@ -1492,6 +2034,78 @@ document.querySelectorAll('.nav-links a').forEach(link => {
 });
 
 document.addEventListener('DOMContentLoaded', handleFadeIn);
+
+// Side indicator — lines shift so active is at screen center, label animates
+(function() {
+  const sectionNames = {
+    start: 'Start',
+    overview: 'Overview',
+    layers: 'Protocol Layers',
+    roadmap: 'Roadmap',
+    resources: 'Resources',
+    faq: 'FAQ',
+    retreat: 'Retreat'
+  };
+
+  const label = document.getElementById('sideLabel');
+  const labelWrap = document.getElementById('sideIndicatorLabel');
+  const dotsWrap = document.getElementById('sideDots');
+  const dots = document.querySelectorAll('.side-dot');
+  let currentSection = 'overview';
+  let currentIndex = 0;
+
+  // Measure actual dot positions once rendered
+  function getGroupOffset(index) {
+    // Each dot: 1px tall + 12px gap = 13px per item
+    // Group total height: (totalDots - 1) * 13 = 5 * 13 = 65px
+    // Middle of group = 65/2 = 32.5px
+    // We want dot[index] at the middle, so offset = middleOfGroup - (index * 13)
+    const itemStep = 13;
+    const totalHeight = (dots.length - 1) * itemStep;
+    const middleOfGroup = totalHeight / 2;
+    const dotPosition = index * itemStep;
+    return middleOfGroup - dotPosition;
+  }
+
+  function setActiveSection(id) {
+    if (id === currentSection) return;
+
+    const newIndex = [...dots].findIndex(d => d.dataset.section === id);
+    if (newIndex === -1) return;
+
+    // Animate label out then in
+    label.classList.add('exiting');
+    setTimeout(() => {
+      label.textContent = sectionNames[id] || id;
+      label.classList.remove('exiting', 'entering');
+      void label.offsetHeight;
+    }, 180);
+
+    // Update active dot
+    dots.forEach(d => d.classList.toggle('active', d.dataset.section === id));
+
+    // Shift the group so active dot aligns with screen center
+    const offset = getGroupOffset(newIndex);
+    dotsWrap.style.transform = `translateY(calc(-50% + ${offset}px))`;
+
+    currentSection = id;
+    currentIndex = newIndex;
+  }
+
+  // Initial position — first dot at center
+  dotsWrap.style.transform = `translateY(calc(-50% + ${getGroupOffset(0)}px))`;
+
+  const sections = document.querySelectorAll('section[id]');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        setActiveSection(entry.target.id);
+      }
+    });
+  }, { threshold: 0.05, rootMargin: '-40% 0px -40% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+})();
 </script>
 </body>
 </html>

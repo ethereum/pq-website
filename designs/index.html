@@ -198,8 +198,6 @@
 
     <div class="header">
         <h1>pq.ethereum.org — Design Variations</h1>
-        <p>10 design directions for Ethereum's Post-Quantum Security site. Click any thumbnail to open the full design.</p>
-        <span class="count">9 designs</span>
     </div>
 
     <div class="grid" id="grid"></div>
@@ -207,64 +205,22 @@
     <script>
         const designs = [
             {
-                file: "01-brutalist.html",
-                number: "1",
-                title: "Brutalist",
-                desc: "Raw, exposed structure. IBM Plex Mono, stark black/white/red, thick borders, uppercase headers, ASCII art decorations, jarring color-inversion hovers.",
-                tags: ["Monospace", "High Contrast", "Raw", "Dark"]
-            },
-            {
-                file: "08-neo-brutalist.html",
-                number: "2",
-                title: "Neo-Brutalist",
-                desc: "Playful modern brutalism. Lime/coral/teal pops, thick borders with offset shadows, rotated elements, scrolling marquee banners.",
-                tags: ["Colorful", "Offset Shadows", "Playful", "Bold"]
-            },
-            {
-                file: "10-ethereum-official.html",
-                number: "3",
-                title: "Ethereum.org Official",
-                desc: "Matches ethereum.org's dark theme. Brand purple (#8c8dfc), Inter font, rounded cards, animated diamond logo. Feels like a native sub-page.",
-                tags: ["Official", "Brand-Aligned", "Rounded", "Trustworthy"]
-            },
-            {
-                file: "11-orbital-purple.html",
-                number: "4",
-                title: "Orbital Purple",
-                desc: "Animated SVG orbital illustrations inspired by atomic/lattice structures. Purple palette, Space Grotesk headers, glass cards, scientific elegance.",
-                tags: ["SVG Illustrations", "Orbital", "Purple", "Animated"]
-            },
-            {
                 file: "12-ascii-editorial.html",
-                number: "5",
+                number: "1",
                 title: "ASCII Editorial",
                 desc: "Inspired by of.domains. Cream background, dot-grid texture, massive serif headlines, monospace labels, hand-crafted ASCII art, editorial broadsheet feel.",
                 tags: ["ASCII Art", "Cream", "Serif", "Editorial"]
             },
             {
-                file: "13-sunrise-style.html",
-                number: "6",
-                title: "Sunrise Robotics Style",
-                desc: "Inspired by sunriserobotics.co. Horizontal line transitions, warm beige, large thin-weight headlines, purple accent, decorative circle SVGs, pill buttons.",
-                tags: ["Warm", "Line Transitions", "Circles", "Elegant"]
-            },
-            {
-                file: "14-endex-style.html",
-                number: "7",
-                title: "Endex Enterprise Style",
-                desc: "Inspired by endex.ai. Deep dark teal, serif display headlines, =label prefixes, diamond gradient hero, scrolling marquee, light cards, dotted footer leaders.",
-                tags: ["Enterprise", "Serif", "Dark Teal", "Marquee"]
-            },
-            {
-                file: "15-banxhies-style.html",
-                number: "8",
-                title: "BanXhies Editorial",
-                desc: "Inspired by thebanxhies.com. Massive serif headlines, alternating cream/purple sections, mix-blend-mode header, image marquee carousels, full-bleed photography, gallery feel.",
-                tags: ["Editorial", "Photography", "Marquee", "Gallery"]
+                file: "10-ethereum-official.html",
+                number: "2",
+                title: "Ethereum.org Official",
+                desc: "Matches ethereum.org's dark theme. Brand purple (#8c8dfc), Inter font, rounded cards, animated diamond logo. Feels like a native sub-page.",
+                tags: ["Official", "Brand-Aligned", "Rounded", "Trustworthy"]
             },
             {
                 file: "16-angellist-report.html",
-                number: "9",
+                number: "3",
                 title: "AngelList Report",
                 desc: "Inspired by angellist.com/2023. Deep teal, big number statistics with animated counters, vertical timeline roadmap, pull quotes, data-driven report aesthetic.",
                 tags: ["Report", "Data", "Counters", "Timeline"]
@@ -285,9 +241,6 @@
                     </div>
                     <div class="card-body">
                         <div class="card-number">Design ${d.number}</div>
-                        <div class="card-title">${d.title}</div>
-                        <div class="card-desc">${d.desc}</div>
-                        <div class="tags">${d.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
                     </div>
                 </a>
             `;
