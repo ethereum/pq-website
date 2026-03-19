@@ -1,0 +1,530 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import FaqItem from '../components/FaqItem.astro';
+import FaqCategory from '../components/FaqCategory.astro';
+import LayerItem from '../components/LayerItem.astro';
+import ResourceItem from '../components/ResourceItem.astro';
+import TrackItem from '../components/TrackItem.astro';
+import BlogPostCard from '../components/BlogPostCard.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout title="Design System — PQ" description="Design system documentation for pq.ethereum.org">
+  <Nav />
+
+  <!-- Header -->
+  <div class="py-20 text-center border-b border-line">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <h1 class="font-serif text-page-title font-normal mb-4">Design System</h1>
+      <p class="font-mono text-mono-sm tracking-[0.2em] uppercase text-text-secondary">pq.ethereum.org — Internal Reference</p>
+    </div>
+  </div>
+
+  <div class="max-w-content mx-auto px-5 md:px-8">
+
+    <!-- TABLE OF CONTENTS -->
+    <nav class="py-16 border-b border-line">
+      <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-6">Contents</p>
+      <ul class="list-none space-y-2">
+        <li><a href="#colors" class="font-mono text-mono-sm underline underline-offset-4">01 — Colors</a></li>
+        <li><a href="#typography" class="font-mono text-mono-sm underline underline-offset-4">02 — Typography</a></li>
+        <li><a href="#spacing" class="font-mono text-mono-sm underline underline-offset-4">03 — Spacing & Layout</a></li>
+        <li><a href="#components" class="font-mono text-mono-sm underline underline-offset-4">04 — Components</a></li>
+        <li><a href="#illustrations" class="font-mono text-mono-sm underline underline-offset-4">05 — Illustrations</a></li>
+        <li><a href="#animations" class="font-mono text-mono-sm underline underline-offset-4">06 — Animation</a></li>
+        <li><a href="#responsive" class="font-mono text-mono-sm underline underline-offset-4">07 — Responsive</a></li>
+      </ul>
+    </nav>
+
+    <!-- 01 COLORS -->
+    <section class="py-16 border-b border-line" id="colors">
+      <SectionLabel text="01 — Colors" />
+
+      <p class="font-body-serif text-body mb-10">All colors are defined as CSS custom properties on <code class="font-mono text-sm bg-dot px-1.5 py-0.5">:root</code> and <code class="font-mono text-sm bg-dot px-1.5 py-0.5">[data-theme="dark"]</code>. Tailwind references these variables, so theme changes propagate automatically with zero class swapping.</p>
+
+      <div class="mb-12">
+        <p class="font-mono text-label font-semibold tracking-[0.2em] uppercase text-text-secondary mb-6">Light Mode</p>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div>
+            <div class="w-full aspect-square border border-line" style="background: #EDEBE4;"></div>
+            <p class="font-mono text-mono-xs mt-2">--bg</p>
+            <p class="font-mono text-mono-xs text-text-secondary">#EDEBE4</p>
+          </div>
+          <div>
+            <div class="w-full aspect-square border border-line" style="background: #1a1a1a;"></div>
+            <p class="font-mono text-mono-xs mt-2">--text</p>
+            <p class="font-mono text-mono-xs text-text-secondary">#1a1a1a</p>
+          </div>
+          <div>
+            <div class="w-full aspect-square border border-line" style="background: #666666;"></div>
+            <p class="font-mono text-mono-xs mt-2">--text-secondary</p>
+            <p class="font-mono text-mono-xs text-text-secondary">#666666</p>
+          </div>
+          <div>
+            <div class="w-full aspect-square border border-line" style="background: #c8c5bc;"></div>
+            <p class="font-mono text-mono-xs mt-2">--line</p>
+            <p class="font-mono text-mono-xs text-text-secondary">#c8c5bc</p>
+          </div>
+          <div>
+            <div class="w-full aspect-square border border-line" style="background: #d0cdc6;"></div>
+            <p class="font-mono text-mono-xs mt-2">--dot</p>
+            <p class="font-mono text-mono-xs text-text-secondary">#d0cdc6</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-12">
+        <p class="font-mono text-label font-semibold tracking-[0.2em] uppercase text-text-secondary mb-6">Dark Mode</p>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div>
+            <div class="w-full aspect-square border border-line" style="background: #111111;"></div>
+            <p class="font-mono text-mono-xs mt-2">--bg</p>
+            <p class="font-mono text-mono-xs text-text-secondary">#111111</p>
+          </div>
+          <div>
+            <div class="w-full aspect-square border border-line" style="background: #e8e4dc;"></div>
+            <p class="font-mono text-mono-xs mt-2">--text</p>
+            <p class="font-mono text-mono-xs text-text-secondary">#e8e4dc</p>
+          </div>
+          <div>
+            <div class="w-full aspect-square border border-line" style="background: #9a9590;"></div>
+            <p class="font-mono text-mono-xs mt-2">--text-secondary</p>
+            <p class="font-mono text-mono-xs text-text-secondary">#9a9590</p>
+          </div>
+          <div>
+            <div class="w-full aspect-square border border-line" style="background: #2a2825;"></div>
+            <p class="font-mono text-mono-xs mt-2">--line</p>
+            <p class="font-mono text-mono-xs text-text-secondary">#2a2825</p>
+          </div>
+          <div>
+            <div class="w-full aspect-square border border-line" style="background: #1e1c1a;"></div>
+            <p class="font-mono text-mono-xs mt-2">--dot</p>
+            <p class="font-mono text-mono-xs text-text-secondary">#1e1c1a</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="font-mono text-label font-semibold tracking-[0.2em] uppercase text-text-secondary mb-4">Theme System</p>
+        <ul class="font-body-serif text-[15px] leading-[1.8] text-text-secondary space-y-2">
+          <li>Attribute: <code class="font-mono text-sm bg-dot px-1.5 py-0.5">data-theme="dark|light"</code> on <code class="font-mono text-sm bg-dot px-1.5 py-0.5">&lt;html&gt;</code></li>
+          <li>Default: dark</li>
+          <li>Persists to <code class="font-mono text-sm bg-dot px-1.5 py-0.5">localStorage('pq-theme')</code></li>
+          <li>Inline script in <code class="font-mono text-sm bg-dot px-1.5 py-0.5">&lt;head&gt;</code> prevents flash of unstyled content</li>
+          <li>Selection color inverts: text on bg</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 02 TYPOGRAPHY -->
+    <section class="py-16 border-b border-line" id="typography">
+      <SectionLabel text="02 — Typography" />
+
+      <p class="font-body-serif text-body mb-12">Three typefaces, each with a distinct role. All loaded from Google Fonts with <code class="font-mono text-sm bg-dot px-1.5 py-0.5">display=swap</code> and preconnect hints.</p>
+
+      <div class="mb-16">
+        <p class="font-mono text-label font-semibold tracking-[0.2em] uppercase text-text-secondary mb-6">Font Families</p>
+
+        <div class="border-b border-line pb-10 mb-10">
+          <p class="font-serif text-[48px] font-normal leading-[1.1] mb-2">Playfair Display</p>
+          <p class="font-mono text-mono-xs text-text-secondary mb-4">var(--serif) · Headings, hero, page titles, retreat headline</p>
+          <p class="font-serif text-[28px] font-normal leading-[1.25]">The quick brown fox jumps over the lazy dog</p>
+          <p class="font-serif text-[28px] font-normal leading-[1.25] italic">The quick brown fox jumps over the lazy dog</p>
+        </div>
+
+        <div class="border-b border-line pb-10 mb-10">
+          <p class="font-body-serif text-[32px] font-normal leading-[1.3] mb-2">Source Serif 4</p>
+          <p class="font-mono text-mono-xs text-text-secondary mb-4">var(--body-serif) · Body text, section intros, FAQ answers, form notes</p>
+          <p class="font-body-serif text-body">The quick brown fox jumps over the lazy dog. Ethereum is designed to serve as resilient, self-sovereign infrastructure — not for decades, but for centuries.</p>
+        </div>
+
+        <div>
+          <p class="font-mono text-[24px] font-medium leading-[1.3] mb-2">IBM Plex Mono</p>
+          <p class="font-mono text-mono-xs text-text-secondary mb-4">var(--mono) · Labels, nav, metadata, code, buttons, table headers</p>
+          <p class="font-mono text-[15px] tracking-[0.05em]">The quick brown fox jumps over the lazy dog</p>
+          <p class="font-mono text-[15px] tracking-[0.05em] italic">The quick brown fox jumps over the lazy dog</p>
+        </div>
+      </div>
+
+      <div>
+        <p class="font-mono text-label font-semibold tracking-[0.2em] uppercase text-text-secondary mb-6">Type Scale</p>
+        <div class="space-y-8">
+          <div class="border-b border-line pb-6">
+            <p class="font-serif text-hero md:text-hero-md font-normal">Hero</p>
+            <p class="font-mono text-mono-xs text-text-secondary mt-2">10vw / 8vw · Playfair Display · weight 400 · line-height 0.95 · letter-spacing -0.02em</p>
+          </div>
+          <div class="border-b border-line pb-6">
+            <p class="font-serif text-page-title font-normal">Page Title</p>
+            <p class="font-mono text-mono-xs text-text-secondary mt-2">clamp(40px, 6vw, 72px) · Playfair Display · weight 400 · line-height 1</p>
+          </div>
+          <div class="border-b border-line pb-6">
+            <p class="font-serif text-section-title font-normal">Section Title</p>
+            <p class="font-mono text-mono-xs text-text-secondary mt-2">clamp(36px, 5vw, 64px) · Playfair Display · weight 400 · line-height 1.1</p>
+          </div>
+          <div class="border-b border-line pb-6">
+            <p class="font-serif text-[28px] font-normal leading-[1.25]">Blog Post Title</p>
+            <p class="font-mono text-mono-xs text-text-secondary mt-2">28px · Playfair Display · weight 400 · line-height 1.25 · letter-spacing -0.01em</p>
+          </div>
+          <div class="border-b border-line pb-6">
+            <p class="font-body-serif text-body">Body Text — Ethereum is designed to serve as resilient, self-sovereign infrastructure.</p>
+            <p class="font-mono text-mono-xs text-text-secondary mt-2">17px · Source Serif 4 · weight 400 · line-height 1.8</p>
+          </div>
+          <div class="border-b border-line pb-6">
+            <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase">Layer / Track Label</p>
+            <p class="font-mono text-mono-xs text-text-secondary mt-2">12px · IBM Plex Mono · weight 600 · letter-spacing 0.15em · uppercase</p>
+          </div>
+          <div class="border-b border-line pb-6">
+            <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary">Section Label</p>
+            <p class="font-mono text-mono-xs text-text-secondary mt-2">11px · IBM Plex Mono · weight 500 · letter-spacing 0.2em · uppercase · color: text-secondary</p>
+          </div>
+          <div>
+            <p class="font-mono text-mono-xs font-medium tracking-[0.12em] uppercase text-text-secondary">Tag / Side Nav Label</p>
+            <p class="font-mono text-mono-xs text-text-secondary mt-2">10px · IBM Plex Mono · weight 500 · letter-spacing 0.12em · uppercase</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 SPACING & LAYOUT -->
+    <section class="py-16 border-b border-line" id="spacing">
+      <SectionLabel text="03 — Spacing & Layout" />
+
+      <p class="font-body-serif text-body mb-10">Content-width containers keep the reading experience focused. The dot background pattern unifies all surfaces.</p>
+
+      <div class="mb-12">
+        <p class="font-mono text-label font-semibold tracking-[0.2em] uppercase text-text-secondary mb-6">Max Widths</p>
+        <div class="space-y-4">
+          <div>
+            <div class="h-3 bg-text opacity-20 max-w-content"></div>
+            <p class="font-mono text-mono-xs text-text-secondary mt-1">max-w-content — 780px · Main container, roadmap, resources</p>
+          </div>
+          <div>
+            <div class="h-3 bg-text opacity-15 max-w-content-narrow"></div>
+            <p class="font-mono text-mono-xs text-text-secondary mt-1">max-w-content-narrow — 680px · Section intros, FAQ answers</p>
+          </div>
+          <div>
+            <div class="h-3 bg-text opacity-10 max-w-content-form"></div>
+            <p class="font-mono text-mono-xs text-text-secondary mt-1">max-w-content-form — 560px · Form section</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-12">
+        <p class="font-mono text-label font-semibold tracking-[0.2em] uppercase text-text-secondary mb-6">Section Spacing</p>
+        <ul class="font-body-serif text-[15px] leading-[1.8] text-text-secondary space-y-2">
+          <li>Section padding: <code class="font-mono text-sm bg-dot px-1.5 py-0.5">py-16 md:py-24</code> (64px / 96px)</li>
+          <li>Container padding: <code class="font-mono text-sm bg-dot px-1.5 py-0.5">px-5 md:px-8</code> (20px / 32px)</li>
+          <li>Section label margin-bottom: 40px</li>
+          <li>Section intro margin-bottom: 60px</li>
+          <li>Layer item margin-bottom: 56px</li>
+          <li>Track item margin-bottom: 32px</li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="font-mono text-label font-semibold tracking-[0.2em] uppercase text-text-secondary mb-6">Background Pattern</p>
+        <div class="w-full h-32 border border-line" style="background-color: var(--bg); background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px); background-size: 24px 24px; background-position: 12px 12px;"></div>
+        <p class="font-mono text-mono-xs text-text-secondary mt-2">Radial gradient dots · 1px radius · 24px grid · offset 12px · color: var(--dot)</p>
+      </div>
+    </section>
+
+    <!-- 04 COMPONENTS -->
+    <section class="py-16 border-b border-line" id="components">
+      <SectionLabel text="04 — Components" />
+
+      <!-- Section Label -->
+      <div class="mb-16">
+        <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-6">Section Label</p>
+        <div class="border border-line p-8">
+          <SectionLabel text="Example Section" />
+        </div>
+        <p class="font-mono text-mono-xs text-text-secondary mt-3">SectionLabel.astro · Props: text</p>
+      </div>
+
+      <!-- Buttons & Links -->
+      <div class="mb-16">
+        <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-6">Buttons & Links</p>
+        <div class="border border-line p-8 space-y-6">
+          <div class="flex gap-6 items-center flex-wrap">
+            <a href="#" class="font-mono text-label font-medium uppercase no-underline opacity-100 border border-text px-3.5 py-[5px] hover:bg-text hover:text-bg transition-all">Primary CTA</a>
+            <button class="font-mono text-mono-sm font-medium tracking-[0.15em] uppercase bg-text text-bg border-none py-3.5 px-10 cursor-pointer hover:opacity-80 transition-opacity">Submit Button</button>
+          </div>
+          <div class="flex gap-8 items-center flex-wrap">
+            <a href="#" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">Text Link →</a>
+            <a href="#" class="font-body-serif text-body underline underline-offset-[3px]">Inline body link</a>
+          </div>
+        </div>
+        <p class="font-mono text-mono-xs text-text-secondary mt-3">CTA: border, mono 11px, inverts on hover · Submit: filled bg, mono 12px · Text links: underline, mono uppercase</p>
+      </div>
+
+      <!-- Layer Item -->
+      <div class="mb-16">
+        <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-6">Layer Item</p>
+        <div class="border border-line p-8">
+          <LayerItem
+            label="Example Layer"
+            description="Description of a protocol layer with technical detail about the migration approach and relevant specifications."
+            roadmapNote="Roadmap: Milestone A (I*) → Milestone B (J*) → Full deployment (longer term)"
+          />
+        </div>
+        <p class="font-mono text-mono-xs text-text-secondary mt-3">LayerItem.astro · Props: label, description, roadmapNote</p>
+      </div>
+
+      <!-- Resource Item -->
+      <div class="mb-16">
+        <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-6">Resource Item</p>
+        <div class="border border-line p-8">
+          <ResourceItem label="Example Resource" href="#" description="github.com/example/repo" />
+          <ResourceItem label="Another Resource" href="#" description="example.org" />
+        </div>
+        <p class="font-mono text-mono-xs text-text-secondary mt-3">ResourceItem.astro · Props: label, href, description</p>
+      </div>
+
+      <!-- FAQ -->
+      <div class="mb-16">
+        <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-6">FAQ Accordion</p>
+        <div class="border border-line p-8">
+          <FaqCategory title="Example Category" first={true} />
+          <FaqItem question="What does this component look like?" answer="This is the answer area. It expands with a smooth max-height transition. The toggle rotates 45° to form an × when open. Answer text is 15px Source Serif 4 in text-secondary color, max-width 640px." />
+          <FaqItem question="Can multiple items be open at once?" answer="Yes. Each item toggles independently. The open state is managed by toggling an 'open' class on the parent .faq-item element." />
+        </div>
+        <p class="font-mono text-mono-xs text-text-secondary mt-3">FaqCategory.astro · Props: title, first · FaqItem.astro · Props: question, answer</p>
+      </div>
+
+      <!-- Track Item -->
+      <div class="mb-16">
+        <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-6">Track Item</p>
+        <div class="border border-line p-8">
+          <TrackItem label="Example Track" description="Description of what this track covers, the audience it serves, and the topics explored during sessions." />
+        </div>
+        <p class="font-mono text-mono-xs text-text-secondary mt-3">TrackItem.astro · Props: label, description</p>
+      </div>
+
+      <!-- Blog Post Card -->
+      <div class="mb-16">
+        <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-6">Blog Post Card</p>
+        <div class="border border-line p-8">
+          <BlogPostCard
+            title="Example Blog Post Title"
+            date="March 15, 2026"
+            excerpt="A short excerpt describing the blog post content. This provides enough context for readers to decide whether to click through."
+            tags={["Tag One", "Tag Two"]}
+            slug="#"
+          />
+        </div>
+        <p class="font-mono text-mono-xs text-text-secondary mt-3">BlogPostCard.astro · Props: title, date, excerpt, tags, slug</p>
+      </div>
+
+      <!-- Tags -->
+      <div class="mb-16">
+        <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-6">Tags</p>
+        <div class="border border-line p-8">
+          <div class="flex gap-3 flex-wrap">
+            <span class="font-mono text-mono-xs font-medium tracking-[0.12em] uppercase text-text-secondary border border-line px-2.5 py-1">Consensus</span>
+            <span class="font-mono text-mono-xs font-medium tracking-[0.12em] uppercase text-text-secondary border border-line px-2.5 py-1">Signatures</span>
+            <span class="font-mono text-mono-xs font-medium tracking-[0.12em] uppercase text-text-secondary border border-line px-2.5 py-1">Release</span>
+          </div>
+        </div>
+        <p class="font-mono text-mono-xs text-text-secondary mt-3">10px mono · border line · padding 4px 10px · uppercase · tracking 0.12em</p>
+      </div>
+
+      <!-- Form Elements -->
+      <div class="mb-16">
+        <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-6">Form Elements</p>
+        <div class="border border-line p-8 max-w-content-form">
+          <div class="mb-8">
+            <label class="block font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-2">Text Input</label>
+            <input class="w-full bg-transparent border-none border-b border-line py-2.5 font-body-serif text-[16px] text-text outline-none transition-colors focus:border-b-text rounded-none" type="text" placeholder="Placeholder text" />
+          </div>
+          <div class="mb-8">
+            <label class="block font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-2">Select</label>
+            <select class="w-full bg-transparent border-none border-b border-line py-2.5 font-body-serif text-[16px] text-text outline-none transition-colors focus:border-b-text rounded-none appearance-none cursor-pointer">
+              <option>Option One</option>
+              <option>Option Two</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-2">Textarea</label>
+            <textarea class="w-full bg-transparent border-none border-b border-line py-2.5 font-body-serif text-[16px] text-text outline-none transition-colors focus:border-b-text rounded-none resize-y min-h-[80px]" placeholder="Multiline input"></textarea>
+          </div>
+        </div>
+        <p class="font-mono text-mono-xs text-text-secondary mt-3">Bottom-border only · transparent bg · Source Serif 4 16px · focus highlights border</p>
+      </div>
+
+      <!-- Dividers -->
+      <div>
+        <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-6">Dividers</p>
+        <div class="border border-line p-8 space-y-6">
+          <hr />
+          <p class="font-mono text-mono-xs text-text-secondary">Horizontal rule: 1px solid var(--line)</p>
+          <div class="border-b border-line"></div>
+          <p class="font-mono text-mono-xs text-text-secondary">Border-bottom: used on sections, nav, FAQ items, resource items</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 ILLUSTRATIONS -->
+    <section class="py-16 border-b border-line" id="illustrations">
+      <SectionLabel text="05 — Illustrations" />
+
+      <p class="font-body-serif text-body mb-10">All illustrations are inline SVG Astro components using <code class="font-mono text-sm bg-dot px-1.5 py-0.5">currentColor</code> for automatic theme adaptation. No external image files.</p>
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse font-body-serif text-[15px]">
+          <thead>
+            <tr>
+              <th class="font-mono text-label font-medium tracking-[0.15em] uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary">Component</th>
+              <th class="font-mono text-label font-medium tracking-[0.15em] uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary">Location</th>
+              <th class="font-mono text-label font-medium tracking-[0.15em] uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary">Animation</th>
+              <th class="font-mono text-label font-medium tracking-[0.15em] uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary">JS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-[13px] font-medium">OrbitalHero</td>
+              <td class="py-3.5 px-4 border-b border-line">Hero section</td>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-mono-sm text-text-secondary">CSS orbit + pulse keyframes</td>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-mono-sm text-text-secondary">No</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-[13px] font-medium">LockIllustration</td>
+              <td class="py-3.5 px-4 border-b border-line">Between Overview & Layers</td>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-mono-sm text-text-secondary">Scroll-driven shackle + bg opacity</td>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-mono-sm text-text-secondary">Yes</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-[13px] font-medium">TimelineSvg</td>
+              <td class="py-3.5 px-4 border-b border-line">Roadmap section</td>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-mono-sm text-text-secondary">CSS orbit + SMIL dot travel</td>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-mono-sm text-text-secondary">No</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-[13px] font-medium">MeshNetwork</td>
+              <td class="py-3.5 px-4 border-b border-line">Resources section</td>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-mono-sm text-text-secondary">Traveling scanner + node glow</td>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-mono-sm text-text-secondary">Yes (setInterval)</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-[13px] font-medium">CambridgeSkyline</td>
+              <td class="py-3.5 px-4 border-b border-line">Retreat section</td>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-mono-sm text-text-secondary">CSS orbit + pulsing sky dots</td>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-mono-sm text-text-secondary">No</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-body-serif text-[15px] italic text-text-secondary mt-8">All SVGs share a visual language: concentric circles, radiating lines, orbital ellipses, and subtle geometric decoration. Opacity is kept low (0.03–0.6) to maintain the editorial tone.</p>
+    </section>
+
+    <!-- 06 ANIMATION -->
+    <section class="py-16 border-b border-line" id="animations">
+      <SectionLabel text="06 — Animation" />
+
+      <p class="font-body-serif text-body mb-10">Animation is restrained and purposeful. No gratuitous motion — every animation serves a navigational or atmospheric function.</p>
+
+      <div class="space-y-10">
+        <div>
+          <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-3">Scroll Fade-In</p>
+          <p class="font-body-serif text-[15px] leading-[1.8] text-text-secondary">Elements with class <code class="font-mono text-sm bg-dot px-1.5 py-0.5">.fade-in</code> start at opacity 0 and transition to 1 when they enter the viewport. Uses IntersectionObserver with threshold 0.1 and rootMargin <code class="font-mono text-sm bg-dot px-1.5 py-0.5">0px 0px -40px 0px</code>. Each element animates once and is then unobserved.</p>
+        </div>
+
+        <div>
+          <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-3">Side Navigation</p>
+          <p class="font-body-serif text-[15px] leading-[1.8] text-text-secondary">Fixed left lines track the active section via IntersectionObserver (rootMargin <code class="font-mono text-sm bg-dot px-1.5 py-0.5">-40% 0px -40% 0px</code>). The dot group shifts vertically so the active dot aligns with screen center. Label text animates with a vertical slide transition (exit up, enter from below) using cubic-bezier(0.22, 1, 0.36, 1). Hidden below 1100px.</p>
+        </div>
+
+        <div>
+          <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-3">Nav Underline</p>
+          <p class="font-body-serif text-[15px] leading-[1.8] text-text-secondary">A 2px line slides between nav items on hover using absolute positioning. Transition: left and width at 0.3s with cubic-bezier(0.22, 1, 0.36, 1). Returns to active item on mouse leave.</p>
+        </div>
+
+        <div>
+          <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-3">FAQ Accordion</p>
+          <p class="font-body-serif text-[15px] leading-[1.8] text-text-secondary">Answers expand via max-height transition (0 → 1200px) at 0.35s ease. The + toggle rotates 45° to form × when open.</p>
+        </div>
+
+        <div>
+          <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-3">Easing</p>
+          <p class="font-body-serif text-[15px] leading-[1.8] text-text-secondary">Primary easing: <code class="font-mono text-sm bg-dot px-1.5 py-0.5">cubic-bezier(0.22, 1, 0.36, 1)</code> — used for side nav, nav underline, mesh scanner. Standard CSS <code class="font-mono text-sm bg-dot px-1.5 py-0.5">ease</code> for fade-in and FAQ. Linear for infinite SVG orbits.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 RESPONSIVE -->
+    <section class="py-16" id="responsive">
+      <SectionLabel text="07 — Responsive" />
+
+      <p class="font-body-serif text-body mb-10">Mobile-first approach. Base styles target small screens, complexity added at larger breakpoints.</p>
+
+      <div class="overflow-x-auto mb-10">
+        <table class="w-full border-collapse font-body-serif text-[15px]">
+          <thead>
+            <tr>
+              <th class="font-mono text-label font-medium tracking-[0.15em] uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary">Breakpoint</th>
+              <th class="font-mono text-label font-medium tracking-[0.15em] uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary">Tailwind</th>
+              <th class="font-mono text-label font-medium tracking-[0.15em] uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary">Behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-[13px] font-medium">&lt; 480px</td>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-mono-sm text-text-secondary">default</td>
+              <td class="py-3.5 px-4 border-b border-line">Stacked CTAs, smaller table text, compact padding</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-[13px] font-medium">768px+</td>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-mono-sm text-text-secondary">md:</td>
+              <td class="py-3.5 px-4 border-b border-line">Full nav visible, wider padding (32px), larger section spacing</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-[13px] font-medium">1100px+</td>
+              <td class="py-3.5 px-4 border-b border-line font-mono text-mono-sm text-text-secondary">lg:</td>
+              <td class="py-3.5 px-4 border-b border-line">Side navigation appears with section labels</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <p class="font-mono text-label font-semibold tracking-[0.2em] uppercase text-text-secondary mb-4">Key Responsive Behaviors</p>
+        <ul class="font-body-serif text-[15px] leading-[1.8] text-text-secondary space-y-2">
+          <li>Nav collapses to hamburger menu (+) below 768px, opens as vertical dropdown</li>
+          <li>Hero headline: 10vw on mobile, 8vw on desktop</li>
+          <li>Footer columns stack vertically on mobile</li>
+          <li>Resource items stack label/description vertically on mobile</li>
+          <li>Roadmap table becomes horizontally scrollable</li>
+          <li>Side nav + label hidden below 1100px</li>
+          <li>All SVG illustrations are width: 100% with height: auto</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+
+  <hr />
+  <Footer />
+
+  <script>
+    // FAQ toggle for this page
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.closest('.faq-item')?.classList.toggle('open');
+      });
+    });
+
+    // Fade-in
+    const elements = document.querySelectorAll('.fade-in');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    elements.forEach(el => observer.observe(el));
+  </script>
+</BaseLayout>
