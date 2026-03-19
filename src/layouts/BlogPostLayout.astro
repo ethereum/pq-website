@@ -1,5 +1,7 @@
 ---
-import PageLayout from './PageLayout.astro';
+import BaseLayout from './BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
 
 interface Props {
   frontmatter: {
@@ -16,26 +18,72 @@ const formattedDate = new Date(frontmatter.date).toLocaleDateString('en-US', {
   month: 'long',
   day: 'numeric',
 });
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": frontmatter.title,
+  "description": frontmatter.excerpt,
+  "datePublished": frontmatter.date,
+  "author": {
+    "@type": "Organization",
+    "name": "Ethereum Foundation — Post-Quantum Team",
+    "url": "https://pq.ethereum.org",
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Ethereum Foundation",
+    "url": "https://ethereum.foundation",
+  },
+  "keywords": frontmatter.tags.join(', '),
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": `https://pq.ethereum.org${Astro.url.pathname}`,
+  },
+};
 ---
 
-<PageLayout title={`${frontmatter.title} — PQ`} activeNav="blog">
-  <div class="max-w-content-narrow mx-auto px-5 md:px-8">
-    <div class="pt-12 mb-8">
-      <a href="/blog" class="font-mono text-mono-sm tracking-[0.1em] uppercase text-text-secondary hover:text-text no-underline">&larr; Back to Blog</a>
-    </div>
-    <article>
-      <header class="mb-16 fade-in">
-        <p class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-3">{formattedDate}</p>
-        <h1 class="font-serif text-page-title font-normal mb-6">{frontmatter.title}</h1>
-        <div class="flex gap-3 flex-wrap">
-          {frontmatter.tags.map(tag => (
-            <span class="font-mono text-mono-xs font-medium tracking-[0.12em] uppercase text-text-secondary border border-line px-2.5 py-1">{tag}</span>
-          ))}
-        </div>
-      </header>
-      <div class="prose fade-in">
-        <slot />
+<BaseLayout
+  title={`${frontmatter.title} — PQ`}
+  description={frontmatter.excerpt}
+  type="article"
+  publishedDate={frontmatter.date}
+  structuredData={articleSchema}
+>
+  <Nav activeNav="blog" />
+  <main id="main-content">
+    <div class="max-w-content-narrow mx-auto px-5 md:px-8">
+      <div class="pt-12 mb-8">
+        <a href="/blog" class="font-mono text-mono-sm tracking-[0.1em] uppercase text-text-secondary hover:text-text no-underline">&larr; Back to Blog</a>
       </div>
-    </article>
-  </div>
-</PageLayout>
+      <article>
+        <header class="mb-16 fade-in">
+          <time datetime={frontmatter.date} class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-3 block">{formattedDate}</time>
+          <h1 class="font-serif text-page-title font-normal mb-6">{frontmatter.title}</h1>
+          <div class="flex gap-3 flex-wrap">
+            {frontmatter.tags.map(tag => (
+              <span class="font-mono text-mono-xs font-medium tracking-[0.12em] uppercase text-text-secondary border border-line px-2.5 py-1">{tag}</span>
+            ))}
+          </div>
+        </header>
+        <div class="prose fade-in">
+          <slot />
+        </div>
+      </article>
+    </div>
+  </main>
+  <hr />
+  <Footer />
+  <script>
+    const elements = document.querySelectorAll('.fade-in');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    elements.forEach(el => observer.observe(el));
+  </script>
+</BaseLayout>

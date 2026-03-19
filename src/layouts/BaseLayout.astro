@@ -5,15 +5,37 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
+  image?: string;
+  type?: string;
+  publishedDate?: string;
+  noindex?: boolean;
+  structuredData?: object | object[];
 }
 
-const { title, description = 'Securing Ethereum for the post-quantum era' } = Astro.props;
+const {
+  title,
+  description = 'Securing Ethereum for the post-quantum era',
+  image,
+  type,
+  publishedDate,
+  noindex,
+  structuredData,
+} = Astro.props;
+
+const schemaItems = structuredData
+  ? Array.isArray(structuredData) ? structuredData : [structuredData]
+  : [];
+
+const graphSchema = schemaItems.length > 0
+  ? JSON.stringify({ "@context": "https://schema.org", "@graph": schemaItems.map(s => { const { "@context": _, ...rest } = s as any; return rest; }) })
+  : null;
 ---
 
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
   <head>
-    <BaseHead title={title} description={description} />
+    <BaseHead title={title} description={description} image={image} type={type} publishedDate={publishedDate} noindex={noindex} />
+    {graphSchema && <script type="application/ld+json" set:html={graphSchema} />}
     <script is:inline>
       (function() {
         const saved = localStorage.getItem('pq-theme');

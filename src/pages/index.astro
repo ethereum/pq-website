@@ -18,9 +18,81 @@ import MeshNetwork from '../assets/svg/MeshNetwork.astro';
 import CambridgeSkyline from '../assets/svg/CambridgeSkyline.astro';
 import { resources } from '../data/resources';
 import { faqCategories, faqDisclaimer } from '../data/faq';
+
+const allFaqEntries = faqCategories.flatMap(cat => cat.questions);
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": allFaqEntries.map(q => ({
+    "@type": "Question",
+    "name": q.question,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": q.answer.replace(/<[^>]*>/g, ''),
+    },
+  })),
+};
+
+const orgSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Ethereum Foundation — Post-Quantum Team",
+  "url": "https://pq.ethereum.org",
+  "parentOrganization": {
+    "@type": "Organization",
+    "name": "Ethereum Foundation",
+    "url": "https://ethereum.foundation",
+  },
+  "description": "Securing Ethereum against quantum computing threats through cryptographic agility, hash-based signatures, and SNARK-based aggregation.",
+  "sameAs": [
+    "https://github.com/leanEthereum",
+    "https://ethresear.ch",
+  ],
+};
+
+const webSiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Post-Quantum Ethereum",
+  "url": "https://pq.ethereum.org",
+  "description": "Securing the Ethereum protocol for the post-quantum era.",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Ethereum Foundation",
+  },
+};
+
+const eventSchema = {
+  "@context": "https://schema.org",
+  "@type": "Event",
+  "name": "2nd Annual Post-Quantum Research Retreat",
+  "startDate": "2026-10-09",
+  "endDate": "2026-10-12",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "eventStatus": "https://schema.org/EventScheduled",
+  "location": {
+    "@type": "Place",
+    "name": "Cambridge",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Cambridge",
+      "addressCountry": "GB",
+    },
+  },
+  "organizer": {
+    "@type": "Organization",
+    "name": "Ethereum Foundation — Post-Quantum Team",
+    "url": "https://pq.ethereum.org",
+  },
+  "description": "Researchers, developers, and institutional stakeholders convene for focused collaboration on post-quantum cryptography and its implications for decentralized systems.",
+};
 ---
 
-<BaseLayout title="pq.ethereum.org — Ethereum & Post-Quantum Security">
+<BaseLayout
+  title="pq.ethereum.org — Ethereum & Post-Quantum Security"
+  description="The Ethereum Foundation's Post-Quantum team is securing Ethereum against quantum computing threats through cryptographic agility, hash-based signatures, and SNARK-based aggregation across all protocol layers."
+  structuredData={[webSiteSchema, orgSchema, faqSchema, eventSchema]}
+>
   <Nav activeNav="home" />
   <SideNav />
 
