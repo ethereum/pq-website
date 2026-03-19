@@ -8,21 +8,36 @@ interface Props {
 const { activeNav = '' } = Astro.props;
 ---
 
-<nav class="sticky top-0 z-[100] bg-bg border-b border-line px-5 md:px-10 h-14 flex items-center justify-between" style="background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px); background-size: 24px 24px; background-position: 12px 12px;">
+<nav class="sticky top-0 z-[100] bg-bg/[0.97] backdrop-blur-md border-b border-line px-5 md:px-10 h-14 flex items-center justify-between">
   <a href="/" class="font-mono text-[13px] font-semibold tracking-[0.15em] uppercase no-underline text-text">Post-Quantum Ethereum</a>
   <button class="md:hidden bg-transparent border-none font-mono text-lg cursor-pointer text-text" id="mobileToggle" aria-label="Toggle menu">+</button>
   <div class="flex items-center gap-0">
-    <ul class="hidden md:flex gap-8 list-none nav-links" id="navLinks">
-      <li><a href="/" class:list={['font-mono text-label font-medium uppercase no-underline opacity-70 hover:opacity-100 transition-opacity', { 'opacity-100 [text-decoration:overline] [text-decoration-thickness:1px] [text-underline-offset:4px]': activeNav === 'home' }]}>Home</a></li>
-      <li><a href="/blog" class:list={['font-mono text-label font-medium uppercase no-underline opacity-70 hover:opacity-100 transition-opacity', { 'opacity-100 [text-decoration:overline] [text-decoration-thickness:1px] [text-underline-offset:4px]': activeNav === 'blog' }]}>Blog</a></li>
-      <li><a href="https://strawmap.org" target="_blank" class="font-mono text-label font-medium uppercase no-underline opacity-70 hover:opacity-100 transition-opacity">Protocol Roadmap <span class="text-[1.3em] leading-none align-[-0.05em]">&nearr;</span></a></li>
+    <ul class="hidden md:flex gap-8 list-none nav-links relative" id="navLinks">
+      <li><a href="/" class:list={['nav-item font-mono text-label font-medium uppercase no-underline hover:opacity-100 transition-opacity relative', activeNav === 'home' ? 'active opacity-100' : 'opacity-70']}>Home</a></li>
+      <li><a href="/blog" class:list={['nav-item font-mono text-label font-medium uppercase no-underline hover:opacity-100 transition-opacity relative', activeNav === 'blog' ? 'active opacity-100' : 'opacity-70']}>Blog</a></li>
+      <li><a href="https://strawmap.org" target="_blank" class="nav-item font-mono text-label font-medium uppercase no-underline opacity-70 hover:opacity-100 transition-opacity relative">Protocol Roadmap <span class="text-[1.3em] leading-none align-[-0.05em]">&nearr;</span></a></li>
       <li><a href="/#retreat" class="font-mono text-label font-medium uppercase no-underline opacity-100 border border-text px-3.5 py-[5px] hover:bg-text hover:text-bg transition-all">Get in Touch</a></li>
+      <div class="nav-underline" id="navUnderline"></div>
     </ul>
     <ThemeToggle />
   </div>
 </nav>
 
 <style>
+  .nav-underline {
+    position: absolute;
+    bottom: -1px;
+    height: 2px;
+    background: var(--text);
+    transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .nav-underline.visible {
+    opacity: 1;
+  }
+
   @media (max-width: 767px) {
     .nav-links {
       display: none;
@@ -39,14 +54,51 @@ const { activeNav = '' } = Astro.props;
     .nav-links.open {
       display: flex;
     }
+    .nav-underline {
+      display: none;
+    }
   }
 </style>
 
 <script>
   const toggle = document.getElementById('mobileToggle');
   const links = document.getElementById('navLinks');
+  const underline = document.getElementById('navUnderline');
+  const navItems = document.querySelectorAll('.nav-item');
+
   toggle?.addEventListener('click', () => links?.classList.toggle('open'));
   links?.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', () => links?.classList.remove('open'));
   });
+
+  if (underline && links) {
+    function moveUnderline(el: Element) {
+      const linkRect = el.getBoundingClientRect();
+      const navRect = links!.getBoundingClientRect();
+      underline!.style.left = `${linkRect.left - navRect.left}px`;
+      underline!.style.width = `${linkRect.width}px`;
+      underline!.classList.add('visible');
+    }
+
+    // Position on active item initially
+    const activeItem = document.querySelector('.nav-item.active');
+    if (activeItem) {
+      moveUnderline(activeItem);
+    }
+
+    // Slide to hovered item
+    navItems.forEach(item => {
+      item.addEventListener('mouseenter', () => moveUnderline(item));
+    });
+
+    // Return to active item on mouse leave
+    links.addEventListener('mouseleave', () => {
+      const active = document.querySelector('.nav-item.active');
+      if (active) {
+        moveUnderline(active);
+      } else {
+        underline.classList.remove('visible');
+      }
+    });
+  }
 </script>
