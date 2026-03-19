@@ -1,0 +1,30 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" fill="#111111"/>
+  <!-- Dot pattern -->
+  <pattern id="dots" x="12" y="12" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r="1" fill="#1e1c1a"/>
+  </pattern>
+  <rect width="1200" height="630" fill="url(#dots)"/>
+  <!-- Orbital decoration -->
+  <circle cx="900" cy="315" r="200" stroke="#2a2825" stroke-width="1.5" fill="none"/>
+  <circle cx="900" cy="315" r="140" stroke="#2a2825" stroke-width="1" fill="none"/>
+  <circle cx="900" cy="315" r="80" stroke="#2a2825" stroke-width="0.8" fill="none"/>
+  <ellipse cx="900" cy="315" rx="220" ry="100" stroke="#2a2825" stroke-width="1" fill="none" transform="rotate(25 900 315)"/>
+  <ellipse cx="900" cy="315" rx="180" ry="85" stroke="#2a2825" stroke-width="0.8" fill="none" transform="rotate(-30 900 315)"/>
+  <circle cx="900" cy="315" r="30" fill="#e8e4dc" opacity="0.08"/>
+  <!-- Ethereum diamond -->
+  <g stroke="#e8e4dc" fill="none" stroke-width="1.5" opacity="0.3" transform="translate(900, 315)">
+    <path d="M0 -22 L-10 -2 L0 -6 L10 -2 Z"/>
+    <path d="M0 22 L-10 2 L0 6 L10 2 Z"/>
+  </g>
+  <!-- Text -->
+  <text x="80" y="220" font-family="serif" font-size="80" font-weight="400" fill="#e8e4dc" letter-spacing="-1">Ethereum &amp;</text>
+  <text x="80" y="310" font-family="serif" font-size="80" font-weight="400" fill="#e8e4dc" letter-spacing="-1">Post-Quantum</text>
+  <text x="80" y="400" font-family="serif" font-size="80" font-weight="400" fill="#e8e4dc" letter-spacing="-1">Security</text>
+  <!-- Subtitle -->
+  <text x="80" y="460" font-family="monospace" font-size="14" fill="#9a9590" letter-spacing="3" text-transform="uppercase">SECURING THE PROTOCOL FOR THE NEXT CENTURY AND BEYOND</text>
+  <!-- Bottom line -->
+  <line x1="80" y1="540" x2="1120" y2="540" stroke="#2a2825" stroke-width="1"/>
+  <text x="80" y="575" font-family="monospace" font-size="13" fill="#9a9590" letter-spacing="2">PQ.ETHEREUM.ORG</text>
+  <text x="1120" y="575" font-family="monospace" font-size="13" fill="#9a9590" letter-spacing="2" text-anchor="end">ETHEREUM FOUNDATION</text>
+</svg>
