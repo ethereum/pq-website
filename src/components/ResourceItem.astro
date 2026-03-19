@@ -1,0 +1,16 @@
+---
+interface Props {
+  label: string;
+  href: string;
+  description: string;
+}
+
+const { label, href, description } = Astro.props;
+---
+
+<div class="py-4 border-b border-line flex gap-5 items-baseline flex-wrap first-of-type:border-t first-of-type:border-line max-md:flex-col max-md:gap-1">
+  <span class="font-mono text-[13px] font-medium min-w-[200px] max-md:min-w-0">
+    <a href={href} target="_blank" class="underline underline-offset-[3px]">{label}</a>
+  </span>
+  <span class="font-body-serif text-sm text-text-secondary">{description}</span>
+</div>

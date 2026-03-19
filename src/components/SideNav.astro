@@ -1,0 +1,87 @@
+---
+const sections = [
+  { id: 'start', label: 'Start' },
+  { id: 'overview', label: 'Overview' },
+  { id: 'layers', label: 'Protocol Layers' },
+  { id: 'roadmap', label: 'Roadmap' },
+  { id: 'resources', label: 'Resources' },
+  { id: 'faq', label: 'FAQ' },
+  { id: 'retreat', label: 'Retreat' },
+];
+---
+
+<div class="fixed left-16 top-1/2 -translate-y-1/2 z-[99] font-mono text-mono-xs font-medium tracking-[0.12em] uppercase text-text opacity-60 whitespace-nowrap pointer-events-none h-[1.4em] overflow-hidden max-lg:hidden" id="sideIndicatorLabel">
+  <span class="side-indicator-text" id="sideLabel">Start</span>
+</div>
+
+<div class="fixed left-6 top-1/2 z-[98] flex flex-col gap-3 max-lg:hidden" id="sideDots" style="transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);">
+  {sections.map((s, i) => (
+    <a href={`#${s.id}`} class:list={['block w-3.5 h-px bg-text opacity-15 transition-all cursor-pointer no-underline hover:opacity-40 hover:w-5 side-dot', { 'active opacity-60 !w-8 !h-0.5': i === 0 }]} data-section={s.id} data-index={i}></a>
+  ))}
+</div>
+
+<script>
+  const sectionNames: Record<string, string> = {
+    start: 'Start',
+    overview: 'Overview',
+    layers: 'Protocol Layers',
+    roadmap: 'Roadmap',
+    resources: 'Resources',
+    faq: 'FAQ',
+    retreat: 'Retreat'
+  };
+
+  const label = document.getElementById('sideLabel');
+  const dotsWrap = document.getElementById('sideDots');
+  const dots = document.querySelectorAll('.side-dot');
+  let currentSection = 'start';
+
+  function getGroupOffset(index: number) {
+    const itemStep = 13;
+    const totalHeight = (dots.length - 1) * itemStep;
+    return totalHeight / 2 - index * itemStep;
+  }
+
+  function setActiveSection(id: string) {
+    if (id === currentSection) return;
+    const newIndex = [...dots].findIndex(d => (d as HTMLElement).dataset.section === id);
+    if (newIndex === -1) return;
+
+    if (label) {
+      label.classList.add('exiting');
+      setTimeout(() => {
+        label.textContent = sectionNames[id] || id;
+        label.classList.remove('exiting', 'entering');
+      }, 180);
+    }
+
+    dots.forEach(d => {
+      const el = d as HTMLElement;
+      const isActive = el.dataset.section === id;
+      el.classList.toggle('active', isActive);
+      el.style.opacity = isActive ? '0.6' : '0.15';
+      el.style.width = isActive ? '32px' : '14px';
+      el.style.height = isActive ? '2px' : '1px';
+    });
+
+    if (dotsWrap) {
+      dotsWrap.style.transform = `translateY(calc(-50% + ${getGroupOffset(newIndex)}px))`;
+    }
+    currentSection = id;
+  }
+
+  if (dotsWrap) {
+    dotsWrap.style.transform = `translateY(calc(-50% + ${getGroupOffset(0)}px))`;
+  }
+
+  const sections = document.querySelectorAll('section[id]');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        setActiveSection(entry.target.id);
+      }
+    });
+  }, { threshold: 0.05, rootMargin: '-40% 0px -40% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>

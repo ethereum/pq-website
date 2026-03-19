@@ -1,0 +1,82 @@
+<div class="text-center py-20 overflow-hidden max-w-content mx-auto fade-in" id="lockDivider">
+  <svg class="block mx-auto opacity-70 max-w-[480px] w-full h-auto" width="520" height="400" viewBox="0 0 520 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <style>
+      @keyframes orbit-lock { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+    <g id="lockBgLines" opacity="1">
+      <circle cx="260" cy="210" r="190" stroke="currentColor" stroke-width="0.6" opacity="0.05" fill="none" class="lock-bg"/>
+      <circle cx="260" cy="210" r="150" stroke="currentColor" stroke-width="0.5" opacity="0.04" fill="none" class="lock-bg"/>
+      <circle cx="260" cy="210" r="110" stroke="currentColor" stroke-width="0.4" opacity="0.03" fill="none" class="lock-bg"/>
+      <circle cx="260" cy="210" r="70" stroke="currentColor" stroke-width="0.4" opacity="0.02" fill="none" class="lock-bg"/>
+      <g stroke="currentColor" stroke-width="0.5" class="lock-bg-rays" opacity="0.05">
+        <line x1="260" y1="210" x2="260" y2="0"/><line x1="260" y1="210" x2="340" y2="5"/>
+        <line x1="260" y1="210" x2="415" y2="30"/><line x1="260" y1="210" x2="465" y2="80"/>
+        <line x1="260" y1="210" x2="490" y2="150"/><line x1="260" y1="210" x2="490" y2="210"/>
+        <line x1="260" y1="210" x2="490" y2="270"/><line x1="260" y1="210" x2="465" y2="340"/>
+        <line x1="260" y1="210" x2="415" y2="385"/><line x1="260" y1="210" x2="340" y2="400"/>
+        <line x1="260" y1="210" x2="260" y2="400"/><line x1="260" y1="210" x2="180" y2="400"/>
+        <line x1="260" y1="210" x2="105" y2="385"/><line x1="260" y1="210" x2="55" y2="340"/>
+        <line x1="260" y1="210" x2="30" y2="270"/><line x1="260" y1="210" x2="30" y2="210"/>
+        <line x1="260" y1="210" x2="30" y2="150"/><line x1="260" y1="210" x2="55" y2="80"/>
+        <line x1="260" y1="210" x2="105" y2="30"/><line x1="260" y1="210" x2="180" y2="5"/>
+        <line x1="260" y1="210" x2="380" y2="15"/><line x1="260" y1="210" x2="140" y2="15"/>
+        <line x1="260" y1="210" x2="445" y2="55"/><line x1="260" y1="210" x2="75" y2="55"/>
+        <line x1="260" y1="210" x2="445" y2="365"/><line x1="260" y1="210" x2="75" y2="365"/>
+        <line x1="260" y1="210" x2="300" y2="2"/><line x1="260" y1="210" x2="220" y2="2"/>
+        <line x1="260" y1="210" x2="300" y2="398"/><line x1="260" y1="210" x2="220" y2="398"/>
+        <line x1="260" y1="210" x2="480" y2="120"/><line x1="260" y1="210" x2="40" y2="120"/>
+        <line x1="260" y1="210" x2="480" y2="300"/><line x1="260" y1="210" x2="40" y2="300"/>
+      </g>
+      <g style="transform-origin: 260px 210px; animation: orbit-lock 45s linear infinite;">
+        <ellipse cx="260" cy="210" rx="170" ry="90" stroke="currentColor" stroke-width="0.5" opacity="0.06" fill="none" class="lock-bg"/>
+        <circle cx="430" cy="210" r="2.5" fill="currentColor" opacity="0.15"/>
+      </g>
+    </g>
+    <g stroke="currentColor" stroke-width="2.5" opacity="0.6">
+      <rect x="185" y="200" width="150" height="120" rx="6"/>
+      <path id="lockShackle" d="M210 200 V145 a50 50 0 0 1 100 0 V160" fill="none" stroke-width="3"/>
+      <circle cx="260" cy="250" r="12" fill="currentColor"/>
+      <line x1="260" y1="262" x2="260" y2="290" stroke-width="3"/>
+      <circle cx="260" cy="250" r="20" stroke-dasharray="4 6" stroke-width="1" opacity="0.25"/>
+      <circle cx="200" cy="215" r="3" fill="currentColor" opacity="0.2"/>
+      <circle cx="320" cy="215" r="3" fill="currentColor" opacity="0.2"/>
+      <circle cx="200" cy="305" r="3" fill="currentColor" opacity="0.2"/>
+      <circle cx="320" cy="305" r="3" fill="currentColor" opacity="0.2"/>
+    </g>
+    <g stroke="currentColor" stroke-width="1" opacity="0.15">
+      <line x1="195" y1="210" x2="325" y2="210"/>
+      <line x1="195" y1="310" x2="325" y2="310"/>
+    </g>
+  </svg>
+</div>
+
+<script>
+  const shackle = document.getElementById('lockShackle');
+  const divider = document.getElementById('lockDivider');
+  if (shackle && divider) {
+    const bgCircles = divider.querySelectorAll('.lock-bg');
+    const bgRays = divider.querySelector('.lock-bg-rays');
+
+    function updateLock() {
+      const rect = divider!.getBoundingClientRect();
+      const viewH = window.innerHeight;
+      const center = rect.top + rect.height / 2;
+      const progress = Math.max(0, Math.min(1, 1 - (center - viewH * 0.3) / (viewH * 0.5)));
+
+      const endY = 160 + progress * 40;
+      shackle!.setAttribute('d', `M210 200 V145 a50 50 0 0 1 100 0 V${endY.toFixed(1)}`);
+
+      bgCircles.forEach((c, i) => {
+        const base = 0.05 - i * 0.01;
+        const target = 0.35 - i * 0.05;
+        c.setAttribute('opacity', (base + progress * (target - base)).toFixed(3));
+      });
+      if (bgRays) {
+        bgRays.setAttribute('opacity', (0.05 + progress * 0.25).toFixed(3));
+      }
+    }
+
+    window.addEventListener('scroll', updateLock, { passive: true });
+    updateLock();
+  }
+</script>

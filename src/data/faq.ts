@@ -1,0 +1,95 @@
+export interface FaqQuestion {
+  question: string;
+  answer: string;
+}
+
+export interface FaqCategory {
+  title: string;
+  questions: FaqQuestion[];
+}
+
+export const faqDisclaimer = `The following FAQ reflects the perspective of the Post-Quantum team within the Ethereum Foundation's Protocol cluster. The answers represent the team's current research, analysis, and assessment as of early 2026. The Ethereum Foundation is a non-profit steward supporting the Ethereum ecosystem — it is not Ethereum itself, nor a central authority within the network. The Foundation does not set protocol direction; it coordinates, provides substrate, and offers context that helps anyone who shares its purpose to work together. There is a healthy diversity of views across EF teams and the wider Ethereum community. Protocol direction and upgrades are determined through open community governance processes (e.g., All Core Devs), not by any single team or organization. For more on the Foundation's role and principles, see the <a href="https://ethereum.foundation/ef-mandate.pdf" target="_blank">EF Mandate</a>.`;
+
+export const faqCategories: FaqCategory[] = [
+  {
+    title: 'Understanding the Threat',
+    questions: [
+      {
+        question: 'What cryptographic risk does quantum computing introduce for blockchains?',
+        answer: 'The risk is concentrated in public-key cryptography — specifically digital signatures (ECDSA, BLS) and key exchange mechanisms. A sufficiently powerful quantum computer running Shor\'s algorithm could recover private keys from public keys, enabling forged signatures — meaning theft and impersonation. For Ethereum, this primarily affects EOA keys (secp256k1/ECDSA) and validator keys (BLS). The realistic failure mode is stolen funds and impersonation, not rewriting finalized history. Past transactions and finalized blocks remain valid. Common misconceptions include confusing confidentiality risks with authentication risks. "Harvest now, decrypt later" mainly affects encrypted data, not blockchain signatures. Another frequent misunderstanding is that immediate migration to any post-quantum scheme is obviously safer — rushed deployment of immature cryptography can introduce more risk than it removes.',
+      },
+      {
+        question: 'When is a cryptographically relevant quantum computer likely to arrive?',
+        answer: 'Most engineering roadmaps place cryptographic relevance in the early-to-mid 2030s, assuming continued progress in error correction, qubit scaling, and manufacturing. Breaking elliptic-curve cryptography would require thousands of stable logical qubits and sustained fault-tolerant operation, far beyond current machines. Two factors make precise timelines uncertain. First, quantum computing is now increasingly an engineering challenge rather than a scientific one. Second, capability will likely emerge gradually: early machines may target a small number of high-value keys rather than break all encryption simultaneously. From a protocol perspective, the critical point is lead time. Upgrading decentralized global infrastructure takes many years. Even if a cryptographically relevant machine is 8–12 years away, preparation must happen now.',
+      },
+      {
+        question: 'How should we think about "harvest now, decrypt later" in the blockchain context?',
+        answer: 'In blockchains, this risk mainly affects confidentiality, not ownership. Blockchains are primarily integrity systems built on digital signatures, so recording transactions today does not enable retroactive theft of funds. Where this risk clearly applies is to encrypted data surrounding the ecosystem: private communications, privacy-preserving transaction systems, custody infrastructure, and sensitive off-chain data. For signatures and user funds, the risk is forward-looking. Once a cryptographically relevant quantum computer exists, exposed public keys could be used to derive private keys and authorize new transactions — but past transactions remain unaffected.',
+      },
+    ],
+  },
+  {
+    title: "Ethereum's Approach",
+    questions: [
+      {
+        question: 'Is quantum risk primarily a cryptography problem or a systems-design challenge?',
+        answer: 'For our team, this has never been framed purely as a problem but more as an opportunity to advance the state of the art in protocol design. Choosing a post-quantum algorithm is only part of the challenge. The harder parts include safely upgrading hundreds of millions of accounts, preventing the migration from introducing new bugs, avoiding new attack surfaces, maintaining performance, and coordinating ecosystem-wide adoption. This is why a parallel formal verification effort is critical. The Protocol Snarkification team at the Ethereum Foundation, led by Alex Hicks, is responsible for the zkEVM Formal Verification Project — a $20M initiative dedicated to formally verifying critical cryptographic components, including the SNARK primitives that underpin post-quantum signature aggregation. This work ensures that the machinery we build behaves exactly as mathematically defined, with no room for deviant execution.',
+      },
+      {
+        question: 'Why prioritize cryptographic agility over committing to a specific scheme now?',
+        answer: "Cryptographic agility avoids premature lock-in while uncertainty remains about which post-quantum schemes will prove secure, efficient, and deployable at global scale. Risks of committing too early include choosing a scheme later weakened by cryptanalysis, performance and DoS issues from large keys, implementation bugs in immature libraries, and lacking a safe rollback path. At the execution layer, account abstraction enables this agility: smart accounts can upgrade signature verification logic without protocol-level intervention. At the consensus layer, the situation is different — validator signature schemes must be far more stable and changed only when clearly necessary.",
+      },
+      {
+        question: 'How is work prioritized between execution layer and consensus layer?',
+        answer: 'Work advances on both fronts in parallel. At the execution layer: staged migration roadmap, account abstraction as the central upgrade strategy, evaluation of candidate schemes (Falcon, Dilithium, SPHINCS+), and emergency preparedness. On the consensus side: a new XMSS-based signature scheme, a Rust implementation (leanSig), a minimal zkVM for aggregation (leanMultisig), and an executable Python specification (leanSpec) currently used by approximately ten client teams building post-quantum consensus clients.',
+      },
+    ],
+  },
+  {
+    title: 'Attack Surface & Risk',
+    questions: [
+      {
+        question: 'Which risk surfaces are most concerning under future quantum capability?',
+        answer: "In order of priority: (1) User accounts (EOAs) — largest pool of value, public keys exposed after first transaction. (2) High-value operational keys — exchanges, bridges, custody hot wallets. (3) Governance and upgrade keys — admin multisigs controlling protocols. (4) Validator keys — affect consensus participation rather than directly holding assets. The common pattern is concentration of value or control behind exposed, long-lived public keys. The quantum threat does not place all ETH at equal risk — severity depends on migration progress when quantum hardware becomes available.",
+      },
+      {
+        question: 'What about long-dormant funds and abandoned wallets?',
+        answer: 'Accounts that have never revealed a public key are not directly exposed. However, the question of what should be done about funds that cannot or will not migrate is ultimately a community governance question. Two natural scenarios exist: do nothing, or freeze vulnerable coins. Unlike Bitcoin, where roughly 5% of the supply is associated with early address formats widely believed to be abandoned (including Satoshi\'s ~1M BTC), Ethereum\'s exposure is closer to 0.1%. This significantly smaller proportion makes the "do nothing" option much more viable for Ethereum than it would be for Bitcoin. Views vary widely within the community. The team\'s focus is on making migration paths as easy, inexpensive, and widely supported as possible — minimizing the pool of funds that remain unmigrated regardless of which governance path is ultimately chosen.',
+      },
+    ],
+  },
+  {
+    title: 'Implementation & Timeline',
+    questions: [
+      {
+        question: 'What is the expected timeline for a post-quantum transition?',
+        answer: 'No single fixed date. Based on our team\'s current assessment, a full transition for a network of Ethereum\'s scale spans roughly 5–7 years across three phases: (1) readiness and infrastructure, (2) gradual adoption, and (3) protocol-level consolidation. For detailed milestone placement, see <a href="https://strawmap.org" target="_blank">strawmap.org</a>.',
+      },
+      {
+        question: 'What are the main technical constraints limiting PQ deployment on-chain?',
+        answer: "Larger signatures increase bandwidth/storage. Verification is more computationally intensive. BLS's native aggregation has no post-quantum equivalent — SNARK-based methods are being developed. Implementation maturity requires careful auditing and formal verification. Current work focuses on aggregation, proof-based compression, and specialized precompiles to keep the effective on-chain footprint manageable.",
+      },
+      {
+        question: 'What are the economic trade-offs of migrating to post-quantum cryptography?',
+        answer: 'Larger signatures could increase gas costs. Heavier verification could raise validator operating costs. However, the transition is also an opportunity: SNARK-based aggregation and more efficient networking can offset heavier primitives and potentially improve decentralization. Early preparation is what enables this positive outcome.',
+      },
+    ],
+  },
+  {
+    title: 'Ecosystem & Broader Context',
+    questions: [
+      {
+        question: 'How do L2s and rollups need to upgrade for post-quantum security?',
+        answer: 'L2 preparedness means securing high-leverage trust points: operational keys (sequencer, admin), bridges and cross-chain messaging, user accounts (via account abstraction), and for zk-rollups, the proof system itself. L2 preparedness relies on upgrading every place where a small number of keys control large amounts of value, while preserving interoperability.',
+      },
+      {
+        question: 'How important is cross-chain coordination on post-quantum standards?',
+        answer: "Coordination matters most at chain interfaces — bridges, wallets, custodians, infrastructure providers. Incompatible mechanisms make shared components weak points. Shared standards for signatures, verification, and key management reduce friction. Protocol-level evolution will remain chain-specific. The most effective approach is layered coordination: shared standards where interoperability matters, independent implementation where protocol details differ.",
+      },
+      {
+        question: 'Does quantum computing create new opportunities for blockchains?',
+        answer: 'Yes. Moving to PQ cryptography forces cryptographic agility, reducing dependence on any single assumption. The need for efficient handling of larger objects is accelerating research into aggregation and proof-based compression — developed as open-source public goods. Integrating PQ cryptography also encourages redesigning networking and validation paths, creating opportunities to reduce protocol complexity rather than simply replacing one primitive with a heavier one.',
+      },
+    ],
+  },
+];

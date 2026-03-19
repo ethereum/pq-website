@@ -1,0 +1,59 @@
+<style>
+  @keyframes orbit-spin-1 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes orbit-spin-2 { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+  @keyframes orbit-spin-3 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes rays-pulse { 0%,100% { opacity: 0.18; } 50% { opacity: 0.35; } }
+  @keyframes core-pulse { 0%,100% { r: 24; } 50% { r: 27; } }
+  .orbital-svg { max-width: 480px; width: 100%; height: auto; display: block; margin: 0 auto; }
+  .orbit-group-1 { animation: orbit-spin-1 30s linear infinite; transform-origin: 250px 250px; }
+  .orbit-group-2 { animation: orbit-spin-2 45s linear infinite; transform-origin: 250px 250px; }
+  .orbit-group-3 { animation: orbit-spin-3 60s linear infinite; transform-origin: 250px 250px; }
+  .rays-group { animation: rays-pulse 8s ease-in-out infinite; }
+  .core-circle { animation: core-pulse 6s ease-in-out infinite; }
+</style>
+<svg class="orbital-svg" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g class="rays-group" stroke="currentColor" stroke-width="0.8" opacity="0.2">
+    <line x1="250" y1="250" x2="250" y2="30"/><line x1="250" y1="250" x2="283" y2="33"/>
+    <line x1="250" y1="250" x2="313" y2="43"/><line x1="250" y1="250" x2="339" y2="60"/>
+    <line x1="250" y1="250" x2="360" y2="83"/><line x1="250" y1="250" x2="376" y2="110"/>
+    <line x1="250" y1="250" x2="386" y2="140"/><line x1="250" y1="250" x2="393" y2="171"/>
+    <line x1="250" y1="250" x2="396" y2="204"/><line x1="250" y1="250" x2="470" y2="250"/>
+    <line x1="250" y1="250" x2="396" y2="296"/><line x1="250" y1="250" x2="393" y2="329"/>
+    <line x1="250" y1="250" x2="386" y2="360"/><line x1="250" y1="250" x2="376" y2="390"/>
+    <line x1="250" y1="250" x2="360" y2="417"/><line x1="250" y1="250" x2="339" y2="440"/>
+    <line x1="250" y1="250" x2="313" y2="457"/><line x1="250" y1="250" x2="283" y2="467"/>
+    <line x1="250" y1="250" x2="250" y2="470"/><line x1="250" y1="250" x2="217" y2="467"/>
+    <line x1="250" y1="250" x2="187" y2="457"/><line x1="250" y1="250" x2="161" y2="440"/>
+    <line x1="250" y1="250" x2="140" y2="417"/><line x1="250" y1="250" x2="124" y2="390"/>
+    <line x1="250" y1="250" x2="114" y2="360"/><line x1="250" y1="250" x2="107" y2="329"/>
+    <line x1="250" y1="250" x2="104" y2="296"/><line x1="250" y1="250" x2="30" y2="250"/>
+    <line x1="250" y1="250" x2="104" y2="204"/><line x1="250" y1="250" x2="107" y2="171"/>
+    <line x1="250" y1="250" x2="114" y2="140"/><line x1="250" y1="250" x2="124" y2="110"/>
+    <line x1="250" y1="250" x2="140" y2="83"/><line x1="250" y1="250" x2="161" y2="60"/>
+    <line x1="250" y1="250" x2="187" y2="43"/><line x1="250" y1="250" x2="217" y2="33"/>
+  </g>
+  <circle cx="250" cy="250" r="140" stroke="currentColor" stroke-width="2.5" opacity="0.5"/>
+  <circle cx="250" cy="250" r="100" stroke="currentColor" stroke-width="2" opacity="0.35"/>
+  <circle cx="250" cy="250" r="65" stroke="currentColor" stroke-width="1.5" opacity="0.25"/>
+  <circle cx="250" cy="250" r="40" stroke="currentColor" stroke-width="1" opacity="0.15"/>
+  <g class="orbit-group-1">
+    <ellipse cx="250" cy="250" rx="180" ry="90" stroke="currentColor" stroke-width="2.5" opacity="0.6" transform="rotate(25 250 250)"/>
+    <circle cx="430" cy="250" r="4" fill="currentColor" opacity="0.5" transform="rotate(25 250 250)"/>
+  </g>
+  <g class="orbit-group-2">
+    <ellipse cx="250" cy="250" rx="170" ry="85" stroke="currentColor" stroke-width="2.5" opacity="0.5" transform="rotate(-30 250 250)"/>
+    <circle cx="80" cy="250" r="3.5" fill="currentColor" opacity="0.4" transform="rotate(-30 250 250)"/>
+  </g>
+  <g class="orbit-group-3">
+    <ellipse cx="250" cy="250" rx="160" ry="75" stroke="currentColor" stroke-width="2" opacity="0.4" transform="rotate(70 250 250)"/>
+    <circle cx="410" cy="250" r="3" fill="currentColor" opacity="0.35" transform="rotate(70 250 250)"/>
+  </g>
+  <circle cx="250" cy="250" r="34" stroke="currentColor" stroke-width="0.5" opacity="0.1"/>
+  <circle cx="250" cy="250" r="30" fill="currentColor" opacity="0.06"/>
+  <circle class="core-circle" cx="250" cy="250" r="24" fill="currentColor" opacity="0.7"/>
+  <g stroke="currentColor" fill="none" stroke-width="1.2" opacity="0.9">
+    <path d="M250 228 L240 248 L250 244 L260 248 Z"/>
+    <path d="M250 272 L240 252 L250 256 L260 252 Z"/>
+    <line x1="238" y1="250" x2="262" y2="250" stroke-width="0.6" opacity="0.5"/>
+  </g>
+</svg>

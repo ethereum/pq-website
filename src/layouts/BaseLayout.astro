@@ -1,0 +1,27 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Securing Ethereum for the post-quantum era' } = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <BaseHead title={title} description={description} />
+    <script is:inline>
+      (function() {
+        const saved = localStorage.getItem('pq-theme');
+        if (saved) document.documentElement.setAttribute('data-theme', saved);
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,41 @@
+---
+import PageLayout from './PageLayout.astro';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    date: string;
+    excerpt: string;
+    tags: string[];
+  };
+}
+
+const { frontmatter } = Astro.props;
+const formattedDate = new Date(frontmatter.date).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<PageLayout title={`${frontmatter.title} — PQ`} activeNav="blog">
+  <div class="max-w-content-narrow mx-auto px-5 md:px-8">
+    <div class="pt-12 mb-8">
+      <a href="/blog" class="font-mono text-mono-sm tracking-[0.1em] uppercase text-text-secondary hover:text-text no-underline">&larr; Back to Blog</a>
+    </div>
+    <article>
+      <header class="mb-16 fade-in">
+        <p class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-3">{formattedDate}</p>
+        <h1 class="font-serif text-page-title font-normal mb-6">{frontmatter.title}</h1>
+        <div class="flex gap-3 flex-wrap">
+          {frontmatter.tags.map(tag => (
+            <span class="font-mono text-mono-xs font-medium tracking-[0.12em] uppercase text-text-secondary border border-line px-2.5 py-1">{tag}</span>
+          ))}
+        </div>
+      </header>
+      <div class="prose fade-in">
+        <slot />
+      </div>
+    </article>
+  </div>
+</PageLayout>

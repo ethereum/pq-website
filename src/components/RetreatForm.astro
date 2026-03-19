@@ -1,0 +1,38 @@
+<div class="mt-[72px] max-w-content-form fade-in">
+  <form id="retreatForm">
+    <div class="mb-8">
+      <label class="block font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-2" for="name">Name</label>
+      <input class="w-full bg-transparent border-none border-b border-line py-2.5 font-body-serif text-[16px] text-text outline-none transition-colors focus:border-b-text rounded-none appearance-none" type="text" id="name" name="name" required>
+    </div>
+    <div class="mb-8">
+      <label class="block font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-2" for="org">Organization</label>
+      <input class="w-full bg-transparent border-none border-b border-line py-2.5 font-body-serif text-[16px] text-text outline-none transition-colors focus:border-b-text rounded-none appearance-none" type="text" id="org" name="org">
+    </div>
+    <div class="mb-8">
+      <label class="block font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-2" for="email">Email</label>
+      <input class="w-full bg-transparent border-none border-b border-line py-2.5 font-body-serif text-[16px] text-text outline-none transition-colors focus:border-b-text rounded-none appearance-none" type="email" id="email" name="email" required>
+    </div>
+    <div class="mb-8">
+      <label class="block font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-2" for="track">Track Preference</label>
+      <select class="w-full bg-transparent border-none border-b border-line py-2.5 font-body-serif text-[16px] text-text outline-none transition-colors focus:border-b-text rounded-none appearance-none cursor-pointer" id="track" name="track" required>
+        <option value="" disabled selected>Select a track</option>
+        <option value="researcher">Researcher</option>
+        <option value="developer">Developer</option>
+        <option value="institutional">Institutional</option>
+      </select>
+    </div>
+    <div class="mb-8">
+      <label class="block font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-2" for="desc">Brief Description (optional)</label>
+      <textarea class="w-full bg-transparent border-none border-b border-line py-2.5 font-body-serif text-[16px] text-text outline-none transition-colors focus:border-b-text rounded-none resize-y min-h-[80px]" id="desc" name="desc"></textarea>
+    </div>
+    <button class="font-mono text-mono-sm font-medium tracking-[0.15em] uppercase bg-text text-bg border-none py-3.5 px-10 cursor-pointer hover:opacity-80 transition-opacity" type="submit">Register Interest</button>
+  </form>
+  <p class="mt-8 font-body-serif text-sm text-text-secondary italic">Space is limited. For questions or to discuss the retreat, contact <a href="mailto:will@ethereum.org" class="text-text-secondary">will@ethereum.org</a>.</p>
+</div>
+
+<script>
+  document.getElementById('retreatForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    alert('Registration submitted. Thank you!');
+  });
+</script>

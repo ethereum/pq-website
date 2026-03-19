@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import SideNav from '../components/SideNav.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import LayerItem from '../components/LayerItem.astro';
+import ResourceItem from '../components/ResourceItem.astro';
+import RoadmapTable from '../components/RoadmapTable.astro';
+import TrackItem from '../components/TrackItem.astro';
+import RetreatForm from '../components/RetreatForm.astro';
+import FaqItem from '../components/FaqItem.astro';
+import FaqCategory from '../components/FaqCategory.astro';
+import OrbitalHero from '../assets/svg/OrbitalHero.astro';
+import LockIllustration from '../assets/svg/LockIllustration.astro';
+import TimelineSvg from '../assets/svg/TimelineSvg.astro';
+import MeshNetwork from '../assets/svg/MeshNetwork.astro';
+import CambridgeSkyline from '../assets/svg/CambridgeSkyline.astro';
+import { resources } from '../data/resources';
+import { faqCategories, faqDisclaimer } from '../data/faq';
+---
+
+<BaseLayout title="pq.ethereum.org — Ethereum & Post-Quantum Security">
+  <Nav activeNav="home" />
+  <SideNav />
+
+  <!-- HERO -->
+  <section class="pt-16 md:pt-24 pb-20 text-center" id="start">
+    <h1 class="font-serif text-hero md:text-hero-md font-normal leading-[0.95] tracking-[-0.02em] mb-8 text-center px-2 md:px-6 fade-in">
+      <span class="whitespace-nowrap">Ethereum &amp;</span><br />
+      <span class="whitespace-nowrap">Post-Quantum</span><br />
+      Security
+    </h1>
+    <p class="font-mono text-mono-sm font-normal tracking-[0.2em] uppercase text-text-secondary mb-12 md:mb-20 fade-in">
+      Securing the protocol for the next century and beyond.
+    </p>
+    <div class="mb-20 fade-in">
+      <OrbitalHero />
+    </div>
+  </section>
+
+  <!-- OVERVIEW -->
+  <section class="py-16 md:py-24" id="overview" style="padding-top:80px;">
+    <div class="max-w-content mx-auto px-5 md:px-8 fade-in">
+      <SectionLabel text="Overview" />
+    </div>
+    <div class="max-w-content mx-auto px-5 md:px-8 fade-in">
+      <p class="font-body-serif text-body mb-6">Ethereum is designed to serve as resilient, self-sovereign infrastructure — not for decades, but for centuries. Security is one of its non-negotiable properties: things must do what they claim to do, no more and no less. That commitment extends to ensuring Ethereum can withstand fundamental shifts in how the universe processes information.</p>
+      <p class="font-body-serif text-body mb-6">Quantum computing will eventually break the public-key cryptography that secures ownership, authentication, and consensus across all digital systems. We do not believe a cryptographically relevant quantum computer is imminent. But migrating a decentralized, global protocol takes years of coordination, engineering, and formal verification. The work must begin well before the threat arrives.</p>
+      <p class="font-body-serif text-body mb-6">Ethereum's approach is grounded in cryptographic agility — the ability to upgrade core primitives without destabilizing the network — and in treating this transition as an opportunity to strengthen the protocol's security, simplicity, and decentralization.</p>
+      <p class="font-body-serif text-[15px] italic text-text-secondary mt-10 mb-10">This page outlines the post-quantum work underway across the Ethereum protocol, maintained by the Post-Quantum team within the Ethereum Foundation's Protocol cluster.</p>
+      <div class="flex gap-10 justify-center mt-12 max-[480px]:flex-col max-[480px]:gap-5">
+        <a href="#roadmap" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View Roadmap</a>
+        <a href="#faq" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">Explore FAQ</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCK ILLUSTRATION -->
+  <LockIllustration />
+
+  <!-- PROTOCOL LAYERS -->
+  <section class="py-16 md:py-24" id="layers">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionLabel text="Protocol Layers" />
+      <div class="max-w-content-narrow mb-16 fade-in">
+        <p class="font-body-serif text-body">Post-quantum considerations touch every layer of the Ethereum protocol. The transition is not a single event — it is a coordinated, multi-layer migration that will unfold over years.</p>
+      </div>
+      <LayerItem
+        label="Execution Layer"
+        description="Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via precompiles (EIP-8051 for ML-DSA/Dilithium, EIP-8052 for Falcon) and supporting gradual, opt-in migration paths."
+        roadmapNote="Roadmap: PQ sig precompiles (J*) &rarr; PQ sig aggregation (M*) &rarr; PQ transactions (longer term)"
+      />
+      <LayerItem
+        label="Consensus Layer"
+        description="Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (XMSS/LeanSig) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability."
+        roadmapNote="Roadmap: PQ key registry (I*) &rarr; PQ attestations + real-time CL proofs (L*) &rarr; full PQ consensus (longer term)"
+      />
+      <LayerItem
+        label="Data Layer"
+        description="Securing data availability with post-quantum cryptography for proof-based aggregation and post-quantum blob handling."
+        roadmapNote="Roadmap: leanVM (L*) &rarr; PQ blobs (M*)"
+      />
+      <div class="mt-12 fade-in">
+        <a href="https://strawmap.org" target="_blank" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View Full Roadmap &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section class="py-16 md:py-24" id="roadmap">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionLabel text="Roadmap" />
+      <div class="max-w-content-narrow mb-16 fade-in">
+        <p class="font-body-serif text-body">The EF Protocol Architecture team maintains a living roadmap reflecting rough directional consensus across EF Architecture. Post-quantum milestones are integrated across all three protocol layers — consensus, data, and execution.</p>
+      </div>
+      <div class="fade-in mb-12">
+        <TimelineSvg />
+      </div>
+      <RoadmapTable />
+      <p class="italic text-sm text-text-secondary mt-10 leading-[1.7] fade-in">The roadmap reflects rough consensus within EF Architecture and is subject to change as research, implementation, and community governance evolve. Final protocol direction is determined through Ethereum's open governance processes (e.g., All Core Devs). For the full roadmap, visit <a href="https://strawmap.org" target="_blank">strawmap.org</a>.</p>
+      <div class="mt-12 fade-in">
+        <a href="https://strawmap.org" target="_blank" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View Full Roadmap at strawmap.org &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESOURCES -->
+  <section class="py-16 md:py-24" id="resources">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionLabel text="Resources" />
+      <MeshNetwork />
+      <p class="font-body-serif text-[15px] italic text-text-secondary mb-10 fade-in">All post-quantum work is developed as open-source public goods.</p>
+      <div class="fade-in">
+        {resources.map(r => (
+          <ResourceItem label={r.label} href={r.href} description={r.description} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- FAQ -->
+  <section class="py-16 md:py-24" id="faq">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionLabel text="Frequently Asked Questions" />
+      <p class="font-mono text-[11px] font-semibold tracking-[0.15em] uppercase text-text-secondary mb-3 fade-in">Disclaimer</p>
+      <p class="italic text-[13px] text-text-secondary leading-[1.7] mb-8 fade-in" set:html={faqDisclaimer} />
+      {faqCategories.map((cat, i) => (
+        <>
+          <FaqCategory title={cat.title} first={i === 0} />
+          {cat.questions.map(q => (
+            <FaqItem question={q.question} answer={q.answer} />
+          ))}
+        </>
+      ))}
+    </div>
+  </section>
+
+  <!-- RETREAT -->
+  <section class="py-16 md:py-24" id="retreat">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionLabel text="Retreat" />
+      <CambridgeSkyline />
+      <h2 class="font-serif text-section-title font-normal mb-4 fade-in">2nd Annual Post-Quantum<br />Research Retreat</h2>
+      <p class="font-mono text-mono-sm tracking-[0.15em] uppercase text-text-secondary mb-10 fade-in">Cambridge, UK &nbsp;&middot;&nbsp; October 9&ndash;12, 2026</p>
+      <p class="font-body-serif text-body max-w-content-narrow mb-14 fade-in">Building on the success of the inaugural retreat, we are convening researchers, developers, and institutional stakeholders for a focused week of collaboration on post-quantum cryptography and its implications for decentralized systems.</p>
+      <div class="fade-in">
+        <TrackItem label="Researcher Track" description="Cryptographic foundations, new signature schemes, formal verification, and open research problems" />
+        <TrackItem label="Developer Track" description="Implementation challenges, multi-client interoperability, devnet engineering, and aggregation systems" />
+        <TrackItem label="Institutional Track" description="Threat modeling, migration planning, and post-quantum risk assessment for organizations building on or investing in decentralized infrastructure" />
+      </div>
+      <RetreatForm />
+    </div>
+  </section>
+
+  <hr />
+  <Footer />
+
+  <script>
+    // FAQ toggle
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.closest('.faq-item')?.classList.toggle('open');
+      });
+    });
+
+    // Scroll fade-in
+    const elements = document.querySelectorAll('.fade-in');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    elements.forEach(el => observer.observe(el));
+  </script>
+</BaseLayout>

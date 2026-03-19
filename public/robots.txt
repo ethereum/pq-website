@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pq.ethereum.org/sitemap-index.xml

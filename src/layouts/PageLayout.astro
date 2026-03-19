@@ -1,0 +1,33 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  activeNav?: string;
+  showSideNav?: boolean;
+}
+
+const { title, description, activeNav, showSideNav = false } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <Nav activeNav={activeNav} />
+  <slot />
+  <hr />
+  <Footer />
+  <script>
+    const elements = document.querySelectorAll('.fade-in');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    elements.forEach(el => observer.observe(el));
+  </script>
+</BaseLayout>

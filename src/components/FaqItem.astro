@@ -1,0 +1,18 @@
+---
+interface Props {
+  question: string;
+  answer: string;
+}
+
+const { question, answer } = Astro.props;
+---
+
+<div class="faq-item border-b border-line fade-in">
+  <button class="faq-question flex justify-between items-start gap-5 py-5 cursor-pointer font-body-serif text-body leading-[1.5] bg-transparent border-none w-full text-left text-text hover:text-text-secondary" type="button">
+    <span>{question}</span>
+    <span class="faq-toggle font-mono text-lg shrink-0 w-6 text-center transition-transform select-none">+</span>
+  </button>
+  <div class="faq-answer">
+    <div class="pb-7 font-body-serif text-[15px] leading-[1.8] text-text-secondary max-w-[640px]" set:html={answer} />
+  </div>
+</div>

@@ -1,0 +1,15 @@
+---
+interface Props {
+  label: string;
+  description: string;
+  roadmapNote: string;
+}
+
+const { label, description, roadmapNote } = Astro.props;
+---
+
+<div class="mb-14 fade-in">
+  <p class="font-mono text-mono-sm font-semibold tracking-[0.15em] uppercase mb-3">{label}</p>
+  <p class="font-body-serif text-[16px] leading-[1.8] mb-3" set:html={description} />
+  <p class="font-mono text-mono-sm text-text-secondary leading-[1.6]" set:html={roadmapNote} />
+</div>

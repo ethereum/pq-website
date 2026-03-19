@@ -1,0 +1,52 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  activeNav?: string;
+}
+
+const { activeNav = '' } = Astro.props;
+---
+
+<nav class="sticky top-0 z-[100] bg-bg border-b border-line px-5 md:px-10 h-14 flex items-center justify-between" style="background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px); background-size: 24px 24px; background-position: 12px 12px;">
+  <a href="/" class="font-mono text-[13px] font-semibold tracking-[0.15em] uppercase no-underline text-text">Post-Quantum Ethereum</a>
+  <button class="md:hidden bg-transparent border-none font-mono text-lg cursor-pointer text-text" id="mobileToggle" aria-label="Toggle menu">+</button>
+  <div class="flex items-center gap-0">
+    <ul class="hidden md:flex gap-8 list-none nav-links" id="navLinks">
+      <li><a href="/" class:list={['font-mono text-label font-medium uppercase no-underline opacity-70 hover:opacity-100 transition-opacity', { 'opacity-100 [text-decoration:overline] [text-decoration-thickness:1px] [text-underline-offset:4px]': activeNav === 'home' }]}>Home</a></li>
+      <li><a href="/blog" class:list={['font-mono text-label font-medium uppercase no-underline opacity-70 hover:opacity-100 transition-opacity', { 'opacity-100 [text-decoration:overline] [text-decoration-thickness:1px] [text-underline-offset:4px]': activeNav === 'blog' }]}>Blog</a></li>
+      <li><a href="https://strawmap.org" target="_blank" class="font-mono text-label font-medium uppercase no-underline opacity-70 hover:opacity-100 transition-opacity">Protocol Roadmap <span class="text-[1.3em] leading-none align-[-0.05em]">&nearr;</span></a></li>
+      <li><a href="/#retreat" class="font-mono text-label font-medium uppercase no-underline opacity-100 border border-text px-3.5 py-[5px] hover:bg-text hover:text-bg transition-all">Get in Touch</a></li>
+    </ul>
+    <ThemeToggle />
+  </div>
+</nav>
+
+<style>
+  @media (max-width: 767px) {
+    .nav-links {
+      display: none;
+      position: absolute;
+      top: 56px;
+      left: 0;
+      right: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      flex-direction: column;
+      padding: 20px;
+      gap: 16px;
+    }
+    .nav-links.open {
+      display: flex;
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.getElementById('mobileToggle');
+  const links = document.getElementById('navLinks');
+  toggle?.addEventListener('click', () => links?.classList.toggle('open'));
+  links?.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => links?.classList.remove('open'));
+  });
+</script>
