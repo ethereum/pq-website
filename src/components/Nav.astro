@@ -9,10 +9,21 @@ const { activeNav = '' } = Astro.props;
 ---
 
 <nav class="sticky top-0 z-[100] bg-bg/[0.97] backdrop-blur-md border-b border-line px-5 md:px-10 h-14 flex items-center justify-between">
-  <a href="/" class="font-mono text-[13px] font-semibold tracking-[0.15em] uppercase no-underline text-text">Post-Quantum Ethereum</a>
-  <button class="md:hidden bg-transparent border-none font-mono text-lg cursor-pointer text-text" id="mobileToggle" aria-label="Toggle menu">+</button>
+  <!-- Mobile: hamburger left -->
+  <button class="md:hidden bg-transparent border-none cursor-pointer text-text p-1" id="mobileToggle" aria-label="Toggle menu">
+    <svg class="hamburger-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <line class="hamburger-top" x1="3" y1="6" x2="21" y2="6" />
+      <line class="hamburger-mid" x1="3" y1="12" x2="21" y2="12" />
+      <line class="hamburger-bot" x1="3" y1="18" x2="21" y2="18" />
+    </svg>
+  </button>
+
+  <!-- Logo: centered on mobile, left on desktop -->
+  <a href="/" class="font-mono text-[13px] font-semibold tracking-[0.15em] uppercase no-underline text-text md:order-none absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0">Post-Quantum Ethereum</a>
+
+  <!-- Desktop nav + theme toggle -->
   <div class="flex items-center gap-0">
-    <ul class="hidden md:flex gap-8 list-none nav-links relative" id="navLinks">
+    <ul class="hidden md:flex gap-5 list-none nav-links relative" id="navLinks">
       <li><a href="/" class:list={['nav-item font-mono text-label font-medium uppercase no-underline hover:opacity-100 transition-opacity relative', activeNav === 'home' ? 'active opacity-100' : 'opacity-70']}>Home</a></li>
       <li><a href="/blog" class:list={['nav-item font-mono text-label font-medium uppercase no-underline hover:opacity-100 transition-opacity relative', activeNav === 'blog' ? 'active opacity-100' : 'opacity-70']}>Blog</a></li>
       <li><a href="https://strawmap.org" target="_blank" class="nav-item font-mono text-label font-medium uppercase no-underline opacity-70 hover:opacity-100 transition-opacity relative">Protocol Roadmap <span class="text-[1.3em] leading-none align-[-0.05em]">&nearr;</span></a></li>
@@ -38,9 +49,26 @@ const { activeNav = '' } = Astro.props;
     opacity: 1;
   }
 
+  /* Hamburger → X animation */
+  .hamburger-top, .hamburger-mid, .hamburger-bot {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    transform-origin: center;
+  }
+
+  .hamburger-open .hamburger-top {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  .hamburger-open .hamburger-mid {
+    opacity: 0;
+  }
+
+  .hamburger-open .hamburger-bot {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
   @media (max-width: 767px) {
     .nav-links {
-      display: none;
       position: absolute;
       top: 56px;
       left: 0;
@@ -48,11 +76,23 @@ const { activeNav = '' } = Astro.props;
       background: var(--bg);
       border-bottom: 1px solid var(--line);
       flex-direction: column;
+      padding: 0 20px;
+      gap: 0;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      display: flex;
+      transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, padding 0.35s ease;
+    }
+    .nav-links.open {
+      max-height: 320px;
+      opacity: 1;
       padding: 20px;
       gap: 16px;
     }
-    .nav-links.open {
-      display: flex;
+    .nav-links a {
+      font-size: 14px !important;
+      letter-spacing: 0.12em !important;
     }
     .nav-underline {
       display: none;
@@ -65,10 +105,17 @@ const { activeNav = '' } = Astro.props;
   const links = document.getElementById('navLinks');
   const underline = document.getElementById('navUnderline');
   const navItems = document.querySelectorAll('.nav-item');
+  const hamburger = toggle?.querySelector('.hamburger-icon');
 
-  toggle?.addEventListener('click', () => links?.classList.toggle('open'));
+  toggle?.addEventListener('click', () => {
+    links?.classList.toggle('open');
+    hamburger?.classList.toggle('hamburger-open');
+  });
   links?.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => links?.classList.remove('open'));
+    link.addEventListener('click', () => {
+      links?.classList.remove('open');
+      hamburger?.classList.remove('hamburger-open');
+    });
   });
 
   if (underline && links) {
@@ -80,18 +127,15 @@ const { activeNav = '' } = Astro.props;
       underline!.classList.add('visible');
     }
 
-    // Position on active item initially
     const activeItem = document.querySelector('.nav-item.active');
     if (activeItem) {
       moveUnderline(activeItem);
     }
 
-    // Slide to hovered item
     navItems.forEach(item => {
       item.addEventListener('mouseenter', () => moveUnderline(item));
     });
 
-    // Return to active item on mouse leave
     links.addEventListener('mouseleave', () => {
       const active = document.querySelector('.nav-item.active');
       if (active) {
