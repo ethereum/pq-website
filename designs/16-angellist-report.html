@@ -17,21 +17,46 @@
 --font-body:'Inter',sans-serif;
 --font-mono:'DM Mono',monospace;
 }
+[data-theme="light"]{
+--bg:#F5F3EE;--bg-card:#FFFFFF;--border:#ddd9d0;
+--accent:#7B5EA7;--accent-light:#9B7FCC;--accent-dim:rgba(123,94,167,.1);
+--white:#1a1a1a;--muted:#6B6B6B;--dark-text:#F5F3EE;
+}
 html{scroll-behavior:smooth;scrollbar-color:var(--border) var(--bg)}
 body{background:var(--bg);color:var(--white);font-family:var(--font-body);font-weight:400;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 ::selection{background:var(--accent);color:var(--bg)}
 
-/* Side Navigation */
-.side-nav{position:fixed;left:0;top:0;width:64px;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;z-index:1000;padding:20px 0}
-.side-nav .brand{position:absolute;top:28px;writing-mode:vertical-rl;text-orientation:mixed;font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);transform:rotate(180deg)}
-.side-nav a{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .3s ease;position:relative}
-.side-nav a.active{background:var(--accent);box-shadow:0 0 12px rgba(168,123,240,.5)}
-.side-nav a:hover{background:var(--accent-light)}
-.side-nav a .tooltip{position:absolute;left:24px;top:50%;transform:translateY(-50%);background:var(--bg-card);border:1px solid var(--border);padding:4px 12px;border-radius:4px;font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
-.side-nav a:hover .tooltip{opacity:1}
+/* Top Navigation */
+.nav{position:sticky;top:0;z-index:1000;border-bottom:1px solid var(--border);padding:0 48px;height:64px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(0,29,33,.9)}
+[data-theme="light"] .nav{background:rgba(245,243,238,.9)}
+.nav-wordmark{font-family:var(--font-display);font-size:18px;font-weight:600;letter-spacing:-0.02em;text-decoration:none;color:var(--white)}
+.nav-links{display:flex;gap:28px;list-style:none;align-items:center}
+.nav-links a{font-family:var(--font-body);font-size:13px;font-weight:400;text-decoration:none;color:var(--muted);transition:color .2s}
+.nav-links a:hover{color:var(--white)}
+.nav-links a.nav-active{color:var(--white);border-top:2px solid var(--accent);padding-top:2px}
+.nav-links a.nav-cta{color:#FFFFFF;background:var(--accent);padding:8px 20px;border-radius:0;font-weight:500;transition:background .2s,opacity .2s}
+.nav-links a.nav-cta:hover{opacity:.85}
+.theme-toggle{background:none;border:1px solid var(--border);border-radius:0;cursor:pointer;color:var(--muted);padding:7px;margin-left:20px;display:flex;align-items:center;justify-content:center;transition:color .2s,border-color .2s}
+.theme-toggle:hover{color:var(--white);border-color:var(--muted)}
+.icon-sun{display:block}
+.icon-moon{display:none}
+[data-theme="light"] .icon-sun{display:none}
+[data-theme="light"] .icon-moon{display:block}
+
+/* Side Indicators */
+.side-indicator-label{position:fixed;left:64px;top:50%;transform:translateY(-50%);z-index:99;font-family:var(--font-mono);font-size:10px;font-weight:400;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;pointer-events:none;height:1.4em;overflow:hidden}
+.side-indicator-text{display:block;transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .35s ease}
+.side-indicator-text.exiting{transform:translateY(-110%);opacity:0}
+.side-indicator-text.entering{transform:translateY(110%);opacity:0}
+.side-dots{position:fixed;left:24px;top:50%;z-index:98;display:flex;flex-direction:column;gap:12px;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.side-dot{display:block;width:14px;height:1px;background:var(--muted);opacity:.15;transition:opacity .3s,width .3s;cursor:pointer;pointer-events:auto;text-decoration:none}
+.side-dot:hover{opacity:.4;width:20px}
+.side-dot.active{opacity:.6;width:32px;height:2px;background:var(--accent)}
+@media(max-width:1100px){.side-indicator-label{display:none}.side-dots{display:none}}
+@media(max-width:768px){.nav{padding:0 20px}.nav-links{gap:20px}}
 
 /* Main content */
-main{margin-left:64px}
+main{margin-left:0}
 
 /* Section base */
 section{position:relative;padding:100px 80px;overflow:hidden}
@@ -88,11 +113,11 @@ section{position:relative;padding:100px 80px;overflow:hidden}
 .layers-header h2{font-family:var(--font-display);font-size:clamp(36px,5vw,64px);font-weight:300;line-height:1.1;margin-bottom:16px;letter-spacing:-1px}
 .layers-header p{font-size:18px;color:var(--muted);max-width:600px}
 .layer-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.layer-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:40px;transition:all .4s ease;position:relative;overflow:hidden}
-.layer-card:hover{border-color:var(--accent);box-shadow:0 0 40px rgba(168,123,240,.08)}
-.layer-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .4s}
-.layer-card:hover::after{opacity:1}
-.layer-tag{display:inline-block;font-family:var(--font-mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);padding:4px 12px;border-radius:20px;margin-bottom:20px}
+.layer-card{background:transparent;border:1px solid var(--border);border-radius:0;padding:40px;position:relative;overflow:hidden}
+.layer-card:hover{}
+.layer-card::after{display:none}
+.layer-card:hover::after{}
+.layer-tag{display:inline-block;font-family:var(--font-mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);padding:4px 12px;border-radius:0;margin-bottom:20px}
 .layer-card h3{font-family:var(--font-display);font-size:24px;font-weight:500;margin-bottom:16px}
 .layer-card p{font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:12px}
 .layer-card .tech-list{list-style:none;padding:0;margin-top:16px}
@@ -108,39 +133,42 @@ section{position:relative;padding:100px 80px;overflow:hidden}
 .timeline::before{content:'';position:absolute;left:35px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--accent),var(--border) 80%,transparent)}
 .timeline-item{position:relative;padding:0 0 64px 0}
 .timeline-item:last-child{padding-bottom:0}
-.timeline-dot{position:absolute;left:-53px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);transition:all .4s;z-index:1}
+.timeline-dot{position:absolute;left:-53px;top:8px;width:14px;height:14px;border-radius:0;background:var(--bg);border:2px solid var(--accent);transition:all .4s;z-index:1}
 .timeline-item.visible .timeline-dot{background:var(--accent);box-shadow:0 0 20px rgba(168,123,240,.4)}
 .timeline-fork{font-family:var(--font-mono);font-size:13px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;font-weight:500}
 .timeline-title{font-family:var(--font-display);font-size:22px;font-weight:500;margin-bottom:8px}
-.timeline-layer-tag{display:inline-block;font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);background:rgba(139,168,173,.1);padding:3px 10px;border-radius:12px;margin-bottom:12px}
+.timeline-layer-tag{display:inline-block;font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);background:rgba(139,168,173,.1);padding:3px 10px;border-radius:0;margin-bottom:12px}
 .timeline-desc{font-size:14px;color:var(--muted);line-height:1.7;max-width:600px}
-.roadmap-caveat{margin-top:80px;padding:32px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;font-size:13px;color:var(--muted);line-height:1.8}
+.roadmap-caveat{margin-top:80px;padding:32px;background:var(--bg-card);border:1px solid var(--border);border-radius:0;font-size:13px;color:var(--muted);line-height:1.8}
 .roadmap-caveat a{color:var(--accent-light);text-decoration:underline;text-underline-offset:3px}
 
 /* ===================== RESOURCES ===================== */
 #resources{padding-top:120px;padding-bottom:120px}
 .resources-header{margin-bottom:64px}
 .resources-header h2{font-family:var(--font-display);font-size:clamp(36px,5vw,64px);font-weight:300;line-height:1.1;letter-spacing:-1px;margin-bottom:16px}
-.resources-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.resource-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:32px;display:flex;flex-direction:column;transition:all .3s;cursor:pointer;text-decoration:none;color:inherit;position:relative;overflow:hidden}
-.resource-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.3)}
-.resource-cat{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
-.resource-card h4{font-family:var(--font-display);font-size:18px;font-weight:500;margin-bottom:8px;transition:color .3s}
-.resource-card:hover h4{color:var(--accent-light)}
-.resource-card p{font-size:13px;color:var(--muted);line-height:1.6;flex:1;margin-bottom:16px}
-.resource-arrow{font-size:20px;color:var(--accent);align-self:flex-end;transition:transform .3s}
-.resource-card:hover .resource-arrow{transform:translateX(4px)}
+.resources-topics{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:48px}
+.resource-topic-label{font-family:var(--font-mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.resource-list{list-style:none}
+.resource-list li{padding:10px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:2px}
+.resource-list li:last-child{border-bottom:none}
+.resource-list a{font-family:var(--font-display);font-size:15px;font-weight:500;color:var(--white);text-decoration:none;transition:color .2s;display:flex;align-items:center;gap:6px}
+.resource-list a:hover{color:var(--accent)}
+.resource-list a span{font-size:.85em;opacity:.4}
+.resource-desc{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+@media(max-width:768px){.resources-topics{grid-template-columns:1fr;gap:32px}}
 
 /* ===================== FAQ ===================== */
 #faq{padding-top:120px;padding-bottom:120px;background:var(--bg)}
 .faq-header{margin-bottom:24px}
 .faq-header h2{font-family:var(--font-display);font-size:clamp(36px,5vw,64px);font-weight:300;line-height:1.1;letter-spacing:-1px;margin-bottom:16px}
-.faq-disclaimer{font-size:13px;color:var(--muted);line-height:1.8;max-width:800px;margin-bottom:64px;padding:24px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px}
+.faq-disclaimer-title{font-family:var(--font-mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.faq-disclaimer{font-size:13px;color:var(--muted);line-height:1.8;max-width:800px;margin-bottom:64px}
+.faq-disclaimer a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .faq-category{font-family:var(--font-mono);font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-top:48px;margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid var(--border)}
 .faq-item{border-bottom:1px solid var(--border)}
 .faq-question{display:flex;justify-content:space-between;align-items:center;padding:24px 0;cursor:pointer;gap:24px;user-select:none}
 .faq-question h4{font-family:var(--font-display);font-size:17px;font-weight:400;line-height:1.4;flex:1}
-.faq-toggle{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:18px;color:var(--muted);transition:all .3s;flex-shrink:0}
+.faq-toggle{width:28px;height:28px;border-radius:0;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:18px;color:var(--muted);transition:all .3s;flex-shrink:0}
 .faq-item.open .faq-toggle{background:var(--accent);border-color:var(--accent);color:var(--bg);transform:rotate(45deg)}
 .faq-answer{max-height:0;overflow:hidden;transition:max-height .5s ease,padding .3s ease}
 .faq-item.open .faq-answer{max-height:600px}
@@ -153,14 +181,14 @@ section{position:relative;padding:100px 80px;overflow:hidden}
 .retreat-headline{font-family:var(--font-display);font-size:clamp(36px,5vw,56px);font-weight:300;line-height:1.15;letter-spacing:-1px;margin-bottom:16px}
 .retreat-details{font-size:18px;color:rgba(10,26,29,.7);margin-bottom:48px}
 .retreat-tracks{display:flex;gap:16px;margin-bottom:48px;flex-wrap:wrap}
-.retreat-track{background:rgba(10,26,29,.1);padding:8px 20px;border-radius:24px;font-family:var(--font-mono);font-size:13px;font-weight:500}
+.retreat-track{background:rgba(10,26,29,.1);padding:8px 20px;border-radius:0;font-family:var(--font-mono);font-size:13px;font-weight:500}
 .retreat-form{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:700px}
-.retreat-form input,.retreat-form select,.retreat-form textarea{background:rgba(10,26,29,.08);border:1px solid rgba(10,26,29,.15);border-radius:8px;padding:14px 18px;font-family:var(--font-body);font-size:14px;color:var(--dark-text);outline:none;transition:border-color .3s}
+.retreat-form input,.retreat-form select,.retreat-form textarea{background:rgba(10,26,29,.08);border:1px solid rgba(10,26,29,.15);border-radius:0;padding:14px 18px;font-family:var(--font-body);font-size:14px;color:var(--dark-text);outline:none;transition:border-color .3s}
 .retreat-form input::placeholder,.retreat-form textarea::placeholder{color:rgba(10,26,29,.4)}
 .retreat-form input:focus,.retreat-form select:focus,.retreat-form textarea:focus{border-color:var(--dark-text)}
 .retreat-form textarea{grid-column:1/-1;min-height:80px;resize:vertical}
 .retreat-form .full-width{grid-column:1/-1}
-.retreat-submit{grid-column:1/-1;background:var(--dark-text);color:var(--accent);border:none;padding:16px 32px;border-radius:8px;font-family:var(--font-display);font-size:16px;font-weight:500;cursor:pointer;transition:all .3s;justify-self:start}
+.retreat-submit{grid-column:1/-1;background:var(--dark-text);color:var(--accent);border:none;padding:16px 32px;border-radius:0;font-family:var(--font-display);font-size:16px;font-weight:500;cursor:pointer;transition:all .3s;justify-self:start}
 .retreat-submit:hover{background:#000;transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,0,0,.2)}
 .retreat-contact{margin-top:24px;font-family:var(--font-mono);font-size:13px;color:rgba(10,26,29,.6)}
 .retreat-contact a{color:var(--dark-text);text-decoration:underline}
@@ -189,8 +217,6 @@ footer{padding:80px 80px 40px;border-top:1px solid var(--border)}
   .footer-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:768px){
-  .side-nav{display:none}
-  main{margin-left:0}
   section{padding:60px 24px}
   .pull-quote-section{padding:60px 24px}
   #retreat{padding:60px 24px}
@@ -207,16 +233,45 @@ footer{padding:80px 80px 40px;border-top:1px solid var(--border)}
 <body>
 
 <!-- Side Navigation -->
-<nav class="side-nav">
-  <span class="brand">PQ Report</span>
-  <a href="#hero" class="active" data-section="hero"><span class="tooltip">Introduction</span></a>
-  <a href="#stats" data-section="stats"><span class="tooltip">Data</span></a>
-  <a href="#layers" data-section="layers"><span class="tooltip">Protocol</span></a>
-  <a href="#roadmap" data-section="roadmap"><span class="tooltip">Roadmap</span></a>
-  <a href="#resources" data-section="resources"><span class="tooltip">Resources</span></a>
-  <a href="#faq" data-section="faq"><span class="tooltip">FAQ</span></a>
-  <a href="#retreat" data-section="retreat"><span class="tooltip">Retreat</span></a>
+<!-- TOP NAV -->
+<nav class="nav">
+  <a href="#" class="nav-wordmark">PQ</a>
+  <div style="display:flex;align-items:center;gap:0;">
+    <ul class="nav-links">
+      <li><a href="16-angellist-report.html" class="nav-active">Home</a></li>
+      <li><a href="blog-report.html">Blog</a></li>
+      <li><a href="https://strawmap.org" target="_blank">Protocol Roadmap <span style="font-size:1.3em;line-height:0;vertical-align:-0.05em">&nearr;</span></a></li>
+      <li><a href="#retreat" class="nav-cta">Get in Touch</a></li>
+    </ul>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+      <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </div>
 </nav>
+
+<!-- SIDE LABEL -->
+<div class="side-indicator-label" id="sideIndicatorLabel">
+  <span class="side-indicator-text" id="sideLabel">Start</span>
+</div>
+
+<!-- SIDE LINES -->
+<div class="side-dots" id="sideDots">
+  <a href="#hero" class="side-dot active" data-section="hero" data-index="0"></a>
+  <a href="#stats" class="side-dot" data-section="stats" data-index="1"></a>
+  <a href="#layers" class="side-dot" data-section="layers" data-index="2"></a>
+  <a href="#roadmap" class="side-dot" data-section="roadmap" data-index="3"></a>
+  <a href="#resources" class="side-dot" data-section="resources" data-index="4"></a>
+  <a href="#faq" class="side-dot" data-section="faq" data-index="5"></a>
+  <a href="#retreat" class="side-dot" data-section="retreat" data-index="6"></a>
+</div>
 
 <main>
 
@@ -227,8 +282,8 @@ footer{padding:80px 80px 40px;border-top:1px solid var(--border)}
     <h1 class="hero-headline fade-in fade-in-delay-1">Ethereum &amp;<br>Post-Quantum<br>Security</h1>
     <p class="hero-sub fade-in fade-in-delay-2">Securing the protocol for the next century and beyond.</p>
     <div style="display:flex;gap:16px;margin-top:32px" class="fade-in fade-in-delay-3">
-      <a href="#roadmap" style="font-family:var(--font-mono);font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);text-decoration:none;border:1px solid var(--accent);padding:12px 28px;border-radius:4px;transition:all 0.3s">View Roadmap</a>
-      <a href="#faq" style="font-family:var(--font-mono);font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-decoration:none;border:1px solid var(--border);padding:12px 28px;border-radius:4px;transition:all 0.3s">Explore FAQ</a>
+      <a href="#roadmap" style="font-family:var(--font-mono);font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);text-decoration:none;border:1px solid var(--accent);padding:12px 28px;border-radius:0;transition:all 0.3s">View Roadmap</a>
+      <a href="#faq" style="font-family:var(--font-mono);font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-decoration:none;border:1px solid var(--border);padding:12px 28px;border-radius:0;transition:all 0.3s">Explore FAQ</a>
     </div>
   </div>
   <div class="scroll-indicator">
@@ -416,68 +471,34 @@ footer{padding:80px 80px 40px;border-top:1px solid var(--border)}
   <div class="section-inner">
     <div class="resources-header fade-in">
       <h2>Resources</h2>
+      <p style="font-size:15px;color:var(--muted);margin-top:12px;max-width:600px">All post-quantum work is developed as open-source public goods.</p>
     </div>
-    <div class="resources-grid">
-      <a href="https://github.com/leanEthereum" target="_blank" rel="noopener" class="resource-card fade-in">
-        <span class="resource-cat">GitHub</span>
-        <h4>leanEthereum</h4>
-        <p>Organization home for all post-quantum Ethereum repositories and research code.</p>
-        <span class="resource-arrow">&rarr;</span>
-      </a>
-      <a href="https://github.com/leanEthereum/leanSpec" target="_blank" rel="noopener" class="resource-card fade-in fade-in-delay-1">
-        <span class="resource-cat">GitHub</span>
-        <h4>leanSpec</h4>
-        <p>Executable Python specification for post-quantum consensus, used by ~10 client teams.</p>
-        <span class="resource-arrow">&rarr;</span>
-      </a>
-      <a href="https://github.com/leanEthereum/leanSig" target="_blank" rel="noopener" class="resource-card fade-in fade-in-delay-2">
-        <span class="resource-cat">GitHub</span>
-        <h4>leanSig</h4>
-        <p>Rust implementation of the XMSS-based post-quantum signature scheme.</p>
-        <span class="resource-arrow">&rarr;</span>
-      </a>
-      <a href="https://github.com/leanEthereum/leanMultisig" target="_blank" rel="noopener" class="resource-card fade-in">
-        <span class="resource-cat">GitHub</span>
-        <h4>leanMultisig</h4>
-        <p>Minimal zkVM for SNARK-based post-quantum signature aggregation.</p>
-        <span class="resource-arrow">&rarr;</span>
-      </a>
-      <a href="https://eprint.iacr.org/2025/055.pdf" target="_blank" rel="noopener" class="resource-card fade-in fade-in-delay-1">
-        <span class="resource-cat">Paper</span>
-        <h4>leanSig Paper</h4>
-        <p>Academic paper detailing the leanSig signature scheme design and security proofs.</p>
-        <span class="resource-arrow">&rarr;</span>
-      </a>
-      <a href="https://youtube.com/playlist?list=PLJqWcTqh_zKEOum3uR0odkH59fmGUYuZB&si=x4kbQ260CP9DFfNu" target="_blank" rel="noopener" class="resource-card fade-in fade-in-delay-2">
-        <span class="resource-cat">Video</span>
-        <h4>PQ Transaction Signatures</h4>
-        <p>Video playlist covering post-quantum transaction signature research and implementation.</p>
-        <span class="resource-arrow">&rarr;</span>
-      </a>
-      <a href="https://youtube.com/playlist?list=PLJqWcTqh_zKF_Q9HNXBLW_AtktsjToTIu&si=mq424D7BlT3fIOY6" target="_blank" rel="noopener" class="resource-card fade-in">
-        <span class="resource-cat">Video</span>
-        <h4>PQ Interop</h4>
-        <p>Playlist on post-quantum interoperability testing and cross-client coordination.</p>
-        <span class="resource-arrow">&rarr;</span>
-      </a>
-      <a href="https://youtube.com/playlist?list=PLJqWcTqh_zKGGuO_q1dgYLsfUoX1sNhWM&si=vFtZgo79OpzRnbsm" target="_blank" rel="noopener" class="resource-card fade-in fade-in-delay-1">
-        <span class="resource-cat">Video</span>
-        <h4>lean Ethereum</h4>
-        <p>Video series on the lean Ethereum approach and formal verification efforts.</p>
-        <span class="resource-arrow">&rarr;</span>
-      </a>
-      <a href="https://leanroadmap.org" target="_blank" rel="noopener" class="resource-card fade-in fade-in-delay-2">
-        <span class="resource-cat">Roadmap</span>
-        <h4>lean Consensus Roadmap</h4>
-        <p>Interactive roadmap for post-quantum consensus layer milestones and deliverables.</p>
-        <span class="resource-arrow">&rarr;</span>
-      </a>
-      <a href="https://strawmap.org" target="_blank" rel="noopener" class="resource-card fade-in">
-        <span class="resource-cat">Roadmap</span>
-        <h4>EF Protocol L1 Roadmap</h4>
-        <p>Ethereum Foundation's comprehensive Layer 1 protocol roadmap including PQ milestones.</p>
-        <span class="resource-arrow">&rarr;</span>
-      </a>
+    <div class="resources-topics">
+      <div class="resource-topic fade-in">
+        <h4 class="resource-topic-label">Repositories</h4>
+        <ul class="resource-list">
+          <li><a href="https://github.com/leanEthereum" target="_blank">leanEthereum <span>&nearr;</span></a><span class="resource-desc">GitHub org</span></li>
+          <li><a href="https://github.com/leanEthereum/leanSpec" target="_blank">leanSpec <span>&nearr;</span></a><span class="resource-desc">Consensus specification</span></li>
+          <li><a href="https://github.com/leanEthereum/leanSig" target="_blank">leanSig <span>&nearr;</span></a><span class="resource-desc">Signature library (Rust)</span></li>
+          <li><a href="https://github.com/leanEthereum/leanMultisig" target="_blank">leanMultisig <span>&nearr;</span></a><span class="resource-desc">zkVM aggregation</span></li>
+        </ul>
+      </div>
+      <div class="resource-topic fade-in">
+        <h4 class="resource-topic-label">Research</h4>
+        <ul class="resource-list">
+          <li><a href="https://eprint.iacr.org/2025/055.pdf" target="_blank">leanSig Paper <span>&nearr;</span></a><span class="resource-desc">IACR ePrint</span></li>
+          <li><a href="https://youtube.com/playlist?list=PLJqWcTqh_zKEOum3uR0odkH59fmGUYuZB&si=x4kbQ260CP9DFfNu" target="_blank">PQ Transaction Signatures <span>&nearr;</span></a><span class="resource-desc">YouTube playlist</span></li>
+          <li><a href="https://youtube.com/playlist?list=PLJqWcTqh_zKF_Q9HNXBLW_AtktsjToTIu&si=mq424D7BlT3fIOY6" target="_blank">PQ Interop <span>&nearr;</span></a><span class="resource-desc">YouTube playlist</span></li>
+          <li><a href="https://youtube.com/playlist?list=PLJqWcTqh_zKGGuO_q1dgYLsfUoX1sNhWM&si=vFtZgo79OpzRnbsm" target="_blank">lean Ethereum <span>&nearr;</span></a><span class="resource-desc">YouTube playlist</span></li>
+        </ul>
+      </div>
+      <div class="resource-topic fade-in">
+        <h4 class="resource-topic-label">Roadmaps</h4>
+        <ul class="resource-list">
+          <li><a href="https://leanroadmap.org" target="_blank">lean Consensus Roadmap <span>&nearr;</span></a><span class="resource-desc">leanroadmap.org</span></li>
+          <li><a href="https://strawmap.org" target="_blank">EF Protocol L1 Roadmap <span>&nearr;</span></a><span class="resource-desc">strawmap.org</span></li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
@@ -490,8 +511,9 @@ footer{padding:80px 80px 40px;border-top:1px solid var(--border)}
     <div class="faq-header fade-in">
       <h2>FAQ</h2>
     </div>
+    <p class="faq-disclaimer-title fade-in">Disclaimer</p>
     <div class="faq-disclaimer fade-in">
-      The following FAQ reflects the perspective of the Post-Quantum team within the Ethereum Foundation's Protocol cluster. The answers represent the team's current research, analysis, and assessment as of early 2026. The Ethereum Foundation is a non-profit steward supporting the Ethereum ecosystem &mdash; it is not Ethereum itself, nor a central authority within the network. The Foundation does not set protocol direction; it coordinates, provides substrate, and offers context that helps anyone who shares its purpose to work together. There is a healthy diversity of views across EF teams and the wider Ethereum community. Protocol direction and upgrades are determined through open community governance processes (e.g., All Core Devs), not by any single team or organization. For more on the Foundation's role and principles, see the EF Mandate.
+      The following FAQ reflects the perspective of the Post-Quantum team within the Ethereum Foundation's Protocol cluster. The answers represent the team's current research, analysis, and assessment as of early 2026. The Ethereum Foundation is a non-profit steward supporting the Ethereum ecosystem &mdash; it is not Ethereum itself, nor a central authority within the network. The Foundation does not set protocol direction; it coordinates, provides substrate, and offers context that helps anyone who shares its purpose to work together. There is a healthy diversity of views across EF teams and the wider Ethereum community. Protocol direction and upgrades are determined through open community governance processes (e.g., All Core Devs), not by any single team or organization. For more on the Foundation's role and principles, see the <a href="https://ethereum.foundation/ef-mandate.pdf" target="_blank">EF Mandate</a>.
     </div>
 
     <div class="faq-category fade-in">Understanding the Threat</div>
@@ -675,7 +697,7 @@ footer{padding:80px 80px 40px;border-top:1px solid var(--border)}
       </div>
     </div>
     <div class="footer-bottom">
-      <span class="footer-copyright">&copy; 2026 Ethereum Foundation. All rights reserved.</span>
+      <span class="footer-copyright">Ethereum Foundation &nbsp;&middot;&nbsp; Post-Quantum Team</span>
       <div class="footer-socials">
         <a href="https://github.com/leanEthereum" target="_blank" rel="noopener" aria-label="GitHub">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
@@ -691,6 +713,18 @@ footer{padding:80px 80px 40px;border-top:1px solid var(--border)}
 </main>
 
 <script>
+// ==================== Theme Toggle ====================
+function toggleTheme() {
+  const html = document.documentElement;
+  const isLight = html.getAttribute('data-theme') === 'light';
+  html.setAttribute('data-theme', isLight ? '' : 'light');
+  localStorage.setItem('pq-report-theme', isLight ? 'dark' : 'light');
+}
+(function() {
+  const saved = localStorage.getItem('pq-report-theme');
+  if (saved === 'light') document.documentElement.setAttribute('data-theme', 'light');
+})();
+
 // ==================== Intersection Observer for fade-in ====================
 const fadeObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
@@ -744,21 +778,60 @@ const counterObserver = new IntersectionObserver((entries) => {
 
 document.querySelectorAll('.stat-card').forEach(el => counterObserver.observe(el));
 
-// ==================== Active Nav Section Tracking ====================
-const sections = document.querySelectorAll('section[id]');
-const navLinks = document.querySelectorAll('.side-nav a');
+// ==================== Side indicator — lines shift, label animates ====================
+(function() {
+  const sectionNames = {
+    hero: 'Start',
+    stats: 'Data',
+    layers: 'Protocol Layers',
+    roadmap: 'Roadmap',
+    resources: 'Resources',
+    faq: 'FAQ',
+    retreat: 'Retreat'
+  };
 
-const sectionObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      navLinks.forEach(link => link.classList.remove('active'));
-      const activeLink = document.querySelector(`.side-nav a[data-section="${entry.target.id}"]`);
-      if (activeLink) activeLink.classList.add('active');
-    }
-  });
-}, { threshold: 0.2, rootMargin: '-10% 0px -60% 0px' });
+  const label = document.getElementById('sideLabel');
+  const dotsWrap = document.getElementById('sideDots');
+  const dots = document.querySelectorAll('.side-dot');
+  let currentSection = 'hero';
 
-sections.forEach(section => sectionObserver.observe(section));
+  function getGroupOffset(index) {
+    const itemStep = 13;
+    const totalHeight = (dots.length - 1) * itemStep;
+    const middleOfGroup = totalHeight / 2;
+    const dotPosition = index * itemStep;
+    return middleOfGroup - dotPosition;
+  }
+
+  function setActiveSection(id) {
+    if (id === currentSection) return;
+    const newIndex = [...dots].findIndex(d => d.dataset.section === id);
+    if (newIndex === -1) return;
+
+    label.classList.add('exiting');
+    setTimeout(() => {
+      label.textContent = sectionNames[id] || id;
+      label.classList.remove('exiting', 'entering');
+      void label.offsetHeight;
+    }, 180);
+
+    dots.forEach(d => d.classList.toggle('active', d.dataset.section === id));
+    dotsWrap.style.transform = `translateY(calc(-50% + ${getGroupOffset(newIndex)}px))`;
+
+    currentSection = id;
+  }
+
+  dotsWrap.style.transform = `translateY(calc(-50% + ${getGroupOffset(0)}px))`;
+
+  const sections = document.querySelectorAll('section[id]');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) setActiveSection(entry.target.id);
+    });
+  }, { threshold: 0.05, rootMargin: '-40% 0px -40% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+})();
 
 // ==================== FAQ Accordion ====================
 document.querySelectorAll('.faq-question').forEach(question => {
