@@ -1,6 +1,5 @@
 <div class="mt-[72px] max-w-content-form fade-in">
-  <form id="retreatForm" name="retreat" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-    <input type="hidden" name="form-name" value="retreat" />
+  <form id="retreatForm" name="retreat" method="POST">
     <input type="hidden" name="pow-solution" id="powSolution" value="" />
     <input type="hidden" name="form-loaded" id="formLoaded" value="" />
     <p class="hidden"><label>Don't fill this out: <input name="bot-field" /></label></p>
@@ -85,6 +84,10 @@
     const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
     const originalText = btn.textContent;
 
+    // Honeypot check
+    const botField = form.querySelector<HTMLInputElement>('[name="bot-field"]');
+    if (botField?.value) return;
+
     // Time check: reject if form submitted in under 3 seconds
     const elapsed = Date.now() - loadTime;
     if (elapsed < 3000) {
@@ -97,22 +100,35 @@
     btn.textContent = 'Submitting...';
     btn.disabled = true;
 
+    const formData = new FormData(form);
+    const payload: Record<string, string> = {};
+    for (const [key, value] of formData.entries()) {
+      // Skip hidden/meta fields — only send real subscriber data
+      if (['bot-field', 'pow-solution', 'form-loaded', 'consent'].includes(key)) continue;
+      if (typeof value === 'string' && value.trim()) {
+        payload[key] = value.trim();
+      }
+    }
+
     try {
-      const res = await fetch('/', {
+      const res = await fetch('/.netlify/functions/subscribe', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(new FormData(form) as any).toString(),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       });
-      if (res.ok) {
+      const data = await res.json();
+      if (data.success) {
         form.reset();
         btn.textContent = 'Submitted ✓';
+        btn.disabled = true;
       } else {
-        btn.textContent = 'Error — try again';
+        btn.textContent = data.error || 'Error — try again';
+        btn.disabled = false;
       }
     } catch {
       btn.textContent = 'Error — try again';
+      btn.disabled = false;
     }
-    btn.disabled = false;
-    setTimeout(() => { btn.textContent = originalText; }, 3000);
+    setTimeout(() => { btn.textContent = originalText; btn.disabled = false; }, 3000);
   });
 </script>

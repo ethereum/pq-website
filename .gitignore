@@ -3,3 +3,8 @@
 node_modules/
 dist/
 .astro/
+.env
+.env.local
+
+# Local Netlify folder
+.netlify
