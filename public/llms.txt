@@ -12,7 +12,7 @@ Quantum computing will eventually break ECDSA and BLS signatures used in Ethereu
 
 ## Key Projects
 
-- **leanSig**: Rust implementation of XMSS-based hash signatures for Ethereum consensus
+- **leanSig**: Rust implementation of leanXMSS hash signatures for Ethereum consensus
 - **leanMultisig**: Minimal zkVM approach to SNARK-based signature aggregation
 - **leanSpec**: Executable Python specification used by ~10 client teams
 - **leanVM**: Minimal zero-knowledge virtual machine for proof generation
@@ -25,18 +25,19 @@ Quantum computing will eventually break ECDSA and BLS signatures used in Ethereu
 - J*: PQ sig precompiles (Execution)
 - L*: PQ attestations, real-time CL proofs, leanVM (Consensus + Data)
 - M*: PQ sig aggregation, PQ blobs (Execution + Data)
-- Longer term: Full PQ consensus, PQ transactions, PQ sampling (All layers)
+- K*: PQ transactions (Execution)
+- Longer term: Full PQ consensus, PQ sampling (All layers)
 
 ## Protocol Layers
 
 ### Execution Layer
-Enabling quantum-safe authentication through account abstraction and precompiles (EIP-8051, EIP-8052). Gradual, opt-in migration without a flag day.
+Enabling quantum-safe authentication through account abstraction and a vector math precompile. Gradual, opt-in migration without a flag day.
 
 ### Consensus Layer
-Replacing BLS with hash-based signatures (XMSS/LeanSig). SNARK-based aggregation via leanVM to restore scalability lost without BLS native aggregation.
+Replacing BLS with hash-based signatures (leanXMSS). SNARK-based aggregation via leanVM to restore scalability lost without BLS native aggregation.
 
 ### Data Layer
-Post-quantum cryptography for proof-based aggregation and blob handling.
+Post-quantum cryptography for blob handling. The role of aggregation at the data layer is still being explored.
 
 ## Resources
 

@@ -18,9 +18,8 @@
     <path d="M140 121.991L69.9988 166.749L0 121.991L69.9988 0L140 121.991Z"/>
   </g>
   <!-- Text -->
-  <text x="80" y="220" font-family="serif" font-size="80" font-weight="400" fill="#e8e4dc" letter-spacing="-1">Ethereum &amp;</text>
-  <text x="80" y="310" font-family="serif" font-size="80" font-weight="400" fill="#e8e4dc" letter-spacing="-1">Post-Quantum</text>
-  <text x="80" y="400" font-family="serif" font-size="80" font-weight="400" fill="#e8e4dc" letter-spacing="-1">Security</text>
+  <text x="80" y="260" font-family="serif" font-size="80" font-weight="400" fill="#e8e4dc" letter-spacing="-1">Post-Quantum</text>
+  <text x="80" y="350" font-family="serif" font-size="80" font-weight="400" fill="#e8e4dc" letter-spacing="-1">Ethereum</text>
   <!-- Subtitle -->
   <text x="80" y="460" font-family="monospace" font-size="14" fill="#9a9590" letter-spacing="3" text-transform="uppercase">SECURING THE PROTOCOL FOR THE NEXT CENTURY AND BEYOND</text>
   <!-- Bottom line -->
