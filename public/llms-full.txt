@@ -22,19 +22,19 @@ This page outlines the post-quantum work underway across the Ethereum protocol, 
 
 ### Execution Layer
 
-Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via precompiles (EIP-8051 for ML-DSA/Dilithium, EIP-8052 for Falcon) and supporting gradual, opt-in migration paths.
+Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths.
 
-Roadmap: PQ sig precompiles (J*) → PQ sig aggregation (M*) → PQ transactions (longer term)
+Roadmap: PQ sig precompiles (J*) → PQ transactions → PQ sig aggregation (M*)
 
 ### Consensus Layer
 
-Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (XMSS/LeanSig) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability.
+Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability.
 
 Roadmap: PQ key registry (I*) → PQ attestations + real-time CL proofs (L*) → full PQ consensus (longer term)
 
 ### Data Layer
 
-Securing data availability with post-quantum cryptography for proof-based aggregation and post-quantum blob handling.
+Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored.
 
 Roadmap: leanVM (L*) → PQ blobs (M*)
 
@@ -50,7 +50,8 @@ The EF Protocol Architecture team maintains a living roadmap reflecting rough di
 | J* | PQ sig precompiles | Execution |
 | L* | PQ attestations, real-time CL proofs, leanVM | Consensus + Data |
 | M* | PQ sig aggregation, PQ blobs | Execution + Data |
-| Longer term | Full PQ consensus, PQ transactions, PQ sampling | All layers |
+| K* | PQ transactions | Execution |
+| Longer term | Full PQ consensus, PQ sampling | All layers |
 
 The roadmap reflects rough consensus within EF Architecture and is subject to change. Final protocol direction is determined through Ethereum's open governance processes (e.g., All Core Devs). Full roadmap: https://strawmap.org
 
@@ -75,7 +76,7 @@ All post-quantum work is developed as open-source public goods.
 ### Understanding the Threat
 
 **What cryptographic risk does quantum computing introduce for blockchains?**
-The risk is concentrated in public-key cryptography — specifically digital signatures (ECDSA, BLS) and key exchange mechanisms. A sufficiently powerful quantum computer running Shor's algorithm could recover private keys from public keys, enabling forged signatures — meaning theft and impersonation. For Ethereum, this primarily affects EOA keys (secp256k1/ECDSA) and validator keys (BLS). The realistic failure mode is stolen funds and impersonation, not rewriting finalized history.
+The risk is concentrated in public-key cryptography — specifically digital signatures (ECDSA, BLS). A sufficiently powerful quantum computer running Shor's algorithm could recover private keys from public keys, enabling forged signatures — meaning theft and impersonation. For Ethereum, this primarily affects EOA keys (secp256k1/ECDSA) and validator keys (BLS). The realistic failure mode is stolen funds and impersonation, not rewriting finalized history.
 
 **When is a cryptographically relevant quantum computer likely to arrive?**
 Most engineering roadmaps place cryptographic relevance in the early-to-mid 2030s, assuming continued progress in error correction, qubit scaling, and manufacturing. Breaking elliptic-curve cryptography would require thousands of stable logical qubits and sustained fault-tolerant operation, far beyond current machines. From a protocol perspective, the critical point is lead time. Upgrading decentralized global infrastructure takes many years.
@@ -92,7 +93,7 @@ For our team, this has never been framed purely as a problem but more as an oppo
 Cryptographic agility avoids premature lock-in while uncertainty remains about which post-quantum schemes will prove secure, efficient, and deployable at global scale. Risks of committing too early include choosing a scheme later weakened by cryptanalysis, performance and DoS issues from large keys, implementation bugs in immature libraries, and lacking a safe rollback path.
 
 **How is work prioritized between execution layer and consensus layer?**
-Work advances on both fronts in parallel. At the execution layer: staged migration roadmap, account abstraction as the central upgrade strategy, evaluation of candidate schemes (Falcon, Dilithium, SPHINCS+), and emergency preparedness. On the consensus side: a new XMSS-based signature scheme (leanSig), a minimal zkVM for aggregation (leanMultisig), and an executable Python specification (leanSpec).
+Work advances on both fronts in parallel. At the execution layer: staged migration roadmap, account abstraction as the central upgrade strategy, evaluation of candidate schemes (Falcon, Dilithium, SPHINCS+), and emergency preparedness. On the consensus side: a new XMSS-based signature scheme (leanXMSS), a minimal zkVM for aggregation (leanMultisig), and an executable Python specification (leanSpec).
 
 ### Attack Surface & Risk
 
@@ -105,9 +106,9 @@ Accounts that have never revealed a public key are not directly exposed. Ethereu
 ### Implementation & Timeline
 
 **What is the expected timeline for a post-quantum transition?**
-A full transition spans roughly 5–7 years across three phases: (1) readiness and infrastructure, (2) gradual adoption, and (3) protocol-level consolidation. Detailed milestones: https://strawmap.org
+L1 protocol upgrades could be completed by 2029, with full execution-layer migration taking additional years beyond that. The transition unfolds across three phases: (1) readiness and infrastructure, (2) gradual adoption, and (3) protocol-level consolidation. Detailed milestones: https://strawmap.org
 
-**What are the main technical constraints limiting PQ deployment on-chain?**
+**What are the main technical constraints limiting PQ deployment onchain?**
 Larger signatures increase bandwidth/storage. Verification is more computationally intensive. BLS's native aggregation has no post-quantum equivalent. Current work focuses on aggregation, proof-based compression, and specialized precompiles.
 
 **What are the economic trade-offs of migrating to post-quantum cryptography?**

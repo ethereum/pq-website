@@ -16,7 +16,7 @@ export const faqCategories: FaqCategory[] = [
     questions: [
       {
         question: 'What cryptographic risk does quantum computing introduce for blockchains?',
-        answer: 'The risk is concentrated in public-key cryptography — specifically digital signatures (ECDSA, BLS) and key exchange mechanisms. A sufficiently powerful quantum computer running Shor\'s algorithm could recover private keys from public keys, enabling forged signatures — meaning theft and impersonation. For Ethereum, this primarily affects EOA keys (secp256k1/ECDSA) and validator keys (BLS). The realistic failure mode is stolen funds and impersonation, not rewriting finalized history. Past transactions and finalized blocks remain valid. Common misconceptions include confusing confidentiality risks with authentication risks. "Harvest now, decrypt later" mainly affects encrypted data, not blockchain signatures. Another frequent misunderstanding is that immediate migration to any post-quantum scheme is obviously safer — rushed deployment of immature cryptography can introduce more risk than it removes.',
+        answer: 'The risk is concentrated in public-key cryptography — specifically digital signatures (ECDSA, BLS). A sufficiently powerful quantum computer running Shor\'s algorithm could recover private keys from public keys, enabling forged signatures — meaning theft and impersonation. For Ethereum, this primarily affects EOA keys (secp256k1/ECDSA) and validator keys (BLS). The realistic failure mode is stolen funds and impersonation, not rewriting finalized history. Past transactions and finalized blocks remain valid. Common misconceptions include confusing confidentiality risks with authentication risks. "Harvest now, decrypt later" mainly affects encrypted data, not blockchain signatures. Another frequent misunderstanding is that immediate migration to any post-quantum scheme is obviously safer — rushed deployment of immature cryptography can introduce more risk than it removes.',
       },
       {
         question: 'When is a cryptographically relevant quantum computer likely to arrive?',
@@ -41,7 +41,7 @@ export const faqCategories: FaqCategory[] = [
       },
       {
         question: 'How is work prioritized between execution layer and consensus layer?',
-        answer: 'Work advances on both fronts in parallel. At the execution layer: staged migration roadmap, account abstraction as the central upgrade strategy, evaluation of candidate schemes (Falcon, Dilithium, SPHINCS+), and emergency preparedness. On the consensus side: a new XMSS-based signature scheme, a Rust implementation (leanSig), a minimal zkVM for aggregation (leanMultisig), and an executable Python specification (leanSpec) currently used by approximately ten client teams building post-quantum consensus clients.',
+        answer: 'Work advances on both fronts in parallel. At the execution layer: staged migration roadmap, account abstraction as the central upgrade strategy, evaluation of candidate schemes (Falcon, Dilithium, SPHINCS+), and emergency preparedness. On the consensus side: a new XMSS-based signature scheme (leanXMSS), a Rust implementation (leanSig), a minimal zkVM for aggregation (leanMultisig), and an executable Python specification (leanSpec) currently used by approximately ten client teams building post-quantum consensus clients.',
       },
     ],
   },
@@ -63,11 +63,11 @@ export const faqCategories: FaqCategory[] = [
     questions: [
       {
         question: 'What is the expected timeline for a post-quantum transition?',
-        answer: 'No single fixed date. Based on our team\'s current assessment, a full transition for a network of Ethereum\'s scale spans roughly 5–7 years across three phases: (1) readiness and infrastructure, (2) gradual adoption, and (3) protocol-level consolidation. For detailed milestone placement, see <a href="https://strawmap.org" target="_blank">strawmap.org</a>.',
+        answer: 'No single fixed date. Based on our team\'s current assessment, L1 protocol upgrades could be completed by 2029, with full execution-layer migration taking additional years beyond that. The transition unfolds across three phases: (1) readiness and infrastructure, (2) gradual adoption, and (3) protocol-level consolidation. For detailed milestone placement, see <a href="https://strawmap.org" target="_blank">strawmap.org</a>.',
       },
       {
-        question: 'What are the main technical constraints limiting PQ deployment on-chain?',
-        answer: "Larger signatures increase bandwidth/storage. Verification is more computationally intensive. BLS's native aggregation has no post-quantum equivalent — SNARK-based methods are being developed. Implementation maturity requires careful auditing and formal verification. Current work focuses on aggregation, proof-based compression, and specialized precompiles to keep the effective on-chain footprint manageable.",
+        question: 'What are the main technical constraints limiting PQ deployment onchain?',
+        answer: "Larger signatures increase bandwidth/storage. Verification is more computationally intensive. BLS's native aggregation has no post-quantum equivalent — SNARK-based methods are being developed. Implementation maturity requires careful auditing and formal verification. Current work focuses on aggregation, proof-based compression, and specialized precompiles to keep the effective onchain footprint manageable.",
       },
       {
         question: 'What are the economic trade-offs of migrating to post-quantum cryptography?',
