@@ -10,7 +10,7 @@ A deep dive into the two new precompile proposals that will enable quantum-safe 
 
 ## EIP-8051: ML-DSA (Dilithium) Precompile
 
-ML-DSA (formerly known as CRYSTALS-Dilithium) is a lattice-based signature scheme standardized by NIST. EIP-8051 proposes a precompiled contract for efficient on-chain verification of ML-DSA signatures.
+ML-DSA (formerly known as CRYSTALS-Dilithium) is a lattice-based signature scheme standardized by NIST. EIP-8051 proposes a precompiled contract for efficient onchain verification of ML-DSA signatures.
 
 ## EIP-8052: Falcon Precompile
 

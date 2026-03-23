@@ -1,5 +1,5 @@
 <div class="mt-[72px] max-w-content-form fade-in">
-  <form id="retreatForm" name="retreat" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+  <form id="retreatForm" name="retreat" method="POST">
     <input type="hidden" name="form-name" value="retreat" />
     <input type="hidden" name="pow-solution" id="powSolution" value="" />
     <input type="hidden" name="form-loaded" id="formLoaded" value="" />
@@ -98,10 +98,9 @@
     btn.disabled = true;
 
     try {
-      const res = await fetch('/', {
+      const res = await fetch('/.netlify/functions/submit-form', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(new FormData(form) as any).toString(),
+        body: new FormData(form),
       });
       if (res.ok) {
         form.reset();
