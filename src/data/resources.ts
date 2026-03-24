@@ -4,9 +4,9 @@ export const resources = [
   { label: 'leanSig', href: 'https://github.com/leanEthereum/leanSig', description: 'github.com/leanEthereum/leanSig' },
   { label: 'leanMultisig', href: 'https://github.com/leanEthereum/leanMultisig', description: 'github.com/leanEthereum/leanMultisig' },
   { label: 'leanSig paper', href: 'https://eprint.iacr.org/2025/055.pdf', description: 'eprint.iacr.org/2025/055.pdf' },
-  { label: 'PQ transaction signatures', href: '#', description: 'YouTube playlist' },
-  { label: 'PQ interop', href: '#', description: 'YouTube playlist' },
-  { label: 'lean Ethereum', href: '#', description: 'YouTube playlist' },
+  { label: 'PQ transaction signatures', href: 'https://youtube.com/playlist?list=PLJqWcTqh_zKEOum3uR0odkH59fmGUYuZB', description: 'YouTube playlist' },
+  { label: 'PQ interop', href: 'https://youtube.com/playlist?list=PLJqWcTqh_zKF_Q9HNXBLW_AtktsjToTIu', description: 'YouTube playlist' },
+  { label: 'lean Ethereum', href: 'https://youtube.com/playlist?list=PLJqWcTqh_zKGGuO_q1dgYLsfUoX1sNhWM', description: 'YouTube playlist' },
   { label: 'lean Consensus Roadmap', href: 'https://leanroadmap.org', description: 'leanroadmap.org' },
   { label: 'EF Protocol L1 Roadmap', href: 'https://strawmap.org', description: 'strawmap.org' },
 ];
