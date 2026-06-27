@@ -50,8 +50,7 @@ The EF Protocol Architecture team maintains a living roadmap reflecting rough di
 | J* | PQ sig precompiles | Execution |
 | L* | PQ attestations, real-time CL proofs, leanVM | Consensus + Data |
 | M* | PQ sig aggregation, PQ blobs | Execution + Data |
-| K* | PQ transactions | Execution |
-| Longer term | Full PQ consensus, PQ sampling | All layers |
+| Longer term | Full PQ consensus, PQ transactions, PQ sampling | All layers |
 
 The roadmap reflects rough consensus within EF Architecture and is subject to change. Final protocol direction is determined through Ethereum's open governance processes (e.g., All Core Devs). Full roadmap: https://strawmap.org
 
