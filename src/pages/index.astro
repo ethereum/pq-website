@@ -7,15 +7,12 @@ import SectionLabel from '../components/SectionLabel.astro';
 import LayerItem from '../components/LayerItem.astro';
 import ResourceItem from '../components/ResourceItem.astro';
 import RoadmapTable from '../components/RoadmapTable.astro';
-import TrackItem from '../components/TrackItem.astro';
-import RetreatForm from '../components/RetreatForm.astro';
 import FaqItem from '../components/FaqItem.astro';
 import FaqCategory from '../components/FaqCategory.astro';
 import OrbitalHero from '../assets/svg/OrbitalHero.astro';
 import LockIllustration from '../assets/svg/LockIllustration.astro';
 import TimelineSvg from '../assets/svg/TimelineSvg.astro';
 import MeshNetwork from '../assets/svg/MeshNetwork.astro';
-import CambridgeSkyline from '../assets/svg/CambridgeSkyline.astro';
 import { resources } from '../data/resources';
 import { faqCategories, faqDisclaimer } from '../data/faq';
 
@@ -62,36 +59,12 @@ const webSiteSchema = {
   },
 };
 
-const eventSchema = {
-  "@context": "https://schema.org",
-  "@type": "Event",
-  "name": "2nd Annual Post-Quantum Research Retreat",
-  "startDate": "2026-10-09",
-  "endDate": "2026-10-12",
-  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-  "eventStatus": "https://schema.org/EventScheduled",
-  "location": {
-    "@type": "Place",
-    "name": "Cambridge",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Cambridge",
-      "addressCountry": "GB",
-    },
-  },
-  "organizer": {
-    "@type": "Organization",
-    "name": "Ethereum Foundation — Post-Quantum Team",
-    "url": "https://pq.ethereum.org",
-  },
-  "description": "Researchers, developers, and institutional stakeholders convene for focused collaboration on post-quantum cryptography and its implications for decentralized systems.",
-};
 ---
 
 <BaseLayout
   title="pq.ethereum.org — Post-Quantum Ethereum"
   description="The Ethereum Foundation's Post-Quantum team is securing Ethereum against quantum computing threats through cryptographic agility, hash-based signatures, and SNARK-based aggregation across all protocol layers."
-  structuredData={[webSiteSchema, orgSchema, faqSchema, eventSchema]}
+  structuredData={[webSiteSchema, orgSchema, faqSchema]}
 >
   <Nav activeNav="home" />
   <SideNav />
@@ -220,23 +193,6 @@ const eventSchema = {
           ))}
         </>
       ))}
-    </div>
-  </section>
-
-  <!-- RETREAT -->
-  <section class="py-16 md:py-24" id="retreat">
-    <div class="max-w-content mx-auto px-5 md:px-8">
-      <SectionLabel text="Retreat" />
-      <CambridgeSkyline />
-      <h2 class="font-serif text-section-title font-normal mb-4 fade-in">2nd Annual Post-Quantum<br />Research Retreat</h2>
-      <p class="font-mono text-mono-sm tracking-[0.15em] uppercase text-text-secondary mb-10 fade-in">Cambridge, UK &nbsp;&middot;&nbsp; October 9&ndash;12, 2026</p>
-      <p class="font-body-serif text-body max-w-content-narrow mb-14 fade-in">Building on the success of the inaugural retreat, we are convening researchers, developers, and institutional stakeholders for a focused week of collaboration on post-quantum cryptography and its implications for decentralized systems.</p>
-      <div class="fade-in">
-        <TrackItem label="Researcher Track" description="Cryptographic foundations, new signature schemes, formal verification, and open research problems" />
-        <TrackItem label="Developer Track" description="Implementation challenges, multi-client interoperability, devnet engineering, and aggregation systems" />
-        <TrackItem label="Institutional Track" description="Threat modeling, migration planning, and post-quantum risk assessment for organizations building on or investing in decentralized infrastructure" />
-      </div>
-      <RetreatForm />
     </div>
   </section>
 
