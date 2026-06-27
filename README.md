@@ -58,8 +58,6 @@ src/
 │   └── BlogPostLayout   # Blog post with back nav + prose styles
 ├── pages/
 │   ├── index.astro      # Homepage (7 sections)
-│   ├── blog/index.astro # Blog listing (coming soon)
-│   ├── blog/[...slug]   # Dynamic blog post pages
 │   └── 404.astro
 └── styles/global.css    # CSS variables (design tokens) + Tailwind directives
 ```
@@ -101,7 +99,10 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 
 ## Blog
 
-Blog posts live in `src/content/blog/` as markdown with frontmatter:
+The blog is currently hidden — there are no published posts yet, and the
+`/blog` routes have been removed along with the nav link.
+
+Draft posts still live in `src/content/blog/` as markdown with frontmatter:
 
 ```yaml
 title: "Post Title"
@@ -111,7 +112,11 @@ tags: ["Tag1", "Tag2"]
 draft: false
 ```
 
-The blog listing page currently shows a "Coming soon" placeholder. To enable it, restore the post listing code in `src/pages/blog/index.astro`.
+To re-enable the blog, restore the route pages under `src/pages/blog/`
+(`index.astro` listing + `[...slug].astro` post pages) and add the `Blog`
+link back to `src/data/nav.ts` and `src/components/Nav.astro`. The
+`BlogPostCard`, `BlogPostLayout`, and content collection config are still in
+place.
 
 ## Responsive Breakpoints
 

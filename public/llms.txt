@@ -67,4 +67,3 @@ Post-quantum cryptography for blob handling. The role of aggregation at the data
 
 - [Full website](https://pq.ethereum.org)
 - [Full content for LLMs](https://pq.ethereum.org/llms-full.txt)
-- [Blog](https://pq.ethereum.org/blog)
