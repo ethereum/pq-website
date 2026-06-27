@@ -13,9 +13,9 @@ Quantum computing will eventually break ECDSA and BLS signatures used in Ethereu
 ## Key Projects
 
 - **leanSig**: Rust implementation of leanXMSS hash signatures for Ethereum consensus
-- **leanMultisig**: Minimal zkVM approach to SNARK-based signature aggregation
-- **leanSpec**: Executable Python specification used by ~10 client teams
 - **leanVM**: Minimal zero-knowledge virtual machine for proof generation
+- **leanMultisig**: SNARK-based signature aggregation built on leanVM
+- **leanSpec**: Executable Python specification used by ~10 client teams
 - **EIP-8051**: ML-DSA (Dilithium) precompile for execution layer
 - **EIP-8052**: Falcon precompile for execution layer
 
@@ -25,8 +25,7 @@ Quantum computing will eventually break ECDSA and BLS signatures used in Ethereu
 - J*: PQ sig precompiles (Execution)
 - L*: PQ attestations, real-time CL proofs, leanVM (Consensus + Data)
 - M*: PQ sig aggregation, PQ blobs (Execution + Data)
-- K*: PQ transactions (Execution)
-- Longer term: Full PQ consensus, PQ sampling (All layers)
+- Longer term: Full PQ consensus, PQ transactions, PQ sampling (All layers)
 
 ## Protocol Layers
 
