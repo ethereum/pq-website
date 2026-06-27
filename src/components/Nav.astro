@@ -24,7 +24,6 @@ const { activeNav = '' } = Astro.props;
   <!-- Desktop nav + theme toggle -->
   <div class="flex items-center gap-0">
     <ul class="hidden md:flex gap-5 list-none nav-links relative" id="navLinks">
-      <li><a href="/" class:list={['nav-item font-mono text-label font-medium uppercase no-underline hover:opacity-100 transition-opacity relative', activeNav === 'home' ? 'active opacity-100' : 'opacity-70']}>Home</a></li>
       <li><a href="https://strawmap.org" target="_blank" class="nav-item font-mono text-label font-medium uppercase no-underline opacity-70 hover:opacity-100 transition-opacity relative">Protocol Roadmap <span class="text-[1.3em] leading-none align-[-0.05em]">&nearr;</span></a></li>
       <div class="nav-underline" id="navUnderline"></div>
     </ul>
