@@ -49,14 +49,6 @@ Post-quantum cryptography for blob handling. The role of aggregation at the data
 - Protocol L1 Roadmap: https://strawmap.org
 - Consensus Roadmap: https://leanroadmap.org
 
-## Events
-
-### 2nd Annual Post-Quantum Research Retreat
-- Location: Cambridge, UK
-- Dates: October 9–12, 2026
-- Tracks: Researcher, Developer, Institutional
-- Contact: will@ethereum.org
-
 ## Contact
 
 - Team: Ethereum Foundation Post-Quantum Team

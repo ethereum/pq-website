@@ -32,8 +32,7 @@ src/
 │   ├── OrbitalHero      # Hero orbital animation (CSS keyframes)
 │   ├── LockIllustration  # Scroll-driven lock closing animation (JS)
 │   ├── TimelineSvg      # Roadmap timeline (CSS + SMIL)
-│   ├── MeshNetwork      # Traveling node scanner (JS interval)
-│   └── CambridgeSkyline  # Cambridge skyline with pulsing stars (CSS)
+│   └── MeshNetwork      # Traveling node scanner (JS interval)
 ├── components/          # Reusable Astro components
 │   ├── BaseHead         # <head> meta, OG, fonts, structured data
 │   ├── Nav              # Sticky responsive nav with mobile hamburger
@@ -47,8 +46,6 @@ src/
 │   ├── LayerItem        # Protocol layer block
 │   ├── ResourceItem     # Resource link row
 │   ├── RoadmapTable     # Milestone table
-│   ├── TrackItem        # Retreat track
-│   ├── RetreatForm      # Registration form
 │   └── BlogPostCard     # Blog listing card
 ├── content/blog/        # Markdown blog posts (6 posts, currently hidden)
 ├── data/                # Static typed data (FAQ, resources, roadmap, nav)
@@ -95,7 +92,6 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 4. **Roadmap** — timeline SVG + milestone table
 5. **Resources** — mesh network SVG + link list
 6. **FAQ** — accordion grouped by category with disclaimer
-7. **Retreat** — Cambridge skyline SVG + tracks + registration form
 
 ## Blog
 
