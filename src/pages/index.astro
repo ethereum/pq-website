@@ -16,10 +16,28 @@ import MeshNetwork from '../assets/svg/MeshNetwork.astro';
 import { resources } from '../data/resources';
 import { faqCategories, faqDisclaimer } from '../data/faq';
 
+const SITE_URL = 'https://pq.ethereum.org';
+// Freshness signals — bump dateModified (and the visible "Last updated" line
+// below) only on material content edits, never automatically at build time.
+const datePublished = '2026-03-25'; // public launch of pq.ethereum.org
+const dateModified = '2026-06-27';
+const lastUpdatedDisplay = 'June 27, 2026';
+
+const pageDescription = "The Ethereum Foundation's Post-Quantum team is securing Ethereum against quantum computing threats through cryptographic agility, hash-based signatures, and SNARK-based aggregation across all protocol layers.";
+
+// Entities this page is about, grounded in Wikidata for AI/answer-engine confidence.
+const aboutEntities = [
+  { "@type": "Thing", "name": "Post-quantum cryptography", "sameAs": "https://www.wikidata.org/wiki/Q7233576" },
+  { "@type": "Thing", "name": "Ethereum", "sameAs": "https://www.wikidata.org/wiki/Q16783523" },
+  { "@type": "Thing", "name": "Digital signature", "sameAs": "https://www.wikidata.org/wiki/Q220849" },
+];
+
 const allFaqEntries = faqCategories.flatMap(cat => cat.questions);
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  "@id": `${SITE_URL}/#faq`,
+  "isPartOf": { "@id": `${SITE_URL}/#webpage` },
   "mainEntity": allFaqEntries.map(q => ({
     "@type": "Question",
     "name": q.question,
@@ -33,12 +51,18 @@ const faqSchema = {
 const orgSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": `${SITE_URL}/#organization`,
   "name": "Ethereum Foundation — Post-Quantum Team",
-  "url": "https://pq.ethereum.org",
+  "url": SITE_URL,
+  "logo": {
+    "@type": "ImageObject",
+    "url": `${SITE_URL}/og-image-v2.png`,
+  },
   "parentOrganization": {
     "@type": "Organization",
     "name": "Ethereum Foundation",
     "url": "https://ethereum.foundation",
+    "sameAs": "https://www.wikidata.org/wiki/Q114736857",
   },
   "description": "Securing Ethereum against quantum computing threats through cryptographic agility, hash-based signatures, and SNARK-based aggregation.",
   "sameAs": [
@@ -50,21 +74,80 @@ const orgSchema = {
 const webSiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
   "name": "Post-Quantum Ethereum",
-  "url": "https://pq.ethereum.org",
+  "url": SITE_URL,
   "description": "Securing the Ethereum protocol for the post-quantum era.",
-  "publisher": {
-    "@type": "Organization",
-    "name": "Ethereum Foundation",
-  },
+  "inLanguage": "en",
+  "publisher": { "@id": `${SITE_URL}/#organization` },
+};
+
+const webPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": `${SITE_URL}/#webpage`,
+  "url": `${SITE_URL}/`,
+  "name": "Post-Quantum Ethereum",
+  "description": pageDescription,
+  "isPartOf": { "@id": `${SITE_URL}/#website` },
+  "about": aboutEntities,
+  "inLanguage": "en",
+  "datePublished": datePublished,
+  "dateModified": dateModified,
+  "primaryImageOfPage": { "@type": "ImageObject", "url": `${SITE_URL}/og-image-v2.png` },
+};
+
+const techArticleSchema = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": `${SITE_URL}/#article`,
+  "headline": "Post-Quantum Ethereum",
+  "description": pageDescription,
+  "mainEntityOfPage": { "@id": `${SITE_URL}/#webpage` },
+  "datePublished": datePublished,
+  "dateModified": dateModified,
+  "author": { "@id": `${SITE_URL}/#organization` },
+  "publisher": { "@id": `${SITE_URL}/#organization` },
+  "image": `${SITE_URL}/og-image-v2.png`,
+  "proficiencyLevel": "Expert",
+  "about": aboutEntities,
+  "inLanguage": "en",
+};
+
+// Glossary of core terms — highly extractable by AI answer engines.
+const definedTermSetSchema = {
+  "@context": "https://schema.org",
+  "@type": "DefinedTermSet",
+  "@id": `${SITE_URL}/#glossary`,
+  "name": "Post-Quantum Ethereum glossary",
+  "hasDefinedTerm": [
+    {
+      "@type": "DefinedTerm",
+      "name": "Cryptographic agility",
+      "description": "The ability to upgrade Ethereum's core cryptographic primitives without destabilizing the network.",
+      "inDefinedTermSet": `${SITE_URL}/#glossary`,
+    },
+    {
+      "@type": "DefinedTerm",
+      "name": "Hash-based signatures",
+      "description": "Post-quantum digital signatures whose security relies only on the properties of hash functions, such as leanXMSS, used to replace BLS at the consensus layer.",
+      "inDefinedTermSet": `${SITE_URL}/#glossary`,
+    },
+    {
+      "@type": "DefinedTerm",
+      "name": "SNARK-based aggregation",
+      "description": "Compressing many post-quantum signatures into a single succinct proof to restore the scalability lost without BLS's native aggregation.",
+      "inDefinedTermSet": `${SITE_URL}/#glossary`,
+    },
+  ],
 };
 
 ---
 
 <BaseLayout
   title="pq.ethereum.org — Post-Quantum Ethereum"
-  description="The Ethereum Foundation's Post-Quantum team is securing Ethereum against quantum computing threats through cryptographic agility, hash-based signatures, and SNARK-based aggregation across all protocol layers."
-  structuredData={[webSiteSchema, orgSchema, faqSchema]}
+  description={pageDescription}
+  structuredData={[webSiteSchema, orgSchema, webPageSchema, techArticleSchema, faqSchema, definedTermSetSchema]}
 >
   <Nav activeNav="home" />
   <SideNav />
@@ -195,6 +278,8 @@ const webSiteSchema = {
       ))}
     </div>
   </section>
+
+  <p class="text-center font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary pb-16 fade-in">Last updated: {lastUpdatedDisplay}</p>
 
   </main>
 
