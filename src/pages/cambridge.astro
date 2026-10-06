@@ -73,29 +73,32 @@ const bootScript = `(function (c) {
   <Nav activeNav="cambridge" />
 
   <main id="main-content">
-    <section class="pt-16 md:pt-24 pb-8" id="workshop" aria-labelledby="workshop-heading">
+    <!-- Compact intro so the agenda is near the top; the description sits in "About" below -->
+    <section class="pt-12 md:pt-16" id="workshop" aria-labelledby="workshop-heading">
       <div class="max-w-content mx-auto px-5 md:px-8">
         <SectionLabel text="Workshop" as="p" />
         <CambridgeSkyline />
-        <h1 id="workshop-heading" class="font-serif text-section-title font-normal mb-4 fade-in">2nd Annual Post-Quantum<br />Research Workshop</h1>
-        <p class="font-mono text-mono-sm tracking-[0.15em] uppercase text-text-secondary mb-10 fade-in">Cambridge, UK &nbsp;&middot;&nbsp; October 10&ndash;12, 2026</p>
-        <p class="font-body-serif text-body max-w-content-narrow mb-10 fade-in">Building on the success of the inaugural workshop, we are convening researchers, developers, and institutional stakeholders for a focused week of collaboration on post-quantum cryptography and its implications for decentralized systems.</p>
-        <div class="mb-14 fade-in">
-          <a href="#agenda" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View the agenda &darr;</a>
-        </div>
-        <div class="fade-in">
-          <TrackItem as="h2" label="Researcher Track" description="Cryptographic foundations, new signature schemes, formal verification, and open research problems" />
-          <TrackItem as="h2" label="Developer Track" description="Implementation challenges, multi-client interoperability, devnet engineering, and aggregation systems" />
-          <TrackItem as="h2" label="Institutional Track" description="Threat modeling, migration planning, and post-quantum risk assessment for organizations building on or investing in decentralized infrastructure" />
-        </div>
-        <div class="mt-[72px] max-w-content-form">
-          <p class="workshop-over-note mb-6 font-body-serif text-body italic text-text-secondary">This workshop has taken place. The agenda remains below for reference.</p>
-          <p class="font-body-serif text-sm text-text-secondary italic">For questions or to discuss the workshop, contact <a href="mailto:will@ethereum.org" class="text-text-secondary">will@ethereum.org</a>.</p>
-        </div>
+        <h1 id="workshop-heading" class="font-serif text-[clamp(30px,4.5vw,44px)] leading-[1.15] tracking-[-0.01em] font-normal mb-4 fade-in">2nd Annual Post-Quantum Research Workshop</h1>
+        <p class="font-mono text-mono-sm tracking-[0.15em] uppercase text-text-secondary fade-in">Cambridge, UK &nbsp;&middot;&nbsp; October 10&ndash;12, 2026</p>
+        <p class="workshop-over-note mt-6 font-body-serif text-body italic text-text-secondary">This workshop has taken place. The agenda remains below for reference.</p>
       </div>
     </section>
 
     <Agenda />
+
+    <section class="pb-16 md:pb-24" id="about" aria-labelledby="about-heading">
+      <div class="max-w-content mx-auto px-5 md:px-8">
+        <hr class="mb-16 md:mb-20" />
+        <h2 id="about-heading" class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-10">About the workshop</h2>
+        <p class="font-body-serif text-body max-w-content-narrow mb-14 fade-in">Building on the success of the inaugural workshop, we are convening researchers, developers, and institutional stakeholders for a focused week of collaboration on post-quantum cryptography and its implications for decentralized systems.</p>
+        <div class="fade-in">
+          <TrackItem label="Researcher Track" description="Cryptographic foundations, new signature schemes, formal verification, and open research problems" />
+          <TrackItem label="Developer Track" description="Implementation challenges, multi-client interoperability, devnet engineering, and aggregation systems" />
+          <TrackItem label="Institutional Track" description="Threat modeling, migration planning, and post-quantum risk assessment for organizations building on or investing in decentralized infrastructure" />
+        </div>
+        <p class="mt-12 font-body-serif text-sm text-text-secondary italic">For questions or to discuss the workshop, contact <a href="mailto:will@ethereum.org" class="text-text-secondary">will@ethereum.org</a>.</p>
+      </div>
+    </section>
   </main>
 
   <hr />
