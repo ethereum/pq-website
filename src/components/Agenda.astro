@@ -33,8 +33,10 @@ const stateCss = [
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" /></svg>
           Refresh agenda
         </button>
-        <span class="ag-refresh-status" id="agRefreshStatus" role="status"></span>
-        <button type="button" class="ag-refresh-reload" id="agRefreshReload" hidden>Show the update</button>
+        <p class="ag-refresh-msg">
+          <span class="ag-refresh-status" id="agRefreshStatus" role="status"></span>
+          <button type="button" class="ag-refresh-reload" id="agRefreshReload" hidden>Show the update</button>
+        </p>
       </div>
     </div>
 
@@ -199,15 +201,23 @@ const stateCss = [
   .ag-swatch--sibilla { border-style: dashed; border-color: var(--room-sibilla); }
 
   /* ---------- Refresh agenda (rebuilds from the Google Sheet) ---------- */
-  .ag-note-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+  /* Note on the left, button on the right; the status message sits under the button so it never pushes it around */
+  .ag-note-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 24px; }
   .js .ag-refresh.js-only { display: flex; }
-  .ag-refresh { flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .ag-refresh { flex: none; flex-direction: column; align-items: flex-end; max-width: 300px; text-align: right; }
+  .ag-refresh-msg { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 0 10px; }
+  .ag-refresh-msg:not(:has(#agRefreshStatus:not(:empty))) { display: none; }
+  @media (max-width: 559px) {
+    .ag-note-row { flex-direction: column; }
+    .ag-refresh { align-items: flex-start; max-width: none; text-align: left; }
+    .ag-refresh-msg { justify-content: flex-start; }
+  }
   html[data-event="over"] .ag-refresh.js-only { display: none; }
   .ag-refresh-btn, .ag-refresh-reload {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 32px;
+    min-height: 28px;
     background: transparent;
     border: 0;
     padding: 4px 0;
@@ -227,7 +237,7 @@ const stateCss = [
   @keyframes ag-spin { to { transform: rotate(360deg); } }
   .ag-refresh-reload { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
   .ag-refresh-reload[hidden] { display: none; }
-  .ag-refresh-status { font-family: 'Source Serif 4', Georgia, serif; font-size: 14px; color: var(--text-secondary); }
+  .ag-refresh-status { font-family: 'Source Serif 4', Georgia, serif; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
   .ag-refresh-btn:focus-visible, .ag-refresh-reload:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
   /* ---------- Tools: room filter + search ---------- */

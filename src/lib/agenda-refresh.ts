@@ -44,7 +44,12 @@ export function initAgendaRefresh() {
     say('Checking the sheet…');
     try {
       const res = await fetch('/api/refresh-agenda', { method: 'POST' });
-      const body = await res.json().catch(() => ({}));
+      const body = await res.json().catch(() => null);
+      if (!body) {
+        // No refresh function here (e.g. a local build): it only runs on the Netlify site.
+        say(res.status === 404 ? 'Refreshing only works on pq.ethereum.org.' : "Couldn't refresh the agenda. Please try again.");
+        return;
+      }
       say(body.message ?? "Couldn't refresh the agenda. Please try again.");
       if (body.status === 'triggered' || body.status === 'already-triggered') {
         if (await waitForNewBuild()) {
@@ -55,7 +60,7 @@ export function initAgendaRefresh() {
         }
       }
     } catch {
-      say("Couldn't refresh the agenda. Please try again.");
+      say("Couldn't reach the server. Check your connection and try again.");
     } finally {
       busy(false);
     }
