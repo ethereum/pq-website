@@ -114,6 +114,23 @@ link back to `src/data/nav.ts` and `src/components/Nav.astro`. The
 `BlogPostCard`, `BlogPostLayout`, and content collection config are still in
 place.
 
+## Cambridge Workshop Agenda
+
+`/cambridge` is built from the organisers' Google Sheet ([agenda grid](https://docs.google.com/spreadsheets/d/1d3hOLvXxjUyHTgPSt5tY1y9tFKhYAuYxw4yqqk5W9YE/edit#gid=2072670673)), read as-is at build time by `src/lib/sheet-agenda.ts`. The sheet must stay shared as "anyone with the link can view".
+
+- If the sheet can't be fetched or doesn't parse cleanly, the build uses `src/data/cambridge-agenda.ts` and prints `[agenda] WARNING` in the build log. `https://pq.ethereum.org/agenda-source.json` shows which source the live site used.
+- `AGENDA_SOURCE=local npm run build` skips the sheet and uses the local data.
+- Sheet conventions the parser relies on: one row per 30 minutes with a time range in the first column; "welcome", "keynote", "workshop" or "debriefs" start a session, with its speakers and title on the same or following rows; "—" means nothing runs in that room; "(idea)" before a title marks an idea talk; a name alone in the first room ("lunch", "coffee", "dinner (Venue)") is a break; untimed rows after a dinner are dinner keynotes. Notes in extra rows without a time stop the sheet from parsing (the site keeps the last good agenda).
+- Event dates and the header button flag are in `src/config/cambridge.ts`.
+
+### Publishing changes
+
+Two ways, both through a Netlify build hook:
+
+1. **"Website > Publish agenda to pq.ethereum.org"** in the sheet. Set up once with `scripts/google-sheets/publish-agenda.gs` (instructions at the top of the file).
+2. **"Refresh agenda" button** on `/cambridge` (`netlify/functions/refresh-agenda.mjs`). It only rebuilds when the sheet has changed since the last build, so it is safe to leave public. It needs `NETLIFY_BUILD_HOOK` set as a Netlify environment variable (Functions scope) and only works on the production site.
+3. **Automatic sync** during the workshop: `.github/workflows/cambridge-agenda-sync.yml` checks the sheet every 10 minutes on 9 to 12 October and rebuilds only when it has changed. It needs the `NETLIFY_BUILD_HOOK` repository secret.
+
 ## Responsive Breakpoints
 
 | Width | Tailwind | Behavior |

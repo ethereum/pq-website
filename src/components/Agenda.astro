@@ -1,0 +1,607 @@
+---
+// Workshop agenda: fully server-rendered and readable without JavaScript.
+// The client script (agenda-client.ts) only adds the day tabs, room filter, search, "now" state and deep links.
+import { agendaDays, agendaSource, event, KIND_LABELS, ROOMS } from '../lib/agenda';
+
+const roomName = event.rooms;
+
+// Selected day and room are set on <html> before first paint (see the inline script on the page),
+// so these rules show the right tab and panel without any layout shift.
+const stateCss = [
+  ...agendaDays.map((d) => `html.js[data-agenda-day="${d.id}"] #${d.id}{display:block}`),
+  agendaDays.map((d) => `html.js[data-agenda-day="${d.id}"] #tab-${d.id}`).join(',') + '{background:var(--text);color:var(--bg);border-color:var(--text)}',
+  agendaDays.map((d) => `html.js[data-agenda-day="${d.id}"] #tab-${d.id} .ag-tab-tracks`).join(',') + '{color:var(--bg)}',
+  ['all', ...ROOMS].map((r) => `html[data-agenda-room="${r}"] [data-room-filter="${r}"]`).join(',') + '{background:var(--text);color:var(--bg);border-color:var(--text)}',
+].join('\n');
+---
+
+<section class="agenda pt-10 md:pt-14 pb-16 md:pb-24" id="agenda" aria-labelledby="agenda-heading" data-built-at={agendaSource.builtAt}>
+  <style is:inline set:html={stateCss}></style>
+
+  <div class="max-w-content mx-auto px-5 md:px-8">
+    <h2 id="agenda-heading" class="font-serif text-[clamp(24px,3vw,30px)] leading-[1.2] font-normal mb-2">Agenda</h2>
+    <p class="font-mono text-mono-sm tracking-[0.15em] uppercase text-text-secondary mb-4">
+      {agendaDays.length} days &nbsp;&middot;&nbsp; {roomName.elena} &amp; {roomName.sibilla}
+    </p>
+    <div class="ag-note-row mb-8">
+      <p class="font-body-serif text-[15px] leading-[1.7] text-text-secondary italic">
+        All times are local Cambridge time (Europe/London).
+      </p>
+      <div class="ag-refresh js-only">
+        <button type="button" class="ag-refresh-btn" id="agRefresh">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" /></svg>
+          Refresh agenda
+        </button>
+        <p class="ag-refresh-msg">
+          <span class="ag-refresh-status" id="agRefreshStatus" role="status"></span>
+          <button type="button" class="ag-refresh-reload" id="agRefreshReload" hidden>Show the update</button>
+        </p>
+      </div>
+    </div>
+
+    <!-- Filters: hidden without JavaScript, where every day is simply listed in full -->
+    <div class="ag-tools js-only" role="search" aria-label="Filter the agenda">
+      <div class="ag-rooms" role="group" aria-label="Filter by room">
+        <button type="button" class="ag-chip-btn" data-room-filter="all">All</button>
+        {ROOMS.map((r) => (
+          <button type="button" class="ag-chip-btn" data-room-filter={r}>
+            <span class={`ag-swatch ag-swatch--${r}`} aria-hidden="true"></span>{roomName[r]}
+          </button>
+        ))}
+      </div>
+      <div class="ag-search">
+        <label for="agSearch" class="sr-only">Search speakers and session titles</label>
+        <svg class="ag-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7" /><line x1="16.5" y1="16.5" x2="21" y2="21" stroke-linecap="round" /></svg>
+        <input id="agSearch" type="search" placeholder="Search speakers or titles" autocomplete="off" spellcheck="false" />
+        <button type="button" id="agSearchClear" class="ag-search-clear" hidden>Clear<span class="sr-only"> search</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ag-tabs-bar js-only">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <div class="ag-tabs" role="tablist" aria-label="Workshop days">
+        {agendaDays.map((d, i) => (
+          <button type="button" role="tab" class="ag-tab" id={`tab-${d.id}`} aria-controls={d.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-day={d.id}>
+            <span class="ag-tab-label">{d.label}<span class="ag-tab-sep" aria-hidden="true"> &middot; </span><span class="ag-tab-date">{d.shortDate}</span></span>
+            <span class="ag-tab-tracks"><span class="sr-only">Tracks: </span><span>{d.tracks.elena}</span><span class="ag-tab-slash" aria-hidden="true"> / </span><span class="sr-only">and </span><span>{d.tracks.sibilla}</span></span>
+            <span class="ag-tab-count" data-count hidden></span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <p class="sr-only" id="agLive" aria-live="polite" aria-atomic="true"></p>
+
+  <div class="max-w-content mx-auto px-5 md:px-8">
+    <p class="ag-empty" id="agEmpty" hidden>No sessions match your search on this day.</p>
+
+    {agendaDays.map((day) => (
+      <section class="ag-day" id={day.id} data-date={day.date} aria-labelledby={`${day.id}-heading`}>
+        <h3 id={`${day.id}-heading`} class="ag-day-heading">
+          {day.label}<span class="ag-day-date"><span aria-hidden="true"> &middot; </span>{day.longDate}</span>
+        </h3>
+
+        <div class="ag-grid">
+          {ROOMS.map((r, i) => (
+            <div class={`ag-colhead ag-colhead--${r}`} style={`grid-column:${i + 2}`}>
+              <span class={`ag-room ag-room--${r}`}>{roomName[r]}</span>
+              <span class="ag-colhead-track">{day.tracks[r]}</span>
+            </div>
+          ))}
+
+          {day.slotTimes.map((s) => (
+            <span class="ag-slot-time" style={`grid-row:${s.row}`} aria-hidden="true">{s.time}</span>
+          ))}
+
+          {day.items.map((item) => item.type === 'session' ? (
+            <article
+              class:list={['ag-item ag-session', `ag-session--${item.room}`, { 'ag-session--plenary': item.plenary }]}
+              id={item.id}
+              data-room={item.room}
+              data-plenary={item.plenary ? '' : undefined}
+              data-start={item.startMin}
+              data-end={item.endMin}
+              style={`grid-row:${item.gridRow};grid-column:${item.gridColumn}`}
+              aria-labelledby={`${item.id}-title`}
+            >
+              <p class:list={['ag-time', { 'ag-time--shared': item.sharesStart }]}>
+                <time datetime={item.startIso}>{item.start}</time><span class="ag-time-sep"> to </span><time datetime={item.endIso}>{item.end}</time>
+              </p>
+              <div class="ag-card">
+                <div class="ag-meta">
+                  <span class={`ag-room ag-room--${item.room}`}>{roomName[item.room]}</span>
+                  <span class="ag-kind">{KIND_LABELS[item.kind]}</span>
+                  <span class="ag-status" data-status></span>
+                  <a class="ag-link" href={`#${item.id}`} aria-label={`Link to ${item.title}`} title="Copy link to this session">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" /></svg>
+                  </a>
+                </div>
+                <h4 class="ag-title" id={`${item.id}-title`}><span data-hl>{item.title}</span></h4>
+                {item.speakers.length > 0 && (
+                  <p class="ag-speakers">
+                    {item.speakers.map((sp, i) => <>{i > 0 && ', '}<span data-hl>{sp.name}</span>{sp.role && <span class="ag-role"> ({sp.role})</span>}</>)}
+                  </p>
+                )}
+              </div>
+            </article>
+          ) : (
+            <div
+              class:list={['ag-item ag-break', { 'ag-break--dinner': item.dinnerTalks }]}
+              id={item.id}
+              data-start={item.startMin}
+              data-end={item.endMin}
+              style={`grid-row:${item.gridRow};grid-column:${item.gridColumn}`}
+              role="group"
+              aria-label={`${item.title}, ${item.start} to ${item.end}`}
+            >
+              <p class:list={['ag-time', { 'ag-time--shared': item.sharesStart }]}>
+                <time datetime={item.startIso}>{item.start}</time><span class="ag-time-sep"> to </span><time datetime={item.endIso}>{item.end}</time>
+              </p>
+              <div class="ag-break-body">
+                <p class="ag-break-title">
+                  {item.title}{item.location && <span class="ag-break-location"> &middot; {item.location}</span>}
+                  <span class="ag-status" data-status></span>
+                </p>
+                {item.dinnerTalks && (
+                  <div class="ag-dinner">
+                    <p class="ag-dinner-heading">Dinner keynotes</p>
+                    <ul>
+                      {item.dinnerTalks.talks.map((t) => (
+                        <li><span class="ag-dinner-title" data-hl>{t.title}</span> <span class="ag-dinner-speakers">{t.speakers.map((sp, i) => <>{i > 0 && ', '}<span data-hl>{sp.name}</span></>)}</span></li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <button type="button" class="ag-jump" id="agJumpNow" hidden>
+    <span class="ag-jump-dot" aria-hidden="true"></span>Jump to now
+  </button>
+</section>
+
+<style is:global>
+  /* ---------- Room accents (derived from the site tokens; no new hues) ---------- */
+  .agenda {
+    --room-elena: var(--text);
+    --room-sibilla: var(--text-secondary);
+    --ag-time-col: 56px;
+    --ag-sticky-offset: 56px; /* height of the site header */
+  }
+  .js-only { display: none; }
+  .js .js-only { display: block; }
+  .js .ag-tools.js-only { display: flex; }
+
+  .ag-room {
+    display: inline-flex;
+    align-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1;
+    padding: 4px 7px;
+    border: 1px solid var(--room-elena);
+    white-space: nowrap;
+  }
+  /* Elena Hall: filled chip. Sibilla Room: dashed outline chip. Shape differs as well as tone. */
+  .ag-room--elena { background: var(--room-elena); color: var(--bg); }
+  .ag-room--sibilla { background: transparent; color: var(--text); border: 1px dashed var(--room-sibilla); }
+  .ag-swatch { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border: 1px solid var(--room-elena); }
+  .ag-swatch--elena { background: var(--room-elena); }
+  .ag-swatch--sibilla { border-style: dashed; border-color: var(--room-sibilla); }
+
+  /* ---------- Refresh agenda (rebuilds from the Google Sheet) ---------- */
+  /* Note on the left, button on the right; the status message sits under the button so it never pushes it around */
+  .ag-note-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 24px; }
+  .js .ag-refresh.js-only { display: flex; }
+  .ag-refresh { flex: none; flex-direction: column; align-items: flex-end; max-width: 300px; text-align: right; }
+  .ag-refresh-msg { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 0 10px; }
+  .ag-refresh-msg:not(:has(#agRefreshStatus:not(:empty))) { display: none; }
+  @media (max-width: 559px) {
+    .ag-note-row { flex-direction: column; }
+    .ag-refresh { align-items: flex-start; max-width: none; text-align: left; }
+    .ag-refresh-msg { justify-content: flex-start; }
+  }
+  html[data-event="over"] .ag-refresh.js-only { display: none; }
+  .ag-refresh-btn, .ag-refresh-reload {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    background: transparent;
+    border: 0;
+    padding: 4px 0;
+    cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    transition: color 0.2s;
+  }
+  .ag-refresh-btn:hover, .ag-refresh-reload:hover { color: var(--text); }
+  .ag-refresh-btn:disabled { cursor: default; opacity: 0.6; }
+  .ag-refresh-btn:disabled:hover { color: var(--text-secondary); }
+  .ag-refresh-btn.is-busy svg { animation: ag-spin 1s linear infinite; }
+  @keyframes ag-spin { to { transform: rotate(360deg); } }
+  .ag-refresh-reload { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+  .ag-refresh-reload[hidden] { display: none; }
+  .ag-refresh-status { font-family: 'Source Serif 4', Georgia, serif; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+  .ag-refresh-btn:focus-visible, .ag-refresh-reload:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  /* ---------- Tools: room filter + search ---------- */
+  .ag-tools {
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .ag-rooms { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ag-chip-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+  .ag-chip-btn:hover { border-color: var(--text); }
+  [data-room-filter] .ag-swatch { transition: none; }
+  html[data-agenda-room="elena"] [data-room-filter="elena"] .ag-swatch,
+  html[data-agenda-room="sibilla"] [data-room-filter="sibilla"] .ag-swatch { border-color: var(--bg); background: var(--bg); }
+
+  .ag-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 220px;
+    max-width: 320px;
+    border-bottom: 1px solid var(--line);
+    transition: border-color 0.2s;
+  }
+  .ag-search:focus-within { border-bottom-color: var(--text); }
+  .ag-search-icon { flex: none; color: var(--text-secondary); margin-right: 8px; }
+  .ag-search input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 8px 0;
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 16px;
+    color: var(--text);
+    outline: none;
+    appearance: none;
+  }
+  .ag-search input::placeholder { color: var(--text-secondary); opacity: 1; }
+  .ag-search input::-webkit-search-cancel-button { display: none; }
+  .ag-search-clear {
+    flex: none;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    padding: 8px 0 8px 12px;
+  }
+  .ag-search-clear:hover { color: var(--text); }
+
+  /* ---------- Sticky day switcher ---------- */
+  .ag-tabs-bar {
+    position: sticky;
+    top: var(--ag-sticky-offset);
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 97%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 0;
+  }
+  .ag-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ag-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    text-align: left;
+    padding: 8px 10px;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    min-width: 0;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+  .ag-tab:hover { border-color: var(--text); }
+  .ag-tab-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+  .ag-tab-tracks {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--text-secondary);
+  }
+  .ag-tab-count {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  @media (max-width: 559px) {
+    .ag-tab-sep { display: none; }
+    .ag-tab-date { display: block; font-weight: 500; letter-spacing: 0.08em; }
+    .ag-tab-tracks > span:not(.sr-only):not(.ag-tab-slash) { display: block; }
+    .ag-tab-slash { display: none; }
+    .ag-tab { padding: 7px 8px; }
+    .ag-tab-tracks { font-size: 12px; }
+  }
+
+  /* ---------- Days ---------- */
+  .js .ag-day { display: none; }
+  .ag-day { padding-top: 40px; scroll-margin-top: 170px; }
+  .ag-day + .ag-day { margin-top: 24px; }
+  .ag-day-heading {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(26px, 4vw, 34px);
+    line-height: 1.2;
+    margin-bottom: 24px;
+  }
+  .ag-day-date {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-left: 4px;
+  }
+  .ag-empty {
+    margin-top: 32px;
+    font-style: italic;
+    color: var(--text-secondary);
+  }
+
+  /* ---------- Items: mobile first (single column, time on the left) ---------- */
+  .ag-grid { display: block; }
+  .ag-colhead { display: inline-flex; align-items: center; gap: 8px; margin: 0 16px 16px 0; }
+  .ag-colhead-track { font-family: 'Source Serif 4', Georgia, serif; font-size: 14px; color: var(--text-secondary); }
+  .ag-slot-time { display: none; }
+
+  .ag-item {
+    display: grid;
+    grid-template-columns: var(--ag-time-col) minmax(0, 1fr);
+    column-gap: 12px;
+    scroll-margin-top: 180px;
+  }
+  .ag-session { margin-top: 12px; }
+  .ag-time {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+    padding-top: 12px;
+  }
+  .ag-time time { display: block; }
+  .ag-time time + time, .ag-time-sep + time { color: var(--text-secondary); font-weight: 400; }
+  .ag-item > :last-child { grid-column: 2; }
+  /* Parallel sessions stack under their shared start time (still read out by screen readers) */
+  .ag-time--shared, .ag-time-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .ag-card {
+    position: relative;
+    min-width: 0;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    padding: 12px 14px 14px;
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+  }
+  /* Subtle hover tint, mixed from the site tokens so it works in both themes */
+  .ag-card:hover { background: color-mix(in srgb, var(--text) 4%, var(--bg)); }
+
+  .ag-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 8px; padding-right: 28px; }
+  .ag-kind {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+  .ag-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 1.3;
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+  }
+  .ag-speakers { font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.5; color: var(--text); }
+  .ag-role {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+  .ag-link {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: var(--text-secondary);
+    opacity: 0.6;
+    transition: opacity 0.2s, color 0.2s;
+  }
+  .ag-link:hover, .ag-link:focus-visible { opacity: 1; color: var(--text); }
+  .ag-item:target .ag-card, .ag-item.is-target .ag-card { box-shadow: 0 0 0 1px var(--text); }
+
+  /* Breaks: slim, quieter dividers */
+  .ag-break { margin-top: 12px; color: var(--text-secondary); }
+  .ag-break .ag-time { padding-top: 9px; font-weight: 400; color: var(--text-secondary); }
+  .ag-break-body { border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 8px 0; min-width: 0; }
+  .ag-break-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .ag-break-location { letter-spacing: 0.08em; text-transform: none; font-weight: 400; }
+  .ag-dinner { margin-top: 10px; }
+  .ag-dinner-heading {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .ag-dinner ul { list-style: none; padding: 0; }
+  .ag-dinner li { font-size: 15px; line-height: 1.5; color: var(--text); }
+  .ag-dinner-title { font-family: 'Playfair Display', Georgia, serif; font-size: 17px; }
+  .ag-dinner-speakers { color: var(--text-secondary); }
+
+  /* ---------- Now / next ---------- */
+  .ag-status:empty { display: none; }
+  .ag-status {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1;
+    padding: 4px 7px;
+    border: 1px solid var(--text);
+    color: var(--text);
+  }
+  .is-now .ag-status { background: var(--text); color: var(--bg); }
+  .is-now .ag-card { box-shadow: 0 0 0 1px var(--text); }
+  .ag-break.is-now .ag-break-body { border-color: var(--text); color: var(--text); }
+
+  .ag-jump {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: var(--text);
+    color: var(--bg);
+    border: 0;
+    padding: 12px 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+  .ag-jump[hidden] { display: none; }
+  .ag-jump-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--bg); animation: ag-pulse 2s ease-in-out infinite; }
+  @keyframes ag-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  mark.ag-hl { background: var(--text); color: var(--bg); padding: 0 1px; }
+
+  /* Search and room filters */
+  .ag-session.is-filtered-out { display: none; }
+  html[data-agenda-room="elena"] .ag-session--sibilla:not(.ag-session--plenary),
+  html[data-agenda-room="sibilla"] .ag-session--elena:not(.ag-session--plenary),
+  html[data-agenda-room="elena"] .ag-colhead--sibilla,
+  html[data-agenda-room="sibilla"] .ag-colhead--elena { display: none; }
+
+  /* Focus states */
+  .ag-chip-btn:focus-visible, .ag-tab:focus-visible, .ag-search-clear:focus-visible, .ag-link:focus-visible, .ag-jump:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+  .ag-jump:focus-visible { outline-offset: 3px; }
+
+  /* ---------- Tablet and desktop: rooms side by side, rows aligned like the source sheet ---------- */
+  @media (min-width: 768px) {
+    .agenda { --ag-time-col: 52px; }
+    .ag-day { scroll-margin-top: 150px; }
+    .ag-grid {
+      display: grid;
+      grid-template-columns: var(--ag-time-col) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px 12px;
+      align-items: stretch;
+    }
+    .ag-colhead { grid-row: 1; margin: 0 0 4px; flex-wrap: wrap; }
+    .ag-slot-time {
+      display: block;
+      grid-column: 1;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      padding-top: 10px;
+    }
+    .ag-item { display: block; margin-top: 0; scroll-margin-top: 150px; }
+    /* The slot column shows times visually; keep each item's own <time> range for assistive tech */
+    .ag-item > .ag-time { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .ag-card { height: 100%; }
+    .ag-break-body { height: 100%; display: flex; flex-direction: column; justify-content: center; }
+
+    /* One room selected: collapse to a single wide column */
+    html[data-agenda-room="elena"] .ag-grid,
+    html[data-agenda-room="sibilla"] .ag-grid { grid-template-columns: var(--ag-time-col) minmax(0, 1fr); }
+    html[data-agenda-room="elena"] .ag-item,
+    html[data-agenda-room="sibilla"] .ag-item,
+    html[data-agenda-room="elena"] .ag-colhead,
+    html[data-agenda-room="sibilla"] .ag-colhead { grid-column: 2 / -1 !important; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ag-jump-dot, .ag-refresh-btn.is-busy svg { animation: none; }
+    .ag-card, .ag-tab, .ag-chip-btn { transition: none; }
+  }
+</style>
+
+<script>
+  import { initAgenda } from '../lib/agenda-client';
+  import { initAgendaRefresh } from '../lib/agenda-refresh';
+  initAgenda();
+  initAgendaRefresh();
+</script>
