@@ -128,7 +128,8 @@ place.
 Two ways, both through a Netlify build hook:
 
 1. **"Website > Publish agenda to pq.ethereum.org"** in the sheet. Set up once with `scripts/google-sheets/publish-agenda.gs` (instructions at the top of the file).
-2. **Automatic sync** during the workshop: `.github/workflows/cambridge-agenda-sync.yml` checks the sheet every 10 minutes on 9 to 12 October and rebuilds only when it has changed. It needs the `NETLIFY_BUILD_HOOK` repository secret.
+2. **"Refresh agenda" button** on `/cambridge` (`netlify/functions/refresh-agenda.mjs`). It only rebuilds when the sheet has changed since the last build, so it is safe to leave public. It needs `NETLIFY_BUILD_HOOK` set as a Netlify environment variable (Functions scope) and only works on the production site.
+3. **Automatic sync** during the workshop: `.github/workflows/cambridge-agenda-sync.yml` checks the sheet every 10 minutes on 9 to 12 October and rebuilds only when it has changed. It needs the `NETLIFY_BUILD_HOOK` repository secret.
 
 ## Responsive Breakpoints
 
