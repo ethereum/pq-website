@@ -29,13 +29,18 @@ export function eventState(now = Date.now()): 'upcoming' | 'live' | 'over' {
   return 'upcoming';
 }
 
-/** Lower-cases and strips accents, keeping a map back to the original indices for highlighting. */
+/**
+ * Lower-cases, strips accents and folds styled letters (e.g. "𝔹itℤ" → "bitz"),
+ * keeping a map back to the original indices for highlighting.
+ */
 function fold(text: string) {
   let out = '';
   const map: number[] = [];
-  for (let i = 0; i < text.length; i++) {
-    const folded = text[i].normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  let i = 0;
+  for (const char of text) {
+    const folded = char.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     for (const ch of folded) { out += ch; map.push(i); }
+    i += char.length;
   }
   return { out, map };
 }
@@ -50,7 +55,8 @@ function highlight(el: HTMLElement, query: string): boolean {
   let found = false;
   while ((from = out.indexOf(query, from)) !== -1) {
     const start = map[from];
-    const end = map[from + query.length - 1] + 1;
+    const lastChar = map[from + query.length - 1];
+    const end = lastChar + (original.codePointAt(lastChar)! > 0xffff ? 2 : 1);
     el.append(original.slice(cursor, start));
     const mark = document.createElement('mark');
     mark.className = 'ag-hl';

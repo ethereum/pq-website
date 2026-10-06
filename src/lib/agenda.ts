@@ -1,6 +1,11 @@
 // Turns the organisers' agenda data into render-ready rows for the /cambridge page.
 // Everything here runs at build time; the page ships plain HTML.
-import { days, event, type Break, type Day, type Kind, type Room, type Session } from '../data/cambridge-agenda';
+import { event, type Break, type Day, type Kind, type Room, type Session } from '../data/cambridge-agenda';
+import { loadAgenda } from './sheet-agenda';
+
+// Agenda comes from the Google Sheet, falling back to src/data/cambridge-agenda.ts (see sheet-agenda.ts).
+const { days, info } = await loadAgenda();
+export const agendaSource = info;
 
 export const ROOMS: Room[] = ['elena', 'sibilla'];
 

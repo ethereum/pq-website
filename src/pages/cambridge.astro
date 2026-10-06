@@ -7,7 +7,7 @@ import TrackItem from '../components/TrackItem.astro';
 import Agenda from '../components/Agenda.astro';
 import CambridgeSkyline from '../assets/svg/CambridgeSkyline.astro';
 import { EVENT_WINDOW, CAMBRIDGE_PATH } from '../config/cambridge';
-import { days } from '../data/cambridge-agenda';
+import { agendaDays } from '../lib/agenda';
 
 const title = 'Post-Quantum Research Workshop, Cambridge 2026 | pq.ethereum.org';
 const description = 'Agenda for the 2nd Annual Post-Quantum Research Workshop in Cambridge, UK, 10 to 12 October 2026: three days of talks and workshops on hash-based signatures, SNARKs, formal verification and post-quantum Ethereum.';
@@ -44,7 +44,7 @@ const eventSchema = {
 const bootConfig = {
   start: EVENT_WINDOW.start,
   end: EVENT_WINDOW.end,
-  days: days.map((d) => ({ id: d.id, date: d.date })),
+  days: agendaDays.map((d) => ({ id: d.id, date: d.date })),
 };
 const bootScript = `(function (c) {
   var d = document.documentElement, now = Date.now();

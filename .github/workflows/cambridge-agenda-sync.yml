@@ -1,0 +1,47 @@
+# Keeps /cambridge in step with the organisers' Google Sheet during the workshop.
+# Every 10 minutes it compares the sheet with the agenda the live site was built from
+# (https://pq.ethereum.org/agenda-source.json) and triggers a Netlify rebuild only when the sheet has changed.
+# Needs the repository secret NETLIFY_BUILD_HOOK. Scheduled runs only happen on the default branch.
+name: Sync Cambridge agenda
+
+on:
+  schedule:
+    # 06:00 to 20:50 UTC (07:00 to 21:50 in Cambridge), 9 to 12 October
+    - cron: '*/10 6-20 9-12 10 *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cambridge-agenda-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Rebuild the site if the agenda sheet has changed
+        env:
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+          SHEET_CSV: https://docs.google.com/spreadsheets/d/1d3hOLvXxjUyHTgPSt5tY1y9tFKhYAuYxw4yqqk5W9YE/export?format=csv&gid=2072670673
+          SITE: https://pq.ethereum.org
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%Y)" != "2026" ]; then
+            echo "The 2026 workshop is over; nothing to do."
+            exit 0
+          fi
+          if [ -z "$NETLIFY_BUILD_HOOK" ]; then
+            echo "::error::The NETLIFY_BUILD_HOOK repository secret is not set."
+            exit 1
+          fi
+          sheet=$(curl -fsSL --retry 2 "$SHEET_CSV" | sha256sum | cut -d' ' -f1)
+          live=$(curl -fsSL --retry 2 "$SITE/agenda-source.json" | jq -r '.sheetHash // ""' || echo "")
+          echo "Sheet: $sheet"
+          echo "Live:  ${live:-unknown}"
+          if [ "$sheet" = "$live" ]; then
+            echo "The live site is up to date."
+          else
+            curl -fsS -X POST -d '{}' "$NETLIFY_BUILD_HOOK?trigger_title=Cambridge+agenda+sheet+changed"
+            echo "Sheet changed: Netlify rebuild triggered."
+          fi
