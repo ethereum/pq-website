@@ -9,3 +9,14 @@
   from = "/*"
   to = "/404"
   status = 404
+
+# The service worker must always be revalidated so new deploys reach users.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

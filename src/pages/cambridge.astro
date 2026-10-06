@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import TrackItem from '../components/TrackItem.astro';
+import Agenda from '../components/Agenda.astro';
+import CambridgeSkyline from '../assets/svg/CambridgeSkyline.astro';
+import { EVENT_WINDOW, CAMBRIDGE_PATH } from '../config/cambridge';
+import { days } from '../data/cambridge-agenda';
+
+const title = 'Post-Quantum Research Workshop, Cambridge 2026 | pq.ethereum.org';
+const description = 'Agenda for the 2nd Annual Post-Quantum Research Workshop in Cambridge, UK, 10 to 12 October 2026: three days of talks and workshops on hash-based signatures, SNARKs, formal verification and post-quantum Ethereum.';
+const pageUrl = new URL(CAMBRIDGE_PATH, Astro.site).toString();
+
+const eventSchema = {
+  "@context": "https://schema.org",
+  "@type": "Event",
+  "name": "2nd Annual Post-Quantum Research Workshop",
+  "url": pageUrl,
+  "startDate": EVENT_WINDOW.start,
+  "endDate": EVENT_WINDOW.end,
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "eventStatus": "https://schema.org/EventScheduled",
+  "location": {
+    "@type": "Place",
+    "name": "Cambridge",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Cambridge",
+      "addressCountry": "GB",
+    },
+  },
+  "organizer": {
+    "@type": "Organization",
+    "name": "Ethereum Foundation Post-Quantum Team",
+    "url": "https://pq.ethereum.org",
+  },
+  "description": "Researchers, developers, and institutional stakeholders convene for focused collaboration on post-quantum cryptography and its implications for decentralized systems.",
+};
+
+// Runs in <head> before first paint: decides the event state, selected day and room filter,
+// so the server-rendered agenda shows the right view with no layout shift.
+const bootConfig = {
+  start: EVENT_WINDOW.start,
+  end: EVENT_WINDOW.end,
+  days: days.map((d) => ({ id: d.id, date: d.date })),
+};
+const bootScript = `(function (c) {
+  var d = document.documentElement, now = Date.now();
+  d.setAttribute('data-event', now > Date.parse(c.end) ? 'over' : now >= Date.parse(c.start) ? 'live' : 'upcoming');
+  var ids = c.days.map(function (x) { return x.id; });
+  var q = new URLSearchParams(location.search), day = null;
+  var m = location.hash.match(/^#(day-\\d+)/);
+  if (m && ids.indexOf(m[1]) > -1) day = m[1];
+  if (!day && ids.indexOf(q.get('day')) > -1) day = q.get('day');
+  if (!day) {
+    try {
+      var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+      c.days.forEach(function (x) { if (x.date === today) day = x.id; });
+    } catch (e) {}
+  }
+  d.setAttribute('data-agenda-day', day || ids[0]);
+  var rooms = ['all', 'elena', 'sibilla'], room = q.get('room');
+  if (rooms.indexOf(room) < 0) { try { room = localStorage.getItem('pq-cambridge-room'); } catch (e) { room = null; } }
+  d.setAttribute('data-agenda-room', rooms.indexOf(room) > -1 ? room : 'all');
+})(${JSON.stringify(bootConfig)});`;
+---
+
+<BaseLayout title={title} description={description} structuredData={eventSchema}>
+  <script slot="head" is:inline set:html={bootScript}></script>
+
+  <Nav activeNav="cambridge" />
+
+  <main id="main-content">
+    <section class="pt-16 md:pt-24 pb-8" id="workshop" aria-labelledby="workshop-heading">
+      <div class="max-w-content mx-auto px-5 md:px-8">
+        <SectionLabel text="Workshop" as="p" />
+        <CambridgeSkyline />
+        <h1 id="workshop-heading" class="font-serif text-section-title font-normal mb-4 fade-in">2nd Annual Post-Quantum<br />Research Workshop</h1>
+        <p class="font-mono text-mono-sm tracking-[0.15em] uppercase text-text-secondary mb-10 fade-in">Cambridge, UK &nbsp;&middot;&nbsp; October 10&ndash;12, 2026</p>
+        <p class="font-body-serif text-body max-w-content-narrow mb-10 fade-in">Building on the success of the inaugural workshop, we are convening researchers, developers, and institutional stakeholders for a focused week of collaboration on post-quantum cryptography and its implications for decentralized systems.</p>
+        <div class="mb-14 fade-in">
+          <a href="#agenda" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View the agenda &darr;</a>
+        </div>
+        <div class="fade-in">
+          <TrackItem as="h2" label="Researcher Track" description="Cryptographic foundations, new signature schemes, formal verification, and open research problems" />
+          <TrackItem as="h2" label="Developer Track" description="Implementation challenges, multi-client interoperability, devnet engineering, and aggregation systems" />
+          <TrackItem as="h2" label="Institutional Track" description="Threat modeling, migration planning, and post-quantum risk assessment for organizations building on or investing in decentralized infrastructure" />
+        </div>
+        <div class="mt-[72px] max-w-content-form">
+          <p class="workshop-over-note mb-6 font-body-serif text-body italic text-text-secondary">This workshop has taken place. The agenda remains below for reference.</p>
+          <p class="font-body-serif text-sm text-text-secondary italic">For questions or to discuss the workshop, contact <a href="mailto:will@ethereum.org" class="text-text-secondary">will@ethereum.org</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <Agenda />
+  </main>
+
+  <hr />
+  <Footer />
+
+  <p class="offline-note" id="offlineNote" role="status" hidden>
+    <span class="offline-dot" aria-hidden="true"></span>Offline: showing the saved copy
+  </p>
+</BaseLayout>
+
+<style is:global>
+  /* After the event: show the note. Set on <html> before paint. */
+  .workshop-over-note { display: none; }
+  html[data-event="over"] .workshop-over-note { display: block; }
+
+  .offline-note {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .offline-note[hidden] { display: none; }
+  .offline-dot { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--text-secondary); }
+  @media (max-width: 767px) {
+    /* Keep clear of the floating "Jump to now" button */
+    .offline-note { bottom: 72px; }
+  }
+</style>
+
+<script>
+  const note = document.getElementById('offlineNote');
+  const syncOffline = () => { if (note) note.hidden = navigator.onLine; };
+  window.addEventListener('online', syncOffline);
+  window.addEventListener('offline', syncOffline);
+  syncOffline();
+
+  // Fade-in reveal, as on the other pages.
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.fade-in').forEach((el) => observer.observe(el));
+</script>

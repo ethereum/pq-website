@@ -1,0 +1,15 @@
+---
+interface Props {
+  label: string;
+  description: string;
+  /** Heading level; use 'h2' where the tracks sit directly under the page's h1. */
+  as?: 'h2' | 'h3';
+}
+
+const { label, description, as: Heading = 'h3' } = Astro.props;
+---
+
+<div class="mb-8">
+  <Heading class="font-mono text-[1rem] font-semibold tracking-[0.15em] uppercase mb-2">{label}</Heading>
+  <p class="font-body-serif text-[15px] leading-[1.7] text-text-secondary">{description}</p>
+</div>

@@ -1,14 +1,18 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
+import { SHOW_CAMBRIDGE_CTA, CAMBRIDGE_PATH } from '../config/cambridge';
 
 interface Props {
   activeNav?: string;
 }
 
 const { activeNav = '' } = Astro.props;
+const onCambridge = activeNav === 'cambridge';
+// Inverted against the header: dark text colour as background, page background as text.
+const cambridgeClass = 'cambridge-cta font-mono text-label font-medium uppercase no-underline whitespace-nowrap bg-text text-bg px-3 md:px-3.5 py-[5px] border border-text hover:opacity-80 transition-opacity';
 ---
 
-<nav class="sticky top-0 z-[100] bg-bg/[0.97] backdrop-blur-md border-b border-line px-5 md:px-10 h-14 flex items-center justify-between">
+<nav class="sticky top-0 z-[100] bg-bg/[0.97] backdrop-blur-md border-b border-line px-5 md:px-6 lg:px-10 h-14 flex items-center justify-between">
   <!-- Mobile: hamburger left -->
   <button class="md:hidden bg-transparent border-none cursor-pointer text-text p-1" id="mobileToggle" aria-label="Toggle menu">
     <svg class="hamburger-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -18,15 +22,21 @@ const { activeNav = '' } = Astro.props;
     </svg>
   </button>
 
-  <!-- Logo: centered on mobile, left on desktop -->
-  <a href="/" class="font-mono text-[11px] md:text-[13px] font-semibold tracking-[0.15em] uppercase no-underline text-text whitespace-nowrap md:order-none absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0"><span class="md:hidden">PQ Ethereum</span><span class="hidden md:inline">Post-Quantum Ethereum</span></a>
+  <!-- Logo: centred on mobile (left-aligned when the Cambridge button needs the room), left on desktop -->
+  <a href="/" class:list={['font-mono text-[11px] md:text-[13px] font-semibold tracking-[0.15em] uppercase no-underline text-text whitespace-nowrap md:order-none', SHOW_CAMBRIDGE_CTA ? 'ml-3 mr-auto md:ml-0 md:mr-0' : 'absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0']}><span class="lg:hidden">PQ Ethereum</span><span class="hidden lg:inline">Post-Quantum Ethereum</span></a>
 
   <!-- Desktop nav + theme toggle -->
   <div class="flex items-center gap-0">
-    <ul class="hidden md:flex gap-5 list-none nav-links relative" id="navLinks">
-      <li><a href="https://strawmap.org" target="_blank" class="nav-item font-mono text-label font-medium uppercase no-underline opacity-70 hover:opacity-100 transition-opacity relative">Protocol Roadmap <span class="text-[1.3em] leading-none align-[-0.05em]">&nearr;</span></a></li>
-      <div class="nav-underline" id="navUnderline"></div>
+    <ul class="hidden md:flex gap-4 lg:gap-5 list-none nav-links relative" id="navLinks">
+      <li><a href="https://strawmap.org" target="_blank" class="nav-item font-mono text-label font-medium uppercase no-underline whitespace-nowrap opacity-70 hover:opacity-100 transition-opacity relative">Protocol Roadmap <span class="text-[1.3em] leading-none align-[-0.05em]">&nearr;</span></a></li>
+      {SHOW_CAMBRIDGE_CTA && (
+        <li class="hidden md:list-item"><a href={CAMBRIDGE_PATH} class={cambridgeClass} aria-current={onCambridge ? 'page' : undefined}><span class="hidden lg:inline">Cambridge Workshop</span><span class="lg:hidden">Cambridge</span></a></li>
+      )}
+      <li class="nav-underline" id="navUnderline" aria-hidden="true"></li>
     </ul>
+    {SHOW_CAMBRIDGE_CTA && (
+      <a href={CAMBRIDGE_PATH} class:list={[cambridgeClass, 'md:hidden']} aria-current={onCambridge ? 'page' : undefined}>Cambridge</a>
+    )}
     <ThemeToggle />
   </div>
 </nav>
@@ -40,6 +50,17 @@ const { activeNav = '' } = Astro.props;
     transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
     opacity: 0;
     pointer-events: none;
+  }
+
+  .cambridge-cta:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+
+  .cambridge-cta[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
 
   .nav-underline.visible {
