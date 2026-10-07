@@ -131,13 +131,9 @@ Yes. Moving to PQ cryptography forces cryptographic agility, reducing dependence
 - Location: Cambridge, UK
 - Dates: October 10–12, 2026
 - Agenda: https://pq.ethereum.org/cambridge/
-- Track: Researcher
 - Contact: will@ethereum.org
 
 Building on the success of the inaugural workshop, we are convening researchers, developers, and institutional stakeholders for a focused week of collaboration on post-quantum cryptography and its implications for decentralized systems.
-
-### Researcher Track
-Cryptographic foundations, new signature schemes, formal verification, and open research problems.
 
 ---
 
