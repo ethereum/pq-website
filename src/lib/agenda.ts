@@ -3,6 +3,8 @@
 import { event, type Break, type Day, type Kind, type Room, type Session } from '../data/cambridge-agenda';
 import { loadAgenda } from './sheet-agenda';
 
+export { sheetViewUrl } from './sheet-agenda';
+
 // Agenda comes from the Google Sheet, falling back to src/data/cambridge-agenda.ts (see sheet-agenda.ts).
 const { days, info } = await loadAgenda();
 export const agendaSource = info;

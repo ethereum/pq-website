@@ -231,6 +231,10 @@ export function validateDays(days: Day[]) {
 
 export const sheetCsvUrl = `https://docs.google.com/spreadsheets/d/${AGENDA_SHEET.id}/export?format=csv&gid=${AGENDA_SHEET.gid}`;
 
+// Human-readable view of the same sheet, linked from the agenda. /preview rather than /edit so the
+// link stays read-only even if the sheet's sharing is ever loosened beyond "anyone with the link can view".
+export const sheetViewUrl = `https://docs.google.com/spreadsheets/d/${AGENDA_SHEET.id}/preview#gid=${AGENDA_SHEET.gid}`;
+
 async function load(): Promise<{ days: Day[]; info: AgendaSource }> {
   const builtAt = new Date().toISOString();
   if (process.env.AGENDA_SOURCE === 'local') {
