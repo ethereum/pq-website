@@ -116,20 +116,42 @@ place.
 
 ## Cambridge Workshop Agenda
 
-`/cambridge` is built from the organisers' Google Sheet ([agenda grid](https://docs.google.com/spreadsheets/d/1d3hOLvXxjUyHTgPSt5tY1y9tFKhYAuYxw4yqqk5W9YE/edit#gid=2072670673)), read as-is at build time by `src/lib/sheet-agenda.ts`. The sheet must stay shared as "anyone with the link can view".
+The workshop ran 10 to 12 October 2026 and is over. `/cambridge` is now a static archive: the
+agenda lives in `src/data/cambridge-agenda.ts` and the build reads nothing from the network.
 
-- If the sheet can't be fetched or doesn't parse cleanly, the build uses `src/data/cambridge-agenda.ts` and prints `[agenda] WARNING` in the build log. `https://pq.ethereum.org/agenda-source.json` shows which source the live site used.
-- `AGENDA_SOURCE=local npm run build` skips the sheet and uses the local data.
-- Sheet conventions the parser relies on: one row per 30 minutes with a time range in the first column; "welcome", "keynote", "workshop" or "debriefs" start a session, with its speakers and title on the same or following rows; "—" means nothing runs in that room; "(idea)" before a title marks an idea talk; a name alone in the first room ("lunch", "coffee", "dinner (Venue)") is a break; untimed rows after a dinner are dinner keynotes. Notes in extra rows without a time stop the sheet from parsing (the site keeps the last good agenda).
+- The committed data is the final state of the organisers' sheet, frozen on 13 October 2026 from
+  sheet hash `219bd7bd0106` (52 sessions). Edit that file to change the published agenda.
 - Event dates and the header button flag are in `src/config/cambridge.ts`.
+- `/cambridge` still links out to the source spreadsheet, read-only via `sheetViewUrl`. That link is
+  the page's only remaining external dependency; it breaks if the sheet is ever deleted or unshared.
 
-### Publishing changes
+### Re-importing from a sheet
 
-Two ways, both through a Netlify build hook:
+`src/lib/sheet-agenda.ts` still holds the CSV parser, now used on demand rather than at build time:
 
-1. **"Website > Publish agenda to pq.ethereum.org"** in the sheet. Set up once with `scripts/google-sheets/publish-agenda.gs` (instructions at the top of the file).
-2. **"Refresh agenda" button** on `/cambridge` (`netlify/functions/refresh-agenda.mjs`). It only rebuilds when the sheet has changed since the last build, so it is safe to leave public. It needs `NETLIFY_BUILD_HOOK` set as a Netlify environment variable (Functions scope) and only works on the production site.
-3. **Automatic sync** during the workshop: `.github/workflows/cambridge-agenda-sync.yml` checks the sheet every 10 minutes on 9 to 12 October and rebuilds only when it has changed. It needs the `NETLIFY_BUILD_HOOK` repository secret.
+```
+npx tsx scripts/freeze-agenda.ts
+```
+
+That fetches the sheet named in `src/config/cambridge.ts`, parses it, and rewrites
+`src/data/cambridge-agenda.ts` in place. Review the diff and commit it. The sheet must be shared as
+"anyone with the link can view", and the script refuses to write if the fetch or parse fails, so a
+bad run can't silently blank the agenda.
+
+Sheet conventions the parser relies on: one row per 30 minutes with a time range in the first
+column; "welcome", "keynote", "workshop" or "debriefs" start a session, with its speakers and title
+on the same or following rows; "—" means nothing runs in that room; "(idea)" before a title marks an
+idea talk; a name alone in the first room ("lunch", "coffee", "dinner (Venue)") is a break; untimed
+rows after a dinner are dinner keynotes.
+
+### Live-sync machinery (removed)
+
+While the workshop was running, three things could rebuild the site from the sheet: a "Refresh
+agenda" button on `/cambridge`, a `Website > Publish agenda` menu item inside the sheet, and a
+GitHub Actions cron job. All three went through a Netlify build hook. They were removed on
+13 October 2026 along with the hook, its Netlify environment variable and the `NETLIFY_BUILD_HOOK`
+repository secret. If the workshop runs again, rebuild them from this file's history rather than
+leaving a long-lived build hook in place.
 
 ## Responsive Breakpoints
 

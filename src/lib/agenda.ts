@@ -1,13 +1,11 @@
 // Turns the organisers' agenda data into render-ready rows for the /cambridge page.
 // Everything here runs at build time; the page ships plain HTML.
-import { event, type Break, type Day, type Kind, type Room, type Session } from '../data/cambridge-agenda';
-import { loadAgenda } from './sheet-agenda';
+import { days, event, type Break, type Day, type Kind, type Room, type Session } from '../data/cambridge-agenda';
 
 export { sheetViewUrl } from './sheet-agenda';
 
-// Agenda comes from the Google Sheet, falling back to src/data/cambridge-agenda.ts (see sheet-agenda.ts).
-const { days, info } = await loadAgenda();
-export const agendaSource = info;
+// The workshop is over: the agenda is frozen in src/data/cambridge-agenda.ts and the build no longer
+// reads the Google Sheet. To re-import from a sheet, run `npx tsx scripts/freeze-agenda.ts`.
 
 export const ROOMS: Room[] = ['elena', 'sibilla'];
 
