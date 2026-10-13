@@ -1,4 +1,7 @@
-// Reads the organisers' Google Sheet (the visual grid, as-is) and turns it into agenda data at build time.
+// Reads the organisers' Google Sheet (the visual grid, as-is) and turns it into agenda data.
+//
+// The site no longer calls this at build time: the agenda is frozen in src/data/cambridge-agenda.ts.
+// This is now used on demand by scripts/freeze-agenda.ts to re-import a sheet into that file.
 //
 // How the grid is read, per room (a name column and a title column):
 // - a row with a time range ("09:00–09:30") is a 30-minute slot; empty cells continue whatever came before
@@ -8,7 +11,8 @@
 // - a row with text only in the first room's name column ("lunch", "coffee", "dinner (Venue)") is a break
 // - "(idea)" before a title marks an idea talk; rows without a time after a dinner are dinner keynotes
 //
-// If the sheet can't be fetched or doesn't parse cleanly, the build uses src/data/cambridge-agenda.ts instead.
+// If the sheet can't be fetched or doesn't parse cleanly, loadAgenda falls back to the committed
+// agenda and says so in `info.source`, so the freeze script can refuse to overwrite good data.
 import { createHash } from 'node:crypto';
 import { AGENDA_SHEET, EVENT_WINDOW } from '../config/cambridge';
 import { days as fallbackDays, type Break, type Day, type Kind, type Room, type Session, type Speaker } from '../data/cambridge-agenda';
