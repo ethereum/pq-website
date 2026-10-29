@@ -33,6 +33,8 @@ export const days: Day[] = [
       { start: '12:30', end: '13:30', title: 'Lunch' },
       { start: '15:00', end: '15:30', title: 'Coffee' },
       { start: '17:30', end: '18:00', title: 'Walk to Westminster College' },
+      { start: '18:00', end: '18:15', title: 'Drinks reception', location: 'Westminster College, Assembly Room' },
+      { start: '18:15', end: '21:00', title: 'Dinner', location: 'Westminster College, Main Hall' },
     ],
     sessions: [
       { room: 'elena', start: '09:00', end: '10:00', kind: 'welcome', title: 'defensive acceleration', speakers: p('Justin Drake') },
@@ -50,18 +52,21 @@ export const days: Day[] = [
       { room: 'sibilla', start: '15:30', end: '16:00', kind: 'talk', title: 'Provekit local proving', speakers: p('Remco Bloemen') },
       { room: 'elena', start: '16:00', end: '17:30', kind: 'workshop', title: 'recursion.fast', speakers: [mod('Alex Hicks')] },
       { room: 'sibilla', start: '16:00', end: '17:30', kind: 'workshop', title: 'BTC, ETH, WLD, ZEC privacy', speakers: [mod('Ying Tong Lai')] },
-      { room: 'elena', start: '18:00', end: '18:15', kind: 'talk', title: '(Westminster College) assembly room', speakers: p('drinks reception') },
-      { room: 'elena', start: '18:15', end: '19:30', kind: 'talk', title: '(Westminster College) main hall', speakers: p('dinner') },
-      { room: 'elena', start: '19:30', end: '20:30', kind: 'keynote', title: 'qday', speakers: p('Steve Brierly') },
-      { room: 'elena', start: '20:30', end: '21:00', kind: 'talk', title: 'open multiplayer research', speakers: p('Sreeram Kannan') },
     ],
+    dinnerTalks: {
+      location: 'Westminster College',
+      talks: [
+        { title: 'qday', speakers: p('Steve Brierly') },
+        { title: 'open multiplayer research', speakers: p('Sreeram Kannan') },
+      ],
+    },
   },
   {
     id: 'day-2', label: 'Day 2', date: '2026-10-11',
     tracks: { elena: 'Signatures', sibilla: 'Security' },
     breaks: [
       { start: '08:30', end: '09:00', title: 'Doors open' },
-      { start: '12:30', end: '13:30', title: 'A' },
+      { start: '12:30', end: '13:30', title: 'Lunch' },
       { start: '15:00', end: '15:30', title: 'Coffee & group photo' },
       { start: '17:30', end: '20:30', title: 'Dinner (self-organised)' },
     ],
