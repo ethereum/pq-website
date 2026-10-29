@@ -19,3 +19,6 @@ export const AGENDA_SHEET = {
   id: '1d3hOLvXxjUyHTgPSt5tY1y9tFKhYAuYxw4yqqk5W9YE',
   gid: '2072670673',
 } as const;
+
+/** YouTube playlist of the workshop recordings, linked from the agenda. */
+export const RECORDINGS_URL = 'https://www.youtube.com/playlist?list=PLRfhczdwmPMs';
