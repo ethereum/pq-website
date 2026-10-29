@@ -2,6 +2,7 @@
 // Workshop agenda: fully server-rendered and readable without JavaScript.
 // The client script (agenda-client.ts) only adds the day tabs, room filter, search, "now" state and deep links.
 import { agendaDays, event, KIND_LABELS, ROOMS, sheetViewUrl } from '../lib/agenda';
+import { RECORDINGS_URL, recordingUrl } from '../config/cambridge';
 
 const roomName = event.rooms;
 
@@ -28,6 +29,10 @@ const stateCss = [
         All times are local Cambridge time (Europe/London).
       </p>
       <div class="ag-actions">
+        <a class="ag-sheet-link" href={RECORDINGS_URL} target="_blank" rel="noopener noreferrer">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" /><polygon points="10 9 15 12 10 15 10 9" /></svg>
+          Watch recordings<span class="sr-only"> (opens in a new tab)</span>
+        </a>
         <a class="ag-sheet-link" href={sheetViewUrl} target="_blank" rel="noopener noreferrer">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="9" x2="9" y2="21" /></svg>
           Open spreadsheet<span class="sr-only"> (opens in a new tab)</span>
@@ -119,6 +124,12 @@ const stateCss = [
                   <p class="ag-speakers">
                     {item.speakers.map((sp, i) => <>{i > 0 && ', '}<span data-hl>{sp.name}</span>{sp.role && <span class="ag-role"> ({sp.role})</span>}</>)}
                   </p>
+                )}
+                {item.video && (
+                  <a class="ag-sheet-link ag-video-link" href={recordingUrl(item.video)} target="_blank" rel="noopener noreferrer">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" /><polygon points="10 9 15 12 10 15 10 9" /></svg>
+                    Watch recording<span class="sr-only">: {item.title} (opens in a new tab)</span>
+                  </a>
                 )}
               </div>
             </article>
@@ -431,6 +442,7 @@ const stateCss = [
     overflow-wrap: anywhere;
   }
   .ag-speakers { font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.5; color: var(--text); }
+  .ag-video-link { margin-top: 6px; padding-bottom: 0; }
   .ag-role {
     font-family: 'IBM Plex Mono', monospace;
     font-size: 11px;
