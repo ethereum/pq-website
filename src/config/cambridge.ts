@@ -20,5 +20,9 @@ export const AGENDA_SHEET = {
   gid: '2072670673',
 } as const;
 
-/** YouTube playlist of the workshop recordings, linked from the agenda. */
-export const RECORDINGS_URL = 'https://www.youtube.com/playlist?list=PLRfhczdwmPMs';
+/** YouTube playlist of the workshop recordings, linked from the agenda and from each recorded session. */
+export const RECORDINGS_PLAYLIST_ID = 'PLRfhczdwmPMs';
+export const RECORDINGS_URL = `https://www.youtube.com/playlist?list=${RECORDINGS_PLAYLIST_ID}`;
+
+/** A session's recording, opened inside the playlist so the next talk plays after it. */
+export const recordingUrl = (videoId: string) => `https://www.youtube.com/watch?v=${videoId}&list=${RECORDINGS_PLAYLIST_ID}`;
