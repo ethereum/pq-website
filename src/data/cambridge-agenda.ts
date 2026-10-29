@@ -101,7 +101,7 @@ export const days: Day[] = [
     ],
     sessions: [
       { room: 'elena', start: '09:00', end: '09:30', kind: 'debrief', title: 'day 2 learnings', speakers: [] },
-      { room: 'elena', start: '09:30', end: '10:30', kind: 'keynote', title: 'optimised Merkle caps', speakers: p('Pratyush Mishra'), video: 'GtMj0z35Vds' },
+      { room: 'elena', start: '09:30', end: '10:30', kind: 'keynote', title: 'optimised Merkle caps', speakers: p('Pratyush Mishra', 'Anubhav'), video: 'GtMj0z35Vds' },
       { room: 'sibilla', start: '09:30', end: '10:30', kind: 'workshop', title: 'leanSPHINCS roadmapping', speakers: p('KFC') },
       { room: 'elena', start: '10:30', end: '11:00', kind: 'idea', title: 'soundness with collisions?', speakers: p('Eylon Yogev'), video: '3QOndMfW9B4' },
       { room: 'sibilla', start: '10:30', end: '11:00', kind: 'talk', title: 'Ethereum PQ integration', speakers: p('Kev Wedderburn'), video: 'zPSNJaPc0Ww' },
