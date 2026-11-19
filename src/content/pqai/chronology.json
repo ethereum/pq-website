@@ -157,7 +157,7 @@
     "date": "2026-11-19",
     "label": "19 Nov",
     "claim": "reference",
-    "title": "This edition is checked.",
+    "title": "The record is checked.",
     "text": "The Hegotá meta-EIP still lags the call records. PQ-CL #2 has no posted outcomes.",
     "refs": [
       "metafork"
@@ -167,7 +167,7 @@
     "id": "rec-13",
     "order": 13,
     "date": "2026-11-25",
-    "label": "25 Nov",
+    "label": "Next",
     "claim": "checkpoint",
     "future": true,
     "title": "Next transaction-signature call.",

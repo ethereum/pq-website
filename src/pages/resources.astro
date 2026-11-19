@@ -12,8 +12,8 @@ import EndNote from '../components/pqai/EndNote.astro';
 import { resources } from '../data/resources';
 import { pqai, fmtDate } from '../lib/pqai';
 
-const { resources: briefs, edition } = await pqai();
-const checked = fmtDate(edition.checked, 'long');
+const { resources: briefs, research } = await pqai();
+const checked = fmtDate(research.checked, 'long');
 ---
 
 <MissionLayout
@@ -76,8 +76,8 @@ const checked = fmtDate(edition.checked, 'long');
       <EndNote>Saved briefs are kept in this browser only. Nothing is sent anywhere, and clearing site data removes them.</EndNote>
 
       <div class="mt-20 md:mt-28">
-        <SectionHeader label={`Edition ${edition.edition}`} title="What was rechecked for this edition." wide>
-          <p>The PQAI research was first checked on 18 November 2026 and re-opened on 19 November for this edition. Where a source could not be opened, the earlier finding is carried over and marked.</p>
+        <SectionHeader label="Recheck log" title="What was rechecked." wide>
+          <p>The PQAI research was first checked on 18 November 2026 and re-opened on 19 November. Where a source could not be opened, the earlier finding is carried over and marked.</p>
         </SectionHeader>
         <RecheckLog />
       </div>

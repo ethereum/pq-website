@@ -4,7 +4,7 @@ import ClaimMark from './ClaimMark.astro';
 import { pqai } from '../../lib/pqai';
 interface Props { caption: string }
 const { caption } = Astro.props;
-const { chronology, edition } = await pqai();
+const { chronology, research } = await pqai();
 const t0 = Date.UTC(2026, 8, 1), t1 = Date.UTC(2027, 0, 31);
 const x = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return ((Date.UTC(y, m - 1, d) - t0) / (t1 - t0)) * 100; };
 const months = [['2026-09-01', 'Sep 2026'], ['2026-10-01', 'Oct'], ['2026-11-01', 'Nov'], ['2026-12-01', 'Dec'], ['2027-01-01', 'Jan 2027']];
@@ -13,13 +13,13 @@ const marks = chronology.map((c) => {
   seen[c.data.date] = (seen[c.data.date] ?? 0) + 1;
   return { id: c.id, claim: c.data.claim, left: x(c.data.date), off: (seen[c.data.date] - 1) * 14, label: `${c.data.label}: ${c.data.title}` };
 });
-const [, nm, nd] = edition.checked.split('-').map(Number);
+const [, nm, nd] = research.checked.split('-').map(Number);
 const nowLabel = new Date(Date.UTC(2026, nm - 1, nd)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 ---
 <div class="density" aria-label="Entries on a proportional axis from September 2026 to January 2027">
   <div class="ax"></div>
   {months.map(([d, l]) => <span class="m" style={`left:${x(d)}%`}>{l}</span>)}
-  <span class="now" style={`left:${x(edition.checked)}%`}><span>{nowLabel}</span></span>
+  <span class="now" style={`left:${x(research.checked)}%`}><span>{nowLabel}</span></span>
   {marks.map((m) => (
     <a href={`#${m.id}`} class="pq-focus" data-rec={m.id} style={`left:calc(${m.left}% - ${m.off}px)`} aria-label={m.label} title={m.label}><ClaimMark claim={m.claim} /></a>
   ))}

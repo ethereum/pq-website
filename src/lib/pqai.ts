@@ -18,7 +18,7 @@ export type Chrono = CollectionEntry<'chronology'>;
 let cache: Awaited<ReturnType<typeof load>> | undefined;
 
 async function load() {
-  const [edition] = await getCollection('edition');
+  const [research] = await getCollection('research');
   const claims = await ordered('claims');
   const layers = await ordered('layers');
   const resources = await getCollection('resources');
@@ -45,7 +45,7 @@ async function load() {
     return [...new Set(out)];
   }
 
-  return { edition: edition.data, claims, layers, resources, chronology, map, gates, ends, R, C, L, G, where };
+  return { research: research.data, claims, layers, resources, chronology, map, gates, ends, R, C, L, G, where };
 }
 
 export async function pqai() {

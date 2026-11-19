@@ -1,8 +1,21 @@
-# Post-Quantum Ethereum — Full Content
+# Mission PQAI: Futureproof Ethereum — Full Content
 
-> Securing the Ethereum protocol for the post-quantum era.
+> Securing the protocol for the next century and beyond. Post-quantum and AI-era Ethereum (formerly Post-Quantum Ethereum).
 > Website: https://pq.ethereum.org
+> Last updated: November 19, 2026
 > Organization: Ethereum Foundation — Post-Quantum Team
+
+---
+
+## Pages
+
+- [Home](https://pq.ethereum.org/): Mission PQAI in brief: TL;DR, timeline, latest record entries
+- [Transition](https://pq.ethereum.org/transition/): Overview, the four things that change (accounts, validators, data, code), and where the work stands
+- [Roadmap](https://pq.ethereum.org/roadmap/): The fork table, the dates we know, the December 2029 target, and the nine gates
+- [Record](https://pq.ethereum.org/record/): What has happened since 7 September 2026, and the open debate
+- [Resources](https://pq.ethereum.org/resources/): Video, events and calls, resource links, and a searchable index of 50 briefs
+- [FAQ](https://pq.ethereum.org/faq/): Six PQAI answers and the fourteen existing answers
+- [Cambridge Workshop](https://pq.ethereum.org/cambridge/): Agenda and recordings, 10 to 12 October 2026
 
 ---
 
@@ -11,6 +24,8 @@
 Ethereum is designed to serve as resilient, self-sovereign infrastructure — not for decades, but for centuries. Security is one of its non-negotiable properties: things must do what they claim to do, no more and no less. That commitment extends to ensuring Ethereum can withstand fundamental shifts in how the universe processes information.
 
 Quantum computing will eventually break the public-key cryptography that secures ownership, authentication, and consensus across all digital systems. We do not believe a cryptographically relevant quantum computer is imminent. But migrating a decentralized, global protocol takes years of coordination, engineering, and formal verification. The work must begin well before the threat arrives.
+
+AI tools find implementation flaws faster every year, for attackers and defenders alike, and add uncertainty about how long cryptographic assumptions hold. The answer is hardening: formal verification, reproducible findings and client diversity.
 
 Ethereum's approach is grounded in cryptographic agility — the ability to upgrade core primitives without destabilizing the network — and in treating this transition as an opportunity to strengthen the protocol's security, simplicity, and decentralization.
 
@@ -38,6 +53,12 @@ Securing data availability with post-quantum cryptography for post-quantum blob 
 
 Roadmap: leanVM (L*) → PQ blobs (M*)
 
+### Code — All layers
+
+Everything above, implemented in many independent clients. AI tools can find implementation flaws faster than they are fixed, for attackers and defenders alike.
+
+Replacement under study: Formal verification, independently reproduced findings and client diversity.
+
 ---
 
 ## Roadmap
@@ -53,6 +74,20 @@ The EF Protocol Architecture team maintains a living roadmap reflecting rough di
 | Longer term | Full PQ consensus, PQ transactions, PQ sampling | All layers |
 
 The roadmap reflects rough consensus within EF Architecture and is subject to change. Final protocol direction is determined through Ethereum's open governance processes (e.g., All Core Devs). Full roadmap: https://strawmap.org
+
+## The dates we know
+
+| When | State | What |
+|------|-------|------|
+| 7 Sep 2026 | Done | EF Protocol publishes the December 2029 target, with a minimum viable contingency. |
+| 10 to 12 Oct 2026 | Done | 2nd Post-Quantum Research Workshop, Cambridge. |
+| 3 Nov 2026 | Done | Devcon 8 keynote on the post-quantum transition, Mumbai. |
+| 12 Nov 2026 | Done | ACDC #191 records the first PQ scope changes for Hegotá. |
+| 25 Nov 2026 | Scheduled | PQTS breakout #19, 14:00 UTC. |
+| Jan 2027 | Scheduled | The published target is reassessed with outside experts. |
+| Dec 2029 | Target | Quantum resistance across execution, consensus and data. |
+
+December 2029 is EF Protocol's published target and the only target date. Everything between these dates is sequenced by forks and gates, not by the calendar. Details: https://pq.ethereum.org/roadmap/
 
 ---
 
@@ -71,6 +106,26 @@ All post-quantum work is developed as open-source public goods.
 ---
 
 ## Frequently Asked Questions
+
+### Post-quantum and AI
+
+**Why did Post-Quantum Ethereum become PQAI?**
+Because the two risks now arrive together. Quantum computers threaten the cryptographic assumptions. AI tools change how fast implementation flaws are found and add uncertainty about how long assumptions hold. The Cambridge workshop and Devcon 8 both treated them as one programme of work, so this site does too.
+
+**What does “post-AI” mean here?**
+A resilience ambition: critical code carries formal proofs, security findings are independently reproduced, and client diversity stays intact. It is not a certificate that any system is safe from every future AI capability, and no AI cryptanalysis claim is treated here as an established break.
+
+**Is there a target date?**
+Yes, one. The EF Protocol cluster published a target of December 2029 for quantum resistance across execution, consensus and data. It is treated as fixed until a reassessment with outside experts in January 2027. No fork on the roadmap has a date.
+
+**What has actually been decided for Hegotá?**
+As of 19 November 2026: Frame transactions and FOCIL are scheduled. PQ material registration (EIP-8483) is proposed, not scheduled. Quick Slots is declined. A BLS-only decoupled-consensus design is abandoned. The choice between PQ Gasper and PQ decoupled consensus is open. The Hegotá meta-EIP lags some of these call records, and this site shows both.
+
+**Does EIP-7702 or Frames make my account quantum-safe?**
+Not on their own. EIP-7702 delegation leaves ECDSA authority in place. Frames lets an account adopt a new signature scheme but does not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths.
+
+**How can I follow the work or contribute?**
+The gates section lists what must be proven next and links each item to its specification, call or repository. The breakout calls are public, including the next transaction-signature call, with agendas on ethereum/pm.
 
 ### Understanding the Threat
 

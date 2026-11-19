@@ -1,14 +1,28 @@
-# Post-Quantum Ethereum
+# Mission PQAI: Futureproof Ethereum
 
-> Securing the Ethereum protocol for the post-quantum era.
+> Securing the protocol for the next century and beyond. Post-quantum and AI-era Ethereum (formerly Post-Quantum Ethereum).
 
-This is the official website of the Post-Quantum team within the Ethereum Foundation's Protocol cluster.
+This is the official website of the Post-Quantum team within the Ethereum Foundation's Protocol cluster. Last updated: November 19, 2026.
+
+## Pages
+
+- [Home](https://pq.ethereum.org/): Mission PQAI in brief: TL;DR, timeline, latest record entries
+- [Transition](https://pq.ethereum.org/transition/): Overview, the four things that change (accounts, validators, data, code), and where the work stands
+- [Roadmap](https://pq.ethereum.org/roadmap/): The fork table, the dates we know, the December 2029 target, and the nine gates
+- [Record](https://pq.ethereum.org/record/): What has happened since 7 September 2026, and the open debate
+- [Resources](https://pq.ethereum.org/resources/): Video, events and calls, resource links, and a searchable index of 50 briefs
+- [FAQ](https://pq.ethereum.org/faq/): Six PQAI answers and the fourteen existing answers
+- [Cambridge Workshop](https://pq.ethereum.org/cambridge/): Agenda and recordings, 10 to 12 October 2026
 
 ## Overview
 
 The Post-Quantum (PQ) team works on securing Ethereum against the eventual threat of quantum computing to public-key cryptography. The approach is grounded in cryptographic agility — the ability to upgrade core primitives without destabilizing the network.
 
 Quantum computing will eventually break ECDSA and BLS signatures used in Ethereum. The team is preparing multi-layer migration strategies spanning the execution layer, consensus layer, and data layer.
+
+AI tools find implementation flaws faster every year, for attackers and defenders alike, and add uncertainty about how long cryptographic assumptions hold. The answer is hardening: formal verification, reproducible findings and client diversity.
+
+EF Protocol has published one target date: quantum resistance across execution, consensus and data by December 2029, reassessed with outside experts in January 2027. No fork has a date.
 
 ## Key Projects
 
@@ -38,6 +52,9 @@ Replacing BLS with hash-based signatures (leanXMSS). SNARK-based aggregation via
 ### Data Layer
 Post-quantum cryptography for blob handling. The role of aggregation at the data layer is still being explored.
 
+### Code (All layers)
+Everything above, implemented in many independent clients. AI tools can find implementation flaws faster than they are fixed, for attackers and defenders alike. Replacement under study: Formal verification, independently reproduced findings and client diversity.
+
 ## Resources
 
 - GitHub: https://github.com/leanEthereum
@@ -66,4 +83,5 @@ Post-quantum cryptography for blob handling. The role of aggregation at the data
 ## Links
 
 - [Full website](https://pq.ethereum.org)
+- [Brief index](https://pq.ethereum.org/resources/#index)
 - [Full content for LLMs](https://pq.ethereum.org/llms-full.txt)

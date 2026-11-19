@@ -8,10 +8,10 @@ import Positions from '../components/pqai/Positions.astro';
 import Settle from '../components/pqai/Settle.astro';
 import { pqai, fmtDate } from '../lib/pqai';
 
-const { chronology, edition } = await pqai();
+const { chronology, research } = await pqai();
 const past = chronology.filter((c) => !c.data.future);
 const late = past.filter((c) => c.data.date >= '2026-11-03').length;
-const checked = fmtDate(edition.checked, 'long');
+const checked = fmtDate(research.checked, 'long');
 ---
 
 <MissionLayout
