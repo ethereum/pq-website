@@ -211,8 +211,17 @@ leaving a long-lived build hook in place.
 ## Offline
 
 A service worker (`src/sw/sw.js`, built by `integrations/service-worker.mjs`) precaches the
-homepage, the five pages and `/cambridge/` with their assets, so any visit makes them available
+homepage, the seven pages and `/cambridge/` with their assets, so any visit makes them available
 offline.
+
+- HTML is network-first: online visitors always get the deployed page. The cached copy is used
+  offline, or when the network takes more than 4 seconds and a copy exists.
+- Hashed assets in `/_astro/` and the fonts are cache-first.
+- Cache names carry a generation (`v2`) and the build hash. On activate, every other `pq-` cache
+  is deleted. Bump `GENERATION` when the caching strategy changes.
+- A new worker takes over at once (`skipWaiting`, `clients.claim`). When it replaces a pre-v2
+  worker, which served pages stale-while-revalidate, it reloads open tabs once so they show the
+  current deploy on that visit.
 
 ## Deploy
 

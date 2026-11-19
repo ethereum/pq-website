@@ -4,7 +4,7 @@
     "order": 0,
     "illustration": "wave",
     "title": "The quantum threat",
-    "text": "Quantum computers will eventually break the public-key cryptography behind ownership, authentication and consensus. Such a machine is not imminent. But migrating a decentralised network takes years, so the work starts early."
+    "text": "Quantum computers will eventually break the public-key cryptography behind ownership, authentication and consensus. Such a machine is not imminent. But migrating a decentralized network takes years, so the work starts early."
   },
   {
     "id": "ai",
@@ -18,6 +18,6 @@
     "order": 2,
     "illustration": "swap",
     "title": "The approach",
-    "text": "Cryptographic agility. Core primitives can be upgraded without destabilising the network, one layer at a time, in public. This site is maintained by the Post-Quantum team in the Ethereum Foundation's Protocol cluster."
+    "text": "Cryptographic agility. Core primitives can be upgraded without destabilizing the network, one layer at a time, in public. This site is maintained by the Post-Quantum team in the Ethereum Foundation's Protocol cluster."
   }
 ]

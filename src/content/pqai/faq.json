@@ -3,7 +3,7 @@
     "id": "why-pqai",
     "order": 0,
     "question": "Why did Post-Quantum Ethereum become PQAI?",
-    "answer": "Because the two risks now arrive together. Quantum computers threaten the cryptographic assumptions. AI tools change how fast implementation flaws are found and add uncertainty about how long assumptions hold. The Cambridge workshop and Devcon 8 both treated them as one programme of work, so this site does too."
+    "answer": "Because the two risks now arrive together. Quantum computers threaten the cryptographic assumptions. AI tools change how fast implementation flaws are found and add uncertainty about how long assumptions hold. The Cambridge workshop and Devcon 8 both treated them as one program of work, so this site does too."
   },
   {
     "id": "post-ai",
@@ -21,7 +21,7 @@
     "id": "hegota",
     "order": 3,
     "question": "What has actually been decided for Hegotá?",
-    "answer": "As of 19 November 2026: Frame transactions and FOCIL are scheduled. PQ material registration (EIP-8483) is proposed, not scheduled. Quick Slots is declined. A BLS-only decoupled-consensus design is abandoned. The choice between PQ Gasper and PQ decoupled consensus is open. The Hegotá meta-EIP lags some of these call records, and this site shows both."
+    "answer": "As of 19 November 2026: Frame transactions are scheduled. FOCIL is scheduled too, and its place is under debate. PQ material registration (EIP-8483) is proposed, not scheduled. Quick Slots is declined. A BLS-only decoupled-consensus design is abandoned. The choice between PQ Gasper and PQ decoupled consensus is open. The Hegotá meta-EIP lags some of these call records, and this site shows both."
   },
   {
     "id": "account-safe",

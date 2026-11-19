@@ -149,39 +149,53 @@ const definedTermSetSchema = {
     })();
   </script>
 
-  <!-- HERO: text left, orbit right from 1024px; stacked, text first, below -->
-  <section class="pt-12 md:pt-16 lg:pt-20 pb-12 md:pb-16" id="start">
-    <div class="max-w-wide mx-auto px-5 md:px-8 grid gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] items-center">
-      <div class="text-left">
-        <h1 class="font-serif font-normal text-[clamp(52px,7.4vw,104px)] leading-[0.95] tracking-[-0.02em] mb-4 fade-in">
+  <!-- HERO: full-bleed. Text left and orbit right from 1024px; stacked, text first, below.
+       Side padding 24px, 48px from 1024px. The timeline runs between the same paddings. -->
+  <section class="hero w-full px-6 lg:px-12 pt-10 md:pt-12 lg:pt-8 pb-6 md:pb-8" id="start">
+    <div class="grid gap-8 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_var(--orbit)] items-center">
+      <div class="text-left min-w-0">
+        <h1 class="hero-title font-serif font-normal leading-[0.95] tracking-[-0.02em] mb-4 fade-in">
           <span class="whitespace-nowrap">Mission PQAI</span>
         </h1>
-        <p class="font-serif text-[clamp(26px,3.2vw,42px)] leading-[1.15] tracking-[-0.01em] mb-6 fade-in">Futureproof Ethereum</p>
-        <p class="font-mono text-mono-sm font-normal tracking-[0.2em] uppercase text-text-secondary mb-8 fade-in">
+        <p class="font-serif text-[clamp(26px,3.2vw,48px)] leading-[1.15] tracking-[-0.01em] mb-6 fade-in">Futureproof Ethereum</p>
+        <p class="font-mono text-mono-sm font-normal tracking-[0.2em] uppercase text-text-secondary mb-6 lg:mb-8 fade-in">
           Securing the protocol for the next century and beyond.
         </p>
-        <p class="font-body-serif text-body mb-10 max-w-content-narrow fade-in">Quantum computers, and AI that finds flaws faster than people can, will break assumptions every blockchain relies on. Moving a global network takes years. So Ethereum has already started, in public, one layer at a time.</p>
+        <p class="font-body-serif text-body mb-8 max-w-content-narrow fade-in">Quantum computers, and AI that finds flaws faster than people can, will break assumptions every blockchain relies on. Moving a global network takes years. So Ethereum has already started, in public, one layer at a time.</p>
         <div class="flex flex-wrap gap-4 fade-in">
           <a href="/roadmap/" class="pq-btn lg solid">View Roadmap</a>
           <a href="/faq/" class="pq-btn lg">Explore FAQ</a>
         </div>
       </div>
-      <div class="fade-in">
+      <div class="hero-orbit fade-in">
         <OrbitalHero />
       </div>
     </div>
-    <div class="max-w-wide mx-auto px-5 md:px-8 mt-4 lg:mt-8 fade-in">
+    <div class="mt-2 lg:mt-4 fade-in">
       <HeroTimeline ariaLabel="Timeline from September 2026 to December 2029. Everything recorded so far falls between 7 September and 19 November 2026. After today the line is dashed and undated. A January 2027 reassessment is the next scheduled checkpoint. December 2029 is EF Protocol's published target." />
     </div>
   </section>
+
+  <style>
+    /* The orbit column grows with the viewport: about 45% of the width, at most 720px,
+       and never so tall that the hero passes one screen. */
+    .hero { --orbit: min(45vw, 720px, calc(100svh - 340px)); }
+    /* Sized to the text column, so "Mission PQAI" stays on one line beside the orbit. */
+    .hero-title { font-size: 52px; }
+    @media (min-width: 1024px) { .hero-title { font-size: clamp(52px, calc(10.8vw - 40px), 150px); } }
+    .hero-orbit :global(.orbital-svg) { max-width: min(100%, 480px); }
+    @media (min-width: 1024px) {
+      .hero-orbit :global(.orbital-svg) { max-width: none; width: var(--orbit); }
+    }
+  </style>
 
   <!-- WHY NOW / WHAT IS ALREADY MOVING -->
   <WhyNow />
 
   <!-- TL;DR -->
-  <section class="py-20 md:py-28" id="tldr" aria-labelledby="h-tldr">
+  <section class="py-14 md:py-16" id="tldr" aria-labelledby="h-tldr">
     <div class="max-w-content mx-auto px-5 md:px-8">
-      <SectionHeader label="TL;DR" title="The mission in four lines." id="h-tldr" />
+      <SectionHeader label="TL;DR" title="The mission in four lines." id="h-tldr" tight />
       <Tldr />
     </div>
   </section>
@@ -189,11 +203,11 @@ const definedTermSetSchema = {
   <hr />
 
   <!-- LATEST -->
-  <section class="py-20 md:py-28" id="latest" aria-labelledby="h-latest">
+  <section class="py-14 md:py-16" id="latest" aria-labelledby="h-latest">
     <div class="max-w-content mx-auto px-5 md:px-8">
-      <SectionHeader label="Latest" title="The latest decisions and targets." id="h-latest" />
-      <ChronoList entries={latest} />
-      <div class="mt-8 fade-in">
+      <SectionHeader label="Latest" title="The latest decisions and targets." id="h-latest" tight />
+      <ChronoList entries={latest} compact />
+      <div class="mt-6 fade-in">
         <a href="/updates/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">See all updates &rarr;</a>
       </div>
     </div>
@@ -202,9 +216,9 @@ const definedTermSetSchema = {
   <hr />
 
   <!-- GO DEEPER -->
-  <section class="py-20 md:py-28" id="deeper" aria-labelledby="h-deeper">
+  <section class="py-14 md:py-16" id="deeper" aria-labelledby="h-deeper">
     <div class="max-w-content mx-auto px-5 md:px-8">
-      <SectionHeader label="Go deeper" title="Where to go next." id="h-deeper" />
+      <SectionHeader label="Go deeper" title="Where to go next." id="h-deeper" tight />
       <PageList />
     </div>
   </section>

@@ -1,11 +1,27 @@
 ---
 // Record entries: date, claim, title, text, brief chips.
+// `compact` shows one line per entry (date, mark, title linking to the entry on /updates/).
 import ClaimTag from './ClaimTag.astro';
+import ClaimMark from './ClaimMark.astro';
 import BriefChip from './BriefChip.astro';
-import type { Chrono } from '../../lib/pqai';
-interface Props { entries: Chrono[]; anchors?: boolean }
-const { entries, anchors = false } = Astro.props;
+import { pqai, type Chrono } from '../../lib/pqai';
+interface Props { entries: Chrono[]; anchors?: boolean; compact?: boolean }
+const { entries, anchors = false, compact = false } = Astro.props;
+const { C } = await pqai();
 ---
+{compact ? (
+<ol class="list-none border-t-2 border-text">
+  {entries.map((c) => (
+    <li class="border-b border-line fade-in">
+      <a href={`/updates/#${c.id}`} class="grid grid-cols-[72px_16px_minmax(0,1fr)] md:grid-cols-[120px_16px_minmax(0,1fr)] gap-x-4 items-baseline py-4 no-underline group">
+        <span class="font-mono text-mono-sm font-medium uppercase">{c.data.label}</span>
+        <span class="translate-y-[2px]" title={C[c.data.claim].label}><ClaimMark claim={c.data.claim} /><span class="sr-only">{C[c.data.claim].label}:</span></span>
+        <span class="font-body-serif text-[18px] leading-[1.4] font-semibold group-hover:underline underline-offset-4">{c.data.title}</span>
+      </a>
+    </li>
+  ))}
+</ol>
+) : (
 <ol class="list-none border-t-2 border-text">
   {entries.map((c) => (
     <li id={anchors ? c.id : undefined} class:list={['chrono-row grid gap-x-10 gap-y-3 py-6 border-b border-line md:grid-cols-[120px_minmax(0,1fr)_minmax(0,220px)] scroll-mt-24 fade-in', { 'border-dashed': c.data.future }]}>
@@ -21,6 +37,7 @@ const { entries, anchors = false } = Astro.props;
     </li>
   ))}
 </ol>
+)}
 <style>
   .chrono-row.hl { outline: 1px solid var(--text); outline-offset: 6px; transition: outline-color 1.2s; }
 </style>

@@ -112,7 +112,7 @@ All post-quantum work is developed as open-source public goods.
 ### Post-quantum and AI
 
 **Why did Post-Quantum Ethereum become PQAI?**
-Because the two risks now arrive together. Quantum computers threaten the cryptographic assumptions. AI tools change how fast implementation flaws are found and add uncertainty about how long assumptions hold. The Cambridge workshop and Devcon 8 both treated them as one programme of work, so this site does too.
+Because the two risks now arrive together. Quantum computers threaten the cryptographic assumptions. AI tools change how fast implementation flaws are found and add uncertainty about how long assumptions hold. The Cambridge workshop and Devcon 8 both treated them as one program of work, so this site does too.
 
 **What does “post-AI” mean here?**
 A resilience ambition: critical code carries formal proofs, security findings are independently reproduced, and client diversity stays intact. It is not a certificate that any system is safe from every future AI capability, and no AI cryptanalysis claim is treated here as an established break.
@@ -121,7 +121,7 @@ A resilience ambition: critical code carries formal proofs, security findings ar
 Yes, one. The EF Protocol cluster published a target of December 2029 for quantum resistance across execution, consensus and data. It is treated as fixed until a reassessment with outside experts in January 2027. No fork on the roadmap has a date.
 
 **What has actually been decided for Hegotá?**
-As of 19 November 2026: Frame transactions and FOCIL are scheduled. PQ material registration (EIP-8483) is proposed, not scheduled. Quick Slots is declined. A BLS-only decoupled-consensus design is abandoned. The choice between PQ Gasper and PQ decoupled consensus is open. The Hegotá meta-EIP lags some of these call records, and this site shows both.
+As of 19 November 2026: Frame transactions are scheduled. FOCIL is scheduled too, and its place is under debate. PQ material registration (EIP-8483) is proposed, not scheduled. Quick Slots is declined. A BLS-only decoupled-consensus design is abandoned. The choice between PQ Gasper and PQ decoupled consensus is open. The Hegotá meta-EIP lags some of these call records, and this site shows both.
 
 **Does EIP-7702 or Frames make my account quantum-safe?**
 Not on their own. EIP-7702 delegation leaves ECDSA authority in place. Frames lets an account adopt a new signature scheme but does not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths.

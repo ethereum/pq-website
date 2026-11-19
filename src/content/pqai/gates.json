@@ -4,7 +4,7 @@
     "n": 1,
     "track": "consensus",
     "title": "Choose the consensus path",
-    "show": "Compare PQ Gasper and PQ decoupled consensus on latency, bandwidth, non-finality behaviour, migration complexity and validator hardware.",
+    "show": "Compare PQ Gasper and PQ decoupled consensus on latency, bandwidth, non-finality behavior, migration complexity and validator hardware.",
     "deps": [],
     "refs": [
       "pqcl1",
@@ -16,7 +16,7 @@
     "id": "g2",
     "n": 2,
     "track": "accounts",
-    "title": "Stabilise account primitives",
+    "title": "Stabilize account primitives",
     "show": "Freeze Frames, legacy-key retirement, signature verification, aggregation compatibility and mempool validation limits.",
     "deps": [
       "g6"

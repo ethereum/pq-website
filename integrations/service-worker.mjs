@@ -1,6 +1,6 @@
 // Builds dist/sw.js from src/sw/sw.js once the static site has been generated.
 // The precache list is every same-origin asset referenced by the offline pages,
-// so visiting any page installs everything the homepage, the five pages and /cambridge/ need offline.
+// so visiting any page installs everything the homepage, the seven pages and /cambridge/ need offline.
 import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
