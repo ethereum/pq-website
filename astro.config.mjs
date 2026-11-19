@@ -8,7 +8,7 @@ export default defineConfig({
   integrations: [
     tailwind(),
     sitemap({
-      filter: (page) => !page.includes('/design'),
+      filter: (page) => !page.includes('/design') && !/\/(record|resources)\/$/.test(page),
     }),
     serviceWorker(),
   ],

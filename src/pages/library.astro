@@ -1,0 +1,101 @@
+---
+import MissionLayout from '../layouts/MissionLayout.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import ResourceItem from '../components/ResourceItem.astro';
+import MeshNetwork from '../assets/svg/MeshNetwork.astro';
+import PageHeader from '../components/pqai/PageHeader.astro';
+import SectionHeader from '../components/pqai/SectionHeader.astro';
+import ResourceIndex from '../components/pqai/ResourceIndex.astro';
+import RecheckLog from '../components/pqai/RecheckLog.astro';
+import Routes from '../components/pqai/Routes.astro';
+import EndNote from '../components/pqai/EndNote.astro';
+import { resources } from '../data/resources';
+import { pqai, fmtDate } from '../lib/pqai';
+
+const { resources: briefs, research } = await pqai();
+const checked = fmtDate(research.checked, 'long');
+---
+
+<MissionLayout
+  title="Library | Mission PQAI | pq.ethereum.org"
+  description={`Post-quantum Ethereum library: open-source repositories, papers, and a searchable index of ${briefs.length} dated briefs.`}
+  activeNav="library"
+  sections={[
+    { id: 'resources', label: 'Resources' },
+    { id: 'index', label: 'The index' },
+    { id: 'act', label: 'Get involved' },
+    { id: 'sources', label: 'Sources' },
+  ]}
+>
+  <script is:inline slot="head">
+    // Events and calls moved to their own page.
+    if (location.hash === '#events') location.replace('/events/');
+  </script>
+
+  <PageHeader page="library" />
+
+  <!-- RESOURCES -->
+  <section class="py-20 md:py-28" id="resources">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionLabel text="Resources" />
+      <MeshNetwork />
+      <p class="font-body-serif text-[15px] italic text-text-secondary mb-10 fade-in">All post-quantum work is developed as open-source public goods.</p>
+      <div class="fade-in">
+        {resources.map(r => (
+          <ResourceItem label={r.label} href={r.href} description={r.description} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- INDEX -->
+  <section class="py-20 md:py-28" id="index" aria-labelledby="h-index">
+    <div class="max-w-wide mx-auto px-5 md:px-8">
+      <SectionHeader label="Briefs" title="The index." id="h-index" numeral={briefs.length} wide>
+        <p class="max-w-content-narrow">{briefs.length} dated briefs, each with its sources. Each brief keeps a document's own status apart from what the fork process has decided.</p>
+      </SectionHeader>
+      <div class="fade-in"><ResourceIndex /></div>
+      <EndNote>Saved briefs are kept in this browser only. Nothing is sent anywhere, and clearing site data removes them.</EndNote>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- ACT -->
+  <section class="py-20 md:py-28" id="act" aria-labelledby="h-act">
+    <div class="max-w-wide mx-auto px-5 md:px-8">
+      <SectionHeader label="Next" title="The mission needs hands." id="h-act">
+        <p>Every gate on the roadmap is open work in public repositories, calls and threads.</p>
+      </SectionHeader>
+      <Routes />
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- SOURCES LAST VERIFIED (collapsed) -->
+  <section class="py-20 md:py-28" id="sources" aria-labelledby="h-sources">
+    <div class="max-w-wide mx-auto px-5 md:px-8">
+      <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-4 fade-in">Checked {checked}</p>
+      <details class="pq-disclosure fade-in" id="sources-details">
+        <summary><h2 id="h-sources" class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em]">Sources last verified</h2></summary>
+        <div class="mt-8">
+          <p class="font-body-serif text-body text-text-secondary max-w-content-narrow mb-10">The PQAI research was first checked on 18 November 2026 and re-opened on 19 November. Where a source could not be opened, the earlier finding is carried over and marked.</p>
+          <RecheckLog />
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <hr />
+
+  <script>
+    // Opening #sources from a link or the sub-nav expands the log.
+    const details = document.getElementById('sources-details') as HTMLDetailsElement | null;
+    const openIfTarget = () => { if (details && location.hash === '#sources') details.open = true; };
+    openIfTarget();
+    window.addEventListener('hashchange', openIfTarget);
+  </script>
+</MissionLayout>

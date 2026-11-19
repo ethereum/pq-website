@@ -1,0 +1,5 @@
+[
+  { "id": "years", "order": 0, "text": "Migrating a decentralized network takes years of coordination. The work has to finish before the threat arrives, not after." },
+  { "id": "ai", "order": 1, "text": "AI raises the pace: implementation flaws are found faster every year, by attackers and defenders alike." },
+  { "id": "today", "order": 2, "text": "No quantum computer is known to break Ethereum today." }
+]

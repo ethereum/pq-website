@@ -1,7 +1,8 @@
 ---
 import BriefChip from './BriefChip.astro';
-import { ordered } from '../../lib/pqai';
-const events = await ordered('events');
+import { ordered, type PqEvent } from '../../lib/pqai';
+interface Props { entries?: PqEvent[] }
+const events = Astro.props.entries ?? (await ordered('events'));
 ---
 <ul class="list-none border-t-2 border-text">
   {events.map((e) => (

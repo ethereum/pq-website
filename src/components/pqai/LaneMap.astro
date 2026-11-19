@@ -27,7 +27,7 @@ const dayOf = (s: string) => s.split(',').pop()?.trim() ?? '';
           <p><b>Aim</b> {d.to}.</p>
           {d.declined.length > 0 && (
             <p class="dead">Paths not taken: {d.declined.map((id, i) => (
-              <>{i > 0 && ', '}<a href={`/resources/#brief-${id}`} data-brief={id} class="pq-focus" aria-label={`${R[id].short}, declined`}>{R[id].short}</a></>
+              <>{i > 0 && ', '}<a href={`/library/#brief-${id}`} data-brief={id} class="pq-focus" aria-label={`${R[id].short}, declined`}>{R[id].short}</a></>
             ))}</p>
           )}
         </div>
@@ -35,7 +35,7 @@ const dayOf = (s: string) => s.split(',').pop()?.trim() ?? '';
           <div class:list={['cell', { none: d[k].length === 0 }]}>
             <span class="lbl">{n}</span>
             {d[k].map((id) => (
-              <a class="node pq-focus" href={`/resources/#brief-${id}`} data-brief={id}><ClaimMark claim={R[id].claim} /><span>{R[id].short}</span></a>
+              <a class="node pq-focus" href={`/library/#brief-${id}`} data-brief={id}><ClaimMark claim={R[id].claim} /><span>{R[id].short}</span></a>
             ))}
           </div>
         ))}

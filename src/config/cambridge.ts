@@ -1,7 +1,4 @@
-// Single source of truth for the Cambridge workshop's dates and header promotion.
-
-/** Set to false to remove the "Cambridge Workshop" button from the site header. */
-export const SHOW_CAMBRIDGE_CTA = true;
+// Single source of truth for the Cambridge workshop's dates and recordings.
 
 export const CAMBRIDGE_PATH = '/cambridge/';
 

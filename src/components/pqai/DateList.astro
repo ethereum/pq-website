@@ -1,9 +1,12 @@
 ---
-// The dates we know: done rows solid, scheduled rows dashed.
+// Dates from the dates collection: done rows solid, scheduled rows dashed.
+// `show` picks the upcoming (roadmap) or past (updates) rows.
 import ClaimMark from './ClaimMark.astro';
 import BriefChip from './BriefChip.astro';
 import { ordered } from '../../lib/pqai';
-const dates = await ordered('dates');
+interface Props { show?: 'all' | 'upcoming' | 'past' }
+const { show = 'all' } = Astro.props;
+const dates = (await ordered('dates')).filter((d) => show === 'all' || (show === 'past') === (d.data.state === 'Done'));
 ---
 <ol class="list-none border-t-2 border-text">
   {dates.map((d) => (

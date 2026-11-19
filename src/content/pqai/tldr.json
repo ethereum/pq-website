@@ -13,9 +13,9 @@
     "order": 1,
     "heading": "Where it stands",
     "statement": "The first post-quantum pieces are entering fork scope. The consensus design is still open.",
-    "text": "As of 19 November 2026, Frame transactions and FOCIL are scheduled for Hegotá and PQ key registration is proposed. The choice between PQ Gasper and PQ decoupled consensus is undecided.",
-    "linkLabel": "The record",
-    "href": "/record/"
+    "text": "As of 19 November 2026, Frame transactions are scheduled for Hegotá. FOCIL is scheduled too, and its place is under debate. PQ key registration is proposed. The choice between PQ Gasper and PQ decoupled consensus is undecided.",
+    "linkLabel": "Updates",
+    "href": "/updates/"
   },
   {
     "id": "target",
@@ -31,8 +31,8 @@
     "order": 3,
     "heading": "What comes next",
     "statement": "Nine things have to be proven, starting with the consensus path.",
-    "text": "Each one is open work in public calls, specifications and repositories, including the next transaction-signature call.",
-    "linkLabel": "The nine gates",
+    "text": "Each one is open work in public calls, specifications and repositories.",
+    "linkLabel": "What has to be proven",
     "href": "/roadmap/#gates"
   }
 ]

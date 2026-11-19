@@ -5,6 +5,31 @@
 [build.environment]
   NODE_VERSION = "24"
 
+# Renamed pages. The browser keeps any #fragment across a 301.
+[[redirects]]
+  from = "/record"
+  to = "/updates/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/record/*"
+  to = "/updates/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/resources"
+  to = "/library/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/resources/*"
+  to = "/library/"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "/404"

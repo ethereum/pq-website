@@ -9,12 +9,14 @@
 
 ## Pages
 
-- [Home](https://pq.ethereum.org/): Mission PQAI in brief: TL;DR, timeline, latest record entries
+- [Home](https://pq.ethereum.org/): Mission PQAI in brief: why now, what is already moving, TL;DR, latest decisions
 - [Transition](https://pq.ethereum.org/transition/): Overview, the four things that change (accounts, validators, data, code), and where the work stands
-- [Roadmap](https://pq.ethereum.org/roadmap/): The fork table, the dates we know, the December 2029 target, and the nine gates
-- [Record](https://pq.ethereum.org/record/): What has happened since 7 September 2026, and the open debate
-- [Resources](https://pq.ethereum.org/resources/): Video, events and calls, resource links, and a searchable index of 50 briefs
-- [FAQ](https://pq.ethereum.org/faq/): Six PQAI answers and the fourteen existing answers
+- [Roadmap](https://pq.ethereum.org/roadmap/): The December 2029 target, upcoming dates, the fork sequence, and what has to be proven (gates G1 to G9)
+- [Updates](https://pq.ethereum.org/updates/): Key dates and everything recorded since 7 September 2026, and the open debate
+- [Events](https://pq.ethereum.org/events/): The Cambridge workshop, the Devcon keynote, and the recurring public calls
+- [Videos](https://pq.ethereum.org/videos/): Ethereum's Post-Quantum Future, three playlists, and the Cambridge workshop recordings
+- [Library](https://pq.ethereum.org/library/): Resource links, a searchable index of 50 briefs, and the sources last verified
+- [FAQ](https://pq.ethereum.org/faq/): Twenty answers on post-quantum and AI-era Ethereum
 - [Cambridge Workshop](https://pq.ethereum.org/cambridge/): Agenda and recordings, 10 to 12 October 2026
 
 ---
