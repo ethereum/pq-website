@@ -23,10 +23,10 @@ const claimId = z.enum(['live', 'decision', 'proposal', 'prototype', 'session', 
 const laneId = z.enum(['accounts', 'consensus', 'data', 'security', 'governance']);
 const optionalUrl = z.union([z.string().url(), z.literal('')]);
 
-/** The edition this content was checked for. */
-const edition = defineCollection({
-  loader: file(`${PQAI}/edition.json`),
-  schema: z.object({ checked: isoDate, edition: z.number().int(), previous: z.string() }),
+/** The date the PQAI research was last checked. Stays put until someone rechecks. */
+const research = defineCollection({
+  loader: file(`${PQAI}/research.json`),
+  schema: z.object({ checked: isoDate }),
 });
 
 /** Claim types: the marks that say what kind of claim an entry is. */
@@ -125,7 +125,7 @@ const positions = defineCollection({
   schema: z.object({ order: z.number(), who: z.string(), when: z.string(), head: z.string(), text: z.string(), ref: z.string() }),
 });
 
-/** What was rechecked for this edition. */
+/** What was rechecked at the last research check. */
 const log = defineCollection({
   loader: file(`${PQAI}/log.json`),
   schema: z.object({
@@ -265,6 +265,6 @@ const faq = defineCollection({
 
 export const collections = {
   blog,
-  edition, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
+  research, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
   locks, threats, tldr, pages, target, settle, timeline, faq,
 };

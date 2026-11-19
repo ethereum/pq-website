@@ -19,7 +19,7 @@
     "id": "log-02",
     "order": 2,
     "what": "Next PQTS call",
-    "result": "Breakout #19 is scheduled for 25 Nov, 14:00 UTC. Added as a checkpoint.",
+    "result": "Breakout #19 is scheduled, 14:00 UTC. Added as a checkpoint.",
     "state": "new",
     "url": "https://github.com/ethereum/pm/issues/2311"
   },
@@ -67,7 +67,7 @@
     "id": "log-08",
     "order": 8,
     "what": "Magicians threads",
-    "result": "Could not be opened from this edition's research tools. Positions carried from the 18 Nov check.",
+    "result": "Could not be opened by the research tools. Positions carried from the 18 Nov check.",
     "state": "blocked",
     "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
   }

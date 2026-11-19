@@ -2,8 +2,9 @@
 // The brief index. Rows are rendered here; the script only filters, sorts and pages them.
 import ClaimMark from './ClaimMark.astro';
 import { pqai, ordered, fmtDate } from '../../lib/pqai';
+import { LAST_UPDATED } from '../../config/site';
 
-const { resources, claims, layers, chronology, gates, edition, C, L } = await pqai();
+const { resources, claims, layers, chronology, gates, research, C, L } = await pqai();
 const log = await ordered('log');
 
 const kinds = ['All', ...new Set(resources.map((r) => r.data.kind))];
@@ -13,8 +14,8 @@ const rows = [...resources].sort((a, b) => b.data.date.localeCompare(a.data.date
 
 const exportObj = {
   publication: 'Mission PQAI, pq.ethereum.org',
-  edition: edition.edition,
-  checked: edition.checked,
+  last_updated: LAST_UPDATED,
+  checked: research.checked,
   note: 'Dated snapshot, not a live monitor. Fork-stage and document status are separate fields.',
   claims: claims.map((c) => ({ id: c.id, label: c.data.label, desc: c.data.desc })),
   resources: resources.map(({ id, data: d }) => ({
@@ -29,7 +30,7 @@ const exportObj = {
 const lbl = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary';
 ---
 
-<div class="pq-index" data-checked={edition.checked} data-checked-label={fmtDate(edition.checked)} data-edition={edition.edition}>
+<div class="pq-index" data-checked={research.checked} data-checked-label={fmtDate(research.checked)}>
   <script type="application/json" id="pqai-export" set:html={JSON.stringify(exportObj)} />
 
   <div class="grid gap-5 mb-6">
@@ -206,7 +207,7 @@ const lbl = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-t
       const dlg = (window as unknown as { pqaiDialog?: { openHtml: (h: string) => void } }).pqaiDialog;
       const lbl = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary';
       dlg?.openHtml(`
-        <div class="flex items-start justify-between gap-4 mb-6"><span class="${lbl}">Source index, edition ${esc(root!.dataset.edition!)}</span><button class="pq-btn" type="button" data-close>Close</button></div>
+        <div class="flex items-start justify-between gap-4 mb-6"><span class="${lbl}">Source index</span><button class="pq-btn" type="button" data-close>Close</button></div>
         <h2 id="briefTitle" class="font-serif font-normal text-[32px] leading-[1.15] mb-4">Source index</h2>
         <p class="font-body-serif text-[15px] leading-[1.7] text-text-secondary mb-4">Every brief with its dated status, claim type, caveat, next gate and links. Checked ${esc(root!.dataset.checkedLabel!)}.</p>
         <label class="sr-only" for="jsonOut">Source index JSON</label>

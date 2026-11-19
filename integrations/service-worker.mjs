@@ -1,12 +1,12 @@
 // Builds dist/sw.js from src/sw/sw.js once the static site has been generated.
 // The precache list is every same-origin asset referenced by the offline pages,
-// so visiting any page installs everything /cambridge/ needs to work offline.
+// so visiting any page installs everything the homepage, the five pages and /cambridge/ need offline.
 import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-const OFFLINE_PAGES = ['/', '/cambridge/'];
+const OFFLINE_PAGES = ['/', '/transition/', '/roadmap/', '/record/', '/resources/', '/faq/', '/cambridge/'];
 const EXTRA_ASSETS = ['/site.webmanifest', '/favicon.svg', '/favicon-32.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 export default function serviceWorker() {

@@ -2,7 +2,7 @@
 // The brief dialog. Every [data-brief] element on the page opens it; #brief-<id> opens it on load.
 import { pqai, fmtDate } from '../../lib/pqai';
 
-const { resources, C, L, edition, where } = await pqai();
+const { resources, C, L, research, where } = await pqai();
 
 const briefs = Object.fromEntries(
   resources.map((r) => {
@@ -42,7 +42,7 @@ const briefs = Object.fromEntries(
   }),
 );
 
-const payload = { checked: edition.checked, checkedLabel: fmtDate(edition.checked), edition: edition.edition, briefs };
+const payload = { checked: research.checked, checkedLabel: fmtDate(research.checked), briefs };
 ---
 
 <script type="application/json" id="pqai-briefs" set:html={JSON.stringify(payload)} />

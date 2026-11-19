@@ -1,6 +1,6 @@
 # pq.ethereum.org
 
-Post-Quantum Ethereum website — built with Astro, Tailwind CSS, and deployed on Netlify.
+Mission PQAI: Futureproof Ethereum. The website of the Ethereum Foundation's Post-Quantum team (formerly "Post-Quantum Ethereum"), covering post-quantum and AI-era Ethereum. Built with Astro, Tailwind CSS, and deployed on Netlify.
 
 **Live:** https://pq-website-designs.netlify.app
 
@@ -18,6 +18,9 @@ npm run build
 
 # Preview production build
 npm run preview
+
+# Type-check (also run as `npm run lint`)
+npm run check
 ```
 
 Requires **Node.js 20+**.
@@ -45,16 +48,30 @@ src/
 │   ├── FaqCategory      # FAQ category heading
 │   ├── LayerItem        # Protocol layer block
 │   ├── ResourceItem     # Resource link row
-│   ├── RoadmapTable     # Milestone table
-│   └── BlogPostCard     # Blog listing card
+│   ├── RoadmapTable     # Fork table (reads the `forks` collection)
+│   ├── BlogPostCard     # Blog listing card
+│   └── pqai/            # Mission PQAI components: hero timeline, record, lane map, gates,
+│                        # dates, brief index and brief dialog (vanilla TS islands)
+├── config/
+│   ├── site.ts          # "Last updated" date and the five nav pages
+│   └── cambridge.ts     # Cambridge workshop settings
 ├── content/blog/        # Markdown blog posts (6 posts, currently hidden)
-├── data/                # Static typed data (FAQ, resources, roadmap, nav)
+├── content/pqai/        # Mission PQAI content as JSON collections (schemas in content.config.ts)
+├── data/                # Static typed data (the 14 original FAQ answers, resource links, nav)
+├── lib/                 # pqai.ts (collection loader), glyphs.ts (claim marks), saved.ts (saved briefs)
 ├── layouts/
 │   ├── BaseLayout       # HTML shell + theme init script
 │   ├── PageLayout       # Nav + Footer + fade-in observer
+│   ├── MissionLayout    # Nav + side dots + Last updated + Footer + brief dialog
 │   └── BlogPostLayout   # Blog post with back nav + prose styles
 ├── pages/
-│   ├── index.astro      # Homepage (7 sections)
+│   ├── index.astro      # Homepage: hero, timeline, TL;DR, latest, page list
+│   ├── transition.astro # Overview, protocol layers, lane map
+│   ├── roadmap.astro    # Fork table, dates, December 2029 target, nine gates
+│   ├── record.astro     # Record since 7 Sep 2026, open debate
+│   ├── resources.astro  # Video, links, events, brief index, recheck log
+│   ├── faq.astro        # Six PQAI answers + the fourteen original answers
+│   ├── cambridge.astro  # Workshop archive
 │   └── 404.astro
 └── styles/global.css    # CSS variables (design tokens) + Tailwind directives
 ```
@@ -84,14 +101,35 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 - Inline `<script>` in `<head>` reads `localStorage('pq-theme')` before paint (no FOUC)
 - Toggle persists to localStorage
 
-## Homepage Sections
+## Pages
 
-1. **Hero** — headline + orbital SVG animation
-2. **Overview** — mission statement + CTAs
-3. **Protocol Layers** — execution, consensus, data layer descriptions
-4. **Roadmap** — timeline SVG + milestone table
-5. **Resources** — mesh network SVG + link list
-6. **FAQ** — accordion grouped by category with disclaimer
+| Route | Contents |
+|-------|----------|
+| `/` | Hero ("Mission PQAI", "Futureproof Ethereum"), timeline, TL;DR, latest two record entries, page list |
+| `/transition/` | Overview, protocol layers (execution, consensus, data, code) with brief chips, lane map |
+| `/roadmap/` | Roadmap text, fork table, the dates we know, the December 2029 target, nine gates |
+| `/record/` | Record from 7 September 2026 with a density strip, attributed positions |
+| `/resources/` | Video, resource links, events and calls, brief index, recheck log, ways to get involved |
+| `/faq/` | Disclaimer, six PQAI answers, the fourteen original answers |
+| `/cambridge/` | Workshop archive |
+
+Old homepage anchors (`/#overview`, `/#layers`, `/#roadmap`, `/#resources`, `/#faq`) redirect to
+these pages, as do `/#brief-<id>` and `/#gate-<id>`.
+
+Deep links: `/resources/#brief-<id>` opens a brief; `/roadmap/#gate-<id>` selects a gate.
+
+## Editing Mission PQAI content
+
+All new content is JSON in `src/content/pqai/`, validated by the zod schemas in
+`src/content.config.ts`. Edit the data, not the components. The build fails if a brief, gate or
+claim id doesn't exist.
+
+- **Briefs:** `resources.json`. The brief count shown on the site is computed from this file.
+- **Record, dates, events:** `chronology.json`, `dates.json`, `events.json`.
+- **Gates:** `gates.json` and `ends.json`. Graph edges are computed from `deps`.
+- **Research check date:** `research.json`. It stays as is until someone rechecks the research.
+- **"Last updated":** `src/config/site.ts`. Bump it on material content edits only.
+- **Original FAQ answers:** these stay in `src/data/faq.ts`, unchanged.
 
 ## Blog
 
@@ -158,12 +196,20 @@ leaving a long-lived build hook in place.
 | Width | Tailwind | Behavior |
 |-------|----------|----------|
 | < 480px | default | Stacked CTAs, smaller type |
-| 768px+ | `md:` | Full nav, wider padding |
-| 1100px+ | `lg:` | Side navigation appears |
+| 768px+ | `md:` | Wider padding |
+| 900px+ | — | Lane map and gate graph switch from stacked lists to grids |
+| 1024px+ | `lg:` | Full nav (below this, the hamburger menu); side section dots appear |
+
+## Offline
+
+A service worker (`src/sw/sw.js`, built by `integrations/service-worker.mjs`) precaches the
+homepage, the five pages and `/cambridge/` with their assets, so any visit makes them available
+offline.
 
 ## Deploy
 
-Hosted on Netlify. Deploys automatically from `main` branch, or manually:
+Hosted on Netlify. Deploys automatically from `main` branch, with a deploy preview for every pull
+request (`https://deploy-preview-<PR>--pq-website.netlify.app`), or manually:
 
 ```bash
 # Build and deploy to production
@@ -184,4 +230,4 @@ Config in `netlify.toml`:
 - [Astro](https://astro.build) v5 — static site generator
 - [Tailwind CSS](https://tailwindcss.com) v3 — utility-first CSS
 - [Netlify](https://netlify.com) — hosting and CDN
-- Zero client-side framework — all JS is vanilla (~2KB total)
+- Zero client-side framework — all JS is vanilla TypeScript islands
