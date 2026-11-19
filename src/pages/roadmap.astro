@@ -3,27 +3,60 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import SectionLabel from '../components/SectionLabel.astro';
 import RoadmapTable from '../components/RoadmapTable.astro';
 import TimelineSvg from '../assets/svg/TimelineSvg.astro';
+import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionHeader from '../components/pqai/SectionHeader.astro';
 import DateList from '../components/pqai/DateList.astro';
 import TargetBlock from '../components/pqai/TargetBlock.astro';
 import GateGraph from '../components/pqai/GateGraph.astro';
 import EndNote from '../components/pqai/EndNote.astro';
+import { ordered, pqai } from '../lib/pqai';
+
+const { gates } = await pqai();
+const upcoming = (await ordered('dates')).filter((d) => d.data.state !== 'Done').length;
+const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 ---
 
 <MissionLayout
   title="Roadmap | Mission PQAI | pq.ethereum.org"
-  description="The dates we know, EF Protocol's December 2029 target for quantum resistance, the post-quantum fork sequence and the nine gates that must be proven."
+  description="EF Protocol's December 2029 target for quantum resistance, the dates still ahead, the post-quantum fork sequence and the nine things that have to be proven."
   activeNav="roadmap"
   sections={[
-    { id: 'roadmap', label: 'Roadmap' },
-    { id: 'dates', label: 'The dates we know' },
-    { id: 'gates', label: 'Nine gates' },
+    { id: 'target', label: 'Target' },
+    { id: 'dates', label: 'Upcoming dates' },
+    { id: 'roadmap', label: 'Fork sequence' },
+    { id: 'gates', label: 'What has to be proven' },
   ]}
 >
-  <!-- ROADMAP -->
-  <section class="py-16 md:py-24" id="roadmap">
+  <PageHeader page="roadmap" />
+
+  <!-- TARGET -->
+  <section class="band-invert band-dots py-20 md:py-28" id="target" aria-labelledby="h-target">
     <div class="max-w-content mx-auto px-5 md:px-8">
-      <SectionLabel text="Roadmap" />
+      <SectionHeader label="The target" title="One published target." id="h-target" />
+      <TargetBlock year="2029" ref="priorities" />
+      <div class="mt-16 md:mt-20 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] border-t border-line pt-6 fade-in">
+        <h3 class="font-serif text-[clamp(24px,2.6vw,32px)] leading-[1.2]">What no date promises</h3>
+        <p class="font-body-serif text-body">Protocol readiness is where migration starts. No date means every wallet, application, bridge, custodian or rollup has moved. The published target is a protocol goal, and the ecosystem has its own road to travel.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- UPCOMING DATES -->
+  <section class="py-20 md:py-28" id="dates" aria-labelledby="h-dates">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionHeader label="Upcoming dates" title="What is scheduled next." id="h-dates">
+        <p>{words[upcoming] ?? upcoming} dates are scheduled or published. Everything between them is sequenced by forks and gates, not by the calendar. Dates already passed are in the <a href="/updates/">updates</a>.</p>
+      </SectionHeader>
+      <DateList show="upcoming" />
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- FORK SEQUENCE -->
+  <section class="py-20 md:py-28" id="roadmap">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionLabel text="Fork sequence" />
       <div class="max-w-content-narrow mb-16 fade-in">
         <p class="font-body-serif text-body">The EF Protocol Architecture team maintains a living roadmap reflecting rough directional consensus across EF Architecture. Post-quantum milestones are integrated across all three protocol layers — consensus, data, and execution.</p>
       </div>
@@ -32,42 +65,21 @@ import EndNote from '../components/pqai/EndNote.astro';
       </div>
       <RoadmapTable />
       <p class="italic text-sm text-text-secondary mt-10 leading-[1.7] fade-in">The roadmap reflects rough consensus within EF Architecture and is subject to change as research, implementation, and community governance evolve. Final protocol direction is determined through Ethereum's open governance processes (e.g., All Core Devs). For the full roadmap, visit <a href="https://strawmap.org" target="_blank">strawmap.org</a>.</p>
-      <div class="mt-12 fade-in">
-        <a href="https://strawmap.org" target="_blank" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View Full Roadmap at strawmap.org &rarr;</a>
-      </div>
-      <EndNote>Milestones carried from this site's June 2026 roadmap. Hegotá scope decisions made since then are in the <a href="/record/">record</a> and the <a href="/transition/#map">map</a>. <a href="https://strawmap.org" target="_blank" rel="noopener">View the full roadmap at strawmap.org</a>.</EndNote>
     </div>
   </section>
 
   <hr />
 
-  <!-- DATES -->
-  <section class="py-16 md:py-24" id="dates" aria-labelledby="h-dates">
-    <div class="max-w-content mx-auto px-5 md:px-8">
-      <SectionHeader label="Roadmap" title="The dates we know." id="h-dates">
-        <p>Seven dates are fixed or published. Everything between them is sequenced by forks and gates, not by the calendar.</p>
-      </SectionHeader>
-      <DateList />
-      <div class="mt-16 md:mt-20">
-        <TargetBlock year="2029" ref="priorities" />
-      </div>
-      <div class="mt-16 md:mt-20 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] border-t border-line pt-6 fade-in">
-        <h3 class="font-serif text-[clamp(24px,2.6vw,32px)] leading-[1.2]">What no date promises</h3>
-        <p class="font-body-serif text-body">Protocol readiness is where migration starts. No date means every wallet, application, bridge, custodian or rollup has moved. The published target is a protocol goal, and the ecosystem has its own road to travel.</p>
-      </div>
-    </div>
-  </section>
-
-  <hr />
-
-  <!-- GATES -->
-  <section class="py-16 md:py-24" id="gates" aria-labelledby="h-gates">
+  <!-- WHAT HAS TO BE PROVEN (the gates; ids G1 to G9 and #gate-<id> deep links unchanged) -->
+  <section class="py-20 md:py-28" id="gates" aria-labelledby="h-gates">
     <div class="max-w-wide mx-auto px-5 md:px-8">
-      <SectionHeader label="Undated" title="Nine gates, no dates." id="h-gates">
-        <p>After today nothing on the critical path has a date. It has dependencies. Select a gate to see what it needs, what it unlocks and which work to watch.</p>
+      <SectionHeader label={`G1 to G${gates.length}`} title="What has to be proven." id="h-gates" numeral={gates.length} wide>
+        <p class="max-w-content-narrow">After today nothing on the critical path has a date. It has dependencies. Select a gate to see what it needs, what it unlocks and which work to watch.</p>
       </SectionHeader>
       <div class="fade-in"><GateGraph /></div>
       <EndNote>Dark: the gate you selected. Double outline: what it needs first. Shaded: what it unlocks. The gates are this publication's editorial synthesis of the dependencies in the cited sources. They are not an official activation sequence.</EndNote>
     </div>
   </section>
+
+  <hr />
 </MissionLayout>

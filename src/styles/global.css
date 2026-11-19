@@ -278,3 +278,57 @@ html:not([data-theme]) .icon-moon { display: block; }
 
 /* Layer drawings: 1px lines at any size, like the hero orbit */
 .layer-il * { vector-effect: non-scaling-stroke; }
+
+/* Anchors clear the sticky nav (56px), and the sub-nav (44px) where there is one */
+main [id] { scroll-margin-top: 72px; }
+main.has-subnav [id] { scroll-margin-top: 116px; }
+
+/* Inverted band: background in the text colour, text in the background colour.
+   Uses only the site's existing token values, swapped between the two themes. */
+.band-invert {
+  --bg: #1a1a1a;
+  --text: #EDEBE4;
+  --text-secondary: #9a9590;
+  --line: #666666;
+  --dot: #2a2825;
+  background-color: var(--bg);
+  color: var(--text);
+}
+[data-theme="dark"] .band-invert {
+  --bg: #e8e4dc;
+  --text: #111111;
+  --text-secondary: #666666;
+  --line: #c8c5bc;
+  --dot: #d0cdc6;
+}
+.band-invert ::selection { background: var(--text); color: var(--bg); }
+.band-invert a { color: var(--text); }
+
+/* Dot grid on a band, from the dot token. One band per page at most. */
+.band-dots {
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: 12px 12px;
+}
+
+/* Larger outlined/solid button for page calls to action */
+.pq-btn.lg { padding: 12px 20px; font-size: 12px; letter-spacing: 0.15em; }
+
+/* Disclosure (details/summary) in the site's mono label style */
+.pq-disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.pq-disclosure > summary::-webkit-details-marker { display: none; }
+.pq-disclosure > summary::before {
+  content: '+';
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+.pq-disclosure[open] > summary::before { transform: rotate(45deg); }
+.pq-disclosure > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }

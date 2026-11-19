@@ -1,10 +1,14 @@
 ---
-// New-section header: mono label (as today), Playfair title, optional lead paragraph.
-interface Props { label: string; title: string; id?: string; wide?: boolean }
-const { label, title, id, wide = false } = Astro.props;
+// Section header: mono label, Playfair title, optional lead paragraph.
+// `numeral` puts a key number in large Playfair numerals at the head of the block.
+interface Props { label: string; title: string; id?: string; wide?: boolean; numeral?: string | number }
+const { label, title, id, wide = false, numeral } = Astro.props;
 ---
-<header class:list={['mb-12 md:mb-16 fade-in', wide ? '' : 'max-w-content-narrow']}>
-  <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-4">{label}</p>
-  <h2 id={id} class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-6">{title}</h2>
-  {Astro.slots.has('default') && <div class="font-body-serif text-body text-text-secondary"><slot /></div>}
+<header class:list={['mb-12 md:mb-16 fade-in', wide ? '' : 'max-w-content-narrow', { 'grid gap-x-8 md:gap-x-12 gap-y-2 md:grid-cols-[auto_minmax(0,1fr)] items-start': numeral !== undefined }]}>
+  {numeral !== undefined && <p class="font-serif text-[clamp(88px,12vw,148px)] leading-[0.85] tracking-[-0.03em]" aria-hidden="true">{numeral}</p>}
+  <div>
+    <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-4">{label}</p>
+    <h2 id={id} class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-6">{title}</h2>
+    {Astro.slots.has('default') && <div class="font-body-serif text-body text-text-secondary"><slot /></div>}
+  </div>
 </header>

@@ -14,6 +14,7 @@ export type Claim = CollectionEntry<'claims'>;
 export type Gate = CollectionEntry<'gates'>;
 export type End = CollectionEntry<'ends'>;
 export type Chrono = CollectionEntry<'chronology'>;
+export type PqEvent = CollectionEntry<'events'>;
 
 let cache: Awaited<ReturnType<typeof load>> | undefined;
 

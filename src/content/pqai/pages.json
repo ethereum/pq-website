@@ -1,7 +1,9 @@
 [
-  { "id": "transition", "order": 0, "label": "Transition", "href": "/transition/", "text": "Why it matters, the four things that change, and where each piece of work stands today." },
-  { "id": "roadmap", "order": 1, "label": "Roadmap", "href": "/roadmap/", "text": "The dates we know, the December 2029 target, the fork sequence and the nine gates." },
-  { "id": "record", "order": 2, "label": "Record", "href": "/record/", "text": "What has happened since September 2026, entry by entry, and the open debate." },
-  { "id": "resources", "order": 3, "label": "Resources", "href": "/resources/", "text": "The video, events and calls, and a searchable index of {count} briefs." },
-  { "id": "faq", "order": 4, "label": "FAQ", "href": "/faq/", "text": "The fourteen existing answers and six new ones on post-quantum and AI." }
+  { "id": "transition", "order": 0, "label": "Transition", "href": "/transition/", "text": "Why the cryptography has to change, what changes in each protocol layer, and where each piece of work stands today." },
+  { "id": "roadmap", "order": 1, "label": "Roadmap", "href": "/roadmap/", "text": "The December 2029 target, the dates still ahead, the fork sequence and what has to be proven." },
+  { "id": "updates", "order": 2, "label": "Updates", "href": "/updates/", "text": "Every decision, session and position since September 2026, and the open debate on how much to change at once." },
+  { "id": "events", "order": 3, "label": "Events", "href": "/events/", "text": "The Cambridge workshop, the Devcon keynote and the public calls you can join." },
+  { "id": "videos", "order": 4, "label": "Videos", "href": "/videos/", "text": "A featured talk, three playlists of working calls and the Cambridge workshop recordings." },
+  { "id": "library", "order": 5, "label": "Library", "href": "/library/", "text": "Repositories, papers and a searchable index of {count} briefs you can filter, save and export." },
+  { "id": "faq", "order": 6, "label": "FAQ", "href": "/faq/", "text": "Plain answers on quantum risk, AI-era security and how Ethereum is preparing." }
 ]

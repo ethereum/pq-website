@@ -222,7 +222,34 @@ const tldr = defineCollection({
   }),
 });
 
-/** Homepage list of pages. `{count}` is replaced with the number of briefs. */
+/** Page headers: label, title, one-sentence statement and a line drawing. Keyed by page. */
+const headers = defineCollection({
+  loader: file(`${PQAI}/headers.json`),
+  schema: z.object({
+    label: z.string(),
+    title: z.string(),
+    statement: z.string(),
+    illustration: z.enum(['key', 'merge', 'grid', 'proof']),
+  }),
+});
+
+/** Homepage "Why now". */
+const why = defineCollection({
+  loader: file(`${PQAI}/why.json`),
+  schema: z.object({ order: z.number(), text: z.string() }),
+});
+
+/** Homepage "What is already moving". Each link opens a brief; the mark is the first brief's claim. */
+const moving = defineCollection({
+  loader: file(`${PQAI}/moving.json`),
+  schema: z.object({
+    order: z.number(),
+    status: z.string(),
+    links: z.array(z.object({ label: z.string(), ref: z.string() })).min(1),
+  }),
+});
+
+/** Homepage "Go deeper": one row per nav destination. `{count}` is replaced with the number of briefs. */
 const pages = defineCollection({
   loader: file(`${PQAI}/pages.json`),
   schema: z.object({ order: z.number(), label: z.string(), href: z.string(), text: z.string() }),
@@ -266,5 +293,5 @@ const faq = defineCollection({
 export const collections = {
   blog,
   research, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
-  locks, threats, tldr, pages, target, settle, timeline, faq,
+  locks, threats, tldr, pages, target, settle, timeline, faq, headers, why, moving,
 };

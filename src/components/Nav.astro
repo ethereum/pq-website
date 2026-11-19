@@ -1,19 +1,18 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
-import { SHOW_CAMBRIDGE_CTA, CAMBRIDGE_PATH } from '../config/cambridge';
-import { NAV_PAGES } from '../config/site';
+import { NAV, NAV_PARENT, PROTOCOL_ROADMAP } from '../config/site';
 
 interface Props {
   activeNav?: string;
 }
 
 const { activeNav = '' } = Astro.props;
-const onCambridge = activeNav === 'cambridge';
-// Inverted against the header: dark text colour as background, page background as text.
-const cambridgeClass = 'cambridge-cta font-mono text-label font-medium uppercase no-underline whitespace-nowrap bg-text text-bg px-3 lg:px-3.5 py-[5px] border border-text hover:opacity-80 transition-opacity';
+const activeTop = NAV_PARENT[activeNav] ?? activeNav;
+// One text style for every item.
+const itemClass = 'nav-item font-mono text-label font-medium uppercase no-underline whitespace-nowrap opacity-70 hover:opacity-100 transition-opacity relative';
 ---
 
-<nav class="sticky top-0 z-[100] bg-bg/[0.97] backdrop-blur-md border-b border-line px-5 md:px-6 lg:px-10 h-14 flex items-center justify-between">
+<nav class="sticky top-0 z-[100] bg-bg/[0.97] backdrop-blur-md border-b border-line px-5 md:px-6 lg:px-10 h-14 flex items-center justify-between" aria-label="Main">
   <!-- Mobile: hamburger left -->
   <button class="lg:hidden bg-transparent border-none cursor-pointer text-text p-1" id="mobileToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
     <svg class="hamburger-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -23,24 +22,30 @@ const cambridgeClass = 'cambridge-cta font-mono text-label font-medium uppercase
     </svg>
   </button>
 
-  <!-- Logo: centred on mobile (left-aligned when the Cambridge button needs the room), left on desktop -->
-  <a href="/" class:list={['font-mono text-[11px] md:text-[13px] font-semibold tracking-[0.15em] uppercase no-underline text-text whitespace-nowrap lg:order-none', SHOW_CAMBRIDGE_CTA ? 'ml-3 mr-auto lg:ml-0 lg:mr-0' : 'absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0']} aria-current={activeNav === 'home' ? 'page' : undefined}>Mission PQAI</a>
+  <!-- Logo: centred on mobile, left on desktop -->
+  <a href="/" class="font-mono text-[11px] md:text-[13px] font-semibold tracking-[0.15em] uppercase no-underline text-text whitespace-nowrap absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0" aria-current={activeNav === 'home' ? 'page' : undefined}>Mission PQAI</a>
 
   <!-- Desktop nav + theme toggle -->
   <div class="flex items-center gap-0">
-    <ul class="hidden lg:flex gap-4 xl:gap-5 list-none nav-links relative" id="navLinks">
-      {NAV_PAGES.map((p) => (
-        <li><a href={p.href} class:list={['nav-item font-mono text-label font-medium uppercase no-underline whitespace-nowrap opacity-70 hover:opacity-100 transition-opacity relative', { 'active !opacity-100': activeNav === p.id }]} aria-current={activeNav === p.id ? 'page' : undefined}>{p.label}</a></li>
+    <ul class="hidden lg:flex gap-4 xl:gap-6 list-none nav-links relative" id="navLinks">
+      {NAV.map((p) => 'children' in p ? (
+        <li class="nav-group relative" data-open="false">
+          <button type="button" class:list={[itemClass, 'nav-dd-btn bg-transparent border-0 p-0 cursor-pointer text-text inline-flex items-center gap-1.5', { 'active !opacity-100': activeTop === p.id }]} aria-expanded="false" aria-controls={`nav-dd-${p.id}`}>
+            {p.label}
+            <svg class="nav-dd-caret" width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" /></svg>
+          </button>
+          <ul class="nav-dd list-none" id={`nav-dd-${p.id}`}>
+            {p.children.map((c) => (
+              <li><a href={c.href} class:list={[itemClass, 'nav-dd-item block', { '!opacity-100 nav-dd-current': activeNav === c.id }]} aria-current={activeNav === c.id ? 'page' : undefined}>{c.label}</a></li>
+            ))}
+          </ul>
+        </li>
+      ) : (
+        <li><a href={p.href} class:list={[itemClass, { 'active !opacity-100': activeTop === p.id }]} aria-current={activeNav === p.id ? 'page' : undefined}>{p.label}</a></li>
       ))}
-      <li><a href="https://strawmap.org" target="_blank" class="nav-item font-mono text-label font-medium uppercase no-underline whitespace-nowrap opacity-70 hover:opacity-100 transition-opacity relative">Protocol Roadmap <span class="text-[1.3em] leading-none align-[-0.05em]">&nearr;</span></a></li>
-      {SHOW_CAMBRIDGE_CTA && (
-        <li class="hidden lg:list-item"><a href={CAMBRIDGE_PATH} class={cambridgeClass} aria-current={onCambridge ? 'page' : undefined}><span class="hidden xl:inline">Cambridge Workshop</span><span class="xl:hidden">Cambridge</span></a></li>
-      )}
+      <li><a href={PROTOCOL_ROADMAP.href} target="_blank" rel="noopener" class={itemClass}>{PROTOCOL_ROADMAP.label} <span class="text-[1.3em] leading-none align-[-0.05em]" aria-hidden="true">&nearr;</span></a></li>
       <li class="nav-underline" id="navUnderline" aria-hidden="true"></li>
     </ul>
-    {SHOW_CAMBRIDGE_CTA && (
-      <a href={CAMBRIDGE_PATH} class:list={[cambridgeClass, 'lg:hidden']} aria-current={onCambridge ? 'page' : undefined}>Cambridge</a>
-    )}
     <ThemeToggle />
   </div>
 </nav>
@@ -56,19 +61,40 @@ const cambridgeClass = 'cambridge-cta font-mono text-label font-medium uppercase
     pointer-events: none;
   }
 
-  .cambridge-cta:focus-visible {
+  .nav-underline.visible {
+    opacity: 1;
+  }
+
+  .nav-item:focus-visible {
     outline: 2px solid var(--text);
     outline-offset: 3px;
   }
 
-  .cambridge-cta[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-  }
+  /* Content dropdown */
+  .nav-dd { display: none; }
+  .nav-group[data-open='true'] .nav-dd { display: block; }
+  .nav-dd-caret { transition: transform 0.2s ease; }
+  .nav-group[data-open='true'] .nav-dd-caret { transform: rotate(180deg); }
+  .nav-dd-current { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
-  .nav-underline.visible {
-    opacity: 1;
+  @media (min-width: 1024px) {
+    .nav-dd {
+      position: absolute;
+      top: calc(100% + 19px);
+      left: -16px;
+      min-width: 168px;
+      padding: 8px 0;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+    .nav-dd-item { padding: 8px 16px; }
+    /* Hover opens it too, on devices that hover */
+    @media (hover: hover) {
+      .nav-group:hover .nav-dd { display: block; }
+      .nav-group:hover .nav-dd-caret { transform: rotate(180deg); }
+      /* Bridge the gap between the button and the menu */
+      .nav-group:hover::after { content: ''; position: absolute; left: -16px; right: -16px; top: 100%; height: 20px; }
+    }
   }
 
   /* Hamburger → X animation */
@@ -103,19 +129,29 @@ const cambridgeClass = 'cambridge-cta font-mono text-label font-medium uppercase
       max-height: 0;
       overflow: hidden;
       opacity: 0;
+      visibility: hidden;
       display: flex;
-      transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, padding 0.35s ease;
+      transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, padding 0.35s ease, visibility 0s 0.35s;
     }
     .nav-links.open {
-      max-height: 480px;
+      max-height: 640px;
       opacity: 1;
+      visibility: visible;
       padding: 20px;
       gap: 16px;
+      transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, padding 0.35s ease;
     }
-    .nav-links a {
+    .nav-links a,
+    .nav-links .nav-dd-btn {
       font-size: 14px !important;
       letter-spacing: 0.12em !important;
     }
+    .nav-dd {
+      padding: 12px 0 0 16px;
+      border-left: 1px solid var(--line);
+      margin-top: 12px;
+    }
+    .nav-dd li + li { margin-top: 12px; }
     .nav-underline {
       display: none;
     }
@@ -126,22 +162,60 @@ const cambridgeClass = 'cambridge-cta font-mono text-label font-medium uppercase
   const toggle = document.getElementById('mobileToggle');
   const links = document.getElementById('navLinks');
   const underline = document.getElementById('navUnderline');
-  const navItems = document.querySelectorAll('.nav-item');
   const hamburger = toggle?.querySelector('.hamburger-icon');
+
+  function closeMobile() {
+    links?.classList.remove('open');
+    hamburger?.classList.remove('hamburger-open');
+    toggle?.setAttribute('aria-expanded', 'false');
+  }
 
   toggle?.addEventListener('click', () => {
     links?.classList.toggle('open');
     hamburger?.classList.toggle('hamburger-open');
     toggle.setAttribute('aria-expanded', String(links?.classList.contains('open') ?? false));
   });
-  links?.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      links?.classList.remove('open');
-      hamburger?.classList.remove('hamburger-open');
+  links?.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMobile));
+
+  // Content dropdown: a disclosure button. Enter/Space toggles, arrows move, Escape closes.
+  document.querySelectorAll<HTMLElement>('.nav-group').forEach((group) => {
+    const btn = group.querySelector<HTMLButtonElement>('.nav-dd-btn')!;
+    const items = [...group.querySelectorAll<HTMLAnchorElement>('.nav-dd a')];
+    const setOpen = (open: boolean) => {
+      group.dataset.open = String(open);
+      btn.setAttribute('aria-expanded', String(open));
+    };
+    btn.addEventListener('click', () => setOpen(group.dataset.open !== 'true'));
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); items[0]?.focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); setOpen(true); items[items.length - 1]?.focus(); }
+    });
+    group.addEventListener('keydown', (e) => {
+      const i = items.indexOf(document.activeElement as HTMLAnchorElement);
+      if (e.key === 'Escape' && group.dataset.open === 'true') { e.preventDefault(); setOpen(false); btn.focus(); }
+      if (i === -1 || e.target === btn) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+      if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+      if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+    });
+    group.addEventListener('focusout', (e) => {
+      if (!group.contains(e.relatedTarget as Node)) setOpen(false);
+    });
+    document.addEventListener('click', (e) => {
+      if (!group.contains(e.target as Node)) setOpen(false);
     });
   });
 
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && links?.classList.contains('open') && !(document.activeElement as HTMLElement)?.closest('.nav-group[data-open="true"]')) {
+      closeMobile();
+      toggle?.focus();
+    }
+  });
+
   if (underline && links) {
+    const topItems = links.querySelectorAll(':scope > li > .nav-item');
     function moveUnderline(el: Element) {
       const linkRect = el.getBoundingClientRect();
       const navRect = links!.getBoundingClientRect();
@@ -150,17 +224,17 @@ const cambridgeClass = 'cambridge-cta font-mono text-label font-medium uppercase
       underline!.classList.add('visible');
     }
 
-    const activeItem = document.querySelector('.nav-item.active');
+    const activeItem = links.querySelector(':scope > li > .nav-item.active');
     if (activeItem) {
       moveUnderline(activeItem);
     }
 
-    navItems.forEach(item => {
+    topItems.forEach(item => {
       item.addEventListener('mouseenter', () => moveUnderline(item));
     });
 
     links.addEventListener('mouseleave', () => {
-      const active = document.querySelector('.nav-item.active');
+      const active = links.querySelector(':scope > li > .nav-item.active');
       if (active) {
         moveUnderline(active);
       } else {

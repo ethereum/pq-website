@@ -3,6 +3,7 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import SectionLabel from '../components/SectionLabel.astro';
 import LayerItem from '../components/LayerItem.astro';
 import LockIllustration from '../assets/svg/LockIllustration.astro';
+import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionHeader from '../components/pqai/SectionHeader.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
 import LaneMap from '../components/pqai/LaneMap.astro';
@@ -27,8 +28,10 @@ const code = locks.code;
     { id: 'map', label: 'Where it stands' },
   ]}
 >
+  <PageHeader page="transition" />
+
   <!-- OVERVIEW -->
-  <section class="py-16 md:py-24" id="overview" style="padding-top:80px;">
+  <section class="py-20 md:py-28" id="overview">
     <div class="max-w-content mx-auto px-5 md:px-8 fade-in">
       <SectionLabel text="Overview" />
     </div>
@@ -48,8 +51,10 @@ const code = locks.code;
   <!-- LOCK ILLUSTRATION -->
   <LockIllustration />
 
+  <hr />
+
   <!-- PROTOCOL LAYERS -->
-  <section class="py-16 md:py-24" id="layers">
+  <section class="py-20 md:py-28" id="layers">
     <div class="max-w-content mx-auto px-5 md:px-8">
       <SectionLabel text="Protocol Layers" />
       <div class="max-w-content-narrow mb-16 fade-in">
@@ -97,7 +102,7 @@ const code = locks.code;
   <hr />
 
   <!-- LANE MAP -->
-  <section class="py-16 md:py-24" id="map" aria-labelledby="h-map">
+  <section class="py-20 md:py-28" id="map" aria-labelledby="h-map">
     <div class="max-w-wide mx-auto px-5 md:px-8">
       <SectionHeader label={`Today, ${fmtDate(research.checked, 'long')}`} title="Where the work stands." id="h-map">
         <p>Read each lane left to right, from what runs today to what still has to be proven. Select any mark to open its brief.</p>
@@ -107,4 +112,6 @@ const code = locks.code;
       <EndNote>A recorded fork stage is not activation. Considered and proposed EIPs can still be declined, and scheduled ones can still change. Where the Hegotá meta-EIP and newer call records disagree, the brief shows both.</EndNote>
     </div>
   </section>
+
+  <hr />
 </MissionLayout>

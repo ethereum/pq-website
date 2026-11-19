@@ -1,0 +1,59 @@
+---
+import MissionLayout from '../layouts/MissionLayout.astro';
+import PageHeader from '../components/pqai/PageHeader.astro';
+import SectionHeader from '../components/pqai/SectionHeader.astro';
+import ResourceItem from '../components/ResourceItem.astro';
+import { resources } from '../data/resources';
+import { RECORDINGS_URL } from '../config/cambridge';
+
+// The three playlists from the resource links, plus the Cambridge workshop recordings.
+const playlists = resources.filter((r) => r.description === 'YouTube playlist');
+---
+
+<MissionLayout
+  title="Videos | Mission PQAI | pq.ethereum.org"
+  description="Post-quantum Ethereum videos: Ethereum's Post-Quantum Future, playlists of the working calls, and the Cambridge workshop recordings."
+  activeNav="videos"
+  sections={[
+    { id: 'featured', label: 'Featured' },
+    { id: 'playlists', label: 'Playlists' },
+  ]}
+>
+  <PageHeader page="videos" />
+
+  <!-- FEATURED -->
+  <section class="py-20 md:py-28" id="featured" aria-labelledby="h-featured">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionHeader label="Featured" title="Ethereum's Post-Quantum Future" id="h-featured" />
+      <div class="fade-in">
+        <div class="relative w-full" style="padding-bottom: 56.25%; height: 0; overflow: hidden;">
+          <iframe
+            src="https://supercut.ai/embed/ef-protocol-coordination/XZyF8sVFoTzGBxTpmc8EDi"
+            title="Ethereum's Post-Quantum Future"
+            allow="autoplay; fullscreen"
+            allowfullscreen
+            class="absolute top-0 left-0 w-full h-full border-0 rounded"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- PLAYLISTS -->
+  <section class="py-20 md:py-28" id="playlists" aria-labelledby="h-playlists">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionHeader label="Playlists" title="Working calls and workshops." id="h-playlists" />
+      <div class="fade-in">
+        {playlists.map((r) => (
+          <ResourceItem label={r.label} href={r.href} description={r.description} />
+        ))}
+        <ResourceItem label="Cambridge workshop recordings" href={RECORDINGS_URL} description="YouTube playlist" />
+      </div>
+    </div>
+  </section>
+
+  <hr />
+</MissionLayout>

@@ -5,7 +5,7 @@
     "date": "2026-09-07",
     "label": "7 Sep",
     "claim": "target",
-    "title": "A deadline enters the roadmap.",
+    "title": "A target enters the roadmap.",
     "text": "EF Protocol publishes a December 2029 target for quantum resistance across execution, consensus and data, plus a minimum viable contingency.",
     "refs": [
       "priorities"
@@ -149,18 +149,6 @@
     "text": "The second consensus working session is held. No notes are posted a day later; the thread lists spec changes on exits, committees and aggregators.",
     "refs": [
       "pqcl2"
-    ]
-  },
-  {
-    "id": "rec-12",
-    "order": 12,
-    "date": "2026-11-19",
-    "label": "19 Nov",
-    "claim": "reference",
-    "title": "The record is checked.",
-    "text": "The Hegotá meta-EIP still lags the call records. PQ-CL #2 has no posted outcomes.",
-    "refs": [
-      "metafork"
     ]
   },
   {

@@ -6,7 +6,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-const OFFLINE_PAGES = ['/', '/transition/', '/roadmap/', '/record/', '/resources/', '/faq/', '/cambridge/'];
+const OFFLINE_PAGES = ['/', '/transition/', '/roadmap/', '/updates/', '/events/', '/videos/', '/library/', '/faq/', '/cambridge/'];
 const EXTRA_ASSETS = ['/site.webmanifest', '/favicon.svg', '/favicon-32.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 export default function serviceWorker() {

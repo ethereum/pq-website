@@ -50,10 +50,11 @@ src/
 │   ├── ResourceItem     # Resource link row
 │   ├── RoadmapTable     # Fork table (reads the `forks` collection)
 │   ├── BlogPostCard     # Blog listing card
-│   └── pqai/            # Mission PQAI components: hero timeline, record, lane map, gates,
-│                        # dates, brief index and brief dialog (vanilla TS islands)
+│   ├── Redirect         # Stub for a moved page (keeps the #fragment)
+│   └── pqai/            # Mission PQAI components: page header, sub-nav, hero timeline, why-now band,
+│                        # record, lane map, gates, dates, brief index and brief dialog (vanilla TS islands)
 ├── config/
-│   ├── site.ts          # "Last updated" date and the five nav pages
+│   ├── site.ts          # "Last updated" date, the nav and its Content dropdown
 │   └── cambridge.ts     # Cambridge workshop settings
 ├── content/blog/        # Markdown blog posts (6 posts, currently hidden)
 ├── content/pqai/        # Mission PQAI content as JSON collections (schemas in content.config.ts)
@@ -62,14 +63,18 @@ src/
 ├── layouts/
 │   ├── BaseLayout       # HTML shell + theme init script
 │   ├── PageLayout       # Nav + Footer + fade-in observer
-│   ├── MissionLayout    # Nav + side dots + Last updated + Footer + brief dialog
+│   ├── MissionLayout    # Nav + sub-nav (3+ sections) or side dots + Last updated + Footer + brief dialog
 │   └── BlogPostLayout   # Blog post with back nav + prose styles
 ├── pages/
-│   ├── index.astro      # Homepage: hero, timeline, TL;DR, latest, page list
+│   ├── index.astro      # Homepage: hero, timeline, why now, TL;DR, latest, go deeper
 │   ├── transition.astro # Overview, protocol layers, lane map
-│   ├── roadmap.astro    # Fork table, dates, December 2029 target, nine gates
-│   ├── record.astro     # Record since 7 Sep 2026, open debate
-│   ├── resources.astro  # Video, links, events, brief index, recheck log
+│   ├── roadmap.astro    # December 2029 target, upcoming dates, fork sequence, what has to be proven
+│   ├── updates.astro    # Key dates, record since 7 Sep 2026, open debate
+│   ├── events.astro     # Cambridge workshop, calls and talks
+│   ├── videos.astro     # Featured video, playlists, Cambridge recordings
+│   ├── library.astro    # Resource links, brief index, get involved, sources last verified
+│   ├── record.astro     # Redirects to /updates/
+│   ├── resources.astro  # Redirects to /library/
 │   ├── faq.astro        # Six PQAI answers + the fourteen original answers
 │   ├── cambridge.astro  # Workshop archive
 │   └── 404.astro
@@ -105,18 +110,21 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 
 | Route | Contents |
 |-------|----------|
-| `/` | Hero ("Mission PQAI", "Futureproof Ethereum"), timeline, TL;DR, latest two record entries, page list |
+| `/` | Two-column hero, timeline, "Why now / What is already moving" band, TL;DR, two latest decisions or targets, go deeper |
 | `/transition/` | Overview, protocol layers (execution, consensus, data, code) with brief chips, lane map |
-| `/roadmap/` | Roadmap text, fork table, the dates we know, the December 2029 target, nine gates |
-| `/record/` | Record from 7 September 2026 with a density strip, attributed positions |
-| `/resources/` | Video, resource links, events and calls, brief index, recheck log, ways to get involved |
+| `/roadmap/` | December 2029 target band, upcoming dates, fork sequence (table), what has to be proven (G1 to G9) |
+| `/updates/` | Key dates so far, record from 7 September 2026 with a density strip, attributed positions |
+| `/events/` | Cambridge workshop, then calls and talks (upcoming before past) |
+| `/videos/` | Featured video, three playlists, Cambridge workshop recordings |
+| `/library/` | Resource links, brief index, ways to get involved, sources last verified (collapsed) |
 | `/faq/` | Disclaimer, six PQAI answers, the fourteen original answers |
 | `/cambridge/` | Workshop archive |
 
 Old homepage anchors (`/#overview`, `/#layers`, `/#roadmap`, `/#resources`, `/#faq`) redirect to
-these pages, as do `/#brief-<id>` and `/#gate-<id>`.
+these pages, as do `/#brief-<id>` and `/#gate-<id>`. `/record/` and `/resources/` 301 to `/updates/` and
+`/library/` (netlify.toml), keeping the fragment; `/resources/#events` goes to `/events/`.
 
-Deep links: `/resources/#brief-<id>` opens a brief; `/roadmap/#gate-<id>` selects a gate.
+Deep links: `/library/#brief-<id>` opens a brief; `/roadmap/#gate-<id>` selects a gate.
 
 ## Editing Mission PQAI content
 

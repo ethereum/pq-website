@@ -1,0 +1,63 @@
+---
+import MissionLayout from '../layouts/MissionLayout.astro';
+import PageHeader from '../components/pqai/PageHeader.astro';
+import SectionHeader from '../components/pqai/SectionHeader.astro';
+import ClaimKey from '../components/pqai/ClaimKey.astro';
+import DateList from '../components/pqai/DateList.astro';
+import DensityStrip from '../components/pqai/DensityStrip.astro';
+import ChronoList from '../components/pqai/ChronoList.astro';
+import Positions from '../components/pqai/Positions.astro';
+import Settle from '../components/pqai/Settle.astro';
+import { pqai, fmtDate } from '../lib/pqai';
+
+const { chronology, research } = await pqai();
+const past = chronology.filter((c) => !c.data.future);
+const late = past.filter((c) => c.data.date >= '2026-11-03').length;
+const checked = fmtDate(research.checked, 'long');
+---
+
+<MissionLayout
+  title="Updates | Mission PQAI | pq.ethereum.org"
+  description="What has happened in post-quantum Ethereum since 7 September 2026, entry by entry, and the open debate on how much to change at once."
+  activeNav="updates"
+  sections={[
+    { id: 'record', label: 'The record' },
+    { id: 'debate', label: 'Open debate' },
+  ]}
+>
+  <PageHeader page="updates" />
+
+  <section class="py-20 md:py-28" id="record" aria-labelledby="h-record">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionHeader label={`7 September to ${checked}`} title="The record." id="h-record">
+        <p>From a published target, through Cambridge and Devcon, to a crowded November. Every entry is marked by what kind of claim it is.</p>
+      </SectionHeader>
+
+      <div class="mb-14 fade-in">
+        <h3 class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-4">Key dates so far</h3>
+        <DateList show="past" />
+      </div>
+
+      <details class="pq-disclosure mb-8 fade-in">
+        <summary class="font-mono text-label font-medium tracking-[0.15em] uppercase">How to read this</summary>
+        <div class="mt-4"><ClaimKey /></div>
+      </details>
+      <DensityStrip caption={`Drawn to scale. ${late} of the ${past.length} entries so far fall on or after Devcon, 3 November.`} />
+      <ChronoList entries={chronology} anchors />
+    </div>
+  </section>
+
+  <hr />
+
+  <section class="py-20 md:py-28" id="debate" aria-labelledby="h-debate">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionHeader label="Open now" title="How much at once?" id="h-debate">
+        <p>Everyone in this debate wants Ethereum post-quantum. They disagree about sequencing and risk. Four attributed positions, in the order they were published.</p>
+      </SectionHeader>
+      <Positions />
+      <Settle title="What would settle parts of it" />
+    </div>
+  </section>
+
+  <hr />
+</MissionLayout>

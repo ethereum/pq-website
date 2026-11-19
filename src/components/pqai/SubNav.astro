@@ -1,0 +1,41 @@
+---
+// Sticky in-page navigation under the main nav, for pages with three or more sections.
+interface Props { sections: { id: string; label: string }[] }
+const { sections } = Astro.props;
+---
+<nav class="subnav sticky top-14 z-[90] bg-bg border-b border-line" aria-label="On this page">
+  <ul class="list-none flex gap-6 md:gap-8 overflow-x-auto px-5 md:px-6 lg:px-10 h-11 items-center">
+    {sections.map((s) => (
+      <li class="shrink-0"><a href={`#${s.id}`} class="subnav-link font-mono text-label font-medium uppercase no-underline whitespace-nowrap opacity-60 hover:opacity-100 transition-opacity" data-section={s.id}>{s.label}</a></li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .subnav ul { scrollbar-width: none; }
+  .subnav ul::-webkit-scrollbar { display: none; }
+  .subnav-link { padding: 12px 0; border-bottom: 2px solid transparent; }
+  .subnav-link.current { opacity: 1; border-bottom-color: var(--text); }
+  .subnav-link:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+</style>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.subnav-link')];
+  const targets = links.map((l) => document.getElementById(l.dataset.section ?? '')).filter((s): s is HTMLElement => !!s);
+  const mark = (id: string) => links.forEach((l) => {
+    const on = l.dataset.section === id;
+    l.classList.toggle('current', on);
+    if (on) {
+      l.setAttribute('aria-current', 'location');
+      // Keep the current link in view on narrow screens without scrolling the page.
+      const ul = l.closest('ul')!;
+      const li = l.parentElement!;
+      if (li.offsetLeft < ul.scrollLeft || li.offsetLeft + li.offsetWidth > ul.scrollLeft + ul.clientWidth) ul.scrollLeft = li.offsetLeft - 20;
+    }
+    else l.removeAttribute('aria-current');
+  });
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => e.isIntersecting && mark(e.target.id));
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  targets.forEach((t) => io.observe(t));
+</script>

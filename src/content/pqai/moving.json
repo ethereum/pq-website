@@ -1,0 +1,8 @@
+[
+  { "id": "live", "order": 0, "status": "Live", "links": [{ "label": "Smart accounts (EIP-7702)", "ref": "eip7702" }] },
+  { "id": "scheduled", "order": 1, "status": "Scheduled for Hegotá", "links": [{ "label": "Frame transactions (EIP-8141)", "ref": "eip8141" }] },
+  { "id": "proposed", "order": 2, "status": "Proposed for Hegotá", "links": [{ "label": "Post-quantum key registration (EIP-8483)", "ref": "eip8483" }] },
+  { "id": "prototype", "order": 3, "status": "In prototype", "links": [{ "label": "leanSig", "ref": "leansig" }, { "label": "leanVM", "ref": "leanvm" }, { "label": "leanSpec", "ref": "leanspec" }] },
+  { "id": "practice", "order": 4, "status": "In practice", "links": [{ "label": "Formal verification", "ref": "verified" }, { "label": "AI-assisted security triage", "ref": "triage" }] },
+  { "id": "target", "order": 5, "status": "Published target", "links": [{ "label": "December 2029", "ref": "priorities" }] }
+]

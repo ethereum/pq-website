@@ -1,6 +1,7 @@
 ---
 import MissionLayout from '../layouts/MissionLayout.astro';
 import SectionLabel from '../components/SectionLabel.astro';
+import PageHeader from '../components/pqai/PageHeader.astro';
 import FaqItem from '../components/FaqItem.astro';
 import FaqCategory from '../components/FaqCategory.astro';
 import { faqCategories, faqDisclaimer } from '../data/faq';
@@ -33,8 +34,10 @@ const faqSchema = {
   activeNav="faq"
   structuredData={faqSchema}
 >
+  <PageHeader page="faq" />
+
   <!-- FAQ -->
-  <section class="py-16 md:py-24" id="faq">
+  <section class="py-20 md:py-28" id="faq">
     <div class="max-w-content mx-auto px-5 md:px-8">
       <SectionLabel text="Frequently Asked Questions" />
       <h3 class="font-mono text-[11px] font-semibold tracking-[0.15em] uppercase text-text-secondary mb-3 fade-in">Disclaimer</h3>
@@ -53,4 +56,6 @@ const faqSchema = {
       ))}
     </div>
   </section>
+
+  <hr />
 </MissionLayout>

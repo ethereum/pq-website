@@ -6,6 +6,7 @@ import HeroTimeline from '../components/pqai/HeroTimeline.astro';
 import Tldr from '../components/pqai/Tldr.astro';
 import ChronoList from '../components/pqai/ChronoList.astro';
 import PageList from '../components/pqai/PageList.astro';
+import WhyNow from '../components/pqai/WhyNow.astro';
 import { pqai } from '../lib/pqai';
 import { LAST_UPDATED } from '../config/site';
 
@@ -18,7 +19,8 @@ const dateModified = LAST_UPDATED;
 const pageDescription = "Mission PQAI: the Ethereum Foundation's Post-Quantum team is futureproofing Ethereum for the post-quantum and AI era, replacing the cryptography that keeps it honest and hardening the code that runs it.";
 
 const { chronology } = await pqai();
-const latest = chronology.filter((c) => !c.data.future).slice(-2).reverse();
+// The two most recent decisions or targets. Sessions, positions and references never show here.
+const latest = chronology.filter((c) => !c.data.future && ['decision', 'target'].includes(c.data.claim)).slice(-2).reverse();
 
 // Entities this page is about, grounded in Wikidata for AI/answer-engine confidence.
 const aboutEntities = [
@@ -129,9 +131,10 @@ const definedTermSetSchema = {
   activeNav="home"
   sections={[
     { id: 'start', label: 'Start' },
+    { id: 'why', label: 'Why now' },
     { id: 'tldr', label: 'TL;DR' },
     { id: 'latest', label: 'Latest' },
-    { id: 'pages', label: 'Go deeper' },
+    { id: 'deeper', label: 'Go deeper' },
   ]}
   structuredData={[webSiteSchema, orgSchema, webPageSchema, techArticleSchema, definedTermSetSchema]}
 >
@@ -139,61 +142,72 @@ const definedTermSetSchema = {
     // The homepage used to hold every section. Send old anchors to their new pages.
     (function () {
       var h = location.hash;
-      var map = { '#overview': '/transition/', '#layers': '/transition/', '#roadmap': '/roadmap/', '#resources': '/resources/', '#faq': '/faq/' };
+      var map = { '#overview': '/transition/', '#layers': '/transition/', '#roadmap': '/roadmap/', '#resources': '/library/', '#faq': '/faq/' };
       if (map[h]) location.replace(map[h]);
-      else if (h.indexOf('#brief-') === 0) location.replace('/resources/' + h);
+      else if (h.indexOf('#brief-') === 0) location.replace('/library/' + h);
       else if (h.indexOf('#gate-') === 0) location.replace('/roadmap/' + h);
     })();
   </script>
 
-  <!-- HERO -->
-  <section class="pt-12 md:pt-16 pb-10 md:pb-12 text-center" id="start">
-    <h1 class="font-serif text-hero md:text-hero-md font-normal leading-[0.95] tracking-[-0.02em] mb-4 text-center px-2 md:px-6 fade-in">
-      <span class="whitespace-nowrap">Mission PQAI</span>
-    </h1>
-    <p class="font-serif text-[clamp(24px,3.6vw,44px)] leading-[1.15] tracking-[-0.01em] mb-6 fade-in">Futureproof Ethereum</p>
-    <p class="font-mono text-mono-sm font-normal tracking-[0.2em] uppercase text-text-secondary mb-8 md:mb-10 fade-in">
-      Securing the protocol for the next century and beyond.
-    </p>
-    <div class="mb-8 fade-in">
-      <OrbitalHero />
-    </div>
-    <div class="max-w-content mx-auto px-5 md:px-8 fade-in">
-      <p class="font-body-serif text-body mb-8 max-w-content-narrow mx-auto">Post-Quantum Ethereum is now post-quantum and AI-era Ethereum. It is replacing the cryptography that keeps it honest, and hardening the code that runs it, before quantum computers or AI-accelerated attackers can break either.</p>
-      <div class="flex gap-10 justify-center max-[480px]:flex-col max-[480px]:gap-5">
-        <a href="/roadmap/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View Roadmap</a>
-        <a href="/faq/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">Explore FAQ</a>
+  <!-- HERO: text left, orbit right from 1024px; stacked, text first, below -->
+  <section class="pt-12 md:pt-16 lg:pt-20 pb-12 md:pb-16" id="start">
+    <div class="max-w-wide mx-auto px-5 md:px-8 grid gap-10 lg:gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] items-center">
+      <div class="text-left">
+        <h1 class="font-serif font-normal text-[clamp(52px,7.4vw,104px)] leading-[0.95] tracking-[-0.02em] mb-4 fade-in">
+          <span class="whitespace-nowrap">Mission PQAI</span>
+        </h1>
+        <p class="font-serif text-[clamp(26px,3.2vw,42px)] leading-[1.15] tracking-[-0.01em] mb-6 fade-in">Futureproof Ethereum</p>
+        <p class="font-mono text-mono-sm font-normal tracking-[0.2em] uppercase text-text-secondary mb-8 fade-in">
+          Securing the protocol for the next century and beyond.
+        </p>
+        <p class="font-body-serif text-body mb-10 max-w-content-narrow fade-in">Quantum computers, and AI that finds flaws faster than people can, will break assumptions every blockchain relies on. Moving a global network takes years. So Ethereum has already started, in public, one layer at a time.</p>
+        <div class="flex flex-wrap gap-4 fade-in">
+          <a href="/roadmap/" class="pq-btn lg solid">View Roadmap</a>
+          <a href="/faq/" class="pq-btn lg">Explore FAQ</a>
+        </div>
+      </div>
+      <div class="fade-in">
+        <OrbitalHero />
       </div>
     </div>
-    <div class="max-w-wide mx-auto px-5 md:px-8 fade-in">
+    <div class="max-w-wide mx-auto px-5 md:px-8 mt-4 lg:mt-8 fade-in">
       <HeroTimeline ariaLabel="Timeline from September 2026 to December 2029. Everything recorded so far falls between 7 September and 19 November 2026. After today the line is dashed and undated. A January 2027 reassessment is the next scheduled checkpoint. December 2029 is EF Protocol's published target." />
     </div>
   </section>
 
+  <!-- WHY NOW / WHAT IS ALREADY MOVING -->
+  <WhyNow />
+
   <!-- TL;DR -->
-  <section class="py-12 md:py-14" id="tldr" aria-labelledby="h-tldr">
+  <section class="py-20 md:py-28" id="tldr" aria-labelledby="h-tldr">
     <div class="max-w-content mx-auto px-5 md:px-8">
       <SectionHeader label="TL;DR" title="The mission in four lines." id="h-tldr" />
       <Tldr />
     </div>
   </section>
 
+  <hr />
+
   <!-- LATEST -->
-  <section class="py-12 md:py-14" id="latest" aria-labelledby="h-latest">
+  <section class="py-20 md:py-28" id="latest" aria-labelledby="h-latest">
     <div class="max-w-content mx-auto px-5 md:px-8">
-      <SectionHeader label="Latest" title="The last two entries." id="h-latest" />
+      <SectionHeader label="Latest" title="The latest decisions and targets." id="h-latest" />
       <ChronoList entries={latest} />
       <div class="mt-8 fade-in">
-        <a href="/record/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">See the full record &rarr;</a>
+        <a href="/updates/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">See all updates &rarr;</a>
       </div>
     </div>
   </section>
 
-  <!-- PAGES -->
-  <section class="py-12 md:py-14" id="pages" aria-labelledby="h-pages">
+  <hr />
+
+  <!-- GO DEEPER -->
+  <section class="py-20 md:py-28" id="deeper" aria-labelledby="h-deeper">
     <div class="max-w-content mx-auto px-5 md:px-8">
-      <SectionHeader label="Go deeper" title="Five pages." id="h-pages" />
+      <SectionHeader label="Go deeper" title="Where to go next." id="h-deeper" />
       <PageList />
     </div>
   </section>
+
+  <hr />
 </MissionLayout>

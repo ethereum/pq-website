@@ -537,7 +537,7 @@
     "layer": "governance",
     "title": "The published 2029 baseline",
     "summary": "The published December 2029 target, with an MV-PQ contingency and a reassessment scheduled for January 2027.",
-    "detail": "The EF Protocol cluster aims for L1 quantum resistance across execution, consensus and data by December 2029, with a minimum viable contingency (MV-PQ) to keep Ethereum running through Q-day with reduced guarantees. It says L1 should plan for Q-day as early as 2030, and treats the deadline as fixed until January 2027, when quantum progress is reassessed with outside experts.",
+    "detail": "The EF Protocol cluster aims for L1 quantum resistance across execution, consensus and data by December 2029, with a minimum viable contingency (MV-PQ) to keep Ethereum running through Q-day with reduced guarantees. It says L1 should plan for Q-day as early as 2030, and treats the target as fixed until January 2027, when quantum progress is reassessed with outside experts.",
     "url": "https://blog.ethereum.org/2026/09/07/protocol-priorities",
     "status": "Published target, 7 Sep",
     "author": "EF Protocol Cluster",
@@ -821,7 +821,7 @@
     "discussion": "",
     "document": "",
     "evidence": "",
-    "detail": "Research code for aggregating hash-based signatures, listed on the current site.",
+    "detail": "Research code for aggregating hash-based signatures.",
     "caveat": "Listed on pq.ethereum.org as of its 27 June 2026 update; not re-reviewed in the 19 November 2026 check.",
     "next": "Keep the link current.",
     "id": "leanmultisig",
@@ -831,8 +831,8 @@
     "short": "leanMultisig",
     "title": "leanMultisig / Aggregating hash-based signatures",
     "url": "https://github.com/leanEthereum/leanMultisig",
-    "summary": "Research code for aggregating hash-based signatures, listed on the current site.",
-    "status": "Carried from the current site",
+    "summary": "Research code for aggregating hash-based signatures.",
+    "status": "Open-source repository",
     "date": "2026-06-27"
   },
   {
@@ -851,7 +851,7 @@
     "title": "Securing elliptic curve cryptocurrencies against quantum",
     "url": "https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf",
     "summary": "The Google and EF whitepaper on the quantum threat to elliptic-curve cryptocurrencies.",
-    "status": "Carried from the current site",
+    "status": "Research paper",
     "date": "2026-06-27"
   },
   {
@@ -870,7 +870,7 @@
     "title": "Playlist / PQ transaction signatures",
     "url": "https://youtube.com/playlist?list=PLJqWcTqh_zKEOum3uR0odkH59fmGUYuZB",
     "summary": "Recordings of the post-quantum transaction signature breakouts.",
-    "status": "Carried from the current site",
+    "status": "YouTube playlist",
     "date": "2026-06-27"
   },
   {
@@ -889,7 +889,7 @@
     "title": "Playlist / PQ interop",
     "url": "https://youtube.com/playlist?list=PLJqWcTqh_zKF_Q9HNXBLW_AtktsjToTIu",
     "summary": "Recordings of the PQ interop calls.",
-    "status": "Carried from the current site",
+    "status": "YouTube playlist",
     "date": "2026-06-27"
   },
   {
@@ -908,7 +908,7 @@
     "title": "Playlist / lean Ethereum",
     "url": "https://youtube.com/playlist?list=PLJqWcTqh_zKGGuO_q1dgYLsfUoX1sNhWM",
     "summary": "Recordings of the lean Ethereum calls.",
-    "status": "Carried from the current site",
+    "status": "YouTube playlist",
     "date": "2026-06-27"
   },
   {
@@ -927,7 +927,7 @@
     "title": "lean Consensus roadmap",
     "url": "https://leanroadmap.org",
     "summary": "The lean Consensus research roadmap.",
-    "status": "Carried from the current site",
+    "status": "Living roadmap",
     "date": "2026-06-27"
   },
   {
@@ -935,7 +935,7 @@
     "discussion": "",
     "document": "",
     "evidence": "",
-    "detail": "The explainer video featured on the current site.",
+    "detail": "The explainer video on the post-quantum future of Ethereum.",
     "caveat": "Listed on pq.ethereum.org as of its 27 June 2026 update; not re-reviewed in the 19 November 2026 check.",
     "next": "Keep the link current.",
     "id": "pq-video",
@@ -945,8 +945,8 @@
     "short": "PQ future video",
     "title": "Video / Ethereum's Post-Quantum Future",
     "url": "https://supercut.ai/embed/ef-protocol-coordination/XZyF8sVFoTzGBxTpmc8EDi",
-    "summary": "The explainer video featured on the current site.",
-    "status": "Carried from the current site",
+    "summary": "The explainer video on the post-quantum future of Ethereum.",
+    "status": "Featured video",
     "date": "2026-06-27"
   }
 ]

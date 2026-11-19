@@ -1,0 +1,58 @@
+---
+import MissionLayout from '../layouts/MissionLayout.astro';
+import PageHeader from '../components/pqai/PageHeader.astro';
+import SectionHeader from '../components/pqai/SectionHeader.astro';
+import EventList from '../components/pqai/EventList.astro';
+import BriefChip from '../components/pqai/BriefChip.astro';
+import { ordered } from '../lib/pqai';
+import { CAMBRIDGE_PATH } from '../config/cambridge';
+
+const events = await ordered('events');
+// The Cambridge workshop leads the page; the rest come upcoming and recurring first, then past.
+const cambridge = events.find((e) => e.data.ref === 'cambridge26')!;
+const rest = events.filter((e) => e !== cambridge);
+const upcoming = rest.filter((e) => e.data.state !== 'Held');
+const past = rest.filter((e) => e.data.state === 'Held');
+---
+
+<MissionLayout
+  title="Events | Mission PQAI | pq.ethereum.org"
+  description="Post-quantum Ethereum events and public calls: the Cambridge research workshop, the Devcon keynote and the recurring breakouts."
+  activeNav="events"
+  sections={[
+    { id: 'cambridge', label: 'Cambridge workshop' },
+    { id: 'calls', label: 'Calls and talks' },
+  ]}
+>
+  <PageHeader page="events" />
+
+  <!-- CAMBRIDGE -->
+  <section class="py-20 md:py-28" id="cambridge" aria-labelledby="h-cambridge">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-4 fade-in">{cambridge.data.when} · {cambridge.data.state}</p>
+      <h2 id="h-cambridge" class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-6 fade-in">{cambridge.data.title}</h2>
+      <p class="font-body-serif text-body text-text-secondary max-w-content-narrow mb-8 fade-in">{cambridge.data.text}</p>
+      <div class="flex flex-wrap items-center gap-4 fade-in">
+        <a href={CAMBRIDGE_PATH} class="pq-btn lg solid">Workshop page &rarr;</a>
+        <BriefChip id={cambridge.data.ref} />
+      </div>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- CALLS AND TALKS -->
+  <section class="py-20 md:py-28" id="calls" aria-labelledby="h-calls">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionHeader label="Calls and talks" title="Coming up first." id="h-calls">
+        <p>Each call links to its agenda thread on ethereum/pm or Ethereum Magicians.</p>
+      </SectionHeader>
+      <h3 class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-4 fade-in">Upcoming and recurring</h3>
+      <EventList entries={upcoming} />
+      <h3 class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mt-16 mb-4 fade-in">Past</h3>
+      <EventList entries={past} />
+    </div>
+  </section>
+
+  <hr />
+</MissionLayout>
