@@ -1,15 +1,27 @@
 ---
+import { LAYER_ILLUSTRATIONS } from '../lib/glyphs';
+
 interface Props {
   label: string;
   description: string;
   roadmapNote: string;
+  /** Optional small line drawing beside the heading: key, merge, grid or proof. */
+  illustration?: string;
 }
 
-const { label, description, roadmapNote } = Astro.props;
+const { label, description, roadmapNote, illustration } = Astro.props;
+const drawing = illustration ? LAYER_ILLUSTRATIONS[illustration] : undefined;
 ---
 
 <div class="mb-14 fade-in">
-  <h3 class="font-mono text-[1rem] font-semibold tracking-[0.15em] uppercase mb-3">{label}</h3>
+  {drawing ? (
+    <div class="flex items-center gap-3 mb-3">
+      <svg class="layer-il w-7 h-7 shrink-0 opacity-70" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={drawing} />
+      <h3 class="font-mono text-[1rem] font-semibold tracking-[0.15em] uppercase">{label}</h3>
+    </div>
+  ) : (
+    <h3 class="font-mono text-[1rem] font-semibold tracking-[0.15em] uppercase mb-3">{label}</h3>
+  )}
   <p class="font-body-serif text-[16px] leading-[1.8] mb-3" set:html={description} />
   <p class="font-mono text-mono-sm text-text-secondary leading-[1.6]" set:html={roadmapNote} />
   {Astro.slots.has('default') && <div class="flex flex-wrap gap-1.5 mt-4"><slot /></div>}

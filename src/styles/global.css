@@ -275,3 +275,6 @@ html:not([data-theme]) .icon-moon { display: block; }
 .gate-graph [hidden],
 .pq-btn[hidden],
 .pq-chip[hidden] { display: none !important; }
+
+/* Layer drawings: 1px lines at any size, like the hero orbit */
+.layer-il * { vector-effect: non-scaling-stroke; }

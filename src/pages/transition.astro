@@ -57,6 +57,7 @@ const code = locks.code;
       </div>
       <LayerItem
         label="Execution Layer"
+        illustration="key"
         description="Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths."
         roadmapNote="Roadmap: PQ sig precompiles (J*) &rarr; PQ transactions &rarr; PQ sig aggregation (M*)"
       >
@@ -64,6 +65,7 @@ const code = locks.code;
       </LayerItem>
       <LayerItem
         label="Consensus Layer"
+        illustration="merge"
         description="Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability."
         roadmapNote="Roadmap: PQ key registry (I*) &rarr; PQ attestations + real-time CL proofs (L*) &rarr; full PQ consensus (longer term)"
       >
@@ -71,6 +73,7 @@ const code = locks.code;
       </LayerItem>
       <LayerItem
         label="Data Layer"
+        illustration="grid"
         description="Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored."
         roadmapNote="Roadmap: leanVM (L*) &rarr; PQ blobs (M*)"
       >
@@ -78,6 +81,7 @@ const code = locks.code;
       </LayerItem>
       <LayerItem
         label={`${code.name} — ${code.lane}`}
+        illustration="proof"
         description={`${code.guards} ${code.risk}`}
         roadmapNote={`Replacement under study: ${code.replacement}`}
       >
