@@ -1,0 +1,28 @@
+---
+// "Four things have to change": one row per primitive.
+import Illustration from './Illustration.astro';
+import BriefChip from './BriefChip.astro';
+import { ordered } from '../../lib/pqai';
+const rows = await ordered('locks');
+const h = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-2';
+---
+<div class="border-t-2 border-text">
+  {rows.map((r) => (
+    <div class="grid gap-x-8 gap-y-5 py-8 border-b border-line md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,1.1fr))] fade-in">
+      <div class="md:col-span-2 lg:col-span-1 flex lg:block items-center gap-4">
+        <Illustration name={r.data.illustration} class="w-10 h-10 lg:mb-3 opacity-80" />
+        <div>
+          <h3 class="font-serif text-[clamp(32px,4vw,48px)] leading-[1.05] tracking-[-0.01em]">{r.data.name}</h3>
+          <p class="font-mono text-mono-xs uppercase text-text-secondary mt-2">{r.data.lane}</p>
+        </div>
+      </div>
+      <div><h4 class={h}>Guards</h4><p class="font-body-serif text-[15px] leading-[1.7]">{r.data.guards}</p></div>
+      <div><h4 class={h}>At risk from</h4><p class="font-body-serif text-[15px] leading-[1.7]">{r.data.risk}</p></div>
+      <div>
+        <h4 class={h}>Replacement under study</h4>
+        <p class="font-body-serif text-[15px] leading-[1.7]">{r.data.replacement}</p>
+        <div class="flex flex-wrap gap-1.5 mt-3">{r.data.refs.map((id) => <BriefChip id={id} />)}</div>
+      </div>
+    </div>
+  ))}
+</div>

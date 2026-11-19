@@ -1,0 +1,241 @@
+---
+// The brief index. Rows are rendered here; the script only filters, sorts and pages them.
+import ClaimMark from './ClaimMark.astro';
+import { pqai, ordered, fmtDate } from '../../lib/pqai';
+
+const { resources, claims, layers, chronology, gates, edition, C, L } = await pqai();
+const log = await ordered('log');
+
+const kinds = ['All', ...new Set(resources.map((r) => r.data.kind))];
+const usedClaims = claims.filter((c) => resources.some((r) => r.data.claim === c.id));
+const REAL = ['live', 'decision', 'prototype', 'proposal', 'session', 'position', 'target', 'reference', 'declined'];
+const rows = [...resources].sort((a, b) => b.data.date.localeCompare(a.data.date) || a.data.title.localeCompare(b.data.title));
+
+const exportObj = {
+  publication: 'Mission PQAI, pq.ethereum.org',
+  edition: edition.edition,
+  checked: edition.checked,
+  note: 'Dated snapshot, not a live monitor. Fork-stage and document status are separate fields.',
+  claims: claims.map((c) => ({ id: c.id, label: c.data.label, desc: c.data.desc })),
+  resources: resources.map(({ id, data: d }) => ({
+    id, kind: d.kind, layer: d.layer, title: d.title, status: d.status, document: d.document, claim: d.claim, date: d.date,
+    author: d.author, summary: d.summary, detail: d.detail, caveat: d.caveat, next: d.next,
+    links: { source: d.url, discussion: d.discussion, evidence: d.evidence },
+  })),
+  chronology: chronology.map((c) => ({ date: c.data.date, label: c.data.label, claim: c.data.claim, title: c.data.title, text: c.data.text, refs: c.data.refs, ...(c.data.future ? { future: true } : {}) })),
+  gates: gates.map((g) => ({ id: g.id, ...g.data })),
+  recheck_log: log.map((l) => ({ what: l.data.what, result: l.data.result, state: l.data.state, url: l.data.url })),
+};
+const lbl = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary';
+---
+
+<div class="pq-index" data-checked={edition.checked} data-checked-label={fmtDate(edition.checked)} data-edition={edition.edition}>
+  <script type="application/json" id="pqai-export" set:html={JSON.stringify(exportObj)} />
+
+  <div class="grid gap-5 mb-6">
+    <div>
+      <label for="briefSearch" class={`${lbl} block mb-2`}>Search</label>
+      <input id="briefSearch" type="search" autocomplete="off" placeholder="EIP number, person, idea" class="pq-focus w-full bg-transparent border border-line focus:border-text px-3 py-2.5 font-body-serif text-[16px] text-text placeholder:text-text-secondary" />
+    </div>
+    <fieldset class="flex flex-wrap items-center gap-1.5" id="fKind">
+      <legend class={`${lbl} mb-2`}>Type</legend>
+      {kinds.map((k) => <button type="button" class="pq-btn quiet" data-kind={k} aria-pressed={k === 'All' ? 'true' : 'false'}>{k}</button>)}
+    </fieldset>
+    <fieldset class="flex flex-wrap items-center gap-1.5" id="fLayer">
+      <legend class={`${lbl} mb-2`}>Lane</legend>
+      <button type="button" class="pq-btn quiet" data-layer="all" aria-pressed="true">All</button>
+      {layers.map((l) => <button type="button" class="pq-btn quiet" data-layer={l.id} aria-pressed="false">{l.data.name}</button>)}
+    </fieldset>
+    <div class="flex flex-wrap gap-x-8 gap-y-3">
+      <label class={`${lbl} flex items-center gap-3`} for="fClaim">Claim
+        <select id="fClaim" class="pq-focus bg-bg text-text border border-line px-2 py-1.5 font-mono text-[12px] normal-case tracking-normal">
+          <option value="all">Any</option>
+          {usedClaims.map((c) => <option value={c.id}>{c.data.label}</option>)}
+        </select>
+      </label>
+      <label class={`${lbl} flex items-center gap-3`} for="fSort">Order
+        <select id="fSort" class="pq-focus bg-bg text-text border border-line px-2 py-1.5 font-mono text-[12px] normal-case tracking-normal">
+          <option value="new">Newest first</option>
+          <option value="real">Most real first</option>
+          <option value="az">A to Z</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 py-3 border-y border-line mb-2">
+    <span id="briefCount" class="font-mono text-mono-sm uppercase" aria-live="polite">Showing {rows.length} of {rows.length}</span>
+    <div class="flex flex-wrap gap-1.5">
+      <button class="pq-btn quiet" type="button" id="onlySaved" aria-pressed="false">Saved only (<span data-saved-count>0</span>)</button>
+      <button class="pq-btn quiet" type="button" id="exportBtn">Copy source index (JSON)</button>
+      <button class="pq-btn quiet" type="button" id="viewJson">View JSON</button>
+      <button class="pq-btn quiet" type="button" id="dlJson">Download .json</button>
+    </div>
+  </div>
+
+  <ul class="list-none" id="briefList">
+    {rows.map((r) => {
+      const d = r.data;
+      const hay = [d.title, d.short, d.summary, d.detail, d.status, d.author, d.next, d.caveat, d.kind, L[d.layer].name, C[d.claim].label].join(' ').toLowerCase();
+      return (
+        <li class="brief-row grid gap-x-5 gap-y-2 py-5 border-b border-line" data-id={r.id} data-kind={d.kind} data-layer={d.layer} data-claim={d.claim} data-date={d.date} data-title={d.title} data-real={REAL.indexOf(d.claim)} data-search={hay}>
+          <span class="pt-1.5"><ClaimMark claim={d.claim} /></span>
+          <div class="min-w-0">
+            <a href={`#brief-${r.id}`} data-brief={r.id} class="pq-focus font-body-serif text-[18px] leading-[1.4] font-semibold no-underline hover:underline">{d.title}</a>
+            <p class="font-body-serif text-[15px] leading-[1.65] text-text-secondary mt-1">{d.summary}</p>
+          </div>
+          <div class="font-body-serif text-[14px] leading-[1.5]">{d.status}<span class="block font-mono text-mono-xs uppercase text-text-secondary mt-1">{C[d.claim].label}</span></div>
+          <div class="font-mono text-mono-xs uppercase text-text-secondary pt-1">{L[d.layer].name}</div>
+          <div class="font-mono text-mono-xs uppercase text-text-secondary pt-1 whitespace-nowrap">{fmtDate(d.date)}</div>
+          <div><button class="pq-btn quiet" type="button" data-save-id={r.id} aria-pressed="false" aria-label={`Save ${d.short}`}>Save</button></div>
+        </li>
+      );
+    })}
+    <li id="briefEmpty" class="py-8 font-body-serif italic text-text-secondary" hidden></li>
+  </ul>
+  <button class="pq-btn mt-6" type="button" id="briefMore" hidden>Show more</button>
+</div>
+
+<style>
+  :global(.js) .pq-index:not(.ready) .brief-row:nth-child(n + 13) { display: none; }
+  .brief-row[hidden] { display: none; }
+  .brief-row { grid-template-columns: 16px minmax(0, 1fr); }
+  .brief-row > :nth-child(n + 3) { grid-column: 2; }
+  .brief-row :global(.claim-mark) { width: 12px; height: 12px; }
+  @media (min-width: 900px) {
+    .brief-row { grid-template-columns: 16px minmax(0, 2.6fr) minmax(0, 1.3fr) 90px 100px 76px; }
+    .brief-row > :nth-child(n + 3) { grid-column: auto; }
+  }
+</style>
+
+<script>
+  import { getSaved, toggleSaved, toast, SAVED_EVENT } from '../../lib/saved';
+
+  const root = document.querySelector<HTMLElement>('.pq-index');
+  if (root) {
+    const PAGE = 12;
+    const exportJson = document.getElementById('pqai-export')?.textContent || '{}';
+    const list = document.getElementById('briefList')!;
+    const rows = [...list.querySelectorAll<HTMLLIElement>('.brief-row')];
+    const ids = new Set(rows.map((r) => r.dataset.id!));
+    const empty = document.getElementById('briefEmpty')!;
+    const more = document.getElementById('briefMore')!;
+    const count = document.getElementById('briefCount')!;
+    const search = document.getElementById('briefSearch') as HTMLInputElement;
+    const fClaim = document.getElementById('fClaim') as HTMLSelectElement;
+    const fSort = document.getElementById('fSort') as HTMLSelectElement;
+    const onlySaved = document.getElementById('onlySaved')!;
+    const state = { q: '', kind: 'All', layer: 'all', claim: 'all', sort: 'new', saved: false, limit: PAGE };
+
+    const saved = () => getSaved((id) => ids.has(id));
+
+    function syncSaved() {
+      const s = saved();
+      document.querySelectorAll('[data-saved-count]').forEach((e) => (e.textContent = String(s.size)));
+      rows.forEach((r) => {
+        const b = r.querySelector<HTMLElement>('[data-save-id]')!;
+        const on = s.has(r.dataset.id!);
+        b.setAttribute('aria-pressed', String(on));
+        b.textContent = on ? 'Saved' : 'Save';
+      });
+    }
+
+    function render(reset = true) {
+      if (reset) state.limit = PAGE;
+      const s = saved();
+      const terms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const match = rows.filter((r) => {
+        const d = r.dataset;
+        return (state.kind === 'All' || d.kind === state.kind)
+          && (state.layer === 'all' || d.layer === state.layer)
+          && (state.claim === 'all' || d.claim === state.claim)
+          && (!state.saved || s.has(d.id!))
+          && terms.every((t) => d.search!.includes(t));
+      });
+      const cmp: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+        az: (a, b) => a.dataset.title!.localeCompare(b.dataset.title!),
+        real: (a, b) => Number(a.dataset.real) - Number(b.dataset.real) || b.dataset.date!.localeCompare(a.dataset.date!),
+        new: (a, b) => b.dataset.date!.localeCompare(a.dataset.date!) || a.dataset.title!.localeCompare(b.dataset.title!),
+      };
+      match.sort(cmp[state.sort]);
+      const shown = new Set(match.slice(0, state.limit));
+      rows.forEach((r) => (r.hidden = !shown.has(r)));
+      match.forEach((r) => list.insertBefore(r, empty));
+      count.textContent = match.length
+        ? `Showing ${shown.size} of ${match.length}${match.length < rows.length ? ` (from ${rows.length})` : ''}`
+        : 'No briefs match';
+      empty.hidden = match.length > 0;
+      empty.textContent = state.saved && !s.size
+        ? 'Nothing saved yet. Use Save on any brief to keep it in this browser.'
+        : 'No briefs match these filters. Clear the search or choose All.';
+      more.hidden = match.length <= state.limit;
+      more.textContent = `Show ${Math.min(PAGE, match.length - state.limit)} more`;
+      onlySaved.setAttribute('aria-pressed', String(state.saved));
+    }
+
+    let qt: number | undefined;
+    search.addEventListener('input', () => { window.clearTimeout(qt); qt = window.setTimeout(() => { state.q = search.value; render(); }, 120); });
+    const group = (id: string, key: 'kind' | 'layer') => {
+      const el = document.getElementById(id)!;
+      el.addEventListener('click', (e) => {
+        const b = (e.target as Element).closest<HTMLElement>(`[data-${key}]`);
+        if (!b) return;
+        state[key] = b.dataset[key]!;
+        el.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        render();
+      });
+    };
+    group('fKind', 'kind');
+    group('fLayer', 'layer');
+    fClaim.addEventListener('change', () => { state.claim = fClaim.value; render(); });
+    fSort.addEventListener('change', () => { state.sort = fSort.value; render(); });
+    onlySaved.addEventListener('click', () => { state.saved = !state.saved; render(); });
+    more.addEventListener('click', () => { state.limit += PAGE; render(false); });
+    list.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-save-id]');
+      if (!b) return;
+      const on = toggleSaved(b.dataset.saveId!);
+      toast(on ? 'Saved to this browser' : 'Removed from saved');
+    });
+    document.addEventListener(SAVED_EVENT, () => { syncSaved(); if (state.saved) render(false); });
+
+    // Export
+    const pretty = () => JSON.stringify(JSON.parse(exportJson), null, 2);
+    const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+    function viewJson() {
+      const dlg = (window as unknown as { pqaiDialog?: { openHtml: (h: string) => void } }).pqaiDialog;
+      const lbl = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary';
+      dlg?.openHtml(`
+        <div class="flex items-start justify-between gap-4 mb-6"><span class="${lbl}">Source index, edition ${esc(root!.dataset.edition!)}</span><button class="pq-btn" type="button" data-close>Close</button></div>
+        <h2 id="briefTitle" class="font-serif font-normal text-[32px] leading-[1.15] mb-4">Source index</h2>
+        <p class="font-body-serif text-[15px] leading-[1.7] text-text-secondary mb-4">Every brief with its dated status, claim type, caveat, next gate and links. Checked ${esc(root!.dataset.checkedLabel!)}.</p>
+        <label class="sr-only" for="jsonOut">Source index JSON</label>
+        <textarea id="jsonOut" readonly class="pq-focus w-full h-[50vh] bg-transparent border border-line p-3 font-mono text-[12px] leading-[1.5] text-text">${esc(pretty())}</textarea>`);
+      const t = document.getElementById('jsonOut') as HTMLTextAreaElement | null;
+      t?.focus();
+      t?.select();
+    }
+    document.getElementById('viewJson')!.addEventListener('click', viewJson);
+    document.getElementById('exportBtn')!.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pretty());
+        toast(`Copied ${rows.length} briefs as JSON`);
+      } catch {
+        viewJson();
+        toast('Copy was blocked. Select the text to copy it.');
+      }
+    });
+    document.getElementById('dlJson')!.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([pretty()], { type: 'application/json' }));
+      a.download = `mission-pqai-sources-${root.dataset.checked}.json`;
+      document.body.appendChild(a);
+      a.click();
+      window.setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    });
+
+    syncSaved();
+    render();
+    root.classList.add('ready');
+  }
+</script>

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "date-0",
+    "order": 0,
+    "when": "7 Sep 2026",
+    "state": "Done",
+    "claim": "target",
+    "text": "EF Protocol publishes the December 2029 target, with a minimum viable contingency.",
+    "ref": "priorities"
+  },
+  {
+    "id": "date-1",
+    "order": 1,
+    "when": "10 to 12 Oct 2026",
+    "state": "Done",
+    "claim": "session",
+    "text": "2nd Post-Quantum Research Workshop, Cambridge.",
+    "ref": "cambridge26"
+  },
+  {
+    "id": "date-2",
+    "order": 2,
+    "when": "3 Nov 2026",
+    "state": "Done",
+    "claim": "session",
+    "text": "Devcon 8 keynote on the post-quantum transition, Mumbai.",
+    "ref": "devcon"
+  },
+  {
+    "id": "date-3",
+    "order": 3,
+    "when": "12 Nov 2026",
+    "state": "Done",
+    "claim": "decision",
+    "text": "ACDC #191 records the first PQ scope changes for Hegotá.",
+    "ref": "acdc191"
+  },
+  {
+    "id": "date-4",
+    "order": 4,
+    "when": "25 Nov 2026",
+    "state": "Scheduled",
+    "claim": "checkpoint",
+    "text": "PQTS breakout #19, 14:00 UTC.",
+    "ref": "pqts19"
+  },
+  {
+    "id": "date-5",
+    "order": 5,
+    "when": "Jan 2027",
+    "state": "Scheduled",
+    "claim": "checkpoint",
+    "text": "The published target is reassessed with outside experts.",
+    "ref": "priorities"
+  },
+  {
+    "id": "date-6",
+    "order": 6,
+    "when": "Dec 2029",
+    "state": "Target",
+    "claim": "target",
+    "text": "Quantum resistance across execution, consensus and data.",
+    "ref": "priorities"
+  }
+]

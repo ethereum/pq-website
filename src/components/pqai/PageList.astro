@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+const pages = (await getCollection('pages')).sort((a, b) => a.data.order - b.data.order);
+const count = (await getCollection('resources')).length;
+---
+<ul class="list-none border-t border-line">
+  {pages.map((p) => (
+    <li class="border-b border-line fade-in">
+      <a href={p.data.href} class="group grid gap-x-10 gap-y-1 py-5 no-underline md:grid-cols-[180px_minmax(0,1fr)_auto] items-baseline">
+        <span class="font-mono text-[1rem] font-semibold tracking-[0.15em] uppercase">{p.data.label}</span>
+        <span class="font-body-serif text-[16px] leading-[1.6] text-text-secondary">{p.data.text.replace('{count}', String(count))}</span>
+        <span class="font-mono text-mono-sm opacity-60 group-hover:opacity-100 max-md:hidden" aria-hidden="true">&rarr;</span>
+      </a>
+    </li>
+  ))}
+</ul>

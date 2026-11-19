@@ -1,0 +1,6 @@
+[
+  { "id": "s1", "order": 0, "gate": "g1", "text": "Consensus benchmarks on representative hardware, with execution running alongside" },
+  { "id": "s2", "order": 1, "gate": "g6", "text": "A measured hardening cost for each feature that rides with the PQ work" },
+  { "id": "s3", "order": 2, "gate": "g6", "text": "A specified answer for how FOCIL covers Frame transactions" },
+  { "id": "s4", "order": 3, "gate": "g4", "text": "Aggregation results from a geographically distributed devnet" }
+]

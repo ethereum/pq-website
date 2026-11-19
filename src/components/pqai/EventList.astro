@@ -1,0 +1,18 @@
+---
+import BriefChip from './BriefChip.astro';
+import { ordered } from '../../lib/pqai';
+const events = await ordered('events');
+---
+<ul class="list-none border-t-2 border-text">
+  {events.map((e) => (
+    <li class="grid gap-x-6 gap-y-2 py-5 border-b border-line md:grid-cols-[150px_90px_minmax(0,1fr)_auto] items-baseline fade-in">
+      <span class="font-mono text-mono-sm font-medium uppercase">{e.data.when}</span>
+      <span class="font-mono text-mono-xs uppercase text-text-secondary">{e.data.state}</span>
+      <div>
+        <a href={e.data.url} target="_blank" rel="noopener" class="font-body-serif text-[17px] leading-[1.4] font-semibold">{e.data.title}</a>
+        <p class="font-body-serif text-[15px] leading-[1.65] text-text-secondary mt-1">{e.data.text}</p>
+      </div>
+      <span><BriefChip id={e.data.ref} /></span>
+    </li>
+  ))}
+</ul>

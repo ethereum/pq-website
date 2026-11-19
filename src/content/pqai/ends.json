@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ready",
+    "title": "Readiness",
+    "text": "PQ consensus plus a working account escape route.",
+    "deps": [
+      "g5",
+      "g7"
+    ]
+  },
+  {
+    "id": "scaled",
+    "title": "Full capacity",
+    "text": "PQ transactions and data at network scale.",
+    "deps": [
+      "g9",
+      "g8"
+    ]
+  }
+]

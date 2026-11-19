@@ -1,0 +1,8 @@
+---
+import ClaimMark from './ClaimMark.astro';
+import { pqai } from '../../lib/pqai';
+interface Props { claim: string; label?: string; title?: string }
+const { claim, label, title } = Astro.props;
+const { C } = await pqai();
+---
+<span class="pq-claim" title={title}><ClaimMark claim={claim} />{label ?? C[claim]?.label}</span>

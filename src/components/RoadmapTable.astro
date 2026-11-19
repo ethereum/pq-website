@@ -1,5 +1,7 @@
 ---
-import { roadmapMilestones } from '../data/roadmap';
+import { ordered } from '../lib/pqai';
+
+const roadmapMilestones = (await ordered('forks')).map((f) => f.data);
 ---
 
 <div class="overflow-x-auto mt-10 fade-in">

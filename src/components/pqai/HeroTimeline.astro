@@ -1,0 +1,80 @@
+---
+// Linear timeline, September 2026 to January 2030. Draws once; respects reduced motion.
+import { getCollection } from 'astro:content';
+import ClaimMark from './ClaimMark.astro';
+import { pqai } from '../../lib/pqai';
+import { ETH_LINE } from '../../lib/glyphs';
+
+interface Props { ariaLabel: string }
+const { ariaLabel } = Astro.props;
+
+const { chronology } = await pqai();
+const items = (await getCollection('timeline')).sort((a, b) => a.data.order - b.data.order).map((t) => t.data);
+const at = (kind: string) => items.find((t) => t.kind === kind)!;
+
+const t0 = Date.UTC(2026, 8, 1);
+const t1 = Date.UTC(2030, 0, 31);
+const x = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return ((Date.UTC(y, m - 1, d) - t0) / (t1 - t0)) * 100;
+};
+const today = at('today');
+const check = at('checkpoint');
+const target = at('target');
+const note = at('note');
+const record = at('record');
+const years = ['2027', '2028', '2029', '2030'];
+const ticks = chronology.filter((c) => !c.data.future).map((c) => x(c.data.date));
+const legend = items.filter((t) => t.when && t.text);
+---
+
+<div class="hero-tl pq-draw" role="img" aria-label={ariaLabel}>
+  <div class="past" style={`width:${x(today.date)}%`}></div>
+  <div class="future" style={`left:${x(today.date)}%;width:${x(target.date) - x(today.date)}%`}></div>
+  {years.map((y) => <span class="yr" style={`left:${x(`${y}-01-01`)}%`}>{y}</span>)}
+  {ticks.map((p) => <span class="tick" style={`left:${p}%`}></span>)}
+  <span class="today" style={`left:${x(today.date)}%`}></span>
+  <span class="lab italic" style="left:0;top:66px">{record.label}</span>
+  <span class="lab" style={`left:calc(${x(today.date)}% + 8px);top:146px`}><b>{today.when}</b>{today.label}</span>
+  <span class="mk" style={`left:${x(check.date)}%;animation-delay:1.3s`}><ClaimMark claim="checkpoint" /></span>
+  <span class="lab" style={`left:calc(${x(check.date)}% + 10px);top:22px`}><b>{check.when?.replace(/\.$/, '')}</b>{check.label}</span>
+  <span class="mk eth" style={`left:${x(target.date)}%;animation-delay:1.65s`}><svg viewBox="0 0 256 417" aria-hidden="true" set:html={ETH_LINE} /></span>
+  <span class="lab r" style={`left:calc(${x(target.date)}% - 22px);top:0`}><b>{target.when?.replace(/\.$/, '')}</b>{target.label}</span>
+  <span class="note" style={`left:${x(note.date)}%`}>{note.label}</span>
+</div>
+
+<ul class="hero-tl-list list-none text-left">
+  {legend.map((t) => (
+    <li><ClaimMark claim={t.claim ?? 'reference'} /><span><b>{t.when}</b> {t.text}</span></li>
+  ))}
+</ul>
+
+<style>
+  .hero-tl { position: relative; height: 190px; margin-top: 56px; text-align: left; }
+  .past { position: absolute; top: 95px; height: 2px; left: 0; background: var(--text); transform-origin: left; animation: tl-grow 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+  .future { position: absolute; top: 95.5px; height: 1px; background: repeating-linear-gradient(90deg, var(--text) 0 6px, transparent 6px 12px); animation: tl-wipe 1.1s 0.8s ease-out both; }
+  .yr { position: absolute; top: 108px; transform: translateX(-50%); font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.15em; color: var(--text-secondary); }
+  .yr::before { content: ''; position: absolute; left: 50%; top: -10px; height: 7px; border-left: 1px solid var(--line); }
+  .tick { position: absolute; top: 90px; height: 12px; border-left: 1px solid var(--text); }
+  .today { position: absolute; top: 60px; height: 84px; border-left: 1px solid var(--text); animation: tl-fade 0.3s 0.8s both; }
+  .mk { position: absolute; top: 96px; transform: translate(-50%, -50%); display: grid; place-items: center; width: 14px; height: 14px; background: var(--bg); animation: tl-pop 0.35s both; }
+  .mk :global(svg) { width: 14px; height: 14px; }
+  .mk.eth, .mk.eth :global(svg) { width: 22px; height: 36px; }
+  .lab { position: absolute; max-width: 190px; font-family: 'Source Serif 4', Georgia, serif; font-size: 14px; line-height: 1.3; color: var(--text-secondary); }
+  .lab b { display: block; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text); margin-bottom: 2px; }
+  .lab.r { text-align: right; transform: translateX(-100%); white-space: nowrap; max-width: none; }
+  .note { position: absolute; top: 146px; max-width: 340px; font-family: 'Source Serif 4', Georgia, serif; font-style: italic; font-size: 15px; line-height: 1.4; color: var(--text-secondary); }
+  .hero-tl-list { display: none; margin-top: 20px; gap: 10px; }
+  .hero-tl-list li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.45; color: var(--text-secondary); }
+  .hero-tl-list li b { color: var(--text); font-weight: 600; }
+  .hero-tl-list :global(svg) { width: 12px; height: 12px; margin-top: 5px; }
+  @keyframes tl-grow { from { transform: scaleX(0); } }
+  @keyframes tl-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes tl-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } }
+  @keyframes tl-fade { from { opacity: 0; } }
+  @media (max-width: 760px) {
+    .hero-tl { height: 130px; margin-top: 32px; }
+    .lab, .note { display: none; }
+    .hero-tl-list { display: grid; }
+  }
+</style>

@@ -1,0 +1,6 @@
+---
+import { ILLUSTRATIONS } from '../../lib/glyphs';
+interface Props { name: string; class?: string }
+const { name, class: cls = 'w-12 h-12' } = Astro.props;
+---
+<svg class={cls} viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ILLUSTRATIONS[name]} />

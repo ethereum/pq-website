@@ -1,0 +1,7 @@
+[
+  { "id": "transition", "order": 0, "label": "Transition", "href": "/transition/", "text": "Why it matters, the four things that change, and where each piece of work stands today." },
+  { "id": "roadmap", "order": 1, "label": "Roadmap", "href": "/roadmap/", "text": "The dates we know, the December 2029 target, the fork sequence and the nine gates." },
+  { "id": "record", "order": 2, "label": "Record", "href": "/record/", "text": "What has happened since September 2026, entry by entry, and the open debate." },
+  { "id": "resources", "order": 3, "label": "Resources", "href": "/resources/", "text": "The video, events and calls, and a searchable index of {count} briefs." },
+  { "id": "faq", "order": 4, "label": "FAQ", "href": "/faq/", "text": "The fourteen existing answers and six new ones on post-quantum and AI." }
+]

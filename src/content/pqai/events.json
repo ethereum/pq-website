@@ -1,0 +1,52 @@
+[
+  {
+    "id": "event-0",
+    "order": 0,
+    "when": "10 to 12 Oct 2026",
+    "state": "Held",
+    "title": "2nd Post-Quantum Research Workshop, Cambridge",
+    "text": "Three days, six tracks. Agenda and recordings are on the workshop page.",
+    "url": "https://pq.ethereum.org/cambridge/",
+    "ref": "cambridge26"
+  },
+  {
+    "id": "event-1",
+    "order": 1,
+    "when": "3 Nov 2026",
+    "state": "Held",
+    "title": "Devcon 8, Mumbai: Post-Quantum Transition keynote",
+    "text": "Keynote on the post-quantum transition.",
+    "url": "https://cfp.devcon.org/devcon8/talk/UCBU3V/",
+    "ref": "devcon"
+  },
+  {
+    "id": "event-2",
+    "order": 2,
+    "when": "Tue, Wed, Fri",
+    "state": "Recurring",
+    "title": "PQ-CL breakouts",
+    "text": "The post-quantum consensus working sessions. Agendas on ethereum/pm.",
+    "url": "https://github.com/ethereum/pm/issues/2310",
+    "ref": "pqcl2"
+  },
+  {
+    "id": "event-3",
+    "order": 3,
+    "when": "25 Nov 2026",
+    "state": "Next",
+    "title": "PQTS breakout #19",
+    "text": "Bi-weekly transaction-signature call, 14:00 UTC.",
+    "url": "https://github.com/ethereum/pm/issues/2311",
+    "ref": "pqts19"
+  },
+  {
+    "id": "event-4",
+    "order": 4,
+    "when": "Weekly",
+    "state": "Recurring",
+    "title": "Frames breakouts",
+    "text": "Frame transaction engineering sessions.",
+    "url": "https://ethereum-magicians.org/t/frame-transaction-breakout-8-nov-17-2026/30274",
+    "ref": "frames8"
+  }
+]

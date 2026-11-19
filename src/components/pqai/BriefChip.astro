@@ -1,0 +1,11 @@
+---
+// A chip that opens a brief in the brief dialog. Without JS it links to the brief on /resources/.
+import ClaimMark from './ClaimMark.astro';
+import { pqai } from '../../lib/pqai';
+interface Props { id: string; label?: string }
+const { id, label } = Astro.props;
+const { R } = await pqai();
+const r = R[id];
+if (!r) throw new Error(`Unknown brief: ${id}`);
+---
+<a class="pq-chip no-underline" href={`/resources/#brief-${id}`} data-brief={id}><ClaimMark claim={r.claim} /><span>{label ?? r.short}</span></a>

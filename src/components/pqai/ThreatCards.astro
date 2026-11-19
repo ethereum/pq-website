@@ -1,0 +1,14 @@
+---
+import Illustration from './Illustration.astro';
+import { ordered } from '../../lib/pqai';
+const cards = await ordered('threats');
+---
+<div class="grid gap-10 md:grid-cols-3 md:gap-8">
+  {cards.map((c) => (
+    <div class="fade-in">
+      <Illustration name={c.data.illustration} class="w-12 h-12 mb-4 opacity-80" />
+      <h3 class="font-mono text-[1rem] font-semibold tracking-[0.15em] uppercase mb-3">{c.data.title}</h3>
+      <p class="font-body-serif text-[16px] leading-[1.8]">{c.data.text}</p>
+    </div>
+  ))}
+</div>
