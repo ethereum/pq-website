@@ -1,0 +1,13 @@
+---
+// How to read the marks.
+import ClaimTag from './ClaimTag.astro';
+import { pqai } from '../../lib/pqai';
+interface Props { exclude?: string[] }
+const { exclude = [] } = Astro.props;
+const { claims } = await pqai();
+---
+<ul class="flex flex-wrap gap-x-6 gap-y-3 py-4 border-y border-line list-none fade-in" aria-label="How to read the marks">
+  {claims.filter((c) => !exclude.includes(c.id)).map((c) => (
+    <li><ClaimTag claim={c.id} title={c.data.desc} /><span class="sr-only">: {c.data.desc}</span></li>
+  ))}
+</ul>

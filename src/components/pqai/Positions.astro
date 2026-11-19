@@ -1,0 +1,28 @@
+---
+// Attributed positions in the open debate, sorted by date.
+import BriefChip from './BriefChip.astro';
+import { pqai, ordered } from '../../lib/pqai';
+const { R } = await pqai();
+const positions = (await ordered('positions')).sort((a, b) => parseInt(a.data.when) - parseInt(b.data.when));
+---
+<ol class="list-none border-t-2 border-text">
+  {positions.map((p) => {
+    const r = R[p.data.ref];
+    return (
+      <li class="grid gap-x-10 gap-y-3 py-7 border-b border-line md:grid-cols-[200px_minmax(0,1fr)] fade-in">
+        <div>
+          <p class="font-serif text-[24px] leading-[1.2]">{p.data.who}</p>
+          <p class="font-mono text-mono-xs uppercase text-text-secondary mt-2">{p.data.when} 2026</p>
+        </div>
+        <div>
+          <h3 class="font-serif italic text-[clamp(22px,2.4vw,28px)] leading-[1.25] mb-3">{p.data.head}</h3>
+          <p class="font-body-serif text-[16px] leading-[1.75] text-text-secondary">{p.data.text}</p>
+          <div class="mt-4 flex flex-wrap gap-4 items-center">
+            <a href={r.url} target="_blank" rel="noopener" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">Read the source &nearr;</a>
+            <BriefChip id={p.data.ref} label="Open brief" />
+          </div>
+        </div>
+      </li>
+    );
+  })}
+</ol>

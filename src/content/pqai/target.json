@@ -1,0 +1,5 @@
+[
+  { "id": "target", "order": 0, "term": "The published target", "text": "Quantum resistance across execution, consensus and data by December 2029, with a minimum viable contingency to keep Ethereum running if a quantum computer arrives sooner." },
+  { "id": "who", "order": 1, "term": "Who set it", "text": "The EF Protocol cluster, in its priorities published on 7 September 2026." },
+  { "id": "change", "order": 2, "term": "When it can change", "text": "It is treated as fixed until January 2027, when quantum progress is reassessed with outside experts." }
+]

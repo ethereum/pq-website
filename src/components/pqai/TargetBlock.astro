@@ -1,0 +1,20 @@
+---
+// The December 2029 target.
+import BriefChip from './BriefChip.astro';
+import { ordered } from '../../lib/pqai';
+interface Props { year: string; ref: string }
+const { year, ref } = Astro.props;
+const facts = await ordered('target');
+---
+<div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] border-t border-line pt-6 fade-in">
+  <div class="font-serif text-[clamp(88px,14vw,168px)] leading-[1] tracking-[-0.03em]" aria-hidden="true">{year}</div>
+  <dl class="grid gap-5">
+    {facts.map((f) => (
+      <div>
+        <dt class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-1">{f.data.term}</dt>
+        <dd class="font-body-serif text-[16px] leading-[1.7]">{f.data.text}</dd>
+      </div>
+    ))}
+    <div><BriefChip id={ref} /></div>
+  </dl>
+</div>

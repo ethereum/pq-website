@@ -1,0 +1,6 @@
+---
+// A closing note in the site's italic secondary style.
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+---
+<p class:list={['font-body-serif text-[15px] italic text-text-secondary leading-[1.7] mt-10 max-w-content-narrow fade-in', cls]}><slot /></p>

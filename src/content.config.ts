@@ -1,5 +1,5 @@
 import { defineCollection, z } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
@@ -12,4 +12,259 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+// ---------------------------------------------------------------------------
+// Mission PQAI content. Each collection is one JSON file in src/content/pqai/.
+// Edit the data there; components only lay it out.
+// ---------------------------------------------------------------------------
+
+const PQAI = './src/content/pqai';
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
+const claimId = z.enum(['live', 'decision', 'proposal', 'prototype', 'session', 'position', 'target', 'checkpoint', 'declined', 'reference']);
+const laneId = z.enum(['accounts', 'consensus', 'data', 'security', 'governance']);
+const optionalUrl = z.union([z.string().url(), z.literal('')]);
+
+/** The edition this content was checked for. */
+const edition = defineCollection({
+  loader: file(`${PQAI}/edition.json`),
+  schema: z.object({ checked: isoDate, edition: z.number().int(), previous: z.string() }),
+});
+
+/** Claim types: the marks that say what kind of claim an entry is. */
+const claims = defineCollection({
+  loader: file(`${PQAI}/claims.json`),
+  schema: z.object({ order: z.number(), label: z.string(), desc: z.string() }),
+});
+
+/** Lanes of work, used by the lane map and the index filters. */
+const layers = defineCollection({
+  loader: file(`${PQAI}/layers.json`),
+  schema: z.object({ order: z.number(), name: z.string(), lock: z.string() }),
+});
+
+/** The resource briefs. */
+const resources = defineCollection({
+  loader: file(`${PQAI}/resources.json`),
+  schema: z.object({
+    kind: z.string(),
+    layer: laneId,
+    title: z.string(),
+    short: z.string(),
+    summary: z.string(),
+    detail: z.string(),
+    status: z.string(),
+    /** The document's own status (Draft, Final...), separate from any fork decision. */
+    document: z.string(),
+    claim: claimId,
+    date: isoDate,
+    author: z.string(),
+    url: z.string().url(),
+    discussion: optionalUrl,
+    evidence: optionalUrl,
+    next: z.string(),
+    caveat: z.string(),
+  }),
+});
+
+/** The record: dated entries from 7 September 2026. */
+const chronology = defineCollection({
+  loader: file(`${PQAI}/chronology.json`),
+  schema: z.object({
+    order: z.number(),
+    date: isoDate,
+    label: z.string(),
+    claim: claimId,
+    title: z.string(),
+    text: z.string(),
+    refs: z.array(z.string()),
+    future: z.boolean().optional().default(false),
+  }),
+});
+
+/** Lane map: where each lane's work stands. */
+const map = defineCollection({
+  loader: file(`${PQAI}/map.json`),
+  schema: z.object({
+    order: z.number(),
+    lane: laneId,
+    from: z.string(),
+    to: z.string(),
+    live: z.array(z.string()),
+    scope: z.array(z.string()),
+    draft: z.array(z.string()),
+    proto: z.array(z.string()),
+    declined: z.array(z.string()),
+    gates: z.array(z.string()),
+    fork: z
+      .object({ open: z.array(z.string()), dead: z.string(), dead_when: z.string(), ref: z.string() })
+      .optional(),
+  }),
+});
+
+/** The nine gates. Edges are computed from `deps`. */
+const gates = defineCollection({
+  loader: file(`${PQAI}/gates.json`),
+  schema: z.object({
+    n: z.number().int(),
+    track: z.enum(['consensus', 'accounts', 'data', 'shared']),
+    title: z.string(),
+    show: z.string(),
+    deps: z.array(z.string()),
+    refs: z.array(z.string()),
+  }),
+});
+
+/** The two outcomes the gates lead to. */
+const ends = defineCollection({
+  loader: file(`${PQAI}/ends.json`),
+  schema: z.object({ title: z.string(), text: z.string(), deps: z.array(z.string()) }),
+});
+
+/** Attributed positions in the open debate. `when` is a day in 2026, e.g. "9 Nov". */
+const positions = defineCollection({
+  loader: file(`${PQAI}/positions.json`),
+  schema: z.object({ order: z.number(), who: z.string(), when: z.string(), head: z.string(), text: z.string(), ref: z.string() }),
+});
+
+/** What was rechecked for this edition. */
+const log = defineCollection({
+  loader: file(`${PQAI}/log.json`),
+  schema: z.object({
+    order: z.number(),
+    what: z.string(),
+    result: z.string(),
+    state: z.enum(['confirmed', 'new', 'unverified', 'blocked']),
+    url: z.string().url(),
+  }),
+});
+
+/** Ways to get involved. */
+const routes = defineCollection({
+  loader: file(`${PQAI}/routes.json`),
+  schema: z.object({
+    order: z.number(),
+    title: z.string(),
+    text: z.string(),
+    links: z.array(z.object({ label: z.string(), url: z.string().url() })),
+  }),
+});
+
+/** The fork sequence (the existing roadmap table). */
+const forks = defineCollection({
+  loader: file(`${PQAI}/forks.json`),
+  schema: z.object({ order: z.number(), fork: z.string(), milestone: z.string(), layer: z.string() }),
+});
+
+/** Events and calls. */
+const events = defineCollection({
+  loader: file(`${PQAI}/events.json`),
+  schema: z.object({
+    order: z.number(),
+    when: z.string(),
+    state: z.string(),
+    title: z.string(),
+    text: z.string(),
+    url: z.string().url(),
+    ref: z.string(),
+  }),
+});
+
+/** The dates we know. December 2029 is the only target. */
+const dates = defineCollection({
+  loader: file(`${PQAI}/dates.json`),
+  schema: z.object({
+    order: z.number(),
+    when: z.string(),
+    state: z.enum(['Done', 'Scheduled', 'Target']),
+    claim: claimId,
+    text: z.string(),
+    ref: z.string(),
+  }),
+});
+
+// ---- Page copy that repeats as lists ----
+
+/** "Four things have to change": one row per primitive. */
+const locks = defineCollection({
+  loader: file(`${PQAI}/locks.json`),
+  schema: z.object({
+    order: z.number(),
+    name: z.string(),
+    lane: z.string(),
+    illustration: z.enum(['key', 'merge', 'grid', 'proof', 'wave', 'spark', 'swap']),
+    guards: z.string(),
+    risk: z.string(),
+    replacement: z.string(),
+    refs: z.array(z.string()),
+  }),
+});
+
+/** The three cards under the Overview on /transition/. */
+const threats = defineCollection({
+  loader: file(`${PQAI}/threats.json`),
+  schema: z.object({
+    order: z.number(),
+    illustration: z.enum(['key', 'merge', 'grid', 'proof', 'wave', 'spark', 'swap']),
+    title: z.string(),
+    text: z.string(),
+  }),
+});
+
+/** Homepage TL;DR. */
+const tldr = defineCollection({
+  loader: file(`${PQAI}/tldr.json`),
+  schema: z.object({
+    order: z.number(),
+    heading: z.string(),
+    statement: z.string(),
+    text: z.string(),
+    linkLabel: z.string(),
+    href: z.string(),
+  }),
+});
+
+/** Homepage list of pages. `{count}` is replaced with the number of briefs. */
+const pages = defineCollection({
+  loader: file(`${PQAI}/pages.json`),
+  schema: z.object({ order: z.number(), label: z.string(), href: z.string(), text: z.string() }),
+});
+
+/** The December 2029 target block. */
+const target = defineCollection({
+  loader: file(`${PQAI}/target.json`),
+  schema: z.object({ order: z.number(), term: z.string(), text: z.string() }),
+});
+
+/** "What would settle parts of it", linked to gates. */
+const settle = defineCollection({
+  loader: file(`${PQAI}/settle.json`),
+  schema: z.object({ order: z.number(), gate: z.string(), text: z.string() }),
+});
+
+/** Hero timeline legend. */
+const timeline = defineCollection({
+  loader: file(`${PQAI}/timeline.json`),
+  schema: z.object({
+    order: z.number(),
+    kind: z.enum(['record', 'today', 'checkpoint', 'note', 'target']),
+    /** Position on the line. Only dates already in the content appear here. */
+    date: isoDate,
+    claim: claimId.optional(),
+    /** Label drawn on the line. */
+    label: z.string(),
+    /** Legend entry, shown under 760px. */
+    when: z.string().optional(),
+    text: z.string().optional(),
+  }),
+});
+
+/** New PQAI FAQ entries. The fourteen existing answers stay in src/data/faq.ts, unchanged. */
+const faq = defineCollection({
+  loader: file(`${PQAI}/faq.json`),
+  schema: z.object({ order: z.number(), question: z.string(), answer: z.string() }),
+});
+
+export const collections = {
+  blog,
+  edition, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
+  locks, threats, tldr, pages, target, settle, timeline, faq,
+};

@@ -1,0 +1,6 @@
+---
+import { claimSvg } from '../../lib/glyphs';
+interface Props { claim: string; class?: string }
+const { claim, class: cls = 'claim-mark' } = Astro.props;
+---
+<Fragment set:html={claimSvg(claim, cls)} />

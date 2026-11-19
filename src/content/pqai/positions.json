@@ -1,0 +1,38 @@
+[
+  {
+    "id": "pos-0",
+    "order": 0,
+    "who": "Potuz",
+    "when": "9 Nov",
+    "head": "A minimal viable PQ fork, specified first.",
+    "text": "Ground the fork in specifications, real performance limits and operator preparation rather than in feature lists.",
+    "ref": "potuz"
+  },
+  {
+    "id": "pos-1",
+    "order": 1,
+    "who": "Mike Neuder",
+    "when": "15 Nov",
+    "head": "Harden now. Do not lock in a scheme early.",
+    "text": "Spend effort on hardening and formal verification immediately, while questioning a rushed PQ rewrite and premature algorithm choices.",
+    "ref": "neuder"
+  },
+  {
+    "id": "pos-2",
+    "order": 2,
+    "who": "Thomas Thiery",
+    "when": "17 Nov",
+    "head": "Keep ready features moving in parallel.",
+    "text": "Bounded Frames and FOCIL work can progress alongside PQ research. Deferring them is not automatically acceleration.",
+    "ref": "debate-focil"
+  },
+  {
+    "id": "pos-3",
+    "order": 3,
+    "who": "Toni Wahrstätter",
+    "when": "18 Nov",
+    "head": "Slim forks. Every feature must be hardened.",
+    "text": "Extra code and interactions add to the hardening burden, so feature forks should stay slim.",
+    "ref": "debate-focil"
+  }
+]

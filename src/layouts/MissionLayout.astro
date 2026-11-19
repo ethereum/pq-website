@@ -1,0 +1,59 @@
+---
+// Shared layout for the Mission PQAI pages: existing nav, side dots, footer, fade-in,
+// FAQ accordion, plus the brief dialog that every chip on the site opens.
+import BaseLayout from './BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import SideNav from '../components/SideNav.astro';
+import BriefDialog from '../components/pqai/BriefDialog.astro';
+import { LAST_UPDATED_DISPLAY } from '../config/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  activeNav: string;
+  sections?: { id: string; label: string }[];
+  structuredData?: object | object[];
+}
+
+const { title, description, activeNav, sections, structuredData } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} structuredData={structuredData}>
+  <slot name="head" slot="head" />
+  <Nav activeNav={activeNav} />
+  {sections && sections.length > 1 && <SideNav sections={sections} />}
+
+  <main id="main-content">
+    <slot />
+    <p class="text-center font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary pb-16 fade-in">Last updated: {LAST_UPDATED_DISPLAY}</p>
+  </main>
+
+  <hr />
+  <Footer />
+  <BriefDialog />
+
+  <script>
+    // FAQ toggle
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
+        item?.classList.toggle('open');
+        const expanded = item?.classList.contains('open') ?? false;
+        btn.setAttribute('aria-expanded', String(expanded));
+      });
+    });
+
+    // Scroll fade-in
+    const elements = document.querySelectorAll('.fade-in');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    elements.forEach(el => observer.observe(el));
+  </script>
+</BaseLayout>

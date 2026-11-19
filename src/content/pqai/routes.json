@@ -1,0 +1,66 @@
+[
+  {
+    "id": "build",
+    "order": 0,
+    "title": "Build",
+    "text": "Read the executable specs and the research code. Run the test vectors. Open issues where the spec and code disagree.",
+    "links": [
+      {
+        "label": "leanSpec",
+        "url": "https://github.com/leanEthereum/leanSpec"
+      },
+      {
+        "label": "leanSig",
+        "url": "https://github.com/leanEthereum/leanSig"
+      },
+      {
+        "label": "leanVM",
+        "url": "https://github.com/leanEthereum/leanVM"
+      },
+      {
+        "label": "EIP-8141 Frames",
+        "url": "https://eips.ethereum.org/EIPS/eip-8141"
+      }
+    ]
+  },
+  {
+    "id": "argue",
+    "order": 1,
+    "title": "Argue",
+    "text": "The scope debate is public and still open. Bring numbers: bandwidth, latency, hardening cost, operator impact.",
+    "links": [
+      {
+        "label": "Accelerate or slim the forks?",
+        "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
+      },
+      {
+        "label": "ACD agendas",
+        "url": "https://github.com/ethereum/pm"
+      },
+      {
+        "label": "Forkcast",
+        "url": "https://forkcast.org/calls/acdc/191/"
+      }
+    ]
+  },
+  {
+    "id": "verify",
+    "order": 2,
+    "title": "Verify",
+    "text": "Formal verification and reproducible security findings are part of the mission, and both need more hands.",
+    "links": [
+      {
+        "label": "Verified zkEVM",
+        "url": "https://verified-zkevm.org/"
+      },
+      {
+        "label": "The triage is the product",
+        "url": "https://blog.ethereum.org/2026/07/09/triage-is-the-product"
+      },
+      {
+        "label": "PQ research hub",
+        "url": "https://pq.ethereum.org/"
+      }
+    ]
+  }
+]

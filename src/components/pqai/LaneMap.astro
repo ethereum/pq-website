@@ -1,0 +1,101 @@
+---
+// Where the work stands, lane by lane. Grid on desktop, stacked lanes under 900px.
+import ClaimMark from './ClaimMark.astro';
+import { pqai } from '../../lib/pqai';
+
+const { map, R, L, G } = await pqai();
+const cols = [
+  ['live', 'Live'],
+  ['scope', 'In Hegotá scope'],
+  ['draft', 'Drafted'],
+  ['proto', 'Prototyped, researched, argued'],
+] as const;
+const dayOf = (s: string) => s.split(',').pop()?.trim() ?? '';
+---
+<div class="lane-map" role="list">
+  <div class="hd" aria-hidden="true">Lane</div>
+  {cols.map(([, n]) => <div class="hd" aria-hidden="true">{n}</div>)}
+  <div class="hd" aria-hidden="true">Still to prove <span class="opacity-70">(undated)</span></div>
+
+  {map.map((m) => {
+    const d = m.data;
+    return (
+      <div class="lane" role="listitem">
+        <div class="ln">
+          <h3 class="font-serif text-[24px] leading-[1.2]">{L[d.lane].name}</h3>
+          <p><b>Now</b> {d.from}.</p>
+          <p><b>Aim</b> {d.to}.</p>
+          {d.declined.length > 0 && (
+            <p class="dead">Paths not taken: {d.declined.map((id, i) => (
+              <>{i > 0 && ', '}<a href={`/resources/#brief-${id}`} data-brief={id} class="pq-focus" aria-label={`${R[id].short}, declined`}>{R[id].short}</a></>
+            ))}</p>
+          )}
+        </div>
+        {cols.map(([k, n]) => (
+          <div class:list={['cell', { none: d[k].length === 0 }]}>
+            <span class="lbl">{n}</span>
+            {d[k].map((id) => (
+              <a class="node pq-focus" href={`/resources/#brief-${id}`} data-brief={id}><ClaimMark claim={R[id].claim} /><span>{R[id].short}</span></a>
+            ))}
+          </div>
+        ))}
+        <div class="cell gates">
+          <span class="lbl">Still to prove, undated</span>
+          {d.fork && (
+            <svg class="forkviz" viewBox="0 0 270 120" role="img" aria-label={`Consensus fork: ${d.fork.open.join(' and ')} remain open and meet at gate 1. ${d.fork.dead} was abandoned on ${dayOf(d.fork.dead_when)}.`}>
+              <g fill="none" stroke="currentColor">
+                <path d="M2 26 L140 26 C165 26 165 62 186 62" stroke-width="1.2" stroke-dasharray="5 4" />
+                <path d="M2 62 L186 62" stroke-width="1.2" stroke-dasharray="5 4" />
+                <path d="M2 104 L120 104" stroke-width="1.2" opacity="0.5" />
+                <path d="M124 96 l14 16 M138 96 l-14 16" stroke-width="1.4" opacity="0.5" />
+                <circle cx="196" cy="62" r="9" stroke-width="1.2" />
+              </g>
+              <g fill="currentColor">
+                <text x="2" y="17">{d.fork.open[0]}</text>
+                <text x="2" y="53">{d.fork.open[1]}</text>
+                <text x="2" y="95" opacity="0.6">{d.fork.dead}</text>
+                <text x="146" y="110" opacity="0.6">abandoned, {dayOf(d.fork.dead_when)}</text>
+                <text x="210" y="67" class="mono">G1</text>
+              </g>
+            </svg>
+          )}
+          {d.gates.map((id) => (
+            <a class="gchip pq-focus" href={`/roadmap/#gate-${id}`}><b>G{G[id].n}</b><span>{G[id].title}</span></a>
+          ))}
+        </div>
+      </div>
+    );
+  })}
+</div>
+
+<style>
+  .lane-map { display: grid; grid-template-columns: minmax(170px, 1.2fr) repeat(4, minmax(0, 1fr)) minmax(0, 1.35fr); border-top: 2px solid var(--text); }
+  .hd { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-secondary); }
+  .lane { display: contents; }
+  .lane > * { border-bottom: 1px solid var(--line); padding: 18px 14px 20px 0; }
+  .ln p { font-family: 'Source Serif 4', Georgia, serif; font-size: 14px; line-height: 1.5; color: var(--text-secondary); margin-top: 6px; }
+  .ln p b { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text); margin-right: 4px; }
+  .ln .dead a { text-decoration: line-through; color: var(--text-secondary); }
+  .ln .dead a:hover { color: var(--text); }
+  .cell { display: flex; flex-direction: column; gap: 7px; align-items: flex-start; min-width: 0; }
+  .cell .lbl { display: none; }
+  .node { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.3; color: var(--text); }
+  .node :global(svg) { width: 11px; height: 11px; }
+  .node:hover span { text-decoration: underline; text-underline-offset: 3px; }
+  .cell.gates { border-left: 1px dashed var(--line); padding-left: 14px; }
+  .gchip { display: inline-flex; gap: 8px; align-items: baseline; text-decoration: none; font-family: 'Source Serif 4', Georgia, serif; font-size: 14px; line-height: 1.35; }
+  .gchip b { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; border: 1px solid var(--text); padding: 1px 5px; flex: none; }
+  .gchip:hover span { text-decoration: underline; text-underline-offset: 3px; }
+  .forkviz { width: 100%; max-width: 280px; margin: 2px 0 8px; }
+  .forkviz text { font-family: 'Source Serif 4', Georgia, serif; font-size: 13px; }
+  .forkviz text.mono { font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+  @media (max-width: 899px) {
+    .lane-map { display: block; border-top: 0; }
+    .hd { display: none; }
+    .lane { display: block; border-top: 2px solid var(--text); margin-bottom: 28px; }
+    .lane > * { padding: 12px 0; }
+    .cell .lbl { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-secondary); }
+    .cell.none { display: none; }
+    .cell.gates { border-left: 0; padding-left: 0; }
+  }
+</style>

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "fork-0",
+    "order": 0,
+    "fork": "I*",
+    "milestone": "PQ key registry",
+    "layer": "Consensus"
+  },
+  {
+    "id": "fork-1",
+    "order": 1,
+    "fork": "J*",
+    "milestone": "PQ sig precompiles",
+    "layer": "Execution"
+  },
+  {
+    "id": "fork-2",
+    "order": 2,
+    "fork": "L*",
+    "milestone": "PQ attestations, real-time CL proofs, leanVM",
+    "layer": "Consensus + Data"
+  },
+  {
+    "id": "fork-3",
+    "order": 3,
+    "fork": "M*",
+    "milestone": "PQ sig aggregation, PQ blobs",
+    "layer": "Execution + Data"
+  },
+  {
+    "id": "fork-4",
+    "order": 4,
+    "fork": "Longer term",
+    "milestone": "Full PQ consensus, PQ transactions, PQ sampling",
+    "layer": "All layers"
+  }
+]

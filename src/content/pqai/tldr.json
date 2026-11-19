@@ -1,0 +1,38 @@
+[
+  {
+    "id": "changing",
+    "order": 0,
+    "heading": "What is changing",
+    "statement": "Three cryptographic primitives are being replaced, and the code is being hardened.",
+    "text": "ECDSA for accounts, BLS for validators and KZG for data are all exposed to a future quantum computer. AI tools raise the pressure on every client implementation.",
+    "linkLabel": "The transition",
+    "href": "/transition/"
+  },
+  {
+    "id": "stands",
+    "order": 1,
+    "heading": "Where it stands",
+    "statement": "The first post-quantum pieces are entering fork scope. The consensus design is still open.",
+    "text": "As of 19 November 2026, Frame transactions and FOCIL are scheduled for Hegotá and PQ key registration is proposed. The choice between PQ Gasper and PQ decoupled consensus is undecided.",
+    "linkLabel": "The record",
+    "href": "/record/"
+  },
+  {
+    "id": "target",
+    "order": 2,
+    "heading": "The target",
+    "statement": "December 2029, published by EF Protocol.",
+    "text": "Quantum resistance across execution, consensus and data, with a contingency if a quantum computer arrives sooner. The target is reassessed in January 2027. No fork has a date.",
+    "linkLabel": "The roadmap",
+    "href": "/roadmap/"
+  },
+  {
+    "id": "next",
+    "order": 3,
+    "heading": "What comes next",
+    "statement": "Nine things have to be proven, starting with the consensus path.",
+    "text": "Each one is open work in public calls, specifications and repositories. The next transaction-signature call is on 25 November.",
+    "linkLabel": "The nine gates",
+    "href": "/roadmap/#gates"
+  }
+]

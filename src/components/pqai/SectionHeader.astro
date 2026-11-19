@@ -1,0 +1,10 @@
+---
+// New-section header: mono label (as today), Playfair title, optional lead paragraph.
+interface Props { label: string; title: string; id?: string; wide?: boolean }
+const { label, title, id, wide = false } = Astro.props;
+---
+<header class:list={['mb-12 md:mb-16 fade-in', wide ? '' : 'max-w-content-narrow']}>
+  <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-4">{label}</p>
+  <h2 id={id} class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-6">{title}</h2>
+  {Astro.slots.has('default') && <div class="font-body-serif text-body text-text-secondary"><slot /></div>}
+</header>

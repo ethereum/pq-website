@@ -1,38 +1,38 @@
 ---
-const sections = [
-  { id: 'start', label: 'Start' },
-  { id: 'overview', label: 'Overview' },
-  { id: 'layers', label: 'Protocol Layers' },
-  { id: 'roadmap', label: 'Roadmap' },
-  { id: 'resources', label: 'Resources' },
-  { id: 'faq', label: 'FAQ' },
-];
+interface Props {
+  /** This page's sections, in order. Each id must match a <section id>. */
+  sections?: { id: string; label: string }[];
+}
+
+const {
+  sections = [
+    { id: 'start', label: 'Start' },
+    { id: 'overview', label: 'Overview' },
+    { id: 'layers', label: 'Protocol Layers' },
+    { id: 'roadmap', label: 'Roadmap' },
+    { id: 'resources', label: 'Resources' },
+    { id: 'faq', label: 'FAQ' },
+  ],
+} = Astro.props;
+const sectionNames = Object.fromEntries(sections.map((s) => [s.id, s.label]));
 ---
 
 <div class="fixed left-16 top-1/2 -translate-y-1/2 z-[99] font-mono text-mono-xs font-medium tracking-[0.12em] uppercase text-text opacity-60 whitespace-nowrap pointer-events-none h-[1.4em] overflow-hidden max-lg:hidden" id="sideIndicatorLabel">
-  <span class="side-indicator-text" id="sideLabel">Start</span>
+  <span class="side-indicator-text" id="sideLabel">{sections[0]?.label}</span>
 </div>
 
-<div class="fixed left-6 top-1/2 z-[98] flex flex-col gap-3 max-lg:hidden" id="sideDots" style="transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);">
+<div class="fixed left-6 top-1/2 z-[98] flex flex-col gap-3 max-lg:hidden" id="sideDots" data-names={JSON.stringify(sectionNames)} style="transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);">
   {sections.map((s, i) => (
-    <a href={`#${s.id}`} class:list={['block w-3.5 h-px bg-text opacity-15 transition-all cursor-pointer no-underline hover:opacity-40 hover:w-5 side-dot', { 'active opacity-60 !w-8 !h-0.5': i === 0 }]} data-section={s.id} data-index={i}></a>
+    <a href={`#${s.id}`} class:list={['block w-3.5 h-px bg-text opacity-15 transition-all cursor-pointer no-underline hover:opacity-40 hover:w-5 side-dot', { 'active opacity-60 !w-8 !h-0.5': i === 0 }]} data-section={s.id} data-index={i} aria-label={s.label}></a>
   ))}
 </div>
 
 <script>
-  const sectionNames: Record<string, string> = {
-    start: 'Start',
-    overview: 'Overview',
-    layers: 'Protocol Layers',
-    roadmap: 'Roadmap',
-    resources: 'Resources',
-    faq: 'FAQ'
-  };
-
   const label = document.getElementById('sideLabel');
   const dotsWrap = document.getElementById('sideDots');
   const dots = document.querySelectorAll('.side-dot');
-  let currentSection = 'start';
+  const sectionNames: Record<string, string> = JSON.parse(dotsWrap?.dataset.names ?? '{}');
+  let currentSection = (dots[0] as HTMLElement | undefined)?.dataset.section ?? '';
 
   function getGroupOffset(index: number) {
     const itemStep = 13;
@@ -72,7 +72,7 @@ const sections = [
     dotsWrap.style.transform = `translateY(calc(-50% + ${getGroupOffset(0)}px))`;
   }
 
-  const sections = document.querySelectorAll('section[id]');
+  const sections = [...dots].map((d) => document.getElementById((d as HTMLElement).dataset.section ?? '')).filter((s): s is HTMLElement => !!s);
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {

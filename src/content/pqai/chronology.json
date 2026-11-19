@@ -1,0 +1,192 @@
+[
+  {
+    "id": "rec-00",
+    "order": 0,
+    "date": "2026-09-07",
+    "label": "7 Sep",
+    "claim": "target",
+    "title": "A deadline enters the roadmap.",
+    "text": "EF Protocol publishes a December 2029 target for quantum resistance across execution, consensus and data, plus a minimum viable contingency.",
+    "refs": [
+      "priorities"
+    ]
+  },
+  {
+    "id": "rec-01",
+    "order": 1,
+    "date": "2026-10-01",
+    "label": "1 Oct",
+    "claim": "decision",
+    "title": "No new BLS withdrawal credentials.",
+    "text": "The dated tracker records EIP-8365 as considered for Hegotá. The meta-EIP still shows it as proposed.",
+    "refs": [
+      "eip8365",
+      "metafork"
+    ]
+  },
+  {
+    "id": "rec-02",
+    "order": 2,
+    "date": "2026-10-08",
+    "label": "8 Oct",
+    "claim": "decision",
+    "title": "Account exits enter Hegotá scope.",
+    "text": "SETCODEFROM and restricted ecRecover are considered for Hegotá. An ML-DSA precompile is declined for this fork.",
+    "refs": [
+      "eip8298",
+      "eip8151",
+      "eip8355"
+    ]
+  },
+  {
+    "id": "rec-03",
+    "order": 3,
+    "date": "2026-10-10",
+    "label": "10 to 12 Oct",
+    "claim": "session",
+    "title": "Cambridge: the research community meets.",
+    "text": "The second Post-Quantum Research Workshop. Attendee notes record 2029 named repeatedly as the migration target, and AI-driven cryptanalysis raised as a threat alongside quantum.",
+    "refs": [
+      "cambridge26",
+      "cambridge-notes"
+    ]
+  },
+  {
+    "id": "rec-04",
+    "order": 4,
+    "date": "2026-11-03",
+    "label": "3 Nov",
+    "claim": "session",
+    "title": "Mumbai: the transition takes the main stage.",
+    "text": "Justin Drake's Devcon 8 keynote on the post-quantum transition, three weeks after Cambridge.",
+    "refs": [
+      "devcon"
+    ]
+  },
+  {
+    "id": "rec-05",
+    "order": 5,
+    "date": "2026-11-09",
+    "label": "9 Nov",
+    "claim": "position",
+    "title": "A client developer asks for a minimal fork.",
+    "text": "Potuz argues for a minimal viable PQ fork grounded in specifications, performance limits and operator preparation.",
+    "refs": [
+      "potuz"
+    ]
+  },
+  {
+    "id": "rec-06",
+    "order": 6,
+    "date": "2026-11-11",
+    "label": "11 Nov",
+    "claim": "session",
+    "title": "Signature lifetime meets hardware.",
+    "text": "PQTS breakout #18 discusses hash-based lifetime parameters and signer performance, alongside a Falcon implementation presentation.",
+    "refs": [
+      "pqts18"
+    ]
+  },
+  {
+    "id": "rec-07",
+    "order": 7,
+    "date": "2026-11-12",
+    "label": "12 Nov",
+    "claim": "decision",
+    "title": "The first concrete scope changes.",
+    "text": "ACDC #191: 8483 proposed for Hegotá, Quick Slots declined, BLS-only decoupled consensus abandoned. PQ Gasper versus PQ decoupled consensus stays open.",
+    "refs": [
+      "acdc191",
+      "eip8483",
+      "eip8198"
+    ]
+  },
+  {
+    "id": "rec-08",
+    "order": 8,
+    "date": "2026-11-15",
+    "label": "15 Nov",
+    "claim": "position",
+    "title": "Harden first. Keep options open.",
+    "text": "Mike Neuder backs immediate hardening and formal verification, and questions premature scheme lock-in and rushed rewrites.",
+    "refs": [
+      "neuder"
+    ]
+  },
+  {
+    "id": "rec-09",
+    "order": 9,
+    "date": "2026-11-17",
+    "label": "17 Nov",
+    "claim": "session",
+    "title": "The mission becomes engineering.",
+    "text": "PQ-CL #1 works on aggregation topology, proof bandwidth and a global devnet. Frames breakout #8 works on mempool limits and PQ signature integration.",
+    "refs": [
+      "pqcl1",
+      "frames8"
+    ]
+  },
+  {
+    "id": "rec-10",
+    "order": 10,
+    "date": "2026-11-18",
+    "label": "17–18 Nov",
+    "claim": "position",
+    "title": "How much can we safely do at once?",
+    "text": "Thomas Thiery argues for bounded Frames and FOCIL in parallel. Toni's reply favours slim forks to limit hardening burden.",
+    "refs": [
+      "debate-focil",
+      "eip7805"
+    ]
+  },
+  {
+    "id": "rec-11",
+    "order": 11,
+    "date": "2026-11-18",
+    "label": "18 Nov",
+    "claim": "session",
+    "title": "PQ-CL #2 meets.",
+    "text": "The second consensus working session is held. No notes are posted a day later; the thread lists spec changes on exits, committees and aggregators.",
+    "refs": [
+      "pqcl2"
+    ]
+  },
+  {
+    "id": "rec-12",
+    "order": 12,
+    "date": "2026-11-19",
+    "label": "19 Nov",
+    "claim": "reference",
+    "title": "This edition is checked.",
+    "text": "The Hegotá meta-EIP still lags the call records. PQ-CL #2 has no posted outcomes.",
+    "refs": [
+      "metafork"
+    ]
+  },
+  {
+    "id": "rec-13",
+    "order": 13,
+    "date": "2026-11-25",
+    "label": "25 Nov",
+    "claim": "checkpoint",
+    "future": true,
+    "title": "Next transaction-signature call.",
+    "text": "PQTS breakout #19 is scheduled for 14:00 UTC. No agenda yet.",
+    "refs": [
+      "pqts19"
+    ]
+  },
+  {
+    "id": "rec-14",
+    "order": 14,
+    "date": "2027-01-15",
+    "label": "Jan 2027",
+    "claim": "checkpoint",
+    "future": true,
+    "title": "The published target is reassessed.",
+    "text": "EF Protocol treats December 2029 as fixed until January 2027, when quantum progress is reviewed with outside experts.",
+    "refs": [
+      "priorities"
+    ]
+  }
+]

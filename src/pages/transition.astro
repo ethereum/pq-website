@@ -1,0 +1,101 @@
+---
+import MissionLayout from '../layouts/MissionLayout.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import LayerItem from '../components/LayerItem.astro';
+import LockIllustration from '../assets/svg/LockIllustration.astro';
+import SectionHeader from '../components/pqai/SectionHeader.astro';
+import ThreatCards from '../components/pqai/ThreatCards.astro';
+import LayerRows from '../components/pqai/LayerRows.astro';
+import LaneMap from '../components/pqai/LaneMap.astro';
+import ClaimKey from '../components/pqai/ClaimKey.astro';
+import EndNote from '../components/pqai/EndNote.astro';
+import { pqai, fmtDate } from '../lib/pqai';
+
+const { edition } = await pqai();
+---
+
+<MissionLayout
+  title="The transition | Mission PQAI | pq.ethereum.org"
+  description="Why Ethereum is moving to post-quantum cryptography and hardening its code for the AI era, the four things that change, and where each piece of work stands."
+  activeNav="transition"
+  sections={[
+    { id: 'overview', label: 'Overview' },
+    { id: 'layers', label: 'Protocol Layers' },
+    { id: 'map', label: 'Where it stands' },
+  ]}
+>
+  <!-- OVERVIEW -->
+  <section class="py-16 md:py-24" id="overview" style="padding-top:80px;">
+    <div class="max-w-content mx-auto px-5 md:px-8 fade-in">
+      <SectionLabel text="Overview" />
+    </div>
+    <div class="max-w-content mx-auto px-5 md:px-8 fade-in">
+      <p class="font-body-serif text-body mb-6">Ethereum is designed to serve as resilient, self-sovereign infrastructure — not for decades, but for centuries. Security is one of its non-negotiable properties: things must do what they claim to do, no more and no less. That commitment extends to ensuring Ethereum can withstand fundamental shifts in how the universe processes information.</p>
+      <p class="font-body-serif text-body mb-6">Quantum computing will eventually break the public-key cryptography that secures ownership, authentication, and consensus across all digital systems. We do not believe a cryptographically relevant quantum computer is imminent. But migrating a decentralized, global protocol takes years of coordination, engineering, and formal verification. The work must begin well before the threat arrives.</p>
+      <p class="font-body-serif text-body mb-6">Ethereum's approach is grounded in cryptographic agility — the ability to upgrade core primitives without destabilizing the network — and in treating this transition as an opportunity to strengthen the protocol's security, simplicity, and decentralization.</p>
+      <p class="font-body-serif text-[15px] italic text-text-secondary mt-10 mb-10">This page outlines the post-quantum work underway across the Ethereum protocol, maintained by the Post-Quantum team within the Ethereum Foundation's Protocol cluster.</p>
+      <div class="flex gap-10 justify-center mt-12 max-[480px]:flex-col max-[480px]:gap-5">
+        <a href="/roadmap/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View Roadmap</a>
+        <a href="/faq/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">Explore FAQ</a>
+      </div>
+    </div>
+    <div class="max-w-content mx-auto px-5 md:px-8 mt-20 md:mt-28">
+      <SectionHeader label="Post-quantum and AI" title="Built to keep its promises.">
+        <p>Ethereum is long-lived infrastructure. It has to keep its security promises for decades, through changes in computing that are already visible.</p>
+      </SectionHeader>
+      <ThreatCards />
+    </div>
+  </section>
+
+  <!-- LOCK ILLUSTRATION -->
+  <LockIllustration />
+
+  <!-- PROTOCOL LAYERS -->
+  <section class="py-16 md:py-24" id="layers">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionLabel text="Protocol Layers" />
+      <div class="max-w-content-narrow mb-16 fade-in">
+        <p class="font-body-serif text-body">Post-quantum considerations touch every layer of the Ethereum protocol. The transition is not a single event — it is a coordinated, multi-layer migration that will unfold over years.</p>
+      </div>
+      <LayerItem
+        label="Execution Layer"
+        description="Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths."
+        roadmapNote="Roadmap: PQ sig precompiles (J*) &rarr; PQ transactions &rarr; PQ sig aggregation (M*)"
+      />
+      <LayerItem
+        label="Consensus Layer"
+        description="Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability."
+        roadmapNote="Roadmap: PQ key registry (I*) &rarr; PQ attestations + real-time CL proofs (L*) &rarr; full PQ consensus (longer term)"
+      />
+      <LayerItem
+        label="Data Layer"
+        description="Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored."
+        roadmapNote="Roadmap: leanVM (L*) &rarr; PQ blobs (M*)"
+      />
+      <div class="mt-12 fade-in">
+        <a href="https://strawmap.org" target="_blank" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View Full Roadmap &rarr;</a>
+      </div>
+    </div>
+    <div class="max-w-wide mx-auto px-5 md:px-8 mt-20 md:mt-28">
+      <SectionHeader label="Protocol layers" title="Four things have to change.">
+        <p>Three layers each rest on one cryptographic assumption. All of them rest on a great deal of code. Quantum computers threaten the assumptions. AI-accelerated attackers put pressure on the code.</p>
+      </SectionHeader>
+      <LayerRows />
+      <EndNote>No current quantum computer is known to break any of these. The work is to get ahead of one. PQ and AI risk are related but distinct, and "post-AI" is a resilience ambition, not a certificate that any system is safe from every future capability.</EndNote>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- LANE MAP -->
+  <section class="py-16 md:py-24" id="map" aria-labelledby="h-map">
+    <div class="max-w-wide mx-auto px-5 md:px-8">
+      <SectionHeader label={`Today, ${fmtDate(edition.checked, 'long')}`} title="Where the work stands." id="h-map">
+        <p>Read each lane left to right, from what runs today to what still has to be proven. Select any mark to open its brief.</p>
+      </SectionHeader>
+      <div class="mb-6"><ClaimKey exclude={['checkpoint']} /></div>
+      <div class="fade-in"><LaneMap /></div>
+      <EndNote>A recorded fork stage is not activation. Considered and proposed EIPs can still be declined, and scheduled ones can still change. Where the Hegotá meta-EIP and newer call records disagree, the brief shows both.</EndNote>
+    </div>
+  </section>
+</MissionLayout>

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "log-00",
+    "order": 0,
+    "what": "Hegotá meta-EIP scope",
+    "result": "Unchanged on 19 Nov and still lagging: 8198 considered, 8483 and 8497 absent, 8365 proposed. FOCIL and Frames scheduled.",
+    "state": "confirmed",
+    "url": "https://eips.ethereum.org/EIPS/eip-8081"
+  },
+  {
+    "id": "log-01",
+    "order": 1,
+    "what": "PQ-CL #2 outcomes",
+    "result": "Now readable on ethereum/pm. The call was held; no notes or decisions are posted. Spec-change comments added to the brief.",
+    "state": "new",
+    "url": "https://github.com/ethereum/pm/issues/2310"
+  },
+  {
+    "id": "log-02",
+    "order": 2,
+    "what": "Next PQTS call",
+    "result": "Breakout #19 is scheduled for 25 Nov, 14:00 UTC. Added as a checkpoint.",
+    "state": "new",
+    "url": "https://github.com/ethereum/pm/issues/2311"
+  },
+  {
+    "id": "log-03",
+    "order": 3,
+    "what": "Cambridge workshop",
+    "result": "Held 10 to 12 Oct 2026. Added to the record with the agenda page and an attendee's notes.",
+    "state": "new",
+    "url": "https://pq.ethereum.org/cambridge/"
+  },
+  {
+    "id": "log-04",
+    "order": 4,
+    "what": "Current site resources",
+    "result": "Seven links from the live site carried into the index unchanged.",
+    "state": "confirmed",
+    "url": "https://pq.ethereum.org/"
+  },
+  {
+    "id": "log-05",
+    "order": 5,
+    "what": "EF 2029 target",
+    "result": "Carried from 18 Nov: fixed until a January 2027 reassessment with outside experts.",
+    "state": "confirmed",
+    "url": "https://blog.ethereum.org/2026/09/07/protocol-priorities"
+  },
+  {
+    "id": "log-06",
+    "order": 6,
+    "what": "leanVM maturity, EIP-8497",
+    "result": "Still seen only through a secondary digest. Not verified against the recording or the PR.",
+    "state": "unverified",
+    "url": "https://ethereal.news/ethereal-news-weekly-47/"
+  },
+  {
+    "id": "log-07",
+    "order": 7,
+    "what": "ACDE #249 (19 Nov)",
+    "result": "No record found at the time of checking. Nothing from it is included.",
+    "state": "blocked",
+    "url": "https://github.com/ethereum/pm"
+  },
+  {
+    "id": "log-08",
+    "order": 8,
+    "what": "Magicians threads",
+    "result": "Could not be opened from this edition's research tools. Positions carried from the 18 Nov check.",
+    "state": "blocked",
+    "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
+  }
+]
