@@ -67,6 +67,7 @@ src/
 │   └── BlogPostLayout   # Blog post with back nav + prose styles
 ├── pages/
 │   ├── index.astro      # Homepage: hero, timeline, why now, done before, TL;DR, latest, go deeper
+│   ├── for-you.astro    # What it means for each kind of reader (14 personas in 6 groups)
 │   ├── transition.astro # Overview, protocol layers, what it will cost, lane map
 │   ├── roadmap.astro    # December 2029 target, upcoming dates, fork sequence, what has to be proven
 │   ├── updates.astro    # PQAI updates series, record since 7 Sep 2026, trade-offs
@@ -111,6 +112,7 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 | Route | Contents |
 |-------|----------|
 | `/` | Two-column hero, timeline, "Why now / What is already moving" band, "We have done this before", TL;DR, two latest decisions or targets, go deeper |
+| `/for-you/` | Persona chooser, then what changes, what to do now and what to read for 14 kinds of reader, grouped by how they meet Ethereum |
 | `/transition/` | Overview, protocol layers (execution, consensus, data, code) with brief chips, what it will cost, lane map |
 | `/roadmap/` | December 2029 target band, upcoming dates, fork sequence (table), what has to be proven (G1 to G9) |
 | `/updates/` | PQAI updates blog series, record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
@@ -134,6 +136,7 @@ claim id doesn't exist.
 
 - **Briefs:** `resources.json`. The brief count shown on the site is computed from this file.
 - **Record, dates, events:** `chronology.json`, `dates.json`, `events.json`.
+- **For you personas:** `personas.json`. Each persona lists brief ids; an unknown id fails the build.
 - **PQAI updates series:** `posts.json`. A post without a `url` shows as "Link to follow".
 - **Gates:** `gates.json` and `ends.json`. Graph edges are computed from `deps`.
 - **Research check date:** `research.json`. It stays as is until someone rechecks the research.
@@ -212,7 +215,7 @@ leaving a long-lived build hook in place.
 ## Offline
 
 A service worker (`src/sw/sw.js`, built by `integrations/service-worker.mjs`) precaches the
-homepage, the seven pages and `/cambridge/` with their assets, so any visit makes them available
+homepage, the eight pages and `/cambridge/` with their assets, so any visit makes them available
 offline.
 
 - HTML is network-first: online visitors always get the deployed page. The cached copy is used

@@ -126,6 +126,21 @@ const posts = defineCollection({
   schema: z.object({ order: z.number(), title: z.string(), url: z.string().url().nullable() }),
 });
 
+/** "For you" page: what the transition means for each kind of reader. `briefs` must be brief ids. */
+const personas = defineCollection({
+  loader: file(`${PQAI}/personas.json`),
+  schema: z.object({
+    order: z.number(),
+    group: z.enum(['use', 'build', 'run', 'keys', 'study', 'follow']),
+    name: z.string(),
+    who: z.string(),
+    changes: z.string(),
+    actions: z.array(z.string()).min(1),
+    links: z.array(z.object({ label: z.string(), href: z.string() })),
+    briefs: z.array(z.string()),
+  }),
+});
+
 /** Attributed positions in the open debate. `when` is a day in 2026, e.g. "9 Nov". */
 const positions = defineCollection({
   loader: file(`${PQAI}/positions.json`),
@@ -300,5 +315,5 @@ const faq = defineCollection({
 export const collections = {
   blog,
   research, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
-  locks, threats, tldr, pages, target, settle, timeline, faq, headers, why, moving, posts,
+  locks, threats, tldr, pages, target, settle, timeline, faq, headers, why, moving, posts, personas,
 };

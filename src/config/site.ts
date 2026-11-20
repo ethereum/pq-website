@@ -9,6 +9,7 @@ export type NavGroup = { id: string; label: string; children: NavLink[] };
 
 /** Main navigation, in order. A group renders as a dropdown. */
 export const NAV: (NavLink | NavGroup)[] = [
+  { id: 'for-you', label: 'For you', href: '/for-you/' },
   { id: 'transition', label: 'Transition', href: '/transition/' },
   { id: 'roadmap', label: 'Roadmap', href: '/roadmap/' },
   { id: 'updates', label: 'Updates', href: '/updates/' },
