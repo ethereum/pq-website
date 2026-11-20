@@ -92,7 +92,7 @@ const checked = fmtDate(research.checked, 'long');
   <hr />
 
   <script>
-    // Opening #sources from a link or the sub-nav expands the log.
+    // Opening #sources from a link or the side indicator expands the log.
     const details = document.getElementById('sources-details') as HTMLDetailsElement | null;
     const openIfTarget = () => { if (details && location.hash === '#sources') details.open = true; };
     openIfTarget();

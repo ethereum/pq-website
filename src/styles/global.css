@@ -279,9 +279,8 @@ html:not([data-theme]) .icon-moon { display: block; }
 /* Layer drawings: 1px lines at any size, like the hero orbit */
 .layer-il * { vector-effect: non-scaling-stroke; }
 
-/* Anchors clear the sticky nav (56px), and the sub-nav (44px) where there is one */
+/* Anchors clear the sticky nav (56px) */
 main [id] { scroll-margin-top: 72px; }
-main.has-subnav [id] { scroll-margin-top: 116px; }
 
 /* Inverted band: background in the text colour, text in the background colour.
    Uses only the site's existing token values, swapped between the two themes. */
