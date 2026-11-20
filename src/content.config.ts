@@ -294,7 +294,8 @@ const timeline = defineCollection({
   loader: file(`${PQAI}/timeline.json`),
   schema: z.object({
     order: z.number(),
-    kind: z.enum(['record', 'today', 'checkpoint', 'note', 'target']),
+    /** `key` dates are drawn on the enlarged Sep to Nov 2026 strip under the line. */
+    kind: z.enum(['record', 'key', 'today', 'checkpoint', 'note', 'target']),
     /** Position on the line. Only dates already in the content appear here. */
     date: isoDate,
     claim: claimId.optional(),
@@ -303,6 +304,8 @@ const timeline = defineCollection({
     /** Legend entry, shown under 760px. */
     when: z.string().optional(),
     text: z.string().optional(),
+    /** For `key` dates: label above or below the enlarged strip, so close dates don't collide. */
+    row: z.enum(['above', 'below']).optional(),
   }),
 });
 
