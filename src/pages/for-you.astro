@@ -1,0 +1,102 @@
+---
+// "For you": what the transition means for each kind of reader, grouped by how they meet Ethereum.
+// Content is in src/content/pqai/personas.json. Every claim there comes from the FAQ, the briefs
+// or the transition page; this page adds no new facts.
+import MissionLayout from '../layouts/MissionLayout.astro';
+import PageHeader from '../components/pqai/PageHeader.astro';
+import SectionHeader from '../components/pqai/SectionHeader.astro';
+import BriefChip from '../components/pqai/BriefChip.astro';
+import EndNote from '../components/pqai/EndNote.astro';
+import { ordered, pqai } from '../lib/pqai';
+
+const personas = await ordered('personas');
+const { R } = await pqai();
+for (const p of personas) for (const id of p.data.briefs) if (!R[id]) throw new Error(`personas.json: unknown brief "${id}" in ${p.id}`);
+
+const GROUPS = [
+  { id: 'use', label: 'Using Ethereum', title: 'If you use Ethereum.' },
+  { id: 'build', label: 'Building on Ethereum', title: 'If you build on Ethereum.' },
+  { id: 'run', label: 'Running Ethereum', title: 'If you run Ethereum.' },
+  { id: 'keys', label: 'Holding keys for others', title: 'If you hold keys for others.' },
+  { id: 'study', label: 'Studying and securing it', title: 'If you study or secure it.' },
+  { id: 'follow', label: 'Following it', title: 'If you follow it.' },
+] as const;
+const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.group === g.id) })).filter((g) => g.people.length);
+const external = (href: string) => /^https?:/.test(href);
+---
+
+<MissionLayout
+  title="For you | Mission PQAI | pq.ethereum.org"
+  description="What Ethereum's post-quantum and AI-era transition means for ETH holders, app and wallet developers, node operators, stakers, client teams, rollups, custodians, researchers and auditors."
+  activeNav="for-you"
+  sections={[{ id: 'choose', label: 'Choose' }, ...groups.map((g) => ({ id: g.id, label: g.label }))]}
+>
+  <PageHeader page="for-you" />
+
+  <!-- CHOOSER -->
+  <section class="py-14 md:py-16" id="choose" aria-labelledby="h-choose">
+    <div class="max-w-wide mx-auto px-5 md:px-8">
+      <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-4 fade-in">This is for you if you are</p>
+      <h2 id="h-choose" class="sr-only">Choose your role</h2>
+      <div class="grid gap-px bg-line border border-line sm:grid-cols-2 lg:grid-cols-3 fade-in">
+        {personas.map((p) => (
+          <a href={`#${p.id}`} class="persona-tile bg-bg block px-5 py-4 no-underline group">
+            <span class="block font-body-serif text-[18px] leading-[1.35] font-semibold group-hover:underline underline-offset-4">{p.data.name}</span>
+            <span class="block font-body-serif text-[15px] leading-[1.5] text-text-secondary mt-1">{p.data.who}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <hr />
+
+  {groups.map((g) => (
+    <>
+      <section class="py-20 md:py-28" id={g.id} aria-labelledby={`h-${g.id}`}>
+        <div class="max-w-wide mx-auto px-5 md:px-8">
+          <SectionHeader label={g.label} title={g.title} id={`h-${g.id}`} tight />
+          <div class="border-t-2 border-text">
+            {g.people.map((p) => (
+              <article id={p.id} class="grid gap-x-12 gap-y-6 py-10 border-b border-line md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] fade-in" aria-labelledby={`h-${p.id}`}>
+                <div>
+                  <h3 id={`h-${p.id}`} class="font-serif font-normal text-[26px] md:text-[30px] leading-[1.2] tracking-[-0.01em] mb-3">{p.data.name}</h3>
+                  <p class="font-body-serif text-[16px] leading-[1.6] text-text-secondary">{p.data.who}</p>
+                </div>
+                <div class="min-w-0">
+                  <p class="pq-label mb-2">What changes for you</p>
+                  <p class="font-body-serif text-[17px] leading-[1.75] mb-6">{p.data.changes}</p>
+                  <p class="pq-label mb-2">What to do now</p>
+                  <ul class="list-none grid gap-2 mb-6">
+                    {p.data.actions.map((a) => (
+                      <li class="grid grid-cols-[18px_minmax(0,1fr)] font-body-serif text-[17px] leading-[1.65]"><span aria-hidden="true" class="text-text-secondary">&mdash;</span><span>{a}</span></li>
+                    ))}
+                  </ul>
+                  <p class="pq-label mb-3">Read more</p>
+                  <div class="flex flex-wrap gap-1.5 items-center">
+                    {p.data.links.map((l) => (
+                      <a href={l.href} class="pq-btn quiet" target={external(l.href) ? '_blank' : undefined} rel={external(l.href) ? 'noopener' : undefined}>{l.label}{external(l.href) ? <span aria-hidden="true">&nearr;</span> : <span aria-hidden="true">&rarr;</span>}</a>
+                    ))}
+                    {p.data.briefs.map((id) => <BriefChip id={id} />)}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+      <hr />
+    </>
+  ))}
+
+  <section class="pb-4" aria-label="Note">
+    <div class="max-w-wide mx-auto px-5 md:px-8">
+      <EndNote>Statuses are as of 19 November 2026 and follow the briefs, which carry their sources. A proposal or a scheduled change can still move. Nothing here is a reason to move funds today.</EndNote>
+    </div>
+  </section>
+</MissionLayout>
+
+<style>
+  .persona-tile:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+  .persona-tile:hover { background: var(--bg); }
+</style>

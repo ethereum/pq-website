@@ -1,0 +1,359 @@
+[
+  {
+    "id": "holders",
+    "order": 0,
+    "group": "use",
+    "name": "ETH holders and everyday users",
+    "who": "You hold ETH or tokens in a wallet and use apps.",
+    "changes": "No current quantum computer is known to break Ethereum. Once one exists, any account that has sent a transaction has a public key onchain that could be used to forge its signatures. Accounts that have never revealed a public key are not directly exposed. Past transactions stay valid either way.",
+    "actions": [
+      "Nothing to do today. The migration paths are still being built, and the aim is to make them easy, inexpensive and widely supported.",
+      "Be careful with anything sold as making your account quantum-safe now. EIP-7702 delegation alone does not do it.",
+      "Watch for wallets that offer post-quantum signatures. They will build on Frame transactions, scheduled for Hegotá."
+    ],
+    "links": [
+      {
+        "label": "Questions and answers",
+        "href": "/faq/"
+      }
+    ],
+    "briefs": [
+      "eip7702",
+      "eip8141"
+    ]
+  },
+  {
+    "id": "apps",
+    "order": 1,
+    "group": "build",
+    "name": "App and smart contract developers",
+    "who": "You write contracts or build apps that check signatures.",
+    "changes": "When an account moves to post-quantum keys, contracts that still accept its old ECDSA signature, such as token permits through ecrecover, keep a legacy path open. EIP-8151, considered for Hegotá, restricts ecRecover for accounts with regular code. Custom ECDSA verifiers need separate attention. Larger signatures could also raise gas costs.",
+    "actions": [
+      "List every place your contracts verify a signature: ecrecover, permits and custom verifiers.",
+      "Don't assume an account is controlled by a single ECDSA key.",
+      "Follow Frame transactions (EIP-8141), which let accounts adopt new signature schemes."
+    ],
+    "links": [
+      {
+        "label": "The transition",
+        "href": "/transition/#layers"
+      }
+    ],
+    "briefs": [
+      "eip8151",
+      "eip8141",
+      "eip8298",
+      "eip8288"
+    ]
+  },
+  {
+    "id": "wallets",
+    "order": 2,
+    "group": "build",
+    "name": "Wallet and multisig teams",
+    "who": "You build the wallets, smart accounts or multisigs people sign with.",
+    "changes": "Frame transactions (EIP-8141), scheduled for Hegotá, let an account adopt a new signature scheme, but they do not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths. Hash-based keys are stateful: restoring a seed is not the same as safely resuming signing, and reusing a one-time signature can compromise the key.",
+    "actions": [
+      "Prototype account migration on Frame transactions now, so users can move without a flag day.",
+      "Design recovery and backups for stateful keys before shipping them (EIP-8310).",
+      "Join the public transaction-signature breakout calls."
+    ],
+    "links": [
+      {
+        "label": "Transaction-signature calls",
+        "href": "https://youtube.com/playlist?list=PLJqWcTqh_zKEOum3uR0odkH59fmGUYuZB"
+      },
+      {
+        "label": "Call agendas",
+        "href": "https://github.com/ethereum/pm"
+      }
+    ],
+    "briefs": [
+      "eip8141",
+      "eip8298",
+      "eip8310",
+      "framesdebate",
+      "pqts19"
+    ]
+  },
+  {
+    "id": "rollups",
+    "order": 3,
+    "group": "build",
+    "name": "Rollup, L2 and bridge teams",
+    "who": "You run a rollup, a bridge or cross-chain messaging.",
+    "changes": "Blob commitments use KZG, which is pairing-based and shares the quantum exposure. EIP-8479, a draft, proposes hash-based commitments and STARK proofs instead. Your own trust points need upgrading too: sequencer and admin keys, bridges and cross-chain messaging, user accounts, and for zk-rollups the proof system itself.",
+    "actions": [
+      "Map every place where a small number of keys control large amounts of value.",
+      "Check which of your proofs and contracts rely on today's curves.",
+      "Keep interoperability in mind: coordinate standards with the chains you connect to."
+    ],
+    "links": [
+      {
+        "label": "Data layer",
+        "href": "/transition/#layers"
+      }
+    ],
+    "briefs": [
+      "eip8479",
+      "eip8288",
+      "eip8141"
+    ]
+  },
+  {
+    "id": "infra",
+    "order": 4,
+    "group": "build",
+    "name": "Tooling, library and infrastructure providers",
+    "who": "You maintain SDKs, signers, indexers, RPC services or developer tools.",
+    "changes": "Tooling built around BLS needs rework, and code that assumes today's cryptography needs updates. Post-quantum signatures are much larger, which increases bandwidth and storage, and verification takes more computation.",
+    "actions": [
+      "Find where your code assumes ECDSA or BLS key and signature sizes and formats.",
+      "Follow the schemes under discussion: hash-based signatures for validators, and the Falcon and ML-DSA precompile proposals, including why some were declined.",
+      "Plan for aggregation, which is how large signatures are expected to stay affordable."
+    ],
+    "links": [
+      {
+        "label": "Library",
+        "href": "/library/"
+      }
+    ],
+    "briefs": [
+      "leansig",
+      "eip8052",
+      "eip8355",
+      "eip8288"
+    ]
+  },
+  {
+    "id": "nodes",
+    "order": 5,
+    "group": "run",
+    "name": "Home node operators",
+    "who": "You run an Ethereum node at home.",
+    "changes": "Signatures get much larger and verification gets heavier, so hardware and bandwidth requirements need watching to keep home nodes viable. Aggregation with a minimal zkVM (leanVM) is being developed to keep that in check.",
+    "actions": [
+      "Nothing to change yet. No post-quantum fork has a date.",
+      "Follow the bandwidth and hardware numbers in the trade-offs being worked through, and add your own."
+    ],
+    "links": [
+      {
+        "label": "Trade-offs being worked through",
+        "href": "/updates/#debate"
+      }
+    ],
+    "briefs": [
+      "leanvm",
+      "pqts18",
+      "potuz",
+      "debate-focil"
+    ]
+  },
+  {
+    "id": "stakers",
+    "order": 6,
+    "group": "run",
+    "name": "Solo stakers",
+    "who": "You run your own validators.",
+    "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanSig), aggregated by leanVM. Proposals would let validators register post-quantum keys ahead of time: EIP-8483 is proposed for Hegotá, through the execution withdrawal address, and EIP-8450 is a draft. EIP-8365, considered for Hegotá, would stop new BLS withdrawal credentials. Existing validators are untouched.",
+    "actions": [
+      "Nothing is live yet. Follow EIP-8483 and EIP-8450 to see how key registration will work.",
+      "Expect stateful signing keys: one key must never sign from two machines (EIP-8310)."
+    ],
+    "links": [
+      {
+        "label": "Consensus layer",
+        "href": "/transition/#layers"
+      }
+    ],
+    "briefs": [
+      "leansig",
+      "eip8483",
+      "eip8450",
+      "eip8365",
+      "eip8310"
+    ]
+  },
+  {
+    "id": "pools",
+    "order": 7,
+    "group": "run",
+    "name": "Staking pools and operators",
+    "who": "You run validators for others, at scale.",
+    "changes": "Everything that applies to solo stakers, multiplied: key generation, registration and rotation across many validators. Stateful hash-based keys change failover, because two machines signing with copies of one key can reuse one-time signatures and compromise it.",
+    "actions": [
+      "Plan key management and failover for stateful keys before they are needed.",
+      "Bring operator numbers to the scope debate: what key rotation and hardware mean for your operation."
+    ],
+    "links": [
+      {
+        "label": "Trade-offs being worked through",
+        "href": "/updates/#debate"
+      }
+    ],
+    "briefs": [
+      "eip8310",
+      "eip8483",
+      "shadow",
+      "potuz"
+    ]
+  },
+  {
+    "id": "clients",
+    "order": 8,
+    "group": "run",
+    "name": "Client developers",
+    "who": "You build or maintain an execution or consensus client.",
+    "changes": "The consensus path is still open: the choice between PQ Gasper and PQ decoupled consensus is undecided. The specifications are executable (leanSpec). AI tools find implementation flaws faster than before, so hardening and formal verification are part of the work.",
+    "actions": [
+      "Implement the executable specs and run the test vectors.",
+      "Bring bandwidth and latency numbers to the core dev calls.",
+      "Open issues where the spec and the code disagree."
+    ],
+    "links": [
+      {
+        "label": "What has to be proven",
+        "href": "/roadmap/#gates"
+      },
+      {
+        "label": "leanSpec",
+        "href": "https://github.com/leanEthereum/leanSpec"
+      }
+    ],
+    "briefs": [
+      "leanspec",
+      "pqcl1",
+      "pqcl2",
+      "acdc191",
+      "metafork"
+    ]
+  },
+  {
+    "id": "admins",
+    "order": 9,
+    "group": "keys",
+    "name": "DAOs and protocol admins",
+    "who": "You hold governance, upgrade or admin keys for a protocol.",
+    "changes": "Governance and upgrade keys are among the most concerning risk surfaces: a small number of exposed, long-lived keys controlling a lot of value or control. Admin multisigs are part of that.",
+    "actions": [
+      "List the keys that can upgrade, pause or move funds in your protocol.",
+      "Plan how each one would rotate to a post-quantum scheme through your own upgrade path.",
+      "Ask your multisig and wallet providers about their post-quantum plans."
+    ],
+    "links": [
+      {
+        "label": "Questions and answers",
+        "href": "/faq/"
+      }
+    ],
+    "briefs": [
+      "eip8141",
+      "eip8151"
+    ]
+  },
+  {
+    "id": "custody",
+    "order": 10,
+    "group": "keys",
+    "name": "Exchanges, custodians and institutions",
+    "who": "You hold assets for others or plan around Ethereum's roadmap.",
+    "changes": "High-value operational keys, such as exchange, bridge and custody hot wallets, come right after user accounts in priority. \"Harvest now, decrypt later\" does not threaten past transactions, but it does apply to encrypted data around custody: communications, custody infrastructure and sensitive off-chain data.",
+    "actions": [
+      "Map which of your keys are exposed and long-lived.",
+      "Check where custody systems encrypt sensitive data with algorithms a quantum computer could break.",
+      "Plan around the December 2029 target and its January 2027 reassessment, not a fork date."
+    ],
+    "links": [
+      {
+        "label": "The roadmap",
+        "href": "/roadmap/"
+      }
+    ],
+    "briefs": [
+      "priorities",
+      "google-ef"
+    ]
+  },
+  {
+    "id": "researchers",
+    "order": 11,
+    "group": "study",
+    "name": "Cryptographers and researchers",
+    "who": "You work on cryptography, protocol design or proof systems.",
+    "changes": "Many parameters are still open: hash-based signature lifetime and signer performance, aggregation, and post-quantum data availability. The proposals and prototypes are public.",
+    "actions": [
+      "Review the hash-based signature scheme and the aggregation zkVM.",
+      "Publish analysis where the parameters look thin.",
+      "Post on ethresear.ch and join the research calls."
+    ],
+    "links": [
+      {
+        "label": "ethresear.ch",
+        "href": "https://ethresear.ch"
+      },
+      {
+        "label": "PQ research hub",
+        "href": "https://pq.ethereum.org/"
+      }
+    ],
+    "briefs": [
+      "hashpaper",
+      "leansig",
+      "leanvm",
+      "eip8292",
+      "pqts18"
+    ]
+  },
+  {
+    "id": "auditors",
+    "order": 12,
+    "group": "study",
+    "name": "Auditors and formal verification engineers",
+    "who": "You review, test or prove code correct.",
+    "changes": "AI tools can find implementation flaws faster than they are fixed, for attackers and defenders alike. The answer is hardening: formal verification, independently reproduced findings and client diversity. New cryptography in many independent clients means a lot of new code to check.",
+    "actions": [
+      "Prove the specs and clients correct.",
+      "Report security findings that others can reproduce."
+    ],
+    "links": [
+      {
+        "label": "Verified zkEVM",
+        "href": "https://verified-zkevm.org/"
+      }
+    ],
+    "briefs": [
+      "verified",
+      "triage",
+      "neuder"
+    ]
+  },
+  {
+    "id": "public",
+    "order": 13,
+    "group": "follow",
+    "name": "Journalists, policymakers and the curious",
+    "who": "You want to understand what is happening and explain it.",
+    "changes": "There is one published target: quantum resistance across execution, consensus and data by December 2029, reassessed with outside experts in January 2027. No fork has a date. Ethereum's long-dormant exposure is about 0.1% of supply (an EF estimate), against roughly 5% for Bitcoin.",
+    "actions": [
+      "Start with the TL;DR on the homepage, then the FAQ.",
+      "Describe December 2029 as a target, not a deadline.",
+      "Check the Updates page for what has actually been decided."
+    ],
+    "links": [
+      {
+        "label": "TL;DR",
+        "href": "/#tldr"
+      },
+      {
+        "label": "Updates",
+        "href": "/updates/"
+      }
+    ],
+    "briefs": [
+      "priorities",
+      "devcon",
+      "pq-video"
+    ]
+  }
+]
