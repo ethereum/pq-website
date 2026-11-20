@@ -2,8 +2,6 @@
 interface Props {
   /** This page's sections, in order. Each id must match a <section id>. */
   sections?: { id: string; label: string }[];
-  /** Hide the indicator while the first section is current (the full-bleed homepage hero). */
-  hideOnFirst?: boolean;
 }
 
 const {
@@ -15,7 +13,6 @@ const {
     { id: 'resources', label: 'Resources' },
     { id: 'faq', label: 'FAQ' },
   ],
-  hideOnFirst = false,
 } = Astro.props;
 const sectionNames = Object.fromEntries(sections.map((s) => [s.id, s.label]));
 ---
@@ -24,7 +21,7 @@ const sectionNames = Object.fromEntries(sections.map((s) => [s.id, s.label]));
   <span class="side-indicator-text" id="sideLabel">{sections[0]?.label}</span>
 </div>
 
-<div class="fixed left-6 top-1/2 z-[98] flex flex-col gap-3 max-lg:hidden" id="sideDots" data-side-wrap data-hide-first={hideOnFirst ? 'true' : undefined} data-names={JSON.stringify(sectionNames)} style="transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;">
+<div class="fixed left-6 top-1/2 z-[98] flex flex-col gap-3 max-lg:hidden" id="sideDots" data-side-wrap data-names={JSON.stringify(sectionNames)} style="transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;">
   {sections.map((s, i) => (
     <a href={`#${s.id}`} class:list={['block w-3.5 h-px bg-text opacity-15 transition-all cursor-pointer no-underline hover:opacity-40 hover:w-5 side-dot', { 'active opacity-60 !w-8 !h-0.5': i === 0 }]} data-section={s.id} data-index={i} aria-label={s.label}></a>
   ))}
@@ -36,12 +33,15 @@ const sectionNames = Object.fromEntries(sections.map((s) => [s.id, s.label]));
   const dots = document.querySelectorAll('.side-dot');
   const sectionNames: Record<string, string> = JSON.parse(dotsWrap?.dataset.names ?? '{}');
   let currentSection = (dots[0] as HTMLElement | undefined)?.dataset.section ?? '';
-  const hideOnFirst = dotsWrap?.dataset.hideFirst === 'true';
+  // Full-bleed heroes and page headers ([data-hide-side]) start 48px from the edge, where the
+  // indicator sits, so it hides while one of them crosses the middle of the screen.
   const wraps = document.querySelectorAll<HTMLElement>('[data-side-wrap]');
-  function setHidden(hidden: boolean) {
-    wraps.forEach((w) => w.classList.toggle('side-hidden', hidden));
-  }
-  if (hideOnFirst) setHidden(true);
+  const covers = new Set<Element>();
+  const hideObserver = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? covers.add(e.target) : covers.delete(e.target)));
+    wraps.forEach((w) => w.classList.toggle('side-hidden', covers.size > 0));
+  }, { rootMargin: '-42% 0px -42% 0px' });
+  document.querySelectorAll('[data-hide-side]').forEach((el) => hideObserver.observe(el));
 
   function getGroupOffset(index: number) {
     const itemStep = 13;
@@ -50,7 +50,6 @@ const sectionNames = Object.fromEntries(sections.map((s) => [s.id, s.label]));
   }
 
   function setActiveSection(id: string) {
-    if (hideOnFirst) setHidden(id === (dots[0] as HTMLElement | undefined)?.dataset.section);
     if (id === currentSection) return;
     const newIndex = [...dots].findIndex(d => (d as HTMLElement).dataset.section === id);
     if (newIndex === -1) return;

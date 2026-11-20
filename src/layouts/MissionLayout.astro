@@ -22,7 +22,7 @@ const { title, description, activeNav, sections = [], structuredData } = Astro.p
 <BaseLayout title={title} description={description} structuredData={structuredData}>
   <slot name="head" slot="head" />
   <Nav activeNav={activeNav} />
-  {sections.length >= 2 && <SideNav sections={sections} hideOnFirst={activeNav === 'home'} />}
+  {sections.length >= 2 && <SideNav sections={sections} />}
 
   <main id="main-content">
     <slot />
