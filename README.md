@@ -51,7 +51,7 @@ src/
 │   ├── RoadmapTable     # Fork table (reads the `forks` collection)
 │   ├── BlogPostCard     # Blog listing card
 │   ├── Redirect         # Stub for a moved page (keeps the #fragment)
-│   └── pqai/            # Mission PQAI components: page header, sub-nav, hero timeline, why-now band,
+│   └── pqai/            # Mission PQAI components: page header, hero timeline, why-now band,
 │                        # record, lane map, gates, dates, brief index and brief dialog (vanilla TS islands)
 ├── config/
 │   ├── site.ts          # "Last updated" date, the nav and its Content dropdown
@@ -63,7 +63,7 @@ src/
 ├── layouts/
 │   ├── BaseLayout       # HTML shell + theme init script
 │   ├── PageLayout       # Nav + Footer + fade-in observer
-│   ├── MissionLayout    # Nav + sub-nav (3+ sections) or side dots + Last updated + Footer + brief dialog
+│   ├── MissionLayout    # Nav + side section indicator + Last updated + Footer + brief dialog
 │   └── BlogPostLayout   # Blog post with back nav + prose styles
 ├── pages/
 │   ├── index.astro      # Homepage: hero, timeline, why now, done before, TL;DR, latest, go deeper

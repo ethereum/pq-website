@@ -1,11 +1,10 @@
 ---
-// Shared layout for the Mission PQAI pages: nav, sub-nav or side dots, footer, fade-in,
+// Shared layout for the Mission PQAI pages: nav, side section indicator, footer, fade-in,
 // FAQ accordion, plus the brief dialog that every chip on the site opens.
 import BaseLayout from './BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import SideNav from '../components/SideNav.astro';
-import SubNav from '../components/pqai/SubNav.astro';
 import BriefDialog from '../components/pqai/BriefDialog.astro';
 import { LAST_UPDATED_DISPLAY } from '../config/site';
 
@@ -18,17 +17,14 @@ interface Props {
 }
 
 const { title, description, activeNav, sections = [], structuredData } = Astro.props;
-// Three or more sections get the sticky sub-nav; two get the side dots.
-const subnav = sections.length >= 3;
 ---
 
 <BaseLayout title={title} description={description} structuredData={structuredData}>
   <slot name="head" slot="head" />
   <Nav activeNav={activeNav} />
-  {subnav && <SubNav sections={sections} />}
-  {sections.length === 2 && <SideNav sections={sections} />}
+  {sections.length >= 2 && <SideNav sections={sections} hideOnFirst={activeNav === 'home'} />}
 
-  <main id="main-content" class:list={{ 'has-subnav': subnav }}>
+  <main id="main-content">
     <slot />
     <p class="text-center font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary pt-12 pb-16 fade-in">Last updated: {LAST_UPDATED_DISPLAY}</p>
   </main>

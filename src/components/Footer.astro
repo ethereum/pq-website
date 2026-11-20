@@ -1,21 +1,49 @@
-<footer class="py-20 px-8 text-center max-w-content mx-auto">
-  <div class="flex justify-center gap-20 mb-16 flex-wrap max-md:flex-col max-md:gap-10 max-md:items-center">
-    <div>
-      <h4 class="font-mono text-mono-xs font-semibold tracking-[0.2em] uppercase text-text-secondary mb-4">Resources</h4>
-      <ul class="list-none">
-        <li class="mb-2"><a href="https://github.com/leanEthereum/leanSpec" target="_blank" class="font-mono text-mono-sm text-text-secondary no-underline hover:text-text hover:underline">leanSpec</a></li>
-        <li class="mb-2"><a href="https://github.com/leanEthereum/leanSig" target="_blank" class="font-mono text-mono-sm text-text-secondary no-underline hover:text-text hover:underline">leanSig</a></li>
-        <li class="mb-2"><a href="https://github.com/leanEthereum/leanMultisig" target="_blank" class="font-mono text-mono-sm text-text-secondary no-underline hover:text-text hover:underline">leanMultisig</a></li>
-        <li class="mb-2"><a href="https://eprint.iacr.org/2025/055.pdf" target="_blank" class="font-mono text-mono-sm text-text-secondary no-underline hover:text-text hover:underline">IACR paper</a></li>
-      </ul>
-    </div>
-    <div>
-      <h4 class="font-mono text-mono-xs font-semibold tracking-[0.2em] uppercase text-text-secondary mb-4">Ecosystem</h4>
-      <ul class="list-none">
-        <li class="mb-2"><a href="https://strawmap.org" target="_blank" class="font-mono text-mono-sm text-text-secondary no-underline hover:text-text hover:underline">strawmap.org</a></li>
-        <li class="mb-2"><a href="https://github.com/leanEthereum" target="_blank" class="font-mono text-mono-sm text-text-secondary no-underline hover:text-text hover:underline">leanEthereum GitHub</a></li>
-        <li class="mb-2"><a href="https://ethresear.ch" target="_blank" class="font-mono text-mono-sm text-text-secondary no-underline hover:text-text hover:underline">ethresear.ch</a></li>
-      </ul>
-    </div>
+---
+// Footer links, each with a one-line explanation and how technical it is.
+type Level = 'Technical' | 'Specialist';
+interface Link { label: string; href: string; what: string; level: Level }
+
+const columns: { title: string; links: Link[] }[] = [
+  {
+    title: 'Resources',
+    links: [
+      { label: 'leanSpec', href: 'https://github.com/leanEthereum/leanSpec', what: 'The executable specification of lean Consensus, written in Python.', level: 'Specialist' },
+      { label: 'leanSig', href: 'https://github.com/leanEthereum/leanSig', what: 'Code for the hash-based signatures proposed for validators.', level: 'Specialist' },
+      { label: 'leanMultisig', href: 'https://github.com/leanEthereum/leanMultisig', what: 'Code for aggregating many hash-based signatures into one proof.', level: 'Specialist' },
+      { label: 'IACR paper', href: 'https://eprint.iacr.org/2025/055.pdf', what: 'The research paper on hash-based multi-signatures for post-quantum Ethereum.', level: 'Specialist' },
+    ],
+  },
+  {
+    title: 'Ecosystem',
+    links: [
+      { label: 'strawmap.org', href: 'https://strawmap.org', what: "EF Protocol's living roadmap for Ethereum's base layer.", level: 'Technical' },
+      { label: 'leanEthereum GitHub', href: 'https://github.com/leanEthereum', what: 'All the lean Ethereum specs, prototypes and research code in one place.', level: 'Technical' },
+      { label: 'ethresear.ch', href: 'https://ethresear.ch', what: 'The forum where Ethereum researchers post and debate proposals.', level: 'Technical' },
+    ],
+  },
+];
+---
+
+<footer class="py-20 px-8 max-w-content mx-auto">
+  <div class="grid gap-14 md:grid-cols-2 md:gap-16 mb-10">
+    {columns.map((col) => (
+      <div>
+        <h4 class="font-mono text-mono-xs font-semibold tracking-[0.2em] uppercase text-text-secondary mb-5">{col.title}</h4>
+        <ul class="list-none grid gap-5">
+          {col.links.map((l) => (
+            <li>
+              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <a href={l.href} target="_blank" rel="noopener" class="font-mono text-mono-sm text-text no-underline hover:underline">{l.label}</a>
+                <span class="font-mono text-mono-xs uppercase text-text-secondary border border-line px-1.5 py-px">{l.level}</span>
+              </div>
+              <p class="font-body-serif text-[14px] leading-[1.55] text-text-secondary mt-1">{l.what}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
   </div>
+  <p class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary">
+    Technical: assumes some protocol background. Specialist: source code or cryptography research.
+  </p>
 </footer>
