@@ -1,5 +1,5 @@
 [
-  { "id": "years", "order": 0, "text": "Migrating a decentralized network takes years of coordination. The work has to finish before the threat arrives, not after." },
-  { "id": "ai", "order": 1, "text": "AI raises the pace: implementation flaws are found faster every year, by attackers and defenders alike." },
-  { "id": "today", "order": 2, "text": "No quantum computer is known to break Ethereum today." }
+  { "id": "ai", "order": 0, "text": "AI models already find bugs in production software faster than people can review them, and are starting to improve on decades-old algorithms. Cryptography may be next." },
+  { "id": "quantum", "order": 1, "text": "Quantum computers will eventually break the elliptic-curve cryptography Ethereum uses today." },
+  { "id": "years", "order": 2, "text": "Moving a decentralized network takes years, so the work has to finish before the threat arrives." }
 ]

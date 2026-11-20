@@ -7,9 +7,11 @@ import DensityStrip from '../components/pqai/DensityStrip.astro';
 import ChronoList from '../components/pqai/ChronoList.astro';
 import Positions from '../components/pqai/Positions.astro';
 import Settle from '../components/pqai/Settle.astro';
-import { pqai, fmtDate } from '../lib/pqai';
+import { pqai, ordered, fmtDate } from '../lib/pqai';
 
 const { chronology } = await pqai();
+// TODO: PQAI #0 has no URL yet. Set it in src/content/pqai/posts.json when the post is live.
+const posts = await ordered('posts');
 const past = chronology.filter((c) => !c.data.future);
 const late = past.filter((c) => c.data.date >= '2026-11-03').length;
 // The range runs from the first entry to the last one that has happened.
@@ -18,14 +20,33 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
 
 <MissionLayout
   title="Updates | Mission PQAI | pq.ethereum.org"
-  description="What has happened in post-quantum Ethereum since 7 September 2026, entry by entry, and the open debate on how much to change at once."
+  description="The PQAI updates series, what has happened in post-quantum Ethereum since 7 September 2026, entry by entry, and the trade-offs being worked through."
   activeNav="updates"
   sections={[
+    { id: 'posts', label: 'PQAI updates' },
     { id: 'record', label: 'The record' },
-    { id: 'debate', label: 'Open debate' },
+    { id: 'debate', label: 'Trade-offs' },
   ]}
 >
   <PageHeader page="updates" />
+
+  <section class="py-20 md:py-28" id="posts" aria-labelledby="h-posts">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionHeader label="Blog series" title="PQAI updates." id="h-posts" tight />
+      <ol class="list-none border-t-2 border-text">
+        {posts.map((p) => (
+          <li class="border-b border-line py-4 fade-in flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            {p.data.url
+              ? <a href={p.data.url} class="font-body-serif text-[18px] leading-[1.4] font-semibold underline-offset-4">{p.data.title}</a>
+              : <span class="font-body-serif text-[18px] leading-[1.4] font-semibold">{p.data.title}</span>}
+            {!p.data.url && <span class="font-mono text-mono-xs tracking-[0.1em] uppercase text-text-secondary">Link to follow</span>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <hr />
 
   <section class="py-20 md:py-28" id="record" aria-labelledby="h-record">
     <div class="max-w-content mx-auto px-5 md:px-8">
@@ -46,8 +67,8 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
 
   <section class="py-20 md:py-28" id="debate" aria-labelledby="h-debate">
     <div class="max-w-content mx-auto px-5 md:px-8">
-      <SectionHeader label="Open now" title="How much at once?" id="h-debate">
-        <p>Everyone in this debate wants Ethereum post-quantum. They disagree about sequencing and risk. Four attributed positions, in the order they were published.</p>
+      <SectionHeader label="Open now" title="Trade-offs being worked through" id="h-debate">
+        <p>People working on the transition agree on the goal and are working through the sequencing and the risks. Four attributed views, in the order published.</p>
       </SectionHeader>
       <Positions />
       <Settle title="What would settle parts of it" />

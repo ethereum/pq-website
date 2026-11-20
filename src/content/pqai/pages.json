@@ -1,7 +1,7 @@
 [
   { "id": "transition", "order": 0, "label": "Transition", "href": "/transition/", "text": "Why the cryptography has to change, what changes in each protocol layer, and where each piece of work stands today." },
   { "id": "roadmap", "order": 1, "label": "Roadmap", "href": "/roadmap/", "text": "The December 2029 target, the dates still ahead, the fork sequence and what has to be proven." },
-  { "id": "updates", "order": 2, "label": "Updates", "href": "/updates/", "text": "Every decision, session and position since September 2026, and the open debate on how much to change at once." },
+  { "id": "updates", "order": 2, "label": "Updates", "href": "/updates/", "text": "The PQAI updates series, every decision and session since September 2026, and the trade-offs being worked through." },
   { "id": "events", "order": 3, "label": "Events", "href": "/events/", "text": "The Cambridge workshop, the Devcon keynote and the public calls you can join." },
   { "id": "videos", "order": 4, "label": "Videos", "href": "/videos/", "text": "A featured talk, three playlists of working calls and the Cambridge workshop recordings." },
   { "id": "library", "order": 5, "label": "Library", "href": "/library/", "text": "Repositories, papers and a searchable index of {count} briefs you can filter, save and export." },

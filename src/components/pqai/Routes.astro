@@ -2,7 +2,7 @@
 import { ordered } from '../../lib/pqai';
 const routes = await ordered('routes');
 ---
-<div class="grid gap-10 md:grid-cols-3 md:gap-8">
+<div class="grid gap-10 md:grid-cols-2 lg:grid-cols-3 md:gap-8">
   {routes.map((r) => (
     <div class="border-t-2 border-text pt-5 fade-in">
       <h3 class="font-mono text-[1rem] font-semibold tracking-[0.15em] uppercase mb-3">{r.data.title}</h3>
