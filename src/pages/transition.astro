@@ -25,6 +25,7 @@ const code = locks.code;
   sections={[
     { id: 'overview', label: 'Overview' },
     { id: 'layers', label: 'Protocol Layers' },
+    { id: 'cost', label: 'What it will cost' },
     { id: 'map', label: 'Where it stands' },
   ]}
 >
@@ -61,7 +62,7 @@ const code = locks.code;
         <p class="font-body-serif text-body">Post-quantum considerations touch every layer of the Ethereum protocol. The transition is not a single event — it is a coordinated, multi-layer migration that will unfold over years.</p>
       </div>
       <LayerItem
-        label="Execution Layer"
+        label="Execution Layer: user accounts"
         illustration="key"
         description="Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths."
         roadmapNote="Roadmap: PQ sig precompiles (J*) &rarr; PQ transactions &rarr; PQ sig aggregation (M*)"
@@ -96,6 +97,19 @@ const code = locks.code;
         <a href="https://strawmap.org" target="_blank" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View Full Roadmap &rarr;</a>
       </div>
       <EndNote>No current quantum computer is known to break any of these. The work is to get ahead of one. PQ and AI risk are related but distinct, and "post-AI" is a resilience ambition, not a certificate that any system is safe from every future capability.</EndNote>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- WHAT IT WILL COST -->
+  <section class="py-20 md:py-28" id="cost" aria-labelledby="h-cost">
+    <div class="max-w-content mx-auto px-5 md:px-8">
+      <SectionHeader label="Cost" title="What it will cost." id="h-cost" tight />
+      <div class="max-w-content-narrow font-body-serif text-body fade-in">
+        <p class="mb-6">Every layer of the protocol and the ecosystem will feel it. Some features will wait.</p>
+        <p>Tooling built around BLS needs rework, and contracts that assume today's cryptography need updates. Wallets, multisigs and staking pools need serious changes. Signatures get much larger, so hardware requirements need watching to keep home nodes viable.</p>
+      </div>
     </div>
   </section>
 

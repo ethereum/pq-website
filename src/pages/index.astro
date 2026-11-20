@@ -132,6 +132,7 @@ const definedTermSetSchema = {
   sections={[
     { id: 'start', label: 'Start' },
     { id: 'why', label: 'Why now' },
+    { id: 'before', label: 'Done before' },
     { id: 'tldr', label: 'TL;DR' },
     { id: 'latest', label: 'Latest' },
     { id: 'deeper', label: 'Go deeper' },
@@ -191,6 +192,19 @@ const definedTermSetSchema = {
 
   <!-- WHY NOW / WHAT IS ALREADY MOVING -->
   <WhyNow />
+
+  <!-- WE HAVE DONE THIS BEFORE -->
+  <section class="py-10 md:py-12" id="before" aria-labelledby="h-before">
+    <div class="max-w-content mx-auto px-5 md:px-8 grid gap-6 md:gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-baseline fade-in">
+      <h2 id="h-before" class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em]">We have done this before</h2>
+      <div class="font-body-serif text-body">
+        <p class="mb-4">On 15 September 2022, Ethereum replaced its consensus engine while the chain stayed live, with no downtime and no lost funds. This upgrade is harder, and there is less time.</p>
+        <p>The Merge changed Ethereum's engine in flight. This time we change the locks.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr />
 
   <!-- TL;DR -->
   <section class="py-14 md:py-16" id="tldr" aria-labelledby="h-tldr">

@@ -66,10 +66,10 @@ src/
 │   ├── MissionLayout    # Nav + sub-nav (3+ sections) or side dots + Last updated + Footer + brief dialog
 │   └── BlogPostLayout   # Blog post with back nav + prose styles
 ├── pages/
-│   ├── index.astro      # Homepage: hero, timeline, why now, TL;DR, latest, go deeper
-│   ├── transition.astro # Overview, protocol layers, lane map
+│   ├── index.astro      # Homepage: hero, timeline, why now, done before, TL;DR, latest, go deeper
+│   ├── transition.astro # Overview, protocol layers, what it will cost, lane map
 │   ├── roadmap.astro    # December 2029 target, upcoming dates, fork sequence, what has to be proven
-│   ├── updates.astro    # Key dates, record since 7 Sep 2026, open debate
+│   ├── updates.astro    # PQAI updates series, record since 7 Sep 2026, trade-offs
 │   ├── events.astro     # Cambridge workshop, calls and talks
 │   ├── videos.astro     # Featured video, playlists, Cambridge recordings
 │   ├── library.astro    # Resource links, brief index, get involved, sources last verified
@@ -110,13 +110,13 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 
 | Route | Contents |
 |-------|----------|
-| `/` | Two-column hero, timeline, "Why now / What is already moving" band, TL;DR, two latest decisions or targets, go deeper |
-| `/transition/` | Overview, protocol layers (execution, consensus, data, code) with brief chips, lane map |
+| `/` | Two-column hero, timeline, "Why now / What is already moving" band, "We have done this before", TL;DR, two latest decisions or targets, go deeper |
+| `/transition/` | Overview, protocol layers (execution, consensus, data, code) with brief chips, what it will cost, lane map |
 | `/roadmap/` | December 2029 target band, upcoming dates, fork sequence (table), what has to be proven (G1 to G9) |
-| `/updates/` | Key dates so far, record from 7 September 2026 with a density strip, attributed positions |
+| `/updates/` | PQAI updates blog series, record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
 | `/events/` | Cambridge workshop, then calls and talks (upcoming before past) |
 | `/videos/` | Featured video, three playlists, Cambridge workshop recordings |
-| `/library/` | Resource links, brief index, ways to get involved, sources last verified (collapsed) |
+| `/library/` | Resource links, brief index, ways to get involved by role, sources last verified (collapsed) |
 | `/faq/` | Disclaimer, six PQAI answers, the fourteen original answers |
 | `/cambridge/` | Workshop archive |
 
@@ -134,6 +134,7 @@ claim id doesn't exist.
 
 - **Briefs:** `resources.json`. The brief count shown on the site is computed from this file.
 - **Record, dates, events:** `chronology.json`, `dates.json`, `events.json`.
+- **PQAI updates series:** `posts.json`. A post without a `url` shows as "Link to follow".
 - **Gates:** `gates.json` and `ends.json`. Graph edges are computed from `deps`.
 - **Research check date:** `research.json`. It stays as is until someone rechecks the research.
 - **"Last updated":** `src/config/site.ts`. Bump it on material content edits only.
