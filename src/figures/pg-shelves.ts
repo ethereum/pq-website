@@ -60,13 +60,14 @@ export function shelvesFigure(shelves: ShelfIn[]): Figure {
   parts.push({ id: 'board-top', faces: box(0, 0, rows.length * (H + B), W, D, B) });
   parts.push({ id: 'side-r', faces: box(W, 0, 0, B, D, HT) });
 
-  const pick = (c: ShelfIn): State => ({ label: `${c.label}: ${plural(c.count)}`, lit: [`shelf-${c.id}`], ms: 230 });
+  // The chosen shelf lights and its sheets lift a little, about 4px at the figure's size.
+  const pick = (c: ShelfIn): State => ({ label: `${c.label}: ${plural(c.count)}`, lit: [`shelf-${c.id}`], move: { [`shelf-${c.id}`]: [0, 0, 0.3] }, ms: 230 });
   const end: State = { label: `${total} briefs on ${shelves.length} shelves`, ms: 500 };
   return {
     name: 'shelves',
     readout: {},
     title: 'The library: one shelf per kind of claim',
-    desc: `A bookcase with ${shelves.length} compartments, one shelf per kind of claim (${shelves.map((c) => `${c.label}, ${c.count}`).join('; ')}), holding one upright sheet per dated brief: ${total} in all. Playing it lights each shelf in turn. Choosing a claim in the index below lights the matching shelf; hovering a shelf gives its count.`,
+    desc: `A bookcase with ${shelves.length} compartments, one shelf per kind of claim (${shelves.map((c) => `${c.label}, ${c.count}`).join('; ')}), holding one upright sheet per dated brief: ${total} in all. Playing it lights each shelf in turn. Choosing a claim in the index below lights the matching shelf and lifts its sheets a little; hovering a shelf gives its count.`,
     parts,
     bounds: [...corners(-B, -0.3, 0, W + 2 * B, D + 0.3, HT)],
     rest: { label: end.label },

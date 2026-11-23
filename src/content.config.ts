@@ -291,7 +291,7 @@ const headers = defineCollection({
     statement: z.string(),
     illustration: z.enum(['key', 'merge', 'grid', 'proof']),
     /** An isometric figure that replaces the line drawing (src/components/explainer/iso/). */
-    iso: z.enum(['frames', 'leanvm', 'protocol', 'tree', 'groups']).optional(),
+    iso: z.enum(['frames', 'leanvm', 'protocol', 'tree', 'groups', 'hdr-roadmap', 'hdr-learn', 'hdr-updates', 'hdr-events', 'hdr-videos', 'hdr-library', 'hdr-faq']).optional(),
   }),
 });
 

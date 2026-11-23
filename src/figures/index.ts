@@ -12,6 +12,7 @@ import { layerAccounts, layerConsensus, layerData, layerCode } from './layers';
 import { sizes } from './sizes';
 import { EXPLAINER_FIGURES } from './explainer-figs';
 import { PAGE_FIGURES } from './page-figs';
+import { HEADER_FIGURES } from './page-headers';
 
 export const FIGURES: Record<string, Figure> = {
   frames,
@@ -30,6 +31,7 @@ export const FIGURES: Record<string, Figure> = {
   sizes,
   ...EXPLAINER_FIGURES,
   ...PAGE_FIGURES,
+  ...HEADER_FIGURES,
 };
 // Built from page data where they are used: gatesFigure (gates.ts), forksFigure (forks.ts) and
 // standsFigure (tldr.ts, the TL;DR's "Where it stands").

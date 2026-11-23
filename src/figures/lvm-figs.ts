@@ -1,6 +1,7 @@
-// leanVM explainer, one figure per section (round 7, part E). Numbers are the draft's
+// leanVM explainer, one figure per section (round 7, redrawn in commit 3 with the shared objects). Numbers are the draft's
 // (src/content/explainers/_leanvm/part1.mdx and part2.mdx), carried exactly. leanVM is a prototype.
-import { box, slab, line, lock, disc, tileGrid, corners, type Face, type V3 } from '../lib/iso';
+import { box, slab, line, disc, face, tileGrid, rails, type Face, type V3 } from '../lib/iso';
+import { sheetUp } from '../lib/iso-objects';
 import { up, type Figure, type Part, type State } from './types';
 
 const X = (dx: number, dz = 0): V3 => [dx, 0, dz];
@@ -8,54 +9,81 @@ const Y = (dy: number): V3 => [0, dy, 0];
 const SUP = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷'];
 
 // ---------------------------------------------------------------------------------------------
-// Section 3, "The machine": two registers and the running example's eight memory cells as drawers.
-// SET writes 6 into cell g², the drawer locks, and a second write to it is refused.
-const DW = 3, DP = 3.4, DY = 6, DD = 2.8, DH = 2.6;
-const dx = (i: number) => i * DP;
-// A drawer: a box with its front panel inset on the face toward the viewer, and a handle.
-const drawer = (i: number): Face[] => {
-  const x = dx(i), y = DY + DD;
-  const panel = [line([x + 0.3, y, 0.3], [x + DW - 0.3, y, 0.3]), line([x + DW - 0.3, y, 0.3], [x + DW - 0.3, y, DH - 0.3]), line([x + DW - 0.3, y, DH - 0.3], [x + 0.3, y, DH - 0.3]), line([x + 0.3, y, DH - 0.3], [x + 0.3, y, 0.3])].join('');
-  return [...box(x, DY, 0, DW, DD, DH), { k: 'line', d: panel }, { k: 'line', d: line([x + 1.1, y, 1.9], [x + 1.9, y, 1.9]) }];
-};
+// Section 3, "The machine": two register columns with readout windows, and the running example's eight
+// memory cells as a cabinet of drawers with latches. SET writes 6 into cell g²: its drawer slides in
+// and the latch drops. A second write to the same drawer bounces back a little and stops.
+const CC = 3.2, CR = 1.4; // a drawer cell's width and height on the cabinet front
+const CAB_W = 2 * CC, CAB_H = 4 * CR, CAB_D = 3;
+// Cells g⁰ to g⁷, two to a row, from the top.
+const cell = (i: number) => ({ x: (i % 2) * CC, z: CAB_H - (Math.floor(i / 2) + 1) * CR });
 const CELL = 2;
-const tokenFaces = box(dx(CELL) + 0.8, DY + 0.7, DH, 1.4, 1.4, 1.4);
-const lockFaces = lock(dx(CELL) + 0.6, DY + DD + 0.05, 0.1, 1.8, 0.6, 1.3);
-const HIGH = up(6), HIGHER = up(9);
+const g2 = cell(CELL);
+const OUT = 1.6; // how far the open drawer stands out
+const cabFront = (): Face[] => {
+  const y = CAB_D;
+  const rows = [1, 2, 3].map((r) => line([0, y, r * CR], [CAB_W, y, r * CR])).join('') + line([CC, y, 0], [CC, y, CAB_H]);
+  const latches = Array.from({ length: 8 }, (_, i) => i).filter((i) => i !== CELL).map((i) => {
+    const c = cell(i);
+    return line([c.x + CC / 2 - 0.35, y, c.z + CR * 0.62], [c.x + CC / 2 + 0.35, y, c.z + CR * 0.62]);
+  }).join('');
+  return [...box(0, 0, 0, CAB_W, CAB_D, CAB_H), { k: 'line', d: rows }, { k: 'line', d: latches }];
+};
+// The drawer of cell g²: a box while it stands open, and, once closed, its front panel flush with the
+// cabinet's front (a closed box would paint its top over the cabinet).
+const drawerFaces = box(g2.x + 0.12, CAB_D - 2.4, g2.z + 0.1, CC - 0.24, 2.4, CR - 0.2);
+const frontFaces: Face[] = [
+  face('line', [[g2.x + 0.12, CAB_D, g2.z + 0.1], [g2.x + CC - 0.12, CAB_D, g2.z + 0.1], [g2.x + CC - 0.12, CAB_D, g2.z + CR - 0.1], [g2.x + 0.12, CAB_D, g2.z + CR - 0.1], [g2.x + 0.12, CAB_D, g2.z + 0.1]]),
+  { k: 'line', d: line([g2.x + CC / 2 - 0.35, CAB_D, g2.z + CR * 0.35], [g2.x + CC / 2 + 0.35, CAB_D, g2.z + CR * 0.35]) },
+];
+const latchFaces = box(g2.x + CC / 2 - 0.4, CAB_D, g2.z + CR * 0.55, 0.8, 0.2, 0.3);
+const valueFaces = box(g2.x + CC / 2 - 0.55, CAB_D - 1.7, g2.z + CR - 0.1, 1.1, 1.1, 1.1); // on the open drawer
+const knock = box(g2.x + CC / 2 - 0.55, CAB_D + 0.05, g2.z + 0.15, 1.1, 1.1, 1.1); // the second write, at the drawer's front
+const register = (x: number): Face[] => {
+  const y = 2.2, w = 2.6, h = CAB_H;
+  const win = [[x + 0.45, y, h - 1.9], [x + w - 0.45, y, h - 1.9], [x + w - 0.45, y, h - 0.6], [x + 0.45, y, h - 0.6]] as V3[];
+  return [...box(x, 0, 0, w, y, h), face('groove', [...win, win[0]])];
+};
+const OPEN: V3 = [0, OUT, 0];
+const BOUNCE = 0.35; // about 4px at this size
 export const lvmMachine: Figure = {
   name: 'lvm-machine',
   title: 'Registers, and memory written once',
-  desc: 'Two registers, pc and fp, stand beside a row of eight memory cells drawn as drawers, the running example’s memory. SET writes the value 6 into cell g², and that drawer locks: memory is written once. A second write to the same cell comes down and is turned back: once a cell is set, an instruction can only check it.',
+  desc: 'Two registers, pc and fp, stand as columns with readout windows beside a cabinet of eight drawers, the running example’s memory cells g⁰ to g⁷, each with a latch. The drawer of cell g² stands open. SET writes the value 6 into it: the drawer slides in and its latch drops, so memory is written once. A second write comes at the same drawer, bounces back and stops: once a cell is set, an instruction can only check it.',
   parts: [
-    { id: 'pc', faces: box(-8.2, DY, 0, 3, DD, 4), label: 'pc, the program counter: the address of the next instruction' },
-    { id: 'fp', faces: box(-4.6, DY, 0, 3, DD, 4), label: 'fp, the frame pointer: the base of the current function’s cells' },
-    ...Array.from({ length: 8 }, (_, i): Part => ({ id: `m${i}`, faces: drawer(i), label: `Memory cell g${SUP[i]}` })),
-    { id: 'v1', faces: tokenFaces, label: 'The value 6, written by SET' },
-    { id: 'v2', faces: tokenFaces, label: 'A second write to cell g²' },
-    { id: 'lock', faces: lockFaces, label: 'Written once: fixed for the whole run' },
+    { id: 'pc', faces: register(-7), label: 'pc, the program counter: the address of the next instruction' },
+    { id: 'fp', faces: register(-3.7), label: 'fp, the frame pointer: the base of the current function’s cells' },
+    { id: 'cab', faces: cabFront(), label: 'Memory: eight cells, g⁰ to g⁷' },
+    { id: 'm2f', faces: frontFaces, label: 'Memory cell g²' },
+    { id: 'm2', faces: drawerFaces, label: 'Memory cell g²' },
+    { id: 'v1', faces: valueFaces, label: 'The value 6, written by SET' },
+    { id: 'lock', faces: latchFaces, label: 'Written once: fixed for the whole run' },
+    { id: 'v2', faces: knock, label: 'A second write to cell g²' },
   ],
-  bounds: [...corners(-8.2, DY, 0, dx(7) + DW + 8.2, DD + 0.6, 4), ...corners(dx(CELL), DY, 0, DW, DD, DH + 1.4 + 9)],
-  rest: { label: 'Two registers, pc and fp, and eight memory cells, all unset', hide: ['v1', 'v2', 'lock'], move: { v1: HIGH, v2: HIGHER, lock: up(2) } },
-  focus: 'm2',
+  rest: { label: 'Two registers, pc and fp, and eight memory cells, all unset', hide: ['v1', 'v2', 'lock', 'm2f'], move: { m2: OPEN, v1: [0, OUT, 4], v2: [0, 3.5, 0], lock: up(0.8) } },
+  focus: 'cab',
   play: [
-    { label: 'SET writes 6 into cell g²', hide: ['v2', 'lock'], move: { v2: HIGHER, lock: up(2) }, lit: ['v1'], ms: 750 },
-    { label: 'The cell locks: memory is written once, and fixed for the whole run', hide: ['v2'], move: { v2: HIGHER }, lit: ['lock'], ms: 550 },
-    { label: 'A second write to cell g² comes down', move: { v2: up(3.2) }, lit: ['v2'], ms: 700 },
-    { label: 'It is refused: once a cell is set, an instruction can only check it', hide: ['v2'], move: { v2: HIGHER }, lit: ['lock'], ms: 700 },
+    { label: 'SET writes 6 into cell g²', hide: ['v2', 'lock', 'm2f'], move: { m2: OPEN, v1: OPEN, v2: [0, 3.5, 0], lock: up(0.8) }, lit: ['v1'], ms: 700 },
+    { label: 'The drawer slides in and its latch drops: memory is written once', hide: ['v1', 'v2', 'm2'], move: { v2: [0, 3.5, 0] }, lit: ['lock'], ms: 650 },
+    { label: 'A second write to cell g² comes at the drawer', move: {}, hide: ['v1', 'm2'], lit: ['v2'], ms: 600 },
+    { label: 'It bounces back and stops: once a cell is set, an instruction can only check it', move: { v2: [0, BOUNCE, 0] }, hide: ['v1', 'm2'], lit: ['lock'], ms: 300 },
   ],
   caption: 'Memory is written once. After that, an instruction can only check it.',
   status: { brief: 'leanvm' },
 };
 
 // ---------------------------------------------------------------------------------------------
-// Section 6, "The bus": push tokens (cubes) and pull tokens (flat tiles) ride a conveyor into a tray,
-// where each push meets the pull with the same tuple and both cancel: the tray ends empty. Stage 2
-// runs again with one forged tile, which is left behind; the error lamp lights.
+// Section 6, "The bus": a conveyor loop carries push tokens (raised blocks) and pull tokens (recessed
+// slots, plates with a slot cut in) into a tray, where each push meets the pull with the same tuple and
+// both cancel: the tray ends empty. Stage 2 runs again with one forged block, which nothing pulls: it
+// is left behind in the tray and stays lit.
 const BL = 30, BW = 7, BT = 2.6; // belt length, width, top
 const TX = 31, SLOT = 3.25, NSLOT = 4;
 const slotC = (k: number) => TX + SLOT * (k + 0.5);
 const push = (cx: number) => box(cx - 0.9, 1.0, BT, 1.8, 1.8, 1.8);
-const pull = (cx: number) => box(cx - 1.2, 3.9, BT, 2.4, 2.4, 0.5);
+const pull = (cx: number): Face[] => [
+  ...box(cx - 1.2, 3.9, BT, 2.4, 2.4, 0.3),
+  face('ring', [[cx - 0.7, 4.4, BT + 0.3], [cx + 0.7, 4.4, BT + 0.3], [cx + 0.7, 5.8, BT + 0.3], [cx - 0.7, 5.8, BT + 0.3]]),
+];
 const PAIRS = [{ p: 3, q: 7 }, { p: 11, q: 15 }, { p: 19, q: 23 }];
 const FORGED = 27;
 const tokens = (set: string): (Part & { to: V3 })[] =>
@@ -64,23 +92,28 @@ const tokens = (set: string): (Part & { to: V3 })[] =>
     { id: `${set}q${k}`, faces: pull(q), label: 'A pull: a tuple a row takes off the bus', to: X(slotC(k) - q) },
   ]);
 const setA = tokens('a');
-const setB = [...tokens('b'), { id: 'forged', faces: pull(FORGED), label: 'A forged tuple: a read nothing wrote', to: X(slotC(3) - FORGED) }];
+const setB = [...tokens('b'), { id: 'forged', faces: push(FORGED), label: 'A forged tuple: nothing pulls it', to: X(slotC(3) - FORGED) }];
 const idsA = setA.map((t) => t.id), idsB = setB.map((t) => t.id);
 const inTray = (set: (Part & { to: V3 })[]) => Object.fromEntries(set.map((t) => [t.id, t.to]));
 const trayGrooves = Array.from({ length: NSLOT - 1 }, (_, k) => line([TX + SLOT * (k + 1), 0, BT], [TX + SLOT * (k + 1), BW, BT])).join('');
+// The loop: the belt's top run, its return run underneath, and a roller at each end.
+const belt: Face[] = [
+  ...box(0.8, 0.4, 0.3, BL - 1.6, BW - 0.8, 0.5),
+  ...disc(1.4, BW / 2, 0, 1.3, 0.5),
+  ...box(0, 0, 1.8, BL, BW, 0.8),
+  { k: 'groove', d: Array.from({ length: 6 }, (_, i) => line([(i + 1) * 5, 0, BT], [(i + 1) * 5, BW, BT])).join('') },
+];
 export const lvmBus: Figure = {
   name: 'lvm-bus',
   readout: {},
   title: 'The bus balances, or it does not',
-  desc: 'A conveyor carries push tokens, drawn as cubes, and pull tokens, drawn as flat tiles, into a tray at its end. In the tray each push lands beside the pull with the same tuple, and the pair cancels: the tray ends empty, and the bus balances. Stage 2 runs the same conveyor with one forged tile, a false read that nothing seeds. Every other pair cancels, the forged tile is left behind in the tray, and the error lamp lights.',
+  desc: 'A conveyor loop carries push tokens, drawn as raised blocks, and pull tokens, drawn as plates with a recessed slot, into a tray at its end. In the tray each push lands beside the pull with the same tuple, and the pair cancels: the tray ends empty, and the bus balances. Stage 2 runs the same loop with one forged block that nothing pulls. Every other pair cancels, and the forged block is left behind in the tray, lit.',
   parts: [
-    { id: 'belt', faces: [...box(2, BW / 2 - 0.6, 0, 1.2, 1.2, 1.8), ...box(BL - 3.2, BW / 2 - 0.6, 0, 1.2, 1.2, 1.8), ...box(0, 0, 1.8, BL, BW, 0.8), { k: 'groove', d: Array.from({ length: 6 }, (_, i) => line([(i + 1) * 5, 0, BT], [(i + 1) * 5, BW, BT])).join('') }], label: 'The bus: every row’s pushes and pulls' },
+    { id: 'belt', faces: belt, label: 'The bus: every row’s pushes and pulls' },
     { id: 'tray', faces: [...box(TX, 0, 0, SLOT * NSLOT, BW, BT), { k: 'groove', d: trayGrooves }], label: 'The tray: matching pushes and pulls cancel' },
     ...setA.map(({ to: _to, ...p }) => p),
     ...setB.map(({ to: _to, ...p }) => p),
-    { id: 'error', faces: box(TX + SLOT * NSLOT + 1.5, 2.3, 0, 2.4, 2.4, 4.4), label: 'The error lamp: a tuple without a partner' },
   ],
-  bounds: corners(0, 0, 0, TX + SLOT * NSLOT + 4, BW, 4.6),
   rest: { label: 'Rows push tuples on; others pull them off', hide: idsB },
   focus: 'tray',
   play: [
@@ -88,41 +121,48 @@ export const lvmBus: Figure = {
     { label: 'Tray empty: the bus balances', move: inTray(setA), hide: [...idsA, ...idsB], lit: ['tray'], ms: 500 },
     { label: 'Again, with one forged tuple', move: inTray(setA), hide: idsA, lit: ['forged'], ms: 400 },
     { label: 'The pairs ride to the end', move: { ...inTray(setA), ...inTray(setB) }, hide: idsA, lit: ['forged'], ms: 1000 },
-    { label: 'One tile left: the bus does not balance', move: { ...inTray(setA), ...inTray(setB) }, hide: [...idsA, ...idsB.filter((id) => id !== 'forged')], lit: ['error'], ms: 500 },
+    { label: 'One block left: the bus does not balance', move: { ...inTray(setA), ...inTray(setB) }, hide: [...idsA, ...idsB.filter((id) => id !== 'forged')], lit: ['forged'], ms: 500 },
   ],
   stages: [
     { label: 'Honest run: the tray ends empty', state: 1 },
-    { label: 'One forged tuple: the error lights', state: 4 },
+    { label: 'One forged tuple: one block stays', state: 4 },
   ],
   caption: 'Every push meets its pull. One forged tuple, and the bus does not balance.',
   status: { brief: 'leanvm' },
 };
 
 // ---------------------------------------------------------------------------------------------
-// Section 9, "Committing to the tables": the columns of Figure 24 (heights 8, 8, 4, 2, 2 and 1) slide
-// end to end into one vector of 32, largest first, padded with zeros; then a hash tree draws up to one
-// root. The tree is drawn straight over the vector, a simplification: leanVM first encodes the vector
-// in 64 lanes and builds its Merkle tree over the columns of that matrix (Figure 27).
-const C = 1.2, RY = 1.8;
+// Section 9, "Committing to the tables": the columns of Figure 24 (heights 8, 8, 4, 2, 2 and 1) stand
+// as slabs, one row each, one cell per value. They slide end to end onto one rail, largest first,
+// padded with zeros to 32; then a hash tree grows up from the vector to one root. The tree is drawn
+// straight over the vector, a simplification: leanVM first encodes the vector in 64 lanes and builds
+// its Merkle tree over the columns of that matrix (Figure 27).
+const C = 1.2, RY = 1.8, SH = 1.6, ST = 0.6; // cell width, row pitch, slab height and thickness
 const HEIGHTS = [8, 8, 4, 2, 2, 1];
 const OFFS = [0, 8, 16, 20, 22, 24];
 const VY = HEIGHTS.length * RY;
 const N = 32, USED_CELLS = 25;
 const S = 1.2; // node size
-const LZ = [2.4, 5.0, 7.6, 10.2];
-const node = (cx: number, z: number) => box(cx - S / 2, VY + C / 2 - S / 2, z, S, S, S);
+const LZ = [3.0, 5.6, 8.2, 10.8];
+const standingSlab = (x: number, y: number, cells: number, h = SH): Face[] => [
+  ...box(x, y, 0, cells * C, ST, h),
+  { k: 'line', d: Array.from({ length: cells - 1 }, (_, i) => line([x + (i + 1) * C, y + ST, 0], [x + (i + 1) * C, y + ST, h])).join('') },
+];
+const node = (cx: number, z: number) => box(cx - S / 2, VY + ST / 2 - S / 2, z, S, S, S);
 const level = (l: number) => Array.from({ length: 8 >> l }, (_, k) => ((4 << l) * k + (2 << l)) * C);
-const rod = (cx: number, z0: number, px: number, z1: number) => line([cx, VY + C / 2, z0], [px, VY + C / 2, z1]);
+const rod = (cx: number, z0: number, px: number, z1: number) => line([cx, VY + ST / 2, z0], [px, VY + ST / 2, z1]);
 const rodsUp = (l: number) => level(l).map((cx, k) => rod(cx, LZ[l] + S, level(l + 1)[k >> 1], LZ[l + 1])).join('');
-const stems = level(0).map((cx) => rod(cx, 0.8, cx, LZ[0])).join('');
+const stems = level(0).map((cx) => rod(cx, SH, cx, LZ[0])).join('');
 const treeIds = ['L0', 'L1', 'L2', 'root'];
+const onRail = Object.fromEntries(OFFS.map((o, r) => [`c${r}`, [o * C, VY - r * RY, 0] as V3]));
 export const lvmCommit: Figure = {
   name: 'lvm-commit',
   title: 'Columns into one vector, one root',
-  desc: 'Six table columns of heights 8, 8, 4, 2, 2 and 1 lie in rows, as in the draft’s Figure 24. They slide end to end into one vector, largest first, each starting at a multiple of its own height, and zeros pad it to 32. Then a hash tree draws up from the vector, pair by pair, to a single root: the commitment. The tree is simplified: leanVM first encodes the vector in 64 lanes and builds its Merkle tree over the columns of that matrix.',
+  desc: 'Six table columns of heights 8, 8, 4, 2, 2 and 1 stand as slabs, one cell per value, as in the draft’s Figure 24. They slide end to end onto one rail, largest first, each starting at a multiple of its own height, and low zero cells pad the vector to 32. Then a hash tree grows up from the vector, pair by pair, to a single root: the commitment. The tree is simplified: leanVM first encodes the vector in 64 lanes and builds its Merkle tree over the columns of that matrix.',
   parts: [
-    ...HEIGHTS.map((h, r): Part => ({ id: `c${r}`, faces: tileGrid(0, r * RY, 0, h, 1, C, 0.8), label: `A column of ${h} value${h > 1 ? 's' : ''}` })),
-    { id: 'zeros', faces: tileGrid(USED_CELLS * C, VY, 0, N - USED_CELLS, 1, C, 0.3), label: `Zeros, padding the vector to ${N}` },
+    { id: 'rail', faces: [rails([-0.6, VY + ST / 2, 0], [N * C + 0.6, VY + ST / 2, 0], 1.4)] },
+    ...HEIGHTS.map((h, r): Part => ({ id: `c${r}`, faces: standingSlab(0, r * RY, h), label: `A column of ${h} value${h > 1 ? 's' : ''}` })),
+    { id: 'zeros', faces: standingSlab(USED_CELLS * C, VY, N - USED_CELLS, 0.5), label: `Zeros, padding the vector to ${N}` },
     { id: 'r0', faces: [{ k: 'draw', d: stems + rodsUp(0) }] },
     { id: 'r1', faces: [{ k: 'draw', d: rodsUp(1) + rodsUp(2) }] },
     { id: 'L0', faces: level(0).flatMap((cx) => node(cx, LZ[0])), label: 'Hashes of the data' },
@@ -130,14 +170,13 @@ export const lvmCommit: Figure = {
     { id: 'L2', faces: level(2).flatMap((cx) => node(cx, LZ[2])), label: 'Each node hashes its two children' },
     { id: 'root', faces: node(level(3)[0], LZ[3]), label: 'The root: 32 bytes, the commitment' },
   ],
-  bounds: [...corners(0, 0, 0, N * C, VY + C, 0.8), ...corners(0, VY, 0, N * C, C, LZ[3] + S)],
   rest: { label: 'Table columns of heights 8, 8, 4, 2, 2 and 1', hide: ['zeros', ...treeIds], draw: { r0: 0, r1: 0 } },
   focus: 'root',
   play: [
     { label: 'Each slides to its place, largest first: each starts at a multiple of its own height', move: Object.fromEntries(OFFS.map((o, r) => [`c${r}`, X(o * C)])), hide: ['zeros', ...treeIds], draw: { r0: 0, r1: 0 }, ms: 800 },
-    { label: `End to end, padded with zeros: one vector of ${N}`, move: Object.fromEntries(OFFS.map((o, r) => [`c${r}`, [o * C, VY - r * RY, 0] as V3])), hide: treeIds, draw: { r0: 0, r1: 0 }, ms: 800 },
-    { label: 'A hash tree draws up from the vector, pair by pair', move: Object.fromEntries(OFFS.map((o, r) => [`c${r}`, [o * C, VY - r * RY, 0] as V3])), hide: ['L2', 'root'], draw: { r0: 1, r1: 0 }, ms: 700 },
-    { label: 'One root: the 32-byte commitment to every column', move: Object.fromEntries(OFFS.map((o, r) => [`c${r}`, [o * C, VY - r * RY, 0] as V3])), draw: { r0: 1, r1: 1 }, lit: ['root'], ms: 700 },
+    { label: `End to end on one rail, padded with zeros: one vector of ${N}`, move: onRail, hide: treeIds, draw: { r0: 0, r1: 0 }, stagger: true, ms: 700 },
+    { label: 'A hash tree grows up from the vector, pair by pair', move: onRail, hide: ['L2', 'root'], draw: { r0: 1, r1: 0 }, ms: 700 },
+    { label: 'One root: the 32-byte commitment to every column', move: onRail, draw: { r0: 1, r1: 1 }, lit: ['root'], ms: 700 },
   ],
   caption: 'Every column goes into one vector, and one root commits to all of it.',
   status: { brief: 'leanvm' },
@@ -186,7 +225,6 @@ export const lvmKeccak: Figure = {
     { id: 'rail', faces: slab(0, TRY, 0, TRL, 1.2, 0.3), label: `Rounds: ${ROUNDS} per permutation` },
     ...Array.from({ length: ROUNDS }, (_, k): Part => ({ id: `r${k}`, faces: box((TRL * k) / ROUNDS + 0.06, TRY + 0.25, 0.3, TRL / ROUNDS - 0.12, 0.7, 0.5) })),
   ],
-  bounds: [...corners(-KP, -KP, 0, 7 * KP, 7 * KP, KH), ...corners(0, TRY, 0, TRL, 1.2, 0.3)],
   rest: { label: `25 lanes of 64 bits: 1,600 bits`, hide: [...dupIds, ...roundIds] },
   focus: 'k00',
   play: [
@@ -212,23 +250,24 @@ const fmt = (n: number) => n.toLocaleString('en-US');
 const SP = 11, SW = 4, FZ = 0.6, SLOT_Y = 6;
 const HS = 16 / 7740;
 const sx = (i: number) => i * SP;
-const sig = (i: number, bytes: number) => box(sx(i), SLOT_Y, FZ, SW, SW, bytes * HS);
-const ASIDE = Y(-SLOT_Y);
+// A signature is a thin standing sheet with a notched top edge, as on /transition/.
+const sig = (i: number, bytes: number) => sheetUp(sx(i), SLOT_Y + SW / 2 - 0.15, FZ, SW, bytes * HS, 0.3);
+const ASIDE = up(10); // the old part lifts out along z
 const DROP_IN = up(3);
 const daX = sx(2);
 const daTree = [line([daX + 1, SLOT_Y + 2, FZ + 0.6], [daX + 2, SLOT_Y + 2, FZ + 3.2]), line([daX + 3, SLOT_Y + 2, FZ + 0.6], [daX + 2, SLOT_Y + 2, FZ + 3.2])].join('');
 const SWAPS = [
-  { old: 'bls', neu: 'xmss', aside: 'BLS (consensus) steps aside: 96 bytes', in: `BLS → leanXMSS: 96 → ${fmt(2404)} bytes` },
-  { old: 'ecdsa', neu: 'sphincs', aside: 'ECDSA (transactions) steps aside: 65 bytes', in: `ECDSA → leanSPHINCS: 65 → ${fmt(7740)} bytes` },
-  { old: 'kzg', neu: 'da', aside: 'KZG (blob data) steps aside', in: 'KZG → LeanDA: 128 KiB per blob, not to scale' },
+  { old: 'bls', neu: 'xmss', aside: 'BLS (consensus) lifts out: 96 bytes', in: `BLS → leanXMSS: 96 → ${fmt(2404)} bytes` },
+  { old: 'ecdsa', neu: 'sphincs', aside: 'ECDSA (transactions) lifts out: 65 bytes', in: `ECDSA → leanSPHINCS: 65 → ${fmt(7740)} bytes` },
+  { old: 'kzg', neu: 'da', aside: 'KZG (blob data) lifts out', in: 'KZG → LeanDA: 128 KiB per blob, not to scale' },
 ];
-// Cumulative: swaps before n are done; swap n has its old piece aside, and its new piece in (or, at
+// Cumulative: swaps before n are done; swap n has its old piece lifted out, and its new piece in (or, at
 // the half step, still waiting above); swaps after n have not started.
 const swapState = (n: number, half: boolean): State => {
   const move: Record<string, V3> = {};
   const hide: string[] = [];
   SWAPS.forEach((s, i) => {
-    if (i <= n) move[s.old] = ASIDE;
+    if (i <= n) { move[s.old] = ASIDE; if (i < n || !half) hide.push(s.old); }
     if (i > n || (i === n && half)) { move[s.neu] = DROP_IN; hide.push(s.neu); }
   });
   const s = SWAPS[n];
@@ -238,7 +277,7 @@ export const lvmSwaps: Figure = {
   name: 'lvm-swaps',
   readout: {},
   title: 'Three swaps for Ethereum',
-  desc: `Three pairs on one floor. BLS, 96 bytes, steps aside for leanXMSS, ${fmt(2404)} bytes; ECDSA, 65 bytes, steps aside for leanSPHINCS, ${fmt(7740)} bytes. These four are bars to scale by height on one shared scale. Third, KZG, drawn as a round seal, steps aside for LeanDA, drawn as a grid of encoded cells under a small hash tree, 128 KiB per blob. The draft gives no size for KZG, so that pair is not to scale and implies no ratio.`,
+  desc: `Three pairs on one floor. Each old part lifts out and its replacement drops in. BLS, 96 bytes, gives way to leanXMSS, ${fmt(2404)} bytes; ECDSA, 65 bytes, to leanSPHINCS, ${fmt(7740)} bytes. These four are standing signature sheets, to scale by height on one shared scale. Third, KZG, drawn as a round seal, gives way to LeanDA, drawn as a grid of encoded cells under a small hash tree, 128 KiB per blob. The draft gives no size for KZG, so that pair is not to scale and implies no ratio.`,
   parts: [
     { id: 'floor', faces: slab(-1.5, -1.5, 0, 2 * SP + SW + 3, SLOT_Y + SW + 3, FZ) },
     { id: 'bls', faces: sig(0, 96), label: 'BLS (consensus): 96 bytes' },
@@ -248,7 +287,6 @@ export const lvmSwaps: Figure = {
     { id: 'kzg', faces: disc(daX + SW / 2, SLOT_Y + SW / 2, FZ, 1.8, 0.8), label: 'KZG (blob data): no size in the draft' },
     { id: 'da', faces: [...tileGrid(daX, SLOT_Y, FZ, 4, 4, 1, 0.6), { k: 'line', d: daTree }, ...box(daX + 1.5, SLOT_Y + 1.5, FZ + 3.2, 1, 1, 1)], label: 'LeanDA: 128 KiB per blob, not to scale' },
   ],
-  bounds: [...corners(-1.5, -1.5, 0, 2 * SP + SW + 3, SLOT_Y + SW + 3, FZ), ...corners(sx(1), SLOT_Y, 0, SW, SW, FZ + 7740 * HS + 1)],
   rest: { label: 'Today: BLS, 96 bytes; ECDSA, 65 bytes; KZG', hide: ['xmss', 'sphincs', 'da'], move: { xmss: DROP_IN, sphincs: DROP_IN, da: DROP_IN } },
   focus: 'sphincs',
   play: [swapState(0, true), swapState(0, false), swapState(1, true), swapState(1, false), swapState(2, true), swapState(2, false)],

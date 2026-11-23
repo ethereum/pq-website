@@ -1,6 +1,6 @@
 // Frame transactions (explainer header): a transaction as a stack of slabs, one per frame. The check
-// frame on top carries the two lamps; they light when it approves.
-import { box, line, corners } from '../lib/iso';
+// frame on top carries the two lamps, small discs on its top face; they light when it approves.
+import { box, line, disc } from '../lib/iso';
 import { up, type Figure, type Part } from './types';
 
 const W = 26, D = 18, T = 2.2, G = 0.8;
@@ -20,15 +20,14 @@ export const frames: Figure = {
   caption: 'A transaction becomes a list of frames; a check approves the rest.',
   status: { brief: 'eip8141' },
   title: 'A frame transaction',
-  desc: 'A frame transaction drawn as a stack of three thin slabs, one per frame, with two small lamps on top. It separates into a check frame above two act frames, the lamps light when the check approves, and then the act frames run.',
+  desc: 'A frame transaction drawn as a stack of three thin slabs, one per frame, with two small round lamps on top. It separates into a check frame above two act frames, the lamps light when the check approves, and then the act frames run.',
   parts: [
     slab('act2', 0, false, 'Act frame: acts as the sender'),
     slab('act1', T + G, false, 'Act frame: acts as the sender'),
     slab('check', top, true, 'Check frame: reads, changes nothing'),
-    { id: 'lamp1', faces: box(8, 6, top + T, 3, 3, 2.6), label: 'Lamp: may act as the sender' },
-    { id: 'lamp2', faces: box(15, 6, top + T, 3, 3, 2.6), label: 'Lamp: fee payer' },
+    { id: 'lamp1', faces: disc(9.5, 7.5, top + T, 2, 0.8), label: 'Lamp: may act as the sender' },
+    { id: 'lamp2', faces: disc(16.5, 7.5, top + T, 2, 0.8), label: 'Lamp: fee payer' },
   ],
-  bounds: corners(0, 0, 0, W, D, top + T + 2.6 + 12),
   rest: { label: 'A frame transaction: one slab per frame, two lamps on top' },
   preview: { label: 'Apart: one check frame above, two act frames below', move: { check: up(6), lamp1: up(6), lamp2: up(6), act1: up(2.5) } },
   play: [
