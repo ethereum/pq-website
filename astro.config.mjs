@@ -1,12 +1,18 @@
 import { defineConfig } from 'astro/config';
 import tailwind from '@astrojs/tailwind';
 import sitemap from '@astrojs/sitemap';
+import mdx from '@astrojs/mdx';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 import serviceWorker from './integrations/service-worker.mjs';
 
 export default defineConfig({
   site: 'https://pq.ethereum.org',
+  // Explainers are MDX; their math is rendered to HTML at build time, so no math engine runs in the browser.
+  markdown: { remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] },
   integrations: [
     tailwind(),
+    mdx(),
     sitemap({
       filter: (page) => !page.includes('/design') && !/\/(record|resources)\/$/.test(page),
     }),

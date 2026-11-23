@@ -1,0 +1,71 @@
+---
+// Explainers index: one row per explainer with its figure, what you need first and reading time.
+import { getCollection } from 'astro:content';
+import MissionLayout from '../../layouts/MissionLayout.astro';
+import PageHeader from '../../components/pqai/PageHeader.astro';
+import EndNote from '../../components/pqai/EndNote.astro';
+import IsoFigure from '../../components/explainer/iso/IsoFigure.astro';
+
+const explainers = (await getCollection('explainers')).sort((a, b) => a.data.order - b.data.order);
+// Announced but not yet written. Shown as "Coming", with no link.
+const COMING = [
+  {
+    id: 'hash-based-signatures',
+    title: 'Hash-based signatures: leanPCS, SPHINCS and XMSS',
+    statement: 'How a signature can rest on nothing but a hash function, and why that survives a quantum computer.',
+    need: 'What a hash function is.',
+    figure: 'tree' as const,
+  },
+];
+---
+
+<MissionLayout
+  title="Explainers | Mission PQAI | pq.ethereum.org"
+  description="Illustrated explainers on the pieces of Ethereum's post-quantum transition: frame transactions, leanVM and hash-based signatures."
+  activeNav="learn"
+>
+  <PageHeader page="learn" />
+
+  <section class="py-14 md:py-20" aria-labelledby="h-list">
+    <div class="max-w-wide mx-auto px-5 md:px-8">
+      <h2 id="h-list" class="sr-only">All explainers</h2>
+      <ol class="list-none border-t-2 border-text">
+        {explainers.map((e) => (
+          <li class="border-b border-line fade-in">
+            <a href={`/learn/${e.id}/`} class="ex-row grid gap-x-10 gap-y-4 py-8 no-underline group md:grid-cols-[200px_minmax(0,1fr)_180px] items-center">
+              <span class="ex-thumb"><IsoFigure name={e.data.figure} still /></span>
+              <span class="min-w-0">
+                <span class="block font-serif text-[26px] md:text-[32px] leading-[1.15] tracking-[-0.01em] group-hover:underline underline-offset-4">{e.data.title}</span>
+                <span class="block font-body-serif text-[17px] leading-[1.6] text-text-secondary mt-2">{e.data.statement}</span>
+                <span class="block font-body-serif text-[15px] leading-[1.6] mt-3"><span class="pq-label mr-2">You need</span>{e.data.need}</span>
+              </span>
+              <span class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary grid gap-1 md:justify-items-end">
+                <span>{e.data.minutes} min read</span>
+                <span class="border border-text text-text px-1.5 py-px justify-self-start md:justify-self-end">{e.data.status}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+        {COMING.map((c) => (
+          <li class="border-b border-line border-dashed fade-in" id={c.id}>
+            <div class="ex-row grid gap-x-10 gap-y-4 py-8 md:grid-cols-[200px_minmax(0,1fr)_180px] items-center">
+              <span class="ex-thumb"><IsoFigure name={c.figure} still /></span>
+              <span class="min-w-0">
+                <span class="block font-serif text-[26px] md:text-[32px] leading-[1.15] tracking-[-0.01em] text-text-secondary">{c.title}</span>
+                <span class="block font-body-serif text-[17px] leading-[1.6] text-text-secondary mt-2">{c.statement}</span>
+                <span class="block font-body-serif text-[15px] leading-[1.6] mt-3 text-text-secondary"><span class="pq-label mr-2">You need</span>{c.need}</span>
+              </span>
+              <span class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary md:justify-self-end">Coming</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <EndNote>Each explainer is a draft under review by its author. Numbers in them are carried as written until the author confirms them.</EndNote>
+    </div>
+  </section>
+</MissionLayout>
+
+<style>
+  .ex-thumb { display: block; width: 100%; max-width: 200px; }
+  @media (max-width: 767px) { .ex-thumb { max-width: 160px; } }
+</style>

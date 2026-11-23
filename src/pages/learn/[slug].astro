@@ -1,0 +1,151 @@
+---
+// One explainer. Prose and figures come from src/content/explainers/<slug>.mdx; each explainer's
+// interactive figures are drawn by src/components/explainer/<slug>/Figures.astro.
+import 'katex/dist/katex.min.css';
+import '../../styles/explainer.css';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import MissionLayout from '../../layouts/MissionLayout.astro';
+import BriefChip from '../../components/pqai/BriefChip.astro';
+import EndNote from '../../components/pqai/EndNote.astro';
+import IsoFigure from '../../components/explainer/iso/IsoFigure.astro';
+import { pqai, fmtDate } from '../../lib/pqai';
+import { related } from '../../lib/announcements';
+
+export async function getStaticPaths() {
+  const all = await getCollection('explainers');
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+interface Props { entry: CollectionEntry<'explainers'> }
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+
+// The numbered sections, read from the <Section n={…} id="…" title="…"> tags in the MDX.
+// A long explainer may split its prose into partials in src/content/explainers/_<slug>/, imported by
+// the main file; their sections are read too, in file-name order.
+const partials = import.meta.glob<string>('../../content/explainers/_*/*.mdx', { query: '?raw', import: 'default', eager: true });
+const partialText = Object.keys(partials).filter((k) => k.includes(`/_${entry.id}/`)).sort().map((k) => partials[k]).join('\n');
+const sections = [...`${entry.body ?? ''}\n${partialText}`.matchAll(/<Section\s+n=\{(\d+)\}\s+id="([^"]+)"\s+title="([^"]+)"/g)].map((m) => ({
+  n: Number(m[1]),
+  id: m[2],
+  title: m[3],
+}));
+sections.forEach((s, i) => {
+  if (s.n !== i + 1) throw new Error(`${entry.id}.mdx: section "${s.id}" is numbered ${s.n}, expected ${i + 1}`);
+});
+
+const { R } = await pqai();
+for (const id of d.briefs) if (!R[id]) throw new Error(`${entry.id}.mdx: unknown brief "${id}"`);
+const posts = d.announce.length ? await related(d.announce) : [];
+
+const figureScripts = import.meta.glob<{ default: unknown }>('../../components/explainer/*/Figures.astro', { eager: true });
+const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.astro`]?.default as ((props: object) => unknown) | undefined;
+---
+
+<MissionLayout
+  title={`${d.title} | Explainers | pq.ethereum.org`}
+  description={d.statement}
+  activeNav="learn"
+  noindex={d.noindex}
+  sections={[{ id: 'start', label: 'Start' }, ...sections.map((s) => ({ id: s.id, label: `${s.n} ${s.title}` })), { id: 'reading', label: 'Further reading' }]}
+>
+  <header class="page-hero w-full px-6 lg:px-12 pt-12 md:pt-16 lg:pt-20 pb-10 md:pb-14" data-hide-side id="start">
+    <div class="grid gap-8 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_var(--il)] items-center fade-in">
+      <div class="min-w-0">
+        <p class="font-mono text-mono-sm tracking-[0.2em] uppercase text-text-secondary mb-5"><a href="/learn/" class="no-underline hover:underline">Explainer</a></p>
+        <h1 class="ex-title font-serif font-normal leading-[0.98] tracking-[-0.02em] mb-6">{d.title}</h1>
+        <p class="font-body-serif text-[20px] md:text-[22px] leading-[1.5] max-w-[720px]">{d.statement}</p>
+        <p class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary mt-6">
+          <span class="border border-text text-text px-1.5 py-px mr-2">{d.status}</span>
+          {d.author && <span class="mr-2">By {d.author} ·</span>}
+          <span>{fmtDate(d.date)}</span>
+        </p>
+      </div>
+      <div class="ex-hero-fig max-lg:order-first"><IsoFigure name={d.figure} /></div>
+    </div>
+  </header>
+  <hr />
+
+  <div class="max-w-content mx-auto px-5 md:px-8 pt-12 md:pt-16 ex-prose">
+    <div class="grid gap-6 md:grid-cols-2 border-y border-line py-6 mb-10">
+      <div>
+        <p class="pq-label mb-2">You need</p>
+        <p class="font-body-serif text-[16px] leading-[1.65] !mb-0">{d.need}</p>
+      </div>
+      <div>
+        <p class="pq-label mb-2">You will learn</p>
+        <p class="font-body-serif text-[16px] leading-[1.65] !mb-0">{d.learn}</p>
+      </div>
+    </div>
+
+    <nav aria-label="Sections" class="mb-4 lg:hidden">
+      <p class="pq-label mb-2">Sections</p>
+      <ol class="!list-none !pl-0 grid gap-1 font-body-serif text-[16px]">
+        {sections.map((s) => <li class="grid grid-cols-[2rem_minmax(0,1fr)]"><span class="font-mono text-mono-sm text-text-secondary">{s.n}</span><a href={`#${s.id}`}>{s.title}</a></li>)}
+      </ol>
+    </nav>
+
+    {d.caveat && <EndNote>{d.caveat}</EndNote>}
+
+    <Content />
+
+    {d.briefs.length > 0 && (
+      <div class="mt-10">
+        <p class="pq-label mb-3">Briefs on this site</p>
+        <div class="flex flex-wrap gap-1.5">{d.briefs.map((id) => <BriefChip id={id} />)}</div>
+      </div>
+    )}
+
+    <section class="mt-12 border-t border-line pt-6" aria-label="Related announcement" data-related-announcement>
+      <p class="pq-label mb-3">Related announcement</p>
+      {posts.length ? (
+        <ul class="!list-none !pl-0 grid gap-2">
+          {posts.map((p) => (
+            <li class="!block"><a href={p.url} target="_blank" rel="noopener" class="font-body-serif text-[17px] font-semibold">{p.title}</a> <span class="font-mono text-mono-xs uppercase tracking-[0.12em] text-text-secondary">{fmtDate(p.date)}, Ethereum Foundation blog</span></li>
+          ))}
+        </ul>
+      ) : (
+        <p class="font-body-serif text-[16px] text-text-secondary !mb-0">None yet. When a PQAI post on the Ethereum Foundation blog covers this topic, it is linked here.</p>
+      )}
+    </section>
+
+    <p class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary mt-10">
+      {d.status}{d.author ? ` · ${d.author}` : ''} · {fmtDate(d.date)} · <a href="/learn/">All explainers</a>
+    </p>
+  </div>
+
+  <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="ex-dots" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="var(--bg)" /><circle cx="3" cy="3" r="0.9" fill="var(--text-secondary)" /></pattern>
+    </defs>
+  </svg>
+  {Figures && <Figures />}
+</MissionLayout>
+
+<script>
+  // Folded sections open when linked to, from the side indicator, the section list or a #hash.
+  function openFor(hash: string) {
+    if (!hash || hash.length < 2) return;
+    const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+    const fold = el?.closest('details.ex-fold') as HTMLDetailsElement | null;
+    if (fold && !fold.open) {
+      fold.open = true;
+      requestAnimationFrame(() => el!.scrollIntoView());
+    }
+  }
+  openFor(location.hash);
+  addEventListener('hashchange', () => openFor(location.hash));
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+    if (a) openFor(a.getAttribute('href')!);
+  });
+</script>
+
+<style>
+  .page-hero { --il: min(30vw, 400px); }
+  .ex-title { font-size: 40px; }
+  @media (min-width: 768px) { .ex-title { font-size: 56px; } }
+  @media (min-width: 1024px) { .ex-title { font-size: clamp(56px, calc(5.4vw - 4px), 96px); } }
+  .ex-hero-fig { width: 100%; max-width: 400px; }
+  @media (max-width: 1023px) { .ex-hero-fig { max-width: 320px; } }
+</style>

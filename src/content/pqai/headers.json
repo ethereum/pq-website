@@ -5,6 +5,7 @@
   { "id": "for-you", "label": "For you", "title": "What it means for you", "statement": "Find yourself below: what the transition changes for you, what to do now, and where to read more.", "illustration": "key" },
   { "id": "events", "label": "Events", "title": "Events and calls", "statement": "Where the post-quantum work is discussed in person and in public calls, with what is coming up first.", "illustration": "merge" },
   { "id": "videos", "label": "Videos", "title": "Videos", "statement": "Talks, working calls and workshop recordings from the people doing the work.", "illustration": "grid" },
+  { "id": "learn", "label": "Explainers", "title": "Explainers", "statement": "How the pieces of the transition actually work, one illustrated explainer at a time, written to be read from the top.", "illustration": "proof" },
   { "id": "library", "label": "Library", "title": "Library", "statement": "Open-source repositories, papers and a searchable index of dated briefs, each with its sources.", "illustration": "grid" },
   { "id": "faq", "label": "FAQ", "title": "Questions and answers", "statement": "Plain answers on quantum risk, AI-era security and how Ethereum is preparing for both.", "illustration": "key" }
 ]

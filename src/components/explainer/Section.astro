@@ -1,0 +1,21 @@
+---
+// A numbered explainer section. The numbering is real: each section builds on the one before.
+// `collapsed` folds the body under its heading (long explainers); the section stays linkable, and
+// opening #id, or any element inside it, unfolds it.
+interface Props { n: number; id: string; title: string; collapsed?: boolean }
+const { n, id, title, collapsed = false } = Astro.props;
+---
+{collapsed ? (
+  <details class="ex-section ex-fold" id={id} data-ex-section={n}>
+    <summary>
+      <h2 class="ex-h2"><span class="ex-num">{n}</span>{title}</h2>
+      <span class="ex-fold-hint" aria-hidden="true"><span class="open-txt">Open</span><span class="close-txt">Close</span></span>
+    </summary>
+    <div class="ex-body"><slot /></div>
+  </details>
+) : (
+  <section class="ex-section" id={id} data-ex-section={n}>
+    <h2 class="ex-h2"><span class="ex-num">{n}</span>{title}</h2>
+    <div class="ex-body"><slot /></div>
+  </section>
+)}

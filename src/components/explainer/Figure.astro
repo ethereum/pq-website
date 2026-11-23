@@ -1,0 +1,27 @@
+---
+// A numbered explainer figure with its caption. The drawing is filled in by the explainer's figure
+// script (src/components/explainer/<slug>/figures.ts), which finds the figure by id.
+//   kind="canvas": a <canvas> sized by `aspect` (and `aspectNarrow` under 560px) for a Scene.
+//   kind="html":   the `stage` slot holds markup (an SVG, a table, controls) the script may drive.
+// `label` is the text alternative: say what the figure shows, not how it looks.
+// `hint` is the small instruction in the margin, e.g. "Play, scrub, or step with ← →".
+interface Props {
+  id: string;
+  n: number;
+  label: string;
+  kind?: 'canvas' | 'html';
+  aspect?: number;
+  aspectNarrow?: number;
+  hint?: string;
+}
+const { id, n, label, kind = 'canvas', aspect = 0.6, aspectNarrow, hint } = Astro.props;
+---
+<figure class="ex-fig" id={id} aria-labelledby={`${id}-cap`}>
+  <div class="ex-stage">
+    {kind === 'canvas' && <canvas data-aspect={aspect} data-aspect-narrow={aspectNarrow} role="img" aria-label={label} />}
+    {kind === 'html' && <div class="ex-html" role="group" aria-label={label}><slot name="stage" /></div>}
+    {hint && <p class="ex-hint">{hint}</p>}
+  </div>
+  <div class="controls"><slot name="controls" /></div>
+  <figcaption id={`${id}-cap`}><b>Figure {n}.</b> <slot /></figcaption>
+</figure>

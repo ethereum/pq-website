@@ -65,6 +65,7 @@ const code = locks.code;
         label="Execution Layer: user accounts"
         illustration="key"
         description="Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths."
+        learn={{ label: 'How it works: Frame transactions', href: '/learn/frame-transactions/' }}
         update="Since this was written, the account signature scheme has been under active comparison: hash-based leanSPHINCS and lattice-based ML-DSA were both discussed at ACDE #249."
         roadmapNote="Roadmap: PQ sig precompiles (J*) &rarr; PQ transactions &rarr; PQ sig aggregation (M*)"
       >
@@ -74,6 +75,7 @@ const code = locks.code;
         label="Consensus Layer"
         illustration="merge"
         description="Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability."
+        learn={{ label: 'How it works: leanVM', href: '/learn/leanvm/' }}
         roadmapNote="Roadmap: PQ key registry (I*) &rarr; PQ attestations + real-time CL proofs (L*) &rarr; full PQ consensus (longer term)"
       >
         {locks.bls.refs.map((id) => <BriefChip id={id} />)}

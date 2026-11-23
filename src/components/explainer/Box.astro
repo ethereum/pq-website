@@ -1,0 +1,11 @@
+---
+// Boxed definitions, rules, worked examples and warnings. Square, 1px, one ink: the kind is told by
+// its label and its line, not a colour (definition solid, rule double, example dashed, warning inverted label).
+interface Props { kind: 'definition' | 'rule' | 'theorem' | 'example' | 'warning'; title: string; n?: number | string }
+const { kind, title, n } = Astro.props;
+const NAME = { definition: 'Definition', rule: 'Rule', theorem: 'Theorem', example: 'Example', warning: 'Watch out' } as const;
+---
+<aside class:list={['ex-box', `ex-${kind}`]} aria-label={`${NAME[kind]}${n !== undefined ? ` ${n}` : ''}: ${title}`}>
+  <p class="ex-box-head"><span>{NAME[kind]}{n !== undefined && ` ${n}`}</span> · {title}</p>
+  <slot />
+</aside>

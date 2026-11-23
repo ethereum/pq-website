@@ -1,0 +1,8 @@
+---
+// A self-check question. The answer stays hidden until the reader asks for it.
+interface Props { q: string }
+---
+<details class="ex-check">
+  <summary><span class="ex-check-k">Check yourself</span> {Astro.props.q}</summary>
+  <div class="ex-answer"><slot /></div>
+</details>

@@ -19,6 +19,7 @@ export const NAV: (NavLink | NavGroup)[] = [
     children: [
       { id: 'events', label: 'Events', href: '/events/' },
       { id: 'videos', label: 'Videos', href: '/videos/' },
+      { id: 'learn', label: 'Explainers', href: '/learn/' },
       { id: 'library', label: 'Library', href: '/library/' },
     ],
   },
@@ -29,4 +30,4 @@ export const NAV: (NavLink | NavGroup)[] = [
 export const PROTOCOL_ROADMAP = { label: 'Protocol Roadmap', href: 'https://strawmap.org' };
 
 /** Pages that belong to a nav group, so the group shows as active on them. */
-export const NAV_PARENT: Record<string, string> = { events: 'content', videos: 'content', library: 'content', cambridge: 'content' };
+export const NAV_PARENT: Record<string, string> = { events: 'content', videos: 'content', library: 'content', learn: 'content', cambridge: 'content' };
