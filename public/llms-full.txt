@@ -2,7 +2,7 @@
 
 > Securing the protocol for the next century and beyond. Post-quantum and AI-era Ethereum (formerly Post-Quantum Ethereum).
 > Website: https://pq.ethereum.org
-> Last updated: November 19, 2026
+> Last updated: November 23, 2026
 > Organization: Ethereum Foundation — Post-Quantum Team
 
 ---
@@ -87,6 +87,9 @@ The roadmap reflects rough consensus within EF Architecture and is subject to ch
 | 3 Nov 2026 | Done | Devcon 8 keynote on the post-quantum transition, Mumbai. |
 | 12 Nov 2026 | Done | ACDC #191 records the first PQ scope changes for Hegotá. |
 | 25 Nov 2026 | Scheduled | PQTS breakout #19, 14:00 UTC. |
+| 26 Nov 2026 | Scheduled | ACDC, where the FOCIL decision process continues. |
+| About 27 Nov 2026 | Scheduled | Client teams' written positions on Hegotá scope are due. |
+| Next ACDE, date to confirm | Scheduled | A native leanSPHINCS EIP on Frames is to be proposed for Hegotá. |
 | Jan 2027 | Scheduled | The published target is reassessed with outside experts. |
 | Dec 2029 | Target | Quantum resistance across execution, consensus and data. |
 
@@ -122,7 +125,7 @@ A resilience ambition: critical code carries formal proofs, security findings ar
 Yes, one. The EF Protocol cluster published a target of December 2029 for quantum resistance across execution, consensus and data. It is treated as fixed until a reassessment with outside experts in January 2027. No fork on the roadmap has a date.
 
 **What has actually been decided for Hegotá?**
-As of 19 November 2026: Frame transactions are scheduled. FOCIL is scheduled too, and its place is under debate. PQ material registration (EIP-8483) is proposed, not scheduled. Quick Slots is declined. A BLS-only decoupled-consensus design is abandoned. The choice between PQ Gasper and PQ decoupled consensus is open. The Hegotá meta-EIP lags some of these call records, and this site shows both.
+As of 23 November 2026: Frame transactions are scheduled for Hegotá. Client teams are weighing how much else the fork should carry, and FOCIL's place is being decided on the consensus calls. PQ key registration (EIP-8483) is proposed, not scheduled. The consensus design and the account signature scheme are both still open. The Hegotá meta-EIP lags some call records.
 
 **Does EIP-7702 or Frames make my account quantum-safe?**
 Not on their own. EIP-7702 delegation leaves ECDSA authority in place. Frames lets an account adopt a new signature scheme but does not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths.

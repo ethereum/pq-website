@@ -68,9 +68,9 @@
     "id": "today",
     "order": 6,
     "kind": "today",
-    "date": "2026-11-19",
+    "date": "2026-11-23",
     "label": "Last updated",
-    "when": "19 Nov 2026"
+    "when": "23 Nov 2026"
   },
   {
     "id": "checkpoint",

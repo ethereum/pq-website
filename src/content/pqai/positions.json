@@ -13,8 +13,8 @@
     "order": 1,
     "who": "Mike Neuder",
     "when": "15 Nov",
-    "head": "Harden now. Do not lock in a scheme early.",
-    "text": "Spend effort on hardening and formal verification immediately, while questioning a rushed PQ rewrite and premature algorithm choices.",
+    "head": "Harden now. Commit to PQ without picking a scheme yet.",
+    "text": "Backs hardening and formal verification immediately. Argues that post-quantum and post-AI are separate goals that can pull against each other, and that choosing a signature scheme now closes options.",
     "ref": "neuder"
   },
   {

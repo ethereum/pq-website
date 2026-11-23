@@ -7,9 +7,11 @@ interface Props {
   roadmapNote: string;
   /** Optional small line drawing beside the heading: key, merge, grid or proof. */
   illustration?: string;
+  /** A dated line added under the original description, which stays as written. */
+  update?: string;
 }
 
-const { label, description, roadmapNote, illustration } = Astro.props;
+const { label, description, roadmapNote, illustration, update } = Astro.props;
 const drawing = illustration ? LAYER_ILLUSTRATIONS[illustration] : undefined;
 ---
 
@@ -23,6 +25,7 @@ const drawing = illustration ? LAYER_ILLUSTRATIONS[illustration] : undefined;
     <h3 class="font-mono text-[1rem] font-semibold tracking-[0.15em] uppercase mb-3">{label}</h3>
   )}
   <p class="font-body-serif text-[16px] leading-[1.8] mb-3" set:html={description} />
+  {update && <p class="font-body-serif text-[15px] leading-[1.7] text-text-secondary border-l border-line pl-4 mb-3">{update}</p>}
   <p class="font-mono text-mono-sm text-text-secondary leading-[1.6]" set:html={roadmapNote} />
   {Astro.slots.has('default') && <div class="flex flex-wrap gap-1.5 mt-4"><slot /></div>}
 </div>

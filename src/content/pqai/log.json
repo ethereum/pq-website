@@ -3,7 +3,7 @@
     "id": "log-00",
     "order": 0,
     "what": "Hegotá meta-EIP scope",
-    "result": "Unchanged on 19 Nov and still lagging: 8198 considered, 8483 and 8497 absent, 8365 proposed. FOCIL and Frames scheduled.",
+    "result": "Not rechecked on 23 Nov. As of the 19 Nov check it was still lagging: 8198 considered, 8483 and 8497 absent, 8365 proposed. FOCIL and Frames scheduled.",
     "state": "confirmed",
     "url": "https://eips.ethereum.org/EIPS/eip-8081"
   },
@@ -11,16 +11,16 @@
     "id": "log-01",
     "order": 1,
     "what": "PQ-CL #2 outcomes",
-    "result": "Now readable on ethereum/pm. The call was held; no notes or decisions are posted. Spec-change comments added to the brief.",
-    "state": "new",
+    "result": "Rechecked 23 Nov: still no notes or decisions posted on ethereum/pm.",
+    "state": "confirmed",
     "url": "https://github.com/ethereum/pm/issues/2310"
   },
   {
     "id": "log-02",
     "order": 2,
     "what": "Next PQTS call",
-    "result": "Breakout #19 is scheduled, 14:00 UTC. Added as a checkpoint.",
-    "state": "new",
+    "result": "Breakout #19 is still set for 25 Nov, 14:00 UTC. No agenda at the 23 Nov check.",
+    "state": "confirmed",
     "url": "https://github.com/ethereum/pm/issues/2311"
   },
   {
@@ -59,9 +59,9 @@
     "id": "log-07",
     "order": 7,
     "what": "ACDE #249 (19 Nov)",
-    "result": "No record found at the time of checking. Nothing from it is included.",
-    "state": "blocked",
-    "url": "https://github.com/ethereum/pm"
+    "result": "Now covered by an automated call summary on Ethereum Magicians. Added to the record, the dates and the briefs, with decisions labeled as per the call summary. A second, paywalled write-up was not read.",
+    "state": "new",
+    "url": "https://ethereum-magicians.org/t/all-core-devs-execution-acde-249-november-19-2026/30071"
   },
   {
     "id": "log-08",
@@ -69,6 +69,22 @@
     "what": "Magicians threads",
     "result": "Could not be opened by the research tools. Positions carried from the 18 Nov check.",
     "state": "blocked",
+    "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
+  },
+  {
+    "id": "log-09",
+    "order": 9,
+    "what": "Mike Neuder, “thoughts on pqai27”",
+    "result": "Read in full. His brief and his view under Trade-offs are corrected to the fuller reading.",
+    "state": "new",
+    "url": "https://hackmd.io/@mikeneuder/thoughts-on-pqai27"
+  },
+  {
+    "id": "log-10",
+    "order": 10,
+    "what": "Toni Wahrstätter’s summary, 18 Nov",
+    "result": "A public post on X confirms the four attributed views and names a fifth, from Ethlabs. The fifth is held until the first PQAI post is published. The threads he links could not be opened.",
+    "state": "unverified",
     "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
   }
 ]

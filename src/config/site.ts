@@ -1,8 +1,8 @@
 // Site-wide settings for Mission PQAI.
 
 /** Visible "Last updated" date. Bump on material content edits only, never at build time. */
-export const LAST_UPDATED = '2026-11-19';
-export const LAST_UPDATED_DISPLAY = 'November 19, 2026';
+export const LAST_UPDATED = '2026-11-23';
+export const LAST_UPDATED_DISPLAY = 'November 23, 2026';
 
 export type NavLink = { id: string; label: string; href: string };
 export type NavGroup = { id: string; label: string; children: NavLink[] };

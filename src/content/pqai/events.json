@@ -40,8 +40,38 @@
     "ref": "pqts19"
   },
   {
-    "id": "event-4",
+    "id": "event-5",
     "order": 4,
+    "when": "26 Nov 2026",
+    "state": "Scheduled",
+    "title": "ACDC",
+    "text": "AllCoreDevs Consensus. The FOCIL decision process continues here.",
+    "url": "https://github.com/ethereum/pm/issues",
+    "ref": "acde249"
+  },
+  {
+    "id": "event-6",
+    "order": 5,
+    "when": "About 27 Nov 2026",
+    "state": "Due",
+    "title": "Client positions on Hegotá scope",
+    "text": "Client teams' written positions on the five scope options from ACDE #249.",
+    "url": "https://ethereum-magicians.org/t/all-core-devs-execution-acde-249-november-19-2026/30071",
+    "ref": "acde249"
+  },
+  {
+    "id": "event-7",
+    "order": 6,
+    "when": "Date to confirm",
+    "state": "Scheduled",
+    "title": "Next ACDE",
+    "text": "A native leanSPHINCS EIP on Frames is to be proposed for Hegotá. Date on ethereum/pm.",
+    "url": "https://github.com/ethereum/pm/issues",
+    "ref": "acde249"
+  },
+  {
+    "id": "event-4",
+    "order": 7,
     "when": "Weekly",
     "state": "Recurring",
     "title": "Frames breakouts",
