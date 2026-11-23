@@ -9,13 +9,12 @@ import PageHeader from '../components/pqai/PageHeader.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
 import EndNote from '../components/pqai/EndNote.astro';
 import { ordered, pqai } from '../lib/pqai';
-import { ROLE_GLYPHS, GROUP_GLYPHS, glyphSvg } from '../lib/role-glyphs';
+import { GROUP_GLYPHS, glyphSvg } from '../lib/role-glyphs';
 
 const personas = await ordered('personas');
 const { R } = await pqai();
 for (const p of personas) {
   for (const id of p.data.briefs) if (!R[id]) throw new Error(`personas.json: unknown brief "${id}" in ${p.id}`);
-  if (!ROLE_GLYPHS[p.id]) throw new Error(`role-glyphs.ts: no drawing for role "${p.id}"`);
 }
 
 const GROUPS = [
@@ -93,9 +92,9 @@ const mark = (u: Urgency) =>
       <div class="picker grid gap-px bg-line border border-line md:grid-cols-2 lg:grid-cols-3">
         {groups.map((g) => (
           <div class="picker-group bg-bg px-4 py-3" data-group={g.id} data-step={g.step}>
-            <a href={`#${g.id}`} class="flex items-center gap-3 no-underline group mb-2">
-              <Fragment set:html={glyphSvg(GROUP_GLYPHS[g.id], 'role-il w-8 h-8 shrink-0')} />
-              <span class="font-serif text-[19px] leading-[1.2] group-hover:underline underline-offset-4">{g.short}</span>
+            <a href={`#${g.id}`} class="block no-underline group mb-2">
+              <Fragment set:html={glyphSvg(GROUP_GLYPHS[g.id], 'group-il', 24)} />
+              <span class="block mt-4 font-serif text-[19px] leading-[1.2] group-hover:underline underline-offset-4">{g.short}</span>
             </a>
             <ul class="picker-roles list-none flex flex-wrap gap-x-4 gap-y-0.5">
               {g.people.map((p) => (
@@ -137,8 +136,7 @@ const mark = (u: Urgency) =>
   <div class="wrap" style="padding-bottom: var(--sp-section)" id="roles">
     {groups.map((g) => (
       <section class="role-group sp-group" id={g.id} aria-labelledby={`h-${g.id}`} data-group-section={g.id}>
-        <div class="flex items-center gap-3 mb-2">
-          <Fragment set:html={glyphSvg(GROUP_GLYPHS[g.id], 'role-il w-7 h-7 shrink-0 text-text-secondary')} />
+        <div class="mb-2">
           <h2 id={`h-${g.id}`} class="font-serif font-normal text-[24px] md:text-[26px] leading-[1.15] tracking-[-0.01em]">{g.title}</h2>
         </div>
         <div class="border-t-2 border-text">
@@ -150,8 +148,7 @@ const mark = (u: Urgency) =>
             return (
               <details class="role border-b border-line" id={p.id} data-role={p.id}>
                 <summary class="role-sum grid grid-cols-12 gap-x-8 gap-y-2 py-2.5 cursor-pointer">
-                  <div class="col-span-12 md:col-span-5 grid grid-cols-[40px_minmax(0,1fr)] gap-x-4 items-start">
-                    <Fragment set:html={glyphSvg(ROLE_GLYPHS[p.id], 'role-il w-10 h-10')} />
+                  <div class="col-span-12 md:col-span-5">
                     <div class="min-w-0">
                       <h3 class="font-serif font-normal text-[20px] md:text-[21px] leading-[1.25] tracking-[-0.01em]">{p.data.name} <span class="urg font-mono text-mono-xs tracking-[0.12em] uppercase inline-flex items-center gap-1.5 align-[3px] ml-1.5 whitespace-nowrap"><Fragment set:html={mark(p.data.urgency)} />{URGENCY[p.data.urgency].label}</span></h3>
                       <p class="font-body-serif text-[15px] leading-[1.5] text-text-secondary mt-1"><span class="sr-only">This is for you if: </span>{p.data.who}</p>
@@ -207,7 +204,10 @@ const mark = (u: Urgency) =>
 </MissionLayout>
 
 <style is:global>
-  .role-il path, .role-il circle, .role-il rect { vector-effect: non-scaling-stroke; }
+  /* Picker drawings: 24 x 24 grid, 1.5px at any size, 56px (44px on mobile). */
+  .group-il { display: block; width: 44px; height: 44px; stroke-width: 1.5; }
+  .group-il path { vector-effect: non-scaling-stroke; }
+  @media (min-width: 1024px) { .group-il { width: 56px; height: 56px; } }
   .urg-mark { width: 10px; height: 10px; flex: none; display: inline-block; }
   .urg-filter .pq-btn { display: inline-flex; align-items: center; gap: 6px; }
   .urg-filter .pq-btn[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
