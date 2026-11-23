@@ -80,21 +80,25 @@ function setup(el: HTMLElement) {
     });
   }
 
-  function done() {
+  // The switch shows the state the drawing ends on: a full play ends on the toggle's 'on' state.
+  const syncToggle = (on: boolean) => toggle?.setAttribute('aria-checked', String(on));
+  function done(full = false) {
     played = true;
     el.classList.add('played');
+    if (full) syncToggle(true);
   }
   /** Play from the start: jump to rest, then run every state in order, ending on the last. */
   async function play() {
     const me = ++run;
-    if (reduced.matches) { to(final, 0); markStage(data.play.length - 1); return done(); }
+    if (reduced.matches) { to(final, 0); markStage(data.play.length - 1); return done(true); }
+    syncToggle(false);
     await to(data.rest, 0);
     for (let i = 0; i < data.play.length; i++) {
       markStage(i);
       await to(data.play[i], data.play[i].ms);
       if (me !== run) return;
     }
-    done();
+    done(true);
   }
   function stage(k: number) {
     run++;
@@ -153,12 +157,12 @@ function setup(el: HTMLElement) {
   el.addEventListener('iso-state', (e) => {
     const name = (e as CustomEvent<string | null>).detail;
     run++;
-    if (name && data.named[name]) to(data.named[name], 450);
+    if (name && data.named[name]) { to(data.named[name], 450); if (toggle) syncToggle(name === toggle.dataset.on); }
     else to(played ? final : data.rest, 450);
   });
 
   // Reduced motion: the final state, no autoplay.
-  if (reduced.matches) { to(final, 0); markStage(data.play.length - 1); done(); }
+  if (reduced.matches) { to(final, 0); markStage(data.play.length - 1); done(true); }
   // Autoplay once at 60% in view; pause whenever off screen.
   // A figure taller than the screen counts as in view once it fills 60% of the viewport.
   new IntersectionObserver(([en]) => {
