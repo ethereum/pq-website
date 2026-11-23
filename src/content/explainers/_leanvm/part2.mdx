@@ -2,6 +2,7 @@ import Section from '../../../components/explainer/Section.astro';
 import Figure from '../../../components/explainer/Figure.astro';
 import Check from '../../../components/explainer/Check.astro';
 import FurtherReading from '../../../components/explainer/FurtherReading.astro';
+import IsoFigure from '../../../components/iso/IsoFigure.astro';
 
 <Section n={8} id="busproof" title="Proving that the bus balances" collapsed>
 
@@ -102,6 +103,8 @@ One more claim joins the pool for free. The first two memory cells must hold the
 </Section>
 
 <Section n={9} id="commit" title="Committing to the tables" collapsed>
+
+<div class="ex-iso"><IsoFigure name="lvm-commit" /></div>
 
 Every check so far assumed the columns were fixed <em>before</em> the verifier drew its challenges. Otherwise a prover who sees $\beta$ could pick columns to fit it. So the prover first <dfn>commits</dfn>: it publishes a short fingerprint of all its data that it cannot later change, and at the end it must answer the claim pool consistently with that fingerprint.
 
@@ -204,6 +207,8 @@ A query catches a cheating level when it lands on a position where the old matri
 
 <Section n={11} id="keccak" title="Keccak: one instruction, its own proof" collapsed>
 
+<div class="ex-iso"><IsoFigure name="lvm-keccak" /></div>
+
 Hash-based signatures spend almost all their time in Keccak, so leanVM makes one Keccak permutation a single instruction. Its row cannot be checked by a few degree-2 constraints: the permutation is 24 rounds over 1600 bits. This section shows how the instruction lays its state out in memory, then how a separate protocol proves millions of permutations at once.
 
 ### The permutation
@@ -304,6 +309,8 @@ Read top to bottom, the ladder is the map of Figure 2 made precise. Two details 
 </Section>
 
 <Section n={14} id="ethereum" title="What leanVM proves for Ethereum">
+
+<div class="ex-iso"><IsoFigure name="lvm-swaps" /></div>
 
 Section 1 started from a problem: post-quantum signatures are big, and Ethereum has many of them. Three uses replace three elliptic-curve tools.
 

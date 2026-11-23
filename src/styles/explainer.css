@@ -61,6 +61,8 @@
 
 /* Figures: they break out to the wide band */
 .ex-fig { margin: 40px 0; }
+/* An isometric figure at the start of a section: an entry point beside the draft's numbered figures. */
+.ex-iso { max-width: 720px; margin: 0 0 40px; }
 .ex-stage { position: relative; border: 1px solid var(--line); background: var(--bg); padding: 12px; }
 .ex-stage canvas { display: block; width: 100%; touch-action: pan-y; }
 .ex-html { overflow-x: auto; }

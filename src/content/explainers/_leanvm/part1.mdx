@@ -3,6 +3,7 @@ import Figure from '../../../components/explainer/Figure.astro';
 import Box from '../../../components/explainer/Box.astro';
 import Check from '../../../components/explainer/Check.astro';
 import InkKey from '../../../components/explainer/InkKey.astro';
+import IsoFigure from '../../../components/iso/IsoFigure.astro';
 
 <Section n={1} id="why" title="Checking without redoing">
 
@@ -134,6 +135,8 @@ $2 = x$ and $9 = x^3 + 1$, so $2 \cdot 9 = x^4 + x$. Replace $x^4$ by $x + 1$: $
 </Section>
 
 <Section n={3} id="machine" title="The machine" collapsed>
+
+<div class="ex-iso"><IsoFigure name="lvm-machine" /></div>
 
 Before proving anything about a computation, we need to say exactly what a computation is. leanVM's answer is a deliberately tiny computer: two registers, one memory, six instructions.
 
@@ -272,6 +275,8 @@ A coordinate of a tuple may be any polynomial of degree at most 2 in the row's c
 </Section>
 
 <Section n={6} id="bus" title="The bus: balance means a correct run" collapsed>
+
+<div class="ex-iso"><IsoFigure name="lvm-bus" /></div>
 
 <Box kind="definition" n={4} title="Balance">
 

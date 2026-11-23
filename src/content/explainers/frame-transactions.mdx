@@ -17,6 +17,7 @@ import Box from '../../components/explainer/Box.astro';
 import Check from '../../components/explainer/Check.astro';
 import InkKey from '../../components/explainer/InkKey.astro';
 import FurtherReading from '../../components/explainer/FurtherReading.astro';
+import IsoFigure from '../../components/iso/IsoFigure.astro';
 
 <Section n={1} id="today" title="How a transaction works today">
 
@@ -47,6 +48,8 @@ Figure 1 follows Alice’s transfer. Ethereum applies three rules to it, and non
 </Section>
 
 <Section n={2} id="limits" title="What the three rules forbid">
+
+<div class="ex-iso"><IsoFigure name="ft-rules" /></div>
 
 Each rule blocks something people want to do. Figure 2 puts one example next to each rule.
 
@@ -115,6 +118,8 @@ Figure 3 lists every field, with the values of Alice’s transfer written as a f
 
 <Section n={4} id="approve" title="How a check says yes">
 
+<div class="ex-iso"><IsoFigure name="ft-approve" /></div>
+
 Ethereum no longer checks a signature itself. It runs the check frame and waits for the account to answer. The answer is a new instruction.
 
 <Box kind="definition" n={3} title="APPROVE and the two lights">
@@ -162,6 +167,8 @@ Figure 5 leaves out one case: a check frame that fails. The account has said no,
 
 <Section n={5} id="gas" title="Gas: a budget for each frame">
 
+<div class="ex-iso"><IsoFigure name="ft-gas" /></div>
+
 Each frame has its own gas budget, `limits = [execution, state]`. <dfn>Execution gas</dfn> pays for computation. <dfn>State gas</dfn> pays for data stored on Ethereum for good, such as a new account or a new storage entry. A frame that runs out of budget fails, and it cannot borrow from another frame. Because budgets are separate, a sponsor can check before approving that the frames it relies on have enough gas.
 
 On top of the frames, the transaction pays a fixed cost computed from its contents alone: 12,000 gas, plus 475 per frame, plus the bytes it carries, plus 2,800 per ECDSA signature, plus 6,000 per frame that sends ETH to another account. When the payer light turns on, the payer reserves the worst case: the fixed cost plus every frame’s full budget. At the end it is charged for the gas actually used, and the rest goes back. Figure 6 adds up Alice’s gas.
@@ -192,6 +199,8 @@ On top of the frames, the transaction pays a fixed cost computed from its conten
 
 <Section n={6} id="uses" title="The three wishes, granted">
 
+<div class="ex-iso"><IsoFigure name="ft-sponsor" /></div>
+
 Section 2 listed three things the old rules forbid. Here is how each one becomes a frame transaction.
 
 ### Any signature method
@@ -221,6 +230,8 @@ A frame transaction can hold several act frames. Bit 2 of a frame’s `flags` li
 </Section>
 
 <Section n={7} id="mempool" title="Before a block: which transactions nodes pass on">
+
+<div class="ex-iso"><IsoFigure name="ft-mempool" /></div>
 
 A transaction does not go straight into a block. Alice sends it to one of the computers that run Ethereum, called <dfn>nodes</dfn>. That node passes it to other nodes, and each one keeps it in a waiting list, the <dfn>mempool</dfn>, until a block includes it.
 
