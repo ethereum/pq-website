@@ -65,7 +65,8 @@ const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
       <div class="measure sp-head fade-in">
         <p class="font-body-serif text-body">The EF Protocol Architecture team maintains a living roadmap reflecting rough directional consensus across EF Architecture. Post-quantum milestones are integrated across all three protocol layers — consensus, data, and execution.</p>
       </div>
-      <div class="fade-in mb-[var(--sp-group)]">
+      <!-- Hidden below 640px: the table below carries the same content. -->
+      <div class="fork-tl fade-in mb-[var(--sp-group)] max-[639px]:hidden">
         <TimelineSvg />
       </div>
       <div class="grid grid-cols-12 gap-x-8 gap-y-12 items-start">
@@ -98,7 +99,10 @@ const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
     document.addEventListener('gates:selected', (e) => gatesFig?.dispatchEvent(new CustomEvent('iso-state', { detail: (e as CustomEvent<string>).detail })));
     // A deep link (#gate-g5) is applied by the graph before this script runs: apply it here too.
     const deep = location.hash.match(/^#gate-([\w-]+)$/);
-    if (deep) gatesFig?.dispatchEvent(new CustomEvent('iso-state', { detail: deep[1] }));
+    // The graph's selection on load (a deep link, or G1 by default) is the figure's too.
+    const picked = document.querySelector<HTMLElement>('[data-gate].picked')?.dataset.gate ?? deep?.[1];
+    // The figure keeps it (data-keep, read at its start if it starts later): its play ends there.
+    if (gatesFig && picked) { gatesFig.dataset.keep = picked; gatesFig.dispatchEvent(new CustomEvent('iso-state', { detail: picked })); }
     gatesFig?.querySelectorAll<SVGGElement>('.iso-part[data-part^="arch-"]').forEach((g) =>
       g.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -123,5 +127,11 @@ const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
   </script>
   <style is:global>
     [data-fork-table] tr.fork-lit td { background: var(--text); color: var(--bg); }
+    /* Reduced motion: the fork timeline at full opacity, its orbit still. */
+    @media (prefers-reduced-motion: reduce) {
+      .fork-tl, .fork-tl.fade-armed { opacity: 1 !important; transition: none !important; }
+      .fork-tl svg { opacity: 1 !important; }
+      .fork-tl svg * { animation: none !important; }
+    }
   </style>
 </MissionLayout>

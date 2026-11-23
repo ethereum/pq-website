@@ -368,4 +368,7 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
   transition: transform 0.2s ease;
 }
 .pq-disclosure[open] > summary::before { transform: rotate(45deg); }
+.pq-disclosure-pm[open] > summary::before { content: '\2212'; transform: none; }
+.pq-disclosure-pm > summary .pm-open, .pq-disclosure-pm[open] > summary .pm-closed { display: none; }
+.pq-disclosure-pm[open] > summary .pm-open { display: inline; }
 .pq-disclosure > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }

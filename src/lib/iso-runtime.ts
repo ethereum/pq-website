@@ -57,6 +57,10 @@ function setup(el: HTMLElement) {
   let played = false;
   let hoverLabel: string | null = null;
   const final = data.play[data.play.length - 1] ?? data.rest;
+  // A named state chosen by another part of the page and kept (data-keep on the figure): the gate
+  // picked in the graph. Plays end on it, and reduced motion shows it.
+  let chosen: string | null = el.dataset.keep || null;
+  const end = () => (chosen && data.named[chosen]) || final;
 
   const say = (s: string) => { if (readout && readout.textContent !== s) readout.textContent = s; };
   const tr = ([x, y]: XY) => `translate(${x}px, ${y}px)`;
@@ -125,7 +129,7 @@ function setup(el: HTMLElement) {
   /** Play from the start: jump to rest, then run every state in order, ending on the last. */
   async function play() {
     const me = ++run;
-    if (reduced.matches) { to(final, 0); markStage(data.play.length - 1); return done(true); }
+    if (reduced.matches) { to(end(), 0); markStage(data.play.length - 1); return done(true); }
     syncToggle(false);
     await to(data.rest, 0);
     for (let i = 0; i < data.play.length; i++) {
@@ -133,6 +137,8 @@ function setup(el: HTMLElement) {
       await to(data.play[i], data.play[i].ms);
       if (me !== run) return;
     }
+    // A state chosen elsewhere on the page (a gate picked in the graph) is where the play ends.
+    if (chosen) await to(end(), 450);
     done(true);
   }
   function stage(i0: number) {
@@ -202,6 +208,7 @@ function setup(el: HTMLElement) {
   el.addEventListener('iso-state', (e) => {
     const name = (e as CustomEvent<string | null>).detail;
     run++;
+    if (el.dataset.keep !== undefined) chosen = name;
     if (name && data.named[name]) { to(data.named[name], 450); if (toggle) syncToggle(name === toggle.dataset.on); }
     else to(played ? final : data.rest, 450);
   });

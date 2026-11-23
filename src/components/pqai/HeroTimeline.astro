@@ -6,7 +6,7 @@
 //   checkpoints from the record, then a dotted undated stretch, ending at the published target.
 // Everything is read at build time, so a date that passes moves into "So far" on the next build.
 // Labels alternate above and below the line; a small script moves a label to a second row if it would
-// touch its neighbor. Below 768px the same data is a vertical list in two groups.
+// touch its neighbor. Below 1024px the same data is a vertical list in two groups.
 import ClaimMark from './ClaimMark.astro';
 import { ordered, isoFromWhen, fmtDate } from '../../lib/pqai';
 import { ETH_LINE } from '../../lib/glyphs';
@@ -146,7 +146,7 @@ const ariaLabel = [
   @keyframes tl-grow { from { transform: scaleX(0); } }
   @keyframes tl-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } }
   @keyframes tl-fade { from { opacity: 0; } }
-  @media (max-width: 767px) {
+  @media (max-width: 1023px) {
     .tl { display: none; }
     .tl-list { display: block; margin-top: 28px; }
   }

@@ -36,6 +36,6 @@ export const sizes: Figure = {
   title: 'Signature sizes to scale',
   desc: `Four signatures drawn as thin sheets standing side by side, to scale: ECDSA ${fmt(65)} bytes and BLS ${fmt(96)} bytes, barely above the floor; leanXMSS ${fmt(2404)} bytes; leanSPHINCS ${fmt(7740)} bytes, so tall that it is drawn with a break mark. Playing it raises the sheets out of the floor, smallest first. Aggregation changes the picture per block: BLS signatures already aggregate into one 96-byte signature, and leanVM is to collapse a block's leanXMSS signatures into one proof of about 209 KiB; account signatures are not aggregated today, and in-mempool aggregation (EIP-8288) is a draft.`,
   parts: sheets,
-  rest: { label: 'Per signature: 65, 96, 2,404 and 7,740 bytes', move: below(0) },
-  play: [...SIGS.map((_, k) => rise(k)).slice(0, -1), { ...rise(SIGS.length - 1), label: 'Per signature: 65, 96, 2,404 and 7,740 bytes' }],
+  rest: { label: 'Signature sizes: 65, 96, 2,404 and 7,740 bytes', move: below(0) },
+  play: [...SIGS.map((_, k) => rise(k)).slice(0, -1), { ...rise(SIGS.length - 1), label: 'Signature sizes: 65, 96, 2,404 and 7,740 bytes' }],
 };

@@ -172,7 +172,7 @@
     "id": "rec-13",
     "order": 13,
     "date": "2026-11-25",
-    "label": "Next",
+    "label": "25 Nov 2026",
     "claim": "checkpoint",
     "future": true,
     "title": "Next transaction-signature call.",
