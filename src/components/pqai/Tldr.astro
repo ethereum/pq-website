@@ -1,17 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import IsoFigure from '../iso/IsoFigure.astro';
-import { standsFigure } from '../../figures/tldr';
-import { pqai } from '../../lib/pqai';
+import { buildStands } from '../../figures/from-data';
 // One small vignette beside each line (src/figures/tldr.ts).
 const VIGNETTE = { changing: 'tldr-changing', target: 'tldr-target', next: 'tldr-next' } as const;
-// "Where it stands": each layer's lock at the status of the work that changes it.
-const { R } = await pqai();
-const stands = standsFigure([
-  { id: 'eip8141', name: 'Accounts' },
-  { id: 'eip8483', name: 'Consensus' },
-  { id: 'eip8479', name: 'Data' },
-].map((l) => ({ ...l, claim: R[l.id].claim, status: R[l.id].status })));
+// "Where it stands": each layer at the status of the work that changes it.
+const stands = await buildStands();
 const items = (await getCollection('tldr')).sort((a, b) => a.data.order - b.data.order);
 ---
 <ol class="list-none border-t-2 border-text">

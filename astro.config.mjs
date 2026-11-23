@@ -15,7 +15,7 @@ export default defineConfig({
     mdx(),
     sitemap({
       // Explainer pages are drafts under review (noindex), so only the /learn/ index is listed.
-      filter: (page) => !page.includes('/design') && !/\/(record|resources)\/$/.test(page) && !/\/learn\/.+\/$/.test(page),
+      filter: (page) => !page.includes('/design') && !page.includes('/dev/') && !/\/(record|resources)\/$/.test(page) && !/\/learn\/.+\/$/.test(page),
     }),
     serviceWorker(),
   ],

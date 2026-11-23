@@ -25,6 +25,7 @@ const swap = (id: string, label: string): State => ({ label, move: { ...apart, [
 
 export const protocol: Figure = {
   name: 'protocol',
+  size: 'L',
   focus: 'accounts-lock',
   caption: 'Three locks to change, and the code to harden.',
   status: { brief: 'priorities', label: 'Published target: December 2029' },

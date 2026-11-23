@@ -10,17 +10,12 @@ import RecheckLog from '../components/pqai/RecheckLog.astro';
 import Routes from '../components/pqai/Routes.astro';
 import EndNote from '../components/pqai/EndNote.astro';
 import IsoFigure from '../components/iso/IsoFigure.astro';
-import { shelvesFigure } from '../figures/pg-shelves';
+import { buildShelves } from '../figures/from-data';
 import { resources } from '../data/resources';
 import { pqai, fmtDate } from '../lib/pqai';
 
-const { resources: briefs, research, claims } = await pqai();
-// The header figure: one shelf per kind of claim in use, in the index filter's order.
-const shelvesFig = shelvesFigure(
-  claims
-    .map((c) => ({ id: c.id, label: c.data.label, count: briefs.filter((b) => b.data.claim === c.id).length }))
-    .filter((c) => c.count > 0),
-);
+const { resources: briefs, research } = await pqai();
+const shelvesFig = await buildShelves();
 const checked = fmtDate(research.checked, 'long');
 ---
 

@@ -1,75 +1,206 @@
 ---
 // One component draws every isometric figure. A figure is data (src/figures/): parts placed in world
-// units, the states it moves between, and a text description. Drawing rules: one 30-degree camera, one
-// ink (1px lines in the text colour), faces filled with the background so near parts hide far ones,
-// side faces toned with the dot fill, one lit part drawn solid, no words inside the drawing. At most one
-// line of text sits under it: the readout, only for figures that set `readout`. The title (role="img"
-// label) and the hidden description always stay for screen readers. src/lib/iso-runtime.ts animates them.
-// `still` renders the rest state only (thumbnails).
+// units, the states it moves between, and a text description. src/lib/iso-runtime.ts animates them.
+// Drawing rules, version 2 (round 7):
+//   - One 30-degree camera, light from the top left. Top faces take the background, left faces a
+//     vertical hatch, right faces a dot grid, all in --text-secondary so both themes keep their texture.
+//   - Three line weights: silhouettes 1.5px, inner edges 1px, detail and rails 0.75px (secondary).
+//   - Every figure stands on a floor: a dot lattice on z = 0 that fades out toward its edges. A part on
+//     the floor casts a contact shadow (its footprint, hatched); when it lifts, the shadow stays.
+//   - One subject: parts marked `ctx` are context, drawn as secondary outlines until hovered.
+//   - The frame is cropped to the drawing in all its states plus 6%, at one of three sizes (S, M, L),
+//     so there is no empty frame. No words inside the drawing; at most one readout line under it.
+// The title (role="img" label) and the hidden description always stay for screen readers.
+// `still` renders one state only (thumbnails); `frozen` picks which (the /dev/figures/ review page).
 import { FIGURES, type FigureName } from '../../figures';
-import { fit, shift, type V3 } from '../../lib/iso';
+import { iso, shift, face, type V3, type Pt } from '../../lib/iso';
 import type { Figure, State } from '../../figures/types';
 
 // `name` picks a figure from the registry; `figure` passes one built from page data (gates, forks).
-interface Props { name?: FigureName; figure?: Figure; still?: boolean; compact?: boolean; class?: string }
-const { name: picked, figure, still = false, compact = false, class: cls } = Astro.props;
+interface Props { name?: FigureName; figure?: Figure; still?: boolean; compact?: boolean; class?: string; frozen?: 'rest' | number | string }
+const { name: picked, figure, still: stillProp = false, compact = false, class: cls, frozen } = Astro.props;
+const still = stillProp || frozen !== undefined;
 const fig = figure ?? (picked ? FIGURES[picked] : undefined);
 if (!fig) throw new Error(`IsoFigure: no figure "${picked}" in src/figures/index.ts`);
 const name = fig.name;
-
-const viewBox = fit(fig.bounds, 3);
-// The dot fill keeps about 5px between dots whatever the drawing's size.
-const vbW = Number(viewBox.split(' ')[2]);
-const dotGap = (vbW / 360) * 5;
 const uid = `iso-${name}-${Math.random().toString(36).slice(2, 7)}`;
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+// Size: the largest drawing area the frame may take, in CSS px.
+const AREA = { S: [200, 160], M: [480, 360], L: [1000, 480] } as const;
+const [AW, AH] = AREA[fig.size ?? 'M'];
+
+// Every state the figure can show, for cropping the frame around all of them.
+const allStates: State[] = [fig.rest, ...fig.play, ...Object.values(fig.named ?? {}), ...(fig.preview ? [fig.preview] : [])];
+type BB = [number, number, number, number];
+/** The absolute points of a path made of M/m, L/l and Z commands (the kit's compact path data). */
+const nums = (d: string) => {
+  const out: number[] = [];
+  let cmd = 'M', x = 0, y = 0, sx = 0, sy = 0, first = true;
+  const tok = d.match(/[MmLlZz]|-?(?:\d+\.?\d*|\.\d+)/g) ?? [];
+  for (let i = 0; i < tok.length; i++) {
+    const t = tok[i];
+    if (/[MmLlZz]/.test(t)) { cmd = t; first = true; if (t === 'Z' || t === 'z') { x = sx; y = sy; } continue; }
+    const a = +t, b = +tok[++i];
+    const rel = cmd === 'm' || cmd === 'l';
+    [x, y] = rel ? [x + a, y + b] : [a, b];
+    if ((cmd === 'M' || cmd === 'm') && first) { sx = x; sy = y; }
+    if (cmd === 'm' && !first) cmd = 'l';
+    first = false;
+    out.push(x, y);
+  }
+  return out;
+};
+const partBox = new Map<string, BB>();
+const partWorld = new Map<string, V3[]>();
+for (const p of fig.parts) {
+  let b: BB = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const f of p.faces) {
+    const n = nums(f.d);
+    for (let i = 0; i + 1 < n.length; i += 2) b = [Math.min(b[0], n[i]), Math.min(b[1], n[i + 1]), Math.max(b[2], n[i]), Math.max(b[3], n[i + 1])];
+  }
+  if (b[0] < Infinity) partBox.set(p.id, b);
+  const w = p.faces.flatMap((f) => f.w ?? []);
+  if (w.length) partWorld.set(p.id, w);
+}
+let bb: BB = [Infinity, Infinity, -Infinity, -Infinity];
+const worldXY: [number, number][] = [];
+for (const s of allStates) {
+  for (const p of fig.parts) {
+    if (s.hide?.includes(p.id)) continue;
+    const m = (s.move?.[p.id] ?? [0, 0, 0]) as V3;
+    const [dx, dy] = shift(m);
+    const b = partBox.get(p.id);
+    if (b) bb = [Math.min(bb[0], b[0] + dx), Math.min(bb[1], b[1] + dy), Math.max(bb[2], b[2] + dx), Math.max(bb[3], b[3] + dy)];
+    for (const q of partWorld.get(p.id) ?? []) worldXY.push([q[0] + m[0], q[1] + m[1]]);
+  }
+}
+// The frame: the drawing plus 6% on every side, and room above for the 6px hover lift.
+const w0 = bb[2] - bb[0], h0 = bb[3] - bb[1];
+const nominal = (w: number, h: number) => Math.min(AW, (AH * w) / h);
+let k = (w0 * 1.12) / nominal(w0 * 1.12, h0 * 1.12); // user units per CSS px at the nominal size
+const padX = w0 * 0.06 + 3 * k, padTop = h0 * 0.06 + 9 * k, padBottom = h0 * 0.06 + 3 * k;
+const vb = [bb[0] - padX, bb[1] - padTop, w0 + 2 * padX, h0 + padTop + padBottom];
+const viewBox = vb.map((n) => n.toFixed(1)).join(' ');
+const fw = Math.round(nominal(vb[2], vb[3]));
+k = vb[2] / fw;
+
+// The floor: a lattice on z = 0 under every part, `step` world units apart (about 22px on screen).
+const C30 = Math.cos(Math.PI / 6);
+const nice = (x: number) => (x < 1 ? Math.max(0.25, Math.round(x * 4) / 4) : Math.round(x * 2) / 2);
+const step = fig.unit ?? nice(22 * k);
+let floor: string | undefined;
+if (worldXY.length) {
+  const xs = worldXY.map((q) => q[0]), ys = worldXY.map((q) => q[1]);
+  const m = step * 1.5;
+  const [x0, x1, y0, y1] = [Math.min(...xs) - m, Math.max(...xs) + m, Math.min(...ys) - m, Math.max(...ys) + m];
+  floor = 'M' + ([[x0, y0], [x1, y0], [x1, y1], [x0, y1]] as [number, number][]).map(([x, y]) => iso(x, y, 0).map(r2).join(' ')).join('L') + 'Z';
+}
+const latW = 2 * C30 * step, latH = step;
+
+// Contact shadows: the footprint, on the floor, of every solid that stands on it (one path per part).
+const foot = (w: V3[]) => {
+  const xs = w.map((q) => q[0]), ys = w.map((q) => q[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  return face('line', [[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]]).d + 'z';
+};
+const shadows = fig.parts.flatMap((p) => {
+  const d = p.faces.filter((f) => f.k === 'sil' && f.w && Math.min(...f.w.map((q) => q[2])) <= 0.01).map((f) => foot(f.w!)).join('');
+  return d ? [{ id: p.id, d }] : [];
+});
+// Parts clipped at the floor: the screen region above their footprint's front edges.
+const clips = fig.parts.flatMap((p) => {
+  const w = partWorld.get(p.id);
+  if (p.clip !== 'floor' || !w) return [];
+  const xs = w.map((q) => q[0]), ys = w.map((q) => q[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const [a, b, c] = [iso(x0, y1, 0), iso(x1, y1, 0), iso(x1, y0, 0)];
+  const top = bb[1] - 1000;
+  return [{ id: p.id, d: `M${r2(a[0])} ${r2(top)}L${r2(a[0])} ${r2(a[1])}L${r2(b[0])} ${r2(b[1])}L${r2(c[0])} ${r2(c[1])}L${r2(c[0])} ${r2(top)}Z` }];
+});
+const clipIds = new Set(clips.map((c) => c.id));
+const shadowIds = new Set(shadows.map((x) => x.id));
+// Depth for back-to-front staggers: x + y of each part's centre.
+const depth = Object.fromEntries([...partWorld].map(([id, w]) => [id, r2(w.reduce((a, q) => a + q[0] + q[1], 0) / w.length)]));
+
+// A full play takes 1.6 to 2.8 seconds: scale the steps to fit.
+const total = fig.play.reduce((a, s) => a + (s.ms ?? 700), 0);
+const scale = total < 1600 ? 1600 / total : total > 2800 ? 2800 / total : 1;
 
 // States reach the browser with moves already projected to screen offsets.
 const prefix = fig.readout?.prefix ? `${fig.readout.prefix} ` : '';
-const screen = (s?: State) =>
+const screen = (s: State | undefined, f = 1) =>
   s && {
     label: prefix + s.label,
-    move: Object.fromEntries(Object.entries(s.move ?? {}).map(([k, v]) => [k, shift(v as V3).map((n) => Math.round(n * 100) / 100)])),
+    move: Object.fromEntries(Object.entries(s.move ?? {}).map(([id, v]) => [id, shift(v as V3).map(r2)])),
+    sm: Object.fromEntries(Object.entries(s.move ?? {}).filter(([id]) => shadowIds.has(id)).map(([id, v]) => [id, shift([(v as V3)[0], (v as V3)[1], 0]).map(r2)])),
+    z: Object.fromEntries(Object.entries(s.move ?? {}).map(([id, v]) => [id, (v as V3)[2]])),
     lit: s.lit ?? [],
     hide: s.hide ?? [],
     draw: s.draw ?? {},
-    ms: s.ms ?? 700,
+    ms: Math.round((s.ms ?? 700) * f),
+    st: s.stagger ? 1 : 0,
+    dq: s.drawSeq ?? [],
   };
 const data = {
   rest: screen(fig.rest),
-  play: fig.play.map(screen),
-  named: Object.fromEntries(Object.entries(fig.named ?? {}).map(([k, v]) => [k, screen(v)])),
+  play: fig.play.map((s) => screen(s, scale)),
+  named: Object.fromEntries(Object.entries(fig.named ?? {}).map(([n, v]) => [n, screen(v)])),
   steady: fig.parts.filter((p) => p.steady).map((p) => p.id),
   labels: Object.fromEntries(fig.parts.filter((p) => p.label).map((p) => [p.id, p.label])),
   stages: (fig.stages ?? []).map((st) => st.state),
   focus: fig.focus,
+  depth,
 };
-const rest = data.rest!;
-const restMove = (id: string) => {
-  const m = rest.move[id] as number[] | undefined;
-  return m ? `transform: translate(${m[0]}px, ${m[1]}px)` : undefined;
-};
-const restStyle = (id: string) => [restMove(id), rest.hide.includes(id) ? 'opacity: 0; pointer-events: none' : undefined].filter(Boolean).join(';') || undefined;
+const shown = frozen === undefined || frozen === 'rest' ? fig.rest : typeof frozen === 'number' ? fig.play[frozen] : fig.named?.[frozen];
+if (!shown) throw new Error(`IsoFigure ${fig.name}: no state ${frozen}`);
+const rest = screen(shown)!;
+const tr = (m?: number[]) => (m ? `transform: translate(${m[0]}px, ${m[1]}px)` : undefined);
+const restStyle = (id: string, m?: number[]) => [tr(m), rest.hide.includes(id) ? 'opacity: 0; pointer-events: none' : undefined].filter(Boolean).join(';') || undefined;
 const interactive = !still && fig.play.length > 0;
 const descId = `${uid}-desc`;
+// Face textures by class, scoped to this figure's ids (CSS variables cannot go in SVG attributes).
+const scoped = `#${uid} .f-left{fill:url(#${uid}-hv)}#${uid} .f-right{fill:url(#${uid}-dt)}#${uid} .iso-shadow{fill:url(#${uid}-sh)}` +
+  `#${uid} .lit .f-left,#${uid} .lit .f-right{fill:currentColor}#${uid} .ctx:not(.hov):not(.lit) .f-left,#${uid} .ctx:not(.hov):not(.lit) .f-right{fill:var(--bg)}`;
 ---
-<figure class:list={['iso-fig', cls, { 'iso-still': still, 'iso-compact': compact }]} data-iso={name} data-fig={interactive ? JSON.stringify(data) : undefined} tabindex={interactive ? 0 : undefined} aria-describedby={interactive ? descId : undefined}>
+<figure class:list={['iso-fig', cls, { 'iso-still': still, 'iso-compact': compact }]} data-iso={name} data-fig={interactive ? JSON.stringify(data) : undefined} tabindex={interactive ? 0 : undefined} aria-describedby={interactive ? descId : undefined} style={`--fw: ${fw}px; --k: ${r2(k * 1000) / 1000}`}>
   <div class="iso-box">
-    <svg class="iso-svg" viewBox={viewBox} role="img" aria-label={fig.title} preserveAspectRatio="xMidYMid meet">
+    <svg class="iso-svg" id={uid} viewBox={viewBox} role="img" aria-label={fig.title} preserveAspectRatio="xMidYMid meet">
+      <style set:html={scoped} />
       <defs>
-        <pattern id={`${uid}-dots`} width={dotGap} height={dotGap} patternUnits="userSpaceOnUse"><rect width={dotGap} height={dotGap} class="bgf" /><circle cx={dotGap / 2} cy={dotGap / 2} r={dotGap * 0.13} class="dotf" /></pattern>
+        {/* Textures in CSS px, scaled to user units (the runtime keeps the scale true at any width). */}
+        <pattern id={`${uid}-hv`} class="iso-pat" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform={`scale(${r2(k * 100) / 100})`}><rect width="5" height="5" class="p-bg" /><path d="M0.5 0V5" class="p-ln" /></pattern>
+        <pattern id={`${uid}-dt`} class="iso-pat" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform={`scale(${r2(k * 100) / 100})`}><rect width="4.5" height="4.5" class="p-bg" /><circle cx="2.25" cy="2.25" r="0.6" class="p-dt" /></pattern>
+        <pattern id={`${uid}-sh`} class="iso-pat" data-rot="-30" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform={`scale(${r2(k * 100) / 100}) rotate(-30)`}><path d="M0 0V5" class="p-sh" /></pattern>
+        {floor && (
+          <>
+            <pattern id={`${uid}-lat`} width={r2(latW)} height={r2(latH)} patternUnits="userSpaceOnUse">
+              {([[0, 0], [latW, 0], [0, latH], [latW, latH], [latW / 2, latH / 2]] as Pt[]).map(([x, y]) => <circle cx={r2(x)} cy={r2(y)} r={r2(0.9 * k)} class="p-lat" />)}
+            </pattern>
+            <radialGradient id={`${uid}-fade`}><stop offset="0.45" stop-color="#fff" /><stop offset="1" stop-color="#000" /></radialGradient>
+            <mask id={`${uid}-mask`}><path d={floor} fill={`url(#${uid}-fade)`} /></mask>
+          </>
+        )}
+        {clips.map((c) => <clipPath id={`${uid}-c-${c.id}`}><path d={c.d} /></clipPath>)}
       </defs>
+      <g class="iso-floor">
+        {floor && <path d={floor} class="iso-lat" fill={`url(#${uid}-lat)`} mask={`url(#${uid}-mask)`} />}
+        {shadows.map((sh) => (
+          <path d={sh.d} class="iso-shadow" data-shadow={sh.id} style={restStyle(sh.id, rest.sm[sh.id])} />
+        ))}
+      </g>
       {fig.parts.map((p) => (
-        <g class:list={['iso-part', { lit: rest.lit.includes(p.id) }]} data-part={p.id} style={restStyle(p.id)}>
+        <g clip-path={clipIds.has(p.id) ? `url(#${uid}-c-${p.id})` : undefined}><g class:list={['iso-part', { lit: rest.lit.includes(p.id), ctx: p.ctx }]} data-part={p.id} style={restStyle(p.id, rest.move[p.id])}>
           <g class="iso-lift">
             {p.faces.map((f) =>
               f.k === 'draw' ? (
-                <path d={f.d} class="f-draw" pathLength="1" style={`stroke-dashoffset: ${1 - ((rest.draw as Record<string, number>)[p.id] ?? 1)}`} />
+                <path d={f.d} class:list={['f-draw', f.cls]} pathLength="1" style={`stroke-dashoffset: ${1 - ((rest.draw as Record<string, number>)[p.id] ?? 1)}`} />
               ) : (
-                <path d={f.d} class={`f-${f.k}`} fill={f.k === 'right' ? `url(#${uid}-dots)` : undefined} fill-rule={f.k === 'ring' ? 'evenodd' : undefined} />
+                <path d={f.d} class:list={[`f-${f.k}`, f.cls]} fill-rule={f.k === 'ring' ? 'evenodd' : undefined} />
               ),
             )}
           </g>
-        </g>
+        </g></g>
       ))}
     </svg>
     {interactive && (
@@ -92,31 +223,48 @@ const descId = `${uid}-desc`;
 
 <style is:global>
   .iso-fig { margin: 0; color: var(--text); outline: none; }
-  .iso-box { position: relative; }
+  /* The frame takes the drawing's own aspect ratio, at most its size's area. */
+  .iso-box { position: relative; width: min(100%, var(--fw)); }
   .iso-fig[data-fig] .iso-svg { cursor: pointer; }
   .iso-fig:focus-visible .iso-box { outline: 1px solid var(--text); outline-offset: 6px; }
-  /* The drawing fills its box, up to 560px tall on desktop. */
-  .iso-svg { display: block; width: 100%; height: auto; max-height: 560px; overflow: visible; }
+  .iso-svg { display: block; width: 100%; height: auto; overflow: hidden; }
   .iso-svg path { stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: miter; }
-  .iso-svg .f-top, .iso-svg .f-left { fill: var(--bg); }
-  .iso-svg .f-line, .iso-svg .f-groove, .iso-svg .f-grid, .iso-svg .f-shackle, .iso-svg .f-draw { fill: none; }
-  .iso-svg .f-ring { fill: var(--bg); }
+  /* Faces: top in the background, left hatched, right dotted (fills set per figure). */
+  .iso-svg .f-top, .iso-svg .f-ring { fill: var(--bg); }
   .iso-svg .f-solid { fill: currentColor; }
-  .iso-svg .f-grid { stroke-opacity: 0.4; }
+  .iso-svg .f-line, .iso-svg .f-groove, .iso-svg .f-grid, .iso-svg .f-detail, .iso-svg .f-shackle, .iso-svg .f-draw, .iso-svg .f-sil, .iso-svg .f-dash { fill: none; }
+  .iso-svg .f-sil { stroke-width: 1.5; stroke-linejoin: round; }
+  /* Detail, rails and floor marks: 0.75px in the secondary colour. */
+  .iso-svg .f-grid, .iso-svg .f-groove, .iso-svg .f-detail, .iso-svg .rail { stroke: var(--text-secondary); stroke-width: 0.75; }
   .iso-svg .f-groove { stroke-dasharray: 2 2; }
+  /* An object still in research: a dashed outline. */
+  .iso-svg .f-dash { stroke-dasharray: 3 3; }
   .iso-svg .f-shackle { stroke-width: 2.5; }
+  /* The chain's links between blocks. */
+  .iso-svg .link { stroke-width: 1.5; }
   /* Draw-in strokes measure their dash in path length, so they cannot use non-scaling strokes; the
-     runtime sets their width to 1px at the drawn size. */
+     runtime sets --px to 1px in user units at the drawn size. */
   .iso-svg .f-draw { stroke-dasharray: 1 1; vector-effect: none; stroke-width: var(--px, 0.2); }
-  /* The gates figure traces a dependency path over the thin base paths: draw it heavier. */
+  .iso-svg .f-draw.rail { stroke-width: calc(var(--px, 0.2) * 0.75); }
   .iso-fig[data-iso='gates'] .f-draw { stroke-width: calc(var(--px, 0.2) * 2.6); }
-  .iso-svg .bgf { fill: var(--bg); }
-  .iso-svg .dotf { fill: var(--text-secondary); }
-  .iso-lift { transition: transform 0.25s ease-out; }
-  /* A lit part is solid ink; its edges are drawn in the background colour across it. */
+  /* Pattern contents and the floor. */
+  .iso-svg .p-bg { fill: var(--bg); }
+  .iso-svg .p-ln, .iso-svg .p-sh { stroke: var(--text-secondary); fill: none; vector-effect: none; }
+  .iso-svg .p-ln { stroke-width: 0.5; }
+  .iso-svg .p-sh { stroke-width: 0.7; }
+  .iso-svg .p-dt, .iso-svg .p-lat { fill: var(--text-secondary); }
+  .iso-svg .iso-lat, .iso-svg .iso-shadow { stroke: none; }
+  /* Hover lift (6px along z, set by the runtime) and depth parallax: subject 3px, context 1px. */
+  .iso-lift { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), translate 0.25s ease-out; translate: calc(var(--mx, 0) * var(--k, 0) * 3px) calc(var(--my, 0) * var(--k, 0) * 3px); }
+  .iso-part.ctx .iso-lift { translate: calc(var(--mx, 0) * var(--k, 0) * 1px) calc(var(--my, 0) * var(--k, 0) * 1px); }
+  /* Context: secondary outlines, no texture, a lighter silhouette, until hovered. */
+  .iso-part.ctx:not(.hov):not(.lit) path { stroke: var(--text-secondary); }
+  .iso-part.ctx:not(.hov):not(.lit) .f-left, .iso-part.ctx:not(.hov):not(.lit) .f-right { fill: var(--bg); }
+  .iso-part.ctx:not(.hov):not(.lit) .f-sil { stroke-width: 1; }
+  /* A lit part is solid ink; its inner edges are drawn in the background colour across it. */
   .iso-part.lit .f-top, .iso-part.lit .f-left, .iso-part.lit .f-right, .iso-part.lit .f-ring { fill: currentColor; }
   .iso-part.lit path { stroke: var(--bg); }
-  .iso-part.lit .f-shackle, .iso-part.lit .f-draw, .iso-part.lit .f-line { stroke: currentColor; }
+  .iso-part.lit .f-sil, .iso-part.lit .f-shackle, .iso-part.lit .f-draw, .iso-part.lit .f-line { stroke: currentColor; }
   /* After a figure has played: one small replay icon in its top right corner. */
   .iso-replay { position: absolute; top: 0; right: 0; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; background: none; border: 0; color: var(--text-secondary); opacity: 0; visibility: hidden; cursor: pointer; transition: opacity 0.3s, visibility 0.3s; }
   .iso-fig.played .iso-replay { opacity: 1; visibility: visible; }
@@ -136,7 +284,8 @@ const descId = `${uid}-desc`;
   .iso-switch:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   /* The readout: one line in the label style, 16px under the drawing. */
   .iso-fig .iso-readout { margin: var(--sp-caption) 0 0; max-width: none; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.6; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  @media (prefers-reduced-motion: reduce) { .iso-lift, .iso-replay { transition: none; } }
+  /* Reduced motion: no lift or parallax; the hovered part keeps a heavier silhouette instead. */
+  @media (prefers-reduced-motion: reduce) { .iso-lift, .iso-replay { transition: none; translate: none !important; } .iso-part.hov .f-sil { stroke-width: 2.25; } }
 </style>
 
 <script>

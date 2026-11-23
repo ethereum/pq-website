@@ -18,6 +18,7 @@ const swapped = (k: number): State => {
 };
 export const tldrChanging: Figure = {
   name: 'tldr-changing',
+  size: 'S',
   focus: 'o0',
   caption: 'Three locks change, one at a time.',
   status: { brief: 'priorities', label: 'Published target: December 2029' },
@@ -50,6 +51,7 @@ export function standsFigure(layers: LayerStatus[]): Figure {
   const solid = layers.map((l, i) => (look(l) === 'solid' ? `l${i}` : '')).filter(Boolean);
   return {
     name: 'tldr-stands',
+    size: 'S',
     focus: 'l0',
     caption: 'Scheduled, proposed or still a draft: no lock is changed yet.',
     status: { brief: 'eip8141', label: 'Frame transactions scheduled for Hegotá' },
@@ -67,6 +69,7 @@ export function standsFigure(layers: LayerStatus[]): Figure {
 const flagPole = (x: number) => [line([x, 3, 0.4], [x, 3, 8])].join('');
 export const tldrTarget: Figure = {
   name: 'tldr-target',
+  size: 'S',
   focus: 'token',
   caption: 'One published target, and one review before it.',
   status: { brief: 'priorities', label: 'Published target: December 2029' },
@@ -93,6 +96,7 @@ const gate = (y: number): V3[] => [[1.2, y, 0.4]];
 const archAcross = (y: number) => [...box(1.4, y, 0.4, 1.2, 1.4, 6), ...box(7.4, y, 0.4, 1.2, 1.4, 6), ...box(1.4, y, 6.4, 7.2, 1.4, 1.2)];
 export const tldrNext: Figure = {
   name: 'tldr-next',
+  size: 'S',
   focus: 'token',
   caption: 'After today, the path runs through gates, not dates.',
   status: { brief: 'pqcl2', label: 'The consensus path is still open' },

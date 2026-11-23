@@ -27,6 +27,7 @@ const perBlock = SIGS.map((s) => `${s.id}-n`);
 
 export const sizes: Figure = {
   name: 'sizes',
+  size: 'L',
   readout: {},
   focus: 'sphincs',
   caption: 'Post-quantum signatures are far bigger; aggregation brings some back down.',

@@ -1,14 +1,19 @@
 // Isometric figure kit: projection and primitives.
 // One camera: 30 degrees, no perspective. World x runs down-right, y down-left, z up. A primitive
 // returns faces (SVG path data plus a kind); figures are data built from them, painted back to front.
-// Face kinds: top / left / right are filled with the background (right is toned with the dot fill),
-// line / groove / grid are strokes only, ring is an outline filled even-odd, solid is always ink, and
-// draw is a stroke the runtime can draw in.
+// Drawing rules, version 2 (round 7): light from the top left. Top faces take the background, left
+// faces (facing +y) a vertical hatch, right faces (facing +x) a dot grid. Each solid's outer silhouette
+// is 1.5px ('sil', added by box and disc), visible inner edges 1px, and detail, rails and floor marks
+// 0.75px in the secondary colour ('detail', 'grid', 'groove').
+// Other kinds: line is a 1px stroke, ring an outline filled even-odd, solid is always ink, draw a
+// stroke the runtime can draw in (with `cls: 'rail'` it is a 0.75px floor rail), shackle a heavy stroke.
+// A face may carry the world points of its solid (`w`): the renderer uses them for the auto-cropped
+// frame, the floor, contact shadows and depth order.
 
 export type V3 = [number, number, number];
 export type Pt = [number, number];
-export type FaceKind = 'top' | 'left' | 'right' | 'line' | 'groove' | 'grid' | 'shackle' | 'ring' | 'solid' | 'draw';
-export type Face = { d: string; k: FaceKind };
+export type FaceKind = 'top' | 'left' | 'right' | 'line' | 'groove' | 'grid' | 'shackle' | 'ring' | 'solid' | 'draw' | 'sil' | 'detail' | 'dash';
+export type Face = { d: string; k: FaceKind; w?: V3[]; cls?: string };
 
 const C = Math.cos(Math.PI / 6);
 const S = 0.5;
@@ -17,17 +22,47 @@ export const iso = (x: number, y: number, z: number): Pt => [(x - y) * C, (x + y
 /** A move along the isometric axes, as a screen offset. */
 export const shift = ([x, y, z]: V3): Pt => [(x - y) * C, (x + y) * S - z];
 
-const f = (n: number) => (Math.round(n * 100) / 100).toString();
-const poly = (pts: Pt[], close = true) => `M${pts.map(([a, b]) => `${f(a)} ${f(b)}`).join('L')}${close ? 'Z' : ''}`;
+// Compact path data: an absolute move, then relative lines, numbers to 2 decimals without leading zeros.
+const f = (n: number) => (Math.round(n * 100) / 100).toString().replace(/^(-?)0\./, '$1.');
+const pair = (a: number, b: number) => `${f(a)}${b < 0 ? '' : ' '}${f(b)}`;
+const poly = (pts: Pt[], close = true) => {
+  const r = pts.map(([a, b]) => [Math.round(a * 100) / 100, Math.round(b * 100) / 100] as Pt);
+  return `M${pair(...r[0])}${r.length > 1 ? 'l' + r.slice(1).map(([a, b], i) => pair(a - r[i][0], b - r[i][1])).join(' ').replace(/ -/g, '-') : ''}${close ? 'z' : ''}`;
+};
 const P = (pts: V3[], close = true) => poly(pts.map((p) => iso(...p)), close);
 
-/** Box at (x, y, z), size w (x) by d (y) by h (z): its three visible faces. */
+/** The convex hull of screen points, as a closed path (a solid's outer silhouette). */
+export function hull(pts: Pt[]): string {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o: Pt, a: Pt, b: Pt) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list: Pt[]) => {
+    const h: Pt[] = [];
+    for (const q of list) { while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], q) <= 1e-9) h.pop(); h.push(q); }
+    return h.slice(0, -1);
+  };
+  return poly([...half(p), ...half([...p].reverse())]);
+}
+/** The silhouette face of a convex solid given by its world points. */
+export const sil = (w: V3[]): Face => ({ k: 'sil', d: hull(w.map((q) => iso(...q))), w });
+
+/** Box at (x, y, z), size w (x) by d (y) by h (z): its three visible faces and its silhouette. */
 export function box(x: number, y: number, z: number, w: number, d: number, h: number): Face[] {
+  const c = corners(x, y, z, w, d, h);
   return [
     { k: 'left', d: P([[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]]) },
     { k: 'right', d: P([[x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]]) },
     { k: 'top', d: P([[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]]) },
+    sil(c),
   ];
+}
+
+/** Two parallel rails on the floor from a to b (along x or y), `gauge` apart: 0.75px detail lines,
+ *  or `draw` strokes the runtime can draw in. */
+export function rails(a: V3, b: V3, gauge = 1, kind: 'detail' | 'draw' = 'detail'): Face {
+  const alongX = Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1]);
+  const o: V3 = alongX ? [0, gauge / 2, 0] : [gauge / 2, 0, 0];
+  const add = (p: V3, s: number): V3 => [p[0] + o[0] * s, p[1] + o[1] * s, p[2]];
+  return { k: kind, cls: 'rail', d: P([add(a, -1), add(b, -1)], false) + P([add(a, 1), add(b, 1)], false) };
 }
 
 /** A thin plate. */
@@ -57,7 +92,8 @@ export function disc(cx: number, cy: number, z: number, r: number, h = 1): Face[
   // The side shows where the rim faces the camera, from -45 to 135 degrees.
   const front = ring(cx, cy, z + h, r, -Math.PI / 4, (3 * Math.PI) / 4, 18);
   const back = ring(cx, cy, z, r, (3 * Math.PI) / 4, -Math.PI / 4, 18);
-  return [{ k: 'right', d: P([...front, ...back]) }, { k: 'top', d: P(ring(cx, cy, z + h, r)) }];
+  const w = [...ring(cx, cy, z, r, 0, 2 * Math.PI, 16), ...ring(cx, cy, z + h, r, 0, 2 * Math.PI, 16)];
+  return [{ k: 'right', d: P([...front, ...back]) }, { k: 'top', d: P(ring(cx, cy, z + h, r)) }, sil(w)];
 }
 
 /** A coin: a thin disc. */

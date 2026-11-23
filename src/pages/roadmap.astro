@@ -10,13 +10,12 @@ import TargetBlock from '../components/pqai/TargetBlock.astro';
 import GateGraph from '../components/pqai/GateGraph.astro';
 import EndNote from '../components/pqai/EndNote.astro';
 import IsoFigure from '../components/iso/IsoFigure.astro';
-import { gatesFigure } from '../figures/gates';
-import { forksFigure } from '../figures/forks';
+import { buildGates, buildForks } from '../figures/from-data';
 import { ordered, pqai } from '../lib/pqai';
 
-const { gates, ends } = await pqai();
-const gatesFig = gatesFigure(gates.map((g) => ({ id: g.id, ...g.data })), ends.map((e) => ({ id: e.id, ...e.data })));
-const forksFig = forksFigure((await ordered('forks')).map((f) => f.data));
+const { gates } = await pqai();
+const gatesFig = await buildGates();
+const forksFig = await buildForks();
 const upcoming = (await ordered('dates')).filter((d) => d.data.state !== 'Done').length;
 const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 ---

@@ -3,17 +3,22 @@
 //   final state; it never loops. Click, tap, Enter or Space replays it from the start. Hover or focus
 //   lifts the relevant part. After it has played, a small replay icon shows in its top right corner.
 //   Staged figures show stage dots; a dot, or an arrow key, jumps to that stage.
-//   Reduced motion: no autoplay and no movement; the final state shows, and dots switch instantly.
-//   A playing figure pauses while off screen. Other parts of the page can select a named state:
-//   el.dispatchEvent(new CustomEvent('iso-state', { detail: name })).
+//   Reduced motion: no autoplay and no movement; the final state shows, dots switch instantly, and
+//   hover keeps its highlight without the lift. A playing figure pauses while off screen. Other parts
+//   of the page can select a named state: el.dispatchEvent(new CustomEvent('iso-state', { detail: name })).
+// Motion, version 2 (round 7): moves run along the isometric axes only, with one easing curve. A part
+// that drops into place settles 2px over 120ms (the only overshoot). Staggers run back to front.
+// Lines draw in. Hover lifts a part 6px along z while its contact shadow stays on the floor. On fine
+// pointers the subject and context shift 3px and 1px toward the pointer; the floor stays.
 type XY = [number, number];
-type S = { label: string; move: Record<string, XY>; lit: string[]; hide: string[]; draw: Record<string, number>; ms: number };
-type Data = { rest: S; play: S[]; named: Record<string, S>; steady: string[]; labels: Record<string, string>; stages: number[]; focus?: string };
-type Part = { g: SVGGElement; lift: SVGGElement; draws: SVGPathElement[]; xy: XY; op: number; dr: number };
+type S = { label: string; move: Record<string, XY>; sm: Record<string, XY>; z: Record<string, number>; lit: string[]; hide: string[]; draw: Record<string, number>; ms: number; st: number; dq: string[] };
+type Data = { rest: S; play: S[]; named: Record<string, S>; steady: string[]; labels: Record<string, string>; stages: number[]; focus?: string; depth: Record<string, number> };
+type Part = { g: SVGGElement; lift: SVGGElement; sh?: SVGElement; draws: SVGPathElement[]; xy: XY; sxy: XY; z: number; op: number; dr: number };
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const EASE = 'cubic-bezier(0.45, 0, 0.2, 1)';
-const LIFT = 'translate(0, -1.6px)';
+const fine = matchMedia('(pointer: fine)');
+const EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+const SETTLE = 120;
 
 function setup(el: HTMLElement) {
   const data: Data = JSON.parse(el.dataset.fig!);
@@ -21,16 +26,28 @@ function setup(el: HTMLElement) {
   const readout = el.querySelector<HTMLElement>('.iso-readout');
   const dots = [...el.querySelectorAll<HTMLButtonElement>('[data-stage]')];
   const toggle = el.querySelector<HTMLButtonElement>('[data-toggle]');
-  // 1px in user units, for the draw-in strokes (see .f-draw).
-  const unit = () => { const m = svg.getScreenCTM(); if (m?.a) svg.style.setProperty('--px', String(1.25 / m.a)); };
+  const pats = [...svg.querySelectorAll<SVGPatternElement>('.iso-pat')];
+  // k: user units per CSS px at the drawn size. It sets the draw-in stroke width, the lift, the
+  // parallax and the texture scale, so all of them stay true at any width.
+  let k = 1;
+  const unit = () => {
+    const m = svg.getScreenCTM();
+    if (!m?.a) return;
+    k = 1 / m.a;
+    svg.style.setProperty('--px', String(1.25 * k));
+    el.style.setProperty('--k', String(k));
+    pats.forEach((p) => p.setAttribute('patternTransform', `scale(${k})${p.dataset.rot ? ` rotate(${p.dataset.rot})` : ''}`));
+  };
   unit();
   new ResizeObserver(unit).observe(svg);
 
   const parts = new Map<string, Part>();
   el.querySelectorAll<SVGGElement>('.iso-part').forEach((g) => {
     const id = g.dataset.part!;
-    const m = data.rest.move[id] ?? [0, 0];
-    parts.set(id, { g, lift: g.querySelector('.iso-lift') as SVGGElement, draws: [...g.querySelectorAll<SVGPathElement>('.f-draw')], xy: [m[0], m[1]], op: data.rest.hide.includes(id) ? 0 : 1, dr: data.rest.draw[id] ?? 1 });
+    const r = data.rest;
+    const m = r.move[id] ?? [0, 0];
+    const sm = r.sm[id] ?? [0, 0];
+    parts.set(id, { g, lift: g.querySelector('.iso-lift') as SVGGElement, sh: svg.querySelector<SVGElement>(`[data-shadow="${id}"]`) ?? undefined, draws: [...g.querySelectorAll<SVGPathElement>('.f-draw')], xy: [m[0], m[1]], sxy: [sm[0], sm[1]], z: r.z[id] ?? 0, op: r.hide.includes(id) ? 0 : 1, dr: r.draw[id] ?? 1 });
   });
 
   let state = data.rest;
@@ -43,10 +60,11 @@ function setup(el: HTMLElement) {
 
   const say = (s: string) => { if (readout && readout.textContent !== s) readout.textContent = s; };
   const tr = ([x, y]: XY) => `translate(${x}px, ${y}px)`;
+  const same = (a: XY, b: XY) => a[0] === b[0] && a[1] === b[1];
   const markStage = (playIndex: number) => {
-    let k = -1;
-    data.stages.forEach((at, i) => { if (playIndex >= at) k = i; });
-    dots.forEach((d, i) => d.setAttribute('aria-current', String(i === k)));
+    let k2 = -1;
+    data.stages.forEach((at, i) => { if (playIndex >= at) k2 = i; });
+    dots.forEach((d, i) => d.setAttribute('aria-current', String(i === k2)));
   };
 
   /** Move every part to state s over ms (instantly under reduced motion). Resolves when done. */
@@ -56,22 +74,36 @@ function setup(el: HTMLElement) {
     const t = reduced.matches ? 0 : ms;
     running.forEach((a) => a.cancel());
     running = [];
+    // Back to front: parts that change start 70ms apart in depth order when the state asks for it.
+    const changing = [...parts].filter(([id, p]) => !same(s.move[id] ?? [0, 0], p.xy) || (s.hide.includes(id) ? 0 : 1) !== p.op).map(([id]) => id);
+    const order = s.st ? changing.sort((a, b) => (data.depth[a] ?? 0) - (data.depth[b] ?? 0)) : [];
     parts.forEach((p, id) => {
       const xy: XY = s.move[id] ?? [0, 0];
+      const sxy: XY = s.sm[id] ?? [0, 0];
+      const z = s.z[id] ?? 0;
       const op = s.hide.includes(id) ? 0 : 1;
       const dr = s.draw[id] ?? 1;
+      const delay = Math.max(0, order.indexOf(id)) * 70;
       p.g.classList.toggle('lit', s.lit.includes(id));
-      if (t && (xy[0] !== p.xy[0] || xy[1] !== p.xy[1] || op !== p.op)) {
-        running.push(p.g.animate([{ transform: tr(p.xy), opacity: p.op }, { transform: tr(xy), opacity: op }], { duration: t, easing: data.steady.includes(id) ? 'linear' : EASE, fill: 'forwards' }));
+      if (t && (!same(xy, p.xy) || op !== p.op)) {
+        const linear = data.steady.includes(id);
+        // Dropping into place (z falls and the part stays shown): a 2px settle after contact.
+        const drop = !linear && z < p.z && op === 1 && p.op === 1;
+        const frames: Keyframe[] = drop
+          ? [{ transform: tr(p.xy), opacity: p.op, easing: EASE }, { transform: tr([xy[0], xy[1] + 2 * k]), opacity: op, offset: t / (t + SETTLE), easing: 'ease-out' }, { transform: tr(xy), opacity: op }]
+          : [{ transform: tr(p.xy), opacity: p.op }, { transform: tr(xy), opacity: op }];
+        running.push(p.g.animate(frames, { duration: drop ? t + SETTLE : t, delay, easing: drop ? 'linear' : linear ? 'linear' : EASE, fill: 'both' }));
       }
-      if (t && dr !== p.dr) p.draws.forEach((d) => running.push(d.animate([{ strokeDashoffset: 1 - p.dr }, { strokeDashoffset: 1 - dr }], { duration: t, easing: EASE, fill: 'forwards' })));
+      if (p.sh && t && (!same(sxy, p.sxy) || op !== p.op)) running.push(p.sh.animate([{ transform: tr(p.sxy), opacity: p.op }, { transform: tr(sxy), opacity: op }], { duration: t, delay, easing: EASE, fill: 'both' }));
+      // Draw-in: all at once, or one segment after another, 60ms each, in the state's order.
+      const q = s.dq.indexOf(id);
+      if (t && dr !== p.dr) p.draws.forEach((d) => running.push(d.animate([{ strokeDashoffset: 1 - p.dr }, { strokeDashoffset: 1 - dr }], q < 0 ? { duration: t, delay, easing: EASE, fill: 'both' } : { duration: 60, delay: q * 60, fill: 'both' })));
       p.g.style.transform = tr(xy);
       p.g.style.opacity = op ? '' : '0';
       p.g.style.pointerEvents = op ? '' : 'none'; // a hidden part never answers hover
+      if (p.sh) { p.sh.style.transform = tr(sxy); p.sh.style.opacity = op ? '' : '0'; }
       p.draws.forEach((d) => (d.style.strokeDashoffset = String(1 - dr)));
-      p.xy = xy;
-      p.op = op;
-      p.dr = dr;
+      Object.assign(p, { xy, sxy, z, op, dr });
     });
     // A stage that only changes what is lit still takes its time: a silent timer animation, which
     // pauses off screen like the rest.
@@ -103,16 +135,17 @@ function setup(el: HTMLElement) {
     }
     done(true);
   }
-  function stage(k: number) {
+  function stage(i0: number) {
     run++;
-    const i = Math.max(0, Math.min(data.stages.length - 1, k));
+    const i = Math.max(0, Math.min(data.stages.length - 1, i0));
     to(data.play[data.stages[i]], 500);
     markStage(data.stages[i]);
     done();
   }
   const currentStage = () => dots.findIndex((d) => d.getAttribute('aria-current') === 'true');
 
-  // Hover or focus lifts the relevant part: the labeled part under the pointer, else the focus part.
+  // Hover or focus lifts the relevant part 6px along z (its shadow stays on the floor): the labeled
+  // part under the pointer, else the focus part. Under reduced motion it is highlighted, not moved.
   let hovered: string | undefined;
   let held = 0;
   let pending = 0;
@@ -120,7 +153,10 @@ function setup(el: HTMLElement) {
     if (id === hovered) return;
     hovered = id;
     held = performance.now();
-    parts.forEach((p, k) => (p.lift.style.transform = k === id ? LIFT : ''));
+    parts.forEach((p, key) => {
+      p.g.classList.toggle('hov', key === id);
+      p.lift.style.transform = key === id && !reduced.matches ? `translate(0, ${-6 * k}px)` : '';
+    });
     hoverLabel = (id && data.labels[id]) || null;
     say(hoverLabel ?? state.label);
   };
@@ -130,8 +166,14 @@ function setup(el: HTMLElement) {
     clearTimeout(pending);
     // A lifted part moves out from under the pointer: wait a moment before following it elsewhere.
     pending = window.setTimeout(() => lift(id), id === hovered ? 0 : Math.max(0, 300 - (performance.now() - held)) + 60);
+    // Depth parallax, fine pointers only.
+    if (fine.matches && !reduced.matches && e.pointerType === 'mouse') {
+      const r = svg.getBoundingClientRect();
+      el.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+      el.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+    }
   });
-  el.addEventListener('pointerleave', () => { clearTimeout(pending); lift(undefined); });
+  el.addEventListener('pointerleave', () => { clearTimeout(pending); lift(undefined); el.style.removeProperty('--mx'); el.style.removeProperty('--my'); });
   el.addEventListener('focus', () => lift(data.focus));
   el.addEventListener('blur', () => lift(undefined));
 
@@ -140,10 +182,10 @@ function setup(el: HTMLElement) {
   el.querySelector('.iso-replay')?.addEventListener('click', (e) => { e.stopPropagation(); play(); });
   el.addEventListener('keydown', (e) => {
     if ((e.target as Element).closest('button')) return;
-    const k = e.key;
-    if (k === 'Enter' || k === ' ') { play(); e.preventDefault(); }
-    else if (dots.length && (k === 'ArrowRight' || k === 'ArrowDown')) { stage(currentStage() + 1); e.preventDefault(); }
-    else if (dots.length && (k === 'ArrowLeft' || k === 'ArrowUp')) { stage(Math.max(0, currentStage() - 1)); e.preventDefault(); }
+    const key = e.key;
+    if (key === 'Enter' || key === ' ') { play(); e.preventDefault(); }
+    else if (dots.length && (key === 'ArrowRight' || key === 'ArrowDown')) { stage(currentStage() + 1); e.preventDefault(); }
+    else if (dots.length && (key === 'ArrowLeft' || key === 'ArrowUp')) { stage(Math.max(0, currentStage() - 1)); e.preventDefault(); }
   });
   dots.forEach((d, i) => d.addEventListener('click', (e) => { e.stopPropagation(); stage(i); }));
   // The one figure with a switch of its own.
@@ -179,8 +221,7 @@ function setup(el: HTMLElement) {
 }
 
 export function initFigures() {
-  const figs = [...document.querySelectorAll<HTMLElement>('.iso-fig[data-fig]')];
-  figs.forEach((el) => {
+  document.querySelectorAll<HTMLElement>('.iso-fig[data-fig]').forEach((el) => {
     if (el.dataset.ready) return;
     el.dataset.ready = '1';
     setup(el);

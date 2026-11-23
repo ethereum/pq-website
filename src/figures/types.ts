@@ -9,6 +9,11 @@ export type Part = {
   label?: string;
   /** Moves at a constant speed while playing (a conveyor), instead of easing between states. */
   steady?: boolean;
+  /** Context, not the subject: outline in the secondary colour, no texture, lighter silhouette.
+   *  It takes subject weight while hovered or focused. */
+  ctx?: boolean;
+  /** Clipped at the floor: the part can rise out of it (z < 0 stays out of sight). */
+  clip?: 'floor';
 };
 
 export type State = {
@@ -24,6 +29,10 @@ export type State = {
   draw?: Record<string, number>;
   /** Time to reach this state when playing, in ms. */
   ms?: number;
+  /** The parts that change start one after another, back to front (by x + y), 70ms apart. */
+  stagger?: boolean;
+  /** Draw these parts' draw-in strokes one after another, 60ms each, in this order. */
+  drawSeq?: string[];
 };
 
 export type Figure = {
@@ -33,8 +42,12 @@ export type Figure = {
   /** What the mechanism shows, for screen readers. */
   desc: string;
   parts: Part[];
-  /** World points the drawing must fit, including where parts travel. */
-  bounds: V3[];
+  /** No longer used: the frame is cropped to the drawing in every state (kept so older figures build). */
+  bounds?: V3[];
+  /** S (vignettes, 200 x 160), M (beside text, 480 x 360, the default) or L (full width, 1000 x 480). */
+  size?: 'S' | 'M' | 'L';
+  /** The floor lattice's spacing in world units. Default: about 22px on screen at the figure's size. */
+  unit?: number;
   rest: State;
   /** Hover or focus: a slight explosion along one axis. Optional; parts with labels lift on their own. */
   preview?: State;
