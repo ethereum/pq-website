@@ -7,6 +7,7 @@ import DensityStrip from '../components/pqai/DensityStrip.astro';
 import ChronoList from '../components/pqai/ChronoList.astro';
 import Positions from '../components/pqai/Positions.astro';
 import Settle from '../components/pqai/Settle.astro';
+import IsoFigure from '../components/iso/IsoFigure.astro';
 import { pqai, fmtDate } from '../lib/pqai';
 import { announcements } from '../lib/announcements';
 
@@ -78,6 +79,7 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
       <SectionHeader label="Open now" title="Trade-offs being worked through" id="h-debate">
         <p>People working on the transition agree on the goal and are working through the sequencing and the risks. Four attributed views, in the order published.</p>
       </SectionHeader>
+      <div class="mb-[var(--sp-figure)] max-w-[720px]"><IsoFigure name="tradeoffs" /></div>
       <Positions />
       <Settle title="What would settle parts of it" />
     </div>

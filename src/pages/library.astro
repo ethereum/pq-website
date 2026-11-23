@@ -9,10 +9,18 @@ import ResourceIndex from '../components/pqai/ResourceIndex.astro';
 import RecheckLog from '../components/pqai/RecheckLog.astro';
 import Routes from '../components/pqai/Routes.astro';
 import EndNote from '../components/pqai/EndNote.astro';
+import IsoFigure from '../components/iso/IsoFigure.astro';
+import { shelvesFigure } from '../figures/pg-shelves';
 import { resources } from '../data/resources';
 import { pqai, fmtDate } from '../lib/pqai';
 
-const { resources: briefs, research } = await pqai();
+const { resources: briefs, research, claims } = await pqai();
+// The header figure: one shelf per kind of claim in use, in the index filter's order.
+const shelvesFig = shelvesFigure(
+  claims
+    .map((c) => ({ id: c.id, label: c.data.label, count: briefs.filter((b) => b.data.claim === c.id).length }))
+    .filter((c) => c.count > 0),
+);
 const checked = fmtDate(research.checked, 'long');
 ---
 
@@ -33,6 +41,11 @@ const checked = fmtDate(research.checked, 'long');
   </script>
 
   <PageHeader page="library" />
+
+  <!-- SHELVES: one per kind of claim. The index's claim filter lights the matching shelf. -->
+  <div class="wrap pt-12 md:pt-16 pb-4">
+    <div class="lib-shelves"><IsoFigure figure={shelvesFig} /></div>
+  </div>
 
   <!-- RESOURCES -->
   <section class="sec" id="resources">
@@ -90,6 +103,21 @@ const checked = fmtDate(research.checked, 'long');
   </section>
 
   <hr />
+
+  <style>
+    .lib-shelves { max-width: 560px; }
+  </style>
+
+  <script>
+    // The index's claim filter (ResourceIndex) lights the matching shelf; "Any" returns the figure.
+    const shelves = document.querySelector<HTMLElement>('.iso-fig[data-iso="shelves"]');
+    const claimFilter = document.getElementById('fClaim') as HTMLSelectElement | null;
+    const showClaim = () => shelves?.dispatchEvent(new CustomEvent('iso-state', { detail: claimFilter && claimFilter.value !== 'all' ? claimFilter.value : null }));
+    claimFilter?.addEventListener('change', showClaim);
+    claimFilter?.addEventListener('input', showClaim);
+    // If the figure first plays after a claim was chosen, return it to that claim's shelf.
+    if (shelves) new MutationObserver(() => { if (claimFilter && claimFilter.value !== 'all') showClaim(); }).observe(shelves, { attributes: true, attributeFilter: ['class'] });
+  </script>
 
   <script>
     // Opening #sources from a link or the side indicator expands the log.
