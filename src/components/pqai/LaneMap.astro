@@ -30,6 +30,7 @@ const dayOf = (s: string) => s.split(',').pop()?.trim() ?? '';
               <>{i > 0 && ', '}<a href={`/library/#brief-${id}`} data-brief={id} class="pq-focus underline underline-offset-4">{R[id].short}</a></>
             ))}</p>
           )}
+          {d.learn && <p><a href={d.learn.href} class="underline underline-offset-4">{d.learn.label} &rarr;</a></p>}
           {d.declined.length > 0 && (
             <p class="dead">Paths not taken: {d.declined.map((id, i) => (
               <>{i > 0 && ', '}<a href={`/library/#brief-${id}`} data-brief={id} class="pq-focus" aria-label={`${R[id].short}, declined`}>{R[id].short}</a></>

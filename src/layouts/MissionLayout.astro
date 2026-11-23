@@ -14,12 +14,14 @@ interface Props {
   activeNav: string;
   sections?: { id: string; label: string }[];
   structuredData?: object | object[];
+  /** Keep the page out of search results (explainers in draft). */
+  noindex?: boolean;
 }
 
-const { title, description, activeNav, sections = [], structuredData } = Astro.props;
+const { title, description, activeNav, sections = [], structuredData, noindex = false } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description} structuredData={structuredData}>
+<BaseLayout title={title} description={description} structuredData={structuredData} noindex={noindex}>
   <slot name="head" slot="head" />
   <Nav activeNav={activeNav} />
   {sections.length >= 2 && <SideNav sections={sections} />}

@@ -23,6 +23,32 @@ const claimId = z.enum(['live', 'decision', 'proposal', 'prototype', 'session', 
 const laneId = z.enum(['accounts', 'consensus', 'data', 'security', 'governance']);
 const optionalUrl = z.union([z.string().url(), z.literal('')]);
 
+/** Explainers (/learn/): MDX, one file per topic. Prose is the author's; figures are components.
+ *  `announce` lists keywords that match a PQAI post on the EF blog to show as "Related announcement". */
+const explainers = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/explainers' }),
+  schema: z.object({
+    order: z.number(),
+    title: z.string(),
+    /** Short name for the index and nav. */
+    short: z.string(),
+    statement: z.string(),
+    need: z.string(),
+    learn: z.string(),
+    /** Minutes, shown on the index. */
+    minutes: z.number().int(),
+    /** Isometric header figure (src/components/explainer/iso/). */
+    figure: z.enum(['frames', 'leanvm', 'protocol', 'tree', 'gates']),
+    status: z.string().default('Draft, under review'),
+    author: z.string().optional(),
+    date: isoDate,
+    noindex: z.boolean().default(true),
+    briefs: z.array(z.string()).default([]),
+    announce: z.array(z.string()).default([]),
+    caveat: z.string().optional(),
+  }),
+});
+
 /** The date the PQAI research was last checked. Stays put until someone rechecks. */
 const research = defineCollection({
   loader: file(`${PQAI}/research.json`),
@@ -62,6 +88,8 @@ const resources = defineCollection({
     evidence: optionalUrl,
     next: z.string(),
     caveat: z.string(),
+    /** The explainer on /learn/ that shows how this works, if there is one. */
+    learn: z.string().optional(),
   }),
 });
 
@@ -90,6 +118,8 @@ const map = defineCollection({
     to: z.string(),
     /** Where the lane's specification lives, shown beside Now and Aim. */
     spec: z.array(z.string()).optional().default([]),
+    /** Link to the explainer for this lane's main piece. */
+    learn: z.object({ label: z.string(), href: z.string() }).optional(),
     live: z.array(z.string()),
     scope: z.array(z.string()),
     draft: z.array(z.string()),
@@ -311,7 +341,7 @@ const faq = defineCollection({
 });
 
 export const collections = {
-  blog,
+  blog, explainers,
   research, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
   locks, threats, tldr, pages, target, settle, timeline, faq, headers, why, moving, personas,
 };

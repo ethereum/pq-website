@@ -37,6 +37,7 @@ const briefs = Object.fromEntries(
         evidence: d.evidence,
         links,
         where: where(r.id),
+        learn: d.learn ?? '',
       },
     ];
   }),
@@ -60,7 +61,7 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
   type Brief = {
     id: string; title: string; short: string; kind: string; layerName: string; claim: string; claimLabel: string;
     status: string; document: string; dateLabel: string; author: string; detail: string; summary: string;
-    caveat: string; next: string; links: [string, string][]; where: string[];
+    caveat: string; next: string; links: [string, string][]; where: string[]; learn: string;
   };
 
   const data = JSON.parse(document.getElementById('pqai-briefs')?.textContent || '{}');
@@ -96,6 +97,7 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
       <div class="border border-line p-4 mb-3"><h3 class="${label} mb-2">Caveat</h3><p class="font-body-serif text-[15px] leading-[1.7]">${esc(r.caveat)}</p></div>
       <div class="border border-line p-4 mb-6"><h3 class="${label} mb-2">What would move it forward</h3><p class="font-body-serif text-[15px] leading-[1.7]">${esc(r.next)}</p></div>
       ${r.author ? `<p class="${label} mb-4 normal-case tracking-[0.05em]">By ${esc(r.author)}</p>` : ''}
+      ${r.learn ? `<p class="mb-4"><a class="pq-btn" href="${esc(r.learn)}">How it works &rarr;</a></p>` : ''}
       <div class="flex flex-wrap gap-x-6 gap-y-2 mb-4">${r.links.map(([t, u]) => `<a class="font-mono text-mono-sm uppercase tracking-[0.1em] underline underline-offset-4" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} &nearr;</a>`).join('')}</div>
       ${r.where.length ? `<p class="font-body-serif text-[14px] italic text-text-secondary">Appears in: ${esc(r.where.join('; '))}</p>` : ''}`;
     const save = body.querySelector<HTMLElement>('[data-save]')!;

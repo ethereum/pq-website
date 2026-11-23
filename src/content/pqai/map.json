@@ -35,7 +35,11 @@
       "g2",
       "g7",
       "g8"
-    ]
+    ],
+    "learn": {
+      "label": "How Frame transactions work",
+      "href": "/learn/frame-transactions/"
+    }
   },
   {
     "id": "consensus",
@@ -80,6 +84,10 @@
       "dead": "BLS-only decoupled consensus",
       "dead_when": "Abandoned at ACDC #191, 12 Nov",
       "ref": "acdc191"
+    },
+    "learn": {
+      "label": "How leanVM works",
+      "href": "/learn/leanvm/"
     }
   },
   {

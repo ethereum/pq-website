@@ -1,0 +1,284 @@
+---
+order: 0
+title: "EIP-8141: Frame transactions"
+short: "Frame transactions"
+statement: "EIP-8141 lets each account, not Ethereum, decide how a transaction proves it is yours and who pays its fee, by turning a transaction into a short list of steps."
+need: "To know that Ethereum keeps accounts with balances of ETH. Every other term is defined on the page."
+learn: "What a frame transaction contains, how Ethereum decides whether one is valid, how its gas works, and three things it makes possible."
+minutes: 25
+figure: frames
+date: "2026-11-23"
+briefs: [eip8141, eip7702, framesdebate, frames8]
+announce: ["frame transaction", "eip-8141", "8141", frames]
+---
+import Section from '../../components/explainer/Section.astro';
+import Figure from '../../components/explainer/Figure.astro';
+import Box from '../../components/explainer/Box.astro';
+import Check from '../../components/explainer/Check.astro';
+import InkKey from '../../components/explainer/InkKey.astro';
+import FurtherReading from '../../components/explainer/FurtherReading.astro';
+
+<Section n={1} id="today" title="How a transaction works today">
+
+An <dfn>account</dfn> on Ethereum is an address with a balance of ETH. Some accounts belong to a person, who controls them with a secret key. Others hold a program, called a <dfn>smart contract</dfn>, which runs whenever someone calls the account.
+
+A <dfn>transaction</dfn> is a message asking Ethereum to do something on behalf of an account, for example send 0.01 ETH from Alice to Bob. Two more pieces of vocabulary are needed.
+
+<Box kind="definition" n={1} title="Signature and fee">
+
+A <dfn>signature</dfn> is a short piece of data computed from a message and a secret key. Anyone can check it against the account’s address, but without the secret key nobody can produce it. Today’s method for this is called <dfn>ECDSA</dfn>.
+
+A <dfn>fee</dfn> is the ETH a transaction pays for the work it makes Ethereum do. The work is counted in units called <dfn>gas</dfn>.
+
+</Box>
+
+Figure 1 follows Alice’s transfer. Ethereum applies three rules to it, and none of them can be changed by Alice.
+
+<Figure id="fig-today" n={1} label="Alice's transaction and the three fixed rules Ethereum applies: check an ECDSA signature, take the fee from Alice, do one action." aspect={0.42} aspectNarrow={1.3} hint="Play, scrub, or step with ← →">A transaction today. Ethereum checks the signature with ECDSA (the dotted box), takes the fee from Alice (the box with the dot-filled band), and does exactly one action (the solid box). These three rules are the same for every account.</Figure>
+
+<InkKey items={[
+  { t: 'dashed', label: 'Check frame' },
+  { t: 'solid', label: 'Act frame, an action as the sender' },
+  { t: 'dotted', label: 'Signature' },
+  { t: 'inverted', label: 'Light on: may act as the sender' },
+  { t: 'dots', label: 'Fee, and the fee payer light' },
+]} />
+
+</Section>
+
+<Section n={2} id="limits" title="What the three rules forbid">
+
+Each rule blocks something people want to do. Figure 2 puts one example next to each rule.
+
+<Figure id="fig-wishes" n={2} kind="html" label="Three wishes and the rule that blocks each: a quantum-safe signature (rule 1), someone else paying (rule 2), two actions together (rule 3).">
+  <Fragment slot="stage"><div class="svghost"></div></Fragment>
+  <span>Three things an account cannot do today, and the rule from Figure 1 that stops each one.</span>
+</Figure>
+
+- <b>Another signature method.</b> A large enough quantum computer could forge ECDSA signatures. Methods believed safe against it exist, but rule 1 accepts only ECDSA.
+- <b>Someone else pays.</b> A new user who received USDC (a token worth one dollar) but owns no ETH cannot pay the fee, so cannot move the USDC. Rule 2 says the fee comes from the sender.
+- <b>Two actions, all or nothing.</b> Trading a token on an exchange takes two actions: first <em>allow</em> the exchange to take the token, then <em>swap</em>. With one action per transaction they are two transactions. If the swap fails, the permission stays behind, and the exchange can still use it later.
+
+EIP-8141 removes all three rules and puts one simpler rule in their place. The next section builds the transaction that makes this possible.
+
+</Section>
+
+<Section n={3} id="frames" title="A transaction as a list of steps">
+
+<Box kind="definition" n={2} title="Frame transaction">
+
+A <dfn>frame transaction</dfn> names its <dfn>sender</dfn>, the account it acts for, and holds a list of steps called <dfn>frames</dfn>. Each frame is one call: it calls one account, may send ETH, and passes some data. The frames run one after the other, at most 64 of them.
+
+</Box>
+
+Each frame has a <dfn>mode</dfn>, its kind. Two modes do most of the work:
+
+- A <dfn>check frame</dfn> (mode 1, `VERIFY`) asks an account whether it approves the transaction. It may read anything but change nothing. The figures draw it dashed.
+- An <dfn>act frame</dfn> (mode 2, `SENDER`) acts as the sender, exactly like the single action of a transaction today. It is the only kind that may send ETH. The figures draw it solid.
+
+Mode 0, `DEFAULT`, is a plain call that does not act as the sender, used for example to set up a new account’s code.
+
+Figure 3 lists every field, with the values of Alice’s transfer written as a frame transaction. Frame 0 is a check that asks Alice’s account to approve. Frame 1 does what the old transaction did.
+
+<Figure id="fig-anatomy" n={3} kind="html" label="Every field of a frame transaction and each frame, with the values of Alice's transfer.">
+  <Fragment slot="stage">
+    <p class="font-mono text-mono-sm uppercase tracking-[0.12em] !mb-2">The transaction</p>
+    <table>
+      <thead><tr><th>field</th><th>what it is</th><th>Alice’s value</th></tr></thead>
+      <tbody>
+        <tr><td><code>chain_id</code></td><td>which Ethereum network</td><td>1 (mainnet)</td></tr>
+        <tr><td><code>nonce</code></td><td>the sender’s transaction counter, so each transaction runs once</td><td>7</td></tr>
+        <tr><td><code>sender</code></td><td>the account the transaction acts for</td><td>Alice</td></tr>
+        <tr><td><code>frames</code></td><td>the list of steps (next table)</td><td>2 frames</td></tr>
+        <tr><td><code>signatures</code></td><td>signatures Ethereum checks before any frame runs (Section 4)</td><td>1, ECDSA, by Alice</td></tr>
+        <tr><td><code>fees</code></td><td><code>max_fee</code>: the most ETH the whole transaction may cost; <code>max_priority_fee_per_gas</code>: the tip per unit of gas</td><td>0.001 ETH; 1 gwei</td></tr>
+        <tr><td><code>blob_versioned_hashes</code></td><td>references to large data blobs (EIP-4844), usually empty</td><td>none</td></tr>
+      </tbody>
+    </table>
+    <p class="font-mono text-mono-sm uppercase tracking-[0.12em] !mb-2">Each frame</p>
+    <table>
+      <thead><tr><th>field</th><th>what it is</th><th>frame 0 (check)</th><th>frame 1 (act)</th></tr></thead>
+      <tbody>
+        <tr><td><code>mode</code></td><td>0 plain call, 1 check, 2 act as the sender</td><td>1 (check)</td><td>2 (act)</td></tr>
+        <tr><td><code>flags</code></td><td>bits 0–1: which lights the frame may turn on (Section 4); bit 2: linked to the next frame (Section 6)</td><td>3 (both lights)</td><td>0</td></tr>
+        <tr><td><code>target</code></td><td>the account called; empty means the sender</td><td>empty, so Alice</td><td>Bob</td></tr>
+        <tr><td><code>limits</code></td><td><code>[execution, state]</code>: the frame’s own gas budget (Section 5)</td><td>[5000, 0]</td><td>[5000, 0]</td></tr>
+        <tr><td><code>value</code></td><td>ETH sent with the call</td><td>0</td><td>0.01 ETH</td></tr>
+        <tr><td><code>data</code></td><td>the input passed to the called account</td><td>empty</td><td>empty</td></tr>
+      </tbody>
+    </table>
+  </Fragment>
+  <span>Every field of a frame transaction, filled in for Alice’s transfer. The whole transaction is 165 bytes, about the size of a transaction today. The sender is written out, not recovered from the signature, and each frame carries its own gas budget.</span>
+</Figure>
+
+</Section>
+
+<Section n={4} id="approve" title="How a check says yes">
+
+Ethereum no longer checks a signature itself. It runs the check frame and waits for the account to answer. The answer is a new instruction.
+
+<Box kind="definition" n={3} title="APPROVE and the two lights">
+
+Every frame transaction has two <dfn>lights</dfn>, both off at the start:
+
+- “may act as the sender”: later frames may act for the sender (drawn as an inverted, solid-filled light);
+- “fee payer”: which account pays the fee (drawn as a dot-filled light).
+
+An account turns them on by running the instruction `APPROVE(scope)` during a check frame. The <dfn>scope</dfn> is a number: 2 turns on the first light, 1 the second, 3 both. A frame may only use a scope its `flags` allow.
+
+Only the sender can turn on the first light. Any account can turn on the second, which makes it the payer, but only once the first light is on. When the payer light turns on, two more things happen: the sender’s `nonce` goes up by one, and the largest fee the transaction could need is set aside from the payer’s balance.
+
+</Box>
+
+With the lights, the three rules of Figure 1 become two.
+
+<Box kind="rule" title="The rules of a frame transaction">
+
+- <b>Rule A.</b> An act frame may start only if “may act as the sender” is on.
+- <b>Rule B.</b> The transaction is valid only if “fee payer” is on when the last frame ends.
+
+</Box>
+
+Neither rule mentions a signature method, and Rule B does not say who pays. Both choices now belong to the code that runs in the check frames.
+
+Where do signatures go? In the transaction’s `signatures` list. Each entry is `[scheme, signer, msg, signature]`: the method (scheme 1 is ECDSA), the signing account (empty means the sender), the message signed (empty means the whole transaction), and the signature bytes. Ethereum checks every entry before the first frame runs, and the transaction is invalid if one fails. Check frames can then read which entries were checked.
+
+“The whole transaction” means a hash of all its fields, frames included, so nobody can change frame 1 after Alice signs. The signature bytes are the one thing left out of that hash, replaced by their length, because a signature cannot sign itself.
+
+Alice’s account has no code, so what runs in her check frame? EIP-8141 gives every account without code a built-in check. It looks for an ECDSA entry signed by that account over the whole transaction, then calls `APPROVE` with the scope the frame’s flags allow. Accounts that exist today therefore keep working. Figure 4 runs Alice’s transaction.
+
+<Figure id="fig-run" n={4} label="Alice's frame transaction runs: the check frame verifies her signature and calls APPROVE, both lights turn on, the act frame sends 0.01 ETH to Bob, and the transaction is valid." aspect={0.46} aspectNarrow={1.6} hint="Play, scrub, or step with ← →">Alice’s transaction, frame by frame. One <code>APPROVE</code> in frame 0 (the dashed check frame) turns on both lights. Then frame 1 (the solid act frame) may act as Alice (Rule A), and the transaction is valid because the dot-filled payer light is on at the end (Rule B).</Figure>
+
+Each rule is there to stop a specific failure. Figure 5 shows three transactions that go wrong.
+
+<Figure id="fig-fail" n={5} kind="html" label="Three failure cases: nobody pays (invalid), acting before the check (invalid), the action itself fails (valid, changes undone, fee paid).">
+  <Fragment slot="stage"><div class="svghost"></div></Fragment>
+  <span>Three ways a frame transaction goes wrong. In (a) nobody pays, and in (b) an act frame tries to spend from Alice’s account before anyone approved it, so both transactions are invalid and Ethereum discards them. In (c) Alice’s own action fails after she approved. The transaction stays valid: the failed frame’s changes are undone, and Alice pays the fee for the work done.</span>
+</Figure>
+
+Figure 5 leaves out one case: a check frame that fails. The account has said no, so the transaction is invalid.
+
+</Section>
+
+<Section n={5} id="gas" title="Gas: a budget for each frame">
+
+Each frame has its own gas budget, `limits = [execution, state]`. <dfn>Execution gas</dfn> pays for computation. <dfn>State gas</dfn> pays for data stored on Ethereum for good, such as a new account or a new storage entry. A frame that runs out of budget fails, and it cannot borrow from another frame. Because budgets are separate, a sponsor can check before approving that the frames it relies on have enough gas.
+
+On top of the frames, the transaction pays a fixed cost computed from its contents alone: 12,000 gas, plus 475 per frame, plus the bytes it carries, plus 2,800 per ECDSA signature, plus 6,000 per frame that sends ETH to another account. When the payer light turns on, the payer reserves the worst case: the fixed cost plus every frame’s full budget. At the end it is charged for the gas actually used, and the rest goes back. Figure 6 adds up Alice’s gas.
+
+<Figure id="fig-gas" n={6} label="Gas for Alice's transaction: fixed cost 22,790, reserved 32,790, charged 25,910 because of the minimum charge per byte." aspect={0.5} aspectNarrow={1.32} hint="Play, scrub, or step with ← →">Alice’s gas, to scale. The fixed cost has five parts, left to right: base, frames, signature bytes, signature check, ETH sent. She reserves 32,790 gas, uses 25,490, and is charged the minimum per byte, 25,910 (the dot-filled part is what the minimum adds).</Figure>
+
+<Box kind="example" n={1} title="Alice’s gas">
+
+1. Fixed cost. The 65 signature bytes cost 16 gas each, $65 \cdot 16 = 1040$:
+
+   $$
+   \begin{aligned} \text{fixed} &= 12000 + 2 \cdot 475 + 1040 \\ &\quad + 2800 + 6000 \\ &= 22790. \end{aligned}
+   $$
+
+2. Reserved: the fixed cost plus both budgets, $22790 + 5000 + 5000 = 32790$.
+3. Used: frame 0 used 100 gas and frame 1 used 2,600 (the first access to Bob’s account), so $22790 + 100 + 2600 = 25490$.
+4. Minimum charge. A transaction pays at least 64 gas per byte it carries (EIP-7976), in place of the 16 of step 1:
+
+   $$
+   \begin{aligned} \text{minimum} &= 12000 + 950 + 2800 + 6000 + 65 \cdot 64 \\ &= 21750 + 4160 \\ &= 25910. \end{aligned}
+   $$
+
+5. Charged: $\max(25490,\ 25910) = 25910$ gas. The other $32790 - 25910 = 6880$ reserved gas goes back to Alice.
+
+</Box>
+
+</Section>
+
+<Section n={6} id="uses" title="The three wishes, granted">
+
+Section 2 listed three things the old rules forbid. Here is how each one becomes a frame transaction.
+
+### Any signature method
+
+A smart-contract account runs its own code in its check frame. That code can verify any signature method, for example one designed to resist quantum computers, and then call `APPROVE`. Ethereum never needs to know which method it was. Figure 7 compares the two cases.
+
+<Figure id="fig-codes" n={7} kind="html" label="Two accounts: one without code uses the built-in ECDSA check, one with code runs its own check; both end with APPROVE.">
+  <Fragment slot="stage"><div class="svghost"></div></Fragment>
+  <span>The same check frame for two accounts. An account without code gets the built-in ECDSA check. A smart-contract account runs its own check, with any signature method. In both cases the frame ends the same way, with <code>APPROVE</code>.</span>
+</Figure>
+
+### Someone else pays
+
+Rule B asks only that some account turned on the payer light. In Figure 8 a second check frame calls a <dfn>sponsor</dfn>, an account that offers to pay fees in ETH. The sponsor’s code reads the next frame, sees that Alice pays it 5 USDC, and only then approves as the payer. Alice never needs ETH.
+
+<Figure id="fig-sponsor" n={8} label="A sponsored transaction: Alice approves acting as her, the sponsor checks the USDC payment frame and approves paying the fee, then Alice pays the sponsor in USDC and makes her call." aspect={0.36} aspectNarrow={1.55} hint="Play, scrub, or step with ← →">Two accounts, one light each. Alice turns on “may act as Alice” (the inverted light); the sponsor turns on “fee payer” (the dot-filled light) and pays the fee in ETH. Alice repays the sponsor in USDC inside the same transaction. The 5 USDC price is an example.</Figure>
+
+### Several actions, all or nothing
+
+A frame transaction can hold several act frames. Bit 2 of a frame’s `flags` links it to the next frame, and linked frames form an <dfn>atomic batch</dfn>: if one of them fails, Ethereum undoes all of them. In Figure 9, choose whether the swap fails.
+
+<Figure id="fig-batch" n={9} label="An allow frame and a swap frame linked into one batch. When the swap fails, the permission is undone too." aspect={0.36} aspectNarrow={1.3} hint="Choose an outcome, then press Play">
+  <Fragment slot="controls"><button class="btn" type="button" data-o="swap" aria-pressed="true">the swap fails</button><button class="btn" type="button" data-o="ok" aria-pressed="false">both succeed</button></Fragment>
+  <span>“Allow” and “swap” linked into one batch. If the swap fails, the permission is undone with it, so the exchange is not left able to take Alice’s USDC.</span>
+</Figure>
+
+</Section>
+
+<Section n={7} id="mempool" title="Before a block: which transactions nodes pass on">
+
+A transaction does not go straight into a block. Alice sends it to one of the computers that run Ethereum, called <dfn>nodes</dfn>. That node passes it to other nodes, and each one keeps it in a waiting list, the <dfn>mempool</dfn>, until a block includes it.
+
+A node passes on only transactions that are valid, otherwise anyone could fill the network for free: an invalid transaction is never included, so it never pays a fee. For a frame transaction, “valid” is decided by its check frames, so the node has to run them. That work is not paid for unless the transaction ends up in a block. Figure 10 shows how an attacker can exploit it.
+
+<Figure id="fig-attack" n={10} label="An attacker's 1,000 transactions all check a shared value X. They are valid while X is 0. One transaction sets X to 1, and all 1,000 become invalid at once." aspect={0.4} aspectNarrow={1.15} hint="Play, scrub, or step with ← →">Mass invalidation. Each of the attacker’s 1,000 transactions has a check frame that approves only while a shared value X is 0. Nodes run all 1,000 checks and keep the transactions (the filled squares). One transaction then sets X to 1, and all 1,000 become invalid at once (the squares empty out). The nodes did the work for 1,001 transactions, and only one of them pays a fee.</Figure>
+
+The defense is a rule on what a check frame may read. If a check reads only data that the sender alone can change, such as the sender’s own balance and storage, then only the sender can make its waiting transaction invalid. Nodes keep about one waiting transaction per sender, so the attack of Figure 10 no longer pays off.
+
+The rule needs to cover only the frames before the payer light turns on. After that point, a failing frame no longer makes the transaction invalid: as in case (c) of Figure 5, it is undone and the fee is still paid.
+
+<Box kind="definition" n={4} title="Validation prefix">
+
+The <dfn>validation prefix</dfn> of a frame transaction is its frames from the first one up to and including the frame that turns on the payer light. The frames after it are the <dfn>execution body</dfn>.
+
+</Box>
+
+To keep the rule simple to check, nodes accept a validation prefix in one of only four layouts, shown in Figure 11:
+
+1. one check by the sender that turns on both lights (Alice’s transaction);
+2. the same, after a <em>set-up frame</em> (mode 0) that installs the code of a new account, which has no code to run a check with yet;
+3. a check by the sender that turns on the first light, then a check by a sponsor that turns on the payer light (Figure 8);
+4. the same, after a set-up frame.
+
+The checks must read only the sender’s own data. The EIP lists a few exceptions, such as a standard sponsor contract whose behavior nodes know. The execution body is not restricted.
+
+<Figure id="fig-prefix" n={11} kind="html" label="The four accepted validation prefix layouts: sender check for both lights; set-up then sender check; sender check then sponsor check; set-up, sender check, sponsor check. Any frames may follow.">
+  <Fragment slot="stage"><div class="svghost"></div></Fragment>
+  <span>The four layouts of a validation prefix that nodes accept. The dot-filled bar marks where the payer light turns on: the validation prefix ends there, and any frames may follow.</span>
+</Figure>
+
+</Section>
+
+<Section n={8} id="remember" title="What to remember">
+
+A frame transaction is a list of calls made for one account. Check frames ask accounts to approve with `APPROVE`, which turns on two lights: one lets later frames act as the sender, the other names the account that pays the fee. Ethereum keeps only two rules: act only after the first light, and be valid only if the second light is on at the end.
+
+Everything else is decided by account code: the signature method, who pays, and how many actions run together. Accounts without code get a built-in ECDSA check, so they work as they do today. Each frame carries its own gas budget, and the payer reserves the worst case and is refunded the rest.
+
+<Check q="Alice’s check frame turns on only the first light. Is her transaction valid?">
+
+No. Frame 1 may run, but when the last frame ends nobody is the fee payer, so Rule B fails. This is case (a) of Figure 5.
+
+</Check>
+
+<Check q="Could the sponsor turn on the “may act as Alice” light instead of Alice?">
+
+No. Only the sender can turn on that light (Definition 3). Otherwise any account could spend from Alice’s account.
+
+</Check>
+
+</Section>
+
+<FurtherReading>
+
+1. EIP-8141, [Frame Transaction](https://eips.ethereum.org/EIPS/eip-8141). The specification, with the full rules, the introspection instructions that let check frames read other frames, and the exact fee formulas. Its “Examples” section holds the transactions of Figures 4, 8 and 9.
+2. [The Ethereum Magicians discussion thread](https://ethereum-magicians.org/t/frame-transaction/27617) for EIP-8141.
+3. EIP-8037 (execution and state gas) and EIP-7976 (the minimum charge per byte), used in Section 5.
+4. ERC-4337, the earlier design that gives accounts these abilities through contracts, without changing Ethereum’s rules.
+
+</FurtherReading>

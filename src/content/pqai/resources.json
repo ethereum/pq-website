@@ -111,7 +111,8 @@
     "next": "Stabilize validation and fee semantics, maintain compatibility with aggregation, and prove cross-client behavior under adversarial mempool loads.",
     "caveat": "Fork selection does not activate a proposal. Research designs and parameters may still change.",
     "claim": "decision",
-    "short": "8141 Frames"
+    "short": "8141 Frames",
+    "learn": "/learn/frame-transactions/"
   },
   {
     "id": "eip8483",
@@ -187,7 +188,8 @@
     "document": "",
     "evidence": "",
     "claim": "prototype",
-    "short": "leanVM"
+    "short": "leanVM",
+    "learn": "/learn/leanvm/"
   },
   {
     "id": "eip8479",
