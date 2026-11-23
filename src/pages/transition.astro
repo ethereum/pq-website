@@ -3,7 +3,6 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import SectionLabel from '../components/SectionLabel.astro';
 import LayerItem from '../components/LayerItem.astro';
 import IsoFigure from '../components/iso/IsoFigure.astro';
-import LockIllustration from '../assets/svg/LockIllustration.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionHeader from '../components/pqai/SectionHeader.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
@@ -51,9 +50,6 @@ const code = locks.code;
     </div>
   </section>
 
-  <!-- LOCK ILLUSTRATION -->
-  <LockIllustration />
-
   <hr />
 
   <!-- PROTOCOL LAYERS -->
@@ -94,7 +90,7 @@ const code = locks.code;
         {locks.kzg.refs.map((id) => <BriefChip id={id} />)}
       </LayerItem>
       <LayerItem
-        label={`${code.name} — ${code.lane}`}
+        label={`${code.name}: ${code.lane.toLowerCase()}`}
         figure="layer-code"
         illustration="proof"
         description={`${code.guards} ${code.risk}`}

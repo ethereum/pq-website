@@ -43,35 +43,44 @@ const faqSchema = {
       <SectionLabel text="Frequently Asked Questions" />
       <h3 class="font-mono text-[11px] font-semibold tracking-[0.15em] uppercase text-text-secondary mb-3 fade-in">Disclaimer</h3>
       <p class="italic text-[13px] text-text-secondary leading-[1.7] mb-8 fade-in" set:html={faqDisclaimer} />
-      <!-- The post-quantum and AI group in seven columns (six from 1280px), the exposure figure and its text in the rest. -->
-      <div class="grid grid-cols-12 gap-x-8 gap-y-10 items-start">
-        <div class="col-span-12 lg:col-span-7 xl:col-span-6 min-w-0">
+      <!-- Every answer in one 68ch column; the exposure figure and its text in the column to the right,
+           in view as you scroll, from 1024px. Below that, it sits after the post-quantum and AI group. -->
+      <div class="faq-grid">
+        <div class="faq-a min-w-0">
           <FaqCategory title="Post-quantum and AI" first />
           {pqaiFaq.map(q => (
             <FaqItem question={q.data.question} answer={q.data.answer} />
           ))}
         </div>
-        <div class="faq-fig col-span-12 lg:col-span-5 xl:col-span-6"><ExposureBlock href="/for-you/#holders" /></div>
-      </div>
-      {faqCategories.map((cat) => (
-        <>
-          <FaqCategory title={cat.title} />
-          {cat.questions.map(q => (
-            <FaqItem question={q.question} answer={q.answer} />
+        <div class="faq-fig"><ExposureBlock href="/for-you/#holders" /></div>
+        <div class="faq-b min-w-0">
+          {faqCategories.map((cat) => (
+            <>
+              <FaqCategory title={cat.title} />
+              {cat.questions.map(q => (
+                <FaqItem question={q.question} answer={q.answer} />
+              ))}
+            </>
           ))}
-        </>
-      ))}
+        </div>
+      </div>
     </div>
   </section>
 
   <hr />
 
   <style>
-    /* The figure sits level with the group's first question and stays in view beside it. */
-    /* 64px from the figure and its text to the next category heading (its mt-14 gives 56px). Padding, not margin, so it
-       also holds while the figure is stuck at the bottom of its row. */
-    .faq-fig { padding-bottom: calc(var(--sp-figure) - 56px); }
-    @media (min-width: 1024px) { .faq-fig { margin-top: 5.5rem; position: sticky; top: 6rem; } }
+    /* One reading column of 68ch for every answer. The figure: after the first group below 1024px;
+       from 1024px in its own column beside all the answers, level with the first question and in
+       view while they scroll. */
+    .faq-grid { display: grid; grid-template-columns: minmax(0, 68ch); column-gap: 48px; }
+    .faq-fig { margin: var(--sp-figure) 0 calc(var(--sp-figure) - 56px); }
+    @media (min-width: 1024px) {
+      .faq-grid { grid-template-columns: minmax(0, 68ch) minmax(0, 1fr); }
+      .faq-a { grid-column: 1; grid-row: 1; }
+      .faq-b { grid-column: 1; grid-row: 2; }
+      .faq-fig { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: 6rem; margin: 5.5rem 0 0; }
+    }
   </style>
 
 </MissionLayout>

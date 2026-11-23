@@ -1,7 +1,7 @@
 ---
-// Footer: the sitemap (the three menus and "For you", names only), then the external links, each with
+// Footer: the sitemap (the three menus, then "For you" as a link of its own; names only), then the external links, each with
 // a one-line explanation and how technical it is.
-import { NAV_GROUPS, FOR_YOU } from '../config/site';
+import { NAV_GROUPS, FOR_YOU, LAST_UPDATED_DISPLAY } from '../config/site';
 type Level = 'Technical' | 'Specialist';
 interface Link { label: string; href: string; what: string; level: Level }
 
@@ -28,10 +28,9 @@ const columns: { title: string; links: Link[] }[] = [
 
 <footer class="wrap py-20">
   <nav aria-label="Sitemap" class="mb-14 pb-12 border-b border-line">
-    <a href={FOR_YOU.href} class="inline-block font-mono text-mono-sm uppercase tracking-[0.15em] mb-8">{FOR_YOU.label} &rarr;</a>
     <div class="grid grid-cols-12 gap-x-8 gap-y-8">
       {NAV_GROUPS.map((g) => (
-        <div class="col-span-6 md:col-span-4">
+        <div class="col-span-6 md:col-span-3">
           <h4 class="font-mono text-mono-xs font-semibold tracking-[0.2em] uppercase text-text-secondary mb-4">{g.label}</h4>
           <ul class="list-none grid gap-2">
             {g.items.map((it) => (
@@ -40,6 +39,10 @@ const columns: { title: string; links: Link[] }[] = [
           </ul>
         </div>
       ))}
+      <!-- "For you" is a page of its own, a link beside the three menus rather than a heading above them. -->
+      <div class="col-span-6 md:col-span-3">
+        <a href={FOR_YOU.href} class="font-body-serif text-[16px] no-underline hover:underline underline-offset-4">{FOR_YOU.label} &rarr;</a>
+      </div>
     </div>
   </nav>
   <div class="grid grid-cols-12 gap-x-8 gap-y-14 mb-10">
@@ -60,7 +63,9 @@ const columns: { title: string; links: Link[] }[] = [
       </div>
     ))}
   </div>
-  <p class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary">
-    Technical: assumes some protocol background. Specialist: source code or cryptography research.
-  </p>
+  <!-- The last line: the level key, and when the site was last updated. -->
+  <div class="flex flex-wrap justify-between gap-x-8 gap-y-3 font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary">
+    <p>Technical: assumes some protocol background. Specialist: source code or cryptography research.</p>
+    <p class="whitespace-nowrap">Last updated: {LAST_UPDATED_DISPLAY}</p>
+  </div>
 </footer>

@@ -7,7 +7,6 @@ import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionHeader from '../components/pqai/SectionHeader.astro';
 import ResourceIndex from '../components/pqai/ResourceIndex.astro';
 import RecheckLog from '../components/pqai/RecheckLog.astro';
-import Routes from '../components/pqai/Routes.astro';
 import EndNote from '../components/pqai/EndNote.astro';
 import IsoFigure from '../components/iso/IsoFigure.astro';
 import { buildShelves } from '../figures/from-data';
@@ -27,7 +26,6 @@ const checked = fmtDate(research.checked, 'long');
   sections={[
     { id: 'resources', label: 'Resources' },
     { id: 'index', label: 'The index' },
-    { id: 'act', label: 'Get involved' },
     { id: 'sources', label: 'Sources' },
   ]}
 >
@@ -38,14 +36,14 @@ const checked = fmtDate(research.checked, 'long');
 
   <PageHeader page="library" />
 
-  <!-- RESOURCES -->
+  <!-- RESOURCES (the YouTube playlists are on /videos/) -->
   <section class="sec" id="resources">
     <div class="wrap">
       <SectionLabel text="Resources" />
       <MeshNetwork />
       <p class="font-body-serif text-[15px] italic text-text-secondary mb-[var(--sp-group)] fade-in">All post-quantum work is developed as open-source public goods.</p>
       <div class="fade-in">
-        {resources.map(r => (
+        {resources.filter((r) => r.description !== 'YouTube playlist').map(r => (
           <ResourceItem label={r.label} href={r.href} description={r.description} />
         ))}
       </div>
@@ -68,15 +66,10 @@ const checked = fmtDate(research.checked, 'long');
 
   <hr />
 
-  <!-- ACT -->
-  <section class="sec" id="act" aria-labelledby="h-act">
-    <div class="wrap">
-      <SectionHeader label="Next" title="The mission needs hands." id="h-act">
-        <p>Every gate on the roadmap is open work in public repositories, calls and threads. Find your role below.</p>
-      </SectionHeader>
-      <Routes />
-    </div>
-  </section>
+  <!-- GET INVOLVED: one line; the roles live on /for-you/ -->
+  <div class="wrap py-12">
+    <p class="font-body-serif text-body fade-in">Every gate on the roadmap is open work in public repositories, calls and threads. <a href="/for-you/" class="underline underline-offset-4">Find where you fit on For you &rarr;</a></p>
+  </div>
 
   <hr />
 
