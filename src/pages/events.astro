@@ -28,10 +28,10 @@ const past = rest.filter((e) => e.data.state === 'Held');
 
   <!-- CAMBRIDGE -->
   <section class="py-20 md:py-28" id="cambridge" aria-labelledby="h-cambridge">
-    <div class="max-w-content mx-auto px-5 md:px-8">
+    <div class="wrap">
       <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-4 fade-in">{cambridge.data.when} · {cambridge.data.state}</p>
       <h2 id="h-cambridge" class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-6 fade-in">{cambridge.data.title}</h2>
-      <p class="font-body-serif text-body text-text-secondary max-w-content-narrow mb-8 fade-in">{cambridge.data.text}</p>
+      <p class="font-body-serif text-body text-text-secondary measure mb-8 fade-in">{cambridge.data.text}</p>
       <div class="flex flex-wrap items-center gap-4 fade-in">
         <a href={CAMBRIDGE_PATH} class="pq-btn lg solid">Workshop page &rarr;</a>
         <BriefChip id={cambridge.data.ref} />
@@ -43,7 +43,7 @@ const past = rest.filter((e) => e.data.state === 'Held');
 
   <!-- CALLS AND TALKS -->
   <section class="py-20 md:py-28" id="calls" aria-labelledby="h-calls">
-    <div class="max-w-content mx-auto px-5 md:px-8">
+    <div class="wrap">
       <SectionHeader label="Calls and talks" title="Coming up first." id="h-calls">
         <p>Each call links to its agenda thread on ethereum/pm or Ethereum Magicians.</p>
       </SectionHeader>

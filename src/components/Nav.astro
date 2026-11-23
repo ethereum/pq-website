@@ -12,9 +12,9 @@ const activeTop = NAV_PARENT[activeNav] ?? activeNav;
 const itemClass = 'nav-item font-mono text-label font-medium uppercase no-underline whitespace-nowrap opacity-70 hover:opacity-100 transition-opacity relative';
 ---
 
-<nav class="sticky top-0 z-[100] bg-bg/[0.97] backdrop-blur-md border-b border-line px-5 md:px-6 lg:px-10 h-14 flex items-center justify-between" aria-label="Main">
-  <!-- Mobile: hamburger left -->
-  <button class="lg:hidden bg-transparent border-none cursor-pointer text-text p-1" id="mobileToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+<nav class="wrap-pad sticky top-0 z-[100] bg-bg/[0.97] backdrop-blur-md border-b border-line h-14 flex items-center justify-between" aria-label="Main">
+  <!-- Mobile: menu button on the right, after the theme toggle, so the logo keeps the left edge -->
+  <button class="lg:hidden order-3 ml-2 -mr-1 bg-transparent border-none cursor-pointer text-text p-1" id="mobileToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
     <svg class="hamburger-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
       <line class="hamburger-top" x1="3" y1="6" x2="21" y2="6" />
       <line class="hamburger-mid" x1="3" y1="12" x2="21" y2="12" />
@@ -22,11 +22,11 @@ const itemClass = 'nav-item font-mono text-label font-medium uppercase no-underl
     </svg>
   </button>
 
-  <!-- Logo: centered on mobile, left on desktop -->
-  <a href="/" class="font-serif text-[20px] md:text-[22px] font-normal leading-none tracking-[-0.01em] no-underline text-text whitespace-nowrap absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0" aria-current={activeNav === 'home' ? 'page' : undefined}>Mission PQAI</a>
+  <!-- Logo: on the container's left edge at every width -->
+  <a href="/" class="order-1 font-serif text-[20px] md:text-[22px] font-normal leading-none tracking-[-0.01em] no-underline text-text whitespace-nowrap" aria-current={activeNav === 'home' ? 'page' : undefined}>Mission PQAI</a>
 
   <!-- Desktop nav + theme toggle -->
-  <div class="flex items-center gap-0">
+  <div class="order-2 ml-auto flex items-center gap-0">
     <ul class="hidden lg:flex gap-4 xl:gap-6 list-none nav-links relative" id="navLinks">
       {NAV.map((p) => 'children' in p ? (
         <li class="nav-group relative" data-open="false">

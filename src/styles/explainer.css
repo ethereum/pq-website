@@ -1,6 +1,9 @@
 /* Explainer pages (/learn/*). Site tokens only: one ink, square corners, 1px lines. */
 
 .ex-prose { font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.75; }
+/* Reading text at 68ch; figures, tables and the key use the container's full width. */
+.ex-prose p, .ex-prose ul, .ex-prose ol, .ex-prose h3, .ex-box, .ex-check, .ex-prose .katex-display, .ex-h2 { max-width: 68ch; }
+.ex-fig p, .ex-fig ul, .ex-fig ol, .ex-key { max-width: none; }
 .ex-prose p { margin: 0 0 1.1rem; }
 .ex-prose ul, .ex-prose ol { margin: 0 0 1.1rem; padding-left: 1.3rem; }
 .ex-prose ul { list-style: none; padding-left: 0; }
@@ -54,7 +57,6 @@
 
 /* Figures: they break out to the wide band */
 .ex-fig { margin: 2.2rem 0 2.6rem; }
-@media (min-width: 1100px) { .ex-fig { margin-left: -140px; margin-right: -140px; } }
 .ex-stage { position: relative; border: 1px solid var(--line); background: var(--bg); padding: 12px; }
 .ex-stage canvas { display: block; width: 100%; touch-action: pan-y; }
 .ex-html { overflow-x: auto; }
@@ -85,7 +87,6 @@
 
 /* Key under the first figure */
 .ex-key { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: -1.4rem 0 2.4rem; padding: 0; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); }
-@media (min-width: 1100px) { .ex-key { margin-left: -140px; margin-right: -140px; } }
 .ex-key li { display: inline-flex; gap: 8px; align-items: center; }
 .ex-key svg { color: var(--text); }
 

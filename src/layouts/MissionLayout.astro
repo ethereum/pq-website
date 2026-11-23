@@ -28,7 +28,7 @@ const { title, description, activeNav, sections = [], structuredData, noindex = 
 
   <main id="main-content">
     <slot />
-    <p class="text-center font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary pt-12 pb-16 fade-in">Last updated: {LAST_UPDATED_DISPLAY}</p>
+    <div class="wrap pt-12 pb-16"><p class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary fade-in">Last updated: {LAST_UPDATED_DISPLAY}</p></div>
   </main>
 
   <hr />

@@ -49,30 +49,30 @@ const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.as
   noindex={d.noindex}
   sections={[{ id: 'start', label: 'Start' }, ...sections.map((s) => ({ id: s.id, label: `${s.n} ${s.title}` })), { id: 'reading', label: 'Further reading' }]}
 >
-  <header class="page-hero w-full px-6 lg:px-12 pt-12 md:pt-16 lg:pt-20 pb-10 md:pb-14" data-hide-side id="start">
-    <div class="grid gap-8 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_var(--il)] items-center fade-in">
-      <div class="min-w-0">
+  <header class="page-hero wrap pt-12 md:pt-16 lg:pt-20 pb-10 md:pb-14" data-hide-side id="start">
+    <div class="grid grid-cols-12 gap-x-8 gap-y-8 items-center fade-in">
+      <div class="col-span-12 lg:col-span-7 min-w-0">
         <p class="font-mono text-mono-sm tracking-[0.2em] uppercase text-text-secondary mb-5"><a href="/learn/" class="no-underline hover:underline">Explainer</a></p>
         <h1 class="ex-title font-serif font-normal leading-[0.98] tracking-[-0.02em] mb-6">{d.title}</h1>
-        <p class="font-body-serif text-[20px] md:text-[22px] leading-[1.5] max-w-[720px]">{d.statement}</p>
+        <p class="font-body-serif text-[20px] md:text-[22px] leading-[1.5] measure">{d.statement}</p>
         <p class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary mt-6">
           <span class="border border-text text-text px-1.5 py-px mr-2">{d.status}</span>
           {d.author && <span class="mr-2">By {d.author} ·</span>}
           <span>{fmtDate(d.date)}</span>
         </p>
       </div>
-      <div class="ex-hero-fig max-lg:order-first"><IsoFigure name={d.figure} /></div>
+      <div class="ex-hero-fig col-span-12 lg:col-span-5 lg:justify-self-end max-lg:order-first"><IsoFigure name={d.figure} /></div>
     </div>
   </header>
   <hr />
 
-  <div class="max-w-content mx-auto px-5 md:px-8 pt-12 md:pt-16 ex-prose">
-    <div class="grid gap-6 md:grid-cols-2 border-t border-line pt-6 mb-4">
-      <div>
+  <div class="wrap pt-12 md:pt-16 ex-prose">
+    <div class="grid grid-cols-12 gap-x-8 gap-y-6 border-t border-line pt-6 mb-4">
+      <div class="col-span-12 md:col-span-6">
         <p class="pq-label mb-2">You need</p>
         <p class="font-body-serif text-[16px] leading-[1.65] !mb-0">{d.need}</p>
       </div>
-      <div>
+      <div class="col-span-12 md:col-span-6">
         <p class="pq-label mb-2">You will learn</p>
         <p class="font-body-serif text-[16px] leading-[1.65] !mb-0">{d.learn}</p>
       </div>
@@ -142,10 +142,9 @@ const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.as
 </script>
 
 <style>
-  .page-hero { --il: min(30vw, 400px); }
   .ex-title { font-size: 40px; }
   @media (min-width: 768px) { .ex-title { font-size: 56px; } }
-  @media (min-width: 1024px) { .ex-title { font-size: clamp(56px, calc(5.4vw - 4px), 96px); } }
+  @media (min-width: 1024px) { .ex-title { font-size: clamp(56px, calc(5vw - 4px), 84px); } }
   .ex-hero-fig { width: 100%; max-width: 400px; }
   @media (max-width: 1023px) { .ex-hero-fig { max-width: 320px; } }
 </style>

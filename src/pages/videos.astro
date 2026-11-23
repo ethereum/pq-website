@@ -23,7 +23,7 @@ const playlists = resources.filter((r) => r.description === 'YouTube playlist');
 
   <!-- FEATURED -->
   <section class="py-20 md:py-28" id="featured" aria-labelledby="h-featured">
-    <div class="max-w-content mx-auto px-5 md:px-8">
+    <div class="wrap">
       <SectionHeader label="Featured" title="Ethereum's Post-Quantum Future" id="h-featured" />
       <div class="fade-in">
         <div class="relative w-full" style="padding-bottom: 56.25%; height: 0; overflow: hidden;">
@@ -44,7 +44,7 @@ const playlists = resources.filter((r) => r.description === 'YouTube playlist');
 
   <!-- PLAYLISTS -->
   <section class="py-20 md:py-28" id="playlists" aria-labelledby="h-playlists">
-    <div class="max-w-content mx-auto px-5 md:px-8">
+    <div class="wrap">
       <SectionHeader label="Playlists" title="Working calls and workshops." id="h-playlists" />
       <div class="fade-in">
         {playlists.map((r) => (
