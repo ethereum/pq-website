@@ -41,6 +41,6 @@
     "guards": "Everything above, implemented in many independent clients.",
     "risk": "AI tools can find implementation flaws faster than they are fixed, for attackers and defenders alike.",
     "replacement": "Formal verification, independently reproduced findings and client diversity.",
-    "refs": ["verified", "triage", "leanvm"]
+    "refs": ["verified", "triage", "leanvm", "ethlib"]
   }
 ]

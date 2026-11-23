@@ -6,8 +6,8 @@
     "text": "Implement the executable specs, run the test vectors, and bring bandwidth and latency numbers to the core dev calls.",
     "links": [
       {
-        "label": "leanSpec",
-        "url": "https://github.com/leanEthereum/leanSpec"
+        "label": "EthLib",
+        "url": "https://github.com/ethereum/EthLib"
       },
       {
         "label": "ACD agendas",

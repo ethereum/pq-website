@@ -5,6 +5,9 @@
     "lane": "accounts",
     "from": "ECDSA keys sign every transaction",
     "to": "Accounts choose their own signature scheme, then leave ECDSA behind",
+    "spec": [
+      "ethlib"
+    ],
     "live": [
       "eip7702"
     ],
@@ -20,7 +23,8 @@
     "proto": [
       "pqts18",
       "framesdebate",
-      "google-ef"
+      "google-ef",
+      "ethlib"
     ],
     "declined": [
       "eip7932",
@@ -39,6 +43,9 @@
     "lane": "consensus",
     "from": "BLS signatures aggregate validator votes",
     "to": "Hash-based signatures, aggregated by a minimal proving machine",
+    "spec": [
+      "ethlib"
+    ],
     "live": [],
     "scope": [
       "eip8483",
@@ -53,7 +60,7 @@
     "proto": [
       "leansig",
       "leanvm",
-      "leanspec",
+      "ethlib",
       "hashpaper",
       "leanmultisig",
       "cambridge26"
@@ -109,7 +116,8 @@
     "draft": [],
     "proto": [
       "leanvm",
-      "neuder"
+      "neuder",
+      "ethlib"
     ],
     "declined": [],
     "gates": [

@@ -152,8 +152,13 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
     if (openBrief(el.dataset.brief!)) e.preventDefault();
   });
 
+  // Briefs that were replaced keep their old links working. The old id opens the new brief.
+  const MOVED: Record<string, string> = { leanspec: 'ethlib' };
   function fromHash() {
-    if (location.hash.startsWith('#brief-')) openBrief(decodeURIComponent(location.hash.slice(7)), false);
+    if (!location.hash.startsWith('#brief-')) return;
+    const id = decodeURIComponent(location.hash.slice(7));
+    if (MOVED[id]) openBrief(MOVED[id]);
+    else openBrief(id, false);
   }
   window.addEventListener('hashchange', fromHash);
   fromHash();
