@@ -16,12 +16,12 @@ const RISE = 6;
 const keyOutAt = (v: V3): V3 => [v[0] - OUT[0], v[1] - OUT[1], v[2] - OUT[2]];
 
 const exposureOff: State = {
-  label: 'Public key inside the account',
+  label: 'Public key: not on the chain',
   lit: ['key-in'],
   hide: ['key-out'],
 };
 const exposureOn: State = {
-  label: 'Public key revealed on the chain',
+  label: 'Public key: on the chain',
   move: { 'key-in': OUT },
   lit: ['key-out'],
   hide: ['key-in'],
@@ -48,7 +48,7 @@ export const exposure: Figure = {
       label: 'The account',
       faces: [...box(BW - WT, WT, BASE, WT, BD - WT, WALL), ...box(WT, BD - WT, BASE, BW - 2 * WT, WT, WALL)],
     },
-    ...CH.map((x, i): Part => ({ id: `block-${i}`, faces: box(x, CY, 0, CB, CB, CZ), label: 'The chain: every transaction on it is public' })),
+    ...CH.map((x, i): Part => ({ id: `block-${i}`, faces: box(x, CY, 0, CB, CB, CZ), label: 'The chain: every transaction is public' })),
     // Links lie across the gaps on the blocks' tops, so they paint after every block.
     { id: 'links', faces: CH.slice(1).map((x) => chainLink(x - 1, CY + CB / 2, CZ, 4.6, 1.8, 0.45)) },
     { id: 'key-out', faces: key(KX + OUT[0], KY + OUT[1], BASE + OUT[2], KL), label: 'The public key, now on the chain' },
