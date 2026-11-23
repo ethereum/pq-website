@@ -17,7 +17,7 @@ const { label, description, roadmapNote, illustration, update, learn } = Astro.p
 const drawing = illustration ? LAYER_ILLUSTRATIONS[illustration] : undefined;
 ---
 
-<div class="mb-14 fade-in">
+<div class="mb-[var(--sp-group)] fade-in">
   {drawing ? (
     <div class="flex items-center gap-3 mb-3">
       <svg class="layer-il w-7 h-7 shrink-0 opacity-70" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={drawing} />

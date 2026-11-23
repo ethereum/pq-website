@@ -4,7 +4,7 @@
 /* Reading text at 68ch; figures, tables and the key use the container's full width. */
 .ex-prose p, .ex-prose ul, .ex-prose ol, .ex-prose h3, .ex-box, .ex-check, .ex-prose .katex-display, .ex-h2 { max-width: 68ch; }
 .ex-fig p, .ex-fig ul, .ex-fig ol, .ex-key { max-width: none; }
-.ex-prose p { margin: 0 0 1.1rem; }
+.ex-prose p { margin: 0 0 1em; }
 .ex-prose ul, .ex-prose ol { margin: 0 0 1.1rem; padding-left: 1.3rem; }
 .ex-prose ul { list-style: none; padding-left: 0; }
 /* Prose lists get a dash; the figure key and other component lists keep their own layout. */
@@ -24,8 +24,12 @@
 .ex-prose .katex { font-size: 1.05em; }
 
 /* Sections */
-.ex-section { border-top: 1px solid var(--line); padding-top: 2.5rem; margin-top: 3.5rem; scroll-margin-top: 6rem; }
-.ex-h2 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.15; letter-spacing: -.01em; margin: 0 0 1.2rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; align-items: baseline; }
+.ex-section { border-top: 1px solid var(--line); padding-top: var(--sp-section); margin-top: var(--sp-section); scroll-margin-top: 6rem; }
+.ex-prose > .ex-section:first-of-type { margin-top: var(--sp-group); }
+/* A folded section is a heading only: the group spacing keeps a run of them together. */
+.ex-fold:not([open]) { padding-top: var(--sp-group); margin-top: var(--sp-group); }
+.ex-fold:not([open]) + .ex-fold:not([open]) { margin-top: 0; }
+.ex-h2 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.15; letter-spacing: -.01em; margin: 0 0 var(--sp-head); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; align-items: baseline; }
 .ex-num { font-family: 'IBM Plex Mono', monospace; font-size: 14px; letter-spacing: .1em; color: var(--text-secondary); min-width: 1.6rem; }
 .ex-fold > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: baseline; }
 .ex-fold > summary::-webkit-details-marker { display: none; }
@@ -56,14 +60,14 @@
 .ex-answer > :last-child { margin-bottom: 0; }
 
 /* Figures: they break out to the wide band */
-.ex-fig { margin: 2.2rem 0 2.6rem; }
+.ex-fig { margin: 40px 0; }
 .ex-stage { position: relative; border: 1px solid var(--line); background: var(--bg); padding: 12px; }
 .ex-stage canvas { display: block; width: 100%; touch-action: pan-y; }
 .ex-html { overflow-x: auto; }
 .ex-html svg { display: block; width: 100%; height: auto; }
 .ex-hint { position: absolute; right: 12px; top: 8px; margin: 0 !important; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); pointer-events: none; }
 @media (max-width: 559px) { .ex-hint { position: static; margin-top: 8px !important; } }
-.ex-fig figcaption { font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.6; color: var(--text-secondary); margin-top: .7rem; }
+.ex-fig figcaption { font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.6; color: var(--text-secondary); margin-top: var(--sp-caption); }
 .ex-fig figcaption b { color: var(--text); font-weight: 600; }
 .ex-fig:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
 

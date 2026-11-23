@@ -79,7 +79,7 @@ const mark = (u: Urgency) =>
   <PageHeader page="for-you" />
 
   <!-- PICKER -->
-  <section class="pt-8 md:pt-10 pb-6" id="choose" aria-labelledby="h-choose">
+  <section class="pb-[var(--sp-group)]" style="padding-top: var(--sp-section)" id="choose" aria-labelledby="h-choose">
     <div class="wrap">
       <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 mb-5">
         <h2 id="h-choose" class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary">This is for you if you are</h2>
@@ -134,9 +134,9 @@ const mark = (u: Urgency) =>
   </nav>
 
   <!-- ROLES -->
-  <div class="wrap pt-2 pb-6" id="roles">
+  <div class="wrap" style="padding-bottom: var(--sp-section)" id="roles">
     {groups.map((g) => (
-      <section class="role-group pt-5" id={g.id} aria-labelledby={`h-${g.id}`} data-group-section={g.id}>
+      <section class="role-group sp-group" id={g.id} aria-labelledby={`h-${g.id}`} data-group-section={g.id}>
         <div class="flex items-center gap-3 mb-2">
           <Fragment set:html={glyphSvg(GROUP_GLYPHS[g.id], 'role-il w-7 h-7 shrink-0 text-text-secondary')} />
           <h2 id={`h-${g.id}`} class="font-serif font-normal text-[24px] md:text-[26px] leading-[1.15] tracking-[-0.01em]">{g.title}</h2>
