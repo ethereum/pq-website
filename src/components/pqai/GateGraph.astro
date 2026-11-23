@@ -169,15 +169,25 @@ const h4 = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-te
       highlight(id);
     }
 
+    // The gates figure above the graph follows every selection a reader makes, and can select too.
+    const announce = (id: string) => document.dispatchEvent(new CustomEvent('gates:selected', { detail: id }));
+    document.addEventListener('gates:select', (e) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (!graph[id]) return;
+      select(id);
+      announce(id);
+      history.replaceState(null, '', `#gate-${id}`);
+    });
     dag.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLElement>('[data-gate]');
-      if (b) { select(b.dataset.gate!); history.replaceState(null, '', `#gate-${b.dataset.gate}`); }
+      if (b) { select(b.dataset.gate!); announce(b.dataset.gate!); history.replaceState(null, '', `#gate-${b.dataset.gate}`); }
     });
     root.addEventListener('click', (e) => {
       const a = (e.target as Element).closest<HTMLElement>('[data-goto]');
       if (!a) return;
       e.preventDefault();
       select(a.dataset.goto!);
+      announce(a.dataset.goto!);
       history.replaceState(null, '', `#gate-${a.dataset.goto}`);
       document.getElementById(`gate-${a.dataset.goto}`)?.focus();
     });
@@ -186,6 +196,7 @@ const h4 = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-te
       const m = location.hash.match(/^#gate-([\w-]+)$/);
       if (m && graph[m[1]]) {
         select(m[1]);
+        announce(m[1]);
         if (scroll) requestAnimationFrame(() => document.getElementById(`gate-${m[1]}`)?.scrollIntoView({ block: 'center' }));
         return true;
       }

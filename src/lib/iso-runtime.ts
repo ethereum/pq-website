@@ -18,6 +18,11 @@ const LIFT = 'translate(0, -1.6px)';
 
 function setup(el: HTMLElement) {
   const data: Data = JSON.parse(el.dataset.fig!);
+  // 1px in user units, for the draw-in strokes (see .f-draw).
+  const svgEl = el.querySelector('svg')!;
+  const unit = () => { const m = svgEl.getScreenCTM(); if (m?.a) svgEl.style.setProperty('--px', String(1.25 / m.a)); };
+  unit();
+  new ResizeObserver(unit).observe(svgEl);
   const readout = el.querySelector<HTMLElement>('.iso-readout');
   const playBtn = el.querySelector<HTMLButtonElement>('[data-act="play"]');
   const parts = new Map<string, Part>();
@@ -67,6 +72,7 @@ function setup(el: HTMLElement) {
       if (dr !== p.dr && t) p.draws.forEach((d) => running.push(d.animate([{ strokeDashoffset: 1 - p.dr }, { strokeDashoffset: 1 - dr }], { duration: t, easing: EASE, fill: 'forwards' })));
       p.g.style.transform = tr(xy);
       p.g.style.opacity = op ? '' : '0';
+      p.g.style.pointerEvents = op ? '' : 'none'; // a hidden part never answers hover
       p.draws.forEach((d) => (d.style.strokeDashoffset = String(1 - dr)));
       p.xy = xy;
       p.op = op;

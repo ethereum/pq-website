@@ -7,12 +7,14 @@
 // `still` renders the rest state only (thumbnails); `compact` drops the hint line (small vignettes).
 import { FIGURES, type FigureName } from '../../figures';
 import { fit, shift, type V3 } from '../../lib/iso';
-import type { State } from '../../figures/types';
+import type { Figure, State } from '../../figures/types';
 
-interface Props { name: FigureName; still?: boolean; compact?: boolean; class?: string }
-const { name, still = false, compact = false, class: cls } = Astro.props;
-const fig = FIGURES[name];
-if (!fig) throw new Error(`IsoFigure: no figure "${name}" in src/figures/index.ts`);
+// `name` picks a figure from the registry; `figure` passes one built from page data (gates, forks).
+interface Props { name?: FigureName; figure?: Figure; still?: boolean; compact?: boolean; class?: string }
+const { name: picked, figure, still = false, compact = false, class: cls } = Astro.props;
+const fig = figure ?? (picked ? FIGURES[picked] : undefined);
+if (!fig) throw new Error(`IsoFigure: no figure "${picked}" in src/figures/index.ts`);
+const name = fig.name;
 
 const viewBox = fit(fig.bounds, 3);
 // The dot fill keeps about 5px between dots whatever the drawing's size.
@@ -43,7 +45,7 @@ const restMove = (id: string) => {
   const m = rest.move[id] as number[] | undefined;
   return m ? `transform: translate(${m[0]}px, ${m[1]}px)` : undefined;
 };
-const restStyle = (id: string) => [restMove(id), rest.hide.includes(id) ? 'opacity: 0' : undefined].filter(Boolean).join(';') || undefined;
+const restStyle = (id: string) => [restMove(id), rest.hide.includes(id) ? 'opacity: 0; pointer-events: none' : undefined].filter(Boolean).join(';') || undefined;
 const interactive = !still && fig.play.length > 0;
 const descId = `${uid}-desc`;
 ---
@@ -95,7 +97,11 @@ const descId = `${uid}-desc`;
   .iso-svg .f-grid { stroke-opacity: 0.4; }
   .iso-svg .f-groove { stroke-dasharray: 2 2; }
   .iso-svg .f-shackle { stroke-width: 2.5; }
-  .iso-svg .f-draw { stroke-dasharray: 1 1; }
+  /* Draw-in strokes measure their dash in path length, so they cannot use non-scaling strokes; the
+     runtime sets their width to 1px at the drawn size. */
+  .iso-svg .f-draw { stroke-dasharray: 1 1; vector-effect: none; stroke-width: var(--px, 0.2); }
+  /* The gates figure traces a dependency path over the thin base paths: draw it heavier. */
+  .iso-fig[data-iso='gates'] .f-draw { stroke-width: calc(var(--px, 0.2) * 2.6); }
   .iso-svg .bgf { fill: var(--bg); }
   .iso-svg .dotf { fill: var(--text-secondary); }
   .iso-lift { transition: transform 0.25s ease-out; }
