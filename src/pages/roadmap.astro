@@ -9,9 +9,14 @@ import DateList from '../components/pqai/DateList.astro';
 import TargetBlock from '../components/pqai/TargetBlock.astro';
 import GateGraph from '../components/pqai/GateGraph.astro';
 import EndNote from '../components/pqai/EndNote.astro';
+import IsoFigure from '../components/iso/IsoFigure.astro';
+import { gatesFigure } from '../figures/gates';
+import { forksFigure } from '../figures/forks';
 import { ordered, pqai } from '../lib/pqai';
 
-const { gates } = await pqai();
+const { gates, ends } = await pqai();
+const gatesFig = gatesFigure(gates.map((g) => ({ id: g.id, ...g.data })), ends.map((e) => ({ id: e.id, ...e.data })));
+const forksFig = forksFigure((await ordered('forks')).map((f) => f.data));
 const upcoming = (await ordered('dates')).filter((d) => d.data.state !== 'Done').length;
 const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 ---
@@ -63,7 +68,10 @@ const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
       <div class="fade-in mb-[var(--sp-group)]">
         <TimelineSvg />
       </div>
-      <RoadmapTable />
+      <div class="grid grid-cols-12 gap-x-8 gap-y-12 items-start">
+        <div class="col-span-12 lg:col-span-7" data-fork-table><RoadmapTable /></div>
+        <div class="col-span-12 lg:col-span-5 max-w-[440px]"><IsoFigure figure={forksFig} /></div>
+      </div>
       <p class="italic text-sm text-text-secondary sp-group leading-[1.7] fade-in">The roadmap reflects rough consensus within EF Architecture and is subject to change as research, implementation, and community governance evolve. Final protocol direction is determined through Ethereum's open governance processes (e.g., All Core Devs). For the full roadmap, visit <a href="https://strawmap.org" target="_blank">strawmap.org</a>.</p>
     </div>
   </section>
@@ -76,10 +84,44 @@ const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
       <SectionHeader label={`G1 to G${gates.length}`} title="What has to be proven." id="h-gates" numeral={gates.length} wide>
         <p class="measure">After today nothing on the critical path has a date. It has dependencies. Select a gate to see what it needs, what it unlocks and which work to watch.</p>
       </SectionHeader>
+      <div class="mb-[var(--sp-figure)] max-w-[900px]"><IsoFigure figure={gatesFig} /></div>
       <div class="fade-in"><GateGraph /></div>
       <EndNote>Dark: the gate you selected. Double outline: what it needs first. Shaded: what it unlocks. The gates are this publication's editorial synthesis of the dependencies in the cited sources. They are not an official activation sequence.</EndNote>
     </div>
   </section>
 
   <hr />
+  <script>
+    // The gates figure and the gate graph select the same gate. The fork table's rows and the fork
+    // plates light each other. The table's markup is unchanged: rows are matched by position.
+    const gatesFig = document.querySelector<HTMLElement>('.iso-fig[data-iso="gates"]');
+    document.addEventListener('gates:selected', (e) => gatesFig?.dispatchEvent(new CustomEvent('iso-state', { detail: (e as CustomEvent<string>).detail })));
+    // A deep link (#gate-g5) is applied by the graph before this script runs: apply it here too.
+    const deep = location.hash.match(/^#gate-([\w-]+)$/);
+    if (deep) gatesFig?.dispatchEvent(new CustomEvent('iso-state', { detail: deep[1] }));
+    gatesFig?.querySelectorAll<SVGGElement>('.iso-part[data-part^="arch-"]').forEach((g) =>
+      g.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.dispatchEvent(new CustomEvent('gates:select', { detail: g.dataset.part!.slice(5) }));
+      }),
+    );
+    const forksFig = document.querySelector<HTMLElement>('.iso-fig[data-iso="forks"]');
+    const rows = [...document.querySelectorAll<HTMLTableRowElement>('[data-fork-table] tbody tr')];
+    const light = (i: number | null) => {
+      rows.forEach((r, k) => r.classList.toggle('fork-lit', k === i));
+      forksFig?.dispatchEvent(new CustomEvent('iso-state', { detail: i === null ? null : `f${i}` }));
+    };
+    rows.forEach((r, i) => {
+      r.addEventListener('pointerenter', () => light(i));
+      r.addEventListener('pointerleave', () => light(null));
+    });
+    forksFig?.querySelectorAll<SVGGElement>('.iso-part[data-part^="f"]').forEach((g) => {
+      const i = Number(g.dataset.part!.slice(1, 2));
+      g.addEventListener('pointerenter', () => rows.forEach((r, k) => r.classList.toggle('fork-lit', k === i)));
+      g.addEventListener('pointerleave', () => rows.forEach((r) => r.classList.remove('fork-lit')));
+    });
+  </script>
+  <style is:global>
+    [data-fork-table] tr.fork-lit td { background: var(--text); color: var(--bg); }
+  </style>
 </MissionLayout>
