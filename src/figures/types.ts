@@ -42,6 +42,19 @@ export type Figure = {
   play: State[];
   /** States other parts of the page can select by name (the iso-state event). */
   named?: Record<string, State>;
+  /** The point of the figure, one line, shown under the drawing in the label style. */
+  caption?: string;
+  /** Where the work stands, as a claim mark: a brief id (its claim and status are read from
+   *  resources.json), or a claim and a label given here. A swap animation never implies done. */
+  status?: { brief: string; label?: string } | { claim: string; label: string };
+  /** Staged figures: a dot per stage under the drawing; a dot (or an arrow key) jumps to play[state]. */
+  stages?: { label: string; state: number }[];
+  /** The part that lifts on hover or keyboard focus, when the pointer is not over another labeled part. */
+  focus?: string;
+  /** A switch of the figure's own (only "Is my account exposed?"): its label, and the named states for off and on. */
+  toggle?: { label: string; off: string; on: string };
+  /** Margin note shown under the caption (for example "Signature scheme still being compared"). */
+  note?: string;
 };
 
 export const up = (z: number): V3 => [0, 0, z];

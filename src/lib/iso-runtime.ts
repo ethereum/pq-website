@@ -1,15 +1,14 @@
 // The interaction model shared by every isometric figure (Web Animations API, no framework).
-//   At rest: a still, complete drawing; nothing loops.
-//   Hover or focus: a preview (a slight explosion along one axis); a part with a label lifts and its
-//     label shows in the margin.
-//   Click, tap, Enter or Space: plays the mechanism (2 to 4 s), the readout following each stage.
-//     Click again, Escape or Reset: back to rest. On touch, the first tap previews, the second plays.
-//   Arrow keys or Step: one stage at a time.
-//   Off screen: a playing figure pauses. Reduced motion: states are reached without movement.
-//   Other parts of the page can select a named state: el.dispatchEvent(new CustomEvent('iso-state', { detail: name })).
+//   The figure is the control. It plays once, the first time 60% of it is in view, and holds its
+//   final state; it never loops. Click, tap, Enter or Space replays it from the start. Hover or focus
+//   lifts the relevant part. After it has played, a small replay icon shows in its top right corner.
+//   Staged figures show stage dots; a dot, or an arrow key, jumps to that stage.
+//   Reduced motion: no autoplay and no movement; the final state shows, and dots switch instantly.
+//   A playing figure pauses while off screen. Other parts of the page can select a named state:
+//   el.dispatchEvent(new CustomEvent('iso-state', { detail: name })).
 type XY = [number, number];
 type S = { label: string; move: Record<string, XY>; lit: string[]; hide: string[]; draw: Record<string, number>; ms: number };
-type Data = { rest: S; preview?: S; play: S[]; named: Record<string, S>; steady: string[]; labels: Record<string, string> };
+type Data = { rest: S; play: S[]; named: Record<string, S>; steady: string[]; labels: Record<string, string>; stages: number[]; focus?: string };
 type Part = { g: SVGGElement; lift: SVGGElement; draws: SVGPathElement[]; xy: XY; op: number; dr: number };
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -18,38 +17,39 @@ const LIFT = 'translate(0, -1.6px)';
 
 function setup(el: HTMLElement) {
   const data: Data = JSON.parse(el.dataset.fig!);
-  // 1px in user units, for the draw-in strokes (see .f-draw).
-  const svgEl = el.querySelector('svg')!;
-  const unit = () => { const m = svgEl.getScreenCTM(); if (m?.a) svgEl.style.setProperty('--px', String(1.25 / m.a)); };
-  unit();
-  new ResizeObserver(unit).observe(svgEl);
+  const svg = el.querySelector('svg')!;
   const readout = el.querySelector<HTMLElement>('.iso-readout');
-  const playBtn = el.querySelector<HTMLButtonElement>('[data-act="play"]');
+  const dots = [...el.querySelectorAll<HTMLButtonElement>('[data-stage]')];
+  const toggle = el.querySelector<HTMLButtonElement>('[data-toggle]');
+  // 1px in user units, for the draw-in strokes (see .f-draw).
+  const unit = () => { const m = svg.getScreenCTM(); if (m?.a) svg.style.setProperty('--px', String(1.25 / m.a)); };
+  unit();
+  new ResizeObserver(unit).observe(svg);
+
   const parts = new Map<string, Part>();
   el.querySelectorAll<SVGGElement>('.iso-part').forEach((g) => {
-    const m = data.rest.move[g.dataset.part!] ?? [0, 0];
-    parts.set(g.dataset.part!, {
-      g,
-      lift: g.querySelector('.iso-lift') as SVGGElement,
-      draws: [...g.querySelectorAll<SVGPathElement>('.f-draw')],
-      xy: [m[0], m[1]],
-      op: data.rest.hide.includes(g.dataset.part!) ? 0 : 1,
-      dr: data.rest.draw[g.dataset.part!] ?? 1,
-    });
+    const id = g.dataset.part!;
+    const m = data.rest.move[id] ?? [0, 0];
+    parts.set(id, { g, lift: g.querySelector('.iso-lift') as SVGGElement, draws: [...g.querySelectorAll<SVGPathElement>('.f-draw')], xy: [m[0], m[1]], op: data.rest.hide.includes(id) ? 0 : 1, dr: data.rest.draw[id] ?? 1 });
   });
 
-  let mode: 'rest' | 'preview' | 'playing' | 'played' | 'stepped' | 'named' = 'rest';
-  let index = -1; // the play state shown; -1 is rest
   let state = data.rest;
   let run = 0; // bumps to cancel a playing sequence
   let running: Animation[] = [];
-  let visible = true;
+  let visible = false;
+  let played = false;
   let hoverLabel: string | null = null;
+  const final = data.play[data.play.length - 1] ?? data.rest;
 
   const say = (s: string) => { if (readout && readout.textContent !== s) readout.textContent = s; };
   const tr = ([x, y]: XY) => `translate(${x}px, ${y}px)`;
+  const markStage = (playIndex: number) => {
+    let k = -1;
+    data.stages.forEach((at, i) => { if (playIndex >= at) k = i; });
+    dots.forEach((d, i) => d.setAttribute('aria-current', String(i === k)));
+  };
 
-  /** Move every part to state s over ms. Resolves when done (or at once under reduced motion). */
+  /** Move every part to state s over ms (instantly under reduced motion). Resolves when done. */
   function to(s: S, ms: number) {
     state = s;
     say(hoverLabel ?? s.label);
@@ -61,15 +61,10 @@ function setup(el: HTMLElement) {
       const op = s.hide.includes(id) ? 0 : 1;
       const dr = s.draw[id] ?? 1;
       p.g.classList.toggle('lit', s.lit.includes(id));
-      const moved = xy[0] !== p.xy[0] || xy[1] !== p.xy[1] || op !== p.op;
-      if (moved && t) {
-        const a = p.g.animate(
-          [{ transform: tr(p.xy), opacity: p.op }, { transform: tr(xy), opacity: op }],
-          { duration: t, easing: data.steady.includes(id) ? 'linear' : EASE, fill: 'forwards' },
-        );
-        running.push(a);
+      if (t && (xy[0] !== p.xy[0] || xy[1] !== p.xy[1] || op !== p.op)) {
+        running.push(p.g.animate([{ transform: tr(p.xy), opacity: p.op }, { transform: tr(xy), opacity: op }], { duration: t, easing: data.steady.includes(id) ? 'linear' : EASE, fill: 'forwards' }));
       }
-      if (dr !== p.dr && t) p.draws.forEach((d) => running.push(d.animate([{ strokeDashoffset: 1 - p.dr }, { strokeDashoffset: 1 - dr }], { duration: t, easing: EASE, fill: 'forwards' })));
+      if (t && dr !== p.dr) p.draws.forEach((d) => running.push(d.animate([{ strokeDashoffset: 1 - p.dr }, { strokeDashoffset: 1 - dr }], { duration: t, easing: EASE, fill: 'forwards' })));
       p.g.style.transform = tr(xy);
       p.g.style.opacity = op ? '' : '0';
       p.g.style.pointerEvents = op ? '' : 'none'; // a hidden part never answers hover
@@ -81,96 +76,95 @@ function setup(el: HTMLElement) {
     if (!visible) running.forEach((a) => a.pause());
     const mine = running;
     return Promise.all(mine.map((a) => a.finished.catch(() => undefined))).then(() => {
-      // The inline styles already hold the end state; drop the finished animations.
       if (running === mine) { mine.forEach((a) => a.cancel()); running = []; }
     });
   }
 
+  function done() {
+    played = true;
+    el.classList.add('played');
+  }
+  /** Play from the start: jump to rest, then run every state in order, ending on the last. */
   async function play() {
     const me = ++run;
-    mode = 'playing';
-    playBtn?.setAttribute('aria-pressed', 'true');
+    if (reduced.matches) { to(final, 0); markStage(data.play.length - 1); return done(); }
+    await to(data.rest, 0);
     for (let i = 0; i < data.play.length; i++) {
-      index = i;
+      markStage(i);
       await to(data.play[i], data.play[i].ms);
       if (me !== run) return;
     }
-    mode = 'played';
-    playBtn?.setAttribute('aria-pressed', 'false');
+    done();
   }
-  function stop() { run++; playBtn?.setAttribute('aria-pressed', 'false'); }
-  function reset() { stop(); index = -1; mode = 'rest'; to(data.rest, 450); }
-  function step(d = 1) {
-    stop();
-    index = Math.max(-1, Math.min(data.play.length - 1, index + d));
-    if (index === -1) return reset();
-    mode = 'stepped';
-    to(data.play[index], data.play[index].ms);
+  function stage(k: number) {
+    run++;
+    const i = Math.max(0, Math.min(data.stages.length - 1, k));
+    to(data.play[data.stages[i]], 500);
+    markStage(data.stages[i]);
+    done();
   }
-  function preview(on: boolean) {
-    if (on && mode === 'rest' && data.preview) { mode = 'preview'; to(data.preview, 350); }
-    else if (!on && mode === 'preview') { mode = 'rest'; to(data.rest, 350); }
-  }
-  const activate = () => (mode === 'rest' || mode === 'preview' ? play() : reset());
+  const currentStage = () => dots.findIndex((d) => d.getAttribute('aria-current') === 'true');
 
-  // Pointer: hover previews; a part with a label lifts and names itself in the margin.
-  let touch = false;
-  el.addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; });
-  el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') preview(true); });
-  el.addEventListener('pointerleave', () => { clearTimeout(pending); hover(undefined); preview(false); });
-  // A lifted part moves out from under the pointer; wait a moment before following the pointer to
-  // another part, so two parts never trade places back and forth.
+  // Hover or focus lifts the relevant part: the labeled part under the pointer, else the focus part.
   let hovered: string | undefined;
   let held = 0;
   let pending = 0;
-  const hover = (id: string | undefined) => {
+  const lift = (id: string | undefined) => {
     if (id === hovered) return;
     hovered = id;
     held = performance.now();
-    parts.forEach((p, k) => (p.lift.style.transform = k === id && data.labels[k] ? LIFT : ''));
+    parts.forEach((p, k) => (p.lift.style.transform = k === id ? LIFT : ''));
     hoverLabel = (id && data.labels[id]) || null;
     say(hoverLabel ?? state.label);
   };
-  el.querySelector('svg')!.addEventListener('pointermove', (e) => {
-    const id = (e.target as Element).closest<SVGGElement>('.iso-part')?.dataset.part;
+  svg.addEventListener('pointermove', (e) => {
+    const over = (e.target as Element).closest<SVGGElement>('.iso-part')?.dataset.part;
+    const id = over && data.labels[over] ? over : data.focus;
     clearTimeout(pending);
-    const wait = Math.max(0, 300 - (performance.now() - held));
-    pending = window.setTimeout(() => hover(id), id === hovered ? 0 : wait + 60);
+    // A lifted part moves out from under the pointer: wait a moment before following it elsewhere.
+    pending = window.setTimeout(() => lift(id), id === hovered ? 0 : Math.max(0, 300 - (performance.now() - held)) + 60);
   });
-  el.querySelector('svg')!.addEventListener('click', () => {
-    // On touch the first tap previews and the second plays.
-    if (touch && mode === 'rest' && data.preview) return preview(true);
-    activate();
-  });
-  // Keyboard
-  el.addEventListener('focus', () => preview(true));
-  el.addEventListener('blur', (e) => { if (!el.contains(e.relatedTarget as Node)) preview(false); });
+  el.addEventListener('pointerleave', () => { clearTimeout(pending); lift(undefined); });
+  el.addEventListener('focus', () => lift(data.focus));
+  el.addEventListener('blur', () => lift(undefined));
+
+  // Click, tap, Enter or Space replays. Dots and the switch handle their own clicks.
+  svg.addEventListener('click', () => play());
+  el.querySelector('.iso-replay')?.addEventListener('click', () => play());
   el.addEventListener('keydown', (e) => {
     if ((e.target as Element).closest('button')) return;
     const k = e.key;
-    if (k === 'Enter' || k === ' ') { activate(); e.preventDefault(); }
-    else if (k === 'ArrowRight' || k === 'ArrowDown') { step(1); e.preventDefault(); }
-    else if (k === 'ArrowLeft' || k === 'ArrowUp') { step(-1); e.preventDefault(); }
-    else if (k === 'Escape') reset();
+    if (k === 'Enter' || k === ' ') { play(); e.preventDefault(); }
+    else if (dots.length && (k === 'ArrowRight' || k === 'ArrowDown')) { stage(currentStage() + 1); e.preventDefault(); }
+    else if (dots.length && (k === 'ArrowLeft' || k === 'ArrowUp')) { stage(Math.max(0, currentStage() - 1)); e.preventDefault(); }
   });
-  // Margin controls
-  el.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((b) =>
-    b.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const a = b.dataset.act;
-      if (a === 'play') (mode === 'playing' ? reset() : play());
-      else if (a === 'step') step(1);
-      else reset();
-    }),
-  );
+  dots.forEach((d, i) => d.addEventListener('click', (e) => { e.stopPropagation(); stage(i); }));
+  // The one figure with a switch of its own.
+  toggle?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const on = toggle.getAttribute('aria-checked') !== 'true';
+    toggle.setAttribute('aria-checked', String(on));
+    run++;
+    const name = on ? toggle.dataset.on! : toggle.dataset.off!;
+    if (data.named[name]) to(data.named[name], 700);
+    done();
+  });
   // Other parts of the page select named states.
   el.addEventListener('iso-state', (e) => {
     const name = (e as CustomEvent<string | null>).detail;
-    stop();
-    if (name && data.named[name]) { mode = 'named'; to(data.named[name], 450); }
-    else reset();
+    run++;
+    if (name && data.named[name]) to(data.named[name], 450);
+    else to(played ? final : data.rest, 450);
   });
-  // Pause while off screen.
+
+  // Reduced motion: the final state, no autoplay.
+  if (reduced.matches) { to(final, 0); markStage(data.play.length - 1); done(); }
+  // Autoplay once at 60% in view; pause whenever off screen.
+  // A figure taller than the screen counts as in view once it fills 60% of the viewport.
+  new IntersectionObserver(([en]) => {
+    const enough = en.intersectionRatio >= 0.6 || en.intersectionRect.height >= innerHeight * 0.6;
+    if (enough && !played && !reduced.matches) { visible = true; play(); }
+  }, { threshold: [0.2, 0.4, 0.6, 0.8] }).observe(el);
   new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;
     running.forEach((a) => (visible ? a.play() : a.pause()));
@@ -178,9 +172,18 @@ function setup(el: HTMLElement) {
 }
 
 export function initFigures() {
-  document.querySelectorAll<HTMLElement>('.iso-fig[data-fig]').forEach((el) => {
+  const figs = [...document.querySelectorAll<HTMLElement>('.iso-fig[data-fig]')];
+  figs.forEach((el) => {
     if (el.dataset.ready) return;
     el.dataset.ready = '1';
     setup(el);
   });
+  // One hint per page, under the first figure only.
+  const first = figs[0];
+  if (first && !document.querySelector('.iso-page-hint')) {
+    const p = document.createElement('p');
+    p.className = 'iso-page-hint';
+    p.textContent = 'Figures play as you scroll. Click any figure to replay.';
+    first.append(p);
+  }
 }

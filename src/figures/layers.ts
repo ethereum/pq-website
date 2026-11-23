@@ -7,6 +7,7 @@ const FX = 24; // the frame stands across the key's way out
 const post = (y: number) => box(FX, y, 0, 1.2, 1.2, 6);
 export const layerAccounts: Figure = {
   name: 'layer-accounts',
+  focus: 'old',
   title: 'Accounts: a key swapped through a frame',
   desc: 'A key ring holding an old key, and a frame-shaped slot further along. Playing it slides the old key out through the slot, then brings a new key in through the same slot and onto the ring: the account stays, its key changes.',
   parts: [
@@ -34,6 +35,7 @@ for (let s = 0; s <= COLS + ROWS; s++) for (let i = 0; i < COLS; i++) { const j 
 const gather = (f: number) => Object.fromEntries(tiles.map((t) => [t.id, [(center[0] - t.at[0] - T / 2) * f, (center[1] - t.at[1] - T / 2) * f, 0] as V3]));
 export const layerConsensus: Figure = {
   name: 'layer-consensus',
+  focus: 't0-0',
   title: 'Consensus: votes merged into one proof',
   desc: 'Twenty-four small tiles, one per validator vote, each with its own signature. Playing it slides the tiles together into the middle, where they merge into one small proof block that stands for all of them.',
   parts: [
@@ -56,6 +58,7 @@ const root: V3 = [6, 6, 9];
 const treeLines = [line(leaves[0], mids[0]), line(leaves[1], mids[0]), line(leaves[2], mids[1]), line(leaves[3], mids[1]), line(mids[0], root), line(mids[1], root)].join('');
 export const layerData: Figure = {
   name: 'layer-data',
+  focus: 'seal',
   title: 'Data: the seal replaced by a hash tree',
   desc: 'A grid of blob cells with a round seal on top, the KZG commitment. Playing it lifts the seal away and draws a small hash tree up from the cells to a single root in its place.',
   parts: [
@@ -83,6 +86,7 @@ const press = (i: number): State[] => [
 ];
 export const layerCode: Figure = {
   name: 'layer-code',
+  focus: 'stamp',
   title: 'Code: each client checked by proof',
   desc: 'Four boxes stand in a row, one per client implementation, with a stamp above the first. Playing it presses the stamp onto each box in turn: every client is checked against the same proof.',
   parts: [
