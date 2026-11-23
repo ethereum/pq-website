@@ -9,14 +9,14 @@ for (const m of moving) for (const l of m.data.links) if (!R[l.ref]) throw new E
 const joined = (n: number, i: number) => (i === 0 ? '' : i === n - 1 ? (n > 2 ? ', and ' : ' and ') : ', ');
 ---
 <section class="band-invert band-dots py-14 md:py-16" id="why" aria-label="Why now and what is already moving">
-  <div class="max-w-wide mx-auto px-5 md:px-8 grid gap-14 lg:gap-20 lg:grid-cols-2">
-    <div class="fade-in">
+  <div class="wrap grid grid-cols-12 gap-x-8 gap-y-14">
+    <div class="col-span-12 lg:col-span-6 fade-in">
       <h2 class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-8">Why now</h2>
       {why.map((w, i) => (
         <p class:list={['font-body-serif leading-[1.6]', i === 0 ? 'text-[22px] md:text-[24px] mb-6' : 'text-[18px] mb-5 text-text-secondary']}>{w.data.text}</p>
       ))}
     </div>
-    <div class="fade-in">
+    <div class="col-span-12 lg:col-span-6 fade-in">
       <h2 class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-8">What is already moving</h2>
       <ul class="list-none border-t border-line">
         {moving.map((m) => (

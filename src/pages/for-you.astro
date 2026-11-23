@@ -35,7 +35,7 @@ const external = (href: string) => /^https?:/.test(href);
 
   <!-- CHOOSER -->
   <section class="py-14 md:py-16" id="choose" aria-labelledby="h-choose">
-    <div class="max-w-wide mx-auto px-5 md:px-8">
+    <div class="wrap">
       <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-4 fade-in">This is for you if you are</p>
       <h2 id="h-choose" class="sr-only">Choose your role</h2>
       <div class="grid gap-px bg-line border border-line sm:grid-cols-2 lg:grid-cols-3 fade-in">
@@ -54,7 +54,7 @@ const external = (href: string) => /^https?:/.test(href);
   {groups.map((g) => (
     <>
       <section class="py-20 md:py-28" id={g.id} aria-labelledby={`h-${g.id}`}>
-        <div class="max-w-wide mx-auto px-5 md:px-8">
+        <div class="wrap">
           <SectionHeader label={g.label} title={g.title} id={`h-${g.id}`} tight />
           <div class="border-t-2 border-text">
             {g.people.map((p) => (
@@ -98,7 +98,7 @@ const external = (href: string) => /^https?:/.test(href);
   ))}
 
   <section class="pb-4" aria-label="Note">
-    <div class="max-w-wide mx-auto px-5 md:px-8">
+    <div class="wrap">
       <EndNote>Statuses are as of 23 November 2026 and follow the briefs, which carry their sources. A proposal or a scheduled change can still move. Nothing here is a reason to move funds today.</EndNote>
     </div>
   </section>

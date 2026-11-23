@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 const pages = (await getCollection('pages')).sort((a, b) => a.data.order - b.data.order);
 const count = (await getCollection('resources')).length;
 ---
-<ul class="list-none border-t border-line grid md:grid-cols-2 md:gap-x-10">
+<ul class="list-none border-t border-line grid md:grid-cols-2 md:gap-x-8">
   {pages.map((p) => (
     <li class="border-b border-line fade-in">
       <a href={p.data.href} class="group grid gap-y-1 py-3.5 no-underline">

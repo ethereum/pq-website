@@ -15,11 +15,6 @@ export default {
         'body-serif': ['Source Serif 4', 'Georgia', 'serif'],
         mono: ['IBM Plex Mono', 'Courier New', 'monospace'],
       },
-      maxWidth: {
-        content: '780px',
-        'content-narrow': '680px',
-        'content-form': '560px',
-      },
       fontSize: {
         hero: ['10vw', { lineHeight: '0.95', letterSpacing: '-0.02em' }],
         'hero-md': ['8vw', { lineHeight: '0.95', letterSpacing: '-0.02em' }],

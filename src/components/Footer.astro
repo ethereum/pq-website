@@ -24,10 +24,10 @@ const columns: { title: string; links: Link[] }[] = [
 ];
 ---
 
-<footer class="py-20 px-8 max-w-content mx-auto">
-  <div class="grid gap-14 md:grid-cols-2 md:gap-16 mb-10">
+<footer class="wrap py-20">
+  <div class="grid grid-cols-12 gap-x-8 gap-y-14 mb-10">
     {columns.map((col) => (
-      <div>
+      <div class="col-span-12 md:col-span-6">
         <h4 class="font-mono text-mono-xs font-semibold tracking-[0.2em] uppercase text-text-secondary mb-5">{col.title}</h4>
         <ul class="list-none grid gap-5">
           {col.links.map((l) => (
