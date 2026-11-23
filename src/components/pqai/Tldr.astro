@@ -1,8 +1,17 @@
 ---
 import { getCollection } from 'astro:content';
 import IsoFigure from '../iso/IsoFigure.astro';
+import { standsFigure } from '../../figures/tldr';
+import { pqai } from '../../lib/pqai';
 // One small vignette beside each line (src/figures/tldr.ts).
-const VIGNETTE = { changing: 'tldr-changing', stands: 'tldr-stands', target: 'tldr-target', next: 'tldr-next' } as const;
+const VIGNETTE = { changing: 'tldr-changing', target: 'tldr-target', next: 'tldr-next' } as const;
+// "Where it stands": each layer's lock at the status of the work that changes it.
+const { R } = await pqai();
+const stands = standsFigure([
+  { id: 'eip8141', name: 'Accounts' },
+  { id: 'eip8483', name: 'Consensus' },
+  { id: 'eip8479', name: 'Data' },
+].map((l) => ({ ...l, claim: R[l.id].claim, status: R[l.id].status })));
 const items = (await getCollection('tldr')).sort((a, b) => a.data.order - b.data.order);
 ---
 <ol class="list-none border-t-2 border-text">
@@ -14,7 +23,7 @@ const items = (await getCollection('tldr')).sort((a, b) => a.data.order - b.data
         <p class="font-body-serif text-[16px] leading-[1.75] text-text-secondary mb-3">{t.data.text}</p>
         <a href={t.data.href} class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">{t.data.linkLabel} &rarr;</a>
       </div>
-      {VIGNETTE[t.id as keyof typeof VIGNETTE] && <div class="tldr-fig md:pt-1"><IsoFigure name={VIGNETTE[t.id as keyof typeof VIGNETTE]} compact /></div>}
+      {t.id === 'stands' ? <div class="tldr-fig md:pt-1"><IsoFigure figure={stands} compact /></div> : VIGNETTE[t.id as keyof typeof VIGNETTE] && <div class="tldr-fig md:pt-1"><IsoFigure name={VIGNETTE[t.id as keyof typeof VIGNETTE]} compact /></div>}
     </li>
   ))}
 </ol>

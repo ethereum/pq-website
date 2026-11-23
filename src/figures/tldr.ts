@@ -1,5 +1,5 @@
 // Home, TL;DR: one small vignette beside each of the four lines.
-import { box, slab, lock, line, disc, ethMark, corners, type V3 } from '../lib/iso';
+import { box, slab, lock, line, disc, face, corners, type V3 } from '../lib/iso';
 import { up, type Figure, type Part, type State } from './types';
 
 // What is changing: three locks on three plates (accounts, consensus, data), swapped one by one.
@@ -30,57 +30,61 @@ export const tldrChanging: Figure = {
   play: [1, 2, 3].map((k) => (k === 3 ? { ...swapped(3), label: 'Three locks swapped, one by one' } : swapped(k))),
 };
 
-// Where it stands: a half-built structure with scaffolding; playing it sets a beam on the columns.
-const scaffold = [
-  line([14, 2, 1], [14, 2, 12.5]), line([25, 2, 1], [25, 2, 12.5]), line([14, 8, 1], [14, 8, 12.5]), line([25, 8, 1], [25, 8, 12.5]),
-  line([14, 8, 6], [25, 8, 6]), line([14, 8, 1], [25, 8, 12.5]), line([25, 2, 6], [25, 8, 6]),
-].join('');
-const beamAt = [-12.5, 0, -2.5] as V3;
-export const tldrStands: Figure = {
-  name: 'tldr-stands',
-  focus: 'beam',
-  caption: 'Some pieces are scheduled; the rest is still being built.',
-  status: { brief: 'eip8141', label: 'Frame transactions scheduled for Hegotá' },
-  title: 'A structure half built',
-  desc: 'Two finished columns, a third half built inside scaffolding, and a beam waiting on the scaffold platform. Playing it lifts the beam, carries it over and sets it on the two finished columns.',
-  parts: [
-    { id: 'ground', faces: slab(0, 0, 0, 26, 10, 1) },
-    { id: 'c1', faces: box(1, 3, 1, 3, 3, 9), label: 'Scheduled: Frame transactions' },
-    { id: 'c2', faces: box(8.5, 3, 1, 3, 3, 9), label: 'Proposed: PQ key registration' },
-    { id: 'c3', faces: box(18, 3, 1, 3, 3, 4), label: 'Still open: the consensus design' },
-    { id: 'scaffold', faces: [{ k: 'line', d: scaffold }, ...slab(13.5, 2, 12.5, 12, 6, 0.4)] },
-    { id: 'beam', faces: box(13.5, 3, 12.9, 11, 3, 1.2), label: 'The next piece' },
-  ],
-  bounds: corners(0, 0, 0, 26, 10, 19),
-  rest: { label: 'Some pieces stand; the rest is in scaffolding', lit: ['beam'] },
-  preview: { label: 'The next piece', lit: ['beam'], move: { beam: up(1.6) } },
-  play: [
-    { label: 'The next piece is lifted', move: { beam: up(3) }, lit: ['beam'], ms: 700 },
-    { label: 'Carried over', move: { beam: [beamAt[0], 0, 3] }, lit: ['beam'], ms: 1000 },
-    { label: 'Set in place: built in public, one piece at a time', move: { beam: beamAt }, lit: ['beam'], ms: 800 },
-  ],
-};
+// Where it stands: the three protocol plates, each lock drawn at its status from the data. A solid lock
+// is live, a lock in a frame is scheduled, a lock outline is proposed or a draft. Built from page data.
+export type LayerStatus = { id: string; name: string; claim: string; status: string };
+export function standsFigure(layers: LayerStatus[]): Figure {
+  const parts: Part[] = [];
+  // Live work is solid; scheduled work is framed; anything proposed or still a draft is an outline.
+  const look = (l: LayerStatus) => (l.claim === 'live' ? 'solid' : /scheduled/i.test(l.status) ? 'framed' : 'outline');
+  layers.forEach((l, i) => parts.push({ id: `p${i}`, faces: slab(i * 11, 0, 0, 9, 9, 1.2), label: `${l.name}: ${l.status}` }));
+  layers.forEach((l, i) => {
+    const x = i * 11 + 2.3, y = 3.4, z = 1.2;
+    const kind = look(l);
+    // An outline lock: its edges only, dashed. A framed lock: a wire frame stands around it.
+    const body = kind === 'outline' ? lock(x, y, z).map((f) => ({ ...f, k: f.k === 'shackle' ? f.k : ('groove' as const) })) : lock(x, y, z);
+    const cage = kind === 'framed' ? [line([x - 0.8, y + 3, z], [x - 0.8, y + 3, z + 6]), line([x + 5.2, y + 3, z], [x + 5.2, y + 3, z + 6]), line([x - 0.8, y + 3, z + 6], [x + 5.2, y + 3, z + 6])].join('') : '';
+    parts.push({ id: `l${i}`, faces: cage ? [...body, { k: 'line', d: cage }] : body, label: `${l.name}: ${l.status}` });
+  });
+  const lift = (k: number): State => ({ label: `${layers[k].name}: ${layers[k].status}`, move: { [`l${k}`]: up(2.5) }, lit: layers.map((l, i) => (look(l) === 'solid' || i === k ? `l${i}` : '')).filter(Boolean), ms: 700 });
+  const solid = layers.map((l, i) => (look(l) === 'solid' ? `l${i}` : '')).filter(Boolean);
+  return {
+    name: 'tldr-stands',
+    focus: 'l0',
+    caption: 'Scheduled, proposed or still a draft: no lock is changed yet.',
+    status: { brief: 'eip8141', label: 'Frame transactions scheduled for Hegotá' },
+    title: 'Where each layer stands',
+    desc: `Three plates, for ${layers.map((l) => l.name.toLowerCase()).join(', ')}, each carrying a lock drawn at its status: a solid lock is live, a lock in a frame is scheduled, a lock outline is proposed or a draft. ${layers.map((l) => `${l.name}: ${l.status}.`).join(' ')} Playing it lifts each lock in turn.`,
+    parts,
+    bounds: corners(0, 0, 0, 31, 9, 12),
+    rest: { label: 'Where each layer stands', lit: solid },
+    play: [...layers.map((_, k) => lift(k)), { label: 'Solid: live. Framed: scheduled. Outline: proposed or draft', lit: solid, ms: 600 }],
+  };
+}
 
-// The target: a plinth carrying the Ethereum line mark; playing it draws the mark in.
+// The target: a short path. A marker for today, a flag for the January 2027 reassessment, then a
+// plinth for December 2029. A token moves from today to the flag and stops.
+const flagPole = (x: number) => [line([x, 3, 0.4], [x, 3, 8])].join('');
 export const tldrTarget: Figure = {
   name: 'tldr-target',
-  focus: 'cap',
+  focus: 'token',
   caption: 'One published target, and one review before it.',
   status: { brief: 'priorities', label: 'Published target: December 2029' },
-  title: 'The target',
-  desc: 'A plinth with the Ethereum line mark standing on it. Playing it clears the mark and draws it in again, stroke by stroke: the published target, December 2029.',
+  title: 'The road to the target',
+  desc: 'A short path: a marker for today, a small flag for the January 2027 reassessment, then a plinth for December 2029. Playing it moves a token from today to the flag, where it stops.',
   parts: [
-    { id: 'plinth', faces: box(0, 0, 0, 10, 10, 8) },
-    { id: 'cap', faces: box(0, 0, 8, 10, 10, 0.8), label: 'December 2029' },
-    // Engraved on the plinth's front face.
-    { id: 'mark', faces: [ethMark(5, 10, 1, 6, 'draw')], label: "EF Protocol's published target" },
+    { id: 'path', faces: slab(0, 1.5, 0, 29, 3, 0.4) },
+    { id: 'today', faces: box(1, 2.6, 0.4, 0.8, 0.8, 4), label: 'Today' },
+    { id: 'token', faces: disc(4, 3, 0.4, 1.2, 0.6), label: 'Where the work stands' },
+    { id: 'flag', faces: [{ k: 'line', d: flagPole(15) }, face('left', [[15, 3, 8], [19, 3, 7], [15, 3, 6]])], label: 'January 2027: the target is reassessed' },
+    { id: 'plinth', faces: [...box(27, 0, 0.4, 6, 6, 5)], label: 'December 2029: the published target' },
+    { id: 'cap', faces: box(27, 0, 5.4, 6, 6, 0.7), label: 'December 2029: the published target' },
   ],
-  bounds: corners(0, 0, 0, 10, 10, 11),
-  rest: { label: 'December 2029, published by EF Protocol', lit: ['cap'] },
-  preview: { label: 'December 2029', lit: ['cap'], move: { cap: up(1.2) } },
+  bounds: corners(0, 0, 0, 34, 6, 9),
+  rest: { label: 'Today, then a review, then the target', lit: ['cap'] },
   play: [
-    { label: 'December 2029', lit: ['cap'], draw: { mark: 0 }, ms: 0 },
-    { label: 'December 2029: EF Protocol’s published target', lit: ['cap'], draw: { mark: 1 }, ms: 2400 },
+    { label: 'Moving toward the January 2027 reassessment', move: { token: [5, 0, 0] }, lit: ['token'], ms: 1000 },
+    { label: 'Stopped at the flag: the target is reviewed in January 2027', move: { token: [9.5, 0, 0] }, lit: ['token'], ms: 1100 },
   ],
 };
 

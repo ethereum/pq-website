@@ -188,3 +188,19 @@ export const corners = (x: number, y: number, z: number, w: number, d: number, h
   for (const X of [x, x + w]) for (const Y of [y, y + d]) for (const Z of [z, z + h]) out.push([X, Y, Z]);
   return out;
 };
+
+/** A free face from world points (a flag, a crack, a window): any kind, closed unless a stroke. */
+export const face = (k: FaceKind, pts: V3[]): Face => ({ k, d: P(pts, !['line', 'groove', 'draw', 'shackle'].includes(k)) });
+
+/** A circle standing in the x–z plane at depth y (a vault door's wheel), as a stroke of kind k. */
+export const circleXZ = (cx: number, y: number, cz: number, r: number, k: FaceKind = 'line'): Face =>
+  face(k, Array.from({ length: 29 }, (_, i) => [cx + r * Math.cos((i / 28) * 2 * Math.PI), y, cz + r * Math.sin((i / 28) * 2 * Math.PI)] as V3));
+
+/** A rectangular frame lying flat around (x, y): four bars, split into the back two and the front two
+ *  so a part inside it can be painted between them. */
+export function frame(x: number, y: number, z: number, w: number, d: number, bar = 0.8, h = 1.2) {
+  return {
+    back: [...box(x, y, z, w, bar, h), ...box(x, y + bar, z, bar, d - 2 * bar, h)],
+    front: [...box(x + w - bar, y + bar, z, bar, d - 2 * bar, h), ...box(x, y + d - bar, z, w, bar, h)],
+  };
+}
