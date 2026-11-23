@@ -3,6 +3,8 @@
 // pages each with an icon and a line of description, the solid "For you" button and the theme toggle.
 // Below 1024px: the logo, a "Menu" button that opens a full-screen sheet with everything at once,
 // and the theme toggle. The groups come from src/config/site.ts.
+// Over an inverted band ([data-surface="inverse"]) the header takes that band's colors through the
+// shared .surface-inverse class, except while a menu panel or the mobile sheet is open.
 import ThemeToggle from './ThemeToggle.astro';
 import { NAV_GROUPS, FOR_YOU, navPlace, navIcon } from '../config/site';
 
@@ -16,7 +18,7 @@ const forYou = activeNav === FOR_YOU.id;
 const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopener' } : {});
 ---
 
-<nav class="wrap-pad sticky top-0 z-[100] bg-bg/[0.97] backdrop-blur-md border-b border-line h-14 flex items-center gap-6" aria-label="Main">
+<nav class="site-head surface-swap wrap-pad sticky top-0 z-[100] bg-bg/[0.97] backdrop-blur-md border-b border-line h-14 flex items-center gap-6" aria-label="Main">
   <a href="/" class="font-serif text-[20px] md:text-[22px] font-normal leading-none tracking-[-0.01em] no-underline text-text whitespace-nowrap" aria-current={activeNav === 'home' ? 'page' : undefined}>Mission PQAI</a>
 
   <!-- Desktop menus -->
@@ -118,6 +120,21 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
   // Desktop menus: click or Enter toggles; hover opens after 120 ms and closes 200 ms after the
   // pointer leaves the button and panel; one open at a time; Escape closes and returns focus to the
   // button; arrow keys move between rows; a click outside closes.
+  import { watchLine, onLand, inverseBands } from '../lib/onpage';
+  const head = document.querySelector<HTMLElement>('.site-head')!;
+  // The header's surface: inverse while a 1px line at its vertical centre is inside an inverted band,
+  // normal while a panel or the sheet is open (the panels keep their own --bg and border).
+  let over = false;
+  const surface = () => {
+    const open = !!document.querySelector('.nav-panel:not([hidden])') || !(document.getElementById('navSheet')?.hidden ?? true);
+    head.classList.toggle('surface-inverse', over && !open);
+  };
+  const bands = inverseBands();
+  if (bands.length) {
+    const line = watchLine({ y: () => head.offsetHeight / 2, targets: bands, onChange: (hits) => { over = hits.length > 0; surface(); } });
+    onLand(() => line.now());
+  }
+
   const menus = [...document.querySelectorAll<HTMLElement>('.nav-menu')];
   const hover = matchMedia('(hover: hover) and (min-width: 1024px)');
   const ctl = menus.map((m) => {
@@ -126,9 +143,11 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
     const rows = [...panel.querySelectorAll<HTMLAnchorElement>('a')];
     let timer = 0;
     const set = (open: boolean) => {
+      clearTimeout(timer);
       if (open) ctl.forEach((c) => c.m !== m && c.set(false));
       btn.setAttribute('aria-expanded', String(open));
       panel.hidden = !open;
+      surface();
     };
     const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
     btn.addEventListener('click', () => set(!isOpen()));
@@ -172,6 +191,7 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
     sheet.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
     document.documentElement.classList.toggle('nav-locked', open);
+    surface();
     if (open) close?.focus();
     else toggle.focus();
   };

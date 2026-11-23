@@ -1,11 +1,11 @@
 ---
-// The in-page menu below 1440px on long pages: the page's sections as a horizontal bar, sticky under
-// the main nav, scrolling sideways inside itself on narrow screens. From 1440px the side menu
+// The in-page menu below 1024px on long pages: the page's sections as a horizontal bar, sticky under
+// the main nav, scrolling sideways inside itself on narrow screens. From 1024px the side rail
 // (SideNav) takes over. It stacks under the nav's panels and the mobile sheet, never over them.
 interface Props { sections: { id: string; label: string }[] }
 const { sections } = Astro.props;
 ---
-<nav class="sec-bar sticky z-[90] bg-bg border-b border-line min-[1440px]:hidden" aria-label="On this page">
+<nav class="sec-bar sticky z-[90] bg-bg border-b border-line lg:hidden" aria-label="On this page">
   <div class="wrap">
     <ul class="sec-bar-list list-none flex gap-6 overflow-x-auto">
       {sections.map((s) => (
@@ -22,28 +22,39 @@ const { sections } = Astro.props;
   .sec-bar a[aria-current='true'] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
   .sec-bar a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   /* Anchors land below the nav (56px) and this bar (46px). */
-  @media (max-width: 1439px) { html.has-secbar main [id] { scroll-margin-top: 112px; } }
+  @media (max-width: 1023px) { html.has-secbar main [id] { scroll-margin-top: 112px; } }
 </style>
 
 <script>
-  // Underline the section in view and keep its link visible inside the bar.
+  // Underline the section under a line just below the bar (no scroll listener). The bar starts
+  // scrolled fully left, and follows the current link only when that link is out of view.
+  import { watchLine, onLand } from '../lib/onpage';
   document.documentElement.classList.add('has-secbar');
   const list = document.querySelector<HTMLElement>('.sec-bar-list');
   const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-secbar]')].map((a) => [a.dataset.secbar!, a]));
   const targets = [...links.keys()].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
-  function current() {
+  const PAD = 16;
+  const reveal = (a: HTMLAnchorElement, smooth: boolean) => {
     if (!list || !list.offsetParent) return;
-    let cur: string | null = null;
-    for (const t of targets) if (t.getBoundingClientRect().top <= 140) cur = t.id;
-    links.forEach((a, id) => {
-      const on = id === cur;
-      if (on && a.getAttribute('aria-current') !== 'true') list.scrollTo({ left: a.parentElement!.offsetLeft - 20, behavior: 'smooth' });
-      if (on) a.setAttribute('aria-current', 'true');
-      else a.removeAttribute('aria-current');
-    });
-  }
-  let ticking = false;
-  addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; current(); }); }, { passive: true });
-  addEventListener('resize', current);
-  current();
+    const l = list.getBoundingClientRect(), r = a.getBoundingClientRect();
+    if (r.left >= l.left && r.right <= l.right) return;
+    // A label wider than the bar shows from its start.
+    const left = r.left < l.left || r.width > l.width - 2 * PAD ? list.scrollLeft + r.left - l.left - PAD : list.scrollLeft + r.right - l.right + PAD;
+    list.scrollTo({ left: Math.max(0, left), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+  };
+  let cur: string | null = null;
+  const set = (id: string | null, smooth = true) => {
+    if (id === cur) return;
+    cur = id;
+    links.forEach((a, k) => (k === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    const a = id ? links.get(id) : null;
+    if (a) reveal(a, smooth);
+  };
+  const LINE = 140; // the nav (56px), the bar (46px) and a little more
+  const w = watchLine({ y: () => LINE, targets, onChange: (hits) => { if (hits.length) set(hits[hits.length - 1].id); } });
+  if (list) list.scrollLeft = 0;
+  onLand(() => {
+    w.now();
+    if (targets[0] && targets[0].getBoundingClientRect().top > LINE) set(null, false);
+  });
 </script>

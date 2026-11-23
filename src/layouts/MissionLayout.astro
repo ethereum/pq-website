@@ -17,7 +17,7 @@ interface Props {
   structuredData?: object | object[];
   /** Keep the page out of search results (explainers in draft). */
   noindex?: boolean;
-  /** Long pages: show the sections as a sticky bar under the nav below 1440px (the side menu above). */
+  /** Long pages: show the sections as a sticky bar under the nav below 1024px (the side rail above). */
   sectionBar?: boolean;
 }
 
@@ -27,7 +27,7 @@ const { title, description, activeNav, sections = [], structuredData, noindex = 
 <BaseLayout title={title} description={description} structuredData={structuredData} noindex={noindex}>
   <slot name="head" slot="head" />
   <Nav activeNav={activeNav} />
-  {sections.length >= 2 && <SideNav sections={sections} />}
+  {sections.length >= 3 && <SideNav sections={sections} />}
   {sectionBar && sections.length >= 2 && <SectionBar sections={sections} />}
 
   <main id="main-content">
