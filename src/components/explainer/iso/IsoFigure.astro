@@ -1,5 +1,248 @@
 ---
-// Isometric header figures (part E). Placeholder until each figure is drawn.
-interface Props { name: string; still?: boolean }
+// Isometric line figures: "the object is the explanation". One ink: 1px lines in the text colour, faces
+// filled with the background so near parts hide far ones, side faces toned with the dot fill, and one
+// lit part in solid text colour. No words inside the drawing: the readout and hint sit in the margin.
+// Interaction: hover or focus explodes the figure; Tab to it, ← → step through its assemblies, Escape
+// reassembles. Under reduced motion parts jump instead of gliding. `still` renders a static thumbnail.
+import { box, line, arch, fit } from '../../../lib/iso';
+
+interface Props { name: 'frames' | 'leanvm' | 'protocol' | 'tree' | 'gates'; still?: boolean; class?: string }
+const { name, still = false } = Astro.props;
+
+type Face = { d: string; k: 'top' | 'left' | 'right' | 'line' | 'grid' | 'groove' | 'shackle' };
+type Part = { id: string; faces: Face[] };
+type Step = { label: string; up: Record<string, number>; lit: string[] };
+const boxFaces = (...a: Parameters<typeof box>): Face[] => {
+  const b = box(...a);
+  return [{ d: b.left, k: 'left' }, { d: b.right, k: 'right' }, { d: b.top, k: 'top' }];
+};
+const pts: [number, number, number][] = [];
+const track = (x: number, y: number, z: number, w: number, d: number, h: number, lift = 0) => {
+  for (const X of [x, x + w]) for (const Y of [y, y + d]) for (const Z of [z, z + h + lift]) pts.push([X, Y, Z]);
+};
+
+let parts: Part[] = [];
+let steps: Step[] = [];
+let alt = '';
+
+if (name === 'frames') {
+  // A frame transaction: one slab per frame. The check frame on top carries the two lamps.
+  const W = 26, D = 18, T = 2.2, G = 0.8;
+  const slab = (id: string, z: number, check: boolean): Part => ({
+    id,
+    faces: [
+      ...boxFaces(0, 0, z, W, D, T),
+      // A check frame has a window: it may read anything and change nothing. An act frame has a ridge line.
+      check
+        ? { d: line([4, 4, z + T], [W - 4, 4, z + T]) + line([W - 4, 4, z + T], [W - 4, D - 4, z + T]) + line([W - 4, D - 4, z + T], [4, D - 4, z + T]) + line([4, D - 4, z + T], [4, 4, z + T]), k: 'groove' }
+        : { d: line([3, D / 2, z + T], [W - 3, D / 2, z + T]), k: 'groove' },
+    ],
+  });
+  const top = 2 * (T + G);
+  parts = [
+    slab('act2', 0, false),
+    slab('act1', T + G, false),
+    slab('check', top, true),
+    { id: 'lamp1', faces: boxFaces(8, 6, top + T, 3, 3, 2.6) },
+    { id: 'lamp2', faces: boxFaces(15, 6, top + T, 3, 3, 2.6) },
+  ];
+  track(0, 0, 0, W, D, top + T + 2.6, 18);
+  steps = [
+    { label: 'A frame transaction: one slab per frame, two lamps on top', up: {}, lit: [] },
+    { label: 'Apart: one check frame above, two act frames below', up: { check: 12, lamp1: 12, lamp2: 12, act1: 5 }, lit: [] },
+    { label: 'The check frame approves: both lamps light', up: { check: 12, lamp1: 12, lamp2: 12, act1: 5 }, lit: ['lamp1', 'lamp2'] },
+    { label: 'With the lamps on, the act frames run as the sender', up: { check: 16, lamp1: 16, lamp2: 16, act1: 8 }, lit: ['lamp1', 'lamp2'] },
+  ];
+  alt = 'A frame transaction drawn as a stack of three thin slabs, one per frame, with two small lamps on top. It separates into a check frame above two act frames, and the lamps light when the check approves.';
+}
+
+if (name === 'leanvm') {
+  // To scale by size: a tray of 1,400 tiles (one per signature, 2,404 bytes each) beside the one block
+  // the press puts out (209 KiB). The block holds 209 × 1024 / 2,404 ≈ 89 tiles' worth of volume.
+  const COLS = 40, ROWS = 35, TH = 0.6;
+  const side = Math.cbrt((209 * 1024 / 2404) * TH);
+  const grid =
+    Array.from({ length: COLS + 1 }, (_, i) => line([i, 0, TH], [i, ROWS, TH])).join('') +
+    Array.from({ length: ROWS + 1 }, (_, j) => line([0, j, TH], [COLS, j, TH])).join('');
+  const px = 47, py = 11, pw = 12, pd = 12;
+  parts = [
+    { id: 'tray', faces: [...boxFaces(0, 0, 0, COLS, ROWS, TH), { d: grid, k: 'grid' }] },
+    { id: 'base', faces: boxFaces(px, py, 0, pw, pd, 1.4) },
+    { id: 'post1', faces: boxFaces(px, py, 1.4, 1.6, 1.6, 14) },
+    { id: 'post2', faces: boxFaces(px, py + pd - 1.6, 1.4, 1.6, 1.6, 14) },
+    { id: 'ram', faces: boxFaces(px + 3.5, py + 3.5, 3.4, 5, 5, 10) },
+    { id: 'beam', faces: boxFaces(px, py, 13.4, pw, pd, 2) },
+    { id: 'block', faces: boxFaces(px + pw + 5, py + (pd - side) / 2, 0, side, side, side) },
+  ];
+  track(0, 0, 0, COLS, ROWS, TH, 6);
+  track(px, py, 0, pw + 5 + side, pd, 15.4, 9);
+  steps = [
+    { label: '1,400 signatures in, one proof out, drawn to scale by size', up: {}, lit: ['block'] },
+    { label: 'The tray: 1,400 signatures, 2,404 bytes each', up: { tray: 5 }, lit: ['block'] },
+    { label: 'The press: leanVM proves them all in 0.89 s', up: { ram: 7, beam: 9, post1: 4, post2: 4 }, lit: ['block'] },
+    { label: 'The block: one 209 KiB proof, checked in 4.5 ms', up: { block: 6 }, lit: ['block'] },
+  ];
+  alt = 'A long tray of 1,400 small tiles, one per signature, beside a press and the single small block it outputs. Drawn to scale: the block is the 209 KiB proof, about a sixteenth of the signatures it replaces.';
+}
+
+if (name === 'protocol') {
+  // Three plates (accounts, consensus, data) on a base plate (code). Each carries its lock on a ledge.
+  const layers = [
+    { id: 'code', s: 40, h: 3, lock: 'Code: hardened and formally verified' },
+    { id: 'data', s: 33, h: 2.2, lock: 'Data: the KZG lock is swapped' },
+    { id: 'consensus', s: 26, h: 2.2, lock: 'Consensus: the BLS lock is swapped' },
+    { id: 'accounts', s: 19, h: 2.2, lock: 'Accounts: the ECDSA lock is swapped' },
+  ];
+  let z = 0;
+  const plates: Part[] = [];
+  const locks: Part[] = [];
+  layers.forEach((l, i) => {
+    plates.push({ id: l.id, faces: boxFaces(0, 0, z, l.s, l.s, l.h) });
+    const lz = z + l.h;
+    const next = layers[i + 1]?.s ?? 0;
+    const LW = 4.4, LD = 2.2, LH = 3.6, R = 1.5;
+    const lx = next + (l.s - next) / 2 - LW / 2; // on the front ledge, beside the plate above
+    const ly = l.s * 0.42;
+    locks.push({
+      id: `${l.id}-lock`,
+      faces: [{ d: arch(lx + LW / 2, ly + LD / 2, lz + LH - 0.4, R, 1.0), k: 'shackle' }, ...boxFaces(lx, ly, lz, LW, LD, LH)],
+    });
+    z = lz + 1.2;
+  });
+  parts = [...plates, ...locks];
+  track(0, 0, 0, 40, 40, z + 4, 24);
+  const apart = { data: 6, 'data-lock': 6, consensus: 12, 'consensus-lock': 12, accounts: 18, 'accounts-lock': 18 };
+  steps = [
+    { label: 'The protocol: three layers on a base of code, each with its lock', up: {}, lit: ['accounts-lock'] },
+    { label: 'Apart, layer by layer', up: apart, lit: [] },
+    // Then each lock in turn lifts off its ledge as it is swapped, from the top layer down.
+    ...[...layers].reverse().map((l) => {
+      const id = `${l.id}-lock`;
+      const up: Record<string, number> = { ...apart };
+      up[id] = (up[id] ?? 0) + 4;
+      return { label: l.lock, up, lit: [id] };
+    }),
+  ];
+  alt = 'Ethereum drawn as three stacked plates, accounts, consensus and data, on a base plate for code, each carrying a lock. The plates separate layer by layer and each lock lifts out as it is swapped.';
+}
+
+if (name === 'tree') {
+  // A tree of one-time keys: 8 leaves, their parents above, one leaf lit and its path to the root raised.
+  const N = 8, L = 3, B = 2.4, STEP = 5.2, LEVEL = 6;
+  const nodes: { id: string; x: number; z: number; lvl: number; i: number }[] = [];
+  for (let lvl = 0; lvl <= L; lvl++) {
+    const n = N >> lvl;
+    for (let i = 0; i < n; i++) {
+      const span = STEP * (1 << lvl);
+      nodes.push({ id: `n${lvl}-${i}`, x: i * span + (span - STEP) / 2, z: lvl * LEVEL, lvl, i });
+    }
+  }
+  const LEAF = 5;
+  const onPath = (lvl: number, i: number) => i === LEAF >> lvl;
+  const rods = nodes.filter((n) => n.lvl > 0).flatMap((n) =>
+    [0, 1].map((c) => {
+      const child = nodes.find((m) => m.lvl === n.lvl - 1 && m.i === n.i * 2 + c)!;
+      return line([child.x + B / 2, B / 2, child.z + B], [n.x + B / 2, B / 2, n.z]);
+    }),
+  );
+  parts = [
+    { id: 'rods', faces: [{ d: rods.join(''), k: 'line' }] },
+    ...nodes.map((n) => ({ id: onPath(n.lvl, n.i) ? `path-${n.lvl}` : n.id, faces: boxFaces(n.x, 0, n.z, B, B, B) })),
+  ];
+  track(0, 0, 0, N * STEP, B, L * LEVEL + B, 0);
+  pts.push([0, 6, 0], [N * STEP, -4, 0]);
+  const raised = Object.fromEntries(Array.from({ length: L + 1 }, (_, l) => [`path-${l}`, 0]));
+  steps = [
+    { label: 'A tree of one-time keys: each leaf signs once', up: {}, lit: ['path-0'] },
+    { label: 'One leaf signs; the path to the root lifts out as the proof', up: Object.fromEntries(Object.keys(raised).map((k) => [k, 2])), lit: ['path-0'] },
+  ];
+  alt = 'A binary tree of one-time keys drawn as small blocks: eight leaves on the bottom row and their parents above. One leaf is lit, and the blocks on its path to the root are raised.';
+}
+
+const viewBox = fit(pts, 3);
+// The dot fill keeps about 5px between dots whatever the drawing's size (figures render 160 to 400px wide).
+const vbW = Number(viewBox.split(' ')[2]);
+const dotGap = (vbW / 360) * 5;
+const uid = `iso-${name}-${Math.random().toString(36).slice(2, 7)}`;
+const interactive = !still && steps.length > 1;
+const first = steps[0];
 ---
-<div class="ex-iso" data-iso={Astro.props.name}></div>
+<figure class:list={['iso-fig', { 'iso-still': still }]} data-iso={name} data-steps={interactive ? JSON.stringify(steps) : undefined} tabindex={interactive ? 0 : undefined} aria-label={interactive ? `${alt} Use the arrow keys to take it apart, Escape to reassemble.` : undefined}>
+  <svg class="iso-svg" viewBox={viewBox} role="img" aria-label={alt} preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <pattern id={`${uid}-dots`} width={dotGap} height={dotGap} patternUnits="userSpaceOnUse"><rect width={dotGap} height={dotGap} class="bgf" /><circle cx={dotGap / 2} cy={dotGap / 2} r={dotGap * 0.13} class="dotf" /></pattern>
+    </defs>
+    {parts.map((p) => (
+      <g class:list={['iso-part', { lit: first?.lit.includes(p.id) }]} data-part={p.id} style={first?.up[p.id] ? `transform: translateY(${-first.up[p.id]}px)` : undefined}>
+        {p.faces.map((f) => <path d={f.d} class={`f-${f.k}`} fill={f.k === 'right' ? `url(#${uid}-dots)` : undefined} />)}
+      </g>
+    ))}
+  </svg>
+  {interactive && (
+    <figcaption class="iso-margin">
+      <span class="iso-readout" aria-live="polite">{first.label}</span>
+      <span class="iso-hint">Hover, or Tab and use &larr; &rarr;</span>
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .iso-fig { margin: 0; color: var(--text); outline: none; }
+  .iso-fig:focus-visible .iso-svg { outline: 1px solid var(--text); outline-offset: 6px; }
+  .iso-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .iso-svg path { stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: miter; }
+  .iso-svg .f-top, .iso-svg .f-left { fill: var(--bg); }
+  .iso-svg .f-line, .iso-svg .f-groove { fill: none; }
+  .iso-svg .f-shackle { fill: none; stroke-width: 2.5; }
+  .iso-part.lit .f-shackle { stroke: currentColor; }
+  .iso-svg .f-grid { fill: none; stroke-opacity: 0.4; }
+  .iso-svg .f-groove { stroke-dasharray: 2 2; }
+  .iso-svg .bgf { fill: var(--bg); }
+  .iso-svg .dotf { fill: var(--text-secondary); }
+  .iso-part { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .iso-part.lit .f-top, .iso-part.lit .f-left, .iso-part.lit .f-right { fill: currentColor; }
+  /* A lit part keeps its edges, drawn in the background colour across the solid ink. */
+  .iso-part.lit path { stroke: var(--bg); }
+  .iso-margin { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.5; }
+  .iso-readout { color: var(--text); }
+  .iso-hint { color: var(--text-secondary); }
+  @media (hover: none) { .iso-hint { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .iso-part { transition: none; } }
+</style>
+
+<script>
+  // Hover or focus explodes the figure; ← → step through its assemblies; Escape reassembles.
+  type Step = { label: string; up: Record<string, number>; lit: string[] };
+  document.querySelectorAll<HTMLElement>('.iso-fig[data-steps]').forEach((fig) => {
+    const steps: Step[] = JSON.parse(fig.dataset.steps!);
+    const parts = [...fig.querySelectorAll<SVGGElement>('.iso-part')];
+    const readout = fig.querySelector('.iso-readout');
+    const svg = fig.querySelector('svg')!;
+    let i = 0;
+    let keyed = false;
+    // Lifts are in world units; the viewBox scales them, so convert to the SVG's own units (1:1).
+    const show = (n: number) => {
+      i = Math.max(0, Math.min(steps.length - 1, n));
+      const s = steps[i];
+      parts.forEach((p) => {
+        const up = s.up[p.dataset.part!] ?? 0;
+        p.style.transform = up ? `translateY(${-up}px)` : '';
+        p.classList.toggle('lit', s.lit.includes(p.dataset.part!));
+      });
+      if (readout) readout.textContent = s.label;
+    };
+    svg.style.transformBox = 'view-box';
+    fig.addEventListener('pointerenter', () => { if (!keyed && i === 0) show(1); });
+    fig.addEventListener('pointerleave', () => { if (!keyed) show(0); });
+    fig.addEventListener('focus', () => { if (i === 0) show(1); });
+    fig.addEventListener('blur', () => { keyed = false; show(0); });
+    fig.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { keyed = true; show(i + 1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { keyed = true; show(i - 1); e.preventDefault(); }
+      else if (e.key === 'Escape') { keyed = true; show(0); }
+      else if (e.key === 'Home') { keyed = true; show(0); e.preventDefault(); }
+      else if (e.key === 'End') { keyed = true; show(steps.length - 1); e.preventDefault(); }
+    });
+    fig.addEventListener('click', () => { keyed = true; show((i + 1) % steps.length); });
+  });
+</script>

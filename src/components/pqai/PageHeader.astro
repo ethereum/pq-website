@@ -4,10 +4,11 @@
 // drawing on the right. Copy comes from the `headers` collection.
 import { getEntry } from 'astro:content';
 import { LAYER_ILLUSTRATIONS } from '../../lib/glyphs';
+import IsoFigure from '../explainer/iso/IsoFigure.astro';
 interface Props { page: string }
 const entry = await getEntry('headers', Astro.props.page);
 if (!entry) throw new Error(`No header for page "${Astro.props.page}" in src/content/pqai/headers.json`);
-const { label, title, statement, illustration } = entry.data;
+const { label, title, statement, illustration, iso } = entry.data;
 ---
 <header class="page-hero w-full px-6 lg:px-12 pt-12 md:pt-16 lg:pt-20 pb-12 md:pb-16 lg:pb-20" data-hide-side>
   <div class="grid gap-8 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_var(--il)] items-center fade-in">
@@ -16,7 +17,11 @@ const { label, title, statement, illustration } = entry.data;
       <h1 class="page-hero-title font-serif font-normal leading-[0.98] tracking-[-0.02em] mb-6">{title}</h1>
       <p class="font-body-serif text-[20px] md:text-[22px] lg:text-[24px] leading-[1.5] max-w-[720px]">{statement}</p>
     </div>
-    <svg class="page-hero-il layer-il shrink-0 opacity-70 max-lg:order-first" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={LAYER_ILLUSTRATIONS[illustration]} />
+    {iso ? (
+      <div class="page-hero-iso max-lg:order-first"><IsoFigure name={iso} /></div>
+    ) : (
+      <svg class="page-hero-il layer-il shrink-0 opacity-70 max-lg:order-first" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={LAYER_ILLUSTRATIONS[illustration]} />
+    )}
   </div>
 </header>
 <hr />
@@ -30,4 +35,6 @@ const { label, title, statement, illustration } = entry.data;
   @media (min-width: 1024px) { .page-hero-title { font-size: clamp(60px, calc(6.4vw - 4px), 112px); } }
   .page-hero-il { width: 48px; height: 48px; }
   @media (min-width: 1024px) { .page-hero-il { width: var(--il); height: auto; aspect-ratio: 1; justify-self: end; } }
+  .page-hero-iso { width: 100%; max-width: 280px; }
+  @media (min-width: 1024px) { .page-hero-iso { max-width: none; width: var(--il); justify-self: end; } }
 </style>

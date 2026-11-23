@@ -277,6 +277,8 @@ const headers = defineCollection({
     title: z.string(),
     statement: z.string(),
     illustration: z.enum(['key', 'merge', 'grid', 'proof']),
+    /** An isometric figure that replaces the line drawing (src/components/explainer/iso/). */
+    iso: z.enum(['frames', 'leanvm', 'protocol', 'tree']).optional(),
   }),
 });
 
