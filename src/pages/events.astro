@@ -27,7 +27,7 @@ const past = rest.filter((e) => e.data.state === 'Held');
   <PageHeader page="events" />
 
   <!-- CAMBRIDGE -->
-  <section class="py-20 md:py-28" id="cambridge" aria-labelledby="h-cambridge">
+  <section class="sec" id="cambridge" aria-labelledby="h-cambridge">
     <div class="wrap">
       <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-4 fade-in">{cambridge.data.when} · {cambridge.data.state}</p>
       <h2 id="h-cambridge" class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-6 fade-in">{cambridge.data.title}</h2>
@@ -42,14 +42,14 @@ const past = rest.filter((e) => e.data.state === 'Held');
   <hr />
 
   <!-- CALLS AND TALKS -->
-  <section class="py-20 md:py-28" id="calls" aria-labelledby="h-calls">
+  <section class="sec" id="calls" aria-labelledby="h-calls">
     <div class="wrap">
       <SectionHeader label="Calls and talks" title="Coming up first." id="h-calls">
         <p>Each call links to its agenda thread on ethereum/pm or Ethereum Magicians.</p>
       </SectionHeader>
       <h3 class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-4 fade-in">Upcoming and recurring</h3>
       <EventList entries={upcoming} />
-      <h3 class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mt-16 mb-4 fade-in">Past</h3>
+      <h3 class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary sp-group mb-4 fade-in">Past</h3>
       <EventList entries={past} />
     </div>
   </section>

@@ -90,13 +90,13 @@ const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.as
     <Content />
 
     {d.briefs.length > 0 && (
-      <div class="mt-10">
+      <div class="sp-group">
         <p class="pq-label mb-3">Briefs on this site</p>
         <div class="flex flex-wrap gap-1.5">{d.briefs.map((id) => <BriefChip id={id} />)}</div>
       </div>
     )}
 
-    <section class="mt-12 border-t border-line pt-6" aria-label="Related announcement" data-related-announcement>
+    <section class="sp-group border-t border-line pt-6" aria-label="Related announcement" data-related-announcement>
       <p class="pq-label mb-3">Related announcement</p>
       {posts.length ? (
         <ul class="!list-none !pl-0 grid gap-2">
@@ -109,7 +109,7 @@ const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.as
       )}
     </section>
 
-    <p class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary mt-10">
+    <p class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary sp-group">
       {d.status}{d.author ? ` · ${d.author}` : ''} · {fmtDate(d.date)} · <a href="/learn/">All explainers</a>
     </p>
   </div>

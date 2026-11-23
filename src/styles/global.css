@@ -265,6 +265,22 @@ html:not([data-theme]) .icon-moon { display: block; }
 .wrap-pad { padding-left: max(var(--gutter), calc((100% - var(--wrap)) / 2)); padding-right: max(var(--gutter), calc((100% - var(--wrap)) / 2)); }
 .measure, main p, footer p { max-width: 68ch; }
 
+/* ---- One spacing scale ------------------------------------------------------------------------
+   Between sections, top and bottom: --sp-section. Inverted and dot-grid bands: 24px more on both
+   sides. Section header to its content: --sp-head. Groups inside a section: --sp-group. Around a
+   figure: --sp-figure; figure to caption: --sp-caption. Between paragraphs: 1em. The hero and the
+   page headers open their pages and keep their own padding. */
+:root { --sp-section: clamp(96px, 11vw, 176px); --sp-head: 56px; --sp-group: 48px; --sp-figure: 64px; --sp-caption: 16px; }
+@media (min-width: 1024px) { :root { --sp-head: 72px; } }
+.sec { padding-top: var(--sp-section); padding-bottom: var(--sp-section); }
+.sec-band { padding-top: calc(var(--sp-section) + 24px); padding-bottom: calc(var(--sp-section) + 24px); }
+.sp-head { margin-bottom: var(--sp-head); }
+.sp-group { margin-top: var(--sp-group); }
+.sp-figure { margin-top: var(--sp-figure); margin-bottom: var(--sp-figure); }
+/* Between paragraphs: 1em, whatever margin a paragraph's own classes give it. */
+:is(.sec, .sec-band) p:has(+ p) { margin-bottom: 0 !important; }
+:is(.sec, .sec-band) p + p { margin-top: 1em !important; }
+
 /* Brief dialog */
 .pq-dialog {
   width: min(720px, calc(100vw - 32px));

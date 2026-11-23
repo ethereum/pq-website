@@ -32,7 +32,7 @@ const code = locks.code;
   <PageHeader page="transition" />
 
   <!-- OVERVIEW -->
-  <section class="py-20 md:py-28" id="overview">
+  <section class="sec" id="overview">
     <div class="wrap fade-in">
       <SectionLabel text="Overview" />
     </div>
@@ -41,8 +41,8 @@ const code = locks.code;
       <p class="font-body-serif text-body mb-6">Quantum computing will eventually break the public-key cryptography that secures ownership, authentication, and consensus across all digital systems. We do not believe a cryptographically relevant quantum computer is imminent. But migrating a decentralized, global protocol takes years of coordination, engineering, and formal verification. The work must begin well before the threat arrives.</p>
       <p class="font-body-serif text-body mb-6">{aiThreat.text}</p>
       <p class="font-body-serif text-body mb-6">Ethereum's approach is grounded in cryptographic agility — the ability to upgrade core primitives without destabilizing the network — and in treating this transition as an opportunity to strengthen the protocol's security, simplicity, and decentralization.</p>
-      <p class="font-body-serif text-[15px] italic text-text-secondary mt-10 mb-10">This page outlines the post-quantum work underway across the Ethereum protocol, maintained by the Post-Quantum team within the Ethereum Foundation's Protocol cluster.</p>
-      <div class="flex gap-10 mt-12 max-[480px]:flex-col max-[480px]:gap-5">
+      <p class="font-body-serif text-[15px] italic text-text-secondary sp-group">This page outlines the post-quantum work underway across the Ethereum protocol, maintained by the Post-Quantum team within the Ethereum Foundation's Protocol cluster.</p>
+      <div class="flex gap-10 sp-group max-[480px]:flex-col max-[480px]:gap-5">
         <a href="/roadmap/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View Roadmap</a>
         <a href="/faq/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">Explore FAQ</a>
       </div>
@@ -55,10 +55,10 @@ const code = locks.code;
   <hr />
 
   <!-- PROTOCOL LAYERS -->
-  <section class="py-20 md:py-28" id="layers">
+  <section class="sec" id="layers">
     <div class="wrap">
       <SectionLabel text="Protocol Layers" />
-      <div class="measure mb-16 fade-in">
+      <div class="measure sp-head fade-in">
         <p class="font-body-serif text-body">Post-quantum considerations touch every layer of the Ethereum protocol. The transition is not a single event — it is a coordinated, multi-layer migration that will unfold over years.</p>
       </div>
       <LayerItem
@@ -96,7 +96,7 @@ const code = locks.code;
       >
         {code.refs.map((id) => <BriefChip id={id} />)}
       </LayerItem>
-      <div class="mt-12 fade-in">
+      <div class="sp-group fade-in">
         <a href="https://strawmap.org" target="_blank" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View Full Roadmap &rarr;</a>
       </div>
       <EndNote>No current quantum computer is known to break any of these. The work is to get ahead of one. PQ and AI risk are related but distinct, and "post-AI" is a resilience ambition, not a certificate that any system is safe from every future capability.</EndNote>
@@ -106,7 +106,7 @@ const code = locks.code;
   <hr />
 
   <!-- WHAT IT WILL COST -->
-  <section class="py-20 md:py-28" id="cost" aria-labelledby="h-cost">
+  <section class="sec" id="cost" aria-labelledby="h-cost">
     <div class="wrap">
       <SectionHeader label="Cost" title="What it will cost." id="h-cost" tight />
       <div class="measure font-body-serif text-body fade-in">
@@ -119,7 +119,7 @@ const code = locks.code;
   <hr />
 
   <!-- LANE MAP -->
-  <section class="py-20 md:py-28" id="map" aria-labelledby="h-map">
+  <section class="sec" id="map" aria-labelledby="h-map">
     <div class="wrap">
       <SectionHeader label={`Today, ${fmtDate(research.checked, 'long')}`} title="Where the work stands." id="h-map">
         <p>Read each lane left to right, from what runs today to what still has to be proven. Select any mark to open its brief.</p>

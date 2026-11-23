@@ -40,7 +40,7 @@ const h4 = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-te
     })}
   </div>
 
-  <div id="gatePanel" class="mt-10 border-t-2 border-text pt-6" aria-live="polite">
+  <div id="gatePanel" class="sp-group border-t-2 border-text pt-6" aria-live="polite">
     {nodes.map((n, i) => {
       const deps = n.deps;
       const unl = down(n.id);

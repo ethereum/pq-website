@@ -35,11 +35,11 @@ const checked = fmtDate(research.checked, 'long');
   <PageHeader page="library" />
 
   <!-- RESOURCES -->
-  <section class="py-20 md:py-28" id="resources">
+  <section class="sec" id="resources">
     <div class="wrap">
       <SectionLabel text="Resources" />
       <MeshNetwork />
-      <p class="font-body-serif text-[15px] italic text-text-secondary mb-10 fade-in">All post-quantum work is developed as open-source public goods.</p>
+      <p class="font-body-serif text-[15px] italic text-text-secondary mb-[var(--sp-group)] fade-in">All post-quantum work is developed as open-source public goods.</p>
       <div class="fade-in">
         {resources.map(r => (
           <ResourceItem label={r.label} href={r.href} description={r.description} />
@@ -51,7 +51,7 @@ const checked = fmtDate(research.checked, 'long');
   <hr />
 
   <!-- INDEX -->
-  <section class="py-20 md:py-28" id="index" aria-labelledby="h-index">
+  <section class="sec" id="index" aria-labelledby="h-index">
     <div class="wrap">
       <SectionHeader label="Briefs" title="The index." id="h-index" numeral={briefs.length} wide>
         <p class="measure">{briefs.length} dated briefs, each with its sources. Each brief keeps a document's own status apart from what the fork process has decided.</p>
@@ -64,7 +64,7 @@ const checked = fmtDate(research.checked, 'long');
   <hr />
 
   <!-- ACT -->
-  <section class="py-20 md:py-28" id="act" aria-labelledby="h-act">
+  <section class="sec" id="act" aria-labelledby="h-act">
     <div class="wrap">
       <SectionHeader label="Next" title="The mission needs hands." id="h-act">
         <p>Every gate on the roadmap is open work in public repositories, calls and threads. Find your role below.</p>
@@ -76,13 +76,13 @@ const checked = fmtDate(research.checked, 'long');
   <hr />
 
   <!-- SOURCES LAST VERIFIED (collapsed) -->
-  <section class="py-20 md:py-28" id="sources" aria-labelledby="h-sources">
+  <section class="sec" id="sources" aria-labelledby="h-sources">
     <div class="wrap">
       <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-4 fade-in">Checked {checked}</p>
       <details class="pq-disclosure fade-in" id="sources-details">
         <summary><h2 id="h-sources" class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em]">Sources last verified</h2></summary>
         <div class="mt-8">
-          <p class="font-body-serif text-body text-text-secondary measure mb-10">The PQAI research was first checked on 18 November 2026 and re-opened on 19 and 23 November. Where a source could not be opened, the earlier finding is carried over and marked.</p>
+          <p class="font-body-serif text-body text-text-secondary measure mb-[var(--sp-group)]">The PQAI research was first checked on 18 November 2026 and re-opened on 19 and 23 November. Where a source could not be opened, the earlier finding is carried over and marked.</p>
           <RecheckLog />
         </div>
       </details>
