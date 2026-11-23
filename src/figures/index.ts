@@ -7,7 +7,7 @@ import { protocol } from './protocol';
 import { tree } from './tree';
 import { groupsFigure } from './groups';
 import { inflight } from './inflight';
-import { tldrChanging, tldrStands, tldrTarget, tldrNext } from './tldr';
+import { tldrChanging, tldrTarget, tldrNext } from './tldr';
 import { layerAccounts, layerConsensus, layerData, layerCode } from './layers';
 import { sizes } from './sizes';
 import { EXPLAINER_FIGURES } from './explainer-figs';
@@ -21,7 +21,6 @@ export const FIGURES: Record<string, Figure> = {
   groups: groupsFigure,
   inflight,
   'tldr-changing': tldrChanging,
-  'tldr-stands': tldrStands,
   'tldr-target': tldrTarget,
   'tldr-next': tldrNext,
   'layer-accounts': layerAccounts,
@@ -32,5 +31,6 @@ export const FIGURES: Record<string, Figure> = {
   ...EXPLAINER_FIGURES,
   ...PAGE_FIGURES,
 };
-// Built from page data where they are used: gatesFigure (src/figures/gates.ts) and forksFigure (forks.ts).
+// Built from page data where they are used: gatesFigure (gates.ts), forksFigure (forks.ts) and
+// standsFigure (tldr.ts, the TL;DR's "Where it stands").
 export type FigureName = keyof typeof FIGURES;

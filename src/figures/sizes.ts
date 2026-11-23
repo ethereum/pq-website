@@ -20,22 +20,30 @@ const HN = 24 / (7740 * PER_BLOCK); // per-block view: its total is 24 units tal
 const one: Part[] = SIGS.map((s, i) => ({ id: s.id, faces: box(i * PITCH, 0, 0.6, W, W, Math.max(0.12, s.bytes * H1)), label: `${s.name}: ${fmt(s.bytes)} bytes per signature` }));
 const all: Part[] = SIGS.map((s, i) => ({ id: `${s.id}-n`, faces: box(i * PITCH, 0, 0.6, W, W, Math.max(0.12, s.bytes * PER_BLOCK * HN)), label: `${s.name}: ${fmt(s.bytes * PER_BLOCK)} bytes for ${fmt(PER_BLOCK)} signatures` }));
 const proof: Part = { id: 'proof', faces: box(2 * PITCH, 0, 0.6, W, W, PROOF * HN), label: `One leanVM proof: 209 KiB (${fmt(PROOF)} bytes)` };
+// BLS aggregates natively: a block's BLS signatures become one 96-byte aggregate.
+const blsAgg: Part = { id: 'bls-agg', faces: box(1 * PITCH, 0, 0.6, W, W, 0.12), label: 'One BLS aggregate: 96 bytes' };
 const perSig = SIGS.map((s) => s.id);
 const perBlock = SIGS.map((s) => `${s.id}-n`);
 
 export const sizes: Figure = {
   name: 'sizes',
   focus: 'sphincs',
-  caption: 'Post-quantum signatures are far bigger; aggregation brings them back down.',
+  caption: 'Post-quantum signatures are far bigger; aggregation brings some back down.',
   status: { brief: 'leanvm', label: 'Aggregation in prototype' },
+  note: 'Account signatures: not aggregated today; in-mempool aggregation (EIP-8288) is a draft.',
   title: 'Signature sizes to scale',
-  desc: `Four bars drawn to scale: ECDSA ${fmt(65)} bytes, BLS ${fmt(96)} bytes, leanXMSS ${fmt(2404)} bytes and leanSPHINCS ${fmt(7740)} bytes per signature. Playing it multiplies each by one block's worth of ${fmt(PER_BLOCK)} signatures, then shows aggregation by leanVM collapsing the leanXMSS signatures into a single ${fmt(PROOF)}-byte proof.`,
-  parts: [{ id: 'floor', faces: slab(-1.5, -1.5, 0, 4 * PITCH, W + 3, 0.6) }, ...one, ...all, proof],
+  desc: `Four bars drawn to scale: ECDSA ${fmt(65)} bytes, BLS ${fmt(96)} bytes, leanXMSS ${fmt(2404)} bytes and leanSPHINCS ${fmt(7740)} bytes per signature. Then per block of ${fmt(PER_BLOCK)} signatures, drawn at its own scale. Then after aggregation: BLS collapses into one 96-byte aggregate, as it does natively today; leanXMSS collapses into one ${fmt(PROOF)}-byte leanVM proof; ECDSA and leanSPHINCS, the account signatures, stay as they are.`,
+  parts: [{ id: 'floor', faces: slab(-1.5, -1.5, 0, 4 * PITCH, W + 3, 0.6) }, ...one, ...all, blsAgg, proof],
   bounds: corners(-1.5, -1.5, 0, 4 * PITCH, W + 3, 26),
-  rest: { label: `Bytes per signature, to scale: ECDSA 65, BLS 96, leanXMSS 2,404, leanSPHINCS 7,740`, hide: [...perBlock, 'proof'], lit: ['sphincs'] },
-  preview: { label: 'Hover a bar for its size', hide: [...perBlock, 'proof'], lit: ['sphincs'] },
+  rest: { label: `Per signature, to scale: ECDSA 65, BLS 96, leanXMSS 2,404, leanSPHINCS 7,740 bytes`, hide: [...perBlock, 'proof', 'bls-agg'], lit: ['sphincs'] },
   play: [
-    { label: `× ${fmt(PER_BLOCK)} signatures, one block’s worth: ECDSA ${fmt(65 * PER_BLOCK)} bytes, BLS ${fmt(96 * PER_BLOCK)}, leanXMSS ${fmt(2404 * PER_BLOCK)}, leanSPHINCS ${fmt(7740 * PER_BLOCK)}`, hide: [...perSig, 'proof'], lit: ['sphincs-n'], ms: 1400 },
-    { label: `Aggregated by leanVM: ${fmt(PER_BLOCK)} leanXMSS signatures (${fmt(2404 * PER_BLOCK)} bytes) become one 209 KiB proof (${fmt(PROOF)} bytes)`, hide: [...perSig, 'xmss-n'], lit: ['proof'], ms: 1400 },
+    { label: `Per signature, to scale: ECDSA 65, BLS 96, leanXMSS 2,404, leanSPHINCS 7,740 bytes`, hide: [...perBlock, 'proof', 'bls-agg'], lit: ['sphincs'], ms: 500 },
+    { label: `Per block of ${fmt(PER_BLOCK)}: ECDSA ${fmt(65 * PER_BLOCK)} bytes, BLS ${fmt(96 * PER_BLOCK)}, leanXMSS ${fmt(2404 * PER_BLOCK)}, leanSPHINCS ${fmt(7740 * PER_BLOCK)}`, hide: [...perSig, 'proof', 'bls-agg'], lit: ['sphincs-n'], ms: 1300 },
+    { label: `After aggregation: BLS aggregates natively today (one 96-byte aggregate); leanXMSS becomes one 209 KiB proof (${fmt(PROOF)} bytes); ECDSA and leanSPHINCS stay`, hide: [...perSig, 'bls-n', 'xmss-n'], lit: ['proof'], ms: 1300 },
+  ],
+  stages: [
+    { label: 'Per signature', state: 0 },
+    { label: `Per block of ${fmt(PER_BLOCK)}`, state: 1 },
+    { label: 'After aggregation', state: 2 },
   ],
 };
