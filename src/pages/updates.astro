@@ -7,11 +7,12 @@ import DensityStrip from '../components/pqai/DensityStrip.astro';
 import ChronoList from '../components/pqai/ChronoList.astro';
 import Positions from '../components/pqai/Positions.astro';
 import Settle from '../components/pqai/Settle.astro';
-import { pqai, ordered, fmtDate } from '../lib/pqai';
+import { pqai, fmtDate } from '../lib/pqai';
+import { announcements } from '../lib/announcements';
 
 const { chronology } = await pqai();
-// TODO: PQAI #0 has no URL yet. Set it in src/content/pqai/posts.json when the post is live.
-const posts = await ordered('posts');
+// The PQAI series is published on the EF blog. Read from its feed at build time (src/lib/announcements.ts).
+const posts = await announcements();
 const past = chronology.filter((c) => !c.data.future);
 const late = past.filter((c) => c.data.date >= '2026-11-03').length;
 // The range runs from the first entry to the last one that has happened.
@@ -20,10 +21,10 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
 
 <MissionLayout
   title="Updates | Mission PQAI | pq.ethereum.org"
-  description="The PQAI updates series, what has happened in post-quantum Ethereum since 7 September 2026, entry by entry, and the trade-offs being worked through."
+  description="Official PQAI announcements from the Ethereum Foundation blog, what has happened in post-quantum Ethereum since 7 September 2026, entry by entry, and the trade-offs being worked through."
   activeNav="updates"
   sections={[
-    { id: 'posts', label: 'PQAI updates' },
+    { id: 'posts', label: 'Announcements' },
     { id: 'record', label: 'The record' },
     { id: 'debate', label: 'Trade-offs' },
   ]}
@@ -32,17 +33,24 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
 
   <section class="py-20 md:py-28" id="posts" aria-labelledby="h-posts">
     <div class="max-w-content mx-auto px-5 md:px-8">
-      <SectionHeader label="Blog series" title="PQAI updates." id="h-posts" tight />
-      <ol class="list-none border-t-2 border-text">
-        {posts.map((p) => (
-          <li class="border-b border-line py-4 fade-in flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            {p.data.url
-              ? <a href={p.data.url} class="font-body-serif text-[18px] leading-[1.4] font-semibold underline-offset-4">{p.data.title}</a>
-              : <span class="font-body-serif text-[18px] leading-[1.4] font-semibold">{p.data.title}</span>}
-            {!p.data.url && <span class="font-mono text-mono-xs tracking-[0.1em] uppercase text-text-secondary">Link to follow</span>}
-          </li>
-        ))}
-      </ol>
+      <SectionHeader label="Ethereum Foundation blog" title="Official announcements." id="h-posts" tight>
+        <p>The PQAI series is published on the Ethereum Foundation's blog. This site lists and links each post, and updates its own pages to match.</p>
+      </SectionHeader>
+      {posts.length ? (
+        <ol class="list-none border-t-2 border-text">
+          {posts.map((p) => (
+            <li class="border-b border-line fade-in">
+              <a href={p.url} target="_blank" rel="noopener" class="grid grid-cols-[72px_minmax(0,1fr)] md:grid-cols-[120px_minmax(0,1fr)_auto] gap-x-4 gap-y-1 items-baseline py-4 no-underline group">
+                <span class="font-mono text-mono-sm font-medium uppercase">{p.n !== null ? `#${p.n}` : 'PQAI'}</span>
+                <span class="font-body-serif text-[18px] leading-[1.4] font-semibold group-hover:underline underline-offset-4">{p.title}<span aria-hidden="true"> &nearr;</span></span>
+                <span class="font-mono text-mono-xs tracking-[0.1em] uppercase text-text-secondary col-start-2 md:col-start-auto">{fmtDate(p.date)}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p class="font-body-serif text-[18px] leading-[1.6] border-t-2 border-text border-b border-b-line py-4 fade-in">The first PQAI update will be published on the <a href="https://blog.ethereum.org" target="_blank" rel="noopener" class="underline underline-offset-4">Ethereum Foundation blog</a>.</p>
+      )}
     </div>
   </section>
 

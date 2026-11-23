@@ -70,7 +70,7 @@ src/
 │   ├── for-you.astro    # What it means for each kind of reader (14 personas in 6 groups)
 │   ├── transition.astro # Overview, protocol layers, what it will cost, lane map
 │   ├── roadmap.astro    # December 2029 target, upcoming dates, fork sequence, what has to be proven
-│   ├── updates.astro    # PQAI updates series, record since 7 Sep 2026, trade-offs
+│   ├── updates.astro    # Official announcements (EF blog feed), record since 7 Sep 2026, trade-offs
 │   ├── events.astro     # Cambridge workshop, calls and talks
 │   ├── videos.astro     # Featured video, playlists, Cambridge recordings
 │   ├── library.astro    # Resource links, brief index, get involved, sources last verified
@@ -115,7 +115,7 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 | `/for-you/` | Persona chooser, then what changes, what to do now and what to read for 14 kinds of reader, grouped by how they meet Ethereum |
 | `/transition/` | Overview, protocol layers (execution, consensus, data, code) with brief chips, what it will cost, lane map |
 | `/roadmap/` | December 2029 target band, upcoming dates, fork sequence (table), what has to be proven (G1 to G9) |
-| `/updates/` | PQAI updates blog series, record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
+| `/updates/` | Official announcements (the PQAI series on the EF blog, read from its feed), record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
 | `/events/` | Cambridge workshop, then calls and talks (upcoming before past) |
 | `/videos/` | Featured video, three playlists, Cambridge workshop recordings |
 | `/library/` | Resource links, brief index, ways to get involved by role, sources last verified (collapsed) |
@@ -137,11 +137,21 @@ claim id doesn't exist.
 - **Briefs:** `resources.json`. The brief count shown on the site is computed from this file.
 - **Record, dates, events:** `chronology.json`, `dates.json`, `events.json`.
 - **For you personas:** `personas.json`. Each persona lists brief ids; an unknown id fails the build.
-- **PQAI updates series:** `posts.json`. A post without a `url` shows as "Link to follow".
+- **Official announcements:** read from the EF blog feed at build time (`src/lib/announcements.ts`).
+  `posts.json` is the fallback used when the feed can't be read: list published posts only, each with
+  a `title`, `date` (YYYY-MM-DD) and `url`; the build fails on a malformed entry. Set `PQAI_FEED=off` to build without the network.
 - **Gates:** `gates.json` and `ends.json`. Graph edges are computed from `deps`.
 - **Research check date:** `research.json`. It stays as is until someone rechecks the research.
 - **"Last updated":** `src/config/site.ts`. Bump it on material content edits only.
 - **Original FAQ answers:** these stay in `src/data/faq.ts`, unchanged.
+
+## How this site stays current
+
+Official announcements come from the Ethereum Foundation blog. The PQAI series is published there,
+and `/updates/` lists and links each post from the blog's feed (`https://blog.ethereum.org/en/feed.xml`),
+read at build time. The site never reprints a post. When a post changes a fact (a date, a target, a
+decision), the matching copy on this site is updated in the same week and cites the post. Netlify
+rebuilds on every deploy, so trigger a deploy when a new post goes out.
 
 ## Blog
 

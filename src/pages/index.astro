@@ -9,6 +9,7 @@ import PageList from '../components/pqai/PageList.astro';
 import WhyNow from '../components/pqai/WhyNow.astro';
 import { pqai } from '../lib/pqai';
 import { LAST_UPDATED } from '../config/site';
+import { announcements } from '../lib/announcements';
 
 const SITE_URL = 'https://pq.ethereum.org';
 // Freshness signals — bump dateModified (and the visible "Last updated" line
@@ -20,6 +21,7 @@ const pageDescription = "Mission PQAI: the Ethereum Foundation's Post-Quantum te
 
 const { chronology } = await pqai();
 // The two most recent decisions or targets. Sessions, positions and references never show here.
+const newestPost = (await announcements())[0];
 const latest = chronology.filter((c) => !c.data.future && ['decision', 'target'].includes(c.data.claim)).slice(-2).reverse();
 
 // Entities this page is about, grounded in Wikidata for AI/answer-engine confidence.
@@ -220,7 +222,7 @@ const definedTermSetSchema = {
   <section class="py-14 md:py-16" id="latest" aria-labelledby="h-latest">
     <div class="max-w-content mx-auto px-5 md:px-8">
       <SectionHeader label="Latest" title="The latest decisions and targets." id="h-latest" tight />
-      <ChronoList entries={latest} compact />
+      <ChronoList entries={latest} compact post={newestPost} />
       <div class="mt-6 fade-in">
         <a href="/updates/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">See all updates &rarr;</a>
       </div>

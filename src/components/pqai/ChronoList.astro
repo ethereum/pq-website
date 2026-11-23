@@ -4,13 +4,24 @@
 import ClaimTag from './ClaimTag.astro';
 import ClaimMark from './ClaimMark.astro';
 import BriefChip from './BriefChip.astro';
-import { pqai, type Chrono } from '../../lib/pqai';
-interface Props { entries: Chrono[]; anchors?: boolean; compact?: boolean }
-const { entries, anchors = false, compact = false } = Astro.props;
+import { pqai, fmtDate, type Chrono } from '../../lib/pqai';
+import type { Announcement } from '../../lib/announcements';
+// `post`: an official announcement shown as the first compact line, linking out to the EF blog.
+interface Props { entries: Chrono[]; anchors?: boolean; compact?: boolean; post?: Announcement }
+const { entries, anchors = false, compact = false, post } = Astro.props;
 const { C } = await pqai();
 ---
 {compact ? (
 <ol class="list-none border-t-2 border-text">
+  {post && (
+    <li class="border-b border-line fade-in">
+      <a href={post.url} target="_blank" rel="noopener" class="grid grid-cols-[72px_16px_minmax(0,1fr)] md:grid-cols-[120px_16px_minmax(0,1fr)] gap-x-4 items-baseline py-4 no-underline group">
+        <span class="font-mono text-mono-sm font-medium uppercase">{fmtDate(post.date).replace(/ \d{4}$/, '')}</span>
+        <span aria-hidden="true" class="text-text-secondary">&nearr;</span>
+        <span class="font-body-serif text-[18px] leading-[1.4] font-semibold group-hover:underline underline-offset-4"><span class="sr-only">Official announcement: </span>{post.title}</span>
+      </a>
+    </li>
+  )}
   {entries.map((c) => (
     <li class="border-b border-line fade-in">
       <a href={`/updates/#${c.id}`} class="grid grid-cols-[72px_16px_minmax(0,1fr)] md:grid-cols-[120px_16px_minmax(0,1fr)] gap-x-4 items-baseline py-4 no-underline group">
