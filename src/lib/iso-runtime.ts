@@ -73,6 +73,9 @@ function setup(el: HTMLElement) {
       p.op = op;
       p.dr = dr;
     });
+    // A stage that only changes what is lit still takes its time: a silent timer animation, which
+    // pauses off screen like the rest.
+    if (t) running.push(el.animate([{ opacity: 1 }, { opacity: 1 }], { duration: t }));
     if (!visible) running.forEach((a) => a.pause());
     const mine = running;
     return Promise.all(mine.map((a) => a.finished.catch(() => undefined))).then(() => {
