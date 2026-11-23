@@ -53,6 +53,7 @@ export function gatesFigure(gates: GateIn[], ends: EndIn[]): Figure {
   const order = [...gates].sort((a, b) => a.n - b.n);
   return {
     name: 'gates',
+    size: 'L',
     readout: {},
   focus: 'arch-g1',
     caption: 'After today nothing has a date: each gate waits on the ones before it.',

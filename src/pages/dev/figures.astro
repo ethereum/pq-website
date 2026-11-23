@@ -1,0 +1,59 @@
+---
+// Hidden review page for the isometric figures: every figure at its real size, each state frozen in a
+// row, light and dark side by side. noindex, linked from nowhere, left out of the sitemap
+// (astro.config.mjs), the offline cache and llms.txt.
+import MissionLayout from '../../layouts/MissionLayout.astro';
+import IsoFigure from '../../components/iso/IsoFigure.astro';
+import { FIGURES } from '../../figures';
+import { buildGates, buildForks, buildShelves, buildStands } from '../../figures/from-data';
+import type { Figure } from '../../figures/types';
+
+const all: Figure[] = [...Object.values(FIGURES), await buildStands(), await buildGates(), await buildForks(), await buildShelves()];
+// Where each figure is used, in page order, for the review.
+const ORDER = ['inflight', 'tldr-changing', 'tldr-stands', 'tldr-target', 'tldr-next', 'protocol', 'layer-accounts', 'layer-consensus', 'layer-data', 'layer-code', 'sizes', 'gates', 'forks', 'groups', 'exposure', 'tradeoffs', 'shelves', 'frames', 'leanvm', 'tree'];
+const rank = (n: string) => { const i = ORDER.indexOf(n); return i < 0 ? ORDER.length : i; };
+const figs = all.sort((a, b) => rank(a.name) - rank(b.name));
+const WIDTH = { S: 200, M: 480, L: 1000 } as const;
+const states = (f: Figure) => [
+  { key: 'rest' as const, label: `rest: ${f.rest.label}` },
+  ...f.play.map((s, i) => ({ key: i, label: `${i + 1}: ${s.label}` })),
+  ...Object.entries(f.named ?? {}).map(([k, s]) => ({ key: k, label: `${k}: ${s.label}` })),
+];
+---
+<MissionLayout title="Figures (review) | pq.ethereum.org" description="Review page for the site’s figures." activeNav="" noindex>
+  <div class="wrap py-16">
+    <h1 class="font-serif text-[40px] leading-tight mb-2">Figures</h1>
+    <p class="font-mono text-mono-sm uppercase tracking-[0.1em] text-text-secondary mb-12">{figs.length} figures. Each state frozen; light and dark side by side. Not linked; noindex.</p>
+    {figs.map((f) => {
+      const w = WIDTH[(f as Figure & { size?: keyof typeof WIDTH }).size ?? 'M'];
+      return (
+        <section class="dev-fig mb-16" id={`fig-${f.name}`}>
+          <h2 class="font-mono text-[13px] uppercase tracking-[0.12em] mb-1">{f.name} <span class="text-text-secondary">· {(f as Figure & { size?: string }).size ?? 'M'} · {f.title}</span></h2>
+          <div class="dev-row">
+            {states(f).map((s) => (
+              <div class="dev-cell" style={`--w: ${w}px`}>
+                <p class="dev-label">{s.label}</p>
+                <div class="dev-pair">
+                  <div class="dev-light"><IsoFigure figure={f} frozen={s.key} /></div>
+                  <div class="dev-dark"><IsoFigure figure={f} frozen={s.key} /></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+</MissionLayout>
+
+<style>
+  .dev-row { display: flex; gap: 32px; overflow-x: auto; padding-bottom: 12px; }
+  .dev-cell { flex: none; }
+  .dev-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); max-width: calc(var(--w) * 2 + 16px); margin: 0 0 6px; }
+  .dev-pair { display: flex; flex-wrap: wrap; gap: 16px; }
+  /* Real size, or the screen's width when that is narrower (light above dark there). */
+  .dev-pair > div { width: min(var(--w), calc(100vw - 72px)); padding: 12px; box-sizing: content-box; background: var(--bg); color: var(--text); }
+  /* The site's own token values, scoped, so both themes show at once. */
+  .dev-light { --bg: #EDEBE4; --text: #1a1a1a; --text-secondary: #666666; --line: #c8c5bc; --dot: #d0cdc6; }
+  .dev-dark { --bg: #111111; --text: #e8e4dc; --text-secondary: #9a9590; --line: #2a2825; --dot: #1e1c1a; }
+</style>
