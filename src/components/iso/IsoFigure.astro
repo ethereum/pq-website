@@ -267,6 +267,8 @@ const scoped = `#${uid} .f-left{fill:url(#${uid}-hv)}#${uid} .f-right{fill:url(#
   /* A lit part is solid ink; its inner edges are drawn in the background colour across it. */
   .iso-part.lit .f-top, .iso-part.lit .f-left, .iso-part.lit .f-right, .iso-part.lit .f-ring { fill: currentColor; }
   .iso-part.lit path { stroke: var(--bg); }
+  /* A break mark on a capped sheet: 1.5px, in ink even when the sheet is lit. */
+  .iso-svg .f-line.brk { stroke-width: 1.5; }
   .iso-part.lit .f-sil, .iso-part.lit .f-shackle, .iso-part.lit .f-draw, .iso-part.lit .f-line, .iso-part.lit .f-dash { stroke: currentColor; }
   /* After a figure has played: one small replay icon in its top right corner. */
   .iso-replay { position: absolute; top: 0; right: 0; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; background: none; border: 0; color: var(--text-secondary); opacity: 0; visibility: hidden; cursor: pointer; transition: opacity 0.3s, visibility 0.3s; }

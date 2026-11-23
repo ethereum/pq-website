@@ -64,13 +64,15 @@ export function sheetUp(x: number, y: number, z: number, w: number, h: number, t
   const nd = Math.min(0.22, h * 0.3);
   const notch = (top: number) => ({ k: 'line' as const, d: line([x + w * 0.4, y + t, z + top], [x + w * 0.5, y + t, z + top - nd]) + line([x + w * 0.5, y + t, z + top - nd], [x + w * 0.6, y + t, z + top]) });
   if (!cap || h <= cap) return [...box(x, y, z, w, t, h), notch(h)];
-  const low = cap - 0.55, gap = 0.25;
-  const slash = (dz: number) => line([x - 0.25, y + t, z + low + dz - 0.12], [x + w + 0.25, y + t, z + low + dz + 0.28]);
+  // A clear gap with two parallel slashes running past both edges, so the break reads even when the
+  // sheet is lit (drawn solid).
+  const low = cap - 0.75, gap = 0.45;
+  const slash = (dz: number) => line([x - 0.45, y + t, z + low + dz - 0.2], [x + w + 0.45, y + t, z + low + dz + 0.45]);
   return [
     ...box(x, y, z, w, t, low),
     ...box(x, y, z + low + gap, w, t, cap - low - gap),
     notch(cap),
-    { k: 'line', d: slash(0.02) + slash(0.2) },
+    { k: 'line', cls: 'brk', d: slash(-0.05) + slash(gap - 0.2) },
   ];
 }
 

@@ -14,6 +14,8 @@ const IN = -2; // the carrier's approach along x
 const UP = CH + 0.5 - 0.25; // from the carrier's deck to just above the cabinet
 const OVER = OLD_X - NEW_X0 - IN; // from above the carrier to above the slot
 const car = (dx: number) => ({ carrier: [dx, 0, 0] as V3 });
+// Tightened (round 14): the carrier waits close by, and the old sheet lifts only clear of the slot.
+const HOME = 0.4, GONE: V3 = [0, 0, 1.4];
 export const layerAccounts: Figure = {
   name: 'layer-accounts',
   unit: 1,
@@ -26,14 +28,14 @@ export const layerAccounts: Figure = {
     { id: 'carrier', faces: [...CAR.back, ...CAR.front], label: 'A frame transaction carries the new scheme' },
     { id: 'new', faces: sheetUp(NEW_X0, SLOT_Y, 0.25, 1.2, 1.5), label: 'A post-quantum signature' },
   ],
-  rest: { label: 'One account, its ECDSA signature in the slot', lit: ['old'], move: car(1.5), },
+  rest: { label: 'One account, its ECDSA signature in the slot', lit: ['old'], move: car(HOME), },
   play: [
-    { label: 'The old sheet slides out', move: { old: [0, 0, 2.4], ...car(1.5), new: [1.5, 0, 0] }, hide: ['old'], lit: ['old'], ms: 450 },
-    { label: 'The carrier brings the new one', move: { old: [0, 0, 2.4], ...car(IN), new: [IN, 0, 0] }, hide: ['old'], lit: ['new'], ms: 500 },
-    { label: 'It rises over the account', move: { old: [0, 0, 2.4], ...car(IN), new: [IN, 0, UP + 0.4] }, hide: ['old'], lit: ['new'], ms: 400 },
-    { label: 'It moves over the slot', move: { old: [0, 0, 2.4], ...car(IN), new: [IN + OVER, 0, UP + 0.4] }, hide: ['old'], lit: ['new'], ms: 450 },
-    { label: 'It drops into the slot', move: { old: [0, 0, 2.4], ...car(IN), new: [IN + OVER, 0, UP] }, hide: ['old'], lit: ['new'], ms: 300 },
-    { label: 'Same account, new signature. The carrier returns empty', move: { old: [0, 0, 2.4], ...car(1.5), new: [IN + OVER, 0, UP] }, hide: ['old'], lit: ['new'], ms: 500 },
+    { label: 'The old sheet slides out', move: { old: GONE, ...car(HOME), new: [HOME, 0, 0] }, hide: ['old'], lit: ['old'], ms: 450 },
+    { label: 'The carrier brings the new one', move: { old: GONE, ...car(IN), new: [IN, 0, 0] }, hide: ['old'], lit: ['new'], ms: 500 },
+    { label: 'It rises over the account', move: { old: GONE, ...car(IN), new: [IN, 0, UP + 0.4] }, hide: ['old'], lit: ['new'], ms: 400 },
+    { label: 'It moves over the slot', move: { old: GONE, ...car(IN), new: [IN + OVER, 0, UP + 0.4] }, hide: ['old'], lit: ['new'], ms: 450 },
+    { label: 'It drops into the slot', move: { old: GONE, ...car(IN), new: [IN + OVER, 0, UP] }, hide: ['old'], lit: ['new'], ms: 300 },
+    { label: 'Same account, new signature. The carrier returns empty', move: { old: GONE, ...car(HOME), new: [IN + OVER, 0, UP] }, hide: ['old'], lit: ['new'], ms: 500 },
   ],
 };
 

@@ -2,28 +2,31 @@
 // the protocol is a building section of four slabs, the chain is a train on rails, a target or a gate
 // is a gantry over the rails.
 import { box, line, rails, ethMark, type Face, type V3 } from '../lib/iso';
-import { block, link, trainXs, trainRails, gantry, ruler, token } from '../lib/iso-objects';
+import { block, link, trainXs, trainRails, gantry, ruler, token, rackUnit, sheetUp } from '../lib/iso-objects';
 import { type Figure, type Part, type State } from './types';
+import research from '../content/pqai/research.json';
 
 // The building section: four slabs, code at the bottom, then data, consensus and accounts on top.
 const SW = 3, SD = 3, ST = 0.6, SG = 0.1;
 const LEVELS = ['Code', 'Data', 'Consensus', 'Accounts'];
 const zAt = (i: number) => i * (ST + SG);
-const slabFaces = (i: number) => box(0, 0, zAt(i), SW, SD, ST);
-const OUT = 3.6; // a slab slides this far along x to leave, or to arrive
 
-// What is changing: three slabs (data, consensus, accounts) slide out along x one at a time while new
-// ones slide in from the other side. The building never loses height.
+// What is changing (drawn unlike "Where it stands", which is the building section): three signature
+// sheets stand in a row, one per layer whose cryptography is replaced, accounts, consensus and data,
+// with the code layer's rack unit at the end. One at a time, the old sheet lifts out along z and a
+// taller new one drops into its place. The rack unit stays. Heights are not to scale.
+const SX = [0, 1.9, 3.8], SH_OLD = 1.1, SH_NEW = 2.1, SHW = 1.1;
 const swapped = [3, 2, 1]; // accounts first, then consensus, then data
+const LIFT: V3 = [0, 0, 2.6];
 const changing = (k: number): State => {
   const move: Record<string, V3> = {};
   const hide: string[] = [];
   swapped.forEach((lv, j) => {
-    if (j < k) { move[`o${lv}`] = [OUT, 0, 0]; hide.push(`o${lv}`); }
-    else { move[`n${lv}`] = [-OUT, 0, 0]; hide.push(`n${lv}`); }
+    if (j < k) { move[`o${lv}`] = LIFT; hide.push(`o${lv}`); }
+    else { move[`n${lv}`] = LIFT; hide.push(`n${lv}`); }
   });
   const last = swapped[k - 1];
-  return { label: k ? `${LEVELS[last]}: replaced` : 'Four layers, three to replace', move, hide, lit: k ? [`n${last}`] : [], ms: 750 };
+  return { label: k ? `${LEVELS[last]}: replaced` : 'Three layers to replace, code stays', move, hide, lit: k ? [`n${last}`] : [], ms: 650 };
 };
 export const tldrChanging: Figure = {
   name: 'tldr-changing',
@@ -31,12 +34,12 @@ export const tldrChanging: Figure = {
   unit: 1,
   focus: 'o3',
   title: 'Three layers being replaced',
-  desc: 'A building section of four slabs: code at the bottom, then data, consensus and accounts. Playing it replaces three of them one at a time, accounts, then consensus, then data: each old slab slides out along one side while its new slab slides in from the other, so the building never loses height. The code slab stays.',
+  desc: 'Three signature sheets stand in a row, one for each layer whose cryptography is replaced: accounts, consensus and data. A rack unit at the end stands for the code layer. Playing it replaces the sheets one at a time, accounts, then consensus, then data: the old sheet lifts out and a taller new sheet drops into its place. The rack unit stays. The heights are not to scale.',
   parts: [
-    { id: 'o0', faces: slabFaces(0), label: 'Code: it stays, and is hardened' },
-    ...[1, 2, 3].flatMap((lv): Part[] => [
-      { id: `n${lv}`, faces: slabFaces(lv), label: `${LEVELS[lv]}: the new layer` },
-      { id: `o${lv}`, faces: slabFaces(lv), label: `${LEVELS[lv]}: the layer to replace` },
+    { id: 'o0', faces: rackUnit(5.6, -0.2, 0, 1.6, 1.3, 0.6), label: 'Code: it stays, and is hardened' },
+    ...[3, 2, 1].flatMap((lv, j): Part[] => [
+      { id: `o${lv}`, faces: sheetUp(SX[j], 0, 0, SHW, SH_OLD), label: `${LEVELS[lv]}: the cryptography to replace` },
+      { id: `n${lv}`, faces: sheetUp(SX[j], 0, 0, SHW, SH_NEW), label: `${LEVELS[lv]}: the new cryptography` },
     ]),
   ],
   rest: changing(0),
@@ -83,10 +86,9 @@ export function standsFigure(layers: LayerStatus[]): Figure {
     name: 'tldr-stands',
     size: 'S',
     unit: 1,
-    readout: {},
     focus: `s${order.length - 1}`,
     title: 'Where each layer stands',
-    desc: `A building section of four slabs, each drawn at the status of the work that changes it: a dashed outline for research or a draft, an outline with scaffolding for work in progress, a solid textured slab for work that is specified. ${layers.map((l) => `${l.name}: ${l.status}, drawn ${standing(l) === 'solid' ? 'solid' : standing(l) === 'scaffold' ? 'with scaffolding' : 'dashed'}.`).join(' ')} Hovering a slab gives its status.`,
+    desc: `A building section of four slabs, each drawn at the status of the work that changes it: a dashed outline for research or a draft, an outline with scaffolding for work in progress, a solid textured slab for work that is specified. ${layers.map((l) => `${l.name}: ${l.status}, drawn ${standing(l) === 'solid' ? 'solid' : standing(l) === 'scaffold' ? 'with scaffolding' : 'dashed'}.`).join(' ')}`,
     parts,
     rest: { label: 'Where each layer stands', hide: solids, draw: none, move: Object.fromEntries(solids.map((id) => [id, [0, 0, 0.6] as V3])) },
     play: [
@@ -97,7 +99,7 @@ export function standsFigure(layers: LayerStatus[]): Figure {
 }
 
 // The target: the chain runs on its rails toward one gantry carrying the Ethereum mark. A floor ruler
-// under the rails marks only published dates. Playing it advances the train to today.
+// under the rails marks only published dates. Playing it advances the train to the last research check.
 const MONTH = 0.2; // world units per month on the ruler
 const RULER0 = 4; // x of September 2026, when the target was published
 const monthsFrom = (y: number, m: number) => (y - 2026) * 12 + (m - 9);
@@ -107,8 +109,11 @@ export const TARGET_DATES = [
   { label: 'December 2029: the published target', y: 2029, m: 12 },
 ];
 const xOf = (y: number, m: number) => RULER0 + monthsFrom(y, m) * MONTH;
-const today = new Date();
-const TODAY_X = RULER0 + (monthsFrom(today.getUTCFullYear(), today.getUTCMonth() + 1) + (today.getUTCDate() - 1) / 30) * MONTH;
+// "Today" is the date the research was last checked (research.json), not the build date, so the train
+// stands where the content says the work stands.
+const [CHECKED] = research as { checked: string }[];
+const [cy, cm, cd] = CHECKED.checked.split('-').map(Number);
+const TODAY_X = RULER0 + (monthsFrom(cy, cm) + (cd - 1) / 30) * MONTH;
 const TX = trainXs(3, 0, 0.5);
 const trainLen = TX[2] + 1.6;
 const T0 = TODAY_X - trainLen; // the train's tail when its front is at today
@@ -120,7 +125,7 @@ export const tldrTarget: Figure = {
   unit: 1,
   focus: 'gantry',
   title: 'The chain runs toward the target',
-  desc: `The chain, a train of three blocks on two rails, runs toward one gantry that carries the Ethereum mark: the published target, December 2029. A ruler on the floor under the rails marks only published dates: September 2026, when the target was published; January 2027, when it is reassessed; and December 2029. Playing it advances the train to today.`,
+  desc: `The chain, a train of three blocks on two rails, runs toward one gantry that carries the Ethereum mark: the published target, December 2029. A ruler on the floor under the rails marks only published dates: September 2026, when the target was published; January 2027, when it is reassessed; and December 2029. Playing it advances the train to where the work stands at the last research check.`,
   parts: [
     { id: 'ruler', faces: [ruler(RULER0 - 0.5, GX + 0.5, 2.1, TARGET_DATES.map((d) => xOf(d.y, d.m)))], label: 'Only published dates are marked' },
     { id: 'rails', faces: [trainRails(T0 - BACK - 1, GX + 1.6, 0)] },
