@@ -42,10 +42,11 @@ export type Figure = {
   play: State[];
   /** States other parts of the page can select by name (the iso-state event). */
   named?: Record<string, State>;
-  /** The point of the figure, one line, shown under the drawing in the label style. */
+  /** The point of the figure. Not shown: kept as source for the PR notes and the text beside the figure. */
   caption?: string;
   /** Where the work stands, as a claim mark: a brief id (its claim and status are read from
-   *  resources.json), or a claim and a label given here. A swap animation never implies done. */
+   *  resources.json), or a claim and a label given here. Not shown under the figure: the text and brief
+   *  chips beside it carry the status. A swap animation never implies done. */
   status?: { brief: string; label?: string } | { claim: string; label: string };
   /** Staged figures: a dot per stage under the drawing; a dot (or an arrow key) jumps to play[state]. */
   stages?: { label: string; state: number }[];
@@ -53,7 +54,11 @@ export type Figure = {
   focus?: string;
   /** A switch of the figure's own (only "Is my account exposed?"): its label, and the named states for off and on. */
   toggle?: { label: string; off: string; on: string };
-  /** Margin note shown under the caption (for example "Signature scheme still being compared"). */
+  /** The one line of text a figure may show under its drawing: the readout, for figures whose numbers
+   *  or state the drawing alone does not give. Without it the figure shows no text at all. `prefix`
+   *  starts every readout line (for example "Simplified."). */
+  readout?: { prefix?: string };
+  /** A margin note. Not shown under the figure; any such point belongs in the text beside it. */
   note?: string;
 };
 

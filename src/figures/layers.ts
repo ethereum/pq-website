@@ -47,6 +47,7 @@ const smallIds = cells.map((c) => `s${c.id}`);
 const bigIds = cells.map((c) => `b${c.id}`);
 export const layerConsensus: Figure = {
   name: 'layer-consensus',
+  readout: {},
   focus: `b${cells[0].id}`,
   caption: 'Bigger signatures, merged into one proof.',
   status: { brief: 'leanvm', label: 'In prototype' },
@@ -61,7 +62,7 @@ export const layerConsensus: Figure = {
   rest: { label: '96 bytes each: BLS votes today', hide: [...bigIds, 'proof'], lit: [smallIds[0]] },
   play: [
     { label: '96 bytes each: BLS votes today', hide: [...bigIds, 'proof'], lit: [smallIds[0]], ms: 500 },
-    { label: '2,404 bytes each: the same votes with post-quantum signatures', hide: [...smallIds, 'proof'], lit: [bigIds[0]], ms: 900 },
+    { label: '2,404 bytes each: post-quantum votes', hide: [...smallIds, 'proof'], lit: [bigIds[0]], ms: 900 },
     { label: 'They slide together', move: gather, hide: [...smallIds, 'proof'], lit: [bigIds[0]], ms: 1000 },
     { label: 'One proof stands for all of them', move: gather, hide: [...smallIds, ...bigIds], lit: ['proof'], ms: 700 },
   ],

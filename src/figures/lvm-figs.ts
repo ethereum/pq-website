@@ -64,30 +64,31 @@ const tokens = (set: string): (Part & { to: V3 })[] =>
     { id: `${set}q${k}`, faces: pull(q), label: 'A pull: a tuple a row takes off the bus', to: X(slotC(k) - q) },
   ]);
 const setA = tokens('a');
-const setB = [...tokens('b'), { id: 'forged', faces: pull(FORGED), label: 'A forged tuple: a false read that nothing seeds', to: X(slotC(3) - FORGED) }];
+const setB = [...tokens('b'), { id: 'forged', faces: pull(FORGED), label: 'A forged tuple: a read nothing wrote', to: X(slotC(3) - FORGED) }];
 const idsA = setA.map((t) => t.id), idsB = setB.map((t) => t.id);
 const inTray = (set: (Part & { to: V3 })[]) => Object.fromEntries(set.map((t) => [t.id, t.to]));
 const trayGrooves = Array.from({ length: NSLOT - 1 }, (_, k) => line([TX + SLOT * (k + 1), 0, BT], [TX + SLOT * (k + 1), BW, BT])).join('');
 export const lvmBus: Figure = {
   name: 'lvm-bus',
+  readout: {},
   title: 'The bus balances, or it does not',
   desc: 'A conveyor carries push tokens, drawn as cubes, and pull tokens, drawn as flat tiles, into a tray at its end. In the tray each push lands beside the pull with the same tuple, and the pair cancels: the tray ends empty, and the bus balances. Stage 2 runs the same conveyor with one forged tile, a false read that nothing seeds. Every other pair cancels, the forged tile is left behind in the tray, and the error lamp lights.',
   parts: [
     { id: 'belt', faces: [...box(2, BW / 2 - 0.6, 0, 1.2, 1.2, 1.8), ...box(BL - 3.2, BW / 2 - 0.6, 0, 1.2, 1.2, 1.8), ...box(0, 0, 1.8, BL, BW, 0.8), { k: 'groove', d: Array.from({ length: 6 }, (_, i) => line([(i + 1) * 5, 0, BT], [(i + 1) * 5, BW, BT])).join('') }], label: 'The bus: every row’s pushes and pulls' },
-    { id: 'tray', faces: [...box(TX, 0, 0, SLOT * NSLOT, BW, BT), { k: 'groove', d: trayGrooves }], label: 'The tray: pushes and pulls with the same tuple cancel' },
+    { id: 'tray', faces: [...box(TX, 0, 0, SLOT * NSLOT, BW, BT), { k: 'groove', d: trayGrooves }], label: 'The tray: matching pushes and pulls cancel' },
     ...setA.map(({ to: _to, ...p }) => p),
     ...setB.map(({ to: _to, ...p }) => p),
     { id: 'error', faces: box(TX + SLOT * NSLOT + 1.5, 2.3, 0, 2.4, 2.4, 4.4), label: 'The error lamp: a tuple without a partner' },
   ],
   bounds: corners(0, 0, 0, TX + SLOT * NSLOT + 4, BW, 4.6),
-  rest: { label: 'Rows push tuples onto the bus and pull tuples off it', hide: idsB },
+  rest: { label: 'Rows push tuples on; others pull them off', hide: idsB },
   focus: 'tray',
   play: [
-    { label: 'They ride to the end; each push lands beside the pull with the same tuple', move: inTray(setA), hide: idsB, ms: 1000 },
-    { label: 'Every push meets its pull: the tray ends empty, and the bus balances', move: inTray(setA), hide: [...idsA, ...idsB], lit: ['tray'], ms: 500 },
-    { label: 'Again, with one forged tuple: a false read that nothing seeds', move: inTray(setA), hide: idsA, lit: ['forged'], ms: 400 },
+    { label: 'Each push meets the pull with its tuple', move: inTray(setA), hide: idsB, ms: 1000 },
+    { label: 'Tray empty: the bus balances', move: inTray(setA), hide: [...idsA, ...idsB], lit: ['tray'], ms: 500 },
+    { label: 'Again, with one forged tuple', move: inTray(setA), hide: idsA, lit: ['forged'], ms: 400 },
     { label: 'The pairs ride to the end', move: { ...inTray(setA), ...inTray(setB) }, hide: idsA, lit: ['forged'], ms: 1000 },
-    { label: 'The forged tuple is left without a partner. The bus does not balance, and the proof fails', move: { ...inTray(setA), ...inTray(setB) }, hide: [...idsA, ...idsB.filter((id) => id !== 'forged')], lit: ['error'], ms: 500 },
+    { label: 'One tile left: the bus does not balance', move: { ...inTray(setA), ...inTray(setB) }, hide: [...idsA, ...idsB.filter((id) => id !== 'forged')], lit: ['error'], ms: 500 },
   ],
   stages: [
     { label: 'Honest run: the tray ends empty', state: 1 },
@@ -162,21 +163,22 @@ const TRL = 5 * KP - (KP - KW);
 const roundIds = Array.from({ length: ROUNDS }, (_, k) => `r${k}`);
 const notYet = (k: number) => roundIds.slice(k); // rounds after the first k are not drawn yet
 const rowShift: State = {
-  label: `Round 1 of ${ROUNDS}: θ, ρ and π move bits between lanes, along the rows…`,
+  label: `Round 1 of ${ROUNDS}: rows shift`,
   move: { ...Object.fromEntries(real.map((l) => [l.id, X(KP)])), ...Object.fromEntries(rowDups.map((l) => [l.id, X(KP)])) },
   hide: [...real.filter((l) => l.i === 4).map((l) => l.id), ...colDups.map((l) => l.id), ...roundIds],
   ms: 800,
 };
 const both: V3 = [KP, KP, 0];
 const colShift: State = {
-  label: `Round 1 of ${ROUNDS}: …and along the columns`,
+  label: `Round 1 of ${ROUNDS}: columns shift`,
   move: { ...Object.fromEntries(real.map((l) => [l.id, both])), ...Object.fromEntries(rowDups.map((l) => [l.id, both])), ...Object.fromEntries(colDups.map((l) => [l.id, Y(KP)])) },
   hide: [...real.filter((l) => l.i === 4 || l.j === 4).map((l) => l.id), 'kr4', ...roundIds],
   ms: 800,
 };
-const roundDone = `Round 1 of ${ROUNDS}: χ mixes each row of bits, and ι adds a constant to lane 0`;
+const roundDone = `Round 1 of ${ROUNDS}: rows mix`;
 export const lvmKeccak: Figure = {
   name: 'lvm-keccak',
+  readout: { prefix: 'Simplified.' },
   title: 'Keccak: 25 lanes, 24 rounds',
   desc: 'The Keccak state, 1,600 bits, drawn as a cube of 25 lanes of 64 bits in a 5 by 5 grid. One round plays, stylized: the lanes shift along the rows, then along the columns, as the linear steps θ, ρ and π move bits between lanes; then χ mixes each row and ι adds a round constant to lane 0. A track in front counts the rounds to 24, one Keccak permutation.',
   parts: [
@@ -185,7 +187,7 @@ export const lvmKeccak: Figure = {
     ...Array.from({ length: ROUNDS }, (_, k): Part => ({ id: `r${k}`, faces: box((TRL * k) / ROUNDS + 0.06, TRY + 0.25, 0.3, TRL / ROUNDS - 0.12, 0.7, 0.5) })),
   ],
   bounds: [...corners(-KP, -KP, 0, 7 * KP, 7 * KP, KH), ...corners(0, TRY, 0, TRL, 1.2, 0.3)],
-  rest: { label: `The Keccak state: 25 lanes of 64 bits, 1,600 bits in all`, hide: [...dupIds, ...roundIds] },
+  rest: { label: `25 lanes of 64 bits: 1,600 bits`, hide: [...dupIds, ...roundIds] },
   focus: 'k00',
   play: [
     rowShift,
@@ -194,7 +196,7 @@ export const lvmKeccak: Figure = {
     { label: roundDone, hide: [...dupIds, ...notYet(1)], lit: ['k00'], ms: 450 },
     ...Array.from({ length: ROUNDS - 1 }, (_, n): State => {
       const k = n + 2;
-      return { label: k < ROUNDS ? `Round ${k} of ${ROUNDS}` : `Round ${ROUNDS} of ${ROUNDS}: one Keccak permutation, done`, hide: [...dupIds, ...notYet(k)], ms: 60 };
+      return { label: k < ROUNDS ? `Round ${k} of ${ROUNDS}` : `Round ${ROUNDS} of ${ROUNDS}: permutation done`, hide: [...dupIds, ...notYet(k)], ms: 60 };
     }),
   ],
   caption: 'Simplified. One Keccak permutation: 24 rounds over 25 lanes.',
@@ -216,9 +218,9 @@ const DROP_IN = up(3);
 const daX = sx(2);
 const daTree = [line([daX + 1, SLOT_Y + 2, FZ + 0.6], [daX + 2, SLOT_Y + 2, FZ + 3.2]), line([daX + 3, SLOT_Y + 2, FZ + 0.6], [daX + 2, SLOT_Y + 2, FZ + 3.2])].join('');
 const SWAPS = [
-  { old: 'bls', neu: 'xmss', aside: 'BLS (consensus) steps aside: 96 bytes', in: `BLS → leanXMSS: 96 bytes become ${fmt(2404)}, to scale` },
-  { old: 'ecdsa', neu: 'sphincs', aside: 'ECDSA (transactions) steps aside: 65 bytes', in: `ECDSA → leanSPHINCS: 65 bytes become ${fmt(7740)}, to scale` },
-  { old: 'kzg', neu: 'da', aside: 'KZG (blob data) steps aside', in: 'KZG → LeanDA: 128 KiB per blob. Not to scale: the draft gives no size for KZG' },
+  { old: 'bls', neu: 'xmss', aside: 'BLS (consensus) steps aside: 96 bytes', in: `BLS → leanXMSS: 96 → ${fmt(2404)} bytes` },
+  { old: 'ecdsa', neu: 'sphincs', aside: 'ECDSA (transactions) steps aside: 65 bytes', in: `ECDSA → leanSPHINCS: 65 → ${fmt(7740)} bytes` },
+  { old: 'kzg', neu: 'da', aside: 'KZG (blob data) steps aside', in: 'KZG → LeanDA: 128 KiB per blob, not to scale' },
 ];
 // Cumulative: swaps before n are done; swap n has its old piece aside, and its new piece in (or, at
 // the half step, still waiting above); swaps after n have not started.
@@ -234,6 +236,7 @@ const swapState = (n: number, half: boolean): State => {
 };
 export const lvmSwaps: Figure = {
   name: 'lvm-swaps',
+  readout: {},
   title: 'Three swaps for Ethereum',
   desc: `Three pairs on one floor. BLS, 96 bytes, steps aside for leanXMSS, ${fmt(2404)} bytes; ECDSA, 65 bytes, steps aside for leanSPHINCS, ${fmt(7740)} bytes. These four are bars to scale by height on one shared scale. Third, KZG, drawn as a round seal, steps aside for LeanDA, drawn as a grid of encoded cells under a small hash tree, 128 KiB per blob. The draft gives no size for KZG, so that pair is not to scale and implies no ratio.`,
   parts: [
@@ -243,7 +246,7 @@ export const lvmSwaps: Figure = {
     { id: 'ecdsa', faces: sig(1, 65), label: 'ECDSA (transactions): 65 bytes' },
     { id: 'sphincs', faces: sig(1, 7740), label: `leanSPHINCS: ${fmt(7740)} bytes` },
     { id: 'kzg', faces: disc(daX + SW / 2, SLOT_Y + SW / 2, FZ, 1.8, 0.8), label: 'KZG (blob data): no size in the draft' },
-    { id: 'da', faces: [...tileGrid(daX, SLOT_Y, FZ, 4, 4, 1, 0.6), { k: 'line', d: daTree }, ...box(daX + 1.5, SLOT_Y + 1.5, FZ + 3.2, 1, 1, 1)], label: 'LeanDA: 128 KiB per blob, encoded and committed by Merkle roots. Not to scale' },
+    { id: 'da', faces: [...tileGrid(daX, SLOT_Y, FZ, 4, 4, 1, 0.6), { k: 'line', d: daTree }, ...box(daX + 1.5, SLOT_Y + 1.5, FZ + 3.2, 1, 1, 1)], label: 'LeanDA: 128 KiB per blob, not to scale' },
   ],
   bounds: [...corners(-1.5, -1.5, 0, 2 * SP + SW + 3, SLOT_Y + SW + 3, FZ), ...corners(sx(1), SLOT_Y, 0, SW, SW, FZ + 7740 * HS + 1)],
   rest: { label: 'Today: BLS, 96 bytes; ECDSA, 65 bytes; KZG', hide: ['xmss', 'sphincs', 'da'], move: { xmss: DROP_IN, sphincs: DROP_IN, da: DROP_IN } },

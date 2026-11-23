@@ -68,6 +68,9 @@ const faqSchema = {
 
   <style>
     /* The figure sits level with the group's first question and stays in view beside it. */
+    /* 64px from the figure to the next category heading (its mt-14 gives 56px). Padding, not margin, so it
+       also holds while the figure is stuck at the bottom of its row. */
+    .faq-fig { padding-bottom: calc(var(--sp-figure) - 56px); }
     @media (min-width: 1024px) { .faq-fig { margin-top: 5.5rem; position: sticky; top: 6rem; } }
   </style>
 

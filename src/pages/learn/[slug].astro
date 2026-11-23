@@ -147,5 +147,6 @@ const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.as
   @media (min-width: 768px) { .ex-title { font-size: 56px; } }
   @media (min-width: 1024px) { .ex-title { font-size: clamp(56px, calc(5vw - 4px), 84px); } }
   .ex-hero-fig { width: 100%; max-width: 400px; }
-  @media (max-width: 1023px) { .ex-hero-fig { max-width: 320px; } }
+  /* Stacked above the title below 1024px: 64px to the next element (the grid gap gives 32). */
+  @media (max-width: 1023px) { .ex-hero-fig { max-width: 320px; margin-bottom: calc(var(--sp-figure) - 32px); } }
 </style>

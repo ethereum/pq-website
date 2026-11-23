@@ -32,5 +32,6 @@ const { label, description, roadmapNote, update, learn, figure } = Astro.props;
 </div>
 
 <style>
-  .layer-fig { width: 100%; max-width: 440px; }
+  /* 64px from the figure to the next layer (the layer itself ends with the 48px group gap). */
+  .layer-fig { width: 100%; max-width: 440px; margin-bottom: calc(var(--sp-figure) - var(--sp-group)); }
 </style>

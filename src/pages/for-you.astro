@@ -163,7 +163,7 @@ const mark = (u: Urgency) =>
                 <div class="role-body grid grid-cols-12 gap-x-8 pb-8">
                   <div class="min-w-0 col-span-12 md:col-start-6 md:col-span-7">
                     {rest && <p class="font-body-serif text-[17px] leading-[1.75] mb-6">{rest}</p>}
-                    {p.id === 'holders' && <div class="mb-8 max-w-[520px]"><IsoFigure name="exposure" /></div>}
+                    {p.id === 'holders' && <div class="mb-[var(--sp-figure)] max-w-[520px]"><IsoFigure name="exposure" /></div>}
                     <h4 class="pq-label mb-2">What to do now</h4>
                     <ul class="role-actions font-body-serif text-[17px] leading-[1.65] mb-6">
                       {p.data.actions.map((a) => <li>{a}</li>)}

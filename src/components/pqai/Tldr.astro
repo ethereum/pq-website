@@ -29,5 +29,6 @@ const items = (await getCollection('tldr')).sort((a, b) => a.data.order - b.data
 </ol>
 
 <style>
-  .tldr-fig { width: 100%; max-width: 260px; min-width: 240px; }
+  /* 64px from a vignette to the next row's rule (the row's own 24px padding included). */
+  .tldr-fig { width: 100%; max-width: 260px; min-width: 240px; margin-bottom: calc(var(--sp-figure) - 24px); }
 </style>

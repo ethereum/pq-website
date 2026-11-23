@@ -137,7 +137,7 @@ function setup(el: HTMLElement) {
 
   // Click, tap, Enter or Space replays. Dots and the switch handle their own clicks.
   svg.addEventListener('click', () => play());
-  el.querySelector('.iso-replay')?.addEventListener('click', () => play());
+  el.querySelector('.iso-replay')?.addEventListener('click', (e) => { e.stopPropagation(); play(); });
   el.addEventListener('keydown', (e) => {
     if ((e.target as Element).closest('button')) return;
     const k = e.key;
@@ -185,12 +185,4 @@ export function initFigures() {
     el.dataset.ready = '1';
     setup(el);
   });
-  // One hint per page, under the first figure only.
-  const first = figs[0];
-  if (first && !document.querySelector('.iso-page-hint')) {
-    const p = document.createElement('p');
-    p.className = 'iso-page-hint';
-    p.textContent = 'Figures play as you scroll. Click any figure to replay.';
-    first.append(p);
-  }
 }

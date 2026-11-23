@@ -16,12 +16,12 @@ const RISE = 6;
 const keyOutAt = (v: V3): V3 => [v[0] - OUT[0], v[1] - OUT[1], v[2] - OUT[2]];
 
 const exposureOff: State = {
-  label: 'The public key stays inside the account until it signs.',
+  label: 'Public key inside the account',
   lit: ['key-in'],
   hide: ['key-out'],
 };
 const exposureOn: State = {
-  label: "Once a large quantum computer exists, a revealed public key could be used to forge this account's signatures. Past transactions stay valid either way. No such computer is known today.",
+  label: 'Public key revealed on the chain',
   move: { 'key-in': OUT },
   lit: ['key-out'],
   hide: ['key-in'],
@@ -29,8 +29,9 @@ const exposureOn: State = {
 
 export const exposure: Figure = {
   name: 'exposure',
+  readout: {},
   title: 'Is my account exposed?',
-  desc: "An account drawn as an open box with its public key lying inside, and the chain beside it as a row of linked blocks. Playing it sends a transaction: the key rises out of the box, crosses to the chain and settles on a block, where anyone can read it. A switch, Has sent a transaction, flips between the two cases: off, the key stays inside the account; on, the key sits on the chain. A revealed public key matters only once a large quantum computer exists; none is known today, and past transactions stay valid either way.",
+  desc: "An account drawn as an open box with its public key lying inside, and the chain beside it as a row of linked blocks. Playing it sends a transaction: the key rises out of the box, crosses to the chain and settles on a block, where anyone can read it. A switch, Has sent a transaction, flips between the two cases: off, the key stays inside the account; on, the key sits on the chain. Once a large quantum computer exists, a revealed public key could be used to forge this account's signatures. Past transactions stay valid either way. No such computer is known today.",
   parts: [
     {
       id: 'account',

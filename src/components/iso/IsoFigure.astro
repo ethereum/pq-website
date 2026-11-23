@@ -2,12 +2,11 @@
 // One component draws every isometric figure. A figure is data (src/figures/): parts placed in world
 // units, the states it moves between, and a text description. Drawing rules: one 30-degree camera, one
 // ink (1px lines in the text colour), faces filled with the background so near parts hide far ones,
-// side faces toned with the dot fill, one lit part drawn solid, no words inside the drawing: the
-// readout, hint and controls sit in the margin. src/lib/iso-runtime.ts animates them.
-// `still` renders the rest state only (thumbnails); `compact` drops the hint line (small vignettes).
-import { getCollection } from 'astro:content';
+// side faces toned with the dot fill, one lit part drawn solid, no words inside the drawing. At most one
+// line of text sits under it: the readout, only for figures that set `readout`. The title (role="img"
+// label) and the hidden description always stay for screen readers. src/lib/iso-runtime.ts animates them.
+// `still` renders the rest state only (thumbnails).
 import { FIGURES, type FigureName } from '../../figures';
-import { claimSvg } from '../../lib/glyphs';
 import { fit, shift, type V3 } from '../../lib/iso';
 import type { Figure, State } from '../../figures/types';
 
@@ -25,9 +24,10 @@ const dotGap = (vbW / 360) * 5;
 const uid = `iso-${name}-${Math.random().toString(36).slice(2, 7)}`;
 
 // States reach the browser with moves already projected to screen offsets.
+const prefix = fig.readout?.prefix ? `${fig.readout.prefix} ` : '';
 const screen = (s?: State) =>
   s && {
-    label: s.label,
+    label: prefix + s.label,
     move: Object.fromEntries(Object.entries(s.move ?? {}).map(([k, v]) => [k, shift(v as V3).map((n) => Math.round(n * 100) / 100)])),
     lit: s.lit ?? [],
     hide: s.hide ?? [],
@@ -43,13 +43,6 @@ const data = {
   stages: (fig.stages ?? []).map((st) => st.state),
   focus: fig.focus,
 };
-// The status mark: a brief's claim and status from resources.json, or one given by the figure.
-let status: { claim: string; label: string } | undefined;
-if (fig.status && 'brief' in fig.status) {
-  const b = (await getCollection('resources')).find((r) => r.id === (fig.status as { brief: string }).brief);
-  if (!b) throw new Error(`IsoFigure ${fig.name}: unknown brief "${fig.status.brief}" for its status`);
-  status = { claim: b.data.claim, label: fig.status.label ?? b.data.status };
-} else if (fig.status) status = fig.status as { claim: string; label: string };
 const rest = data.rest!;
 const restMove = (id: string) => {
   const m = rest.move[id] as number[] | undefined;
@@ -80,11 +73,12 @@ const descId = `${uid}-desc`;
       ))}
     </svg>
     {interactive && (
-      <span class="iso-replay" aria-hidden="true" title="Replay">
-        <svg viewBox="0 0 16 16" width="16" height="16"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.6h2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      </span>
+      <button type="button" class="iso-replay" aria-label="Replay" title="Replay">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.6h2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
     )}
   </div>
+  {interactive && fig.readout && <p class="iso-readout" aria-live="polite">{rest.label}</p>}
   {interactive && fig.stages && (
     <div class="iso-dots" role="group" aria-label="Stages">
       {fig.stages.map((st, i) => <button type="button" class="iso-dot" data-stage={i} aria-label={`Stage ${i + 1}: ${st.label}`} aria-current="false"><span></span></button>)}
@@ -93,21 +87,7 @@ const descId = `${uid}-desc`;
   {interactive && fig.toggle && (
     <button type="button" class="iso-switch" role="switch" aria-checked="false" data-toggle data-off={fig.toggle.off} data-on={fig.toggle.on}><span class="iso-switch-box" aria-hidden="true"></span>{fig.toggle.label}</button>
   )}
-  {interactive && (
-    <>
-      <p class="sr-only" id={descId}>{fig.desc}</p>
-      <figcaption class="iso-margin">
-        {fig.caption && (
-          <span class="iso-cap">
-            {status && <span class="iso-status"><Fragment set:html={claimSvg(status.claim, 'iso-mark')} />{status.label}</span>}
-            <span>{fig.caption}</span>
-          </span>
-        )}
-        {fig.note && <span class="iso-note">{fig.note}</span>}
-        <span class="iso-readout" aria-live="polite">{rest.label}</span>
-      </figcaption>
-    </>
-  )}
+  {interactive && <p class="sr-only" id={descId}>{fig.desc}</p>}
 </figure>
 
 <style is:global>
@@ -138,8 +118,9 @@ const descId = `${uid}-desc`;
   .iso-part.lit path { stroke: var(--bg); }
   .iso-part.lit .f-shackle, .iso-part.lit .f-draw, .iso-part.lit .f-line { stroke: currentColor; }
   /* After a figure has played: one small replay icon in its top right corner. */
-  .iso-replay { position: absolute; top: 0; right: 0; width: 24px; height: 24px; display: grid; place-items: center; color: var(--text-secondary); opacity: 0; pointer-events: none; cursor: pointer; transition: opacity 0.3s; }
-  .iso-fig.played .iso-replay { opacity: 1; pointer-events: auto; }
+  .iso-replay { position: absolute; top: 0; right: 0; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; background: none; border: 0; color: var(--text-secondary); opacity: 0; visibility: hidden; cursor: pointer; transition: opacity 0.3s, visibility 0.3s; }
+  .iso-fig.played .iso-replay { opacity: 1; visibility: visible; }
+  .iso-replay:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
   .iso-fig.played:hover .iso-replay { color: var(--text); }
   /* Stage dots, for staged figures. */
   .iso-dots { display: flex; gap: 2px; margin-top: 12px; }
@@ -153,14 +134,8 @@ const descId = `${uid}-desc`;
   .iso-switch-box::after { content: ''; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; background: var(--text); transition: left 0.2s; }
   .iso-switch[aria-checked='true'] .iso-switch-box::after { left: 16px; }
   .iso-switch:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-  /* Caption (the point, with its status mark), a margin note, and the readout. */
-  .iso-margin { display: grid; gap: 6px; margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.6; }
-  .iso-cap { color: var(--text); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
-  .iso-status { display: inline-flex; gap: 6px; align-items: center; color: var(--text-secondary); }
-  .iso-mark { width: 10px; height: 10px; flex: none; }
-  .iso-note { color: var(--text-secondary); }
-  .iso-readout { color: var(--text-secondary); min-height: 1.6em; text-transform: none; letter-spacing: 0.02em; font-size: 11px; }
-  .iso-page-hint { margin-top: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
+  /* The readout: one line in the label style, 16px under the drawing. */
+  .iso-fig .iso-readout { margin: var(--sp-caption) 0 0; max-width: none; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.6; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (prefers-reduced-motion: reduce) { .iso-lift, .iso-replay { transition: none; } }
 </style>
 

@@ -38,6 +38,7 @@ const label = navLabel(Astro.props.page, own);
   @media (min-width: 1024px) { .page-hero-title { font-size: clamp(60px, calc(5.4vw - 4px), 88px); } }
   .page-hero-il { width: 48px; height: 48px; }
   @media (min-width: 1024px) { .page-hero-il { width: var(--il); height: auto; aspect-ratio: 1; justify-self: end; } }
-  .page-hero-iso { width: 100%; max-width: 280px; }
-  @media (min-width: 1024px) { .page-hero-iso { max-width: none; width: var(--il); justify-self: end; } }
+  /* Stacked above the title below 1024px: 64px to the next element (the grid gap gives 32). */
+  .page-hero-iso { width: 100%; max-width: 280px; margin-bottom: calc(var(--sp-figure) - 32px); }
+  @media (min-width: 1024px) { .page-hero-iso { max-width: none; width: var(--il); justify-self: end; margin-bottom: 0; } }
 </style>

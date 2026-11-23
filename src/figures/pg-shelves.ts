@@ -61,9 +61,10 @@ export function shelvesFigure(shelves: ShelfIn[]): Figure {
   parts.push({ id: 'side-r', faces: box(W, 0, 0, B, D, HT) });
 
   const pick = (c: ShelfIn): State => ({ label: `${c.label}: ${plural(c.count)}`, lit: [`shelf-${c.id}`], ms: 230 });
-  const end: State = { label: `${total} dated briefs, shelved by the kind of claim each makes`, ms: 500 };
+  const end: State = { label: `${total} briefs on ${shelves.length} shelves`, ms: 500 };
   return {
     name: 'shelves',
+    readout: {},
     title: 'The library: one shelf per kind of claim',
     desc: `A bookcase with ${shelves.length} compartments, one shelf per kind of claim (${shelves.map((c) => `${c.label}, ${c.count}`).join('; ')}), holding one upright sheet per dated brief: ${total} in all. Playing it lights each shelf in turn. Choosing a claim in the index below lights the matching shelf; hovering a shelf gives its count.`,
     parts,
