@@ -2,14 +2,24 @@
 // Linear timeline, September 2026 to January 2030. Draws once; respects reduced motion.
 import { getCollection } from 'astro:content';
 import ClaimMark from './ClaimMark.astro';
-import { pqai } from '../../lib/pqai';
+import { pqai, nextEvent } from '../../lib/pqai';
 import { ETH_LINE } from '../../lib/glyphs';
 
 interface Props { ariaLabel: string }
 const { ariaLabel } = Astro.props;
 
 const { chronology } = await pqai();
-const items = (await getCollection('timeline')).sort((a, b) => a.data.order - b.data.order).map((t) => t.data);
+const raw = (await getCollection('timeline')).sort((a, b) => a.data.order - b.data.order).map((t) => t.data);
+// The `next` entry is not written by hand: at build time it becomes the first dated event still ahead
+// (src/content/pqai/events.json), so the legend never shows a call that has already happened.
+const buildDay = new Date().toISOString().slice(0, 10);
+const lastUpdated = raw.find((t) => t.kind === 'today')!.date;
+const upcoming = await nextEvent(buildDay > lastUpdated ? buildDay : lastUpdated);
+const items = raw.flatMap((t) => {
+  if (!t.next) return [t];
+  if (!upcoming) return [];
+  return [{ ...t, date: upcoming.date, label: `Next: ${upcoming.title}`, when: `${upcoming.when.replace(/^About /, 'About ')}.`, text: upcoming.text }];
+});
 const at = (kind: string) => items.find((t) => t.kind === kind)!;
 
 const t0 = Date.UTC(2026, 8, 1);
@@ -28,7 +38,8 @@ const ticks = chronology.filter((c) => !c.data.future).map((c) => x(c.data.date)
 const legend = items.filter((t) => t.when && t.text);
 
 // The enlarged strip: September to November 2026, where every dated event so far falls.
-const keys = items.filter((t) => t.kind === 'key');
+const label = ariaLabel.replace('{next}', upcoming ? `the next scheduled event, ${upcoming.title}, on ${upcoming.when.replace(/^About /, 'about ')}` : 'no scheduled event yet');
+const keys = items.filter((t) => t.kind === 'key' && t.date <= '2026-11-30');
 const z0 = Date.UTC(2026, 8, 1);
 const z1 = Date.UTC(2026, 10, 30);
 const zx = (iso: string) => {
@@ -38,7 +49,7 @@ const zx = (iso: string) => {
 const short = (when = '') => when.replace(/ 2026\.?$/, '');
 ---
 
-<div class="hero-tl pq-draw" role="img" aria-label={ariaLabel}>
+<div class="hero-tl pq-draw" role="img" aria-label={label}>
   <div class="past" style={`width:${x(today.date)}%`}></div>
   <div class="future" style={`left:${x(today.date)}%;width:${x(target.date) - x(today.date)}%`}></div>
   {years.map((y) => <span class="yr" style={`left:${x(`${y}-01-01`)}%`}>{y}</span>)}

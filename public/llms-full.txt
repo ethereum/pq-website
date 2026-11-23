@@ -16,7 +16,8 @@
 - [Updates](https://pq.ethereum.org/updates/): Official PQAI announcements, listed from the Ethereum Foundation blog, everything recorded since 7 September 2026, and the trade-offs being worked through
 - [Events](https://pq.ethereum.org/events/): The Cambridge workshop, the Devcon keynote, and the recurring public calls
 - [Videos](https://pq.ethereum.org/videos/): Ethereum's Post-Quantum Future, three playlists, and the Cambridge workshop recordings
-- [Library](https://pq.ethereum.org/library/): Resource links, a searchable index of 50 briefs, ways to get involved by role, and the sources last verified
+- [Explainers](https://pq.ethereum.org/learn/): Illustrated explainers, drafts under review: EIP-8141 Frame transactions (https://pq.ethereum.org/learn/frame-transactions/) and leanVM, a proof system built from zero (https://pq.ethereum.org/learn/leanvm/). Hash-based signatures coming.
+- [Library](https://pq.ethereum.org/library/): Resource links, a searchable index of 51 briefs, ways to get involved by role, and the sources last verified
 - [FAQ](https://pq.ethereum.org/faq/): Twenty answers on post-quantum and AI-era Ethereum
 - [Cambridge Workshop](https://pq.ethereum.org/cambridge/): Agenda and recordings, 10 to 12 October 2026
 

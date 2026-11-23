@@ -62,3 +62,20 @@ export function fmtDate(iso: string, month: 'short' | 'long' = 'short') {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { day: 'numeric', month, year: 'numeric', timeZone: 'UTC' });
 }
+
+/** "25 Nov 2026", "About 27 Nov 2026" -> 2026-11-25. Undated entries ("Weekly", "Date to confirm") -> null. */
+export function isoFromWhen(when: string): string | null {
+  const m = when.match(/(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{4})/);
+  if (!m) return null;
+  const mo = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[2]) / 3 + 1;
+  return `${m[3]}-${String(mo).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+}
+
+/** The first dated event on or after `from` (YYYY-MM-DD), from the events collection. */
+export async function nextEvent(from: string) {
+  const events = await ordered('events');
+  return events
+    .map((e) => ({ ...e.data, date: isoFromWhen(e.data.when) }))
+    .filter((e): e is typeof e & { date: string } => !!e.date && e.date >= from && e.state !== 'Held')
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+}

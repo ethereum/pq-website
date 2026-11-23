@@ -59,6 +59,12 @@
       "Design recovery and backups for stateful keys before shipping them (EIP-8310).",
       "Join the public transaction-signature breakout calls."
     ],
+    "learn": [
+      {
+        "label": "Frame transactions",
+        "href": "/learn/frame-transactions/"
+      }
+    ],
     "links": [
       {
         "label": "Transaction-signature calls",
@@ -211,6 +217,16 @@
       "Bring bandwidth and latency numbers to the core dev calls.",
       "Open issues where the spec and the code disagree."
     ],
+    "learn": [
+      {
+        "label": "leanVM",
+        "href": "/learn/leanvm/"
+      },
+      {
+        "label": "Frame transactions",
+        "href": "/learn/frame-transactions/"
+      }
+    ],
     "links": [
       {
         "label": "What has to be proven",
@@ -287,6 +303,16 @@
       "Publish analysis where the parameters look thin.",
       "Post on ethresear.ch and join the research calls."
     ],
+    "learn": [
+      {
+        "label": "leanVM",
+        "href": "/learn/leanvm/"
+      },
+      {
+        "label": "Frame transactions",
+        "href": "/learn/frame-transactions/"
+      }
+    ],
     "links": [
       {
         "label": "ethresear.ch",
@@ -315,6 +341,16 @@
     "actions": [
       "Prove the specs and clients correct.",
       "Report security findings that others can reproduce."
+    ],
+    "learn": [
+      {
+        "label": "Frame transactions",
+        "href": "/learn/frame-transactions/"
+      },
+      {
+        "label": "leanVM",
+        "href": "/learn/leanvm/"
+      }
     ],
     "links": [
       {

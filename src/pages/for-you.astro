@@ -72,6 +72,14 @@ const external = (href: string) => /^https?:/.test(href);
                       <li class="grid grid-cols-[18px_minmax(0,1fr)] font-body-serif text-[17px] leading-[1.65]"><span aria-hidden="true" class="text-text-secondary">&mdash;</span><span>{a}</span></li>
                     ))}
                   </ul>
+                  {p.data.learn.length > 0 && (
+                    <>
+                      <p class="pq-label mb-3">How it works</p>
+                      <div class="flex flex-wrap gap-1.5 items-center mb-6">
+                        {p.data.learn.map((l) => <a href={l.href} class="pq-btn">{l.label} <span aria-hidden="true">&rarr;</span></a>)}
+                      </div>
+                    </>
+                  )}
                   <p class="pq-label mb-3">Read more</p>
                   <div class="flex flex-wrap gap-1.5 items-center">
                     {p.data.links.map((l) => (
