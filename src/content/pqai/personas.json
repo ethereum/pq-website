@@ -205,7 +205,7 @@
     "group": "run",
     "name": "Client developers",
     "who": "You build or maintain an execution or consensus client.",
-    "changes": "The consensus path is still open: the choice between PQ Gasper and PQ decoupled consensus is undecided. The specifications are executable (leanSpec). AI tools find implementation flaws faster than before, so hardening and formal verification are part of the work.",
+    "changes": "The consensus path is still open: the choice between PQ Gasper and PQ decoupled consensus is undecided. Ethereum's consensus, execution and cryptographic primitives are being formally specified in Lean 4 (EthLib). AI tools find implementation flaws faster than before, so hardening and formal verification are part of the work.",
     "actions": [
       "Implement the executable specs and run the test vectors.",
       "Bring bandwidth and latency numbers to the core dev calls.",
@@ -217,12 +217,12 @@
         "href": "/roadmap/#gates"
       },
       {
-        "label": "leanSpec",
-        "href": "https://github.com/leanEthereum/leanSpec"
+        "label": "EthLib",
+        "href": "https://github.com/ethereum/EthLib"
       }
     ],
     "briefs": [
-      "leanspec",
+      "ethlib",
       "pqcl1",
       "pqcl2",
       "acdc191",

@@ -38,6 +38,7 @@ async function load() {
     const out: string[] = [];
     chronology.forEach((c) => c.data.refs.includes(id) && out.push(`Record, ${c.data.label}`));
     gates.forEach((g) => g.data.refs.includes(id) && out.push(`G${g.data.n} ${g.data.title}`));
+    map.forEach((m) => m.data.spec.includes(id) && out.push(`${L[m.data.lane].name} lane, specification`));
     map.forEach((m) =>
       (['live', 'scope', 'draft', 'proto', 'declined'] as const).forEach(
         (k) => m.data[k].includes(id) && out.push(`${L[m.data.lane].name} lane`),

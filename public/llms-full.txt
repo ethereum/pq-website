@@ -102,7 +102,7 @@ December 2029 is EF Protocol's published target and the only target date. Everyt
 All post-quantum work is developed as open-source public goods.
 
 - leanEthereum GitHub org: https://github.com/leanEthereum
-- leanSpec: https://github.com/leanEthereum/leanSpec
+- EthLib: https://github.com/ethereum/EthLib
 - leanSig: https://github.com/leanEthereum/leanSig
 - leanMultisig: https://github.com/leanEthereum/leanMultisig
 - leanSig paper: https://eprint.iacr.org/2025/055.pdf

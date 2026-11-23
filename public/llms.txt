@@ -32,7 +32,7 @@ EF Protocol has published one target date: quantum resistance across execution, 
 - **leanSig**: Rust implementation of leanXMSS hash signatures for Ethereum consensus
 - **leanVM**: Minimal zero-knowledge virtual machine for proof generation
 - **leanMultisig**: SNARK-based signature aggregation built on leanVM
-- **leanSpec**: Executable Python specification used by ~10 client teams
+- **EthLib**: Ethereum's consensus, execution and cryptographic primitives, formally specified in Lean 4 as one shared library. Passes the consensus-specs and execution-specs test suites. Replaces leanSpec, which is no longer used
 - **EIP-8051**: ML-DSA (Dilithium) precompile for execution layer
 - **EIP-8052**: Falcon precompile for execution layer
 
@@ -61,7 +61,7 @@ Everything above, implemented in many independent clients. AI tools can find imp
 ## Resources
 
 - GitHub: https://github.com/leanEthereum
-- leanSpec: https://github.com/leanEthereum/leanSpec
+- EthLib: https://github.com/ethereum/EthLib
 - leanSig: https://github.com/leanEthereum/leanSig
 - leanMultisig: https://github.com/leanEthereum/leanMultisig
 - leanSig paper: https://eprint.iacr.org/2025/055.pdf

@@ -88,6 +88,8 @@ const map = defineCollection({
     lane: laneId,
     from: z.string(),
     to: z.string(),
+    /** Where the lane's specification lives, shown beside Now and Aim. */
+    spec: z.array(z.string()).optional().default([]),
     live: z.array(z.string()),
     scope: z.array(z.string()),
     draft: z.array(z.string()),
