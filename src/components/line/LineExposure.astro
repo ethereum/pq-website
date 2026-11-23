@@ -1,0 +1,45 @@
+---
+// Figure 4 of the line-figure test, "Is my account exposed?" (/faq/ and the ETH holders role on
+// /for-you/). An account box on the left holds the public key as a row of 12 dots; a chain line of
+// small blocks runs on the right. The switch "Has sent a transaction": on, a 1px line draws from the
+// account to the chain and the 12 dots copy, one by one, into the newest block. Client behaviour:
+// src/lib/line/exposure.ts. ExposureBlock.astro puts the explanation beside it.
+import '../../styles/line-figures.css';
+import { EXPO as E } from '../../lib/line/geometry';
+import { pointOn } from '../../lib/line/path';
+const uid = `lf-expo-${Math.random().toString(36).slice(2, 7)}`;
+const A = E.account;
+const keyDots = Array.from({ length: E.key.n }, (_, k) => [E.key.x + k * E.key.pitch, E.key.y]);
+const copies = Array.from({ length: E.key.n }, (_, k) => [E.copy.x + (k % E.copy.cols) * E.copy.pitch, E.copy.y + Math.floor(k / E.copy.cols) * E.copy.pitch]);
+let chain = '';
+let from = E.chainFrom;
+for (const b of E.blocks) { chain += `M${from} ${E.chainY}H${b}`; from = b + E.block; }
+chain += `M${from} ${E.chainY}H${E.chainTo}`;
+const wire = 'M' + E.wire.map(([x, y]) => `${x} ${y}`).join('L');
+// The still: the key on its way, three afterimages along the line (text, secondary, dot colours).
+const ghosts = [[0.82, 'dt on'], [0.56, 'dt t2'], [0.3, 'dt']] as const;
+const desc = "An account drawn as a box on the left, holding its public key as a row of twelve dots, and the chain on the right as a line of small blocks. A switch, Has sent a transaction, flips between the two cases. Off, the key stays inside the account and nothing links it to the chain. On, a line draws from the account to the chain and the twelve dots are copied, one by one, into the newest block, where anyone can read them. Once a large quantum computer exists, a revealed public key could be used to forge this account's signatures. Past transactions stay valid either way. No such computer is known today.";
+---
+<figure class="lf lf-expo" data-lf="exposure" tabindex="0" aria-describedby={`${uid}-desc`}>
+  <div class="lf-box">
+    <svg class="lf-svg" viewBox={`0 -16 ${E.w} ${E.h + 16}`} role="img" aria-label="Is my account exposed?" preserveAspectRatio="xMidYMid meet">
+      <rect class="ln acct" x={A.x} y={A.y} width={A.w} height={A.h} />
+      <path class="ln" d={chain} />
+      {E.blocks.map((b) => <rect class="ln" x={b} y={E.chainY - E.block / 2} width={E.block} height={E.block} />)}
+      <path class="ln wire" d={wire} />
+      <g class="key">{keyDots.map(([x, y]) => <circle class="dt on" cx={x} cy={y} r="2" />)}</g>
+      <g class="copies">{copies.map(([x, y]) => <circle class="dt on" cx={x} cy={y} r="2" />)}</g>
+      <g class="after">{ghosts.map(([t, cls]) => { const [x, y] = pointOn(E.wire, t); return <circle class={cls} cx={x} cy={y} r="2" />; })}</g>
+      <g class="travel"></g>
+    </svg>
+    <button type="button" class="lf-replay" aria-label="Replay" title="Replay"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.6h2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" /></svg></button>
+  </div>
+  <p class="lf-readout" aria-live="polite">Public key: on the chain</p>
+  <div class="lf-controls"><button type="button" class="lf-switch" role="switch" aria-checked="true" data-toggle><span class="lf-switch-box" aria-hidden="true"></span>Has sent a transaction</button></div>
+  <p class="sr-only" id={`${uid}-desc`}>{desc}</p>
+</figure>
+
+<script>
+  import { initExposure } from '../../lib/line/exposure';
+  document.querySelectorAll<HTMLElement>('[data-lf="exposure"]').forEach(initExposure);
+</script>

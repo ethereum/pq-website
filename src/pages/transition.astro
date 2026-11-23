@@ -2,7 +2,8 @@
 import MissionLayout from '../layouts/MissionLayout.astro';
 import SectionLabel from '../components/SectionLabel.astro';
 import LayerItem from '../components/LayerItem.astro';
-import IsoFigure from '../components/iso/IsoFigure.astro';
+import LineSizes from '../components/line/LineSizes.astro';
+import LineKeys from '../components/line/LineKeys.astro';
 import LockIllustration from '../assets/svg/LockIllustration.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionHeader from '../components/pqai/SectionHeader.astro';
@@ -65,7 +66,7 @@ const code = locks.code;
       </div>
       <LayerItem
         label="Execution Layer: user accounts"
-        figure="layer-accounts"
+        figureNote="Signature scheme still being compared"
         illustration="key"
         description="Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths."
         learn={{ label: 'How it works: Frame transactions', href: '/learn/frame-transactions/' }}
@@ -73,6 +74,7 @@ const code = locks.code;
         roadmapNote="Roadmap: PQ sig precompiles (J*) &rarr; PQ transactions &rarr; PQ sig aggregation (M*)"
       >
         {locks.ecdsa.refs.map((id) => <BriefChip id={id} />)}
+        <LineKeys slot="figure" />
       </LayerItem>
       <LayerItem
         label="Consensus Layer"
@@ -119,7 +121,7 @@ const code = locks.code;
         <p class="mb-6">Every layer of the protocol and the ecosystem will feel it. Some features will wait.</p>
         <p>Tooling built around BLS needs rework, and contracts that assume today's cryptography need updates. Wallets, multisigs and staking pools need serious changes. Signatures get much larger, so hardware requirements need watching to keep home nodes viable.</p>
       </div>
-      <div class="sp-figure max-w-[720px]"><IsoFigure name="sizes" /></div>
+      <div class="sp-figure max-w-[720px]"><LineSizes /></div>
     </div>
   </section>
 

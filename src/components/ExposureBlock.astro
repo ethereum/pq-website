@@ -3,7 +3,7 @@
 // as body text, which follows the figure's switch, then one link to what to do now. The text is not
 // part of the figure: the figure keeps its one neutral readout line, its role="img" label and its
 // hidden description. Used on /faq/ and in the ETH holders role on /for-you/.
-import IsoFigure from './iso/IsoFigure.astro';
+import LineExposure from './line/LineExposure.astro';
 interface Props { href: string; class?: string }
 const { href, class: cls } = Astro.props;
 const OFF = 'This account has never sent a transaction, so its public key is not on the chain. It is not directly exposed.';
@@ -11,7 +11,7 @@ const ON = "Once a large quantum computer exists, a revealed public key could be
 ---
 <div class:list={['exp-block', cls]} data-exposure>
   <div class="exp-grid">
-    <div class="exp-fig"><IsoFigure name="exposure" /></div>
+    <div class="exp-fig"><LineExposure /></div>
     <div class="exp-text">
       <p class="exp-say font-body-serif text-[17px] leading-[1.75]" aria-live="polite" data-off={OFF} data-on={ON}>{OFF}</p>
       <a href={href} class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">What to do now &rarr;</a>
@@ -36,7 +36,7 @@ const ON = "Once a large quantum computer exists, a revealed public key could be
   // the figure's own autoplay and replay change it silently.
   document.querySelectorAll<HTMLElement>('[data-exposure]').forEach((block) => {
     const say = block.querySelector<HTMLElement>('.exp-say');
-    const sw = block.querySelector<HTMLElement>('.iso-switch');
+    const sw = block.querySelector<HTMLElement>('.lf-switch');
     if (!say || !sw) return;
     let byUser = false;
     sw.addEventListener('pointerdown', () => (byUser = true));

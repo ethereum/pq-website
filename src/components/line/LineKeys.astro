@@ -1,0 +1,47 @@
+---
+// Figure 3 of the line-figure test, /transition/ Execution Layer: one-time keys. An account box over a
+// binary tree of 1px lines with 8 leaves, each leaf a one-time key. Click (or Enter) a leaf to sign:
+// it lights and its path to the account draws in at 2px. A used leaf refuses and turns into a hollow
+// circle. Client behaviour: src/lib/line/keys.ts.
+import '../../styles/line-figures.css';
+import { KEYS as K } from '../../lib/line/geometry';
+const uid = `lf-keys-${Math.random().toString(36).slice(2, 7)}`;
+const A = K.account;
+// The tree: from the account down to each bar, then down to each child.
+let tree = `M${K.root[0]} ${A.y + A.h}V${K.bars[0]}`;
+for (let lv = 0; lv < 3; lv++) {
+  const kids = K.xs[lv + 1];
+  for (let p = 0; p < K.xs[lv].length; p++) {
+    const [l, r] = [kids[2 * p], kids[2 * p + 1]];
+    if (lv > 0) tree += `M${K.xs[lv][p]} ${K.levels[lv]}V${K.bars[lv]}`;
+    tree += `M${l} ${K.bars[lv]}H${r}`;
+    tree += `M${l} ${K.bars[lv]}V${lv === 2 ? K.levels[3] - K.leafR : K.levels[lv + 1]}M${r} ${K.bars[lv]}V${lv === 2 ? K.levels[3] - K.leafR : K.levels[lv + 1]}`;
+  }
+}
+// The still: the end of the autoplay. Keys 1 and 2 have signed; key 1 was then tried again and refused.
+const leafCls = (i: number) => (i === 0 ? 'hollow' : i === 1 ? 'dt on' : 'dt');
+const desc = 'An account box at the top with a binary tree of lines below it, ending in eight leaves: eight one-time keys under one account. Signing with a key lights its leaf and draws its path up to the account. A key that has signed once cannot sign again: trying it is refused, and its leaf is drawn as an empty circle. Playing it signs with keys 1 and 2, then tries key 1 again and shows the refusal. Hash-based signature schemes work this way; the account signature scheme for Ethereum is still being compared.';
+---
+<figure class="lf lf-keys" data-lf="keys" tabindex="0" aria-describedby={`${uid}-desc`}>
+  <div class="lf-box">
+    <svg class="lf-svg" viewBox={`0 0 ${K.w} ${K.h}`} role="img" aria-label="One-time keys" preserveAspectRatio="xMidYMid meet">
+      <rect class="ln" x={A.x} y={A.y} width={A.w} height={A.h} />
+      <path class="ln" d={tree} />
+      <path class="ln t2 w2 hov" d="" />
+      <path class="ln w2 sig" d="" />
+      {K.xs[3].map((x, i) => <circle class={`leaf ${leafCls(i)}`} cx={x} cy={K.levels[3]} r={K.leafR} data-leaf={i} />)}
+    </svg>
+    {K.xs[3].map((x, i) => (
+      <button type="button" class="lf-hit lf-leaf" data-key={i} aria-label={`Key ${i + 1} of 8`} style={`left: calc(${(x / K.w) * 100}% - 16px); top: calc(${(K.levels[3] / K.h) * 100}% - 16px); width: 32px; height: 32px;`}></button>
+    ))}
+    <button type="button" class="lf-replay" aria-label="Replay" title="Replay"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.6h2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" /></svg></button>
+  </div>
+  <p class="lf-readout" aria-live="polite">Key 1 already used. One-time keys cannot sign twice.</p>
+  <div class="lf-controls"><button type="button" class="lf-link" data-reset>Reset keys</button></div>
+  <p class="sr-only" id={`${uid}-desc`}>{desc}</p>
+</figure>
+
+<script>
+  import { initKeys } from '../../lib/line/keys';
+  document.querySelectorAll<HTMLElement>('[data-lf="keys"]').forEach(initKeys);
+</script>

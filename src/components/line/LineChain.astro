@@ -1,0 +1,47 @@
+---
+// Figure 1 of the line-figure test, homepage "We have done this before": the line never breaks.
+// A row of small square blocks on a 1px chain line moves steadily left. A marker stands over the line;
+// every block right of it is drawn as a square of dots instead of an outline. Drag the marker (or use
+// the arrow keys) to move the switch point; the chain never stops. Coordinates on an 8px grid with a
+// 4px sub-grid. Client behaviour: src/lib/line/chain.ts.
+import '../../styles/line-figures.css';
+import { CHAIN as C } from '../../lib/line/geometry';
+const uid = `lf-chain-${Math.random().toString(36).slice(2, 7)}`;
+const units = Array.from({ length: C.units }, (_, k) => k);
+const dots = Array.from({ length: 25 }, (_, i) => [(i % 5) * 4, Math.floor(i / 5) * 4]);
+const x0 = (k: number) => k * C.pitch - C.pitch;
+const marker = (m: number, cls: string, part?: string) => (
+  `<g class="mk ${cls}"${part ? ` data-part="${part}"` : ''}><rect class="ln ${cls}" x="${m - 4}" y="${C.handleY}" width="8" height="8"/><line class="ln ${cls}" x1="${m}" y1="${C.handleY + 8}" x2="${m}" y2="${C.markerBottom}"/></g>`
+);
+const desc = 'A chain of small square blocks on a line moves steadily to the left. A marker stands over the line: every block to its right is drawn as a square of dots, the new cryptography; blocks to its left are outlines, today’s. Moving the marker moves the switch point, and the chain never stops or breaks: on 15 September 2022 Ethereum replaced its consensus engine while the chain stayed live, and the post-quantum change is to be made the same way.';
+---
+<figure class="lf lf-chain" data-lf="chain" tabindex="0" aria-describedby={`${uid}-desc`}>
+  <div class="lf-box">
+    <svg class="lf-svg" viewBox={`0 0 ${C.w} ${C.h}`} role="img" aria-label="The line never breaks" preserveAspectRatio="xMidYMid meet">
+      <g class="units">
+        {units.map((k) => {
+          const x = x0(k);
+          const dotted = x + C.block / 2 > C.m0;
+          return (
+            <g class="u" transform={`translate(${x} 0)`} data-dots={dotted ? '1' : undefined}>
+              <rect class="ln blk" x="0" y={C.y - C.block / 2} width={C.block} height={C.block} style={dotted ? 'display:none' : undefined} />
+              <g class="bd" style={dotted ? undefined : 'display:none'}>{dots.map(([dx, dy]) => <circle class="dt on" cx={dx} cy={C.y - C.block / 2 + dy} r="1.25" />)}</g>
+              <line class="ln" x1={C.block} y1={C.y} x2={C.pitch} y2={C.y} />
+            </g>
+          );
+        })}
+      </g>
+      <g class="after" set:html={marker(C.m0 + 96, 't3') + marker(C.m0 + 48, 't2')} />
+      <Fragment set:html={marker(C.m0, '', 'marker')} />
+    </svg>
+    <div class="lf-hit lf-marker" role="slider" tabindex="0" aria-label="Switch point" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(((C.m0 - C.min) / (C.max - C.min)) * 100)} aria-valuetext="Switch point" style={`left: calc(${(C.m0 / C.w) * 100}% - 16px); top: ${((C.handleY - 8) / C.h) * 100}%; width: 32px; height: ${((C.markerBottom - C.handleY + 16) / C.h) * 100}%;`}></div>
+    <button type="button" class="lf-replay" aria-label="Replay" title="Replay"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.6h2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" /></svg></button>
+  </div>
+  <p class="lf-readout" aria-live="polite">The chain keeps running while its cryptography changes.</p>
+  <p class="sr-only" id={`${uid}-desc`}>{desc}</p>
+</figure>
+
+<script>
+  import { initChain } from '../../lib/line/chain';
+  document.querySelectorAll<HTMLElement>('[data-lf="chain"]').forEach(initChain);
+</script>

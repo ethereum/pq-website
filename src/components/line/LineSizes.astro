@@ -1,0 +1,47 @@
+---
+// Figure 2 of the line-figure test, /transition/ "What it will cost": signature sizes. Four trays on
+// one baseline hold each signature as dots, one dot = 8 bytes (8, 12, 301 and 968 dots). A slider sets
+// the signatures per block (1 to 1,400); above 1 the scale is one dot = 1 KiB. A switch aggregates:
+// BLS into one 96-byte aggregate, leanXMSS into the 209 KiB proof (one block of dots), ECDSA and
+// leanSPHINCS unchanged. Client behaviour: src/lib/line/sizes.ts.
+import '../../styles/line-figures.css';
+import { SIZES as S, trayX, dotAt, sizesState } from '../../lib/line/geometry';
+const uid = `lf-sizes-${Math.random().toString(36).slice(2, 7)}`;
+const st = sizesState(1, false);
+const tray = (i: number) => `M${trayX(i)} ${S.top}V${S.base}H${trayX(i) + S.tray}V${S.top}`;
+const desc = 'Four trays on one baseline: ECDSA, BLS, leanXMSS and leanSPHINCS. Each holds one signature as dots, one dot for 8 bytes: 8 dots for ECDSA’s 65 bytes, 12 for BLS’s 96, 301 for leanXMSS’s 2,404 and 968 for leanSPHINCS’s 7,740. A slider sets the signatures per block, from 1 to 1,400; above one signature each dot stands for 1 KiB, and a tray that holds more than 990 dots is drawn full, with heavier walls. A switch aggregates: BLS collapses into one 96-byte aggregate, as it does natively today; leanXMSS collapses into one 209 KiB leanVM proof, drawn as one block of dots; ECDSA and leanSPHINCS, the account signatures, stay as they are. Account signatures are not aggregated today; in-mempool aggregation (EIP-8288) is a draft.';
+---
+<figure class="lf lf-sizes" data-lf="sizes" tabindex="0" aria-describedby={`${uid}-desc`}>
+  <div class="lf-box">
+    <svg class="lf-svg" viewBox={`0 -24 ${S.w} ${S.h + 24}`} role="img" aria-label="Signature sizes" preserveAspectRatio="xMidYMid meet">
+      {S.sigs.map((_, i) => (
+        <g data-tray={i}>
+          <path class="ln wall" d={tray(i)} />
+          <g class="td" set:html={Array.from({ length: st[i].shown }, (_, k) => { const [x, y] = dotAt(i, k); return `<circle class="dt on" cx="${x}" cy="${y}" r="1.25"/>`; }).join('')} />
+        </g>
+      ))}
+    </svg>
+    <button type="button" class="lf-replay" aria-label="Replay" title="Replay"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.6h2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" /></svg></button>
+  </div>
+  <div class="lf-trays">
+    {S.sigs.map((s, i) => <button type="button" class="lf-tray" data-tray-label={i}>{s.name}</button>)}
+  </div>
+  <p class="lf-readout" aria-live="polite">Per signature: 65 · 96 · 2,404 · 7,740 bytes</p>
+  <div class="lf-controls">
+    <label class="lf-range"><span class="lf-label">Signatures per block</span><input type="range" min="1" max={S.max} step="1" value="1" data-n /><output data-n-out>1 · 1 dot = 8 bytes</output></label>
+    <button type="button" class="lf-switch" role="switch" aria-checked="false" data-agg><span class="lf-switch-box" aria-hidden="true"></span>Aggregate</button>
+  </div>
+  <p class="sr-only" id={`${uid}-desc`}>{desc}</p>
+</figure>
+
+<style>
+  /* The tray names in the margin, one under each tray: the same columns as the drawing (128 + 16 of 560). */
+  .lf-trays { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: calc(100% * 16 / 560); margin-top: 8px; }
+  .lf-tray { text-align: left; background: none; border: 0; padding: 2px 0; cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); overflow-wrap: anywhere; }
+  .lf-tray:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+</style>
+
+<script>
+  import { initSizes } from '../../lib/line/sizes';
+  document.querySelectorAll<HTMLElement>('[data-lf="sizes"]').forEach(initSizes);
+</script>
