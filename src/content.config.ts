@@ -161,6 +161,8 @@ const personas = defineCollection({
     who: z.string(),
     changes: z.string(),
     actions: z.array(z.string()).min(1),
+    /** "How it works": explainers on /learn/ that matter for this reader. */
+    learn: z.array(z.object({ label: z.string(), href: z.string() })).optional().default([]),
     links: z.array(z.object({ label: z.string(), href: z.string() })),
     briefs: z.array(z.string()),
   }),
@@ -333,6 +335,8 @@ const timeline = defineCollection({
     text: z.string().optional(),
     /** For `key` dates: label above or below the enlarged strip, so close dates don't collide. */
     row: z.enum(['above', 'below']).optional(),
+    /** Filled at build time with the first dated event still ahead (events.json); the rest is a placeholder. */
+    next: z.boolean().optional(),
   }),
 });
 

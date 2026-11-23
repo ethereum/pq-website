@@ -54,14 +54,15 @@
     "row": "above"
   },
   {
-    "id": "key-pqts",
+    "id": "key-next",
     "order": 5,
     "kind": "key",
+    "next": true,
     "date": "2026-11-25",
     "claim": "checkpoint",
-    "label": "Next signature call",
-    "when": "25 Nov 2026.",
-    "text": "PQTS breakout #19, the next transaction-signature call.",
+    "label": "Next: set at build time from events.json",
+    "when": "",
+    "text": "",
     "row": "below"
   },
   {

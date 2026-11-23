@@ -14,7 +14,8 @@ export default defineConfig({
     tailwind(),
     mdx(),
     sitemap({
-      filter: (page) => !page.includes('/design') && !/\/(record|resources)\/$/.test(page),
+      // Explainer pages are drafts under review (noindex), so only the /learn/ index is listed.
+      filter: (page) => !page.includes('/design') && !/\/(record|resources)\/$/.test(page) && !/\/learn\/.+\/$/.test(page),
     }),
     serviceWorker(),
   ],
