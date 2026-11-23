@@ -54,6 +54,8 @@ export function gatesFigure(gates: GateIn[], ends: EndIn[]): Figure {
   return {
     name: 'gates',
   focus: 'arch-g1',
+    caption: 'After today nothing has a date: each gate waits on the ones before it.',
+    status: { claim: 'reference', label: 'Editorial synthesis, not an official sequence' },
     title: 'What has to be proven: nine gates on two tracks',
     desc: `A path leaves the start and splits into two tracks through nine arches, one per gate, rejoining at two plinths, ${ends.map((e) => e.title).join(' and ')}. Selecting a gate lights its arch and draws the path of gates it depends on back to the start. Playing it walks through the gates in order.`,
     parts: [

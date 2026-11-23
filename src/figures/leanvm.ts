@@ -10,6 +10,8 @@ const px = 47, py = 11, pw = 12, pd = 12;
 export const leanvm: Figure = {
   name: 'leanvm',
   focus: 'block',
+  caption: 'Thousands of signatures in, one small proof out.',
+  status: { brief: 'leanvm' },
   title: 'leanVM: 1,400 signatures in, one proof out',
   desc: 'A long tray of 1,400 small tiles, one per signature, beside a press and the single small block it outputs. Drawn to scale: the block is the 209 KiB proof, about a sixteenth of the signatures it replaces. Playing it opens the press and moves the block out.',
   parts: [

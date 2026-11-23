@@ -36,6 +36,7 @@ const { title, description, activeNav, sections = [], structuredData, noindex = 
   <BriefDialog />
 
   <script>
+    import { initFade } from '../lib/fade';
     // FAQ toggle
     document.querySelectorAll('.faq-question').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -47,15 +48,6 @@ const { title, description, activeNav, sections = [], structuredData, noindex = 
     });
 
     // Scroll fade-in
-    const elements = document.querySelectorAll('.fade-in');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-    elements.forEach(el => observer.observe(el));
+    initFade();
   </script>
 </BaseLayout>
