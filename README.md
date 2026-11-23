@@ -114,7 +114,7 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 | Route | Contents |
 |-------|----------|
 | `/` | Two-column hero, timeline, "Why now / What is already moving" band, "We have done this before", TL;DR, two latest decisions or targets, go deeper |
-| `/for-you/` | Persona chooser, then what changes, what to do now and what to read for 14 kinds of reader, grouped by how they meet Ethereum |
+| `/for-you/` | A picker of six groups (filterable by urgency: Act now, Prepare, Watch), a sticky bar of group names, then one collapsible row per role: what changes, what to do now, how it works and what to read. `/for-you/#<role>` opens a role |
 | `/transition/` | Overview, protocol layers (execution, consensus, data, code) with brief chips, what it will cost, lane map |
 | `/roadmap/` | December 2029 target band, upcoming dates, fork sequence (table), what has to be proven (G1 to G9) |
 | `/updates/` | Official announcements (the PQAI series on the EF blog, read from its feed), record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
@@ -142,7 +142,8 @@ claim id doesn't exist.
 - **Homepage timeline:** drawn from the same files at build time. A record entry with a `key` label is
   marked and labeled under "So far"; dated events (with their `short` label) sit under "Ahead" until
   they pass. The December 2029 target is the `Target` row in `dates.json`.
-- **For you personas:** `personas.json`. Each persona lists brief ids; an unknown id fails the build.
+- **For you roles:** `personas.json`. Each role has an `urgency` (act, prepare, watch), brief ids (an
+  unknown id fails the build) and optional explainer links. Drawings are in `src/lib/role-glyphs.ts`.
 - **Official announcements:** read from the EF blog feed at build time (`src/lib/announcements.ts`).
   `posts.json` is the fallback used when the feed can't be read: list published posts only, each with
   a `title`, `date` (YYYY-MM-DD) and `url`; the build fails on a malformed entry. Set `PQAI_FEED=off` to build without the network.

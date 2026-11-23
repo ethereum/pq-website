@@ -6,7 +6,7 @@
 // reassembles. Under reduced motion parts jump instead of gliding. `still` renders a static thumbnail.
 import { box, line, arch, fit } from '../../../lib/iso';
 
-interface Props { name: 'frames' | 'leanvm' | 'protocol' | 'tree' | 'gates'; still?: boolean; class?: string }
+interface Props { name: 'frames' | 'leanvm' | 'protocol' | 'tree' | 'gates' | 'groups'; still?: boolean; class?: string }
 const { name, still = false } = Astro.props;
 
 type Face = { d: string; k: 'top' | 'left' | 'right' | 'line' | 'grid' | 'groove' | 'shackle' };
@@ -159,6 +159,44 @@ if (name === 'tree') {
   alt = 'A binary tree of one-time keys drawn as small blocks: eight leaves on the bottom row and their parents above. One leaf is lit, and the blocks on its path to the root are raised.';
 }
 
+if (name === 'groups') {
+  // "For you": six thin plates, one per group of readers, each with a small lock on its front ledge.
+  // The /for-you/ picker lifts a group's plate and draws its lock solid (see the iso-step event below).
+  const groups = [
+    { id: 'use', name: 'If you use Ethereum' },
+    { id: 'build', name: 'If you build on Ethereum' },
+    { id: 'run', name: 'If you run Ethereum' },
+    { id: 'keys', name: 'If you hold keys for others' },
+    { id: 'study', name: 'If you study or secure it' },
+    { id: 'follow', name: 'If you follow it' },
+  ];
+  const T = 1.4, GAP = 1.6, S0 = 36, STEP = 4.4;
+  const LW = 3, LD = 1.6, LH = 2.4, R = 1;
+  const plates: Part[] = [];
+  const locks: Part[] = [];
+  groups.forEach((g, i) => {
+    const s = S0 - i * STEP;
+    const z = i * (T + GAP);
+    plates.push({ id: `g-${g.id}`, faces: boxFaces(0, 0, z, s, s, T) });
+    const next = S0 - (i + 1) * STEP;
+    const lx = next + (s - next) / 2 - LW / 2;
+    const ly = s * 0.42;
+    locks.push({ id: `g-${g.id}-lock`, faces: [{ d: arch(lx + LW / 2, ly + LD / 2, z + T + LH - 0.3, R, 0.7), k: 'shackle' }, ...boxFaces(lx, ly, z + T, LW, LD, LH)] });
+  });
+  parts = [...plates, ...locks];
+  track(0, 0, 0, S0, S0, groups.length * (T + GAP) + 6, 5);
+  steps = [
+    { label: 'Six groups of readers, one plate each', up: {}, lit: [] },
+    // A group's plate lifts out of the stack: it and every plate above it rise, opening a gap below it.
+    ...groups.map((g, i) => ({
+      label: g.name,
+      up: Object.fromEntries(groups.slice(i).flatMap((h) => [[`g-${h.id}`, 5], [`g-${h.id}-lock`, 5]])),
+      lit: [`g-${g.id}-lock`],
+    })),
+  ];
+  alt = 'Six thin plates stacked, one for each group of readers on this page, each with a small lock. Choosing a group lifts its plate and draws its lock solid.';
+}
+
 const viewBox = fit(pts, 3);
 // The dot fill keeps about 5px between dots whatever the drawing's size (figures render 160 to 400px wide).
 const vbW = Number(viewBox.split(' ')[2]);
@@ -244,5 +282,7 @@ const first = steps[0];
       else if (e.key === 'End') { keyed = true; show(steps.length - 1); e.preventDefault(); }
     });
     fig.addEventListener('click', () => { keyed = true; show((i + 1) % steps.length); });
+    // Other parts of the page can drive the figure: dispatch `iso-step` with { detail: n } (0 reassembles).
+    fig.addEventListener('iso-step', (e) => { keyed = (e as CustomEvent<number>).detail > 0; show((e as CustomEvent<number>).detail); });
   });
 </script>
