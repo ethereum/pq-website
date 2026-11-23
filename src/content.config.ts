@@ -159,6 +159,9 @@ const personas = defineCollection({
   schema: z.object({
     order: z.number(),
     group: z.enum(['use', 'build', 'run', 'keys', 'study', 'follow']),
+    /** How soon this reader has work to do. Act now: work you can start today. Prepare: plan before a
+     *  fork is scheduled. Watch: nothing to do yet. A judgment for the PQ team to confirm. */
+    urgency: z.enum(['act', 'prepare', 'watch']),
     name: z.string(),
     who: z.string(),
     changes: z.string(),
@@ -195,6 +198,8 @@ const routes = defineCollection({
     order: z.number(),
     title: z.string(),
     text: z.string(),
+    /** The matching role on /for-you/, linked as "What it means for you". */
+    role: z.string().optional(),
     links: z.array(z.object({ label: z.string(), url: z.string().url() })),
   }),
 });
@@ -286,7 +291,7 @@ const headers = defineCollection({
     statement: z.string(),
     illustration: z.enum(['key', 'merge', 'grid', 'proof']),
     /** An isometric figure that replaces the line drawing (src/components/explainer/iso/). */
-    iso: z.enum(['frames', 'leanvm', 'protocol', 'tree']).optional(),
+    iso: z.enum(['frames', 'leanvm', 'protocol', 'tree', 'groups']).optional(),
   }),
 });
 

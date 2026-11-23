@@ -1,6 +1,8 @@
 ---
 import { ordered } from '../../lib/pqai';
 const routes = await ordered('routes');
+const roles = new Set((await ordered('personas')).map((p) => p.id));
+for (const r of routes) if (r.data.role && !roles.has(r.data.role)) throw new Error(`routes.json: unknown role "${r.data.role}" in ${r.id}`);
 ---
 <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-3 md:gap-8">
   {routes.map((r) => (
@@ -8,6 +10,7 @@ const routes = await ordered('routes');
       <h3 class="font-mono text-[1rem] font-semibold tracking-[0.15em] uppercase mb-3">{r.data.title}</h3>
       <p class="font-body-serif text-[16px] leading-[1.75] mb-4">{r.data.text}</p>
       <ul class="list-none grid gap-2">
+        {r.data.role && <li><a href={`/for-you/#${r.data.role}`} class="font-mono text-mono-sm underline underline-offset-4">What it means for you &rarr;</a></li>}
         {r.data.links.map((l) => <li><a href={l.url} target="_blank" rel="noopener" class="font-mono text-mono-sm underline underline-offset-4">{l.label}</a></li>)}
       </ul>
     </div>

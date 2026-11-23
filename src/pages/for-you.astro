@@ -2,109 +2,374 @@
 // "For you": what the transition means for each kind of reader, grouped by how they meet Ethereum.
 // Content is in src/content/pqai/personas.json. Every claim there comes from the FAQ, the briefs
 // or the transition page; this page adds no new facts.
+// Layout: a picker grouped by the six groups, a sticky bar of group names, then one <details> row per
+// role. Closed, a row shows its drawing, name, "for you if" line, urgency and first sentence.
 import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
-import SectionHeader from '../components/pqai/SectionHeader.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
 import EndNote from '../components/pqai/EndNote.astro';
 import { ordered, pqai } from '../lib/pqai';
+import { ROLE_GLYPHS, GROUP_GLYPHS, glyphSvg } from '../lib/role-glyphs';
 
 const personas = await ordered('personas');
 const { R } = await pqai();
-for (const p of personas) for (const id of p.data.briefs) if (!R[id]) throw new Error(`personas.json: unknown brief "${id}" in ${p.id}`);
+for (const p of personas) {
+  for (const id of p.data.briefs) if (!R[id]) throw new Error(`personas.json: unknown brief "${id}" in ${p.id}`);
+  if (!ROLE_GLYPHS[p.id]) throw new Error(`role-glyphs.ts: no drawing for role "${p.id}"`);
+}
 
 const GROUPS = [
-  { id: 'use', label: 'Using Ethereum', title: 'If you use Ethereum.' },
-  { id: 'build', label: 'Building on Ethereum', title: 'If you build on Ethereum.' },
-  { id: 'run', label: 'Running Ethereum', title: 'If you run Ethereum.' },
-  { id: 'keys', label: 'Holding keys for others', title: 'If you hold keys for others.' },
-  { id: 'study', label: 'Studying and securing it', title: 'If you study or secure it.' },
-  { id: 'follow', label: 'Following it', title: 'If you follow it.' },
+  { id: 'use', short: 'Use', title: 'If you use Ethereum.' },
+  { id: 'build', short: 'Build', title: 'If you build on Ethereum.' },
+  { id: 'run', short: 'Run', title: 'If you run Ethereum.' },
+  { id: 'keys', short: 'Hold keys for others', title: 'If you hold keys for others.' },
+  { id: 'study', short: 'Study or secure', title: 'If you study or secure it.' },
+  { id: 'follow', short: 'Follow', title: 'If you follow it.' },
 ] as const;
-const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.group === g.id) })).filter((g) => g.people.length);
+const groups = GROUPS.map((g, gi) => ({ ...g, step: gi + 1, people: personas.filter((p) => p.data.group === g.id) })).filter((g) => g.people.length);
+const flat = groups.flatMap((g) => g.people);
+
+const URGENCY = {
+  act: { label: 'Act now', note: 'work you can start today' },
+  prepare: { label: 'Prepare', note: 'plan before a fork is scheduled' },
+  watch: { label: 'Watch', note: 'nothing to do yet' },
+} as const;
+type Urgency = keyof typeof URGENCY;
+const URGENCIES = Object.keys(URGENCY) as Urgency[];
+
 const external = (href: string) => /^https?:/.test(href);
+/** The first sentence of a paragraph, and the rest. */
+const split = (text: string) => {
+  const m = text.match(/^(.+?[.!?])\s+(?=[A-Z(“"])/);
+  return m ? [m[1], text.slice(m[0].length)] : [text, ''];
+};
+
+// Read more: one main link (the first explainer, otherwise the first page link), then at most three
+// brief chips, then "+N more" for the rest. Links that repeat an earlier link or a brief's own source
+// are dropped.
+const readMore = (p: (typeof personas)[number]) => {
+  const seen = new Set<string>();
+  const norm = (h: string) => h.replace(/\/+$/, '').replace(/^https:\/\/pq\.ethereum\.org(?=\/|$)/, '') || '/';
+  const briefUrls = new Set(p.data.briefs.map((id) => norm(R[id].url)));
+  const links = [...p.data.learn.map((l) => ({ ...l, learn: true })), ...p.data.links.map((l) => ({ ...l, learn: false }))].filter((l) => {
+    const k = norm(l.href);
+    if (seen.has(k) || (!l.learn && briefUrls.has(k))) return false;
+    seen.add(k);
+    return true;
+  });
+  const [main, ...restLinks] = links;
+  const chips = [...new Set(p.data.briefs)];
+  return { main, chips: chips.slice(0, 3), more: { links: restLinks, chips: chips.slice(3) } };
+};
+const mark = (u: Urgency) =>
+  `<svg class="urg-mark" viewBox="0 0 10 10" aria-hidden="true" focusable="false">${
+    u === 'act'
+      ? '<rect x="0.5" y="0.5" width="9" height="9" fill="currentColor" stroke="currentColor"/>'
+      : u === 'prepare'
+        ? '<rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor"/><rect x="0.5" y="5" width="9" height="4.5" fill="currentColor"/>'
+        : '<rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor"/>'
+  }</svg>`;
 ---
 
 <MissionLayout
   title="For you | Mission PQAI | pq.ethereum.org"
   description="What Ethereum's post-quantum and AI-era transition means for ETH holders, app and wallet developers, node operators, stakers, client teams, rollups, custodians, researchers and auditors."
   activeNav="for-you"
-  sections={[{ id: 'choose', label: 'Choose' }, ...groups.map((g) => ({ id: g.id, label: g.label }))]}
 >
   <PageHeader page="for-you" />
 
-  <!-- CHOOSER -->
-  <section class="py-14 md:py-16" id="choose" aria-labelledby="h-choose">
+  <!-- PICKER -->
+  <section class="pt-8 md:pt-10 pb-6" id="choose" aria-labelledby="h-choose">
     <div class="wrap">
-      <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-4 fade-in">This is for you if you are</p>
-      <h2 id="h-choose" class="sr-only">Choose your role</h2>
-      <div class="grid gap-px bg-line border border-line sm:grid-cols-2 lg:grid-cols-3 fade-in">
-        {personas.map((p) => (
-          <a href={`#${p.id}`} class="persona-tile bg-bg block px-5 py-4 no-underline group">
-            <span class="block font-body-serif text-[18px] leading-[1.35] font-semibold group-hover:underline underline-offset-4">{p.data.name}</span>
-            <span class="block font-body-serif text-[15px] leading-[1.5] text-text-secondary mt-1">{p.data.who}</span>
-          </a>
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 mb-5">
+        <h2 id="h-choose" class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary">This is for you if you are</h2>
+        <div class="urg-filter flex flex-wrap gap-1.5" role="group" aria-label="Show roles by urgency">
+          <button type="button" class="pq-btn quiet" data-filter="all" aria-pressed="true">All</button>
+          {URGENCIES.map((u) => (
+            <button type="button" class="pq-btn quiet" data-filter={u} aria-pressed="false"><Fragment set:html={mark(u)} />{URGENCY[u].label}</button>
+          ))}
+        </div>
+      </div>
+      <div class="picker grid gap-px bg-line border border-line md:grid-cols-2 lg:grid-cols-3">
+        {groups.map((g) => (
+          <div class="picker-group bg-bg px-4 py-3" data-group={g.id} data-step={g.step}>
+            <a href={`#${g.id}`} class="flex items-center gap-3 no-underline group mb-2">
+              <Fragment set:html={glyphSvg(GROUP_GLYPHS[g.id], 'role-il w-8 h-8 shrink-0')} />
+              <span class="font-serif text-[19px] leading-[1.2] group-hover:underline underline-offset-4">{g.short}</span>
+            </a>
+            <ul class="picker-roles list-none flex flex-wrap gap-x-4 gap-y-0.5">
+              {g.people.map((p) => (
+                <li data-urgency={p.data.urgency}>
+                  <a href={`#${p.id}`} class="picker-role flex items-baseline gap-2 font-body-serif text-[15px] leading-[1.4] no-underline hover:underline underline-offset-4 py-0.5">
+                    <span title={URGENCY[p.data.urgency].label}><Fragment set:html={mark(p.data.urgency)} /><span class="sr-only">{URGENCY[p.data.urgency].label}:</span></span>
+                    <span>{p.data.name}</span>
+                  </a>
+                </li>
+              ))}
+              <li class="picker-none font-body-serif text-[15px] text-text-secondary py-0.5" hidden>No roles with this label.</li>
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary mt-3 leading-[1.9]">
+        {URGENCIES.map((u) => (
+          <span class="inline-flex items-baseline gap-1.5 mr-5"><Fragment set:html={mark(u)} /><span><b class="font-medium text-text">{URGENCY[u].label}:</b> {URGENCY[u].note}.</span></span>
         ))}
       </div>
     </div>
   </section>
 
-  <hr />
+  <!-- STICKY GROUP BAR -->
+  <nav class="group-bar sticky z-[90] bg-bg border-y border-line" aria-label="Groups on this page">
+    <div class="wrap">
+      <div class="flex items-center gap-4">
+      <ul class="group-bar-list list-none flex gap-6 overflow-x-auto min-w-0 flex-1">
+        {groups.map((g) => (
+          <li class="shrink-0"><a href={`#${g.id}`} data-bar={g.id} class="block py-3 font-mono text-mono-sm uppercase no-underline whitespace-nowrap text-text-secondary hover:text-text">{g.short}</a></li>
+        ))}
+      </ul>
+      <button type="button" class="pq-btn quiet shrink-0 my-1.5" data-expand aria-pressed="false" aria-controls="roles">Expand all</button>
+      </div>
+    </div>
+  </nav>
 
-  {groups.map((g) => (
-    <>
-      <section class="py-20 md:py-28" id={g.id} aria-labelledby={`h-${g.id}`}>
-        <div class="wrap">
-          <SectionHeader label={g.label} title={g.title} id={`h-${g.id}`} tight />
-          <div class="border-t-2 border-text">
-            {g.people.map((p) => (
-              <article id={p.id} class="grid gap-x-12 gap-y-6 py-10 border-b border-line md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] fade-in" aria-labelledby={`h-${p.id}`}>
-                <div>
-                  <h3 id={`h-${p.id}`} class="font-serif font-normal text-[26px] md:text-[30px] leading-[1.2] tracking-[-0.01em] mb-3">{p.data.name}</h3>
-                  <p class="font-body-serif text-[16px] leading-[1.6] text-text-secondary">{p.data.who}</p>
-                </div>
-                <div class="min-w-0">
-                  <p class="pq-label mb-2">What changes for you</p>
-                  <p class="font-body-serif text-[17px] leading-[1.75] mb-6">{p.data.changes}</p>
-                  <p class="pq-label mb-2">What to do now</p>
-                  <ul class="list-none grid gap-2 mb-6">
-                    {p.data.actions.map((a) => (
-                      <li class="grid grid-cols-[18px_minmax(0,1fr)] font-body-serif text-[17px] leading-[1.65]"><span aria-hidden="true" class="text-text-secondary">&mdash;</span><span>{a}</span></li>
-                    ))}
-                  </ul>
-                  {p.data.learn.length > 0 && (
-                    <>
-                      <p class="pq-label mb-3">How it works</p>
-                      <div class="flex flex-wrap gap-1.5 items-center mb-6">
-                        {p.data.learn.map((l) => <a href={l.href} class="pq-btn">{l.label} <span aria-hidden="true">&rarr;</span></a>)}
-                      </div>
-                    </>
-                  )}
-                  <p class="pq-label mb-3">Read more</p>
-                  <div class="flex flex-wrap gap-1.5 items-center">
-                    {p.data.links.map((l) => (
-                      <a href={l.href} class="pq-btn quiet" target={external(l.href) ? '_blank' : undefined} rel={external(l.href) ? 'noopener' : undefined}>{l.label}{external(l.href) ? <span aria-hidden="true">&nearr;</span> : <span aria-hidden="true">&rarr;</span>}</a>
-                    ))}
-                    {p.data.briefs.map((id) => <BriefChip id={id} />)}
+  <!-- ROLES -->
+  <div class="wrap pt-2 pb-6" id="roles">
+    {groups.map((g) => (
+      <section class="role-group pt-5" id={g.id} aria-labelledby={`h-${g.id}`} data-group-section={g.id}>
+        <div class="flex items-center gap-3 mb-2">
+          <Fragment set:html={glyphSvg(GROUP_GLYPHS[g.id], 'role-il w-7 h-7 shrink-0 text-text-secondary')} />
+          <h2 id={`h-${g.id}`} class="font-serif font-normal text-[24px] md:text-[26px] leading-[1.15] tracking-[-0.01em]">{g.title}</h2>
+        </div>
+        <div class="border-t-2 border-text">
+          {g.people.map((p) => {
+            const [lead, rest] = split(p.data.changes);
+            const rm = readMore(p);
+            const next = flat[flat.indexOf(p) + 1];
+            const moreCount = rm.more.links.length + rm.more.chips.length;
+            return (
+              <details class="role border-b border-line" id={p.id} data-role={p.id}>
+                <summary class="role-sum grid grid-cols-12 gap-x-8 gap-y-2 py-2.5 cursor-pointer">
+                  <div class="col-span-12 md:col-span-5 grid grid-cols-[40px_minmax(0,1fr)] gap-x-4 items-start">
+                    <Fragment set:html={glyphSvg(ROLE_GLYPHS[p.id], 'role-il w-10 h-10')} />
+                    <div class="min-w-0">
+                      <h3 class="font-serif font-normal text-[20px] md:text-[21px] leading-[1.25] tracking-[-0.01em]">{p.data.name} <span class="urg font-mono text-mono-xs tracking-[0.12em] uppercase inline-flex items-center gap-1.5 align-[3px] ml-1.5 whitespace-nowrap"><Fragment set:html={mark(p.data.urgency)} />{URGENCY[p.data.urgency].label}</span></h3>
+                      <p class="font-body-serif text-[15px] leading-[1.5] text-text-secondary mt-1"><span class="sr-only">This is for you if: </span>{p.data.who}</p>
+                    </div>
+                  </div>
+                  <div class="col-span-12 md:col-span-7 min-w-0 md:pt-1 grid grid-cols-[minmax(0,1fr)_auto] gap-4 items-start">
+                    <p class="role-lead font-body-serif text-[17px] leading-[1.5]"><span class="sr-only">What changes for you: </span>{lead}</p>
+                    <span class="role-toggle font-mono text-mono-xs tracking-[0.12em] uppercase border border-line px-2 py-0.5 mt-1" aria-hidden="true"><span class="o">Open</span><span class="c">Close</span></span>
+                  </div>
+                </summary>
+                <div class="role-body grid grid-cols-12 gap-x-8 pb-8">
+                  <div class="min-w-0 col-span-12 md:col-start-6 md:col-span-7">
+                    {rest && <p class="font-body-serif text-[17px] leading-[1.75] mb-6">{rest}</p>}
+                    <h4 class="pq-label mb-2">What to do now</h4>
+                    <ul class="role-actions font-body-serif text-[17px] leading-[1.65] mb-6">
+                      {p.data.actions.map((a) => <li>{a}</li>)}
+                    </ul>
+                    <h4 class="pq-label mb-3">Read more</h4>
+                    <div class="flex flex-wrap gap-1.5 items-center mb-6">
+                      {rm.main && (
+                        <a href={rm.main.href} class="pq-btn" target={external(rm.main.href) ? '_blank' : undefined} rel={external(rm.main.href) ? 'noopener' : undefined}>
+                          {rm.main.learn ? `How it works: ${rm.main.label}` : rm.main.label} <span aria-hidden="true">{external(rm.main.href) ? '↗' : '→'}</span>
+                        </a>
+                      )}
+                      {rm.chips.map((id) => <BriefChip id={id} />)}
+                      {moreCount > 0 && (
+                        <details class="more-links contents">
+                          <summary class="pq-btn quiet cursor-pointer">+{moreCount} more</summary>
+                          {rm.more.links.map((l) => (
+                            <a href={l.href} class="pq-btn quiet" target={external(l.href) ? '_blank' : undefined} rel={external(l.href) ? 'noopener' : undefined}>{l.learn ? `How it works: ${l.label}` : l.label} <span aria-hidden="true">{external(l.href) ? '↗' : '→'}</span></a>
+                          ))}
+                          {rm.more.chips.map((id) => <BriefChip id={id} />)}
+                        </details>
+                      )}
+                    </div>
+                    <div class="role-foot flex flex-wrap gap-x-5 gap-y-3 items-center border-t border-line pt-4">
+                      <button type="button" class="pq-btn quiet" data-copy-link={p.id}>Copy link to this role</button>
+                      <button type="button" class="pq-btn quiet" data-copy-list={p.id} data-name={p.data.name} data-actions={JSON.stringify(p.data.actions)}>Copy as checklist</button>
+                      <span class="flex-1"></span>
+                      {next && <a href={`#${next.id}`} class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">Next role: {next.data.name} &rarr;</a>}
+                      <a href="#choose" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">Back to roles &uarr;</a>
+                    </div>
                   </div>
                 </div>
-              </article>
-            ))}
-          </div>
+              </details>
+            );
+          })}
         </div>
       </section>
-      <hr />
-    </>
-  ))}
-
-  <section class="pb-4" aria-label="Note">
-    <div class="wrap">
-      <EndNote>Statuses are as of 23 November 2026 and follow the briefs, which carry their sources. A proposal or a scheduled change can still move. Nothing here is a reason to move funds today.</EndNote>
-    </div>
-  </section>
+    ))}
+    <EndNote>Statuses are as of 23 November 2026 and follow the briefs, which carry their sources. A proposal or a scheduled change can still move. Nothing here is a reason to move funds today.</EndNote>
+  </div>
 </MissionLayout>
 
-<style>
-  .persona-tile:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
-  .persona-tile:hover { background: var(--bg); }
+<style is:global>
+  .role-il path, .role-il circle, .role-il rect { vector-effect: non-scaling-stroke; }
+  .urg-mark { width: 10px; height: 10px; flex: none; display: inline-block; }
+  .urg-filter .pq-btn { display: inline-flex; align-items: center; gap: 6px; }
+  .urg-filter .pq-btn[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .group-bar { top: 56px; }
+  .group-bar-list { scrollbar-width: none; }
+  .group-bar-list::-webkit-scrollbar { display: none; }
+  .group-bar a[aria-current="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  /* Below the nav (56px) and the sticky group bar (46px). Beats the site-wide `main [id]` margin. */
+  main .role-group, main details.role, main #choose { scroll-margin-top: 112px; }
+  .role > summary, .more-links > summary { list-style: none; }
+  .role > summary::-webkit-details-marker, .more-links > summary::-webkit-details-marker { display: none; }
+  .role > summary:focus-visible, .picker a:focus-visible, .group-bar a:focus-visible, .more-links > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .role > summary:hover .role-toggle { border-color: var(--text); }
+  .role .role-toggle .c, .role[open] .role-toggle .o { display: none; }
+  .role[open] .role-toggle .c { display: inline; }
+  .role-actions { list-style: disc; padding-left: 1.2rem; }
+  .role-actions li { margin-bottom: 0.35rem; padding-left: 0.2rem; }
+  .role-actions li::marker { color: var(--text-secondary); }
+  .more-links[open] > summary { display: none; }
+  .picker li[hidden] { display: none; }
 </style>
+
+<script>
+  import { toast } from '../lib/saved';
+
+  const roles = [...document.querySelectorAll<HTMLDetailsElement>('details.role')];
+  const byId = new Map(roles.map((d) => [d.id, d]));
+  // While "Expand all" is opening or closing every role, their toggle events must not rewrite the URL.
+  // Toggle events arrive asynchronously, so the guard lasts a moment rather than one task.
+  let bulkUntil = 0;
+
+  // Open a role from the URL (#wallets) and scroll to it; group ids (#build) scroll natively.
+  function fromHash() {
+    const d = byId.get(decodeURIComponent(location.hash.slice(1)));
+    if (!d) return;
+    d.open = true;
+    // Jump rather than glide: the site scrolls smoothly, which would leave a deep link mid-flight.
+    const go = () => d.scrollIntoView({ block: 'start', behavior: 'instant' });
+    requestAnimationFrame(go);
+    // Fonts and the header figure can shift the layout after the first scroll: settle once more.
+    document.fonts?.ready.then(() => requestAnimationFrame(go));
+  }
+  fromHash();
+  addEventListener('hashchange', fromHash);
+  // In-page links to a role (picker, "Next role") open it before the browser scrolls to it.
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest?.('a[href^="#"]');
+    const d = a && byId.get(a.getAttribute('href')!.slice(1));
+    if (d) d.open = true;
+  });
+
+  // Expand all / Collapse all
+  const expand = document.querySelector<HTMLButtonElement>('[data-expand]')!;
+  const syncExpand = () => {
+    const all = roles.every((d) => d.open);
+    expand.textContent = all ? 'Collapse all' : 'Expand all';
+    expand.setAttribute('aria-pressed', String(all));
+  };
+  expand.addEventListener('click', () => {
+    const open = !roles.every((d) => d.open);
+    bulkUntil = performance.now() + 500;
+    roles.forEach((d) => (d.open = open));
+    if (!open && byId.has(location.hash.slice(1))) history.replaceState(null, '', location.pathname + location.search);
+    syncExpand();
+  });
+  // Opening a role puts its id in the address bar, without adding history entries.
+  roles.forEach((d) =>
+    d.addEventListener('toggle', () => {
+      if (performance.now() > bulkUntil) {
+        if (d.open) history.replaceState(null, '', `#${d.id}`);
+        else if (location.hash === `#${d.id}`) history.replaceState(null, '', location.pathname + location.search);
+      }
+      syncExpand();
+    }),
+  );
+
+  // Filter the picker by urgency.
+  const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  filters.forEach((b) =>
+    b.addEventListener('click', () => {
+      const f = b.dataset.filter!;
+      filters.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll<HTMLElement>('.picker-group').forEach((g) => {
+        let shown = 0;
+        g.querySelectorAll<HTMLElement>('li[data-urgency]').forEach((li) => {
+          const on = f === 'all' || li.dataset.urgency === f;
+          li.hidden = !on;
+          if (on) shown++;
+        });
+        g.querySelector<HTMLElement>('.picker-none')!.hidden = shown > 0;
+      });
+    }),
+  );
+
+  // The header figure: hovering or focusing a group in the picker lifts its plate.
+  const fig = document.querySelector<HTMLElement>('header .iso-fig[data-iso="groups"]');
+  const lift = (n: number) => fig?.dispatchEvent(new CustomEvent('iso-step', { detail: n }));
+  document.querySelectorAll<HTMLElement>('.picker-group').forEach((g) => {
+    const step = Number(g.dataset.step);
+    g.addEventListener('pointerenter', () => lift(step));
+    g.addEventListener('pointerleave', () => lift(0));
+    g.addEventListener('focusin', () => lift(step));
+    g.addEventListener('focusout', (e) => { if (!g.contains(e.relatedTarget as Node)) lift(0); });
+  });
+
+  // Sticky bar: underline the group in view and keep its link visible inside the bar.
+  const bar = document.querySelector<HTMLElement>('.group-bar-list')!;
+  const barLinks = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-bar]')].map((a) => [a.dataset.bar!, a]));
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-group-section]')];
+  function current() {
+    let cur: string | null = null;
+    for (const s of sections) if (s.getBoundingClientRect().top <= 140) cur = s.id;
+    const end = document.getElementById('roles')!.getBoundingClientRect().bottom < 140;
+    if (end) cur = null;
+    barLinks.forEach((a, id) => {
+      const on = id === cur;
+      if (on && a.getAttribute('aria-current') !== 'true') bar.scrollTo({ left: a.parentElement!.offsetLeft - 20, behavior: 'smooth' });
+      if (on) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; current(); });
+  }, { passive: true });
+  current();
+
+  // Copy link / copy as checklist. Clipboard first; otherwise show the text, selected, to copy by hand.
+  const link = (id: string) => `${location.origin}${location.pathname}#${id}`;
+  function fallback(btn: HTMLElement, text: string) {
+    const foot = btn.parentElement!;
+    let ta = foot.querySelector<HTMLTextAreaElement>('textarea.copy-fallback');
+    if (!ta) {
+      ta = document.createElement('textarea');
+      ta.className = 'copy-fallback basis-full w-full font-mono text-mono-sm normal-case tracking-normal border border-line bg-bg text-text p-2';
+      ta.readOnly = true;
+      ta.setAttribute('aria-label', 'Text to copy');
+      foot.append(ta);
+    }
+    ta.value = text;
+    ta.rows = Math.min(10, text.split('\n').length + 1);
+    ta.focus();
+    ta.select();
+    toast('Selected. Press Ctrl+C or ⌘C to copy');
+  }
+  async function copy(btn: HTMLElement, text: string, done: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(done);
+    } catch {
+      fallback(btn, text);
+    }
+  }
+  document.querySelectorAll<HTMLElement>('[data-copy-link]').forEach((b) =>
+    b.addEventListener('click', () => copy(b, link(b.dataset.copyLink!), 'Link copied')),
+  );
+  document.querySelectorAll<HTMLElement>('[data-copy-list]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const actions: string[] = JSON.parse(b.dataset.actions!);
+      copy(b, [`## ${b.dataset.name}`, '', ...actions.map((a) => `- [ ] ${a}`), '', link(b.dataset.copyList!)].join('\n'), 'Checklist copied');
+    }),
+  );
+</script>
