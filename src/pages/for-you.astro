@@ -304,13 +304,13 @@ const mark = (u: Urgency) =>
 
   // The header figure: hovering or focusing a group in the picker lifts its plate.
   const fig = document.querySelector<HTMLElement>('header .iso-fig[data-iso="groups"]');
-  const lift = (n: number) => fig?.dispatchEvent(new CustomEvent('iso-step', { detail: n }));
+  const lift = (name: string | null) => fig?.dispatchEvent(new CustomEvent('iso-state', { detail: name }));
   document.querySelectorAll<HTMLElement>('.picker-group').forEach((g) => {
-    const step = Number(g.dataset.step);
-    g.addEventListener('pointerenter', () => lift(step));
-    g.addEventListener('pointerleave', () => lift(0));
-    g.addEventListener('focusin', () => lift(step));
-    g.addEventListener('focusout', (e) => { if (!g.contains(e.relatedTarget as Node)) lift(0); });
+    const name = `g-${g.dataset.group}`;
+    g.addEventListener('pointerenter', () => lift(name));
+    g.addEventListener('pointerleave', () => lift(null));
+    g.addEventListener('focusin', () => lift(name));
+    g.addEventListener('focusout', (e) => { if (!g.contains(e.relatedTarget as Node)) lift(null); });
   });
 
   // Sticky bar: underline the group in view and keep its link visible inside the bar.

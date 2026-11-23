@@ -4,7 +4,7 @@
 // drawing on the right. Copy comes from the `headers` collection.
 import { getEntry } from 'astro:content';
 import { LAYER_ILLUSTRATIONS } from '../../lib/glyphs';
-import IsoFigure from '../explainer/iso/IsoFigure.astro';
+import IsoFigure from '../iso/IsoFigure.astro';
 interface Props { page: string }
 const entry = await getEntry('headers', Astro.props.page);
 if (!entry) throw new Error(`No header for page "${Astro.props.page}" in src/content/pqai/headers.json`);

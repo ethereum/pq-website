@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import MissionLayout from '../../layouts/MissionLayout.astro';
 import PageHeader from '../../components/pqai/PageHeader.astro';
 import EndNote from '../../components/pqai/EndNote.astro';
-import IsoFigure from '../../components/explainer/iso/IsoFigure.astro';
+import IsoFigure from '../../components/iso/IsoFigure.astro';
 
 const explainers = (await getCollection('explainers')).sort((a, b) => a.data.order - b.data.order);
 // Announced but not yet written. Shown as "Coming", with no link.
