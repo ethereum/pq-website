@@ -53,6 +53,7 @@ export function gatesFigure(gates: GateIn[], ends: EndIn[]): Figure {
   const order = [...gates].sort((a, b) => a.n - b.n);
   return {
     name: 'gates',
+    readout: {},
   focus: 'arch-g1',
     caption: 'After today nothing has a date: each gate waits on the ones before it.',
     status: { claim: 'reference', label: 'Editorial synthesis, not an official sequence' },
@@ -64,7 +65,7 @@ export function gatesFigure(gates: GateIn[], ends: EndIn[]): Figure {
       ...solids.map(({ at: _at, ...p }) => p),
     ],
     bounds: [...Object.values(pos).flatMap((p) => corners(p[0], p[1] - 3, 0, 4, 6, 7)), ...corners(START[0] - 2, START[1] - 2, 0, 4, 4, 1)],
-    rest: { label: 'Nine gates from today to readiness and full capacity', draw: none },
+    rest: { label: 'Nine gates to readiness and full capacity', draw: none },
     preview: { label: 'Hover an arch for its gate', draw: none },
     play: order.map((g) => ({ ...sel(g.id), ms: 340 })),
     named: Object.fromEntries(gates.map((g) => [g.id, sel(g.id)])),

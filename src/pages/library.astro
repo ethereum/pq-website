@@ -102,7 +102,9 @@ const checked = fmtDate(research.checked, 'long');
   <hr />
 
   <style>
-    .lib-shelves { max-width: 560px; }
+    /* 64px from the shelves to the next element: the grid gap is 32 when stacked, its margin 24 beside. */
+    .lib-shelves { max-width: 560px; margin-bottom: calc(var(--sp-figure) - 32px); }
+    @media (min-width: 1024px) { .lib-shelves { margin-bottom: calc(var(--sp-figure) - 24px); } }
   </style>
 
   <script>
