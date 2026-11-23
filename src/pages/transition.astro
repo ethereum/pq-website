@@ -65,6 +65,7 @@ const code = locks.code;
         label="Execution Layer: user accounts"
         illustration="key"
         description="Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths."
+        update="Since this was written, the account signature scheme has been under active comparison: hash-based leanSPHINCS and lattice-based ML-DSA were both discussed at ACDE #249."
         roadmapNote="Roadmap: PQ sig precompiles (J*) &rarr; PQ transactions &rarr; PQ sig aggregation (M*)"
       >
         {locks.ecdsa.refs.map((id) => <BriefChip id={id} />)}

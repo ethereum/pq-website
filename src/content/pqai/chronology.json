@@ -152,6 +152,18 @@
     ]
   },
   {
+    "id": "rec-12",
+    "order": 12,
+    "date": "2026-11-19",
+    "label": "19 Nov",
+    "claim": "session",
+    "title": "Hegotá scope goes to the client teams.",
+    "text": "ACDE #249 looks at five scope options for Hegotá, from a normal fork to a minimal post-quantum one, and asks client teams for written positions. The FOCIL decision moves to the consensus call. A native leanSPHINCS proposal on top of Frames is to be written for the next call.",
+    "refs": [
+      "acde249"
+    ]
+  },
+  {
     "id": "rec-13",
     "order": 13,
     "date": "2026-11-25",

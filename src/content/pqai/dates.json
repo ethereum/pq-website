@@ -45,8 +45,35 @@
     "ref": "pqts19"
   },
   {
-    "id": "date-5",
+    "id": "date-7",
     "order": 5,
+    "when": "26 Nov 2026",
+    "state": "Scheduled",
+    "claim": "checkpoint",
+    "text": "ACDC, where the FOCIL decision process continues.",
+    "ref": "acde249"
+  },
+  {
+    "id": "date-8",
+    "order": 6,
+    "when": "About 27 Nov 2026",
+    "state": "Scheduled",
+    "claim": "checkpoint",
+    "text": "Client teams' written positions on Hegotá scope are due.",
+    "ref": "acde249"
+  },
+  {
+    "id": "date-9",
+    "order": 7,
+    "when": "Next ACDE, date to confirm",
+    "state": "Scheduled",
+    "claim": "checkpoint",
+    "text": "A native leanSPHINCS EIP on Frames is to be proposed for Hegotá.",
+    "ref": "acde249"
+  },
+  {
+    "id": "date-5",
+    "order": 8,
     "when": "Jan 2027",
     "state": "Scheduled",
     "claim": "checkpoint",
@@ -55,7 +82,7 @@
   },
   {
     "id": "date-6",
-    "order": 6,
+    "order": 9,
     "when": "Dec 2029",
     "state": "Target",
     "claim": "target",

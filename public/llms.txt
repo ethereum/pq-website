@@ -2,7 +2,7 @@
 
 > Securing the protocol for the next century and beyond. Post-quantum and AI-era Ethereum (formerly Post-Quantum Ethereum).
 
-This is the official website of the Post-Quantum team within the Ethereum Foundation's Protocol cluster. Last updated: November 19, 2026.
+This is the official website of the Post-Quantum team within the Ethereum Foundation's Protocol cluster. Last updated: November 23, 2026.
 
 ## Pages
 

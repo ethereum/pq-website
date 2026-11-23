@@ -21,7 +21,7 @@
     "id": "hegota",
     "order": 3,
     "question": "What has actually been decided for Hegotá?",
-    "answer": "As of 19 November 2026: Frame transactions are scheduled. FOCIL is scheduled too, and its place is under debate. PQ material registration (EIP-8483) is proposed, not scheduled. Quick Slots is declined. A BLS-only decoupled-consensus design is abandoned. The choice between PQ Gasper and PQ decoupled consensus is open. The Hegotá meta-EIP lags some of these call records, and this site shows both."
+    "answer": "As of 23 November 2026: Frame transactions are scheduled for Hegotá. Client teams are weighing how much else the fork should carry, and FOCIL's place is being decided on the consensus calls. PQ key registration (EIP-8483) is proposed, not scheduled. The consensus design and the account signature scheme are both still open. The Hegotá meta-EIP lags some call records."
   },
   {
     "id": "account-safe",
