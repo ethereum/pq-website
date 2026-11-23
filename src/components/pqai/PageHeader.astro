@@ -1,14 +1,17 @@
 ---
 // Opens every page except the homepage, in the hero's layout at a smaller size: full-bleed,
 // left-aligned with the hero's gutters (24px, 48px from 1024px), text left and the page's line
-// drawing on the right. Copy comes from the `headers` collection.
+// drawing on the right. Copy comes from the `headers` collection; the label from the navigation.
 import { getEntry } from 'astro:content';
 import { LAYER_ILLUSTRATIONS } from '../../lib/glyphs';
 import IsoFigure from '../iso/IsoFigure.astro';
+import { navLabel } from '../../config/site';
 interface Props { page: string }
 const entry = await getEntry('headers', Astro.props.page);
 if (!entry) throw new Error(`No header for page "${Astro.props.page}" in src/content/pqai/headers.json`);
-const { label, title, statement, illustration, iso } = entry.data;
+const { label: own, title, statement, illustration, iso } = entry.data;
+// The small label shows the page's place in the navigation, for example "Learn / Explainers".
+const label = navLabel(Astro.props.page, own);
 ---
 <header class="page-hero wrap pt-12 md:pt-16 lg:pt-20 pb-12 md:pb-16 lg:pb-20" data-hide-side>
   <div class="grid grid-cols-12 gap-x-8 gap-y-8 items-center fade-in">

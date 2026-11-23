@@ -1,11 +1,13 @@
 ---
-// Footer links, each with a one-line explanation and how technical it is.
+// Footer: the sitemap (the three menus and "For you", names only), then the external links, each with
+// a one-line explanation and how technical it is.
+import { NAV_GROUPS, FOR_YOU } from '../config/site';
 type Level = 'Technical' | 'Specialist';
 interface Link { label: string; href: string; what: string; level: Level }
 
 const columns: { title: string; links: Link[] }[] = [
   {
-    title: 'Resources',
+    title: 'Repositories and papers',
     links: [
       { label: 'EthLib', href: 'https://github.com/ethereum/EthLib', what: "Ethereum's consensus, execution and cryptographic primitives, formally specified in Lean 4.", level: 'Specialist' },
       { label: 'leanSig', href: 'https://github.com/leanEthereum/leanSig', what: 'Code for the hash-based signatures proposed for validators.', level: 'Specialist' },
@@ -25,6 +27,21 @@ const columns: { title: string; links: Link[] }[] = [
 ---
 
 <footer class="wrap py-20">
+  <nav aria-label="Sitemap" class="mb-14 pb-12 border-b border-line">
+    <a href={FOR_YOU.href} class="inline-block font-mono text-mono-sm uppercase tracking-[0.15em] mb-8">{FOR_YOU.label} &rarr;</a>
+    <div class="grid grid-cols-12 gap-x-8 gap-y-8">
+      {NAV_GROUPS.map((g) => (
+        <div class="col-span-6 md:col-span-4">
+          <h4 class="font-mono text-mono-xs font-semibold tracking-[0.2em] uppercase text-text-secondary mb-4">{g.label}</h4>
+          <ul class="list-none grid gap-2">
+            {g.items.map((it) => (
+              <li><a href={it.href} class="font-body-serif text-[16px] no-underline hover:underline underline-offset-4" target={it.external ? '_blank' : undefined} rel={it.external ? 'noopener' : undefined}>{it.label}{it.external && <span aria-hidden="true"> &nearr;</span>}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </nav>
   <div class="grid grid-cols-12 gap-x-8 gap-y-14 mb-10">
     {columns.map((col) => (
       <div class="col-span-12 md:col-span-6">

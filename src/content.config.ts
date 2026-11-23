@@ -312,12 +312,6 @@ const moving = defineCollection({
   }),
 });
 
-/** Homepage "Go deeper": one row per nav destination. `{count}` is replaced with the number of briefs. */
-const pages = defineCollection({
-  loader: file(`${PQAI}/pages.json`),
-  schema: z.object({ order: z.number(), label: z.string(), href: z.string(), text: z.string() }),
-});
-
 /** The December 2029 target block. */
 const target = defineCollection({
   loader: file(`${PQAI}/target.json`),
@@ -339,5 +333,5 @@ const faq = defineCollection({
 export const collections = {
   blog, explainers,
   research, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
-  locks, threats, tldr, pages, target, settle, faq, headers, why, moving, personas,
+  locks, threats, tldr, target, settle, faq, headers, why, moving, personas,
 };

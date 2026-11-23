@@ -1,245 +1,182 @@
 ---
+// The top bar. Desktop: the logo, three menus (Learn, Progress, Resources) whose panels list three
+// pages each with an icon and a line of description, the solid "For you" button and the theme toggle.
+// Below 1024px: the logo, a "Menu" button that opens a full-screen sheet with everything at once,
+// and the theme toggle. The groups come from src/config/site.ts.
 import ThemeToggle from './ThemeToggle.astro';
-import { NAV, NAV_PARENT, PROTOCOL_ROADMAP } from '../config/site';
+import { NAV_GROUPS, FOR_YOU, navPlace, navIcon } from '../config/site';
 
 interface Props {
   activeNav?: string;
 }
 
 const { activeNav = '' } = Astro.props;
-const activeTop = NAV_PARENT[activeNav] ?? activeNav;
-// One text style for every item.
-const itemClass = 'nav-item font-mono text-label font-medium uppercase no-underline whitespace-nowrap opacity-70 hover:opacity-100 transition-opacity relative';
+const here = navPlace(activeNav);
+const forYou = activeNav === FOR_YOU.id;
+const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopener' } : {});
 ---
 
-<nav class="wrap-pad sticky top-0 z-[100] bg-bg/[0.97] backdrop-blur-md border-b border-line h-14 flex items-center justify-between" aria-label="Main">
-  <!-- Mobile: menu button on the right, after the theme toggle, so the logo keeps the left edge -->
-  <button class="lg:hidden order-3 ml-2 -mr-1 bg-transparent border-none cursor-pointer text-text p-1" id="mobileToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
-    <svg class="hamburger-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-      <line class="hamburger-top" x1="3" y1="6" x2="21" y2="6" />
-      <line class="hamburger-mid" x1="3" y1="12" x2="21" y2="12" />
-      <line class="hamburger-bot" x1="3" y1="18" x2="21" y2="18" />
-    </svg>
-  </button>
+<nav class="wrap-pad sticky top-0 z-[100] bg-bg/[0.97] backdrop-blur-md border-b border-line h-14 flex items-center gap-6" aria-label="Main">
+  <a href="/" class="font-serif text-[20px] md:text-[22px] font-normal leading-none tracking-[-0.01em] no-underline text-text whitespace-nowrap" aria-current={activeNav === 'home' ? 'page' : undefined}>Mission PQAI</a>
 
-  <!-- Logo: on the container's left edge at every width -->
-  <a href="/" class="order-1 font-serif text-[20px] md:text-[22px] font-normal leading-none tracking-[-0.01em] no-underline text-text whitespace-nowrap" aria-current={activeNav === 'home' ? 'page' : undefined}>Mission PQAI</a>
+  <!-- Desktop menus -->
+  <ul class="nav-menus hidden lg:flex list-none items-center gap-2 ml-auto" role="list">
+    {NAV_GROUPS.map((g, gi) => (
+      <li class="nav-menu relative" data-menu={g.id}>
+        <button type="button" class:list={['nav-btn', { current: here?.group.id === g.id }]} aria-expanded="false" aria-controls={`menu-${g.id}`} id={`menu-btn-${g.id}`}>
+          {g.label}
+          <svg class="nav-chev" width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" /></svg>
+        </button>
+        <ul class:list={['nav-panel list-none', { 'nav-panel-end': gi === NAV_GROUPS.length - 1 }]} id={`menu-${g.id}`} aria-labelledby={`menu-btn-${g.id}`} hidden>
+          {g.items.map((it) => (
+            <li>
+              <a href={it.href} class="nav-row" aria-current={here?.item.id === it.id ? 'page' : undefined} {...ext(it.external)}>
+                <Fragment set:html={navIcon(it.icon)} />
+                <span class="nav-row-text">
+                  <span class="nav-row-name">{it.label}{it.external && <span class="nav-ext" aria-hidden="true"> &nearr;</span>}{it.external && <span class="sr-only"> (opens in a new tab)</span>}</span>
+                  <span class="nav-row-desc">{it.desc}</span>
+                </span>
+                {here?.item.id === it.id && <span class="nav-here" aria-hidden="true"></span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ul>
 
-  <!-- Desktop nav + theme toggle -->
-  <div class="order-2 ml-auto flex items-center gap-0">
-    <ul class="hidden lg:flex gap-4 xl:gap-6 list-none nav-links relative" id="navLinks">
-      {NAV.map((p) => 'children' in p ? (
-        <li class="nav-group relative" data-open="false">
-          <button type="button" class:list={[itemClass, 'nav-dd-btn bg-transparent border-0 p-0 cursor-pointer text-text inline-flex items-center gap-1.5', { 'active !opacity-100': activeTop === p.id }]} aria-expanded="false" aria-controls={`nav-dd-${p.id}`}>
-            {p.label}
-            <svg class="nav-dd-caret" width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" /></svg>
-          </button>
-          <ul class="nav-dd list-none" id={`nav-dd-${p.id}`}>
-            {p.children.map((c) => (
-              <li><a href={c.href} class:list={[itemClass, 'nav-dd-item block', { '!opacity-100 nav-dd-current': activeNav === c.id }]} aria-current={activeNav === c.id ? 'page' : undefined}>{c.label}</a></li>
-            ))}
-          </ul>
-        </li>
-      ) : (
-        <li><a href={p.href} class:list={[itemClass, { 'active !opacity-100': activeTop === p.id }]} aria-current={activeNav === p.id ? 'page' : undefined}>{p.label}</a></li>
-      ))}
-      <li><a href={PROTOCOL_ROADMAP.href} target="_blank" rel="noopener" class={itemClass}>{PROTOCOL_ROADMAP.label} <span class="text-[1.3em] leading-none align-[-0.05em]" aria-hidden="true">&nearr;</span></a></li>
-      <li class="nav-underline" id="navUnderline" aria-hidden="true"></li>
-    </ul>
+  <div class="flex items-center gap-3 ml-auto lg:ml-0">
+    <a href={FOR_YOU.href} class:list={['nav-foryou hidden lg:inline-flex', { current: forYou }]} aria-current={forYou ? 'page' : undefined}>{FOR_YOU.label}</a>
+    <button type="button" class="nav-menu-btn lg:hidden" id="mobileToggle" aria-expanded="false" aria-controls="navSheet">Menu</button>
     <ThemeToggle />
   </div>
 </nav>
 
-<style>
-  .nav-underline {
-    position: absolute;
-    bottom: -1px;
-    height: 2px;
-    background: var(--text);
-    transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
-    opacity: 0;
-    pointer-events: none;
-  }
+<!-- Mobile sheet: everything at once, no nested taps -->
+<div class="nav-sheet" id="navSheet" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="wrap h-14 flex items-center justify-between border-b border-line">
+    <a href="/" class="font-serif text-[20px] leading-none no-underline text-text">Mission PQAI</a>
+    <button type="button" class="nav-menu-btn" id="navSheetClose">Close</button>
+  </div>
+  <div class="wrap py-6">
+    <a href={FOR_YOU.href} class:list={['nav-foryou nav-foryou-block', { current: forYou }]} aria-current={forYou ? 'page' : undefined}>{FOR_YOU.label}</a>
+    {NAV_GROUPS.map((g) => (
+      <section class="mt-8" aria-labelledby={`sheet-${g.id}`}>
+        <h2 id={`sheet-${g.id}`} class="font-mono text-mono-xs tracking-[0.2em] uppercase text-text-secondary mb-2">{g.label}</h2>
+        <ul class="list-none border-t border-line">
+          {g.items.map((it) => (
+            <li class="border-b border-line">
+              <a href={it.href} class="nav-row" aria-current={here?.item.id === it.id ? 'page' : undefined} {...ext(it.external)}>
+                <Fragment set:html={navIcon(it.icon)} />
+                <span class="nav-row-text">
+                  <span class="nav-row-name">{it.label}{it.external && <span class="nav-ext" aria-hidden="true"> &nearr;</span>}{it.external && <span class="sr-only"> (opens in a new tab)</span>}</span>
+                  <span class="nav-row-desc">{it.desc}</span>
+                </span>
+                {here?.item.id === it.id && <span class="nav-here" aria-hidden="true"></span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</div>
 
-  .nav-underline.visible {
-    opacity: 1;
-  }
-
-  .nav-item:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 3px;
-  }
-
-  /* Content dropdown */
-  .nav-dd { display: none; }
-  .nav-group[data-open='true'] .nav-dd { display: block; }
-  .nav-dd-caret { transition: transform 0.2s ease; }
-  .nav-group[data-open='true'] .nav-dd-caret { transform: rotate(180deg); }
-  .nav-dd-current { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-
-  @media (min-width: 1024px) {
-    .nav-dd {
-      position: absolute;
-      top: calc(100% + 19px);
-      left: -16px;
-      min-width: 168px;
-      padding: 8px 0;
-      background: var(--bg);
-      border: 1px solid var(--line);
-    }
-    .nav-dd-item { padding: 8px 16px; }
-    /* Hover opens it too, on devices that hover */
-    @media (hover: hover) {
-      .nav-group:hover .nav-dd { display: block; }
-      .nav-group:hover .nav-dd-caret { transform: rotate(180deg); }
-      /* Bridge the gap between the button and the menu */
-      .nav-group:hover::after { content: ''; position: absolute; left: -16px; right: -16px; top: 100%; height: 20px; }
-    }
-  }
-
-  /* Hamburger → X animation */
-  .hamburger-top, .hamburger-mid, .hamburger-bot {
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-    transform-origin: center;
-  }
-
-  .hamburger-open .hamburger-top {
-    transform: translateY(6px) rotate(45deg);
-  }
-
-  .hamburger-open .hamburger-mid {
-    opacity: 0;
-  }
-
-  .hamburger-open .hamburger-bot {
-    transform: translateY(-6px) rotate(-45deg);
-  }
-
-  @media (max-width: 1023px) {
-    .nav-links {
-      position: absolute;
-      top: 56px;
-      left: 0;
-      right: 0;
-      background: var(--bg);
-      border-bottom: 1px solid var(--line);
-      flex-direction: column;
-      padding: 0 20px;
-      gap: 0;
-      max-height: 0;
-      overflow: hidden;
-      opacity: 0;
-      visibility: hidden;
-      display: flex;
-      transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, padding 0.35s ease, visibility 0s 0.35s;
-    }
-    .nav-links.open {
-      max-height: 640px;
-      opacity: 1;
-      visibility: visible;
-      padding: 20px;
-      gap: 16px;
-      transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, padding 0.35s ease;
-    }
-    .nav-links a,
-    .nav-links .nav-dd-btn {
-      font-size: 14px !important;
-      letter-spacing: 0.12em !important;
-    }
-    .nav-dd {
-      padding: 12px 0 0 16px;
-      border-left: 1px solid var(--line);
-      margin-top: 12px;
-    }
-    .nav-dd li + li { margin-top: 12px; }
-    .nav-underline {
-      display: none;
-    }
-  }
+<style is:global>
+  .nav-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; background: none; border: 0; cursor: pointer; color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; position: relative; }
+  .nav-btn .nav-chev { transition: transform 0.2s ease; }
+  .nav-btn[aria-expanded='true'] .nav-chev { transform: rotate(180deg); }
+  /* The menu holding the current page is underlined. */
+  .nav-btn.current::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -11px; height: 2px; background: var(--text); }
+  .nav-btn:focus-visible, .nav-foryou:focus-visible, .nav-menu-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .nav-panel { position: absolute; top: calc(100% + 11px); left: 0; width: 380px; max-width: calc(100vw - 2 * var(--gutter)); background: var(--bg); border: 1px solid var(--text); padding: 6px; z-index: 110; }
+  .nav-panel-end { left: auto; right: 0; }
+  .nav-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 8px; gap: 14px; align-items: center; padding: 10px 10px; color: var(--text); text-decoration: none; }
+  .nav-row .nav-ic { width: 32px; height: 32px; }
+  .nav-row .nav-ic path { vector-effect: non-scaling-stroke; }
+  .nav-row-text { display: grid; gap: 2px; min-width: 0; }
+  .nav-row-name { font-family: 'Source Serif 4', Georgia, serif; font-size: 17px; line-height: 1.3; }
+  .nav-row-desc { font-family: 'Source Serif 4', Georgia, serif; font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
+  .nav-here { width: 8px; height: 8px; background: currentColor; }
+  /* Hover or focus inverts a row, icon included. */
+  .nav-row:hover, .nav-row:focus-visible { background: var(--text); color: var(--bg); outline: none; }
+  .nav-row:hover .nav-row-desc, .nav-row:focus-visible .nav-row-desc { color: var(--bg); }
+  .nav-foryou { align-items: center; padding: 7px 14px; background: var(--text); color: var(--bg); border: 1px solid var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+  .nav-foryou:hover { background: var(--bg); color: var(--text); }
+  /* On /for-you/ the button shows it is the current page: outlined, with the current-page square. */
+  .nav-foryou.current { background: var(--bg); color: var(--text); }
+  .nav-foryou.current::after { content: ''; width: 6px; height: 6px; margin-left: 8px; background: currentColor; display: inline-block; }
+  .nav-foryou-block { display: flex; justify-content: center; padding: 12px 14px; }
+  .nav-menu-btn { padding: 6px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--text); cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
+  .nav-sheet { position: fixed; inset: 0; z-index: 200; background: var(--bg); overflow-y: auto; }
+  .nav-sheet[hidden] { display: none; }
+  html.nav-locked, html.nav-locked body { overflow: hidden; }
+  @media (min-width: 1024px) { .nav-sheet { display: none !important; } }
 </style>
 
 <script>
-  const toggle = document.getElementById('mobileToggle');
-  const links = document.getElementById('navLinks');
-  const underline = document.getElementById('navUnderline');
-  const hamburger = toggle?.querySelector('.hamburger-icon');
-
-  function closeMobile() {
-    links?.classList.remove('open');
-    hamburger?.classList.remove('hamburger-open');
-    toggle?.setAttribute('aria-expanded', 'false');
-  }
-
-  toggle?.addEventListener('click', () => {
-    links?.classList.toggle('open');
-    hamburger?.classList.toggle('hamburger-open');
-    toggle.setAttribute('aria-expanded', String(links?.classList.contains('open') ?? false));
-  });
-  links?.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMobile));
-
-  // Content dropdown: a disclosure button. Enter/Space toggles, arrows move, Escape closes.
-  document.querySelectorAll<HTMLElement>('.nav-group').forEach((group) => {
-    const btn = group.querySelector<HTMLButtonElement>('.nav-dd-btn')!;
-    const items = [...group.querySelectorAll<HTMLAnchorElement>('.nav-dd a')];
-    const setOpen = (open: boolean) => {
-      group.dataset.open = String(open);
+  // Desktop menus: click or Enter toggles; hover opens after 120 ms and closes 200 ms after the
+  // pointer leaves the button and panel; one open at a time; Escape closes and returns focus to the
+  // button; arrow keys move between rows; a click outside closes.
+  const menus = [...document.querySelectorAll<HTMLElement>('.nav-menu')];
+  const hover = matchMedia('(hover: hover) and (min-width: 1024px)');
+  const ctl = menus.map((m) => {
+    const btn = m.querySelector<HTMLButtonElement>('.nav-btn')!;
+    const panel = m.querySelector<HTMLElement>('.nav-panel')!;
+    const rows = [...panel.querySelectorAll<HTMLAnchorElement>('a')];
+    let timer = 0;
+    const set = (open: boolean) => {
+      if (open) ctl.forEach((c) => c.m !== m && c.set(false));
       btn.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
     };
-    btn.addEventListener('click', () => setOpen(group.dataset.open !== 'true'));
+    const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
+    btn.addEventListener('click', () => set(!isOpen()));
     btn.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); items[0]?.focus(); }
-      if (e.key === 'ArrowUp') { e.preventDefault(); setOpen(true); items[items.length - 1]?.focus(); }
+      // Handled here only: stop the panel's own arrow handling from moving a second row.
+      if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); set(true); rows[0]?.focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); set(true); rows[rows.length - 1]?.focus(); }
     });
-    group.addEventListener('keydown', (e) => {
-      const i = items.indexOf(document.activeElement as HTMLAnchorElement);
-      if (e.key === 'Escape' && group.dataset.open === 'true') { e.preventDefault(); setOpen(false); btn.focus(); }
-      if (i === -1 || e.target === btn) return;
-      if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
-      if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
-      if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
-      if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+    m.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) { e.preventDefault(); set(false); btn.focus(); return; }
+      const i = rows.indexOf(document.activeElement as HTMLAnchorElement);
+      if (i === -1) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); rows[(i + 1) % rows.length].focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); rows[(i - 1 + rows.length) % rows.length].focus(); }
+      if (e.key === 'Home') { e.preventDefault(); rows[0].focus(); }
+      if (e.key === 'End') { e.preventDefault(); rows[rows.length - 1].focus(); }
     });
-    group.addEventListener('focusout', (e) => {
-      if (!group.contains(e.relatedTarget as Node)) setOpen(false);
+    m.addEventListener('focusout', (e) => { if (!m.contains(e.relatedTarget as Node)) set(false); });
+    m.addEventListener('pointerenter', (e) => {
+      if (!hover.matches || e.pointerType === 'touch') return;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => set(true), 120);
     });
-    document.addEventListener('click', (e) => {
-      if (!group.contains(e.target as Node)) setOpen(false);
+    m.addEventListener('pointerleave', (e) => {
+      if (!hover.matches || e.pointerType === 'touch') return;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => set(false), 200);
     });
+    return { m, set };
+  });
+  document.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('.nav-menu')) ctl.forEach((c) => c.set(false));
   });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && links?.classList.contains('open') && !(document.activeElement as HTMLElement)?.closest('.nav-group[data-open="true"]')) {
-      closeMobile();
-      toggle?.focus();
-    }
-  });
-
-  if (underline && links) {
-    const topItems = links.querySelectorAll(':scope > li > .nav-item');
-    function moveUnderline(el: Element) {
-      const linkRect = el.getBoundingClientRect();
-      const navRect = links!.getBoundingClientRect();
-      underline!.style.left = `${linkRect.left - navRect.left}px`;
-      underline!.style.width = `${linkRect.width}px`;
-      underline!.classList.add('visible');
-    }
-
-    const activeItem = links.querySelector(':scope > li > .nav-item.active');
-    if (activeItem) {
-      moveUnderline(activeItem);
-    }
-
-    topItems.forEach(item => {
-      item.addEventListener('mouseenter', () => moveUnderline(item));
-    });
-
-    links.addEventListener('mouseleave', () => {
-      const active = links.querySelector(':scope > li > .nav-item.active');
-      if (active) {
-        moveUnderline(active);
-      } else {
-        underline.classList.remove('visible');
-      }
-    });
-  }
+  // Mobile sheet: everything at once; body scroll locked while open; Escape or Close closes.
+  const toggle = document.getElementById('mobileToggle') as HTMLButtonElement | null;
+  const sheet = document.getElementById('navSheet');
+  const close = document.getElementById('navSheetClose');
+  const setSheet = (open: boolean) => {
+    if (!sheet || !toggle) return;
+    sheet.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    document.documentElement.classList.toggle('nav-locked', open);
+    if (open) close?.focus();
+    else toggle.focus();
+  };
+  toggle?.addEventListener('click', () => setSheet(true));
+  close?.addEventListener('click', () => setSheet(false));
+  sheet?.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSheet(false); });
+  sheet?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { document.documentElement.classList.remove('nav-locked'); }));
 </script>

@@ -38,10 +38,11 @@ src/
 │   └── MeshNetwork      # Traveling node scanner (JS interval)
 ├── components/          # Reusable Astro components
 │   ├── BaseHead         # <head> meta, OG, fonts, structured data
-│   ├── Nav              # Sticky responsive nav with mobile hamburger
+│   ├── Nav              # Top bar: three menus (Learn, Progress, Resources) with panels, "For you",
+│   │                    # and a full-screen sheet below 1024px; groups in src/config/site.ts
 │   ├── ThemeToggle      # Dark/light theme toggle
 │   ├── SideNav          # Fixed left section indicators (desktop)
-│   ├── Footer           # 3-column footer
+│   ├── Footer           # Sitemap (the three menus and For you), then external links
 │   ├── SectionLabel     # Mono uppercase section label
 │   ├── FadeIn           # Scroll fade-in wrapper
 │   ├── FaqItem          # Accordion FAQ item
@@ -54,7 +55,7 @@ src/
 │   └── pqai/            # Mission PQAI components: page header, hero timeline, why-now band,
 │                        # record, lane map, gates, dates, brief index and brief dialog (vanilla TS islands)
 ├── config/
-│   ├── site.ts          # "Last updated" date, the nav and its Content dropdown
+│   ├── site.ts          # "Last updated" date; NAV_GROUPS (menus, rows, descriptions, icons), FOR_YOU
 │   └── cambridge.ts     # Cambridge workshop settings
 ├── content/blog/        # Markdown blog posts (6 posts, currently hidden)
 ├── content/pqai/        # Mission PQAI content as JSON collections (schemas in content.config.ts)
@@ -111,19 +112,19 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 
 ## Pages
 
-| Route | Contents |
-|-------|----------|
-| `/` | Two-column hero, timeline, "Why now / What is already moving" band, "We have done this before", TL;DR, two latest decisions or targets, go deeper |
-| `/for-you/` | A picker of six groups (filterable by urgency: Act now, Prepare, Watch), a sticky bar of group names, then one collapsible row per role: what changes, what to do now, how it works and what to read. `/for-you/#<role>` opens a role |
-| `/transition/` | Overview, protocol layers (execution, consensus, data, code) with brief chips, what it will cost, lane map |
-| `/roadmap/` | December 2029 target band, upcoming dates, fork sequence (table), what has to be proven (G1 to G9) |
-| `/updates/` | Official announcements (the PQAI series on the EF blog, read from its feed), record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
-| `/events/` | Cambridge workshop, then calls and talks (upcoming before past) |
-| `/videos/` | Featured video, three playlists, Cambridge workshop recordings |
-| `/learn/` | Explainers: one row per explainer with its figure, what you need first and reading time. `/learn/frame-transactions/` and `/learn/leanvm/` are drafts under review (noindex) |
-| `/library/` | Resource links, brief index, ways to get involved by role, sources last verified (collapsed) |
-| `/faq/` | Disclaimer, six PQAI answers, the fourteen original answers |
-| `/cambridge/` | Workshop archive |
+| Route | Menu / name | Contents |
+|-------|-------------|----------|
+| `/` | Home | Two-column hero, timeline, "Why now / What is already moving" band, "We have done this before", TL;DR, two latest decisions or targets, go deeper |
+| `/for-you/` | For you (the solid button in the top bar) | A picker of six groups (filterable by urgency: Act now, Prepare, Watch), a sticky bar of group names, then one collapsible row per role: what changes, what to do now, how it works and what to read. `/for-you/#<role>` opens a role |
+| `/transition/` | Learn / What is changing | Overview, protocol layers (execution, consensus, data, code) with brief chips, what it will cost, lane map |
+| `/roadmap/` | Progress / Roadmap | December 2029 target band, upcoming dates, fork sequence (table), what has to be proven (G1 to G9) |
+| `/updates/` | Progress / Updates | Official announcements (the PQAI series on the EF blog, read from its feed), record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
+| `/events/` | Progress / Events | Cambridge workshop, then calls and talks (upcoming before past) |
+| `/videos/` | Resources / Videos | Featured video, three playlists, Cambridge workshop recordings |
+| `/learn/` | Learn / Explainers | Explainers: one row per explainer with its figure, what you need first and reading time. `/learn/frame-transactions/` and `/learn/leanvm/` are drafts under review (noindex) |
+| `/library/` | Resources / Library | Resource links, brief index, ways to get involved by role, sources last verified (collapsed) |
+| `/faq/` | Learn / FAQ | Disclaimer, six PQAI answers, the fourteen original answers |
+| `/cambridge/` | Progress / Events (archive) | Workshop archive |
 
 Old homepage anchors (`/#overview`, `/#layers`, `/#roadmap`, `/#resources`, `/#faq`) redirect to
 these pages, as do `/#brief-<id>` and `/#gate-<id>`. `/record/` and `/resources/` 301 to `/updates/` and
