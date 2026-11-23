@@ -309,23 +309,34 @@ html:not([data-theme]) .icon-moon { display: block; }
 /* Anchors clear the sticky nav (56px) */
 main [id] { scroll-margin-top: 72px; }
 
-/* Inverted band: background in the text colour, text in the background colour.
-   Uses only the site's existing token values, swapped between the two themes. */
-.band-invert {
+/* The inverse surface: --bg and --text swapped, from the site's existing token values in each theme.
+   One shared class: inverted bands carry it (with data-surface="inverse"), and the header and the
+   side rail take it while they sit over such a band, so their colors always come from tokens. */
+.surface-inverse {
   --bg: #1a1a1a;
   --text: #EDEBE4;
   --text-secondary: #9a9590;
   --line: #666666;
   --dot: #2a2825;
-  background-color: var(--bg);
-  color: var(--text);
 }
-[data-theme="dark"] .band-invert {
+[data-theme="dark"] .surface-inverse {
   --bg: #e8e4dc;
   --text: #111111;
   --text-secondary: #666666;
   --line: #c8c5bc;
   --dot: #d0cdc6;
+}
+/* Inverted band: background in the text colour, text in the background colour. */
+.band-invert {
+  background-color: var(--bg);
+  color: var(--text);
+}
+/* The header and the rail fade between surfaces over 150ms; at once on load, on hash jumps, on
+   back/forward navigation and under reduced motion. */
+.surface-swap, .surface-swap > a, .surface-swap :is(.nav-btn, .nav-foryou, .nav-menu-btn, #themeToggle) { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
+html.surface-instant .surface-swap, html.surface-instant .surface-swap * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .surface-swap, .surface-swap * { transition: none !important; }
 }
 .band-invert ::selection { background: var(--text); color: var(--bg); }
 .band-invert a { color: var(--text); }
