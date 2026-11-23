@@ -197,7 +197,7 @@ export const lvmKeccak: Figure = {
       return { label: k < ROUNDS ? `Round ${k} of ${ROUNDS}` : `Round ${ROUNDS} of ${ROUNDS}: one Keccak permutation, done`, hide: [...dupIds, ...notYet(k)], ms: 60 };
     }),
   ],
-  caption: 'One Keccak permutation: 24 rounds over 25 lanes.',
+  caption: 'Simplified. One Keccak permutation: 24 rounds over 25 lanes.',
   status: { brief: 'leanvm' },
 };
 
