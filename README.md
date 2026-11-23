@@ -58,6 +58,7 @@ src/
 │   └── cambridge.ts     # Cambridge workshop settings
 ├── content/blog/        # Markdown blog posts (6 posts, currently hidden)
 ├── content/pqai/        # Mission PQAI content as JSON collections (schemas in content.config.ts)
+├── content/explainers/  # Explainers in MDX (long ones split into _<slug>/ partials)
 ├── data/                # Static typed data (the 14 original FAQ answers, resource links, nav)
 ├── lib/                 # pqai.ts (collection loader), glyphs.ts (claim marks), saved.ts (saved briefs)
 ├── layouts/
@@ -68,6 +69,7 @@ src/
 ├── pages/
 │   ├── index.astro      # Homepage: hero, timeline, why now, done before, TL;DR, latest, go deeper
 │   ├── for-you.astro    # What it means for each kind of reader (14 personas in 6 groups)
+│   ├── learn/           # Explainers: index.astro and [slug].astro (one page per MDX file)
 │   ├── transition.astro # Overview, protocol layers, what it will cost, lane map
 │   ├── roadmap.astro    # December 2029 target, upcoming dates, fork sequence, what has to be proven
 │   ├── updates.astro    # Official announcements (EF blog feed), record since 7 Sep 2026, trade-offs
@@ -118,6 +120,7 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 | `/updates/` | Official announcements (the PQAI series on the EF blog, read from its feed), record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
 | `/events/` | Cambridge workshop, then calls and talks (upcoming before past) |
 | `/videos/` | Featured video, three playlists, Cambridge workshop recordings |
+| `/learn/` | Explainers: one row per explainer with its figure, what you need first and reading time. `/learn/frame-transactions/` and `/learn/leanvm/` are drafts under review (noindex) |
 | `/library/` | Resource links, brief index, ways to get involved by role, sources last verified (collapsed) |
 | `/faq/` | Disclaimer, six PQAI answers, the fourteen original answers |
 | `/cambridge/` | Workshop archive |
@@ -144,6 +147,26 @@ claim id doesn't exist.
 - **Research check date:** `research.json`. It stays as is until someone rechecks the research.
 - **"Last updated":** `src/config/site.ts`. Bump it on material content edits only.
 - **Original FAQ answers:** these stay in `src/data/faq.ts`, unchanged.
+
+## Explainers
+
+Each explainer is one MDX file in `src/content/explainers/`. The frontmatter holds the title,
+statement, "You need" / "You will learn", reading time, header figure, status and the keywords that
+match a PQAI post on the EF blog (`announce`). The body uses a few components from
+`src/components/explainer/`:
+
+- `<Section n={1} id="today" title="…">`: numbered sections. Write the three attributes in that order;
+  the section nav is read from them. `collapsed` folds a section under its heading.
+- `<Figure id="fig-…" n={1} label="…">caption</Figure>`: a numbered figure. Its drawing comes from
+  `src/components/explainer/<slug>/figures*.ts`, which find figures by id.
+- `<Box kind="definition|rule|theorem|example|warning">`, `<Check q="…">answer</Check>`, `<InkKey>`, `<FurtherReading>`.
+
+Math is written as `$…$` and `$$…$$` and rendered at build time by KaTeX. The figures run on
+`src/lib/explainer-runtime.ts`, ported from the authors' drafts. There is one ink, and each draft
+colour is mapped to a line treatment with `setInk()` at the top of the explainer's figure script.
+
+The isometric figures (explainer headers, the `/transition/` header) are SVG built at build time in
+`src/components/explainer/iso/IsoFigure.astro` with the helpers in `src/lib/iso.ts`.
 
 ## How this site stays current
 
@@ -225,7 +248,7 @@ leaving a long-lived build hook in place.
 ## Offline
 
 A service worker (`src/sw/sw.js`, built by `integrations/service-worker.mjs`) precaches the
-homepage, the eight pages and `/cambridge/` with their assets, so any visit makes them available
+homepage, the site's pages (including `/for-you/`, `/learn/` and both explainers) and `/cambridge/` with their assets, so any visit makes them available
 offline.
 
 - HTML is network-first: online visitors always get the deployed page. The cached copy is used
