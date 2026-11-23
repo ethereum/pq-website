@@ -4,7 +4,7 @@ import SectionLabel from '../components/SectionLabel.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import FaqItem from '../components/FaqItem.astro';
 import FaqCategory from '../components/FaqCategory.astro';
-import IsoFigure from '../components/iso/IsoFigure.astro';
+import ExposureBlock from '../components/ExposureBlock.astro';
 import { faqCategories, faqDisclaimer } from '../data/faq';
 import { ordered } from '../lib/pqai';
 
@@ -43,15 +43,15 @@ const faqSchema = {
       <SectionLabel text="Frequently Asked Questions" />
       <h3 class="font-mono text-[11px] font-semibold tracking-[0.15em] uppercase text-text-secondary mb-3 fade-in">Disclaimer</h3>
       <p class="italic text-[13px] text-text-secondary leading-[1.7] mb-8 fade-in" set:html={faqDisclaimer} />
-      <!-- The post-quantum and AI group in seven columns, the exposure figure in five. -->
+      <!-- The post-quantum and AI group in seven columns (six from 1280px), the exposure figure and its text in the rest. -->
       <div class="grid grid-cols-12 gap-x-8 gap-y-10 items-start">
-        <div class="col-span-12 lg:col-span-7 min-w-0">
+        <div class="col-span-12 lg:col-span-7 xl:col-span-6 min-w-0">
           <FaqCategory title="Post-quantum and AI" first />
           {pqaiFaq.map(q => (
             <FaqItem question={q.data.question} answer={q.data.answer} />
           ))}
         </div>
-        <div class="faq-fig col-span-12 lg:col-span-5"><IsoFigure name="exposure" /></div>
+        <div class="faq-fig col-span-12 lg:col-span-5 xl:col-span-6"><ExposureBlock href="/for-you/#holders" /></div>
       </div>
       {faqCategories.map((cat) => (
         <>
@@ -68,7 +68,7 @@ const faqSchema = {
 
   <style>
     /* The figure sits level with the group's first question and stays in view beside it. */
-    /* 64px from the figure to the next category heading (its mt-14 gives 56px). Padding, not margin, so it
+    /* 64px from the figure and its text to the next category heading (its mt-14 gives 56px). Padding, not margin, so it
        also holds while the figure is stuck at the bottom of its row. */
     .faq-fig { padding-bottom: calc(var(--sp-figure) - 56px); }
     @media (min-width: 1024px) { .faq-fig { margin-top: 5.5rem; position: sticky; top: 6rem; } }
