@@ -71,7 +71,12 @@ const descId = `${uid}-desc`;
       <p class="sr-only" id={descId}>{fig.desc}</p>
       <figcaption class="iso-margin">
         <span class="iso-readout" aria-live="polite">{rest.label}</span>
-        {!compact && <span class="iso-hint">Hover, or Tab and use &larr; &rarr;</span>}
+        <span class="iso-controls" role="group" aria-label="Figure controls">
+          <button type="button" class="iso-btn" data-act="play" aria-pressed="false">Play</button>
+          <button type="button" class="iso-btn" data-act="step">Step</button>
+          <button type="button" class="iso-btn" data-act="reset">Reset</button>
+        </span>
+        {!compact && <span class="iso-hint">Hover to preview, click or Enter to play, arrow keys to step</span>}
       </figcaption>
     </>
   )}
@@ -93,14 +98,14 @@ const descId = `${uid}-desc`;
   .iso-svg .f-draw { stroke-dasharray: 1 1; }
   .iso-svg .bgf { fill: var(--bg); }
   .iso-svg .dotf { fill: var(--text-secondary); }
-  .iso-part { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s; }
   .iso-lift { transition: transform 0.25s ease-out; }
   /* A lit part is solid ink; its edges are drawn in the background colour across it. */
   .iso-part.lit .f-top, .iso-part.lit .f-left, .iso-part.lit .f-right, .iso-part.lit .f-ring { fill: currentColor; }
   .iso-part.lit path { stroke: var(--bg); }
   .iso-part.lit .f-shackle, .iso-part.lit .f-draw, .iso-part.lit .f-line { stroke: currentColor; }
   .iso-margin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.5; }
-  .iso-readout { color: var(--text); flex: 1 1 14em; min-width: 0; }
+  /* The readout holds two lines, so a longer label never moves the controls. */
+  .iso-readout { color: var(--text); flex: 1 1 100%; min-width: 0; min-height: 3em; }
   .iso-controls { display: inline-flex; gap: 4px; }
   .iso-btn { font: inherit; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); background: var(--bg); border: 1px solid var(--line); padding: 3px 8px; cursor: pointer; min-height: 26px; }
   .iso-btn:hover { border-color: var(--text); }
@@ -108,7 +113,7 @@ const descId = `${uid}-desc`;
   .iso-btn[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
   .iso-hint { color: var(--text-secondary); flex-basis: 100%; }
   @media (hover: none) { .iso-hint { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .iso-part, .iso-lift { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .iso-lift { transition: none; } }
 </style>
 
 <script>

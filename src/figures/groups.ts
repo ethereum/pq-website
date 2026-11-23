@@ -36,6 +36,8 @@ export const groupsFigure: Figure = {
   parts: [...plates, ...locks],
   bounds: corners(0, 0, 0, S0, S0, groups.length * (T + GAP) + 11),
   rest: { label: 'Six groups of readers, one plate each' },
+  // Hover: the stack spreads slightly, each plate a little higher than the one below.
+  preview: { label: 'Six groups of readers, one plate each', move: Object.fromEntries(groups.flatMap((g, i) => [[`g-${g.id}`, up(i * 0.8)], [`g-${g.id}-lock`, up(i * 0.8)]])) },
   play: groups.map((_, i) => lift(i)),
   named: Object.fromEntries(groups.map((g, i) => [`g-${g.id}`, lift(i)])),
 };
