@@ -18,6 +18,7 @@ const swapped = (k: number): State => {
 };
 export const tldrChanging: Figure = {
   name: 'tldr-changing',
+  focus: 'o0',
   title: 'Three locks being changed',
   desc: 'Three plates, for accounts, consensus and data, each carrying a lock. Playing it swaps the locks one by one: each old lock lifts away and a new one drops into its place.',
   parts: [...plates, ...olds, ...news],
@@ -35,6 +36,7 @@ const scaffold = [
 const beamAt = [-12.5, 0, -2.5] as V3;
 export const tldrStands: Figure = {
   name: 'tldr-stands',
+  focus: 'beam',
   title: 'A structure half built',
   desc: 'Two finished columns, a third half built inside scaffolding, and a beam waiting on the scaffold platform. Playing it lifts the beam, carries it over and sets it on the two finished columns.',
   parts: [
@@ -58,6 +60,7 @@ export const tldrStands: Figure = {
 // The target: a plinth carrying the Ethereum line mark; playing it draws the mark in.
 export const tldrTarget: Figure = {
   name: 'tldr-target',
+  focus: 'cap',
   title: 'The target',
   desc: 'A plinth with the Ethereum line mark standing on it. Playing it clears the mark and draws it in again, stroke by stroke: the published target, December 2029.',
   parts: [
@@ -80,6 +83,7 @@ const gate = (y: number): V3[] => [[1.2, y, 0.4]];
 const archAcross = (y: number) => [...box(1.4, y, 0.4, 1.2, 1.4, 6), ...box(7.4, y, 0.4, 1.2, 1.4, 6), ...box(1.4, y, 6.4, 7.2, 1.4, 1.2)];
 export const tldrNext: Figure = {
   name: 'tldr-next',
+  focus: 'token',
   title: 'A path through gates',
   desc: 'A path runs through three arches. A token stands at the start. Playing it walks the token up the path to the first arch, where it stops: what has to be proven first.',
   parts: [

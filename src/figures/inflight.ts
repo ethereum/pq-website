@@ -15,6 +15,7 @@ const ride = (dx: number) => Object.fromEntries(xs.map((_, i) => [`b${i}`, at(dx
 
 export const inflight: Figure = {
   name: 'inflight',
+  focus: 'old',
   title: 'Change the locks in flight',
   desc: 'A row of blocks rides a running conveyor; the front block carries an old lock. Playing it lifts the old lock out and lowers a new lock onto the same block until it clicks shut, while all the blocks keep moving at the same speed. No block stops.',
   parts: [

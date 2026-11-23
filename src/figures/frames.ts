@@ -16,6 +16,7 @@ const top = 2 * (T + G);
 
 export const frames: Figure = {
   name: 'frames',
+  focus: 'check',
   title: 'A frame transaction',
   desc: 'A frame transaction drawn as a stack of three thin slabs, one per frame, with two small lamps on top. It separates into a check frame above two act frames, the lamps light when the check approves, and then the act frames run.',
   parts: [

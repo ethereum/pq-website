@@ -10,6 +10,8 @@ import { inflight } from './inflight';
 import { tldrChanging, tldrStands, tldrTarget, tldrNext } from './tldr';
 import { layerAccounts, layerConsensus, layerData, layerCode } from './layers';
 import { sizes } from './sizes';
+import { EXPLAINER_FIGURES } from './explainer-figs';
+import { PAGE_FIGURES } from './page-figs';
 
 export const FIGURES: Record<string, Figure> = {
   frames,
@@ -27,6 +29,8 @@ export const FIGURES: Record<string, Figure> = {
   'layer-data': layerData,
   'layer-code': layerCode,
   sizes,
+  ...EXPLAINER_FIGURES,
+  ...PAGE_FIGURES,
 };
 // Built from page data where they are used: gatesFigure (src/figures/gates.ts) and forksFigure (forks.ts).
 export type FigureName = keyof typeof FIGURES;

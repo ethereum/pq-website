@@ -5,7 +5,9 @@
 // side faces toned with the dot fill, one lit part drawn solid, no words inside the drawing: the
 // readout, hint and controls sit in the margin. src/lib/iso-runtime.ts animates them.
 // `still` renders the rest state only (thumbnails); `compact` drops the hint line (small vignettes).
+import { getCollection } from 'astro:content';
 import { FIGURES, type FigureName } from '../../figures';
+import { claimSvg } from '../../lib/glyphs';
 import { fit, shift, type V3 } from '../../lib/iso';
 import type { Figure, State } from '../../figures/types';
 
@@ -34,12 +36,20 @@ const screen = (s?: State) =>
   };
 const data = {
   rest: screen(fig.rest),
-  preview: screen(fig.preview),
   play: fig.play.map(screen),
   named: Object.fromEntries(Object.entries(fig.named ?? {}).map(([k, v]) => [k, screen(v)])),
   steady: fig.parts.filter((p) => p.steady).map((p) => p.id),
   labels: Object.fromEntries(fig.parts.filter((p) => p.label).map((p) => [p.id, p.label])),
+  stages: (fig.stages ?? []).map((st) => st.state),
+  focus: fig.focus,
 };
+// The status mark: a brief's claim and status from resources.json, or one given by the figure.
+let status: { claim: string; label: string } | undefined;
+if (fig.status && 'brief' in fig.status) {
+  const b = (await getCollection('resources')).find((r) => r.id === (fig.status as { brief: string }).brief);
+  if (!b) throw new Error(`IsoFigure ${fig.name}: unknown brief "${fig.status.brief}" for its status`);
+  status = { claim: b.data.claim, label: fig.status.label ?? b.data.status };
+} else if (fig.status) status = fig.status as { claim: string; label: string };
 const rest = data.rest!;
 const restMove = (id: string) => {
   const m = rest.move[id] as number[] | undefined;
@@ -50,35 +60,51 @@ const interactive = !still && fig.play.length > 0;
 const descId = `${uid}-desc`;
 ---
 <figure class:list={['iso-fig', cls, { 'iso-still': still, 'iso-compact': compact }]} data-iso={name} data-fig={interactive ? JSON.stringify(data) : undefined} tabindex={interactive ? 0 : undefined} aria-describedby={interactive ? descId : undefined}>
-  <svg class="iso-svg" viewBox={viewBox} role="img" aria-label={fig.title} preserveAspectRatio="xMidYMid meet">
-    <defs>
-      <pattern id={`${uid}-dots`} width={dotGap} height={dotGap} patternUnits="userSpaceOnUse"><rect width={dotGap} height={dotGap} class="bgf" /><circle cx={dotGap / 2} cy={dotGap / 2} r={dotGap * 0.13} class="dotf" /></pattern>
-    </defs>
-    {fig.parts.map((p) => (
-      <g class:list={['iso-part', { lit: rest.lit.includes(p.id) }]} data-part={p.id} style={restStyle(p.id)}>
-        <g class="iso-lift">
-          {p.faces.map((f) =>
-            f.k === 'draw' ? (
-              <path d={f.d} class="f-draw" pathLength="1" style={`stroke-dashoffset: ${1 - ((rest.draw as Record<string, number>)[p.id] ?? 1)}`} />
-            ) : (
-              <path d={f.d} class={`f-${f.k}`} fill={f.k === 'right' ? `url(#${uid}-dots)` : undefined} fill-rule={f.k === 'ring' ? 'evenodd' : undefined} />
-            ),
-          )}
+  <div class="iso-box">
+    <svg class="iso-svg" viewBox={viewBox} role="img" aria-label={fig.title} preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <pattern id={`${uid}-dots`} width={dotGap} height={dotGap} patternUnits="userSpaceOnUse"><rect width={dotGap} height={dotGap} class="bgf" /><circle cx={dotGap / 2} cy={dotGap / 2} r={dotGap * 0.13} class="dotf" /></pattern>
+      </defs>
+      {fig.parts.map((p) => (
+        <g class:list={['iso-part', { lit: rest.lit.includes(p.id) }]} data-part={p.id} style={restStyle(p.id)}>
+          <g class="iso-lift">
+            {p.faces.map((f) =>
+              f.k === 'draw' ? (
+                <path d={f.d} class="f-draw" pathLength="1" style={`stroke-dashoffset: ${1 - ((rest.draw as Record<string, number>)[p.id] ?? 1)}`} />
+              ) : (
+                <path d={f.d} class={`f-${f.k}`} fill={f.k === 'right' ? `url(#${uid}-dots)` : undefined} fill-rule={f.k === 'ring' ? 'evenodd' : undefined} />
+              ),
+            )}
+          </g>
         </g>
-      </g>
-    ))}
-  </svg>
+      ))}
+    </svg>
+    {interactive && (
+      <span class="iso-replay" aria-hidden="true" title="Replay">
+        <svg viewBox="0 0 16 16" width="16" height="16"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.6h2.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" /></svg>
+      </span>
+    )}
+  </div>
+  {interactive && fig.stages && (
+    <div class="iso-dots" role="group" aria-label="Stages">
+      {fig.stages.map((st, i) => <button type="button" class="iso-dot" data-stage={i} aria-label={`Stage ${i + 1}: ${st.label}`} aria-current="false"><span></span></button>)}
+    </div>
+  )}
+  {interactive && fig.toggle && (
+    <button type="button" class="iso-switch" role="switch" aria-checked="false" data-toggle data-off={fig.toggle.off} data-on={fig.toggle.on}><span class="iso-switch-box" aria-hidden="true"></span>{fig.toggle.label}</button>
+  )}
   {interactive && (
     <>
       <p class="sr-only" id={descId}>{fig.desc}</p>
       <figcaption class="iso-margin">
+        {fig.caption && (
+          <span class="iso-cap">
+            {status && <span class="iso-status"><Fragment set:html={claimSvg(status.claim, 'iso-mark')} />{status.label}</span>}
+            <span>{fig.caption}</span>
+          </span>
+        )}
+        {fig.note && <span class="iso-note">{fig.note}</span>}
         <span class="iso-readout" aria-live="polite">{rest.label}</span>
-        <span class="iso-controls" role="group" aria-label="Figure controls">
-          <button type="button" class="iso-btn" data-act="play" aria-pressed="false">Play</button>
-          <button type="button" class="iso-btn" data-act="step">Step</button>
-          <button type="button" class="iso-btn" data-act="reset">Reset</button>
-        </span>
-        {!compact && <span class="iso-hint">Hover to preview, click or Enter to play, arrow keys to step</span>}
       </figcaption>
     </>
   )}
@@ -86,9 +112,11 @@ const descId = `${uid}-desc`;
 
 <style is:global>
   .iso-fig { margin: 0; color: var(--text); outline: none; }
+  .iso-box { position: relative; }
   .iso-fig[data-fig] .iso-svg { cursor: pointer; }
-  .iso-fig:focus-visible .iso-svg { outline: 1px solid var(--text); outline-offset: 6px; }
-  .iso-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .iso-fig:focus-visible .iso-box { outline: 1px solid var(--text); outline-offset: 6px; }
+  /* The drawing fills its box, up to 560px tall on desktop. */
+  .iso-svg { display: block; width: 100%; height: auto; max-height: 560px; overflow: visible; }
   .iso-svg path { stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: miter; }
   .iso-svg .f-top, .iso-svg .f-left { fill: var(--bg); }
   .iso-svg .f-line, .iso-svg .f-groove, .iso-svg .f-grid, .iso-svg .f-shackle, .iso-svg .f-draw { fill: none; }
@@ -109,17 +137,31 @@ const descId = `${uid}-desc`;
   .iso-part.lit .f-top, .iso-part.lit .f-left, .iso-part.lit .f-right, .iso-part.lit .f-ring { fill: currentColor; }
   .iso-part.lit path { stroke: var(--bg); }
   .iso-part.lit .f-shackle, .iso-part.lit .f-draw, .iso-part.lit .f-line { stroke: currentColor; }
-  .iso-margin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.5; }
-  /* The readout holds two lines, so a longer label never moves the controls. */
-  .iso-readout { color: var(--text); flex: 1 1 100%; min-width: 0; min-height: 3em; }
-  .iso-controls { display: inline-flex; gap: 4px; }
-  .iso-btn { font: inherit; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); background: var(--bg); border: 1px solid var(--line); padding: 3px 8px; cursor: pointer; min-height: 26px; }
-  .iso-btn:hover { border-color: var(--text); }
-  .iso-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-  .iso-btn[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
-  .iso-hint { color: var(--text-secondary); flex-basis: 100%; }
-  @media (hover: none) { .iso-hint { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .iso-lift { transition: none; } }
+  /* After a figure has played: one small replay icon in its top right corner. */
+  .iso-replay { position: absolute; top: 0; right: 0; width: 24px; height: 24px; display: grid; place-items: center; color: var(--text-secondary); opacity: 0; pointer-events: none; cursor: pointer; transition: opacity 0.3s; }
+  .iso-fig.played .iso-replay { opacity: 1; pointer-events: auto; }
+  .iso-fig.played:hover .iso-replay { color: var(--text); }
+  /* Stage dots, for staged figures. */
+  .iso-dots { display: flex; gap: 2px; margin-top: 12px; }
+  .iso-dot { width: 24px; height: 24px; display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
+  .iso-dot span { width: 8px; height: 8px; border: 1px solid var(--text); }
+  .iso-dot[aria-current='true'] span { background: var(--text); }
+  .iso-dot:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
+  /* The one figure with a switch of its own. */
+  .iso-switch { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; background: none; border: 0; padding: 4px 0; cursor: pointer; color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .iso-switch-box { width: 28px; height: 14px; border: 1px solid var(--text); position: relative; }
+  .iso-switch-box::after { content: ''; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; background: var(--text); transition: left 0.2s; }
+  .iso-switch[aria-checked='true'] .iso-switch-box::after { left: 16px; }
+  .iso-switch:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  /* Caption (the point, with its status mark), a margin note, and the readout. */
+  .iso-margin { display: grid; gap: 6px; margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.6; }
+  .iso-cap { color: var(--text); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .iso-status { display: inline-flex; gap: 6px; align-items: center; color: var(--text-secondary); }
+  .iso-mark { width: 10px; height: 10px; flex: none; }
+  .iso-note { color: var(--text-secondary); }
+  .iso-readout { color: var(--text-secondary); min-height: 1.6em; text-transform: none; letter-spacing: 0.02em; font-size: 11px; }
+  .iso-page-hint { margin-top: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
+  @media (prefers-reduced-motion: reduce) { .iso-lift, .iso-replay { transition: none; } }
 </style>
 
 <script>

@@ -25,6 +25,7 @@ const swap = (id: string, label: string): State => ({ label, move: { ...apart, [
 
 export const protocol: Figure = {
   name: 'protocol',
+  focus: 'accounts-lock',
   title: 'The protocol and its locks',
   desc: 'Ethereum drawn as three stacked plates, accounts, consensus and data, on a base plate for code, each carrying a lock. Playing it separates the plates layer by layer, then lifts each lock out in turn as it is swapped.',
   parts: [...plates, ...locks],

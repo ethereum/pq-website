@@ -25,6 +25,7 @@ const perBlock = SIGS.map((s) => `${s.id}-n`);
 
 export const sizes: Figure = {
   name: 'sizes',
+  focus: 'sphincs',
   title: 'Signature sizes to scale',
   desc: `Four bars drawn to scale: ECDSA ${fmt(65)} bytes, BLS ${fmt(96)} bytes, leanXMSS ${fmt(2404)} bytes and leanSPHINCS ${fmt(7740)} bytes per signature. Playing it multiplies each by one block's worth of ${fmt(PER_BLOCK)} signatures, then shows aggregation by leanVM collapsing the leanXMSS signatures into a single ${fmt(PROOF)}-byte proof.`,
   parts: [{ id: 'floor', faces: slab(-1.5, -1.5, 0, 4 * PITCH, W + 3, 0.6) }, ...one, ...all, proof],
