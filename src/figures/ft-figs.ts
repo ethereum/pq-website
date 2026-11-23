@@ -147,7 +147,7 @@ export const ftGas: Figure = {
     { label: `What is left slides back as the refund`, hide: ['f0res', 'f1res', 'f1left', 'refund'], move: { f0back: f0move, f1back: f1move }, lit: ['f0back'], ms: 800 },
     { label: `Refund: ${fmt(REFUND)} gas goes back to Alice. She is charged ${fmt(MINIMUM)}`, hide: ['f0res', 'f1res', 'f1left', 'f0back', 'f1back'], move: { f0back: [f0move[0], R2 - R1, 0], f1back: f1move }, lit: ['refund'], ms: 700 },
   ],
-  caption: 'Each frame has its own budget. What it does not use goes back.',
+  caption: 'Simplified. Each frame has its own budget. What it does not use goes back.',
   status: { brief: 'eip8141' },
 };
 

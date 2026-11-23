@@ -25,6 +25,7 @@ const checked = fmtDate(research.checked, 'long');
 ---
 
 <MissionLayout
+  sectionBar
   title="Library | Mission PQAI | pq.ethereum.org"
   description={`Post-quantum Ethereum library: open-source repositories, papers, and a searchable index of ${briefs.length} dated briefs.`}
   activeNav="library"
@@ -41,11 +42,6 @@ const checked = fmtDate(research.checked, 'long');
   </script>
 
   <PageHeader page="library" />
-
-  <!-- SHELVES: one per kind of claim. The index's claim filter lights the matching shelf. -->
-  <div class="wrap pt-12 md:pt-16 pb-4">
-    <div class="lib-shelves"><IsoFigure figure={shelvesFig} /></div>
-  </div>
 
   <!-- RESOURCES -->
   <section class="sec" id="resources">
@@ -69,7 +65,8 @@ const checked = fmtDate(research.checked, 'long');
       <SectionHeader label="Briefs" title="The index." id="h-index" numeral={briefs.length} wide>
         <p class="measure">{briefs.length} dated briefs, each with its sources. Each brief keeps a document's own status apart from what the fork process has decided.</p>
       </SectionHeader>
-      <div class="fade-in"><ResourceIndex /></div>
+      <!-- The shelves sit beside the search and filters: the claim filter lights the matching shelf. -->
+      <div class="fade-in"><ResourceIndex><div slot="aside" class="lib-shelves"><IsoFigure figure={shelvesFig} /></div></ResourceIndex></div>
       <EndNote>Saved briefs are kept in this browser only. Nothing is sent anywhere, and clearing site data removes them.</EndNote>
     </div>
   </section>

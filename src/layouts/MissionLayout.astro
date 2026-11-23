@@ -5,6 +5,7 @@ import BaseLayout from './BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import SideNav from '../components/SideNav.astro';
+import SectionBar from '../components/SectionBar.astro';
 import BriefDialog from '../components/pqai/BriefDialog.astro';
 import { LAST_UPDATED_DISPLAY } from '../config/site';
 
@@ -16,15 +17,18 @@ interface Props {
   structuredData?: object | object[];
   /** Keep the page out of search results (explainers in draft). */
   noindex?: boolean;
+  /** Long pages: show the sections as a sticky bar under the nav below 1440px (the side menu above). */
+  sectionBar?: boolean;
 }
 
-const { title, description, activeNav, sections = [], structuredData, noindex = false } = Astro.props;
+const { title, description, activeNav, sections = [], structuredData, noindex = false, sectionBar = false } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description} structuredData={structuredData} noindex={noindex}>
   <slot name="head" slot="head" />
   <Nav activeNav={activeNav} />
   {sections.length >= 2 && <SideNav sections={sections} />}
+  {sectionBar && sections.length >= 2 && <SectionBar sections={sections} />}
 
   <main id="main-content">
     <slot />

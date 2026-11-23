@@ -1,0 +1,49 @@
+---
+// The in-page menu below 1440px on long pages: the page's sections as a horizontal bar, sticky under
+// the main nav, scrolling sideways inside itself on narrow screens. From 1440px the side menu
+// (SideNav) takes over. It stacks under the nav's panels and the mobile sheet, never over them.
+interface Props { sections: { id: string; label: string }[] }
+const { sections } = Astro.props;
+---
+<nav class="sec-bar sticky z-[90] bg-bg border-b border-line min-[1440px]:hidden" aria-label="On this page">
+  <div class="wrap">
+    <ul class="sec-bar-list list-none flex gap-6 overflow-x-auto">
+      {sections.map((s) => (
+        <li class="shrink-0"><a href={`#${s.id}`} data-secbar={s.id} class="block py-3 font-mono text-mono-sm uppercase no-underline whitespace-nowrap text-text-secondary hover:text-text">{s.label}</a></li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<style is:global>
+  .sec-bar { top: 56px; }
+  .sec-bar-list { scrollbar-width: none; }
+  .sec-bar-list::-webkit-scrollbar { display: none; }
+  .sec-bar a[aria-current='true'] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  .sec-bar a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  /* Anchors land below the nav (56px) and this bar (46px). */
+  @media (max-width: 1439px) { html.has-secbar main [id] { scroll-margin-top: 112px; } }
+</style>
+
+<script>
+  // Underline the section in view and keep its link visible inside the bar.
+  document.documentElement.classList.add('has-secbar');
+  const list = document.querySelector<HTMLElement>('.sec-bar-list');
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-secbar]')].map((a) => [a.dataset.secbar!, a]));
+  const targets = [...links.keys()].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+  function current() {
+    if (!list || !list.offsetParent) return;
+    let cur: string | null = null;
+    for (const t of targets) if (t.getBoundingClientRect().top <= 140) cur = t.id;
+    links.forEach((a, id) => {
+      const on = id === cur;
+      if (on && a.getAttribute('aria-current') !== 'true') list.scrollTo({ left: a.parentElement!.offsetLeft - 20, behavior: 'smooth' });
+      if (on) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  let ticking = false;
+  addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; current(); }); }, { passive: true });
+  addEventListener('resize', current);
+  current();
+</script>
