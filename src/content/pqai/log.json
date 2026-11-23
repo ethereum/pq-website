@@ -74,7 +74,7 @@
   {
     "id": "log-09",
     "order": 9,
-    "what": "Mike Neuder, “thoughts on pqai27”",
+    "what": "Mike Neuder, HackMD, 15 Nov",
     "result": "Read in full. His brief and his view under Trade-offs are corrected to the fuller reading.",
     "state": "new",
     "url": "https://hackmd.io/@mikeneuder/thoughts-on-pqai27"
@@ -83,7 +83,7 @@
     "id": "log-10",
     "order": 10,
     "what": "Toni Wahrstätter’s summary, 18 Nov",
-    "result": "A public post on X confirms the four attributed views and names a fifth, from Ethlabs. The fifth is held until the first PQAI post is published. The threads he links could not be opened.",
+    "result": "A public post on X confirms the four attributed views. The threads he links could not be opened.",
     "state": "unverified",
     "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
   }

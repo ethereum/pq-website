@@ -189,6 +189,8 @@ const definedTermSetSchema = {
     .hero-title { font-size: 52px; }
     @media (min-width: 1024px) { .hero-title { font-size: calc(var(--c7) / 6.3); } }
     .hero-orbit :global(.orbital-svg) { max-width: min(100%, 480px); }
+    /* "No blocks stopped" sits under the drawing, not at the column's edge. */
+    #before :global(.iso-readout) { width: min(100%, var(--fw)); text-align: center; }
     @media (min-width: 1024px) {
       .hero-orbit :global(.orbital-svg) { max-width: none; width: var(--orbit); }
     }

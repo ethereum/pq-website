@@ -84,8 +84,9 @@ const checked = fmtDate(research.checked, 'long');
   <section class="sec" id="sources" aria-labelledby="h-sources">
     <div class="wrap">
       <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-4 fade-in">Checked {checked}</p>
-      <details class="pq-disclosure fade-in" id="sources-details">
-        <summary><h2 id="h-sources" class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em]">Sources last verified</h2></summary>
+      <h2 id="h-sources" class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-6 fade-in">Sources last verified</h2>
+      <details class="pq-disclosure pq-disclosure-pm fade-in" id="sources-details">
+        <summary class="font-mono text-label font-medium tracking-[0.15em] uppercase"><span class="pm-closed">Show the log</span><span class="pm-open">Hide the log</span></summary>
         <div class="mt-8">
           <p class="font-body-serif text-body text-text-secondary measure mb-[var(--sp-group)]">The PQAI research was first checked on 18 November 2026 and re-opened on 19 and 23 November. Where a source could not be opened, the earlier finding is carried over and marked.</p>
           <RecheckLog />

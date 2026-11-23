@@ -81,7 +81,7 @@
     "layer": "security",
     "title": "Harden now. Commit to PQ without picking a scheme yet.",
     "summary": "Backs hardening and formal verification immediately. Argues that post-quantum and post-AI are separate goals that can pull against each other, and that choosing a signature scheme now closes options.",
-    "detail": "Neuder opposes pivoting Hegotá to a mainly post-quantum fork. He calls PQ and post-AI largely separate goals that may pull against each other, because PQ needs large rewrites. He backs hardening and formal verification now, PQ in 2028 without picking a scheme yet, and shipping Hegotá as committed if FOCIL can be made forward-compatible.",
+    "detail": "Neuder opposes pivoting Hegotá to a mainly post-quantum fork. He calls PQ and post-AI largely separate goals that may pull against each other, because PQ needs large rewrites. He backs hardening and formal verification now, PQ without picking a scheme yet, and shipping Hegotá as committed if FOCIL can be made forward-compatible.",
     "url": "https://hackmd.io/@mikeneuder/thoughts-on-pqai27",
     "status": "Author position, 15 Nov",
     "author": "Mike Neuder",
