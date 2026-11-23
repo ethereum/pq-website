@@ -23,10 +23,12 @@ export async function buildShelves() {
 }
 /** The TL;DR's "Where it stands": each layer at the status of the work that changes it. */
 export async function buildStands() {
-  const { R } = await pqai();
+  const { R, claims } = await pqai();
+  const claimLabel = (id: string) => claims.find((c) => c.id === id)?.data.label;
   return standsFigure([
     { id: 'eip8141', name: 'Accounts' },
     { id: 'eip8483', name: 'Consensus' },
     { id: 'eip8479', name: 'Data' },
-  ].map((l) => ({ ...l, claim: R[l.id].claim, status: R[l.id].status })));
+    { id: 'ethlib', name: 'Code' },
+  ].map((l) => ({ ...l, claim: R[l.id].claim, status: R[l.id].status, claimLabel: claimLabel(R[l.id].claim) })));
 }

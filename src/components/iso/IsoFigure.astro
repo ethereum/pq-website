@@ -69,6 +69,7 @@ for (const s of allStates) {
   for (const p of fig.parts) {
     if (s.hide?.includes(p.id)) continue;
     const m = (s.move?.[p.id] ?? [0, 0, 0]) as V3;
+    if (p.clip === 'floor' && m[2] < 0) continue; // below the floor it is out of sight
     const [dx, dy] = shift(m);
     const b = partBox.get(p.id);
     if (b) bb = [Math.min(bb[0], b[0] + dx), Math.min(bb[1], b[1] + dy), Math.max(bb[2], b[2] + dx), Math.max(bb[3], b[3] + dy)];
@@ -105,6 +106,7 @@ const foot = (w: V3[]) => {
   return face('line', [[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]]).d + 'z';
 };
 const shadows = fig.parts.flatMap((p) => {
+  if (p.clip) return []; // a part rising out of the floor has no shadow on it
   const d = p.faces.filter((f) => f.k === 'sil' && f.w && Math.min(...f.w.map((q) => q[2])) <= 0.01).map((f) => foot(f.w!)).join('');
   return d ? [{ id: p.id, d }] : [];
 });
@@ -163,7 +165,7 @@ const descId = `${uid}-desc`;
 const scoped = `#${uid} .f-left{fill:url(#${uid}-hv)}#${uid} .f-right{fill:url(#${uid}-dt)}#${uid} .iso-shadow{fill:url(#${uid}-sh)}` +
   `#${uid} .lit .f-left,#${uid} .lit .f-right{fill:currentColor}#${uid} .ctx:not(.hov):not(.lit) .f-left,#${uid} .ctx:not(.hov):not(.lit) .f-right{fill:var(--bg)}`;
 ---
-<figure class:list={['iso-fig', cls, { 'iso-still': still, 'iso-compact': compact }]} data-iso={name} data-fig={interactive ? JSON.stringify(data) : undefined} tabindex={interactive ? 0 : undefined} aria-describedby={interactive ? descId : undefined} style={`--fw: ${fw}px; --k: ${r2(k * 1000) / 1000}`}>
+<figure class:list={['iso-fig', cls, { 'iso-still': still, 'iso-compact': compact }]} data-iso={name} data-fig={interactive ? JSON.stringify(data) : undefined} tabindex={interactive ? 0 : undefined} aria-describedby={interactive ? descId : undefined} style={`--fw: ${fw}px; --k: ${r2(k * 1000) / 1000}; --px: ${r2(1.25 * k * 1000) / 1000}`}>
   <div class="iso-box">
     <svg class="iso-svg" id={uid} viewBox={viewBox} role="img" aria-label={fig.title} preserveAspectRatio="xMidYMid meet">
       <style set:html={scoped} />
@@ -246,7 +248,8 @@ const scoped = `#${uid} .f-left{fill:url(#${uid}-hv)}#${uid} .f-right{fill:url(#
      runtime sets --px to 1px in user units at the drawn size. */
   .iso-svg .f-draw { stroke-dasharray: 1 1; vector-effect: none; stroke-width: var(--px, 0.2); }
   .iso-svg .f-draw.rail { stroke-width: calc(var(--px, 0.2) * 0.75); }
-  .iso-fig[data-iso='gates'] .f-draw { stroke-width: calc(var(--px, 0.2) * 2.6); }
+  /* The gates plan traces dependency rails over the thin base rails: draw them at 1.5px. */
+  .iso-fig[data-iso='gates'] .f-draw { stroke-width: calc(var(--px, 0.2) * 1.2); }
   /* Pattern contents and the floor. */
   .iso-svg .p-bg { fill: var(--bg); }
   .iso-svg .p-ln, .iso-svg .p-sh { stroke: var(--text-secondary); fill: none; vector-effect: none; }
@@ -264,7 +267,7 @@ const scoped = `#${uid} .f-left{fill:url(#${uid}-hv)}#${uid} .f-right{fill:url(#
   /* A lit part is solid ink; its inner edges are drawn in the background colour across it. */
   .iso-part.lit .f-top, .iso-part.lit .f-left, .iso-part.lit .f-right, .iso-part.lit .f-ring { fill: currentColor; }
   .iso-part.lit path { stroke: var(--bg); }
-  .iso-part.lit .f-sil, .iso-part.lit .f-shackle, .iso-part.lit .f-draw, .iso-part.lit .f-line { stroke: currentColor; }
+  .iso-part.lit .f-sil, .iso-part.lit .f-shackle, .iso-part.lit .f-draw, .iso-part.lit .f-line, .iso-part.lit .f-dash { stroke: currentColor; }
   /* After a figure has played: one small replay icon in its top right corner. */
   .iso-replay { position: absolute; top: 0; right: 0; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; background: none; border: 0; color: var(--text-secondary); opacity: 0; visibility: hidden; cursor: pointer; transition: opacity 0.3s, visibility 0.3s; }
   .iso-fig.played .iso-replay { opacity: 1; visibility: visible; }

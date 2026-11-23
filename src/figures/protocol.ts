@@ -1,42 +1,58 @@
-// /transition/ header: three plates (accounts, consensus, data) on a base plate (code), each with its
-// lock on a ledge. Playing it separates the layers and lifts each lock in turn as it is swapped.
-import { box, lock, corners, type V3 } from '../lib/iso';
-import { up, type Figure, type Part, type State } from './types';
+// /transition/ header (round 7 redraw): the protocol as a building section of four floors, code at the
+// bottom, then data, consensus and accounts. Each floor holds its object: a rack unit (code), cells
+// (data), vote tiles (consensus), a cabinet (accounts). Playing it gives each floor its new part in
+// turn, top first: the old one slides out along x, the new one slides in from the other side. The chain
+// runs past the building's foot the whole time.
+import { box, tileGrid, type Face, type V3 } from '../lib/iso';
+import { block, link, trainXs, trainRails, rackUnit, cabinet } from '../lib/iso-objects';
+import { type Figure, type Part, type State } from './types';
 
-const layers = [
-  { id: 'code', s: 40, h: 3, name: 'Code', lock: 'Code: hardened and formally verified' },
-  { id: 'data', s: 33, h: 2.2, name: 'Data: KZG', lock: 'Data: the KZG lock is swapped' },
-  { id: 'consensus', s: 26, h: 2.2, name: 'Consensus: BLS', lock: 'Consensus: the BLS lock is swapped' },
-  { id: 'accounts', s: 19, h: 2.2, name: 'Accounts: ECDSA', lock: 'Accounts: the ECDSA lock is swapped' },
+const W = 6, D = 5, T = 0.4, STOREY = 2.8;
+const floors = [
+  { id: 'code', name: 'Code', obj: (x: number, z: number) => rackUnit(x, D - 2, z, 2.2, 1.6, 0.6), what: 'hardened and formally verified' },
+  { id: 'data', name: 'Data', obj: (x: number, z: number) => tileGrid(x, D - 1.8, z, 3, 2, 0.7, 0.25), what: 'KZG replaced by hash-based commitments' },
+  { id: 'consensus', name: 'Consensus', obj: (x: number, z: number) => [...tileGrid(x, D - 2, z, 2, 2, 0.8, 0.15), ...box(x + 0.15, D - 1.85, z + 0.15, 0.5, 0.5, 0.35)], what: 'BLS replaced by hash-based signatures' },
+  { id: 'accounts', name: 'Accounts', obj: (x: number, z: number) => cabinet(x, D - 1.8, z, 1.8, 1.4, 1.2, 2, true), what: 'ECDSA replaced by a post-quantum scheme' },
 ];
-const plates: Part[] = [];
-const locks: Part[] = [];
-let z = 0;
-layers.forEach((l, i) => {
-  plates.push({ id: l.id, faces: box(0, 0, z, l.s, l.s, l.h), label: l.name });
-  const lz = z + l.h;
-  const next = layers[i + 1]?.s ?? 0;
-  const lx = next + (l.s - next) / 2 - 2.2; // on the front ledge, beside the plate above
-  locks.push({ id: `${l.id}-lock`, faces: lock(lx, l.s * 0.42, lz), label: l.name });
-  z = lz + 1.2;
+const OX = W - 2.8; // each object stands near its floor's open front corner, so it shows below the floor above
+const AWAY = 5; // how far an object slides to leave, or to arrive
+const zf = (i: number) => i * STOREY;
+const TX = trainXs(5, -4, 0.9);
+const TY = D + 1.2;
+const ride = (k: number) => Object.fromEntries(TX.map((_, i) => [`t${i}`, [k * 0.8, 0, 0] as V3]));
+
+const parts: Part[] = [
+  { id: 'rails', faces: [trainRails(-5.5, W + 5, TY)], ctx: true },
+  // Posts at the three back corners: the section is cut open at the front.
+  { id: 'posts', faces: [box(0, 0, 0, 0.2, 0.2, zf(3) + T), box(W - 0.2, 0, 0, 0.2, 0.2, zf(3) + T), box(0, D - 0.2, 0, 0.2, 0.2, zf(3) + T)].flat(), ctx: true },
+];
+floors.forEach((f, i) => {
+  parts.push({ id: f.id, faces: box(0, 0, zf(i), W, D, T), label: f.name });
+  parts.push({ id: `${f.id}-new`, faces: f.obj(OX, zf(i) + T), label: `${f.name}: ${f.what}` });
+  parts.push({ id: `${f.id}-old`, faces: f.obj(OX, zf(i) + T), label: `${f.name}: today` });
 });
-const apart: Record<string, V3> = { data: up(6), 'data-lock': up(6), consensus: up(12), 'consensus-lock': up(12), accounts: up(18), 'accounts-lock': up(18) };
-const swap = (id: string, label: string): State => ({ label, move: { ...apart, [`${id}-lock`]: up((apart[`${id}-lock`]?.[2] ?? 0) + 4) }, lit: [`${id}-lock`], ms: 600 });
+TX.forEach((x, i) => parts.push({ id: `t${i}`, faces: [...block(x, TY), ...(i < TX.length - 1 ? [link(x, TY, 0.9)] : [])] as Face[], steady: true, ctx: true, label: 'The chain keeps running' }));
+
+const order = ['accounts', 'consensus', 'data', 'code'];
+const at = (k: number): State => {
+  const move: Record<string, V3> = { ...ride(k) };
+  const hide: string[] = [];
+  order.forEach((id, j) => {
+    if (j < k) { move[`${id}-old`] = [AWAY, 0, 0]; hide.push(`${id}-old`); }
+    else { move[`${id}-new`] = [-AWAY, 0, 0]; hide.push(`${id}-new`); }
+  });
+  const f = floors.find((x) => x.id === order[k - 1]);
+  return { label: f ? `${f.name}: ${f.what}` : 'Four layers, one building', move, hide, lit: k ? [`${order[k - 1]}-new`] : [], ms: 650 };
+};
 
 export const protocol: Figure = {
   name: 'protocol',
   size: 'L',
-  focus: 'accounts-lock',
-  caption: 'Three locks to change, and the code to harden.',
-  status: { brief: 'priorities', label: 'Published target: December 2029' },
-  title: 'The protocol and its locks',
-  desc: 'Ethereum drawn as three stacked plates, accounts, consensus and data, on a base plate for code, each carrying a lock. Playing it separates the plates layer by layer, then lifts each lock out in turn as it is swapped.',
-  parts: [...plates, ...locks],
-  bounds: corners(0, 0, 0, 40, 40, z + 4 + 16),
-  rest: { label: 'The protocol: three layers on a base of code, each with its lock', lit: ['accounts-lock'] },
-  preview: { label: 'Apart, layer by layer', move: Object.fromEntries(Object.entries(apart).map(([k, v]) => [k, up(v[2] / 3)])) },
-  play: [
-    { label: 'Apart, layer by layer', move: apart, ms: 700 },
-    ...[...layers].reverse().map((l) => swap(l.id, l.lock)),
-  ],
+  unit: 1,
+  focus: 'accounts-old',
+  title: 'Four layers, each getting a new part',
+  desc: 'A building section of four floors: code at the bottom, then data, consensus and accounts on top. Each floor holds its object: a rack unit for code, a grid of cells for data, vote tiles for consensus, a cabinet for accounts. A train of blocks, the chain, runs past the foot of the building. Playing it gives each floor its new part in turn, accounts first: the old object slides out along one side while the new one slides in from the other. The chain never stops.',
+  parts,
+  rest: at(0),
+  play: [1, 2, 3, 4].map(at),
 };

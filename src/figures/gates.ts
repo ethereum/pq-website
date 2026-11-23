@@ -1,74 +1,105 @@
-// /roadmap/, "What has to be proven": nine arches along a path that splits into two tracks and rejoins
-// at two plinths, Readiness and Full capacity. Built from gates.json and ends.json at build time.
-// Selecting a gate (here or in the graph below) lights its arch and draws its dependency path back to
-// the start. Named states are the gate ids (g1 ... g9).
-import { box, line, disc, corners, type V3 } from '../lib/iso';
+// /roadmap/, "What has to be proven" (round 7 redraw): a plan on the floor. Rails leave one station,
+// split into tracks, and rejoin at two platforms, Readiness and Full capacity. Each gate is a gantry over
+// the rails; dependencies are rail branches on the floor, never lines in the air. Built from gates.json
+// and ends.json at build time. Selecting a gate (here or in the graph below) lights its gantry and draws
+// its dependency rails back to the start, one segment at a time. Named states are the gate ids.
+// The gate data has no kinds (specification, implementation, proof, decision), so every gantry has one
+// shape; the PR asks whether to add kinds.
+import { box, line, type Face, type V3 } from '../lib/iso';
+import { gantry } from '../lib/iso-objects';
 import { type Figure, type Part, type State } from './types';
 
 export type GateIn = { id: string; n: number; title: string; track: string; deps: string[] };
 export type EndIn = { id: string; title: string; deps: string[] };
+
+const COL = 4; // x between dependency columns
+const GAUGE = 0.6;
+const LANE: Record<string, number> = { consensus: 0, data: 4, shared: 7, accounts: 7 };
 
 export function gatesFigure(gates: GateIn[], ends: EndIn[]): Figure {
   const byId = Object.fromEntries(gates.map((g) => [g.id, g]));
   const depth: Record<string, number> = {};
   const d = (id: string): number => (depth[id] ??= byId[id].deps.length ? 1 + Math.max(...byId[id].deps.map(d)) : 0);
   gates.forEach((g) => d(g.id));
-  // Tracks run along x: consensus at the back, accounts at the front, shared and data between.
-  const lane: Record<string, number> = { consensus: 0, shared: 9, data: 9, accounts: 18 };
-  const pos: Record<string, V3> = {};
+  // Where each gate stands on the plan: x by depth, y by track; two gates in one slot sit either side.
+  const pos: Record<string, [number, number]> = {};
   const slots: Record<string, string[]> = {};
-  gates.forEach((g) => (slots[`${depth[g.id]}:${lane[g.track]}`] ??= []).push(g.id));
+  gates.forEach((g) => (slots[`${depth[g.id]}:${LANE[g.track]}`] ??= []).push(g.id));
   Object.values(slots).forEach((ids) => ids.forEach((id, k) => {
-    const g = byId[id];
-    pos[id] = [8 + depth[id] * 11, lane[g.track] + (k - (ids.length - 1) / 2) * 6, 0];
+    pos[id] = [COL * (depth[id] + 1), LANE[byId[id].track] + (k - (ids.length - 1) / 2) * 3];
   }));
-  const maxD = Math.max(...Object.values(depth));
-  ends.forEach((e, k) => (pos[e.id] = [8 + (maxD + 1) * 11 + k * 3, 4 + k * 10, 0]));
-  const START: V3 = [-3, 9, 0];
+  ends.forEach((e) => {
+    const deps = e.deps.map((p) => pos[p]);
+    pos[e.id] = [COL * (Math.max(...e.deps.map((p) => depth[p])) + 2), deps.reduce((a, p) => a + p[1], 0) / deps.length];
+  });
+  const START: [number, number] = [0, (LANE.consensus + LANE.accounts) / 2];
+  const P = (id: string) => (id === 'start' ? START : pos[id]);
+  const isEnd = (id: string) => ends.some((e) => e.id === id);
   const edges: [string, string][] = [
     ...gates.filter((g) => !g.deps.length).map((g) => ['start', g.id] as [string, string]),
     ...gates.flatMap((g) => g.deps.map((p) => [p, g.id] as [string, string])),
     ...ends.flatMap((e) => e.deps.map((p) => [p, e.id] as [string, string])),
   ];
-  const P = (id: string): V3 => (id === 'start' ? START : pos[id]);
-  const seg = ([a, b]: [string, string]) => line([P(a)[0] + 0.6, P(a)[1], 0.05], [P(b)[0] + 0.6, P(b)[1], 0.05]);
+  // Each edge runs along x, turns along y, and runs along x into its gate: the turn sits just after
+  // the gate it leaves, or just before a platform, so branches stay apart.
+  const route = ([a, b]: [string, string]): V3[] => {
+    const [ax, ay] = P(a), [bx, by] = P(b);
+    const xm = isEnd(b) ? bx - 1.6 : ax + 1.6;
+    return ([[ax, ay], [xm, ay], [xm, by], [bx, by]] as [number, number][]).map(([x, y]) => [x, y, 0] as V3);
+  };
+  // Two rails, GAUGE apart, along a route.
+  const railsOn = (pts: V3[]) => [-1, 1].map((s) => {
+    let d = '';
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [p, q] = [pts[i], pts[i + 1]];
+      if (p[0] === q[0] && p[1] === q[1]) continue;
+      const alongX = p[1] === q[1];
+      const o: V3 = alongX ? [0, (s * GAUGE) / 2, 0] : [(s * GAUGE) / 2, 0, 0];
+      d += line([p[0] + o[0], p[1] + o[1], 0], [q[0] + o[0], q[1] + o[1], 0]);
+    }
+    return d;
+  }).join('');
   const eid = ([a, b]: [string, string]) => `e-${a}-${b}`;
-  // An arch across the path: posts either side of the track, a lintel on top.
-  const arch = ([x, y]: V3) => [...box(x, y - 2.6, 0, 1.2, 1.2, 4.6), ...box(x, y + 1.4, 0, 1.2, 1.2, 4.6), ...box(x, y - 2.6, 4.6, 1.2, 5.2, 1.1)];
-  // Everything a gate depends on, back to the start.
-  const upstream = (id: string): Set<string> => {
-    const out = new Set<string>([id]);
-    const walk = (k: string) => (byId[k]?.deps ?? []).forEach((p) => { out.add(p); walk(p); });
-    walk(id);
+  // Everything a gate depends on, back to the start, as edges in the order they draw: nearest first.
+  const back = (id: string): string[] => {
+    const out: string[] = [];
+    const queue = [id];
+    const seen = new Set<string>();
+    while (queue.length) {
+      const k = queue.shift()!;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const deps = byId[k]?.deps ?? [];
+      (deps.length ? deps : ['start']).forEach((p) => { out.push(eid([p, k])); if (p !== 'start') queue.push(p); });
+    }
     return out;
   };
-  const traced = (ids: Set<string>) => Object.fromEntries(edges.map((e) => [eid(e), (e[0] === 'start' ? ids.has(e[1]) : ids.has(e[0]) && ids.has(e[1])) ? 1 : 0]));
   const none = Object.fromEntries(edges.map((e) => [eid(e), 0]));
-  const sel = (id: string): State => ({ label: `G${byId[id].n}: ${byId[id].title}`, lit: [`arch-${id}`], draw: traced(upstream(id)), ms: 450 });
-  const solids: (Part & { at: V3 })[] = [
-    ...gates.map((g) => ({ id: `arch-${g.id}`, faces: arch(pos[g.id]), label: `G${g.n}: ${g.title}`, at: pos[g.id] })),
-    ...ends.map((e) => ({ id: `end-${e.id}`, faces: box(pos[e.id][0], pos[e.id][1] - 2, 0, 4, 4, 3), label: e.title, at: pos[e.id] })),
-    { id: 'start', faces: disc(START[0], START[1], 0, 1.6, 0.6), label: 'Today', at: START },
+  const sel = (id: string): State => {
+    const seq = back(id);
+    return { label: `G${byId[id].n}: ${byId[id].title}`, lit: [`arch-${id}`], draw: { ...none, ...Object.fromEntries(seq.map((e) => [e, 1])) }, drawSeq: seq, ms: 300 };
+  };
+  const solids: (Part & { at: [number, number] })[] = [
+    ...gates.map((g) => ({ id: `arch-${g.id}`, faces: gantry(pos[g.id][0] - 0.12, pos[g.id][1], 1.4, 1.6, 0.24), label: `G${g.n}: ${g.title}`, at: pos[g.id] })),
+    ...ends.map((e) => ({ id: `end-${e.id}`, faces: box(pos[e.id][0], pos[e.id][1] - 1.2, 0, 2, 2.4, 0.5), label: e.title, at: pos[e.id] })),
+    { id: 'start', faces: box(-1.8, START[1] - 1, 0, 1.6, 2, 0.5), label: 'Today: the station', at: START },
   ].sort((a, b) => a.at[0] + a.at[1] - (b.at[0] + b.at[1]));
   const order = [...gates].sort((a, b) => a.n - b.n);
   return {
     name: 'gates',
     size: 'L',
+    unit: 1,
     readout: {},
-  focus: 'arch-g1',
-    caption: 'After today nothing has a date: each gate waits on the ones before it.',
-    status: { claim: 'reference', label: 'Editorial synthesis, not an official sequence' },
+    focus: 'arch-g1',
     title: 'What has to be proven: nine gates on two tracks',
-    desc: `A path leaves the start and splits into two tracks through nine arches, one per gate, rejoining at two plinths, ${ends.map((e) => e.title).join(' and ')}. Selecting a gate lights its arch and draws the path of gates it depends on back to the start. Playing it walks through the gates in order.`,
+    desc: `A plan on the floor. Rails leave one station and split into tracks through nine gantries, one per gate, and rejoin at two platforms, ${ends.map((e) => e.title).join(' and ')}. Each dependency is a rail branch on the floor. Selecting a gate lights its gantry and draws the rails of the gates it depends on back to the station, one segment at a time. Playing it walks through the gates in order.`,
     parts: [
-      { id: 'paths', faces: [{ k: 'line', d: edges.map(seg).join('') }] },
-      ...edges.map((e) => ({ id: eid(e), faces: [{ k: 'draw' as const, d: seg(e) }] })),
+      { id: 'rails', faces: [{ k: 'detail', cls: 'rail', d: edges.map((e) => railsOn(route(e))).join('') } as Face] },
+      ...edges.map((e): Part => ({ id: eid(e), faces: [{ k: 'draw', d: railsOn(route(e)) }] })),
       ...solids.map(({ at: _at, ...p }) => p),
     ],
-    bounds: [...Object.values(pos).flatMap((p) => corners(p[0], p[1] - 3, 0, 4, 6, 7)), ...corners(START[0] - 2, START[1] - 2, 0, 4, 4, 1)],
     rest: { label: 'Nine gates to readiness and full capacity', draw: none },
-    preview: { label: 'Hover an arch for its gate', draw: none },
-    play: order.map((g) => ({ ...sel(g.id), ms: 340 })),
+    play: order.map((g) => sel(g.id)),
     named: Object.fromEntries(gates.map((g) => [g.id, sel(g.id)])),
   };
 }
