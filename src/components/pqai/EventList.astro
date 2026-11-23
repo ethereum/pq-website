@@ -3,6 +3,9 @@ import BriefChip from './BriefChip.astro';
 import { ordered, type PqEvent } from '../../lib/pqai';
 interface Props { entries?: PqEvent[] }
 const events = Astro.props.entries ?? (await ordered('events'));
+// This site's own pages (the Cambridge workshop) open here, by path; the rest in a new tab.
+const own = (u: string) => u.replace(/^https:\/\/pq\.ethereum\.org(?=\/)/, '');
+const ext = (u: string) => !own(u).startsWith('/');
 ---
 <ul class="list-none border-t-2 border-text">
   {events.map((e) => (
@@ -10,7 +13,7 @@ const events = Astro.props.entries ?? (await ordered('events'));
       <span class="font-mono text-mono-sm font-medium uppercase">{e.data.when}</span>
       <span class="font-mono text-mono-xs uppercase text-text-secondary">{e.data.state}</span>
       <div>
-        <a href={e.data.url} target="_blank" rel="noopener" class="font-body-serif text-[17px] leading-[1.4] font-semibold">{e.data.title}</a>
+        <a href={own(e.data.url)} target={ext(e.data.url) ? '_blank' : undefined} rel={ext(e.data.url) ? 'noopener' : undefined} class="font-body-serif text-[17px] leading-[1.4] font-semibold">{e.data.title}</a>
         <p class="font-body-serif text-[15px] leading-[1.65] text-text-secondary mt-1">{e.data.text}</p>
       </div>
       <span><BriefChip id={e.data.ref} /></span>

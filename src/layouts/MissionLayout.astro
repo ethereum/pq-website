@@ -7,7 +7,6 @@ import Footer from '../components/Footer.astro';
 import SideNav from '../components/SideNav.astro';
 import SectionBar from '../components/SectionBar.astro';
 import BriefDialog from '../components/pqai/BriefDialog.astro';
-import { LAST_UPDATED_DISPLAY } from '../config/site';
 
 interface Props {
   title: string;
@@ -32,7 +31,6 @@ const { title, description, activeNav, sections = [], structuredData, noindex = 
 
   <main id="main-content">
     <slot />
-    <div class="wrap pt-12 pb-16"><p class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary fade-in">Last updated: {LAST_UPDATED_DISPLAY}</p></div>
   </main>
 
   <hr />
