@@ -6,6 +6,7 @@
     "label": "7 Sep",
     "claim": "target",
     "title": "A target enters the roadmap.",
+    "key": "2029 target published",
     "text": "EF Protocol publishes a December 2029 target for quantum resistance across execution, consensus and data, plus a minimum viable contingency.",
     "refs": [
       "priorities"
@@ -45,6 +46,7 @@
     "label": "10 to 12 Oct",
     "claim": "session",
     "title": "Cambridge: the research community meets.",
+    "key": "Cambridge workshop",
     "text": "The second Post-Quantum Research Workshop. Attendee notes record 2029 named repeatedly as the migration target, and AI-driven cryptanalysis raised as a threat alongside quantum.",
     "refs": [
       "cambridge26",
@@ -58,6 +60,7 @@
     "label": "3 Nov",
     "claim": "session",
     "title": "Mumbai: the transition takes the main stage.",
+    "key": "Devcon 8 keynote",
     "text": "Justin Drake's Devcon 8 keynote on the post-quantum transition, three weeks after Cambridge.",
     "refs": [
       "devcon"
@@ -94,6 +97,7 @@
     "label": "12 Nov",
     "claim": "decision",
     "title": "The first concrete scope changes.",
+    "key": "First PQ scope for Hegotá",
     "text": "ACDC #191: 8483 proposed for Hegotá, Quick Slots declined, BLS-only decoupled consensus abandoned. PQ Gasper versus PQ decoupled consensus stays open.",
     "refs": [
       "acdc191",
@@ -158,6 +162,7 @@
     "label": "19 Nov",
     "claim": "session",
     "title": "Hegotá scope goes to the client teams.",
+    "key": "ACDE #249 on Hegotá scope",
     "text": "ACDE #249 looks at five scope options for Hegotá, from a normal fork to a minimal post-quantum one, and asks client teams for written positions. The FOCIL decision moves to the consensus call. A native leanSPHINCS proposal on top of Frames is to be written for the next call.",
     "refs": [
       "acde249"
@@ -184,6 +189,7 @@
     "claim": "checkpoint",
     "future": true,
     "title": "The published target is reassessed.",
+    "key": "Scheduled reassessment",
     "text": "EF Protocol treats December 2029 as fixed until January 2027, when quantum progress is reviewed with outside experts.",
     "refs": [
       "priorities"

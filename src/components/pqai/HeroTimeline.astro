@@ -1,126 +1,194 @@
 ---
-// Linear timeline, September 2026 to January 2030. Draws once; respects reduced motion.
-import { getCollection } from 'astro:content';
+// The homepage timeline: one line, two scales joined at today.
+//   So far (left, about 55%): from the first record entry to the build date, to scale. Entries with a
+//   `key` label in chronology.json are marked and labeled; the rest are small ticks.
+//   Ahead (right, about 45%): the dated events still to come (events.json), then the scheduled
+//   checkpoints from the record, then a dotted undated stretch, ending at the published target.
+// Everything is read at build time, so a date that passes moves into "So far" on the next build.
+// Labels alternate above and below the line; a small script moves a label to a second row if it would
+// touch its neighbor. Below 768px the same data is a vertical list in two groups.
 import ClaimMark from './ClaimMark.astro';
-import { pqai, nextEvent } from '../../lib/pqai';
+import { ordered, isoFromWhen, fmtDate } from '../../lib/pqai';
 import { ETH_LINE } from '../../lib/glyphs';
 
-interface Props { ariaLabel: string }
-const { ariaLabel } = Astro.props;
+const today = new Date().toISOString().slice(0, 10);
+const chronology = await ordered('chronology');
+const events = await ordered('events');
+const dates = await ordered('dates');
 
-const { chronology } = await pqai();
-const raw = (await getCollection('timeline')).sort((a, b) => a.data.order - b.data.order).map((t) => t.data);
-// The `next` entry is not written by hand: at build time it becomes the first dated event still ahead
-// (src/content/pqai/events.json), so the legend never shows a call that has already happened.
-const buildDay = new Date().toISOString().slice(0, 10);
-const lastUpdated = raw.find((t) => t.kind === 'today')!.date;
-const upcoming = await nextEvent(buildDay > lastUpdated ? buildDay : lastUpdated);
-const items = raw.flatMap((t) => {
-  if (!t.next) return [t];
-  if (!upcoming) return [];
-  return [{ ...t, date: upcoming.date, label: `Next: ${upcoming.title}`, when: `${upcoming.when.replace(/^About /, 'About ')}.`, text: upcoming.text }];
-});
-const at = (kind: string) => items.find((t) => t.kind === kind)!;
+type Point = { date: string; when: string; label?: string; claim: string };
+const short = (when: string) => when.replace(/^About /, 'About ').replace(/ \d{4}$/, '');
 
-const t0 = Date.UTC(2026, 8, 1);
-const t1 = Date.UTC(2030, 0, 31);
-const x = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  return ((Date.UTC(y, m - 1, d) - t0) / (t1 - t0)) * 100;
-};
-const today = at('today');
-const check = at('checkpoint');
-const target = at('target');
-const note = at('note');
-const record = at('record');
-const years = ['2027', '2028', '2029', '2030'];
-const ticks = chronology.filter((c) => !c.data.future).map((c) => x(c.data.date));
-const legend = items.filter((t) => t.when && t.text);
+// So far: every record entry on or before today, plus dated events that have passed and have no entry.
+const past: Point[] = chronology
+  .filter((c) => c.data.date <= today)
+  .map((c) => ({ date: c.data.date, when: c.data.label, label: c.data.key, claim: c.data.claim }));
+for (const e of events) {
+  const d = isoFromWhen(e.data.when);
+  if (d && d <= today && !past.some((p) => p.date === d)) past.push({ date: d, when: short(e.data.when), claim: 'session' });
+}
+past.sort((a, b) => a.date.localeCompare(b.date));
 
-// The enlarged strip: September to November 2026, where every dated event so far falls.
-const label = ariaLabel.replace('{next}', upcoming ? `the next scheduled event, ${upcoming.title}, on ${upcoming.when.replace(/^About /, 'about ')}` : 'no scheduled event yet');
-const keys = items.filter((t) => t.kind === 'key' && t.date <= '2026-11-30');
-const z0 = Date.UTC(2026, 8, 1);
-const z1 = Date.UTC(2026, 10, 30);
-const zx = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  return ((Date.UTC(y, m - 1, d) - z0) / (z1 - z0)) * 100;
-};
-const short = (when = '') => when.replace(/ 2026\.?$/, '');
+// Ahead: dated events still to come, then record checkpoints on other dates.
+const ahead: Point[] = events
+  .map((e) => ({ e, d: isoFromWhen(e.data.when) }))
+  .filter(({ e, d }) => d && d > today && e.data.state !== 'Held')
+  .map(({ e, d }) => ({ date: d!, when: short(e.data.when), label: e.data.short ?? e.data.title, claim: 'checkpoint' }));
+for (const c of chronology) {
+  if (c.data.date > today && c.data.key && !ahead.some((a) => a.date === c.data.date)) ahead.push({ date: c.data.date, when: c.data.label, label: c.data.key, claim: c.data.claim });
+}
+ahead.sort((a, b) => a.date.localeCompare(b.date));
+const target = dates.find((d) => d.data.state === 'Target')!.data;
+
+// Positions, in % of the line's width.
+const SPLIT = 55;
+const t0 = Date.parse(past[0].date);
+const tNow = Date.parse(today);
+const xPast = (d: string) => ((Date.parse(d) - t0) / Math.max(1, tNow - t0)) * SPLIT;
+const A0 = SPLIT + 4.5;
+const A1 = 80;
+const xAhead = (i: number) => (ahead.length > 1 ? A0 + (i * (A1 - A0)) / (ahead.length - 1) : A0);
+const UNDATED = [A1 + 2.5, 97];
+const todayLabel = `Today, ${fmtDate(today)}`;
+
+type Label = { x: number; date: string; text: string; align: 'start' | 'end' | 'center'; pin: boolean };
+const labels: Label[] = [
+  ...past.filter((p) => p.label).map((p) => ({ x: xPast(p.date), date: p.when, text: p.label!, align: 'start' as const, pin: true })),
+  { x: SPLIT, date: todayLabel, text: '', align: 'start', pin: false },
+  ...ahead.map((a, i) => ({ x: xAhead(i), date: a.when, text: a.label!, align: 'start' as const, pin: true })),
+  { x: (UNDATED[0] + UNDATED[1]) / 2, date: '', text: 'Undated: forks and gates', align: 'center', pin: false },
+  { x: 100, date: target.when, text: target.key ?? target.text, align: 'end', pin: true },
+];
+
+const ariaLabel = [
+  `Timeline. So far, to scale from ${fmtDate(past[0].date)} to today, ${fmtDate(today)}:`,
+  past.filter((p) => p.label).map((p) => `${p.when}, ${p.label}`).join('; ') + '.',
+  'Ahead:',
+  ahead.map((a) => `${a.when}, ${a.label}`).join('; ') + '.',
+  `Then undated forks and gates, ending at ${target.when}, ${target.key ?? target.text}.`,
+].join(' ');
 ---
 
-<div class="hero-tl pq-draw" role="img" aria-label={label}>
-  <div class="past" style={`width:${x(today.date)}%`}></div>
-  <div class="future" style={`left:${x(today.date)}%;width:${x(target.date) - x(today.date)}%`}></div>
-  {years.map((y) => <span class="yr" style={`left:${x(`${y}-01-01`)}%`}>{y}</span>)}
-  {ticks.map((p) => <span class="tick" style={`left:${p}%`}></span>)}
-  <span class="today" style={`left:${x(today.date)}%`}></span>
-  <span class="lab italic" style="left:0;top:66px">{record.label}</span>
-  <span class="lab" style={`left:calc(${x(today.date)}% + 8px);top:146px`}><b>{today.when}</b>{today.label}</span>
-  <span class="mk" style={`left:${x(check.date)}%;animation-delay:1.3s`}><ClaimMark claim="checkpoint" /></span>
-  <span class="lab" style={`left:calc(${x(check.date)}% + 10px);top:22px`}><b>{check.when?.replace(/\.$/, '')}</b>{check.label}</span>
-  <span class="mk eth" style={`left:${x(target.date)}%;animation-delay:1.65s`}><svg viewBox="0 0 256 417" aria-hidden="true" set:html={ETH_LINE} /></span>
-  <span class="lab r" style={`left:calc(${x(target.date)}% - 22px);top:0`}><b>{target.when?.replace(/\.$/, '')}</b>{target.label}</span>
-  <span class="note" style={`left:${x(note.date)}%`}>{note.label}</span>
-</div>
-
-<div class="zoom pq-draw" aria-hidden="true">
-  <div class="z-past" style={`width:${zx(today.date)}%`}></div>
-  <div class="z-future" style={`left:${zx(today.date)}%`}></div>
-  <span class="z-today" style={`left:${zx(today.date)}%`}></span>
-  {keys.map((k, i) => (
+<div class="tl pq-draw" role="img" aria-label={ariaLabel} data-tl>
+  <span class="tl-head" style="left:0">So far</span>
+  <span class="tl-head" style={`left:${A0 - 1.5}%`}>Ahead</span>
+  <div class="tl-seg past" style={`left:0;width:${SPLIT}%`}></div>
+  <div class="tl-seg near" style={`left:${SPLIT + 1.8}%;width:${UNDATED[0] - SPLIT - 1.8}%`}></div>
+  <div class="tl-seg undated" style={`left:${UNDATED[0]}%;width:${UNDATED[1] - UNDATED[0]}%`}></div>
+  {past.filter((p) => !p.label).map((p) => <span class="tl-tick" style={`left:${xPast(p.date)}%`}></span>)}
+  <span class="tl-today" style={`left:${SPLIT}%`}></span>
+  <span class="tl-break" style={`left:calc(${SPLIT}% + 10px)`} aria-hidden="true">//</span>
+  {past.filter((p) => p.label).map((p) => <span class="tl-mk" style={`left:${xPast(p.date)}%`}><ClaimMark claim={p.claim} /></span>)}
+  {ahead.map((a, i) => <span class="tl-mk" style={`left:${xAhead(i)}%`}><ClaimMark claim={a.claim} /></span>)}
+  <span class="tl-mk eth" style="left:100%"><svg viewBox="0 0 256 417" aria-hidden="true" set:html={ETH_LINE} /></span>
+  {labels.map((l, i) => (
     <>
-      <span class="z-mk" style={`left:${zx(k.date)}%;animation-delay:${0.9 + i * 0.12}s`}><ClaimMark claim={k.claim ?? 'reference'} /></span>
-      <span class:list={['z-lab', k.row === 'below' ? 'below' : 'above']} style={`left:calc(${zx(k.date)}% - 6px)`}><b>{short(k.when)}</b>{k.label}</span>
+      {l.pin && <span class="tl-pin" data-pin={i} style={`left:${l.x}%`}></span>}
+      <span class:list={['tl-lab', `al-${l.align}`, i % 2 ? 'b1' : 'a1']} data-lab={i} data-x={l.x} data-align={l.align} style={`left:${l.x}%`}>
+        {l.date && <b>{l.date}</b>}{l.text}
+      </span>
     </>
   ))}
-  <span class="z-cap">Sep to Nov 2026, enlarged</span>
 </div>
 
-<ul class="hero-tl-list list-none text-left">
-  {legend.map((t) => (
-    <li><ClaimMark claim={t.claim ?? 'reference'} /><span><b>{t.when}</b> {t.text}</span></li>
-  ))}
-</ul>
+<div class="tl-list" aria-hidden="true">
+  <div>
+    <p class="tl-list-h">So far</p>
+    <ul>
+      {past.filter((p) => p.label).map((p) => <li><ClaimMark claim={p.claim} /><span><b>{p.when}</b> {p.label}</span></li>)}
+      <li class="now"><span class="dot"></span><span><b>{todayLabel}</b></span></li>
+    </ul>
+  </div>
+  <div>
+    <p class="tl-list-h">Ahead</p>
+    <ul>
+      {ahead.map((a) => <li><ClaimMark claim={a.claim} /><span><b>{a.when}</b> {a.label}</span></li>)}
+      <li class="undated"><span class="dots"></span><span>Undated: forks and gates</span></li>
+      <li><svg class="eth-sm" viewBox="0 0 256 417" aria-hidden="true" set:html={ETH_LINE} /><span><b>{target.when}</b> {target.key ?? target.text}</span></li>
+    </ul>
+  </div>
+</div>
 
 <style>
-  .hero-tl { position: relative; height: 190px; margin-top: 32px; text-align: left; }
-  .past { position: absolute; top: 95px; height: 2px; left: 0; background: var(--text); transform-origin: left; animation: tl-grow 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
-  .future { position: absolute; top: 95.5px; height: 1px; background: repeating-linear-gradient(90deg, var(--text) 0 6px, transparent 6px 12px); animation: tl-wipe 1.1s 0.8s ease-out both; }
-  .yr { position: absolute; top: 108px; transform: translateX(-50%); font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.15em; color: var(--text-secondary); }
-  .yr::before { content: ''; position: absolute; left: 50%; top: -10px; height: 7px; border-left: 1px solid var(--line); }
-  .tick { position: absolute; top: 90px; height: 12px; border-left: 1px solid var(--text); }
-  .today { position: absolute; top: 60px; height: 84px; border-left: 1px solid var(--text); animation: tl-fade 0.3s 0.8s both; }
-  .mk { position: absolute; top: 96px; transform: translate(-50%, -50%); display: grid; place-items: center; width: 14px; height: 14px; background: var(--bg); animation: tl-pop 0.35s both; }
-  .mk :global(svg) { width: 14px; height: 14px; }
-  .mk.eth, .mk.eth :global(svg) { width: 22px; height: 36px; }
-  .lab { position: absolute; max-width: 190px; font-family: 'Source Serif 4', Georgia, serif; font-size: 14px; line-height: 1.3; color: var(--text-secondary); }
-  .lab b { display: block; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text); margin-bottom: 2px; }
-  .lab.r { text-align: right; transform: translateX(-100%); white-space: nowrap; max-width: none; }
-  .note { position: absolute; top: 146px; max-width: 340px; font-family: 'Source Serif 4', Georgia, serif; font-style: italic; font-size: 15px; line-height: 1.4; color: var(--text-secondary); }
-  /* Enlarged strip under the line, aligned to its left end */
-  .zoom { position: relative; width: min(760px, 62%); height: 92px; margin-top: 14px; text-align: left; }
-  .z-past { position: absolute; top: 44px; left: 0; height: 2px; background: var(--text); transform-origin: left; animation: tl-grow 0.9s 0.4s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
-  .z-future { position: absolute; top: 44.5px; right: 0; height: 1px; background: repeating-linear-gradient(90deg, var(--text) 0 4px, transparent 4px 8px); animation: tl-fade 0.3s 1s both; }
-  .z-today { position: absolute; top: 34px; height: 22px; border-left: 1px solid var(--text); animation: tl-fade 0.3s 1s both; }
-  .z-mk { position: absolute; top: 45px; transform: translate(-50%, -50%); display: grid; place-items: center; width: 14px; height: 14px; background: var(--bg); animation: tl-pop 0.35s both; }
-  .z-mk :global(svg) { width: 12px; height: 12px; }
-  .z-lab { position: absolute; white-space: nowrap; font-family: 'Source Serif 4', Georgia, serif; font-size: 14px; line-height: 1.3; color: var(--text-secondary); }
-  .z-lab.above { bottom: calc(100% - 32px); }
-  .z-lab.below { top: 58px; }
-  .z-lab b { display: block; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text); margin-bottom: 1px; }
-  .z-cap { position: absolute; left: 0; top: 60px; white-space: nowrap; font-family: 'Source Serif 4', Georgia, serif; font-style: italic; font-size: 14px; color: var(--text-secondary); }
-  .hero-tl-list { display: none; margin-top: 20px; gap: 10px; }
-  .hero-tl-list li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.45; color: var(--text-secondary); }
-  .hero-tl-list li b { color: var(--text); font-weight: 600; }
-  .hero-tl-list :global(svg) { width: 12px; height: 12px; margin-top: 5px; }
+  /* The line sits at 50% of a fixed-height band; label rows: a1/b1 next to the line, a2/b2 further out. */
+  .tl { --line: 142px; --row: 46px; position: relative; height: 262px; margin-top: 24px; text-align: left; }
+  .tl-head { position: absolute; top: 0; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-secondary); }
+  .tl-seg { position: absolute; top: var(--line); }
+  .tl-seg.past { height: 2px; margin-top: -1px; background: var(--text); transform-origin: left; animation: tl-grow 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+  .tl-seg.near { height: 1px; background: repeating-linear-gradient(90deg, var(--text) 0 6px, transparent 6px 11px); animation: tl-fade 0.4s 0.8s both; }
+  .tl-seg.undated { height: 1px; background: repeating-linear-gradient(90deg, var(--text) 0 1.5px, transparent 1.5px 6px); animation: tl-fade 0.4s 1s both; }
+  .tl-tick { position: absolute; top: calc(var(--line) - 5px); height: 10px; border-left: 1px solid var(--text); }
+  .tl-today { position: absolute; top: calc(var(--line) - 18px); height: 36px; border-left: 1px solid var(--text); animation: tl-fade 0.3s 0.8s both; }
+  .tl-break { position: absolute; top: var(--line); transform: translate(-50%, -52%); padding: 0 3px; background: var(--bg); font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: -0.1em; line-height: 1; color: var(--text); }
+  .tl-mk { position: absolute; top: var(--line); transform: translate(-50%, -50%); display: grid; place-items: center; width: 16px; height: 16px; background: var(--bg); animation: tl-pop 0.35s 0.6s both; }
+  .tl-mk :global(svg) { width: 12px; height: 12px; }
+  .tl-mk.eth { width: 18px; height: 30px; transform: translate(-100%, -50%); }
+  .tl-mk.eth svg { width: 18px; height: 30px; }
+  .tl-pin { position: absolute; border-left: 1px solid var(--text-secondary); opacity: 0.6; top: calc(var(--line) - 22px); height: 14px; }
+  .tl-lab { position: absolute; white-space: nowrap; font-family: 'Source Serif 4', Georgia, serif; font-size: 14px; line-height: 1.3; color: var(--text-secondary); }
+  .tl-lab b { display: block; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text); margin-bottom: 1px; }
+  .tl-lab.al-start { transform: translateX(-6px); }
+  .tl-lab.al-end { transform: translateX(-100%); text-align: right; }
+  .tl-lab.al-center { transform: translateX(-50%); font-style: italic; }
+  .tl-lab.a1 { bottom: calc(100% - var(--line) + 24px); }
+  .tl-lab.a2 { bottom: calc(100% - var(--line) + 24px + var(--row)); }
+  .tl-lab.b1 { top: calc(var(--line) + 24px); }
+  .tl-lab.b2 { top: calc(var(--line) + 24px + var(--row)); }
+  .tl-list { display: none; }
+  .tl-list-h { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 8px; }
+  .tl-list ul { list-style: none; display: grid; gap: 8px; margin: 0 0 20px; }
+  .tl-list li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.45; color: var(--text-secondary); }
+  .tl-list li b { color: var(--text); font-weight: 600; }
+  .tl-list :global(svg) { width: 12px; height: 12px; margin-top: 5px; }
+  .tl-list .eth-sm { width: 12px; height: 19px; margin-top: 2px; }
+  .tl-list .dot { width: 1px; height: 16px; margin: 2px 0 0 6px; border-left: 1px solid var(--text); }
+  .tl-list .dots { height: 1px; width: 14px; margin-top: 11px; background: repeating-linear-gradient(90deg, var(--text) 0 1.5px, transparent 1.5px 4px); }
   @keyframes tl-grow { from { transform: scaleX(0); } }
-  @keyframes tl-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   @keyframes tl-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } }
   @keyframes tl-fade { from { opacity: 0; } }
-  @media (max-width: 760px) {
-    .hero-tl { height: 130px; margin-top: 32px; }
-    .lab, .note, .zoom { display: none; }
-    .hero-tl-list { display: grid; }
+  @media (max-width: 767px) {
+    .tl { display: none; }
+    .tl-list { display: block; margin-top: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tl-seg, .tl-mk, .tl-today { animation: none; }
   }
 </style>
+
+<script>
+  // Place labels so none overlap: walk them left to right and give each the first row, in the order
+  // natural side, other side, natural side further out, other side further out, whose last label ends
+  // before this one starts. Pins stretch from the line to the label.
+  function place(tl: HTMLElement) {
+    const W = tl.clientWidth;
+    if (!W) return;
+    const labs = [...tl.querySelectorAll<HTMLElement>('[data-lab]')];
+    const ends: Record<string, number> = { a1: -Infinity, b1: -Infinity, a2: -Infinity, b2: -Infinity };
+    const GAP = 14;
+    labs.forEach((el, i) => {
+      const w = el.offsetWidth;
+      const x = (Number(el.dataset.x) / 100) * W;
+      const al = el.dataset.align;
+      const left = al === 'end' ? x - w : al === 'center' ? x - w / 2 : x - 6;
+      const order = i % 2 ? ['b1', 'a1', 'b2', 'a2'] : ['a1', 'b1', 'a2', 'b2'];
+      const row = order.find((r) => ends[r] + GAP <= left) ?? order.reduce((m, r) => (ends[r] < ends[m] ? r : m), order[0]);
+      ends[row] = left + w;
+      el.classList.remove('a1', 'a2', 'b1', 'b2');
+      el.classList.add(row);
+      const pin = tl.querySelector<HTMLElement>(`[data-pin="${el.dataset.lab}"]`);
+      if (pin) {
+        const line = parseFloat(getComputedStyle(tl).getPropertyValue('--line'));
+        const rowH = parseFloat(getComputedStyle(tl).getPropertyValue('--row'));
+        const reach = 22 + (row.endsWith('2') ? rowH : 0);
+        pin.style.top = row.startsWith('a') ? `${line - reach}px` : `${line + 9}px`;
+        pin.style.height = `${reach - 9}px`;
+      }
+    });
+  }
+  document.querySelectorAll<HTMLElement>('[data-tl]').forEach((tl) => {
+    const run = () => place(tl);
+    run();
+    document.fonts?.ready.then(run);
+    new ResizeObserver(run).observe(tl);
+  });
+</script>
