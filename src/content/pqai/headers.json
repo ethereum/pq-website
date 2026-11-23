@@ -1,5 +1,5 @@
 [
-  { "id": "transition", "label": "Transition", "title": "The transition", "statement": "Why Ethereum is replacing the cryptography that keeps it honest, what changes in each layer, and where each piece of work stands.", "illustration": "key", "iso": "protocol" },
+  { "id": "transition", "label": "What is changing", "title": "The transition", "statement": "Why Ethereum is replacing the cryptography that keeps it honest, what changes in each layer, and where each piece of work stands.", "illustration": "key", "iso": "protocol" },
   { "id": "roadmap", "label": "Roadmap", "title": "The roadmap", "statement": "One published target, a short list of dates still ahead, and nine things that have to be proven before Ethereum gets there.", "illustration": "proof" },
   { "id": "updates", "label": "Updates", "title": "Updates", "statement": "Every decision, session and position since September 2026, in order, each marked by the kind of claim it is.", "illustration": "merge" },
   { "id": "for-you", "label": "For you", "title": "What it means for you", "statement": "Find yourself below: what the transition changes for you, what to do now, and where to read more.", "illustration": "key", "iso": "groups" },

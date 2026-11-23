@@ -1,16 +1,26 @@
 ---
-// Homepage "Go deeper": one entry per nav destination, two columns from 768px.
-import { getCollection } from 'astro:content';
-const pages = (await getCollection('pages')).sort((a, b) => a.data.order - b.data.order);
-const count = (await getCollection('resources')).length;
+// Homepage "Where to go next": "For you", then the three menu groups with the same names and
+// descriptions as the top bar (src/config/site.ts).
+import { NAV_GROUPS, FOR_YOU } from '../../config/site';
 ---
-<ul class="list-none border-t border-line grid md:grid-cols-2 md:gap-x-8">
-  {pages.map((p) => (
-    <li class="border-b border-line fade-in">
-      <a href={p.data.href} class="group grid gap-y-1 py-3.5 no-underline">
-        <span class="font-mono text-[1rem] font-semibold tracking-[0.15em] uppercase">{p.data.label} <span class="font-normal opacity-60 group-hover:opacity-100" aria-hidden="true">&rarr;</span></span>
-        <span class="font-body-serif text-[15px] leading-[1.55] text-text-secondary">{p.data.text.replace('{count}', String(count))}</span>
-      </a>
-    </li>
+<a href={FOR_YOU.href} class="group flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t-2 border-text border-b border-line py-4 no-underline fade-in">
+  <span class="font-mono text-[1rem] font-semibold tracking-[0.15em] uppercase">{FOR_YOU.label} <span class="font-normal opacity-60 group-hover:opacity-100" aria-hidden="true">&rarr;</span></span>
+  <span class="font-body-serif text-[15px] leading-[1.55] text-text-secondary">What the transition means for you, and what to do now.</span>
+</a>
+<div class="grid grid-cols-12 gap-x-8 gap-y-10 mt-10">
+  {NAV_GROUPS.map((g) => (
+    <section class="col-span-12 md:col-span-4 fade-in" aria-labelledby={`deeper-${g.id}`}>
+      <h3 id={`deeper-${g.id}`} class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-3">{g.label}</h3>
+      <ul class="list-none border-t border-line">
+        {g.items.map((it) => (
+          <li class="border-b border-line">
+            <a href={it.href} class="group grid gap-y-1 py-3.5 no-underline" target={it.external ? '_blank' : undefined} rel={it.external ? 'noopener' : undefined}>
+              <span class="font-body-serif text-[18px] leading-[1.35] group-hover:underline underline-offset-4">{it.label}{it.external ? <span aria-hidden="true"> &nearr;</span> : <span class="opacity-60" aria-hidden="true"> &rarr;</span>}</span>
+              <span class="font-body-serif text-[15px] leading-[1.55] text-text-secondary">{it.desc}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   ))}
-</ul>
+</div>
