@@ -70,12 +70,3 @@ export function isoFromWhen(when: string): string | null {
   const mo = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[2]) / 3 + 1;
   return `${m[3]}-${String(mo).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
 }
-
-/** The first dated event on or after `from` (YYYY-MM-DD), from the events collection. */
-export async function nextEvent(from: string) {
-  const events = await ordered('events');
-  return events
-    .map((e) => ({ ...e.data, date: isoFromWhen(e.data.when) }))
-    .filter((e): e is typeof e & { date: string } => !!e.date && e.date >= from && e.state !== 'Held')
-    .sort((a, b) => a.date.localeCompare(b.date))[0];
-}

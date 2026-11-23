@@ -87,6 +87,7 @@
     "state": "Target",
     "claim": "target",
     "text": "Quantum resistance across execution, consensus and data.",
+    "key": "EF Protocol's published target",
     "ref": "priorities"
   }
 ]

@@ -139,6 +139,9 @@ claim id doesn't exist.
 
 - **Briefs:** `resources.json`. The brief count shown on the site is computed from this file.
 - **Record, dates, events:** `chronology.json`, `dates.json`, `events.json`.
+- **Homepage timeline:** drawn from the same files at build time. A record entry with a `key` label is
+  marked and labeled under "So far"; dated events (with their `short` label) sit under "Ahead" until
+  they pass. The December 2029 target is the `Target` row in `dates.json`.
 - **For you personas:** `personas.json`. Each persona lists brief ids; an unknown id fails the build.
 - **Official announcements:** read from the EF blog feed at build time (`src/lib/announcements.ts`).
   `posts.json` is the fallback used when the feed can't be read: list published posts only, each with

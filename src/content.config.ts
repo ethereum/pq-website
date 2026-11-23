@@ -102,6 +102,8 @@ const chronology = defineCollection({
     label: z.string(),
     claim: claimId,
     title: z.string(),
+    /** Short label: the entry is drawn and labeled on the homepage timeline. Others are unlabeled ticks. */
+    key: z.string().optional(),
     text: z.string(),
     refs: z.array(z.string()),
     future: z.boolean().optional().default(false),
@@ -211,6 +213,8 @@ const events = defineCollection({
     when: z.string(),
     state: z.string(),
     title: z.string(),
+    /** Short label for the homepage timeline, where a dated event appears under "Ahead" until it passes. */
+    short: z.string().optional(),
     text: z.string(),
     url: z.string().url(),
     ref: z.string(),
@@ -226,6 +230,8 @@ const dates = defineCollection({
     state: z.enum(['Done', 'Scheduled', 'Target']),
     claim: claimId,
     text: z.string(),
+    /** Short label for the homepage timeline (the December 2029 target). */
+    key: z.string().optional(),
     ref: z.string(),
   }),
 });
@@ -318,28 +324,6 @@ const settle = defineCollection({
   schema: z.object({ order: z.number(), gate: z.string(), text: z.string() }),
 });
 
-/** Hero timeline legend. */
-const timeline = defineCollection({
-  loader: file(`${PQAI}/timeline.json`),
-  schema: z.object({
-    order: z.number(),
-    /** `key` dates are drawn on the enlarged Sep to Nov 2026 strip under the line. */
-    kind: z.enum(['record', 'key', 'today', 'checkpoint', 'note', 'target']),
-    /** Position on the line. Only dates already in the content appear here. */
-    date: isoDate,
-    claim: claimId.optional(),
-    /** Label drawn on the line. */
-    label: z.string(),
-    /** Legend entry, shown under 760px. */
-    when: z.string().optional(),
-    text: z.string().optional(),
-    /** For `key` dates: label above or below the enlarged strip, so close dates don't collide. */
-    row: z.enum(['above', 'below']).optional(),
-    /** Filled at build time with the first dated event still ahead (events.json); the rest is a placeholder. */
-    next: z.boolean().optional(),
-  }),
-});
-
 /** New PQAI FAQ entries. The fourteen existing answers stay in src/data/faq.ts, unchanged. */
 const faq = defineCollection({
   loader: file(`${PQAI}/faq.json`),
@@ -349,5 +333,5 @@ const faq = defineCollection({
 export const collections = {
   blog, explainers,
   research, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
-  locks, threats, tldr, pages, target, settle, timeline, faq, headers, why, moving, personas,
+  locks, threats, tldr, pages, target, settle, faq, headers, why, moving, personas,
 };
