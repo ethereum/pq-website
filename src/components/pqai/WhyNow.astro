@@ -25,7 +25,7 @@ const joined = (n: number, i: number) => (i === 0 ? '' : i === n - 1 ? (n > 2 ? 
             <span class="font-mono text-label font-medium tracking-[0.12em] uppercase text-text-secondary">{m.data.status}</span>
             <span class="font-body-serif text-[17px] leading-[1.5] max-sm:col-start-2">
               {m.data.links.map((l, i) => (
-                <>{joined(m.data.links.length, i)}<a href={`/library/#brief-${l.ref}`} data-brief={l.ref} class="underline underline-offset-4 pq-focus">{l.label}</a></>
+                <>{joined(m.data.links.length, i)}<a href={`/library/#brief-${l.ref}`} data-brief={l.ref} class="underline underline-offset-4 pq-focus">{l.label}</a>{l.note}</>
               ))}
             </span>
           </li>

@@ -9,7 +9,7 @@ const log = await ordered('log');
 
 const kinds = ['All', ...new Set(resources.map((r) => r.data.kind))];
 const usedClaims = claims.filter((c) => resources.some((r) => r.data.claim === c.id));
-const REAL = ['live', 'decision', 'prototype', 'proposal', 'session', 'position', 'target', 'reference', 'declined'];
+const REAL = ['live', 'decision', 'specified', 'prototype', 'proposal', 'session', 'position', 'target', 'reference', 'declined'];
 const rows = [...resources].sort((a, b) => b.data.date.localeCompare(a.data.date) || a.data.title.localeCompare(b.data.title));
 
 const exportObj = {

@@ -19,7 +19,7 @@ const blog = defineCollection({
 
 const PQAI = './src/content/pqai';
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
-const claimId = z.enum(['live', 'decision', 'proposal', 'prototype', 'session', 'position', 'target', 'checkpoint', 'declined', 'reference']);
+const claimId = z.enum(['live', 'decision', 'proposal', 'prototype', 'specified', 'session', 'position', 'target', 'checkpoint', 'declined', 'reference']);
 const laneId = z.enum(['accounts', 'consensus', 'data', 'security', 'governance']);
 const optionalUrl = z.union([z.string().url(), z.literal('')]);
 
@@ -302,7 +302,8 @@ const moving = defineCollection({
   schema: z.object({
     order: z.number(),
     status: z.string(),
-    links: z.array(z.object({ label: z.string(), ref: z.string() })).min(1),
+    /** `label` is the item's name and the only linked text; `note` follows it as plain text. */
+    links: z.array(z.object({ label: z.string(), note: z.string().optional(), ref: z.string() })).min(1),
   }),
 });
 

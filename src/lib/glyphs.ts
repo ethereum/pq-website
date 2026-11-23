@@ -7,6 +7,7 @@ export const CLAIM_MARKS: Record<string, string> = {
   decision: '<rect x="3" y="3" width="14" height="14" fill="currentColor"/>',
   proposal: '<circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 3a7 7 0 0 0 0 14z" fill="currentColor"/>',
   prototype: '<path d="M10 2.8 18 16.6H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  specified: '<rect x="3" y="3" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.2 10.2 8.9 12.9 13.9 7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>',
   session: '<circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="2.6 2.4"/>',
   position: '<circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/>',
   target: '<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>',
