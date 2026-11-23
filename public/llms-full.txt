@@ -13,7 +13,7 @@
 - [For you](https://pq.ethereum.org/for-you/): What the transition means for ETH holders, app and wallet developers, rollups, tooling providers, node operators, stakers, staking pools, client developers, DAOs, custodians, researchers, auditors and the public
 - [Transition](https://pq.ethereum.org/transition/): Overview, the four things that change (accounts, validators, data, code), what it will cost, and where the work stands
 - [Roadmap](https://pq.ethereum.org/roadmap/): The December 2029 target, upcoming dates, the fork sequence, and what has to be proven (gates G1 to G9)
-- [Updates](https://pq.ethereum.org/updates/): The PQAI updates blog series, everything recorded since 7 September 2026, and the trade-offs being worked through
+- [Updates](https://pq.ethereum.org/updates/): Official PQAI announcements, listed from the Ethereum Foundation blog, everything recorded since 7 September 2026, and the trade-offs being worked through
 - [Events](https://pq.ethereum.org/events/): The Cambridge workshop, the Devcon keynote, and the recurring public calls
 - [Videos](https://pq.ethereum.org/videos/): Ethereum's Post-Quantum Future, three playlists, and the Cambridge workshop recordings
 - [Library](https://pq.ethereum.org/library/): Resource links, a searchable index of 50 briefs, ways to get involved by role, and the sources last verified

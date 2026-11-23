@@ -119,13 +119,6 @@ const ends = defineCollection({
   schema: z.object({ title: z.string(), text: z.string(), deps: z.array(z.string()) }),
 });
 
-/** The PQAI updates blog series, listed at the top of /updates/.
- *  TODO: set `url` for "PQAI #0" in posts.json once the post is published. Until then it shows without a link. */
-const posts = defineCollection({
-  loader: file(`${PQAI}/posts.json`),
-  schema: z.object({ order: z.number(), title: z.string(), url: z.string().url().nullable() }),
-});
-
 /** "For you" page: what the transition means for each kind of reader. `briefs` must be brief ids. */
 const personas = defineCollection({
   loader: file(`${PQAI}/personas.json`),
@@ -318,5 +311,5 @@ const faq = defineCollection({
 export const collections = {
   blog,
   research, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
-  locks, threats, tldr, pages, target, settle, timeline, faq, headers, why, moving, posts, personas,
+  locks, threats, tldr, pages, target, settle, timeline, faq, headers, why, moving, personas,
 };
