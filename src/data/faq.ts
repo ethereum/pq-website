@@ -41,7 +41,7 @@ export const faqCategories: FaqCategory[] = [
       },
       {
         question: 'How is work prioritized between execution layer and consensus layer?',
-        answer: 'Work advances on both fronts in parallel. At the execution layer: staged migration roadmap, account abstraction as the central upgrade strategy, evaluation of candidate schemes (Falcon, Dilithium, SPHINCS+), and emergency preparedness. On the consensus side: a new XMSS-based signature scheme (leanXMSS), a Rust implementation (leanSig), a minimal zkVM for aggregation (leanMultisig), and an executable Python specification (leanSpec) currently used by approximately ten client teams building post-quantum consensus clients.',
+        answer: 'Work advances on both fronts in parallel. At the execution layer: staged migration roadmap, account abstraction as the central upgrade strategy, evaluation of candidate schemes (Falcon, Dilithium, SPHINCS+), and emergency preparedness. On the consensus side: a new XMSS-based signature scheme (leanXMSS), a Rust implementation (leanSig), a minimal zkVM for aggregation (leanMultisig), and EthLib, a formally verified Lean 4 library of Ethereum\'s consensus, execution and cryptographic primitives that passes the consensus-specs and execution-specs tests.',
       },
     ],
   },

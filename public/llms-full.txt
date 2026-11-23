@@ -154,7 +154,7 @@ For our team, this has never been framed purely as a problem but more as an oppo
 Cryptographic agility avoids premature lock-in while uncertainty remains about which post-quantum schemes will prove secure, efficient, and deployable at global scale. Risks of committing too early include choosing a scheme later weakened by cryptanalysis, performance and DoS issues from large keys, implementation bugs in immature libraries, and lacking a safe rollback path.
 
 **How is work prioritized between execution layer and consensus layer?**
-Work advances on both fronts in parallel. At the execution layer: staged migration roadmap, account abstraction as the central upgrade strategy, evaluation of candidate schemes (Falcon, Dilithium, SPHINCS+), and emergency preparedness. On the consensus side: a new XMSS-based signature scheme (leanXMSS), a minimal zkVM for aggregation (leanMultisig), and an executable Python specification (leanSpec).
+Work advances on both fronts in parallel. At the execution layer: staged migration roadmap, account abstraction as the central upgrade strategy, evaluation of candidate schemes (Falcon, Dilithium, SPHINCS+), and emergency preparedness. On the consensus side: a new XMSS-based signature scheme (leanXMSS), a minimal zkVM for aggregation (leanMultisig), and EthLib, a formally verified Lean 4 library of Ethereum's consensus, execution and cryptographic primitives that passes the consensus-specs and execution-specs tests.
 
 ### Attack Surface & Risk
 
