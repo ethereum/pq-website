@@ -75,10 +75,11 @@ export function sheetUp(x: number, y: number, z: number, w: number, h: number, t
 }
 
 /** A press: a bed, two posts and a beam across x at depth y; the head is returned apart so it can move. */
-export function press(x: number, y: number, w = 2.4, d = 2, h = 2.6) {
+export function press(x: number, y: number, w = 2.4, d = 2, h = 2.6, z = 0) {
   return {
-    frame: [...box(x, y, 0, w, d, 0.3), ...box(x, y, 0.3, 0.3, d, h), ...box(x + w - 0.3, y, 0.3, 0.3, d, h), ...box(x, y, h + 0.3, w, d, 0.3)],
-    head: box(x + 0.4, y + 0.3, h - 0.6, w - 0.8, d - 0.6, 0.6),
+    // Two thin posts at the middle of the depth, so the bed stays open from the front.
+    frame: [...box(x, y, z, w, d, 0.3), ...box(x, y + d / 2 - 0.15, z + 0.3, 0.3, 0.3, h), ...box(x + w - 0.3, y + d / 2 - 0.15, z + 0.3, 0.3, 0.3, h), ...box(x, y + d / 2 - 0.25, z + h + 0.3, w, 0.5, 0.3)],
+    head: box(x + 0.4, y + 0.3, z + h - 0.6, w - 0.8, d - 0.6, 0.6),
   };
 }
 

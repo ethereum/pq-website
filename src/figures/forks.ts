@@ -1,53 +1,63 @@
-// /roadmap/, fork sequence: five plates stacked in order (I*, J*, L*, M*, longer term), each carrying
-// the parts it adds. Built from forks.json. Named states f0 ... f4 lift one plate (the fork table rows
-// select them); playing it assembles the stack from the bottom up.
-import { box, slab, key, sheet, tileGrid, lock, coin, corners, type Face, type V3 } from '../lib/iso';
-import { up, type Figure, type Part, type State } from './types';
+// /roadmap/, fork sequence (round 7 redraw): five plates stacked in order (I*, J*, L*, M*, longer term),
+// each carrying miniatures of what it adds, on the front ledge the plate above leaves open: the key
+// registry as a small cabinet, signature precompiles as a rack unit, attestations as tiles, aggregation
+// as a press, blobs as cells. "Longer term" is drawn dashed. Built from forks.json. Named states f0 ...
+// f4 lift one plate (the fork table's rows select them); playing it assembles the stack bottom up.
+import { box, tileGrid, type Face, type V3 } from '../lib/iso';
+import { cabinet, rackUnit, press } from '../lib/iso-objects';
+import { type Figure, type Part, type State } from './types';
 
 export type ForkIn = { fork: string; milestone: string; layer: string };
 
+const S0 = 6, SHRINK = 0.9, T = 0.3, STEP = 1.5;
+// The miniatures for what a fork adds, picked from the words of its milestone.
+const minis: [RegExp, (x: number, y: number, z: number) => Face[]][] = [
+  [/registry/i, (x, y, z) => cabinet(x, y, z, 0.8, 0.6, 0.7, 2, false)],
+  [/precompile/i, (x, y, z) => rackUnit(x, y, z, 0.7, 0.6, 0.3)],
+  [/attestation/i, (x, y, z) => tileGrid(x, y, z, 2, 2, 0.35, 0.12)],
+  [/aggregation/i, (x, y, z) => { const p = press(x, y, 0.7, 0.7, 0.5, z); return [...p.frame, ...p.head]; }],
+  [/blob/i, (x, y, z) => tileGrid(x, y, z, 2, 2, 0.3, 0.1)],
+];
+const dashed = (fs: Face[]): Face[] => fs.filter((f) => f.k !== 'sil').map((f) => ({ ...f, k: f.k === 'detail' || f.k === 'grid' || f.k === 'groove' ? f.k : 'dash' }));
+
 export function forksFigure(forks: ForkIn[]): Figure {
-  const S0 = 30, STEP = 5, T = 1, GAP = 4.2;
-  // What each plate carries, placed on its front ledge (the strip the plate above does not cover).
-  const items: ((x: number, y: number, z: number) => Face[])[] = [
-    (x, y, z) => key(x, y, z, 6), // I*: PQ key registry
-    (x, y, z) => [...sheet(x, y - 1, z, 3, 3.6), ...box(x + 3.4, y, z, 1.4, 1.4, 0.8)], // J*: signature precompiles
-    (x, y, z) => [...tileGrid(x, y - 1, z, 2, 2, 1, 0.4), ...box(x + 2.6, y - 0.4, z, 1.6, 1.6, 1.6)], // L*: attestations and proofs
-    (x, y, z) => [...coin(x + 1, y + 0.4, z, 1.1), ...tileGrid(x + 2.6, y - 1, z, 2, 2, 1, 0.4)], // M*: aggregation and blobs
-    (x, y, z) => lock(x, y - 0.6, z, 3, 1.6, 2.4), // longer term: full PQ consensus
-  ];
-  const plates: Part[] = [];
-  const things: Part[] = [];
+  const parts: Part[] = [];
   forks.forEach((f, i) => {
-    const s = S0 - i * STEP;
-    const z = i * (T + GAP);
+    const s = S0 - i * SHRINK;
+    const next = S0 - (i + 1) * SHRINK;
+    const z = i * STEP;
     const label = `${f.fork}: ${f.milestone} (${f.layer})`;
-    plates.push({ id: `f${i}`, faces: slab(0, 0, z, s, s, T), label });
-    const next = S0 - (i + 1) * STEP;
-    things.push({ id: `f${i}-x`, faces: (items[i] ?? items[items.length - 1])(next + 0.4, s * 0.45, z + T), label });
+    const later = /longer/i.test(f.fork);
+    const plate = box(0, 0, z, s, s, T);
+    parts.push({ id: `f${i}`, faces: later ? dashed(plate) : plate, label });
+    // Miniatures along the plate's front ledge, the strip the plate above leaves open.
+    const picked = minis.filter(([re]) => re.test(f.milestone));
+    let faces: Face[] = [];
+    const lx = Math.max(next, 0) + 0.15;
+    picked.forEach(([, make], k) => { faces = faces.concat(make(lx, 0.4 + k * 1.3, z + T)); });
+    if (!faces.length) faces = box(lx, 0.6, z + T, 0.7, 0.7, 0.6);
+    parts.push({ id: `f${i}-x`, faces: later ? dashed(faces) : faces, label });
   });
-  const all = forks.map((_, i) => [`f${i}`, `f${i}-x`]).flat();
-  const lift = (i: number): State => ({ label: `${forks[i].fork}: ${forks[i].milestone}`, move: { [`f${i}`]: up(3), [`f${i}-x`]: up(3) }, lit: [`f${i}-x`], ms: 400 });
+  // A dashed part is never lit: lit means solid ink, and the dashes would disappear.
+  const litItem = (i: number) => (/longer/i.test(forks[i].fork) ? [] : [`f${i}-x`]);
+  const lift = (i: number): State => ({ label: `${forks[i].fork}: ${forks[i].milestone}`, move: { [`f${i}`]: [0, 0, 0.6], [`f${i}-x`]: [0, 0, 0.6] }, lit: litItem(i), ms: 400 });
   const hidden = (from: number) => {
     const move: Record<string, V3> = {};
     const hide: string[] = [];
-    forks.forEach((_, i) => { if (i >= from) { move[`f${i}`] = up(14); move[`f${i}-x`] = up(14); hide.push(`f${i}`, `f${i}-x`); } });
+    forks.forEach((_, i) => { if (i >= from) { move[`f${i}`] = [0, 0, 3]; move[`f${i}-x`] = [0, 0, 3]; hide.push(`f${i}`, `f${i}-x`); } });
     return { move, hide };
   };
   return {
     name: 'forks',
-  focus: 'f4-x',
-    caption: 'Each fork adds its piece on top of the last.',
-    status: { brief: 'strawmap', label: 'Rough consensus, subject to change' },
+    unit: 1,
+    focus: `f${forks.length - 1}`,
     title: 'The fork sequence as a stack',
-    desc: `Five plates stacked in order, ${forks.map((f) => f.fork).join(', ')}, each carrying what that fork adds. Playing it assembles the stack from the bottom up. Hovering a row of the fork table lifts its plate.`,
-    parts: forks.map((_, i) => [plates[i], things[i]]).flat(),
-    bounds: corners(0, 0, 0, S0, S0, forks.length * (T + GAP) + 16),
-    rest: { label: `${forks[0].fork} at the bottom, ${forks[forks.length - 1].fork.toLowerCase()} on top`, lit: [`f${forks.length - 1}-x`] },
-    preview: { label: 'Hover a plate for its fork', lit: [`f${forks.length - 1}-x`], move: Object.fromEntries(all.map((id) => [id, up(Number(id.slice(1, 2)) * 0.8)])) },
+    desc: `Five plates stacked in order, ${forks.map((f) => f.fork).join(', ')}, each carrying small objects for what that fork adds: a cabinet for the key registry, a rack unit for signature precompiles, tiles for attestations, a press for aggregation, cells for blobs. The longer-term plate is drawn dashed. Playing it assembles the stack from the bottom up. Hovering a row of the fork table lifts its plate.`,
+    parts,
+    rest: { label: `${forks[0].fork} at the bottom, ${forks[forks.length - 1].fork.toLowerCase()} on top`, lit: [] },
     play: [
       { label: 'Starting from the bottom', ...hidden(0), ms: 0 },
-      ...forks.map((f, i) => ({ label: `${f.fork}: ${f.milestone}`, ...hidden(i + 1), lit: [`f${i}-x`], ms: 520 })),
+      ...forks.map((f, i) => ({ label: `${f.fork}: ${f.milestone}`, ...hidden(i + 1), lit: litItem(i), ms: 480 })),
     ],
     named: Object.fromEntries(forks.map((_, i) => [`f${i}`, lift(i)])),
   };

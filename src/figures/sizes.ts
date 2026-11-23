@@ -1,51 +1,41 @@
-// /transition/, "What it will cost": signature sizes to scale as bars. ECDSA 65 and BLS 96 bytes are
-// standard sizes; leanXMSS 2,404 and leanSPHINCS 7,740 bytes come from the leanVM draft. Playing it
-// multiplies by one block's worth of signatures (1,400, the leanVM draft's figure), then aggregation by
-// leanVM collapses the leanXMSS signatures into one proof (209 KiB, also the draft's figure).
-import { box, slab, corners } from '../lib/iso';
-import { type Figure, type Part } from './types';
+// /transition/, "What it will cost" (round 7 redraw): signature sizes as sheets, drawn to scale, standing
+// side by side. ECDSA 65 and BLS 96 bytes are standard sizes; leanXMSS 2,404 and leanSPHINCS 7,740 bytes
+// come from the leanVM draft. The tallest sheet is capped with a break mark. Playing it raises the
+// sheets out of the floor to their sizes, smallest first.
+import { sheetUp } from '../lib/iso-objects';
+import { type Figure, type Part, type State } from './types';
 
-const SIGS = [
+export const SIGS = [
   { id: 'ecdsa', name: 'ECDSA', bytes: 65 },
   { id: 'bls', name: 'BLS', bytes: 96 },
   { id: 'xmss', name: 'leanXMSS', bytes: 2404 },
   { id: 'sphincs', name: 'leanSPHINCS', bytes: 7740 },
 ];
-const PER_BLOCK = 1400;
-const PROOF = 209 * 1024;
+export const BYTES_PER_UNIT = 400; // the drawing's scale: one unit of height per 400 bytes
+export const CAP = 7.5; // sheets taller than this are drawn with a break mark
 const fmt = (n: number) => n.toLocaleString('en-US');
-const W = 4, PITCH = 7;
-const H1 = 18 / 7740; // per-signature view: leanSPHINCS is 18 units tall
-const HN = 24 / (7740 * PER_BLOCK); // per-block view: its total is 24 units tall
-const one: Part[] = SIGS.map((s, i) => ({ id: s.id, faces: box(i * PITCH, 0, 0.6, W, W, Math.max(0.12, s.bytes * H1)), label: `${s.name}: ${fmt(s.bytes)} bytes per signature` }));
-const all: Part[] = SIGS.map((s, i) => ({ id: `${s.id}-n`, faces: box(i * PITCH, 0, 0.6, W, W, Math.max(0.12, s.bytes * PER_BLOCK * HN)), label: `${s.name}: ${fmt(s.bytes * PER_BLOCK)} bytes per block` }));
-const proof: Part = { id: 'proof', faces: box(2 * PITCH, 0, 0.6, W, W, PROOF * HN), label: `One leanVM proof: 209 KiB (${fmt(PROOF)} bytes)` };
-// BLS aggregates natively: a block's BLS signatures become one 96-byte aggregate.
-const blsAgg: Part = { id: 'bls-agg', faces: box(1 * PITCH, 0, 0.6, W, W, 0.12), label: 'One BLS aggregate: 96 bytes' };
-const perSig = SIGS.map((s) => s.id);
-const perBlock = SIGS.map((s) => `${s.id}-n`);
+const SW = 2, PITCH = 3.2;
+const h = (b: number) => b / BYTES_PER_UNIT;
+const drawn = (b: number) => Math.min(h(b), CAP);
+const sheets: Part[] = SIGS.map((s, i) => ({
+  id: s.id,
+  faces: sheetUp(i * PITCH, 0, 0, SW, h(s.bytes), 0.14, CAP),
+  label: `${s.name}: ${fmt(s.bytes)} bytes`,
+  clip: 'floor',
+}));
+// Each sheet waits below the floor until it rises.
+const below = (from: number) => Object.fromEntries(SIGS.slice(from).map((s) => [s.id, [0, 0, -drawn(s.bytes) - 0.2] as [number, number, number]]));
+const rise = (k: number): State => ({ label: `${SIGS[k].name}: ${fmt(SIGS[k].bytes)} bytes`, move: below(k + 1), lit: [SIGS[k].id], ms: 550 });
 
 export const sizes: Figure = {
   name: 'sizes',
   size: 'L',
+  unit: 1,
   readout: {},
   focus: 'sphincs',
-  caption: 'Post-quantum signatures are far bigger; aggregation brings some back down.',
-  status: { brief: 'leanvm', label: 'Aggregation in prototype' },
-  note: 'Account signatures: not aggregated today; in-mempool aggregation (EIP-8288) is a draft.',
   title: 'Signature sizes to scale',
-  desc: `Four bars drawn to scale: ECDSA ${fmt(65)} bytes, BLS ${fmt(96)} bytes, leanXMSS ${fmt(2404)} bytes and leanSPHINCS ${fmt(7740)} bytes per signature. Then per block of ${fmt(PER_BLOCK)} signatures, drawn at its own scale. Then after aggregation: BLS collapses into one 96-byte aggregate, as it does natively today; leanXMSS collapses into one ${fmt(PROOF)}-byte leanVM proof; ECDSA and leanSPHINCS, the account signatures, stay as they are: they are not aggregated today, and in-mempool aggregation (EIP-8288) is a draft.`,
-  parts: [{ id: 'floor', faces: slab(-1.5, -1.5, 0, 4 * PITCH, W + 3, 0.6) }, ...one, ...all, blsAgg, proof],
-  bounds: corners(-1.5, -1.5, 0, 4 * PITCH, W + 3, 26),
-  rest: { label: `Per signature: 65, 96, 2,404 and 7,740 bytes`, hide: [...perBlock, 'proof', 'bls-agg'], lit: ['sphincs'] },
-  play: [
-    { label: `Per signature: 65, 96, 2,404 and 7,740 bytes`, hide: [...perBlock, 'proof', 'bls-agg'], lit: ['sphincs'], ms: 500 },
-    { label: `Per block of ${fmt(PER_BLOCK)}: up to ${fmt(7740 * PER_BLOCK)} bytes`, hide: [...perSig, 'proof', 'bls-agg'], lit: ['sphincs-n'], ms: 1300 },
-    { label: 'Aggregated: BLS 96 bytes, leanXMSS 209 KiB', hide: [...perSig, 'bls-n', 'xmss-n'], lit: ['proof'], ms: 1300 },
-  ],
-  stages: [
-    { label: 'Per signature', state: 0 },
-    { label: `Per block of ${fmt(PER_BLOCK)}`, state: 1 },
-    { label: 'After aggregation', state: 2 },
-  ],
+  desc: `Four signatures drawn as thin sheets standing side by side, to scale: ECDSA ${fmt(65)} bytes and BLS ${fmt(96)} bytes, barely above the floor; leanXMSS ${fmt(2404)} bytes; leanSPHINCS ${fmt(7740)} bytes, so tall that it is drawn with a break mark. Playing it raises the sheets out of the floor, smallest first. Aggregation changes the picture per block: BLS signatures already aggregate into one 96-byte signature, and leanVM is to collapse a block's leanXMSS signatures into one proof of about 209 KiB; account signatures are not aggregated today, and in-mempool aggregation (EIP-8288) is a draft.`,
+  parts: sheets,
+  rest: { label: 'Per signature: 65, 96, 2,404 and 7,740 bytes', move: below(0) },
+  play: [...SIGS.map((_, k) => rise(k)).slice(0, -1), { ...rise(SIGS.length - 1), label: 'Per signature: 65, 96, 2,404 and 7,740 bytes' }],
 };

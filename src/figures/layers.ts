@@ -1,70 +1,73 @@
-// /transition/: one figure in each of the four layer blocks. Hover lifts the part being replaced.
-import { box, slab, lock, frame, sheet, disc, tileGrid, line, corners, type V3 } from '../lib/iso';
-import { up, type Figure, type Part, type State } from './types';
+// /transition/, protocol layers (round 7 redraw): one figure per layer, size M, each drawing the real
+// mechanism as a small machine on the floor.
+import { box, line, disc, tileGrid, frame, type V3 } from '../lib/iso';
+import { cabinet, sheetUp, press, rackUnit } from '../lib/iso-objects';
+import { type Figure, type Part, type State } from './types';
 
-// Accounts: an account box stays in place. A rectangular frame slides over it, lifts the old lock out
-// and seats a new one, then slides away.
-const AW = 10, AD = 10, AH = 6;
-const lockAt: [number, number, number] = [2.8, 3.9, AH];
-const ring = frame(-1.2, -1.2, AH - 1.4, AW + 2.4, AD + 2.4);
-const FR: V3 = [18, 0, 0]; // where the frame waits, beside the account
-const withFrame = (v: V3) => ({ 'frame-back': v, 'frame-front': v });
+// Accounts: an account cabinet with an ECDSA sheet standing in its slot. A frame-shaped carrier brings
+// a post-quantum sheet; the old sheet slides out, the new one slides in, the carrier returns empty.
+const CW = 3, CD = 2.2, CH = 2.4;
+const SLOT_Y = CD / 2 - 0.06;
+const OLD_X = 0.9, NEW_X0 = 6.2; // the new sheet starts on the carrier, 6.2 along x
+const CAR = frame(5.8, 0.5, 0, 2, 1.2, 0.2, 0.25);
+const IN = -2; // the carrier's approach along x
+const UP = CH + 0.5 - 0.25; // from the carrier's deck to just above the cabinet
+const OVER = OLD_X - NEW_X0 - IN; // from above the carrier to above the slot
+const car = (dx: number) => ({ carrier: [dx, 0, 0] as V3 });
 export const layerAccounts: Figure = {
   name: 'layer-accounts',
+  unit: 1,
   focus: 'old',
-  caption: 'The account stays. Its key changes.',
-  status: { brief: 'eip8141', label: 'Scheduled for Hegotá' },
-  note: 'Signature scheme still being compared.',
-  title: 'Accounts: same account, new lock',
-  desc: 'An account drawn as a box with a lock on top, the ECDSA key. A rectangular frame, the frame transaction, slides over the box, lifts the old lock out and seats a new one, then slides away. The account itself never moves.',
+  title: 'Accounts: same account, new signature',
+  desc: 'An account drawn as a cabinet with drawers and a slot on top, where its ECDSA signature sheet stands. A frame-shaped carrier on the floor brings a larger post-quantum sheet. Playing it lifts the old sheet out of the slot, brings the carrier up, raises the new sheet over the cabinet and lowers it into the slot, then the carrier returns empty. The account stays the same throughout.',
   parts: [
-    { id: 'frame-back', faces: ring.back },
-    { id: 'account', faces: box(0, 0, 0, AW, AD, AH), label: 'The account: it stays' },
-    { id: 'old', faces: lock(...lockAt), label: 'The old lock: ECDSA' },
-    { id: 'new', faces: lock(...lockAt), label: 'The new lock: a post-quantum scheme' },
-    { id: 'frame-front', faces: ring.front, label: 'A frame transaction' },
+    { id: 'account', faces: cabinet(0, 0, 0, CW, CD, CH, 3, true), label: 'The account: it stays' },
+    { id: 'old', faces: sheetUp(OLD_X, SLOT_Y, CH, 1.2, 0.8), label: 'Its ECDSA signature' },
+    { id: 'carrier', faces: [...CAR.back, ...CAR.front], label: 'A frame transaction carries the new scheme' },
+    { id: 'new', faces: sheetUp(NEW_X0, SLOT_Y, 0.25, 1.2, 1.5), label: 'A post-quantum signature' },
   ],
-  bounds: corners(-1.2, -1.2, 0, AW + 2.4 + FR[0], AD + 2.4, AH + 11),
-  rest: { label: 'One account, one lock', lit: ['old'], hide: ['new'], move: { ...withFrame(FR), new: up(7) } },
+  rest: { label: 'One account, its ECDSA signature in the slot', lit: ['old'], move: car(1.5), },
   play: [
-    { label: 'A frame slides over the account', move: { ...withFrame([0, 0, 0]), new: up(7) }, hide: ['new'], lit: ['old'], ms: 900 },
-    { label: 'It lifts the old lock out', move: { ...withFrame(up(5)), old: up(5), new: up(7) }, hide: ['new'], lit: ['old'], ms: 700 },
-    { label: 'A new lock is seated', move: { ...withFrame([0, 0, 0]), old: up(9) }, hide: ['old'], lit: ['new'], ms: 900 },
-    { label: 'Same account, new lock', move: { ...withFrame(FR), old: up(9) }, hide: ['old'], lit: ['new'], ms: 800 },
+    { label: 'The old sheet slides out', move: { old: [0, 0, 2.4], ...car(1.5), new: [1.5, 0, 0] }, hide: ['old'], lit: ['old'], ms: 450 },
+    { label: 'The carrier brings the new one', move: { old: [0, 0, 2.4], ...car(IN), new: [IN, 0, 0] }, hide: ['old'], lit: ['new'], ms: 500 },
+    { label: 'It rises over the account', move: { old: [0, 0, 2.4], ...car(IN), new: [IN, 0, UP + 0.4] }, hide: ['old'], lit: ['new'], ms: 400 },
+    { label: 'It moves over the slot', move: { old: [0, 0, 2.4], ...car(IN), new: [IN + OVER, 0, UP + 0.4] }, hide: ['old'], lit: ['new'], ms: 450 },
+    { label: 'It drops into the slot', move: { old: [0, 0, 2.4], ...car(IN), new: [IN + OVER, 0, UP] }, hide: ['old'], lit: ['new'], ms: 300 },
+    { label: 'Same account, new signature. The carrier returns empty', move: { old: [0, 0, 2.4], ...car(1.5), new: [IN + OVER, 0, UP] }, hide: ['old'], lit: ['new'], ms: 500 },
   ],
 };
 
-// Consensus (staged): votes as tiles, BLS-sized; the tiles grow to post-quantum size; then they merge
-// into one proof block. Tile sides scale with the cube root of the signature size (96 and 2,404 bytes).
-const COLS = 4, ROWS = 3, PITCH = 5;
-const SMALL = 1.2, BIG = SMALL * Math.cbrt(2404 / 96);
-const center: V3 = [((COLS - 1) * PITCH) / 2, ((ROWS - 1) * PITCH) / 2, 0];
-const cells: { id: string; at: V3 }[] = [];
-for (let s2 = 0; s2 <= COLS + ROWS; s2++) for (let i2 = 0; i2 < COLS; i2++) { const j2 = s2 - i2; if (j2 >= 0 && j2 < ROWS) cells.push({ id: `${i2}-${j2}`, at: [i2 * PITCH, j2 * PITCH, 0] }); }
-const tile = (at: V3, sz: number) => box(at[0] - sz / 2, at[1] - sz / 2, 0, sz, sz, sz * 0.5);
-const gather = Object.fromEntries(cells.map((c) => [`b${c.id}`, [(center[0] - c.at[0]) * 0.85, (center[1] - c.at[1]) * 0.85, 0] as V3]));
-const smallIds = cells.map((c) => `s${c.id}`);
-const bigIds = cells.map((c) => `b${c.id}`);
+// Consensus: vote tiles on the floor, and a press that turns many votes into one slab. The tiles grow
+// from BLS (96 bytes) to post-quantum signatures (2,404 bytes), then flow into the press row by row,
+// and one small dense slab, the proof, comes out the other side.
+const COLS = 3, ROWS = 4, PITCH = 1.1;
+const cells = Array.from({ length: COLS * ROWS }, (_, i) => ({ id: i, x: (i % COLS) * PITCH, y: Math.floor(i / COLS) * PITCH }));
+const PX = 4.6, PY = 0.6, PW = 2.4, PD = 3;
+const P = press(PX, PY, PW, PD, 2);
+const INTO = (x: number, y: number): V3 => [PX + PW / 2 - 0.45 - x, PY + PD / 2 - 0.45 - y, 0.3];
+const smallIds = cells.map((c) => `s${c.id}`), bigIds = cells.map((c) => `b${c.id}`);
+const gather = Object.fromEntries(cells.map((c) => [`b${c.id}`, INTO(c.x, c.y)]));
+const OUTX = PX + PW + 1.8; // the proof's far edge once it has come out
 export const layerConsensus: Figure = {
   name: 'layer-consensus',
+  unit: 1,
   readout: {},
-  focus: `b${cells[0].id}`,
-  caption: 'Bigger signatures, merged into one proof.',
-  status: { brief: 'leanvm', label: 'In prototype' },
-  title: 'Consensus: votes grow, then merge into one proof',
-  desc: 'Twelve tiles, one per validator vote, drawn at the size of a BLS signature, 96 bytes each. They grow to the size of a post-quantum leanXMSS signature, 2,404 bytes each, then slide together and merge into one proof block.',
+  focus: 'b0',
+  title: 'Consensus: votes grow, then go through the press',
+  desc: 'Twelve vote tiles on the floor, each a validator signature, and a press beside them. First each tile is a BLS signature, 96 bytes; then each grows into a post-quantum signature, 2,404 bytes (the tiles are not to scale). The tiles flow into the press row by row, and one small dense slab comes out: one leanVM proof that stands for all of them.',
   parts: [
-    ...cells.map((c) => ({ id: `s${c.id}`, faces: tile(c.at, SMALL), label: 'A vote: a BLS signature, 96 bytes' })),
-    ...cells.map((c) => ({ id: `b${c.id}`, faces: tile(c.at, BIG), label: 'A vote: a leanXMSS signature, 2,404 bytes' })),
-    { id: 'proof', faces: box(center[0] - 2, center[1] - 2, 0, 4, 4, 4), label: 'One proof for all the votes' },
+    ...cells.map((c): Part => ({ id: `s${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.12), label: 'A vote: a BLS signature, 96 bytes' })),
+    ...cells.map((c): Part => ({ id: `b${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.7), label: 'A vote: a post-quantum signature, 2,404 bytes' })),
+    { id: 'press', faces: P.frame, label: 'Aggregation: a leanVM proof' },
+    { id: 'head', faces: P.head },
+    { id: 'proof', faces: box(OUTX - 1.2, PY + PD / 2 - 0.6, 0, 1.2, 1.2, 0.5), label: 'One proof for all the votes' },
   ],
-  bounds: corners(-BIG / 2, -BIG / 2, 0, (COLS - 1) * PITCH + BIG, (ROWS - 1) * PITCH + BIG, 5),
   rest: { label: '96 bytes each: BLS votes today', hide: [...bigIds, 'proof'], lit: [smallIds[0]] },
   play: [
-    { label: '96 bytes each: BLS votes today', hide: [...bigIds, 'proof'], lit: [smallIds[0]], ms: 500 },
-    { label: '2,404 bytes each: post-quantum votes', hide: [...smallIds, 'proof'], lit: [bigIds[0]], ms: 900 },
-    { label: 'They slide together', move: gather, hide: [...smallIds, 'proof'], lit: [bigIds[0]], ms: 1000 },
-    { label: 'One proof stands for all of them', move: gather, hide: [...smallIds, ...bigIds], lit: ['proof'], ms: 700 },
+    { label: '96 bytes each: BLS votes today', hide: [...bigIds, 'proof'], lit: [smallIds[0]], ms: 450 },
+    { label: '2,404 bytes each: post-quantum votes', hide: [...smallIds, 'proof'], lit: [bigIds[0]], ms: 600 },
+    { label: 'Into the press, row by row', move: gather, hide: [...smallIds, ...bigIds, 'proof'], stagger: true, ms: 600 },
+    { label: 'One proof stands for all of them', move: { ...gather, head: [0, 0, -0.5], proof: [0, 0, 0] }, hide: [...smallIds, ...bigIds], lit: ['proof'], ms: 500 },
   ],
   stages: [
     { label: '96 bytes each', state: 0 },
@@ -72,70 +75,68 @@ export const layerConsensus: Figure = {
     { label: 'One proof', state: 3 },
   ],
 };
+// The proof starts inside the press and slides out along x.
+layerConsensus.rest.move = { proof: [-(OUTX - PX - PW / 2), 0, 0] };
+layerConsensus.play[0].move = { proof: [-(OUTX - PX - PW / 2), 0, 0] };
+layerConsensus.play[1].move = { proof: [-(OUTX - PX - PW / 2), 0, 0] };
+(layerConsensus.play[2].move as Record<string, V3>).proof = [-(OUTX - PX - PW / 2), 0, 0];
 
-// Data: a grid of blob cells under a round seal. The seal is replaced by a small hash tree drawing up from the cells.
-const leaves: V3[] = [[3, 3, 0.6], [3, 9, 0.6], [9, 3, 0.6], [9, 9, 0.6]];
-const mids: V3[] = [[3, 6, 5], [9, 6, 5]];
-const root: V3 = [6, 6, 9];
-const treeLines = [line(leaves[0], mids[0]), line(leaves[1], mids[0]), line(leaves[2], mids[1]), line(leaves[3], mids[1]), line(mids[0], root), line(mids[1], root)].join('');
+// Data: a grid of blob cells on the floor with a round seal (KZG) above it. The seal lifts away and a
+// hash tree grows up from the cells to one root.
+const G = 4, CELL = 1;
+const TY = 2.5; // the tree stands in the x-z plane over the cells' middle
+const leaves = [0.5, 1.5, 2.5, 3.5];
+const treePath = [
+  ...leaves.map((x) => line([x, TY, 0.3], [x, TY, 1.3])),
+  line([0.5, TY, 1.3], [1.5, TY, 1.3]), line([2.5, TY, 1.3], [3.5, TY, 1.3]),
+  line([1, TY, 1.3], [1, TY, 2.3]), line([3, TY, 1.3], [3, TY, 2.3]),
+  line([1, TY, 2.3], [3, TY, 2.3]), line([2, TY, 2.3], [2, TY, 3]),
+].join('');
 export const layerData: Figure = {
   name: 'layer-data',
+  unit: 1,
   focus: 'seal',
-  caption: 'The data stays. Its seal becomes a hash.',
-  status: { brief: 'eip8479', label: 'Draft proposal (EIP-8479)' },
-  title: 'Data: the seal replaced by a hash tree',
-  desc: 'A grid of blob cells with a round seal on top, the KZG commitment. Playing it lifts the seal away and draws a small hash tree up from the cells to a single root in its place.',
+  title: 'Data: the seal is replaced by a hash tree',
+  desc: 'A grid of blob cells on the floor with a round seal above it, the KZG commitment. Playing it lifts the seal away; then a hash tree grows up from the cells to one root, the hash-based commitment that replaces it.',
   parts: [
-    { id: 'cells', faces: tileGrid(0, 0, 0, 6, 6, 2, 0.6), label: 'Blob data' },
-    { id: 'seal', faces: disc(6, 6, 0.6, 3.2, 0.8), label: 'The seal to replace: KZG' },
-    { id: 'tree', faces: [{ k: 'draw', d: treeLines }] },
-    { id: 'root', faces: box(root[0] - 0.8, root[1] - 0.8, root[2], 1.6, 1.6, 1.6), label: 'The new commitment: a hash root' },
+    { id: 'cells', faces: tileGrid(0, 0, 0, G, G, CELL, 0.3), label: 'Blob data' },
+    { id: 'tree', faces: [{ k: 'draw', d: treePath }] },
+    { id: 'seal', faces: disc(G / 2, G / 2, 1.2, 1.4, 0.3), label: 'The seal to replace: KZG' },
+    { id: 'root', faces: box(1.65, TY - 0.35, 3, 0.7, 0.7, 0.7), label: 'The new commitment: one hash root' },
   ],
-  bounds: corners(0, 0, 0, 12, 12, 12),
-  rest: { label: 'Blob data under a round seal', lit: ['seal'], hide: ['root'], draw: { tree: 0 } },
-  preview: { label: 'The seal to replace: KZG', lit: ['seal'], hide: ['root'], draw: { tree: 0 }, move: { seal: up(1.4) } },
+  rest: { label: 'Blob data under a round seal', lit: ['seal'], hide: ['root'], draw: { tree: 0 }, move: { root: [0, 0, 0.8] } },
   play: [
-    { label: 'The seal lifts away', move: { seal: up(7) }, hide: ['seal', 'root'], draw: { tree: 0 }, ms: 800 },
-    { label: 'A hash tree draws up from the cells', move: { seal: up(7) }, hide: ['seal', 'root'], draw: { tree: 1 }, ms: 1500 },
-    { label: 'One hash root seals the data', move: { seal: up(7) }, hide: ['seal'], draw: { tree: 1 }, lit: ['root'], ms: 500 },
+    { label: 'The seal lifts away', move: { seal: [0, 0, 3], root: [0, 0, 0.8] }, hide: ['seal', 'root'], draw: { tree: 0 }, ms: 700 },
+    { label: 'A hash tree grows up from the cells', move: { seal: [0, 0, 3], root: [0, 0, 0.8] }, hide: ['seal', 'root'], draw: { tree: 1 }, ms: 1100 },
+    { label: 'One hash root commits to the data', move: { seal: [0, 0, 3] }, hide: ['seal'], draw: { tree: 1 }, lit: ['root'], ms: 500 },
   ],
 };
 
-// Code: one specification sheet in the middle (EthLib) sends test tiles to four client boxes; a
-// scanner sweeps the boxes, finds a crack in one, and the crack closes. No client is shown as proven.
-const CX = [0, 7, 21, 28]; // client boxes left and right of the sheet
-const SX = 13.5; // the sheet
-const crackAt = 2; // the client where a flaw is found
-const cx0 = CX[crackAt];
-const crack = [line([cx0 + 1.2, 6, 4.3], [cx0 + 2.2, 6, 3.2]), line([cx0 + 2.2, 6, 3.2], [cx0 + 1.6, 6, 2.4]), line([cx0 + 1.6, 6, 2.4], [cx0 + 2.8, 6, 1.2])].join('');
-const tileTo = (k: number): V3 => [CX[k] + 2 - (SX + 1.5), 0, 4.6 - 0.9];
-const tilesAt = (f: number) => Object.fromEntries(CX.map((_, k) => [`t${k}`, tileTo(k).map((v) => v * f) as V3]));
-const scan = (k: number): V3 => [CX[k] - CX[0], 0, 0];
-// The scanner is a gantry over the boxes: a leg behind them, a leg in front, a bar across the top.
-const G0 = CX[0] + 1.6;
+// Code: four rack units (clients) in a row. A proof stamp moves along and presses each one; the pressed
+// top lights for a moment, then settles back to texture.
+const RX = [0, 2.8, 5.6, 8.4], RW = 2.2, RD = 1.6, RH = 0.6;
+const STAMP = { x: 0.6, y: 0.3, z: RH + 0.9 };
+const tops = RX.map((x, i): Part => ({ id: `top${i}`, faces: [{ k: 'top', d: box(x, 0, 0, RW, RD, RH)[2].d }] }));
+const over = (i: number): V3 => [RX[i], 0, 0];
+const codeStates: State[] = RX.flatMap((_, i) => [
+  { label: `The stamp moves to client ${i + 1}`, move: { stamp: over(i) }, ms: 180 },
+  { label: `Client ${i + 1}: checked against the proofs`, move: { stamp: [RX[i], 0, -0.7] }, lit: [`top${i}`], ms: 200 },
+  { label: `Client ${i + 1}: checked against the proofs`, move: { stamp: over(i) }, lit: [`top${i}`], ms: 200 },
+]);
+codeStates[codeStates.length - 1] = { label: 'Four clients, each pressed in turn', move: { stamp: over(3) }, ms: 300 };
 export const layerCode: Figure = {
   name: 'layer-code',
-  focus: 'spec',
-  caption: 'One specification, many clients, flaws found and fixed.',
-  status: { brief: 'ethlib' },
-  title: 'Code: one specification, many clients',
-  desc: 'A specification sheet, EthLib, stands between four client boxes and sends each a test tile. A scanner sweeps the boxes, finds a crack in one, and the crack closes. The other clients are not shown as proven.',
+  unit: 1,
+  focus: 'stamp',
+  title: 'Code: a proof stamp presses each client',
+  desc: 'Four rack units in a row, one per client implementation. A proof stamp moves along the row and presses each one in turn; the pressed top lights for a moment, then settles back. The stamp stands for checking each client against the formal specification and its proofs. No client is shown as fully proven.',
   parts: [
-    { id: 'base', faces: slab(-1, 1, 0, 35, 6, 0.6) },
-    { id: 'scan-back', faces: box(G0, 0, 0.6, 0.8, 0.8, 6.2) },
-    ...CX.slice(0, 2).map((x, k): Part => ({ id: `c${k}`, faces: box(x, 2, 0.6, 4, 4, 4), label: `Client ${k + 1}` })),
-    { id: 'spec', faces: [...box(SX, 2.5, 0.6, 3, 3, 0.4), ...sheet(SX - 0.2, 2.3, 1, 3.4, 3.4)], label: 'One specification: EthLib' },
-    ...CX.map((_, k): Part => ({ id: `t${k}`, faces: box(SX + 1, 3.5, 1.4, 1, 1, 0.6) })),
-    ...CX.slice(2).map((x, k): Part => ({ id: `c${k + 2}`, faces: box(x, 2, 0.6, 4, 4, 4), label: `Client ${k + 3}` })),
-    { id: 'crack', faces: [{ k: 'draw', d: crack }], label: 'A flaw found' },
-    { id: 'scanner', faces: [...box(G0, 7.2, 0.6, 0.8, 0.8, 6.2), ...box(G0, 0, 6.8, 0.8, 8, 0.6)], label: 'Testing and AI-assisted review' },
+    ...RX.flatMap((x, i): Part[] => [
+      { id: `c${i}`, faces: rackUnit(x, 0, 0, RW, RD, RH), label: `Client ${i + 1}` },
+      tops[i],
+    ]),
+    { id: 'stamp', faces: [...box(STAMP.x, STAMP.y, STAMP.z, 1, 1, 0.5), ...box(STAMP.x + 0.35, STAMP.y + 0.35, STAMP.z + 0.5, 0.3, 0.3, 0.6)], label: 'A proof stamp' },
   ],
-  bounds: corners(-1, 0, 0, 35, 8, 8.5),
-  rest: { label: 'One specification, four clients', lit: ['spec'], hide: CX.map((_, k) => `t${k}`), draw: { crack: 0 } },
-  play: [
-    { label: 'The specification sends the same tests to every client', move: tilesAt(1), lit: ['spec'], draw: { crack: 0 }, ms: 900 },
-    { label: 'A scanner sweeps the clients', move: { ...tilesAt(1), scanner: scan(1), 'scan-back': scan(1) }, hide: CX.map((_, k) => `t${k}`), lit: ['spec'], draw: { crack: 0 }, ms: 700 },
-    { label: 'A flaw found in one client', move: { ...tilesAt(1), scanner: scan(crackAt), 'scan-back': scan(crackAt) }, hide: CX.map((_, k) => `t${k}`), lit: [`c${crackAt}`], draw: { crack: 1 }, ms: 800 },
-    { label: 'Fixed. The sweep goes on: no client is proven by this alone', move: { ...tilesAt(1), scanner: scan(3), 'scan-back': scan(3) }, hide: CX.map((_, k) => `t${k}`), lit: ['spec'], draw: { crack: 0 }, ms: 900 },
-  ],
+  rest: { label: 'Four clients, one proof stamp', move: { stamp: [-1.4, 0, 0] } },
+  play: codeStates,
 };

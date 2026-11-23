@@ -88,11 +88,11 @@ function setup(el: HTMLElement) {
       if (t && (!same(xy, p.xy) || op !== p.op)) {
         const linear = data.steady.includes(id);
         // Dropping into place (z falls and the part stays shown): a 2px settle after contact.
-        const drop = !linear && z < p.z && op === 1 && p.op === 1;
+        const drop = z < p.z && op === 1 && p.op === 1;
         const frames: Keyframe[] = drop
-          ? [{ transform: tr(p.xy), opacity: p.op, easing: EASE }, { transform: tr([xy[0], xy[1] + 2 * k]), opacity: op, offset: t / (t + SETTLE), easing: 'ease-out' }, { transform: tr(xy), opacity: op }]
+          ? [{ transform: tr(p.xy), opacity: p.op, easing: linear ? 'linear' : EASE }, { transform: tr([xy[0], xy[1] + 2 * k]), opacity: op, offset: t / (t + SETTLE), easing: 'ease-out' }, { transform: tr(xy), opacity: op }]
           : [{ transform: tr(p.xy), opacity: p.op }, { transform: tr(xy), opacity: op }];
-        running.push(p.g.animate(frames, { duration: drop ? t + SETTLE : t, delay, easing: drop ? 'linear' : linear ? 'linear' : EASE, fill: 'both' }));
+        running.push(p.g.animate(frames, { duration: drop ? t + SETTLE : t, delay, easing: drop || linear ? 'linear' : EASE, fill: 'both' }));
       }
       if (p.sh && t && (!same(sxy, p.sxy) || op !== p.op)) running.push(p.sh.animate([{ transform: tr(p.sxy), opacity: p.op }, { transform: tr(sxy), opacity: op }], { duration: t, delay, easing: EASE, fill: 'both' }));
       // Draw-in: all at once, or one segment after another, 60ms each, in the state's order.

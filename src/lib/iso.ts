@@ -113,7 +113,7 @@ export function shackle(cx: number, y: number, z: number, r: number, legs: numbe
 /** A lock: a body with its shackle, standing at (x, y, z). The keyhole is a groove on the front face. */
 export function lock(x: number, y: number, z: number, w = 4.4, d = 2.2, h = 3.6, keyhole = false): Face[] {
   const r = w * 0.34;
-  const faces: Face[] = [shackle(x + w / 2, y + d / 2, z + h - 0.4, r, w * 0.24), ...box(x, y, z, w, d, h)];
+  const faces: Face[] = [shackle(x + w / 2, y + d / 2, z + h * 0.85, r, w * 0.3), ...box(x, y, z, w, d, h)];
   if (keyhole) faces.push({ k: 'groove', d: line([x + w / 2, y + d, z + h * 0.62], [x + w / 2, y + d, z + h * 0.3]) });
   return faces;
 }
