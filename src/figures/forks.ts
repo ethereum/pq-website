@@ -37,6 +37,8 @@ export function forksFigure(forks: ForkIn[]): Figure {
   return {
     name: 'forks',
   focus: 'f4-x',
+    caption: 'Each fork adds its piece on top of the last.',
+    status: { brief: 'strawmap', label: 'Rough consensus, subject to change' },
     title: 'The fork sequence as a stack',
     desc: `Five plates stacked in order, ${forks.map((f) => f.fork).join(', ')}, each carrying what that fork adds. Playing it assembles the stack from the bottom up. Hovering a row of the fork table lifts its plate.`,
     parts: forks.map((_, i) => [plates[i], things[i]]).flat(),

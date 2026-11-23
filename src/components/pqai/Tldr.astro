@@ -7,7 +7,7 @@ const items = (await getCollection('tldr')).sort((a, b) => a.data.order - b.data
 ---
 <ol class="list-none border-t-2 border-text">
   {items.map((t) => (
-    <li class="grid gap-x-8 gap-y-4 py-6 border-b border-line md:grid-cols-[180px_minmax(0,1fr)_220px] items-start fade-in">
+    <li class="grid gap-x-8 gap-y-4 py-6 border-b border-line md:grid-cols-[160px_minmax(0,1fr)_260px] items-start fade-in">
       <h3 class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary pt-1.5">{t.data.heading}</h3>
       <div>
         <p class="font-serif text-[22px] leading-[1.35] mb-2">{t.data.statement}</p>
@@ -20,5 +20,5 @@ const items = (await getCollection('tldr')).sort((a, b) => a.data.order - b.data
 </ol>
 
 <style>
-  .tldr-fig { width: 100%; max-width: 260px; }
+  .tldr-fig { width: 100%; max-width: 260px; min-width: 240px; }
 </style>

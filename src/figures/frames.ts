@@ -17,6 +17,8 @@ const top = 2 * (T + G);
 export const frames: Figure = {
   name: 'frames',
   focus: 'check',
+  caption: 'A transaction becomes a list of frames; a check approves the rest.',
+  status: { brief: 'eip8141' },
   title: 'A frame transaction',
   desc: 'A frame transaction drawn as a stack of three thin slabs, one per frame, with two small lamps on top. It separates into a check frame above two act frames, the lamps light when the check approves, and then the act frames run.',
   parts: [
@@ -26,7 +28,7 @@ export const frames: Figure = {
     { id: 'lamp1', faces: box(8, 6, top + T, 3, 3, 2.6), label: 'Lamp: may act as the sender' },
     { id: 'lamp2', faces: box(15, 6, top + T, 3, 3, 2.6), label: 'Lamp: fee payer' },
   ],
-  bounds: corners(0, 0, 0, W, D, top + T + 2.6 + 18),
+  bounds: corners(0, 0, 0, W, D, top + T + 2.6 + 12),
   rest: { label: 'A frame transaction: one slab per frame, two lamps on top' },
   preview: { label: 'Apart: one check frame above, two act frames below', move: { check: up(6), lamp1: up(6), lamp2: up(6), act1: up(2.5) } },
   play: [

@@ -32,6 +32,8 @@ const lift = (i: number, ms = 500): State => ({
 export const groupsFigure: Figure = {
   name: 'groups',
   focus: 'g-use',
+  caption: 'Find your group, then your role.',
+  status: { claim: 'reference', label: 'Guidance, not research' },
   title: 'Six groups of readers',
   desc: 'Six thin plates stacked, one for each group of readers on this page, each with a small lock. Playing it lifts each plate in turn and draws its lock solid; choosing a group in the picker does the same for that group.',
   parts: [...plates, ...locks],

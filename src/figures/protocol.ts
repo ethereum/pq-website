@@ -26,10 +26,12 @@ const swap = (id: string, label: string): State => ({ label, move: { ...apart, [
 export const protocol: Figure = {
   name: 'protocol',
   focus: 'accounts-lock',
+  caption: 'Three locks to change, and the code to harden.',
+  status: { brief: 'priorities', label: 'Published target: December 2029' },
   title: 'The protocol and its locks',
   desc: 'Ethereum drawn as three stacked plates, accounts, consensus and data, on a base plate for code, each carrying a lock. Playing it separates the plates layer by layer, then lifts each lock out in turn as it is swapped.',
   parts: [...plates, ...locks],
-  bounds: corners(0, 0, 0, 40, 40, z + 4 + 24),
+  bounds: corners(0, 0, 0, 40, 40, z + 4 + 16),
   rest: { label: 'The protocol: three layers on a base of code, each with its lock', lit: ['accounts-lock'] },
   preview: { label: 'Apart, layer by layer', move: Object.fromEntries(Object.entries(apart).map(([k, v]) => [k, up(v[2] / 3)])) },
   play: [

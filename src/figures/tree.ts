@@ -18,6 +18,8 @@ const raise = (k: number) => Object.fromEntries(Array.from({ length: k }, (_, l)
 export const tree: Figure = {
   name: 'tree',
   focus: 'path-0',
+  caption: 'One leaf signs; its path to the root is the proof.',
+  status: { claim: 'reference', label: 'Explainer coming' },
   title: 'A tree of one-time keys',
   desc: 'A binary tree of one-time keys drawn as small blocks: eight leaves on the bottom row and their parents above. One leaf is lit; playing it raises the blocks on its path to the root, level by level.',
   parts: [{ id: 'rods', faces: [t.rods] }, ...nodes.map((n) => ({ id: n.id, faces: t.nodes[n.id] }))],

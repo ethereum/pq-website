@@ -19,6 +19,8 @@ const swapped = (k: number): State => {
 export const tldrChanging: Figure = {
   name: 'tldr-changing',
   focus: 'o0',
+  caption: 'Three locks change, one at a time.',
+  status: { brief: 'priorities', label: 'Published target: December 2029' },
   title: 'Three locks being changed',
   desc: 'Three plates, for accounts, consensus and data, each carrying a lock. Playing it swaps the locks one by one: each old lock lifts away and a new one drops into its place.',
   parts: [...plates, ...olds, ...news],
@@ -37,6 +39,8 @@ const beamAt = [-12.5, 0, -2.5] as V3;
 export const tldrStands: Figure = {
   name: 'tldr-stands',
   focus: 'beam',
+  caption: 'Some pieces are scheduled; the rest is still being built.',
+  status: { brief: 'eip8141', label: 'Frame transactions scheduled for Hegotá' },
   title: 'A structure half built',
   desc: 'Two finished columns, a third half built inside scaffolding, and a beam waiting on the scaffold platform. Playing it lifts the beam, carries it over and sets it on the two finished columns.',
   parts: [
@@ -61,6 +65,8 @@ export const tldrStands: Figure = {
 export const tldrTarget: Figure = {
   name: 'tldr-target',
   focus: 'cap',
+  caption: 'One published target, and one review before it.',
+  status: { brief: 'priorities', label: 'Published target: December 2029' },
   title: 'The target',
   desc: 'A plinth with the Ethereum line mark standing on it. Playing it clears the mark and draws it in again, stroke by stroke: the published target, December 2029.',
   parts: [
@@ -84,6 +90,8 @@ const archAcross = (y: number) => [...box(1.4, y, 0.4, 1.2, 1.4, 6), ...box(7.4,
 export const tldrNext: Figure = {
   name: 'tldr-next',
   focus: 'token',
+  caption: 'After today, the path runs through gates, not dates.',
+  status: { brief: 'pqcl2', label: 'The consensus path is still open' },
   title: 'A path through gates',
   desc: 'A path runs through three arches. A token stands at the start. Playing it walks the token up the path to the first arch, where it stops: what has to be proven first.',
   parts: [
