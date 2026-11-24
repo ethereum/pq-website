@@ -3,31 +3,31 @@
     "id": "why-pqai",
     "order": 0,
     "question": "Why did Post-Quantum Ethereum become PQAI?",
-    "answer": "Because the two risks now arrive together. Quantum computers threaten the cryptographic assumptions. AI tools change how fast implementation flaws are found and add uncertainty about how long assumptions hold. The Cambridge workshop and Devcon 8 both treated them as one program of work, so this site does too."
+    "answer": "The two risks now arrive together. Quantum computers threaten the cryptographic assumptions. AI tools change how fast implementation flaws are found and add uncertainty about how long assumptions hold. The Cambridge workshop and Devcon 8 both treated them as one program of work, so this site does too."
   },
   {
     "id": "post-ai",
     "order": 1,
     "question": "What does “post-AI” mean here?",
-    "answer": "A resilience ambition: critical code carries formal proofs, security findings are independently reproduced, and client diversity stays intact. It is not a certificate that any system is safe from every future AI capability, and no AI cryptanalysis claim is treated here as an established break."
+    "answer": "It is a resilience ambition: critical code carries formal proofs, security findings are independently reproduced, and client diversity stays intact. It is not a certificate that any system is safe from every future AI capability, and this site treats no AI cryptanalysis claim as an established break."
   },
   {
     "id": "target-date",
     "order": 2,
     "question": "Is there a target date?",
-    "answer": "Yes, one. The EF Protocol cluster published a target of December 2029 for quantum resistance across execution, consensus and data. It is treated as fixed until a reassessment with outside experts in January 2027. No fork on the roadmap has a date."
+    "answer": "Yes, one. The EF Protocol cluster published a target of December 2029 for quantum resistance across execution, consensus and data. EF Protocol treats it as fixed until it reassesses the target with outside experts in January 2027. No fork on the roadmap has a date."
   },
   {
     "id": "hegota",
     "order": 3,
     "question": "What has actually been decided for Hegotá?",
-    "answer": "As of 23 November 2026: Frame transactions are scheduled for Hegotá. Client teams are weighing how much else the fork should carry, and FOCIL's place is being decided on the consensus calls. PQ key registration (EIP-8483) is proposed, not scheduled. The consensus design and the account signature scheme are both still open. The Hegotá meta-EIP lags some call records."
+    "answer": "As of 23 November 2026, Frame transactions are scheduled for Hegotá. Client teams are weighing how much else the fork should carry, and the consensus calls are deciding where fork-choice enforced inclusion lists (FOCIL) fit. Post-quantum (PQ) key registration, Ethereum Improvement Proposal (EIP) 8483, is proposed, not scheduled. The consensus design and the account signature scheme are both still open. The Hegotá meta-EIP lags some call records."
   },
   {
     "id": "account-safe",
     "order": 4,
     "question": "Does EIP-7702 or Frames make my account quantum-safe?",
-    "answer": "Not on their own. EIP-7702 delegation leaves ECDSA authority in place. Frames lets an account adopt a new signature scheme but does not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths."
+    "answer": "Not on their own. EIP-7702 delegation leaves Elliptic Curve Digital Signature Algorithm (ECDSA) authority in place. Frames lets an account adopt a new signature scheme but does not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths."
   },
   {
     "id": "contribute",

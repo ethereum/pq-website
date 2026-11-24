@@ -64,7 +64,7 @@ const RUN: V3 = [0, 7, 0]; // the act frame slides out from under the check fram
 export const ftApprove: Figure = {
   name: 'ft-approve',
   title: 'APPROVE turns on two lamps',
-  desc: 'A check frame drawn as a slab with a window, above an act frame, with two lamps, small discs on its top face, both off. Stage 1: the account runs APPROVE and the first lamp, “may act as the sender”, turns on. Stage 2: the second lamp, “fee payer”, turns on, the act frame slides out and runs, and the transaction is valid. Stage 3, the failure case: the act frame has run, but the second lamp is still off when the last frame ends; nobody pays, and the transaction is invalid.',
+  desc: 'A check frame, drawn as a slab with a window, sits above an act frame. Two lamps, small discs on its top face, are both off. Stage 1: the account runs APPROVE and the first lamp, “may act as the sender”, turns on. Stage 2: the second lamp, “fee payer”, turns on. The act frame slides out and runs, and the transaction is valid. Stage 3, the failure case: the act frame has run, but the second lamp is still off when the last frame ends. Nobody pays, so the transaction is invalid.',
   parts: [
     { id: 'act', faces: [...box(0, 0, 0, FW, FD, FT), { k: 'groove', d: line([3, FD / 2, FT], [FW - 3, FD / 2, FT]) }], label: 'Act frame: runs as the sender, only once the first lamp is on' },
     { id: 'check', faces: [...box(0, 0, CZ, FW, FD, FT), { k: 'groove', d: windowGroove(CZ + FT) }], label: 'Check frame: the account’s code runs APPROVE' },
@@ -83,7 +83,7 @@ export const ftApprove: Figure = {
     { label: 'Second lamp: valid', state: 1 },
     { label: 'One lamp dark: invalid', state: 2 },
   ],
-  caption: 'An account says yes with APPROVE. No fee payer, no valid transaction.',
+  caption: 'An account says yes with APPROVE. Without a fee payer, the transaction is invalid.',
   status: { brief: 'eip8141' },
 };
 
@@ -111,7 +111,7 @@ export const ftGas: Figure = {
   name: 'ft-gas',
   readout: { prefix: 'Simplified.' },
   title: 'Alice’s gas, to scale',
-  desc: `Alice’s gas drawn to scale as columns: the fixed cost of ${fmt(FIXED)} gas as one column, and each frame’s budget of ${fmt(BUDGET)} as a dashed column beside it, ${fmt(RESERVED)} reserved in all. Frame 0 runs and its used gas, ${fmt(USED0)}, drops into its column; frame 1 uses ${fmt(USED1)}, for ${fmt(USED)} used. The minimum charge per byte raises the charge to ${fmt(MINIMUM)}, keeping ${fmt(EXTRA)} more. The unused gas slides forward out of the columns and settles on the floor as the refund to Alice, ${fmt(REFUND)} gas.`,
+  desc: `Alice’s gas is drawn to scale as columns. The fixed cost of ${fmt(FIXED)} gas is one column, and each frame’s budget of ${fmt(BUDGET)} is a dashed column beside it, ${fmt(RESERVED)} reserved in all. Frame 0 runs, and its used gas, ${fmt(USED0)}, drops into its column. Frame 1 uses ${fmt(USED1)}, for ${fmt(USED)} used in all. The minimum charge per byte raises the charge to ${fmt(MINIMUM)}, which keeps ${fmt(EXTRA)} more. The unused gas slides forward out of the columns and settles on the floor as the refund to Alice: ${fmt(REFUND)} gas.`,
   parts: [
     { id: 'fixed', faces: [...plinth(XF, YF), ...col(XF, YF, 0, FIXED)], label: `Fixed cost: ${fmt(FIXED)} gas` },
     { id: 't0', faces: plinth(X0, Y0), label: `Frame 0’s budget: ${fmt(BUDGET)} gas reserved` },
@@ -155,7 +155,7 @@ const ETH0 = SX - 2.4, USDC0 = CAB_W + 0.6;
 export const ftSponsor: Figure = {
   name: 'ft-sponsor',
   title: 'A sponsor pays the fee',
-  desc: 'Two account cabinets with a coin rail between them and the frame transaction on the rail: Alice on the left, with a USDC token at her foot and no ETH, and a sponsor on the right, with an ETH coin at its foot. The sponsor’s coin rolls along the rail into the transaction and pays the fee. Then Alice’s token rolls the whole way to the sponsor: she repays it in USDC inside the same transaction, and never needs ETH.',
+  desc: 'Two account cabinets stand with a coin rail between them, and the frame transaction sits on the rail. Alice is on the left, with a USDC token at her foot and no ETH. A sponsor is on the right, with an ETH coin at its foot. The sponsor’s coin rolls along the rail into the transaction and pays the fee. Then Alice’s token rolls the whole way to the sponsor. She repays the sponsor in USDC inside the same transaction and never needs ETH.',
   parts: [
     { id: 'rail', faces: [trainRails(CAB_W + 0.2, SX - 0.2, RY - BLOCK[1] / 2)] },
     { id: 'alice', faces: cabinet(0, 0, 0, CAB_W, CAB_D, CAB_H, 3, false), label: 'Alice: USDC, no ETH' },
@@ -207,7 +207,7 @@ export const ftMempool: Figure = {
   name: 'ft-mempool',
   readout: {},
   title: 'Mass invalidation, and the rule that stops it',
-  desc: 'Twenty upright tiles stand for the attacker’s 1,000 waiting transactions (the draft’s number; drawn as 20). Stage 1: floor rails tie every tile to one shared post, the value X that all their checks read. A single push at the post, one transaction setting X to 1, topples the whole field: all 1,000 become invalid at once; nodes checked 1,001 transactions, and only one pays a fee. Stage 2: each tile is anchored to its own post, its sender’s own data. The same push now topples only one tile, its own; nodes keep about one waiting transaction per sender.',
+  desc: 'Twenty upright tiles stand for the attacker’s 1,000 waiting transactions (the draft’s number; drawn as 20). Stage 1: floor rails tie every tile to one shared post, the value X that all their checks read. A single push at the post, one transaction setting X to 1, topples the whole field. All 1,000 become invalid at once. Nodes checked 1,001 transactions, and only one pays a fee. Stage 2: each tile is anchored to its own post, its sender’s own data. The same push now topples only one tile, its own. Nodes keep about one waiting transaction per sender.',
   parts: [
     { id: 'ties', faces: [{ k: 'detail', d: ties }], label: 'Every check reads X' },
     { id: 'pusher', faces: box(PUSH_X, POST[1], 0, PUSH_W, POST_D, 1.6), label: 'One transaction writes the shared value' },

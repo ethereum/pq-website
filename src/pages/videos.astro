@@ -45,7 +45,7 @@ const playlists = resources.filter((r) => r.description === 'YouTube playlist');
   <!-- PLAYLISTS -->
   <section class="sec" id="playlists" aria-labelledby="h-playlists">
     <div class="wrap">
-      <SectionHeader label="Playlists" title="Working calls and workshops." id="h-playlists" />
+      <SectionHeader label="Playlists" title="Working calls and workshops" id="h-playlists" />
       <div class="fade-in">
         {playlists.map((r) => (
           <ResourceItem label={r.label} href={r.href} description={r.description} />

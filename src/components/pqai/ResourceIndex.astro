@@ -228,7 +228,7 @@ const lbl = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-t
         toast(`Copied ${rows.length} briefs as JSON`);
       } catch {
         viewJson();
-        toast('Copy was blocked. Select the text to copy it.');
+        toast('Your browser blocked the copy. Select the text to copy it.');
       }
     });
     document.getElementById('dlJson')!.addEventListener('click', () => {

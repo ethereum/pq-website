@@ -41,7 +41,7 @@ const checked = fmtDate(research.checked, 'long');
     <div class="wrap">
       <SectionLabel text="Resources" />
       <MeshNetwork />
-      <p class="font-body-serif text-[15px] italic text-text-secondary mb-[var(--sp-group)] fade-in">All post-quantum work is developed as open-source public goods.</p>
+      <p class="font-body-serif text-[15px] italic text-text-secondary mb-[var(--sp-group)] fade-in">All post-quantum work is open source, built as public goods.</p>
       <div class="fade-in">
         {resources.filter((r) => r.description !== 'YouTube playlist').map(r => (
           <ResourceItem label={r.label} href={r.href} description={r.description} />
@@ -55,12 +55,12 @@ const checked = fmtDate(research.checked, 'long');
   <!-- INDEX -->
   <section class="sec" id="index" aria-labelledby="h-index">
     <div class="wrap">
-      <SectionHeader label="Briefs" title="The index." id="h-index" numeral={briefs.length} wide>
-        <p class="measure">{briefs.length} dated briefs, each with its sources. Each brief keeps a document's own status apart from what the fork process has decided.</p>
+      <SectionHeader label="Briefs" title="The index" id="h-index" numeral={briefs.length} wide>
+        <p class="measure">{briefs.length} dated briefs, each with its sources. A brief keeps a document's own status apart from what the fork process has decided.</p>
       </SectionHeader>
       <!-- The shelves sit beside the search and filters: the claim filter lights the matching shelf. -->
       <div class="fade-in"><ResourceIndex><div slot="aside" class="lib-shelves"><IsoFigure figure={shelvesFig} /></div></ResourceIndex></div>
-      <EndNote>Saved briefs are kept in this browser only. Nothing is sent anywhere, and clearing site data removes them.</EndNote>
+      <EndNote>Your saved briefs stay in this browser only. The site sends them nowhere, and clearing site data removes them.</EndNote>
     </div>
   </section>
 
@@ -81,7 +81,7 @@ const checked = fmtDate(research.checked, 'long');
       <details class="pq-disclosure pq-disclosure-pm fade-in" id="sources-details">
         <summary class="font-mono text-label font-medium tracking-[0.15em] uppercase"><span class="pm-closed">Show the log</span><span class="pm-open">Hide the log</span></summary>
         <div class="mt-8">
-          <p class="font-body-serif text-body text-text-secondary measure mb-[var(--sp-group)]">The PQAI research was first checked on 18 November 2026 and re-opened on 19 and 23 November. Where a source could not be opened, the earlier finding is carried over and marked.</p>
+          <p class="font-body-serif text-body text-text-secondary measure mb-[var(--sp-group)]">We first checked the PQAI research on 18 November 2026 and re-opened it on 19 and 23 November. Where a source would not open, the log carries over the earlier finding and marks it.</p>
           <RecheckLog />
         </div>
       </details>

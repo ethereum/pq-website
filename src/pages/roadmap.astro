@@ -37,7 +37,7 @@ const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
   <!-- TARGET -->
   <section class="surface-inverse band-invert band-dots sec-band" data-surface="inverse" id="target" aria-labelledby="h-target">
     <div class="wrap">
-      <SectionHeader label="The target" title="One published target." id="h-target" />
+      <SectionHeader label="The target" title="One published target" id="h-target" />
       <TargetBlock year="2029" ref="priorities" />
       <div class="sp-group grid grid-cols-12 gap-x-8 gap-y-6 border-t border-line pt-6 fade-in">
         <h3 class="col-span-12 md:col-span-5 font-serif text-[clamp(24px,2.6vw,32px)] leading-[1.2]">What no date promises</h3>
@@ -49,8 +49,8 @@ const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
   <!-- UPCOMING DATES -->
   <section class="sec" id="dates" aria-labelledby="h-dates">
     <div class="wrap">
-      <SectionHeader label="Upcoming dates" title="What is scheduled next." id="h-dates">
-        <p>{words[upcoming] ?? upcoming} dates are scheduled or published. Everything between them is sequenced by forks and gates, not by the calendar. Dates already passed are in the <a href="/updates/">updates</a>.</p>
+      <SectionHeader label="Upcoming dates" title="What is scheduled next" id="h-dates">
+        <p>{words[upcoming] ?? upcoming} dates are scheduled or published. Forks and gates, rather than calendar dates, set the order of everything between them. Past dates are in the <a href="/updates/">updates</a>.</p>
       </SectionHeader>
       <DateList show="upcoming" />
     </div>
@@ -63,7 +63,7 @@ const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
     <div class="wrap">
       <SectionLabel text="Fork sequence" />
       <div class="measure sp-head fade-in">
-        <p class="font-body-serif text-body">The EF Protocol Architecture team maintains a living roadmap reflecting rough directional consensus across EF Architecture. Post-quantum milestones are integrated across all three protocol layers — consensus, data, and execution.</p>
+        <p class="font-body-serif text-body">The EF Protocol Architecture team maintains a living roadmap reflecting rough directional consensus across EF Architecture. Post-quantum milestones are integrated across all three protocol layers: consensus, data, and execution.</p>
       </div>
       <!-- Hidden below 640px: the table below carries the same content. -->
       <div class="fork-tl fade-in mb-[var(--sp-group)] max-[639px]:hidden">
@@ -73,7 +73,7 @@ const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
         <div class="col-span-12 lg:col-span-7" data-fork-table><RoadmapTable /></div>
         <div class="col-span-12 lg:col-span-5 max-w-[440px] max-lg:order-first max-lg:mb-4 stick"><IsoFigure figure={forksFig} /></div>
       </div>
-      <p class="italic text-sm text-text-secondary sp-group leading-[1.7] fade-in">The roadmap reflects rough consensus within EF Architecture and is subject to change as research, implementation, and community governance evolve. Final protocol direction is determined through Ethereum's open governance processes (e.g., All Core Devs). For the full roadmap, visit <a href="https://strawmap.org" target="_blank">strawmap.org</a>.</p>
+      <p class="italic text-sm text-text-secondary sp-group leading-[1.7] fade-in">The roadmap reflects rough consensus within EF Architecture and is subject to change as research, implementation, and community governance evolve. Ethereum's open governance processes (e.g., All Core Devs) set the final protocol direction. For the full roadmap, visit <a href="https://strawmap.org" target="_blank">strawmap.org</a>.</p>
     </div>
   </section>
 
@@ -82,12 +82,12 @@ const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
   <!-- WHAT HAS TO BE PROVEN (the gates; ids G1 to G9 and #gate-<id> deep links unchanged) -->
   <section class="sec" id="gates" aria-labelledby="h-gates">
     <div class="wrap">
-      <SectionHeader label={`G1 to G${gates.length}`} title="What has to be proven." id="h-gates" numeral={gates.length} wide>
-        <p class="measure">After today nothing on the critical path has a date. It has dependencies. Select a gate to see what it needs, what it unlocks and which work to watch.</p>
+      <SectionHeader label={`G1 to G${gates.length}`} title="What has to be proven" id="h-gates" numeral={gates.length} wide>
+        <p class="measure">After today, nothing on the critical path has a date, only dependencies. Select a gate to see what it needs, what it leads to and which work to watch.</p>
       </SectionHeader>
       <div class="mb-[var(--sp-figure)] max-w-[900px]"><IsoFigure figure={gatesFig} /></div>
       <div class="fade-in"><GateGraph /></div>
-      <EndNote>Dark: the gate you selected. Double outline: what it needs first. Shaded: what it unlocks. The gates are this publication's editorial synthesis of the dependencies in the cited sources. They are not an official activation sequence.</EndNote>
+      <EndNote>Dark: the gate you selected. Double outline: what it needs first. Shaded: what it leads to. The gates are this publication's editorial synthesis of the dependencies in the cited sources. They are not an official activation sequence.</EndNote>
     </div>
   </section>
 

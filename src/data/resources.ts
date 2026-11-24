@@ -7,6 +7,6 @@ export const resources = [
   { label: 'PQ transaction signatures', href: 'https://youtube.com/playlist?list=PLJqWcTqh_zKEOum3uR0odkH59fmGUYuZB', description: 'YouTube playlist' },
   { label: 'PQ interop', href: 'https://youtube.com/playlist?list=PLJqWcTqh_zKF_Q9HNXBLW_AtktsjToTIu', description: 'YouTube playlist' },
   { label: 'lean Ethereum', href: 'https://youtube.com/playlist?list=PLJqWcTqh_zKGGuO_q1dgYLsfUoX1sNhWM', description: 'YouTube playlist' },
-  { label: 'lean Consensus Roadmap', href: 'https://leanroadmap.org', description: 'leanroadmap.org' },
-  { label: 'EF Protocol L1 Roadmap', href: 'https://strawmap.org', description: 'strawmap.org' },
+  { label: 'lean Consensus roadmap', href: 'https://leanroadmap.org', description: 'leanroadmap.org' },
+  { label: 'EF Protocol L1 roadmap', href: 'https://strawmap.org', description: 'strawmap.org' },
 ];

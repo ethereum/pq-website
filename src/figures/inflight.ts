@@ -27,7 +27,7 @@ export const inflight: Figure = {
   readout: {},
   focus: 'old',
   title: 'Change the locks in flight',
-  desc: 'A train of five blocks runs along two rails on the floor, linked one to the next; the front block carries an old lock. Playing it lifts the old lock straight up and out while a new lock comes down onto the same block and settles into place. The train keeps moving at one steady speed the whole time: no block stops.',
+  desc: 'A train of five linked blocks runs along two rails on the floor. The front block carries an old lock. Playing it lifts the old lock straight up and out, while a new lock comes down onto the same block and settles into place. The train keeps moving at one steady speed the whole time, and no block stops.',
   parts: [
     { id: 'rails', faces: [trainRails(-1.5, front + 5.5, 0)] },
     ...blocks,

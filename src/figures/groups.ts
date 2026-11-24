@@ -41,7 +41,7 @@ export const groupsFigure: Figure = {
   caption: 'Find your group, then your role.',
   status: { claim: 'reference', label: 'Guidance, not research' },
   title: 'Six stations along the chain',
-  desc: 'The chain, a short train of blocks on rails, runs past six small stations, one for each group of readers on this page: people who use Ethereum, build on it, run it, hold keys for others, study or secure it, or follow it. Playing it runs the train past each station in turn; choosing a group in the picker lights its station.',
+  desc: 'The chain, a short train of blocks on rails, runs past six small stations. Each station stands for one group of readers on this page: people who use Ethereum, build on it, run it, hold keys for others, study or secure it, or follow it. Playing it runs the train past each station in turn. Choosing a group in the picker lights its station.',
   parts,
   rest: { label: 'Six groups of readers', move: train(at(0) - 2) },
   play: [...groups.map((_, i) => lit(i)), { label: 'Six groups of readers', move: train(at(groups.length - 1)), ms: 420 }],

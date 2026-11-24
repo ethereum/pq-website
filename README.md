@@ -1,6 +1,6 @@
 # pq.ethereum.org
 
-Mission PQAI: Futureproof Ethereum. The website of the Ethereum Foundation's Post-Quantum team (formerly "Post-Quantum Ethereum"), covering post-quantum and AI-era Ethereum. Built with Astro, Tailwind CSS, and deployed on Netlify.
+Mission PQAI: Futureproof Ethereum. The website of the Ethereum Foundation's Post-Quantum team (formerly "Post-Quantum Ethereum"), covering post-quantum and AI-era Ethereum. Built with Astro and Tailwind CSS, and deployed on Netlify.
 
 **Live:** https://pq-website-designs.netlify.app
 
@@ -27,7 +27,7 @@ Requires **Node.js 20+**.
 
 Dev server runs at `http://localhost:4321`.
 
-## Project Structure
+## Project structure
 
 ```
 src/
@@ -85,7 +85,7 @@ src/
 └── styles/global.css    # CSS variables (design tokens) + Tailwind directives
 ```
 
-## Design Tokens
+## Design tokens
 
 All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by Tailwind config:
 
@@ -99,11 +99,11 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 
 ### Fonts
 
-- **Playfair Display** — headings
-- **Source Serif 4** — body text
-- **IBM Plex Mono** — labels, nav, code
+- **Playfair Display**: headings
+- **Source Serif 4**: body text
+- **IBM Plex Mono**: labels, nav, code
 
-## Theme System
+## Theme system
 
 - Attribute-based: `data-theme="dark|light"` on `<html>`
 - Default: dark
@@ -153,6 +153,17 @@ claim id doesn't exist.
 - **"Last updated":** `src/config/site.ts`. Bump it on material content edits only.
 - **Original FAQ answers:** these stay in `src/data/faq.ts`, unchanged.
 
+## Content style
+
+All reader-facing copy follows [docs/content-style.md](docs/content-style.md), which is based on the
+ethereum.org style guide. `npm run lint:copy` checks the rules a script can check. It reads the built
+pages in `dist/`, so run it after `npm run build`:
+
+```bash
+npm run build
+npm run lint:copy
+```
+
 ## Explainers
 
 Each explainer is one MDX file in `src/content/explainers/`. The frontmatter holds the title,
@@ -183,8 +194,8 @@ rebuilds on every deploy, so trigger a deploy when a new post goes out.
 
 ## Blog
 
-The blog is currently hidden — there are no published posts yet, and the
-`/blog` routes have been removed along with the nav link.
+The blog is hidden for now. There are no published posts yet, and the `/blog`
+routes and the nav link have been removed.
 
 Draft posts still live in `src/content/blog/` as markdown with frontmatter:
 
@@ -202,7 +213,7 @@ link back to `src/data/nav.ts` and `src/components/Nav.astro`. The
 `BlogPostCard`, `BlogPostLayout`, and content collection config are still in
 place.
 
-## Cambridge Workshop Agenda
+## Cambridge workshop agenda
 
 The workshop ran 10 to 12 October 2026 and is over. `/cambridge` is now a static archive: the
 agenda lives in `src/data/cambridge-agenda.ts` and the build reads nothing from the network.
@@ -241,13 +252,13 @@ GitHub Actions cron job. All three went through a Netlify build hook. They were 
 repository secret. If the workshop runs again, rebuild them from this file's history rather than
 leaving a long-lived build hook in place.
 
-## Responsive Breakpoints
+## Responsive breakpoints
 
 | Width | Tailwind | Behavior |
 |-------|----------|----------|
 | < 480px | default | Stacked CTAs, smaller type |
 | 768px+ | `md:` | Wider padding |
-| 900px+ | — | Lane map and gate graph switch from stacked lists to grids |
+| 900px+ | none | Lane map and gate graph switch from stacked lists to grids |
 | 1024px+ | `lg:` | Full nav (below this, the hamburger menu); side section dots appear |
 
 ## Offline
@@ -267,7 +278,7 @@ offline.
 
 ## Deploy
 
-Hosted on Netlify. Deploys automatically from `main` branch, with a deploy preview for every pull
+Hosted on Netlify. Deploys automatically from the `main` branch, with a deploy preview for every pull
 request (`https://deploy-preview-<PR>--pq-website.netlify.app`), or manually:
 
 ```bash
@@ -284,9 +295,9 @@ Config in `netlify.toml`:
   publish = "dist"
 ```
 
-## Tech Stack
+## Tech stack
 
-- [Astro](https://astro.build) v5 — static site generator
-- [Tailwind CSS](https://tailwindcss.com) v3 — utility-first CSS
-- [Netlify](https://netlify.com) — hosting and CDN
-- Zero client-side framework — all JS is vanilla TypeScript islands
+- [Astro](https://astro.build) v5: static site generator
+- [Tailwind CSS](https://tailwindcss.com) v3: utility-first CSS
+- [Netlify](https://netlify.com): hosting and CDN
+- No client-side framework: all JS is vanilla TypeScript islands

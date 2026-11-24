@@ -21,7 +21,7 @@ export const layerAccounts: Figure = {
   unit: 1,
   focus: 'old',
   title: 'Accounts: same account, new signature',
-  desc: 'An account drawn as a cabinet with drawers and a slot on top, where its ECDSA signature sheet stands. A frame-shaped carrier on the floor brings a larger post-quantum sheet. Playing it lifts the old sheet out of the slot, brings the carrier up, raises the new sheet over the cabinet and lowers it into the slot, then the carrier returns empty. The account stays the same throughout.',
+  desc: 'An account is drawn as a cabinet with drawers and a slot on top, where its Elliptic Curve Digital Signature Algorithm (ECDSA) signature sheet stands. A frame-shaped carrier on the floor brings a larger post-quantum sheet. Playing it lifts the old sheet out of the slot and brings the carrier up. The new sheet rises over the cabinet and drops into the slot, and the carrier returns empty. The account stays the same throughout.',
   parts: [
     { id: 'account', faces: cabinet(0, 0, 0, CW, CD, CH, 3, true), label: 'The account: it stays' },
     { id: 'old', faces: sheetUp(OLD_X, SLOT_Y, CH, 1.2, 0.8), label: 'Its ECDSA signature' },
@@ -56,7 +56,7 @@ export const layerConsensus: Figure = {
   readout: {},
   focus: 'b0',
   title: 'Consensus: votes grow, then go through the press',
-  desc: 'Twelve vote tiles on the floor, each a validator signature, and a press beside them. First each tile is a BLS signature, 96 bytes; then each grows into a post-quantum signature, 2,404 bytes (the tiles are not to scale). The tiles flow into the press row by row, and one small dense slab comes out: one leanVM proof that stands for all of them.',
+  desc: 'Twelve vote tiles lie on the floor, each a validator signature, with a press beside them. At first each tile is a Boneh–Lynn–Shacham (BLS) signature of 96 bytes. Then each grows into a post-quantum signature of 2,404 bytes (the tiles are not to scale). The tiles flow into the press row by row, and one small, dense slab comes out. It is one leanVM proof that stands for all of them.',
   parts: [
     ...cells.map((c): Part => ({ id: `s${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.12), label: 'A vote: a BLS signature, 96 bytes' })),
     ...cells.map((c): Part => ({ id: `b${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.7), label: 'A vote: a post-quantum signature, 2,404 bytes' })),
@@ -98,8 +98,8 @@ export const layerData: Figure = {
   name: 'layer-data',
   unit: 1,
   focus: 'seal',
-  title: 'Data: the seal is replaced by a hash tree',
-  desc: 'A grid of blob cells on the floor with a round seal above it, the KZG commitment. Playing it lifts the seal away; then a hash tree grows up from the cells to one root, the hash-based commitment that replaces it.',
+  title: 'Data: a hash tree replaces the seal',
+  desc: 'A grid of blob cells lies on the floor, with a round seal above it: the Kate–Zaverucha–Goldberg (KZG) commitment. Playing it lifts the seal away. Then a hash tree grows up from the cells to one root, the hash-based commitment that replaces the seal.',
   parts: [
     { id: 'cells', faces: tileGrid(0, 0, 0, G, G, CELL, 0.3), label: 'Blob data' },
     { id: 'tree', faces: [{ k: 'draw', d: treePath }] },
@@ -131,7 +131,7 @@ export const layerCode: Figure = {
   unit: 1,
   focus: 'stamp',
   title: 'Code: a proof stamp presses each client',
-  desc: 'Four rack units in a row, one per client implementation. A proof stamp moves along the row and presses each one in turn; the pressed top lights for a moment, then settles back. The stamp stands for checking each client against the formal specification and its proofs. No client is shown as fully proven.',
+  desc: 'Four rack units stand in a row, one per client implementation. A proof stamp moves along the row and presses each one in turn. The pressed top lights for a moment, then settles back. The stamp stands for checking each client against the formal specification and its proofs. The figure shows no client as fully proven.',
   parts: [
     ...RX.flatMap((x, i): Part[] => [
       { id: `c${i}`, faces: rackUnit(x, 0, 0, RW, RD, RH), label: `Client ${i + 1}` },

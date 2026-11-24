@@ -34,7 +34,7 @@ export const exposure: Figure = {
   unit: 1,
   readout: {},
   title: 'Is my account exposed?',
-  desc: "An account drawn as a cabinet with its public key standing in the slot on top, as a sheet, and the chain beside it as a train of blocks on rails. Playing it sends a transaction: a copy of the key sheet rises out of the slot, crosses to the newest block at the front of the train and settles on it, where anyone can read it. The account keeps its own. A switch, Has sent a transaction, flips between the two cases: off, the key stays only in the account; on, a copy sits on the chain. Once a large quantum computer exists, a revealed public key could be used to forge this account's signatures. Past transactions stay valid either way. No such computer is known today.",
+  desc: "An account is drawn as a cabinet, with its public key standing as a sheet in the slot on top. Beside it, the chain is drawn as a train of blocks on rails. Playing it sends a transaction. A copy of the key sheet rises out of the slot, crosses to the newest block at the front of the train and settles on it, where anyone can read it. The account keeps its own copy. A switch labeled Has sent a transaction flips between the two cases. Off, the key stays only in the account. On, a copy sits on the chain. Once a large quantum computer exists, an attacker could use a revealed public key to forge this account's signatures. Past transactions stay valid either way. No such computer is known today.",
   parts: [
     { id: 'rails', faces: [trainRails(BX[0] - 1, NEW + 2.6, BY)] },
     { id: 'account', label: 'The account', faces: cabinet(0, 0, 0, ECW, ECD, ECH, 3, true) },
@@ -77,7 +77,7 @@ export const tradeoffs: Figure = {
   name: 'tradeoffs',
   unit: 1,
   title: 'A slim fork and a fuller one',
-  desc: 'Two trains of different lengths on two tracks, a slim fork of two cars and a fuller fork of five, entering one inspection gantry. Neither carries a name. Playing it runs both at the same speed: each car passes under the gantry, the slim fork is through first, and the fuller one takes longer. They stand for the two ends of the range of execution-layer scope options for Hegotá presented at ACDE #249. None was chosen, and client teams were asked for written positions.',
+  desc: 'Two trains of different lengths run on two tracks into one inspection gantry: a slim fork of two cars and a fuller fork of five. Neither carries a name. Playing it runs both at the same speed. Each car passes under the gantry. The slim fork gets through first, and the fuller one takes longer. The trains stand for the two ends of the range of execution-layer scope options for Hegotá presented at ACDE #249. None was chosen, and ACDE #249 asked client teams for written positions.',
   parts: [
     { id: 'rails', faces: TY.map((y) => trainRails(startOf(FULL) - 0.8, FRONT + fullDone + 0.8, y)) },
     ...cars('s', SLIM, TY[0]),
@@ -88,7 +88,7 @@ export const tradeoffs: Figure = {
   play: [
     { label: 'The slim fork passes first', move: { ...run('s', SLIM, slimDone), ...run('f', FULL, slimDone) }, lit: ['gantry'], ms: Math.round(slimDone * SPEED) },
     { label: 'The fuller fork takes longer', move: { ...run('s', SLIM, slimDone), ...run('f', FULL, fullDone) }, lit: ['gantry'], ms: Math.round((fullDone - slimDone) * SPEED) },
-    { label: 'None was chosen. Client teams were asked for written positions', move: { ...run('s', SLIM, slimDone), ...run('f', FULL, fullDone) }, ms: 300 },
+    { label: 'None was chosen. ACDE asked client teams for written positions', move: { ...run('s', SLIM, slimDone), ...run('f', FULL, fullDone) }, ms: 300 },
   ],
   caption: 'A slimmer or a fuller Hegotá. None has been chosen.',
   status: { brief: 'acde249' },

@@ -95,7 +95,7 @@
     "order": 2,
     "lane": "data",
     "from": "KZG commitments secure blob data",
-    "to": "Hash-based commitments and STARK proofs for data availability",
+    "to": "Hash-based commitments and scalable transparent argument of knowledge (STARK) proofs for data availability",
     "live": [],
     "scope": [],
     "draft": [

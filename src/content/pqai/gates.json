@@ -4,7 +4,7 @@
     "n": 1,
     "track": "consensus",
     "title": "Choose the consensus path",
-    "show": "Compare PQ Gasper and PQ decoupled consensus on latency, bandwidth, non-finality behavior, migration complexity and validator hardware.",
+    "show": "Compare post-quantum (PQ) Gasper and PQ decoupled consensus on latency, bandwidth, non-finality behavior, migration complexity and validator hardware.",
     "deps": [],
     "refs": [
       "pqcl1",
@@ -93,7 +93,7 @@
     "n": 7,
     "track": "accounts",
     "title": "Open the account escape route",
-    "show": "A user can move an existing account to a PQ scheme and close both transaction-level and contract-level ECDSA paths.",
+    "show": "A user can move an existing account to a PQ scheme and close both transaction-level and contract-level Elliptic Curve Digital Signature Algorithm (ECDSA) paths.",
     "deps": [
       "g2"
     ],

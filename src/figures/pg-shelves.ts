@@ -67,7 +67,7 @@ export function shelvesFigure(shelves: ShelfIn[]): Figure {
     name: 'shelves',
     readout: {},
     title: 'The library: one shelf per kind of claim',
-    desc: `A bookcase with ${shelves.length} compartments, one shelf per kind of claim (${shelves.map((c) => `${c.label}, ${c.count}`).join('; ')}), holding one upright sheet per dated brief: ${total} in all. Playing it lights each shelf in turn. Choosing a claim in the index below lights the matching shelf and lifts its sheets a little; hovering a shelf gives its count.`,
+    desc: `A bookcase has ${shelves.length} compartments, one shelf per kind of claim (${shelves.map((c) => `${c.label}, ${c.count}`).join('; ')}). Each shelf holds one upright sheet per dated brief, ${total} in all. Playing it lights each shelf in turn. Choosing a claim in the index below lights the matching shelf and lifts its sheets a little. Hovering over a shelf shows its count.`,
     parts,
     bounds: [...corners(-B, -0.3, 0, W + 2 * B, D + 0.3, HT)],
     rest: { label: end.label },

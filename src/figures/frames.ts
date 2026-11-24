@@ -20,7 +20,7 @@ export const frames: Figure = {
   caption: 'A transaction becomes a list of frames; a check approves the rest.',
   status: { brief: 'eip8141' },
   title: 'A frame transaction',
-  desc: 'A frame transaction drawn as a stack of three thin slabs, one per frame, with two small round lamps on top. It separates into a check frame above two act frames, the lamps light when the check approves, and then the act frames run.',
+  desc: 'A frame transaction is drawn as a stack of three thin slabs, one per frame, with two small round lamps on top. The stack separates into a check frame above two act frames. The lamps light when the check frame approves, and then the act frames run.',
   parts: [
     slab('act2', 0, false, 'Act frame: acts as the sender'),
     slab('act1', T + G, false, 'Act frame: acts as the sender'),

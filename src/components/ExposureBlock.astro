@@ -7,7 +7,7 @@ import IsoFigure from './iso/IsoFigure.astro';
 interface Props { href: string; class?: string }
 const { href, class: cls } = Astro.props;
 const OFF = 'This account has never sent a transaction, so its public key is not on the chain. It is not directly exposed.';
-const ON = "Once a large quantum computer exists, a revealed public key could be used to forge this account's signatures. Past transactions stay valid either way. No such computer is known today.";
+const ON = "Once a large quantum computer exists, an attacker could use a revealed public key to forge this account's signatures. Past transactions stay valid either way. No such computer is known today.";
 ---
 <div class:list={['exp-block', cls]} data-exposure>
   <div class="exp-grid">

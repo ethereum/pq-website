@@ -2,10 +2,10 @@
   {
     "id": "event-0",
     "order": 0,
-    "when": "10 to 12 Oct 2026",
+    "when": "10–12 Oct 2026",
     "state": "Held",
     "title": "2nd Post-Quantum Research Workshop, Cambridge",
-    "text": "Three days, six tracks. Agenda and recordings are on the workshop page.",
+    "text": "The workshop ran for three days in six tracks. The agenda and recordings are on the workshop page.",
     "url": "https://pq.ethereum.org/cambridge/",
     "ref": "cambridge26"
   },
@@ -25,7 +25,7 @@
     "when": "Tue, Wed, Fri",
     "state": "Recurring",
     "title": "PQ-CL breakouts",
-    "text": "The post-quantum consensus working sessions. Agendas on ethereum/pm.",
+    "text": "Post-quantum consensus-layer (PQ-CL) working sessions, with agendas on ethereum/pm.",
     "url": "https://github.com/ethereum/pm/issues/2310",
     "ref": "pqcl2"
   },
@@ -36,7 +36,7 @@
     "state": "Next",
     "title": "PQTS breakout #19",
     "short": "Transaction-signature call",
-    "text": "Bi-weekly transaction-signature call, 14:00 UTC.",
+    "text": "Bi-weekly Post-Quantum Transaction Signatures (PQTS) call, 14:00 UTC.",
     "url": "https://github.com/ethereum/pm/issues/2311",
     "ref": "pqts19"
   },
@@ -47,7 +47,7 @@
     "state": "Scheduled",
     "title": "ACDC",
     "short": "Consensus call",
-    "text": "AllCoreDevs Consensus. The FOCIL decision process continues here.",
+    "text": "All Core Devs Consensus (ACDC). The decision on fork-choice enforced inclusion lists (FOCIL) continues here.",
     "url": "https://github.com/ethereum/pm/issues",
     "ref": "acde249"
   },
@@ -58,7 +58,7 @@
     "state": "Due",
     "title": "Client positions on Hegotá scope",
     "short": "Client positions due",
-    "text": "Client teams' written positions on the five scope options from ACDE #249.",
+    "text": "Client teams' written positions on the five scope options from the All Core Devs Execution (ACDE) call #249.",
     "url": "https://ethereum-magicians.org/t/all-core-devs-execution-acde-249-november-19-2026/30071",
     "ref": "acde249"
   },
@@ -69,7 +69,7 @@
     "state": "Scheduled",
     "title": "Next ACDE",
     "short": "Next execution call",
-    "text": "A native leanSPHINCS EIP on Frames is to be proposed for Hegotá. Date on ethereum/pm.",
+    "text": "A native leanSPHINCS Ethereum Improvement Proposal (EIP) on Frames is to be proposed for Hegotá. Date on ethereum/pm.",
     "url": "https://github.com/ethereum/pm/issues",
     "ref": "acde249"
   },

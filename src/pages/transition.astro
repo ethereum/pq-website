@@ -44,7 +44,7 @@ const code = locks.code;
       <p class="font-body-serif text-body mb-6">Ethereum's approach is grounded in cryptographic agility — the ability to upgrade core primitives without destabilizing the network — and in treating this transition as an opportunity to strengthen the protocol's security, simplicity, and decentralization.</p>
       <p class="font-body-serif text-[15px] italic text-text-secondary sp-group">This page outlines the post-quantum work underway across the Ethereum protocol, maintained by the Post-Quantum team within the Ethereum Foundation's Protocol cluster.</p>
       <div class="flex gap-10 sp-group max-[480px]:flex-col max-[480px]:gap-5">
-        <a href="/roadmap/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View Roadmap</a>
+        <a href="/roadmap/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View roadmap</a>
         <a href="/faq/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">Explore FAQ</a>
       </div>
     </div>
@@ -65,7 +65,7 @@ const code = locks.code;
         illustration="key"
         description="Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths."
         learn={{ label: 'How it works: Frame transactions', href: '/learn/frame-transactions/' }}
-        update="Since this was written, the account signature scheme has been under active comparison: hash-based leanSPHINCS and lattice-based ML-DSA were both discussed at ACDE #249."
+        update="Since this was written, the account signature scheme has been under active comparison. All Core Devs Execution (ACDE) call #249 discussed both hash-based leanSPHINCS and the lattice-based scheme ML-DSA (Module-Lattice-Based Digital Signature Algorithm)."
         roadmapNote="Roadmap: PQ sig precompiles (J*) &rarr; PQ transactions &rarr; PQ sig aggregation (M*)"
       >
         {locks.ecdsa.refs.map((id) => <BriefChip id={id} />)}
@@ -94,14 +94,14 @@ const code = locks.code;
         figure="layer-code"
         illustration="proof"
         description={`${code.guards} ${code.risk}`}
-        roadmapNote={`Replacement under study: ${code.replacement}`}
+        roadmapNote={`Replacement under study: ${code.replacement.charAt(0).toLowerCase()}${code.replacement.slice(1)}`}
       >
         {code.refs.map((id) => <BriefChip id={id} />)}
       </LayerItem>
       <div class="sp-group fade-in">
-        <a href="https://strawmap.org" target="_blank" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View Full Roadmap &rarr;</a>
+        <a href="https://strawmap.org" target="_blank" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View full roadmap &rarr;</a>
       </div>
-      <EndNote>No current quantum computer is known to break any of these. The work is to get ahead of one. PQ and AI risk are related but distinct, and "post-AI" is a resilience ambition, not a certificate that any system is safe from every future capability.</EndNote>
+      <EndNote>No quantum computer known today can break any of these, and the work aims to get ahead of one. Post-quantum (PQ) risk and AI risk are related but distinct. "Post-AI" names a resilience goal. It does not certify that any system is safe from every future capability.</EndNote>
     </div>
   </section>
 
@@ -110,10 +110,10 @@ const code = locks.code;
   <!-- WHAT IT WILL COST -->
   <section class="sec" id="cost" aria-labelledby="h-cost">
     <div class="wrap beside beside-label">
-      <SectionHeader label="Cost" title="What it will cost." id="h-cost" tight />
+      <SectionHeader label="Cost" title="What it will cost" id="h-cost" tight />
       <div class="measure font-body-serif text-body fade-in">
-        <p class="mb-6">Every layer of the protocol and the ecosystem will feel it. Some features will wait.</p>
-        <p>Tooling built around BLS needs rework, and contracts that assume today's cryptography need updates. Wallets, multisigs and staking pools need serious changes. Signatures get much larger, so hardware requirements need watching to keep home nodes viable.</p>
+        <p class="mb-6">The change touches every layer of the protocol and the ecosystem, and some features will have to wait.</p>
+        <p>Tooling built around BLS needs rework, and contracts that assume today's cryptography need updates. Wallets, multisigs and staking pools need serious changes. Signatures get much larger, so hardware requirements need close watching to keep home nodes viable.</p>
       </div>
       <div class="sp-figure max-w-[720px] beside-fig"><IsoFigure name="sizes" /></div>
     </div>
@@ -124,12 +124,12 @@ const code = locks.code;
   <!-- LANE MAP -->
   <section class="sec" id="map" aria-labelledby="h-map">
     <div class="wrap">
-      <SectionHeader label={`Today, ${fmtDate(research.checked, 'long')}`} title="Where the work stands." id="h-map">
+      <SectionHeader label={`Today, ${fmtDate(research.checked, 'long')}`} title="Where the work stands" id="h-map">
         <p>Read each lane left to right, from what runs today to what still has to be proven. Select any mark to open its brief.</p>
       </SectionHeader>
       <div class="mb-6"><ClaimKey exclude={['checkpoint']} /></div>
       <div class="fade-in"><LaneMap /></div>
-      <EndNote>A recorded fork stage is not activation. Considered and proposed EIPs can still be declined, and scheduled ones can still change. Where the Hegotá meta-EIP and newer call records disagree, the brief shows both.</EndNote>
+      <EndNote>A fork stage on record does not mean the change has activated. Considered and proposed Ethereum Improvement Proposals (EIPs) can still be declined, and scheduled ones can still change. Where the Hegotá meta-EIP and newer call records disagree, the brief shows both.</EndNote>
     </div>
   </section>
 

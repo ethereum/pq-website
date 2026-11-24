@@ -51,7 +51,7 @@ export const protocol: Figure = {
   unit: 1,
   focus: 'accounts-old',
   title: 'Four layers, each getting a new part',
-  desc: 'A building section of four floors: code at the bottom, then data, consensus and accounts on top. Each floor holds its object: a rack unit for code, a grid of cells for data, vote tiles for consensus, a cabinet for accounts. A train of blocks, the chain, runs past the foot of the building. Playing it gives each floor its new part in turn, accounts first: the old object slides out along one side while the new one slides in from the other. The chain never stops.',
+  desc: 'A building is drawn in section with four floors: code at the bottom, then data, consensus and accounts on top. Each floor holds its own object: a rack unit for code, a grid of cells for data, vote tiles for consensus and a cabinet for accounts. A train of blocks, the chain, runs past the foot of the building. Playing it gives each floor its new part in turn, starting with accounts. The old object slides out on one side while the new one slides in from the other. The chain keeps running the whole time.',
   parts,
   rest: at(0),
   play: [1, 2, 3, 4].map(at),

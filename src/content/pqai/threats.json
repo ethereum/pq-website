@@ -18,6 +18,6 @@
     "order": 2,
     "illustration": "swap",
     "title": "The approach",
-    "text": "Cryptographic agility. Core primitives can be upgraded without destabilizing the network, one layer at a time, in public. This site is maintained by the Post-Quantum team in the Ethereum Foundation's Protocol cluster."
+    "text": "Cryptographic agility means core primitives can be upgraded one layer at a time, in public, without destabilizing the network. This site is maintained by the Post-Quantum team in the Ethereum Foundation's Protocol cluster."
   }
 ]
