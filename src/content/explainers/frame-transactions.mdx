@@ -17,7 +17,6 @@ import Box from '../../components/explainer/Box.astro';
 import Check from '../../components/explainer/Check.astro';
 import InkKey from '../../components/explainer/InkKey.astro';
 import FurtherReading from '../../components/explainer/FurtherReading.astro';
-import IsoFigure from '../../components/iso/IsoFigure.astro';
 
 <Section n={1} id="today" title="How a transaction works today">
 
@@ -47,11 +46,13 @@ Figure 1 follows Alice’s transfer. Ethereum applies three rules to it, and non
 
 </Section>
 
-<Section n={2} id="limits" title="What the three rules forbid">
+<Section n={2} id="limits" title="What the three rules forbid" fig="ft-rules">
 
-<div class="ex-iso"><IsoFigure name="ft-rules" /></div>
+<Fragment slot="lead">
 
 Each rule blocks something people want to do. Figure 2 puts one example next to each rule.
+
+</Fragment>
 
 <Figure id="fig-wishes" n={2} kind="html" label="Three wishes and the rule that blocks each: a quantum-safe signature (rule 1), someone else paying (rule 2), two actions together (rule 3).">
   <Fragment slot="stage"><div class="svghost"></div></Fragment>
@@ -116,9 +117,9 @@ Figure 3 lists every field, with the values of Alice’s transfer written as a f
 
 </Section>
 
-<Section n={4} id="approve" title="How a check says yes">
+<Section n={4} id="approve" title="How a check says yes" fig="ft-approve">
 
-<div class="ex-iso"><IsoFigure name="ft-approve" /></div>
+<Fragment slot="lead">
 
 Ethereum no longer checks a signature itself. It runs the check frame and waits for the account to answer. The answer is a new instruction.
 
@@ -152,6 +153,8 @@ Where do signatures go? In the transaction’s `signatures` list. Each entry is 
 
 Alice’s account has no code, so what runs in her check frame? EIP-8141 gives every account without code a built-in check. It looks for an ECDSA entry signed by that account over the whole transaction, then calls `APPROVE` with the scope the frame’s flags allow. Accounts that exist today therefore keep working. Figure 4 runs Alice’s transaction.
 
+</Fragment>
+
 <Figure id="fig-run" n={4} label="Alice's frame transaction runs: the check frame verifies her signature and calls APPROVE, both lights turn on, the act frame sends 0.01 ETH to Bob, and the transaction is valid." aspect={0.46} aspectNarrow={1.6} hint="Play, scrub, or step with ← →">Alice’s transaction, frame by frame. One <code>APPROVE</code> in frame 0 (the dashed check frame) turns on both lights. Then frame 1 (the solid act frame) may act as Alice (Rule A), and the transaction is valid because the dot-filled payer light is on at the end (Rule B).</Figure>
 
 Each rule is there to stop a specific failure. Figure 5 shows three transactions that go wrong.
@@ -165,13 +168,15 @@ Figure 5 leaves out one case: a check frame that fails. The account has said no,
 
 </Section>
 
-<Section n={5} id="gas" title="Gas: a budget for each frame">
+<Section n={5} id="gas" title="Gas: a budget for each frame" fig="ft-gas">
 
-<div class="ex-iso"><IsoFigure name="ft-gas" /></div>
+<Fragment slot="lead">
 
 Each frame has its own gas budget, `limits = [execution, state]`. <dfn>Execution gas</dfn> pays for computation. <dfn>State gas</dfn> pays for data stored on Ethereum for good, such as a new account or a new storage entry. A frame that runs out of budget fails, and it cannot borrow from another frame. Because budgets are separate, a sponsor can check before approving that the frames it relies on have enough gas.
 
 On top of the frames, the transaction pays a fixed cost computed from its contents alone: 12,000 gas, plus 475 per frame, plus the bytes it carries, plus 2,800 per ECDSA signature, plus 6,000 per frame that sends ETH to another account. When the payer light turns on, the payer reserves the worst case: the fixed cost plus every frame’s full budget. At the end it is charged for the gas actually used, and the rest goes back. Figure 6 adds up Alice’s gas.
+
+</Fragment>
 
 <Figure id="fig-gas" n={6} label="Gas for Alice's transaction: fixed cost 22,790, reserved 32,790, charged 25,910 because of the minimum charge per byte." aspect={0.5} aspectNarrow={1.32} hint="Play, scrub, or step with ← →">Alice’s gas, to scale. The fixed cost has five parts, left to right: base, frames, signature bytes, signature check, ETH sent. She reserves 32,790 gas, uses 25,490, and is charged the minimum per byte, 25,910 (the dot-filled part is what the minimum adds).</Figure>
 
@@ -197,15 +202,17 @@ On top of the frames, the transaction pays a fixed cost computed from its conten
 
 </Section>
 
-<Section n={6} id="uses" title="The three wishes, granted">
+<Section n={6} id="uses" title="The three wishes, granted" fig="ft-sponsor">
 
-<div class="ex-iso"><IsoFigure name="ft-sponsor" /></div>
+<Fragment slot="lead">
 
 Section 2 listed three things the old rules forbid. Here is how each one becomes a frame transaction.
 
 ### Any signature method
 
 A smart-contract account runs its own code in its check frame. That code can verify any signature method, for example one designed to resist quantum computers, and then call `APPROVE`. Ethereum never needs to know which method it was. Figure 7 compares the two cases.
+
+</Fragment>
 
 <Figure id="fig-codes" n={7} kind="html" label="Two accounts: one without code uses the built-in ECDSA check, one with code runs its own check; both end with APPROVE.">
   <Fragment slot="stage"><div class="svghost"></div></Fragment>
@@ -229,13 +236,15 @@ A frame transaction can hold several act frames. Bit 2 of a frame’s `flags` li
 
 </Section>
 
-<Section n={7} id="mempool" title="Before a block: which transactions nodes pass on">
+<Section n={7} id="mempool" title="Before a block: which transactions nodes pass on" fig="ft-mempool">
 
-<div class="ex-iso"><IsoFigure name="ft-mempool" /></div>
+<Fragment slot="lead">
 
 A transaction does not go straight into a block. Alice sends it to one of the computers that run Ethereum, called <dfn>nodes</dfn>. That node passes it to other nodes, and each one keeps it in a waiting list, the <dfn>mempool</dfn>, until a block includes it.
 
 A node passes on only transactions that are valid, otherwise anyone could fill the network for free: an invalid transaction is never included, so it never pays a fee. For a frame transaction, “valid” is decided by its check frames, so the node has to run them. That work is not paid for unless the transaction ends up in a block. Figure 10 shows how an attacker can exploit it.
+
+</Fragment>
 
 <Figure id="fig-attack" n={10} label="An attacker's 1,000 transactions all check a shared value X. They are valid while X is 0. One transaction sets X to 1, and all 1,000 become invalid at once." aspect={0.4} aspectNarrow={1.15} hint="Play, scrub, or step with ← →">Mass invalidation. Each of the attacker’s 1,000 transactions has a check frame that approves only while a shared value X is 0. Nodes run all 1,000 checks and keep the transactions (the filled squares). One transaction then sets X to 1, and all 1,000 become invalid at once (the squares empty out). The nodes did the work for 1,001 transactions, and only one of them pays a fee.</Figure>
 

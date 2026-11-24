@@ -278,6 +278,32 @@ html:not([data-theme]) .icon-moon { display: block; }
 .sp-head { margin-bottom: var(--sp-head); }
 .sp-group { margin-top: var(--sp-group); }
 .sp-figure { margin-top: var(--sp-figure); margin-bottom: var(--sp-figure); }
+/* Round 15: a figure beside its text, from 1024px. The text takes columns 1 to 7 of the 12-column
+   grid, the figure 8 to 12 (at most 480px). The figure is sticky inside its own grid: it stays in view
+   while the text column scrolls and releases where the grid ends, so both leave together. If the text
+   is shorter than the figure there is no room to stick and the two simply sit side by side. No JS.
+   - `.beside`: the grid. Its children other than the figure fill the left column, in order; the
+     figure spans every row, so on narrower screens the DOM order (and the layout) stays as it was.
+   - `.beside-fig`: the figure. `--fig-dy` lowers it so its top lines up with the section heading
+     (the label above a SectionHeader title is 19px of text and a 16px gap: `.beside-label`). It
+     keeps --sp-figure below it, to whatever follows the two columns.
+   - `.stick`: the same sticky rule for a figure already in a two-column grid of its own.
+   The drawing scales down to fit the viewport less the header and 64px (`--ar` and `--fx` come from
+   IsoFigure: its aspect ratio and the height of its readout, dots or switch). Below 600px of height a
+   figure could not fit at a useful size, so nothing sticks. Below 1024px none of this applies. */
+:root { --head-h: 56px; }
+@media (min-width: 1024px) {
+  .beside { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: 32px; align-items: start; }
+  .beside > * { grid-column: 1 / span 7; min-width: 0; }
+  .beside > .beside-fig { grid-column: 8 / -1; grid-row: 1 / -1; width: 100%; max-width: 480px; margin: var(--fig-dy, 0px) 0 var(--sp-figure); }
+  .beside-label { --fig-dy: 35px; }
+  :is(.beside-fig, .stick) { position: sticky; top: calc(var(--head-h) + 32px); align-self: start; }
+  :is(.beside-fig, .stick) .iso-box { width: min(100%, var(--fw), calc((100vh - var(--head-h) - 64px - var(--fx, 0px)) * var(--ar, 1))); }
+}
+@media (min-width: 1024px) and (max-height: 599px) {
+  :is(.beside-fig, .stick) { position: static; }
+  :is(.beside-fig, .stick) .iso-box { width: min(100%, var(--fw)); }
+}
 /* Between paragraphs: 1em, whatever margin a paragraph's own classes give it. */
 :is(.sec, .sec-band) p:has(+ p) { margin-bottom: 0 !important; }
 :is(.sec, .sec-band) p + p { margin-top: 1em !important; }

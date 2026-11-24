@@ -78,13 +78,15 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
   <hr />
 
   <section class="sec" id="debate" aria-labelledby="h-debate">
-    <div class="wrap">
+    <div class="wrap beside beside-label">
       <SectionHeader label="Open now" title="Trade-offs being worked through" id="h-debate">
         <p>People working on the transition agree on the goal and are working through the sequencing and the risks. Four attributed views, in the order published.</p>
       </SectionHeader>
-      <div class="mb-[var(--sp-figure)] max-w-[720px]"><IsoFigure name="tradeoffs" /></div>
-      <Positions />
-      <Settle title="What would settle parts of it" />
+      <div class="mb-[var(--sp-figure)] max-w-[720px] beside-fig"><IsoFigure name="tradeoffs" /></div>
+      <div>
+        <Positions />
+        <Settle title="What would settle parts of it" />
+      </div>
     </div>
   </section>
 

@@ -160,12 +160,15 @@ const rest = screen(shown)!;
 const tr = (m?: number[]) => (m ? `transform: translate(${m[0]}px, ${m[1]}px)` : undefined);
 const restStyle = (id: string, m?: number[]) => [tr(m), rest.hide.includes(id) ? 'opacity: 0; pointer-events: none' : undefined].filter(Boolean).join(';') || undefined;
 const interactive = !still && fig.play.length > 0;
+// For a sticky figure (round 15): the drawing's aspect ratio, and the height of what sits under it.
+const ar = Math.round((vb[2] / vb[3]) * 1000) / 1000;
+const fx = interactive ? (fig.readout ? 32 : 0) + (fig.stages ? 36 : 0) + (fig.toggle ? 40 : 0) : 0;
 const descId = `${uid}-desc`;
 // Face textures by class, scoped to this figure's ids (CSS variables cannot go in SVG attributes).
 const scoped = `#${uid} .f-left{fill:url(#${uid}-hv)}#${uid} .f-right{fill:url(#${uid}-dt)}#${uid} .iso-shadow{fill:url(#${uid}-sh)}` +
   `#${uid} .lit .f-left,#${uid} .lit .f-right{fill:currentColor}#${uid} .ctx:not(.hov):not(.lit) .f-left,#${uid} .ctx:not(.hov):not(.lit) .f-right{fill:var(--bg)}`;
 ---
-<figure class:list={['iso-fig', cls, { 'iso-still': still, 'iso-compact': compact }]} data-iso={name} data-fig={interactive ? JSON.stringify(data) : undefined} tabindex={interactive ? 0 : undefined} aria-describedby={interactive ? descId : undefined} style={`--fw: ${fw}px; --k: ${r2(k * 1000) / 1000}; --px: ${r2(1.25 * k * 1000) / 1000}`}>
+<figure class:list={['iso-fig', cls, { 'iso-still': still, 'iso-compact': compact }]} data-iso={name} data-fig={interactive ? JSON.stringify(data) : undefined} tabindex={interactive ? 0 : undefined} aria-describedby={interactive ? descId : undefined} style={`--fw: ${fw}px; --ar: ${ar}; --fx: ${fx}px; --k: ${r2(k * 1000) / 1000}; --px: ${r2(1.25 * k * 1000) / 1000}`}>
   <div class="iso-box">
     <svg class="iso-svg" id={uid} viewBox={viewBox} role="img" aria-label={fig.title} preserveAspectRatio="xMidYMid meet">
       <style set:html={scoped} />
