@@ -8,16 +8,16 @@ const VIGNETTE = { changing: 'tldr-changing', target: 'tldr-target', next: 'tldr
 const stands = await buildStands();
 const items = (await getCollection('tldr')).sort((a, b) => a.data.order - b.data.order);
 ---
-<ol class="list-none border-t-2 border-text">
+<ol class="tldr list-none border-t-2 border-text">
   {items.map((t) => (
-    <li class="grid gap-x-8 gap-y-4 py-6 border-b border-line lg:grid-cols-[160px_minmax(0,1fr)_260px] items-start fade-in">
+    <li class="tldr-cell grid gap-x-8 gap-y-4 py-6 border-b border-line items-start fade-in">
       <h3 class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary pt-1.5">{t.data.heading}</h3>
       <div>
         <p class="font-serif text-[22px] leading-[1.35] mb-2">{t.data.statement}</p>
         <p class="font-body-serif text-[16px] leading-[1.75] text-text-secondary mb-3">{t.data.text}</p>
         <a href={t.data.href} class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">{t.data.linkLabel} &rarr;</a>
       </div>
-      {t.id === 'stands' ? <div class="tldr-fig lg:pt-1"><IsoFigure figure={stands} compact /></div> : VIGNETTE[t.id as keyof typeof VIGNETTE] && <div class="tldr-fig lg:pt-1"><IsoFigure name={VIGNETTE[t.id as keyof typeof VIGNETTE]} compact /></div>}
+      {t.id === 'stands' ? <div class="tldr-fig"><IsoFigure figure={stands} compact /></div> : VIGNETTE[t.id as keyof typeof VIGNETTE] && <div class="tldr-fig"><IsoFigure name={VIGNETTE[t.id as keyof typeof VIGNETTE]} compact /></div>}
     </li>
   ))}
 </ol>
@@ -25,4 +25,15 @@ const items = (await getCollection('tldr')).sort((a, b) => a.data.order - b.data
 <style>
   /* 64px from a vignette to the next row's rule (the row's own 24px padding included). */
   .tldr-fig { width: 100%; max-width: 260px; min-width: 240px; margin-bottom: calc(var(--sp-figure) - 24px); }
+  /* From 1024px: a 2 x 2 grid of equal cells, 1px --line rules between them and no boxes. Each cell
+     stacks the vignette (size S, top left), the label, the headline, the text and the link; the two
+     cells of a row stretch to the same height. Below 1024px the stacked rows stay as they were. */
+  @media (min-width: 1024px) {
+    .tldr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tldr > .tldr-cell { display: flex; flex-direction: column; align-items: flex-start; padding: 40px 40px 40px 0; }
+    .tldr > .tldr-cell:nth-child(even) { padding: 40px 0 40px 40px; border-left: 1px solid var(--line); }
+    .tldr > .tldr-cell:nth-last-child(-n + 2):nth-child(odd), .tldr > .tldr-cell:last-child { border-bottom: 0; }
+    .tldr-cell h3 { padding-top: 0; }
+    .tldr-fig { order: -1; margin: 0 0 8px; }
+  }
 </style>

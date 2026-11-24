@@ -1,0 +1,31 @@
+---
+// Homepage "What can you do?": the six reader groups from /for-you/, in the same order and with the
+// same names, icons and roles. Each card: the group's drawing, its name, its most urgent label, its
+// roles (each linking to the role on /for-you/) and "What to do →" (the group on /for-you/). The card
+// itself is not a link. 1px --line rules between cards, as in the /for-you/ picker: 3 columns from
+// 1024px, 2 from 640px, 1 below. Data only from personas.json and src/lib/reader-groups.ts.
+import { ordered } from '../../lib/pqai';
+import { GROUP_GLYPHS, glyphSvg } from '../../lib/role-glyphs';
+import { GROUPS, URGENCY, mostUrgent, urgencyMark } from '../../lib/reader-groups';
+
+const personas = await ordered('personas');
+const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.group === g.id) })).filter((g) => g.people.length);
+---
+<ul class="wtd grid gap-px bg-line border border-line sm:grid-cols-2 lg:grid-cols-3 list-none fade-in" role="list">
+  {groups.map((g) => {
+    const u = mostUrgent(g.people.map((p) => p.data.urgency));
+    return (
+      <li class="wtd-card bg-bg px-4 pt-3 pb-4 flex flex-col" data-group={g.id}>
+        <Fragment set:html={glyphSvg(GROUP_GLYPHS[g.id], 'group-il', 24)} />
+        <h3 class="mt-4 font-serif font-normal text-[19px] leading-[1.2]">{g.short}</h3>
+        <p class="mt-2 font-mono text-mono-xs tracking-[0.12em] uppercase inline-flex items-center gap-1.5"><Fragment set:html={urgencyMark(u)} />{URGENCY[u].label}</p>
+        <ul class="mt-3 mb-4 list-none flex flex-wrap gap-x-4 gap-y-0.5">
+          {g.people.map((p) => (
+            <li><a href={`/for-you/#${p.id}`} class="font-body-serif text-[15px] leading-[1.4] no-underline hover:underline underline-offset-4">{p.data.name}</a></li>
+          ))}
+        </ul>
+        <a href={`/for-you/#${g.id}`} class="mt-auto font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4 self-start">What to do<span class="sr-only">: {g.short}</span> &rarr;</a>
+      </li>
+    );
+  })}
+</ul>

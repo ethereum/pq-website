@@ -11,6 +11,7 @@ import EndNote from '../components/pqai/EndNote.astro';
 import ExposureBlock from '../components/ExposureBlock.astro';
 import { ordered, pqai } from '../lib/pqai';
 import { GROUP_GLYPHS, glyphSvg } from '../lib/role-glyphs';
+import { GROUPS, URGENCY, URGENCIES, urgencyMark, type Urgency } from '../lib/reader-groups';
 
 const personas = await ordered('personas');
 const { R } = await pqai();
@@ -18,24 +19,8 @@ for (const p of personas) {
   for (const id of p.data.briefs) if (!R[id]) throw new Error(`personas.json: unknown brief "${id}" in ${p.id}`);
 }
 
-const GROUPS = [
-  { id: 'use', short: 'Use', title: 'If you use Ethereum.' },
-  { id: 'build', short: 'Build', title: 'If you build on Ethereum.' },
-  { id: 'run', short: 'Run', title: 'If you run Ethereum.' },
-  { id: 'keys', short: 'Hold keys for others', title: 'If you hold keys for others.' },
-  { id: 'study', short: 'Study or secure', title: 'If you study or secure it.' },
-  { id: 'follow', short: 'Follow', title: 'If you follow it.' },
-] as const;
 const groups = GROUPS.map((g, gi) => ({ ...g, step: gi + 1, people: personas.filter((p) => p.data.group === g.id) })).filter((g) => g.people.length);
 const flat = groups.flatMap((g) => g.people);
-
-const URGENCY = {
-  act: { label: 'Act now', note: 'work you can start today' },
-  prepare: { label: 'Prepare', note: 'plan before a fork is scheduled' },
-  watch: { label: 'Watch', note: 'nothing to do yet' },
-} as const;
-type Urgency = keyof typeof URGENCY;
-const URGENCIES = Object.keys(URGENCY) as Urgency[];
 
 const external = (href: string) => /^https?:/.test(href);
 /** The first sentence of a paragraph, and the rest. */
@@ -61,14 +46,7 @@ const readMore = (p: (typeof personas)[number]) => {
   const chips = [...new Set(p.data.briefs)];
   return { main, chips: chips.slice(0, 3), more: { links: restLinks, chips: chips.slice(3) } };
 };
-const mark = (u: Urgency) =>
-  `<svg class="urg-mark" viewBox="0 0 10 10" aria-hidden="true" focusable="false">${
-    u === 'act'
-      ? '<rect x="0.5" y="0.5" width="9" height="9" fill="currentColor" stroke="currentColor"/>'
-      : u === 'prepare'
-        ? '<rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor"/><rect x="0.5" y="5" width="9" height="4.5" fill="currentColor"/>'
-        : '<rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor"/>'
-  }</svg>`;
+const mark = urgencyMark;
 ---
 
 <MissionLayout
@@ -209,11 +187,7 @@ const mark = (u: Urgency) =>
 </MissionLayout>
 
 <style is:global>
-  /* Picker drawings: 24 x 24 grid, 1.5px at any size, 56px (44px on mobile). */
-  .group-il { display: block; width: 44px; height: 44px; stroke-width: 1.5; }
-  .group-il path { vector-effect: non-scaling-stroke; }
-  @media (min-width: 1024px) { .group-il { width: 56px; height: 56px; } }
-  .urg-mark { width: 10px; height: 10px; flex: none; display: inline-block; }
+  /* .group-il and .urg-mark are in global.css: the homepage grid uses them too. */
   .urg-filter .pq-btn { display: inline-flex; align-items: center; gap: 6px; }
   .urg-filter .pq-btn[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
   .group-bar { top: 56px; }
