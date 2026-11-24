@@ -41,7 +41,7 @@ export const NAV_GROUPS: NavGroup[] = [
 ];
 
 /** The one solid button in the top bar. */
-export const FOR_YOU = { id: 'for-you', label: 'For you', href: '/for-you/' };
+export const FOR_YOU = { id: 'for-you', label: 'What to do', href: '/for-you/' };
 
 /** Pages that count as a row: the explainer pages are Explainers, /cambridge/ is Events. */
 export const NAV_ALIAS: Record<string, string> = { cambridge: 'events' };

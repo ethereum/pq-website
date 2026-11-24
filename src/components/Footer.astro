@@ -1,5 +1,5 @@
 ---
-// Footer: the sitemap (the three menus, then "For you" as a link of its own; names only), then the external links, each with
+// Footer: the sitemap (the three menus, then "What to do" as a link of its own; names only), then the external links, each with
 // a one-line explanation and how technical it is.
 import { NAV_GROUPS, FOR_YOU, LAST_UPDATED_DISPLAY } from '../config/site';
 type Level = 'Technical' | 'Specialist';
@@ -39,7 +39,7 @@ const columns: { title: string; links: Link[] }[] = [
           </ul>
         </div>
       ))}
-      <!-- "For you" is a page of its own, a link beside the three menus rather than a heading above them. -->
+      <!-- "What to do" is a page of its own, a link beside the three menus rather than a heading above them. -->
       <div class="col-span-6 md:col-span-3">
         <a href={FOR_YOU.href} class="font-body-serif text-[16px] no-underline hover:underline underline-offset-4">{FOR_YOU.label} &rarr;</a>
       </div>

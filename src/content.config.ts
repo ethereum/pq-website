@@ -153,7 +153,7 @@ const ends = defineCollection({
   schema: z.object({ title: z.string(), text: z.string(), deps: z.array(z.string()) }),
 });
 
-/** "For you" page: what the transition means for each kind of reader. `briefs` must be brief ids. */
+/** "What to do" page (/for-you/): what the transition means for each kind of reader. `briefs` must be brief ids. */
 const personas = defineCollection({
   loader: file(`${PQAI}/personas.json`),
   schema: z.object({

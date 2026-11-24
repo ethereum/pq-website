@@ -7,7 +7,7 @@ This is the official website of the Post-Quantum team within the Ethereum Founda
 ## Pages
 
 - [Home](https://pq.ethereum.org/): Mission PQAI in brief: why now, what is already moving, we have done this before, TL;DR, latest decisions
-- [For you](https://pq.ethereum.org/for-you/): What the transition means for ETH holders, app and wallet developers, rollups, tooling providers, node operators, stakers, staking pools, client developers, DAOs, custodians, researchers, auditors and the public
+- [What to do](https://pq.ethereum.org/for-you/): What the transition means for ETH holders, app and wallet developers, rollups, tooling providers, node operators, stakers, staking pools, client developers, DAOs, custodians, researchers, auditors and the public
 
 ### Learn
 - [What is changing](https://pq.ethereum.org/transition/): Why the cryptography has to change, layer by layer: overview, the four things that change (accounts, validators, data, code), what it will cost, and where the work stands
