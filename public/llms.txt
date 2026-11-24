@@ -2,7 +2,7 @@
 
 > Securing the protocol for the next century and beyond. Post-quantum and AI-era Ethereum (formerly Post-Quantum Ethereum).
 
-This is the official website of the Post-Quantum team within the Ethereum Foundation's Protocol cluster. Last updated: November 23, 2026.
+This is the official website of the Post-Quantum team within the Ethereum Foundation's Protocol cluster. Last updated: 23 Nov 2026.
 
 ## Pages
 
@@ -11,13 +11,13 @@ This is the official website of the Post-Quantum team within the Ethereum Founda
 
 ### Learn
 - [What is changing](https://pq.ethereum.org/transition/): Why the cryptography has to change, layer by layer: overview, the four things that change (accounts, validators, data, code), what it will cost, and where the work stands
-- [Explainers](https://pq.ethereum.org/learn/): How each piece works, with interactive figures. Drafts under review: EIP-8141 Frame transactions (https://pq.ethereum.org/learn/frame-transactions/) and leanVM, a proof system built from zero (https://pq.ethereum.org/learn/leanvm/). Hash-based signatures coming.
+- [Explainers](https://pq.ethereum.org/learn/): How each piece works, with interactive figures. Drafts under review: EIP-8141 Frame transactions (https://pq.ethereum.org/learn/frame-transactions/) and leanVM, a proof system built from zero (https://pq.ethereum.org/learn/leanvm/). An explainer on hash-based signatures is coming.
 - [FAQ](https://pq.ethereum.org/faq/): Plain answers on quantum risk and AI-era security, twenty in all
 
 ### Progress
 - [Roadmap](https://pq.ethereum.org/roadmap/): The 2029 target, upcoming dates, the fork sequence, and what has to be proven (gates G1 to G9)
 - [Updates](https://pq.ethereum.org/updates/): Official announcements, listed from the Ethereum Foundation blog, and the record of decisions since 7 September 2026, with the trade-offs being worked through
-- [Events](https://pq.ethereum.org/events/): Public calls and workshops, including Cambridge (archive: https://pq.ethereum.org/cambridge/, 10 to 12 October 2026)
+- [Events](https://pq.ethereum.org/events/): Public calls and workshops, including Cambridge (archive: https://pq.ethereum.org/cambridge/, 10–12 October 2026)
 
 ### Resources
 - [Library](https://pq.ethereum.org/library/): Specifications, repositories and papers, searchable: a filterable index of 51 briefs, ways to get involved by role, and the sources last verified
@@ -34,7 +34,7 @@ AI tools find implementation flaws faster every year, for attackers and defender
 
 EF Protocol has published one target date: quantum resistance across execution, consensus and data by December 2029, reassessed with outside experts in January 2027. No fork has a date.
 
-## Key Projects
+## Key projects
 
 - **leanSig**: Rust implementation of leanXMSS hash signatures for Ethereum consensus
 - **leanVM**: Minimal zero-knowledge virtual machine for proof generation
@@ -43,7 +43,7 @@ EF Protocol has published one target date: quantum resistance across execution, 
 - **EIP-8051**: ML-DSA (Dilithium) precompile for execution layer
 - **EIP-8052**: Falcon precompile for execution layer
 
-## Roadmap Milestones
+## Roadmap milestones
 
 - I*: PQ key registry (Consensus)
 - J*: PQ sig precompiles (Execution)
@@ -62,8 +62,8 @@ Replacing BLS with hash-based signatures (leanXMSS). SNARK-based aggregation via
 ### Data Layer
 Post-quantum cryptography for blob handling. The role of aggregation at the data layer is still being explored.
 
-### Code (All layers)
-Everything above, implemented in many independent clients. AI tools can find implementation flaws faster than they are fixed, for attackers and defenders alike. Replacement under study: Formal verification, independently reproduced findings and client diversity.
+### Code: all layers
+Everything above, implemented in many independent clients. AI tools can find implementation flaws faster than they are fixed, for attackers and defenders alike. Replacement under study: formal verification, independently reproduced findings and client diversity.
 
 ## Resources
 

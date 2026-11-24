@@ -52,7 +52,7 @@ export function forksFigure(forks: ForkIn[]): Figure {
     unit: 1,
     focus: `f${forks.length - 1}`,
     title: 'The fork sequence as a stack',
-    desc: `Five plates stacked in order, ${forks.map((f) => f.fork).join(', ')}, each carrying small objects for what that fork adds: a cabinet for the key registry, a rack unit for signature precompiles, tiles for attestations, a press for aggregation, cells for blobs. The longer-term plate is drawn dashed. Playing it assembles the stack from the bottom up. Hovering a row of the fork table lifts its plate.`,
+    desc: `Five plates are stacked in order: ${forks.map((f) => f.fork).join(', ')}. Each plate carries small objects for what that fork adds. A cabinet stands for the key registry, a rack unit for signature precompiles, tiles for attestations, a press for aggregation and cells for blobs. The longer-term plate is drawn dashed. Playing it assembles the stack from the bottom up. Hovering over a row of the fork table lifts its plate.`,
     parts,
     rest: { label: `${forks[0].fork} at the bottom, ${forks[forks.length - 1].fork.toLowerCase()} on top`, lit: [] },
     play: [

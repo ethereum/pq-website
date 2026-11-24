@@ -32,15 +32,15 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
   ]}
 >
   <PageHeader page="updates">
-    {!posts.length && <p class="font-body-serif text-[16px] leading-[1.6] text-text-secondary mt-5 measure">The first PQAI post will be published on the <a href="https://blog.ethereum.org" target="_blank" rel="noopener" class="underline underline-offset-4">Ethereum Foundation blog</a>; it will be listed here.</p>}
+    {!posts.length && <p class="font-body-serif text-[16px] leading-[1.6] text-text-secondary mt-5 measure">The first PQAI post will appear on the <a href="https://blog.ethereum.org" target="_blank" rel="noopener" class="underline underline-offset-4">Ethereum Foundation blog</a>, and this page will list it.</p>}
   </PageHeader>
 
   <!-- Official announcements: shown once the first post exists; until then, a note under the page lead. -->
   {posts.length > 0 && (<>
   <section class="sec" id="posts" aria-labelledby="h-posts">
     <div class="wrap">
-      <SectionHeader label="Ethereum Foundation blog" title="Official announcements." id="h-posts" tight>
-        <p>The PQAI series is published on the Ethereum Foundation's blog. This site lists and links each post, and updates its own pages to match.</p>
+      <SectionHeader label="Ethereum Foundation blog" title="Official announcements" id="h-posts" tight>
+        <p>The Ethereum Foundation's blog publishes the PQAI series. This site lists and links each post, and updates its own pages to match.</p>
       </SectionHeader>
       <ol class="list-none border-t-2 border-text">
           {posts.map((p) => (
@@ -62,8 +62,8 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
 
   <section class="sec" id="record" aria-labelledby="h-record">
     <div class="wrap">
-      <SectionHeader label={range} title="The record." id="h-record">
-        <p>From a published target, through Cambridge and Devcon, to a crowded November. Every entry is marked by what kind of claim it is.</p>
+      <SectionHeader label={range} title="The record" id="h-record">
+        <p>From a published target, through Cambridge and Devcon, to a crowded November. A mark on each entry shows what kind of claim it is.</p>
       </SectionHeader>
 
       <details class="pq-disclosure mb-8 fade-in">
@@ -80,7 +80,7 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
   <section class="sec" id="debate" aria-labelledby="h-debate">
     <div class="wrap beside beside-label">
       <SectionHeader label="Open now" title="Trade-offs being worked through" id="h-debate">
-        <p>People working on the transition agree on the goal and are working through the sequencing and the risks. Four attributed views, in the order published.</p>
+        <p>People working on the transition agree on the goal and are working through the sequencing and the risks. The four attributed views below appear in the order they were published.</p>
       </SectionHeader>
       <div class="mb-[var(--sp-figure)] max-w-[720px] beside-fig"><IsoFigure name="tradeoffs" /></div>
       <div>

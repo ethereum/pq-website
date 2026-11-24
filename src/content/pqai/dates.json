@@ -11,7 +11,7 @@
   {
     "id": "date-1",
     "order": 1,
-    "when": "10 to 12 Oct 2026",
+    "when": "10–12 Oct 2026",
     "state": "Done",
     "claim": "session",
     "text": "2nd Post-Quantum Research Workshop, Cambridge.",
@@ -41,7 +41,7 @@
     "when": "25 Nov 2026",
     "state": "Scheduled",
     "claim": "checkpoint",
-    "text": "PQTS breakout #19, 14:00 UTC.",
+    "text": "Post-Quantum Transaction Signatures (PQTS) breakout #19, 14:00 UTC.",
     "ref": "pqts19"
   },
   {
@@ -50,7 +50,7 @@
     "when": "26 Nov 2026",
     "state": "Scheduled",
     "claim": "checkpoint",
-    "text": "ACDC, where the FOCIL decision process continues.",
+    "text": "All Core Devs Consensus (ACDC), where the decision on fork-choice enforced inclusion lists (FOCIL) continues.",
     "ref": "acde249"
   },
   {
@@ -68,7 +68,7 @@
     "when": "Next ACDE, date to confirm",
     "state": "Scheduled",
     "claim": "checkpoint",
-    "text": "A native leanSPHINCS EIP on Frames is to be proposed for Hegotá.",
+    "text": "A native leanSPHINCS Ethereum Improvement Proposal (EIP) on Frames is to be proposed for Hegotá.",
     "ref": "acde249"
   },
   {
@@ -77,7 +77,7 @@
     "when": "Jan 2027",
     "state": "Scheduled",
     "claim": "checkpoint",
-    "text": "The published target is reassessed with outside experts.",
+    "text": "EF Protocol reassesses the published target with outside experts.",
     "ref": "priorities"
   },
   {

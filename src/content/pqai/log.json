@@ -27,7 +27,7 @@
     "id": "log-03",
     "order": 3,
     "what": "Cambridge workshop",
-    "result": "Held 10 to 12 Oct 2026. Added to the record with the agenda page and an attendee's notes.",
+    "result": "Held 10–12 Oct 2026. Added to the record with the agenda page and an attendee's notes.",
     "state": "new",
     "url": "https://pq.ethereum.org/cambridge/"
   },
@@ -75,7 +75,7 @@
     "id": "log-09",
     "order": 9,
     "what": "Mike Neuder, HackMD, 15 Nov",
-    "result": "Read in full. His brief and his view under Trade-offs are corrected to the fuller reading.",
+    "result": "Read in full. His brief and his view under Trade-offs now follow the fuller reading.",
     "state": "new",
     "url": "https://hackmd.io/@mikeneuder/thoughts-on-pqai27"
   },

@@ -18,7 +18,7 @@ const SITE_URL = 'https://pq.ethereum.org';
 const datePublished = '2026-03-25'; // public launch of pq.ethereum.org
 const dateModified = LAST_UPDATED;
 
-const pageDescription = "Mission PQAI: the Ethereum Foundation's Post-Quantum team is futureproofing Ethereum for the post-quantum and AI era, replacing the cryptography that keeps it honest and hardening the code that runs it.";
+const pageDescription = "Mission PQAI: the Ethereum Foundation's Post-Quantum team is futureproofing Ethereum for the post-quantum and AI era. It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.";
 
 const { chronology, C } = await pqai();
 // The latest four entries in the record, newest first: decisions, working sessions, positions and
@@ -40,7 +40,7 @@ const orgSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
-  "name": "Ethereum Foundation — Post-Quantum Team",
+  "name": "Ethereum Foundation Post-Quantum Team",
   "url": SITE_URL,
   "logo": {
     "@type": "ImageObject",
@@ -133,7 +133,7 @@ const definedTermSetSchema = {
 ---
 
 <MissionLayout
-  title="pq.ethereum.org — Mission PQAI: Futureproof Ethereum"
+  title="Mission PQAI: Futureproof Ethereum | pq.ethereum.org"
   description={pageDescription}
   activeNav="home"
   sections={[
@@ -171,9 +171,9 @@ const definedTermSetSchema = {
         <p class="font-mono text-mono-sm font-normal tracking-[0.2em] uppercase text-text-secondary mb-6 lg:mb-8 fade-in">
           Securing the protocol for the next century and beyond.
         </p>
-        <p class="font-body-serif text-body mb-8 measure fade-in">Quantum computers, and AI that finds flaws faster than people can, will break assumptions every blockchain relies on. Moving a global network takes years. So Ethereum has already started, in public, one layer at a time.</p>
+        <p class="font-body-serif text-body mb-8 measure fade-in">Quantum computers, and AI that finds flaws faster than people can, will break assumptions every blockchain relies on. Moving a global network to new cryptography takes years, so Ethereum has already started, in public, one layer at a time.</p>
         <div class="flex flex-wrap gap-4 fade-in">
-          <a href="/roadmap/" class="pq-btn lg solid">View Roadmap</a>
+          <a href="/roadmap/" class="pq-btn lg solid">View roadmap</a>
           <a href="/faq/" class="pq-btn lg">Explore FAQ</a>
         </div>
       </div>
@@ -207,7 +207,7 @@ const definedTermSetSchema = {
   <!-- TL;DR -->
   <section class="sec" id="tldr" aria-labelledby="h-tldr">
     <div class="wrap">
-      <SectionHeader label="TL;DR" title="The mission in four lines." id="h-tldr" tight />
+      <SectionHeader label="TL;DR" title="The mission in four lines" id="h-tldr" tight />
       <Tldr />
     </div>
   </section>
@@ -219,8 +219,8 @@ const definedTermSetSchema = {
        below, the figure sits between the intro and the list. -->
   <section class="sec" id="latest" aria-labelledby="h-latest">
     <div class="wrap beside beside-l beside-label">
-      <SectionHeader label="Latest" title="The latest decisions and targets." id="h-latest" tight>
-        <p>What has been decided, scheduled or published, newest first. Each entry links to its full record and sources.</p>
+      <SectionHeader label="Latest" title="The latest decisions and targets" id="h-latest" tight>
+        <p>Recent decisions, scheduled dates and publications, newest first. Each entry links to its full record and sources.</p>
       </SectionHeader>
       <div class="beside-fig latest-fig mb-[var(--sp-figure)]"><IsoFigure figure={latestFig} /></div>
       <div>
@@ -265,7 +265,7 @@ const definedTermSetSchema = {
       <div class="col-span-12 md:col-span-5 lg:col-span-7">
         <h2 id="h-before" class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-6">We have done this before</h2>
         <div class="font-body-serif text-body">
-          <p>On 15 September 2022, Ethereum replaced its consensus engine while the chain kept running: no downtime, no lost funds. The same open process, with many independent teams working in public, is now upgrading Ethereum's cryptography.</p>
+          <p>On 15 September 2022, Ethereum replaced its consensus engine while the chain kept running, with no downtime and no lost funds. The same open process, with many independent teams working in public, is now upgrading Ethereum's cryptography.</p>
         </div>
       </div>
       <div class="col-span-12 md:col-span-7 lg:col-span-5 stick">

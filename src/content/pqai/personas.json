@@ -9,7 +9,7 @@
     "changes": "No current quantum computer is known to break Ethereum. Once one exists, any account that has sent a transaction has a public key onchain that could be used to forge its signatures. Accounts that have never revealed a public key are not directly exposed. Past transactions stay valid either way.",
     "actions": [
       "Nothing to do today. The migration paths are still being built, and the aim is to make them easy, inexpensive and widely supported.",
-      "Be careful with anything sold as making your account quantum-safe now. EIP-7702 delegation alone does not do it.",
+      "Be careful with anything sold as making your account quantum-safe now. Ethereum Improvement Proposal (EIP) 7702 delegation alone does not do it.",
       "Watch for wallets that offer post-quantum signatures. They will build on Frame transactions, scheduled for Hegotá."
     ],
     "learn": [
@@ -36,7 +36,7 @@
     "urgency": "prepare",
     "name": "App and smart contract developers",
     "who": "You write contracts or build apps that check signatures.",
-    "changes": "When an account moves to post-quantum keys, contracts that still accept its old ECDSA signature, such as token permits through ecrecover, keep a legacy path open. EIP-8151, considered for Hegotá, restricts ecRecover for accounts with regular code. Custom ECDSA verifiers need separate attention. Larger signatures could also raise gas costs.",
+    "changes": "When an account moves to post-quantum keys, contracts that still accept its old Elliptic Curve Digital Signature Algorithm (ECDSA) signature, such as token permits through ecrecover, keep a legacy path open. EIP-8151, considered for Hegotá, restricts ecRecover for accounts with regular code. Custom ECDSA verifiers need separate attention. Larger signatures could also raise gas costs.",
     "actions": [
       "List every place your contracts verify a signature: ecrecover, permits and custom verifiers.",
       "Don't assume an account is controlled by a single ECDSA key.",
@@ -105,7 +105,7 @@
     "urgency": "prepare",
     "name": "Rollup, L2 and bridge teams",
     "who": "You run a rollup, a bridge or cross-chain messaging.",
-    "changes": "Blob commitments use KZG, which is pairing-based and shares the quantum exposure. EIP-8479, a draft, proposes hash-based commitments and STARK proofs instead. Your own trust points need upgrading too: sequencer and admin keys, bridges and cross-chain messaging, user accounts, and for zk-rollups the proof system itself.",
+    "changes": "Blob commitments use Kate–Zaverucha–Goldberg (KZG) commitments, which are pairing-based and share the quantum exposure. EIP-8479, a draft, proposes hash-based commitments and scalable transparent argument of knowledge (STARK) proofs instead. Your own trust points need upgrading too: sequencer and admin keys, bridges and cross-chain messaging, user accounts, and for zk-rollups the proof system itself.",
     "actions": [
       "Map every place where a small number of keys control large amounts of value.",
       "Check which of your proofs and contracts rely on today's curves.",
@@ -130,11 +130,11 @@
     "group": "build",
     "urgency": "prepare",
     "name": "Tooling, library and infrastructure providers",
-    "who": "You maintain SDKs, signers, indexers, RPC services or developer tools.",
+    "who": "You maintain software development kits (SDKs), signers, indexers, remote procedure call (RPC) services or developer tools.",
     "changes": "Tooling built around BLS needs rework, and code that assumes today's cryptography needs updates. Post-quantum signatures are much larger, which increases bandwidth and storage, and verification takes more computation.",
     "actions": [
-      "Find where your code assumes ECDSA or BLS key and signature sizes and formats.",
-      "Follow the schemes under discussion: hash-based signatures for validators, and the Falcon and ML-DSA precompile proposals, including why some were declined.",
+      "Find where your code assumes ECDSA or Boneh–Lynn–Shacham (BLS) key and signature sizes and formats.",
+      "Follow the schemes under discussion: hash-based signatures for validators, and the Falcon and Module-Lattice-Based Digital Signature Algorithm (ML-DSA) precompile proposals, including why some were declined.",
       "Plan for aggregation, which is how large signatures are expected to stay affordable."
     ],
     "learn": [],
@@ -158,7 +158,7 @@
     "urgency": "watch",
     "name": "Home node operators",
     "who": "You run an Ethereum node at home.",
-    "changes": "Signatures get much larger and verification gets heavier, so hardware and bandwidth requirements need watching to keep home nodes viable. Aggregation with a minimal zkVM (leanVM) is being developed to keep that in check.",
+    "changes": "Signatures get much larger and verification gets heavier, so hardware and bandwidth requirements need watching to keep home nodes viable. Researchers are building aggregation with leanVM, a minimal zero-knowledge virtual machine (zkVM), to keep that in check.",
     "actions": [
       "Nothing to change yet. No post-quantum fork has a date.",
       "Follow the bandwidth and hardware numbers in the trade-offs being worked through, and add your own."
@@ -252,7 +252,7 @@
     "urgency": "act",
     "name": "Client developers",
     "who": "You build or maintain an execution or consensus client.",
-    "changes": "The consensus path is still open: the choice between PQ Gasper and PQ decoupled consensus is undecided. Ethereum's consensus, execution and cryptographic primitives are being formally specified in Lean 4 (EthLib). AI tools find implementation flaws faster than before, so hardening and formal verification are part of the work.",
+    "changes": "The consensus path is still open: the choice between post-quantum (PQ) Gasper and PQ decoupled consensus is undecided. EthLib specifies Ethereum's consensus, execution and cryptographic primitives formally, in Lean 4. AI tools find implementation flaws faster than before, so hardening and formal verification are part of the work.",
     "actions": [
       "Implement against EthLib and run the consensus-specs and execution-specs tests.",
       "Bring bandwidth and latency numbers to the core dev calls.",
@@ -293,7 +293,7 @@
     "urgency": "prepare",
     "name": "DAOs and protocol admins",
     "who": "You hold governance, upgrade or admin keys for a protocol.",
-    "changes": "Governance and upgrade keys are among the most concerning risk surfaces: a small number of exposed, long-lived keys controlling a lot of value or control. Admin multisigs are part of that.",
+    "changes": "Governance and upgrade keys are among the most concerning risk surfaces: a small number of exposed, long-lived keys that control a lot of value or a whole protocol. Admin multisigs are part of that.",
     "actions": [
       "List the keys that can upgrade, pause or move funds in your protocol.",
       "Plan how each one would rotate to a post-quantum scheme through your own upgrade path.",
@@ -323,7 +323,7 @@
     "urgency": "prepare",
     "name": "Exchanges, custodians and institutions",
     "who": "You hold assets for others or plan around Ethereum's roadmap.",
-    "changes": "High-value operational keys, such as exchange, bridge and custody hot wallets, come right after user accounts in priority. \"Harvest now, decrypt later\" does not threaten past transactions, but it does apply to encrypted data around custody: communications, custody infrastructure and sensitive off-chain data.",
+    "changes": "High-value operational keys, such as exchange, bridge and custody hot wallets, come right after user accounts in priority. \"Harvest now, decrypt later\" does not threaten past transactions, but it does apply to encrypted data around custody: communications, custody infrastructure and sensitive offchain data.",
     "actions": [
       "Map which of your keys are exposed and long-lived.",
       "Check where custody systems encrypt sensitive data with algorithms a quantum computer could break.",

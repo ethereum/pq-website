@@ -48,7 +48,7 @@ const BOUNCE = 0.35; // about 4px at this size
 export const lvmMachine: Figure = {
   name: 'lvm-machine',
   title: 'Registers, and memory written once',
-  desc: 'Two registers, pc and fp, stand as columns with readout windows beside a cabinet of eight drawers, the running example’s memory cells g⁰ to g⁷, each with a latch. The drawer of cell g² stands open. SET writes the value 6 into it: the drawer slides in and its latch drops, so memory is written once. A second write comes at the same drawer, bounces back and stops: once a cell is set, an instruction can only check it.',
+  desc: 'Two registers, pc and fp, stand as columns with readout windows. Beside them is a cabinet of eight drawers, each with a latch: the running example’s memory cells g⁰ to g⁷. The drawer of cell g² stands open. SET writes the value 6 into it. The drawer slides in and its latch drops, so memory is written once. A second write comes at the same drawer, bounces back and stops. Once a cell is set, an instruction can only check it.',
   parts: [
     { id: 'pc', faces: register(-7), label: 'pc, the program counter: the address of the next instruction' },
     { id: 'fp', faces: register(-3.7), label: 'fp, the frame pointer: the base of the current function’s cells' },
@@ -107,7 +107,7 @@ export const lvmBus: Figure = {
   name: 'lvm-bus',
   readout: {},
   title: 'The bus balances, or it does not',
-  desc: 'A conveyor loop carries push tokens, drawn as raised blocks, and pull tokens, drawn as plates with a recessed slot, into a tray at its end. In the tray each push lands beside the pull with the same tuple, and the pair cancels: the tray ends empty, and the bus balances. Stage 2 runs the same loop with one forged block that nothing pulls. Every other pair cancels, and the forged block is left behind in the tray, lit.',
+  desc: 'A conveyor loop carries push tokens, drawn as raised blocks, and pull tokens, drawn as plates with a recessed slot, into a tray at its end. In the tray each push lands beside the pull with the same tuple, and the pair cancels. The tray ends empty, and the bus balances. Stage 2 runs the same loop with one forged block that nothing pulls. Every other pair cancels, and the forged block is left behind in the tray, lit.',
   parts: [
     { id: 'belt', faces: belt, label: 'The bus: every row’s pushes and pulls' },
     { id: 'tray', faces: [...box(TX, 0, 0, SLOT * NSLOT, BW, BT), { k: 'groove', d: trayGrooves }], label: 'The tray: matching pushes and pulls cancel' },
@@ -158,7 +158,7 @@ const onRail = Object.fromEntries(OFFS.map((o, r) => [`c${r}`, [o * C, VY - r * 
 export const lvmCommit: Figure = {
   name: 'lvm-commit',
   title: 'Columns into one vector, one root',
-  desc: 'Six table columns of heights 8, 8, 4, 2, 2 and 1 stand as slabs, one cell per value, as in the draft’s Figure 24. They slide end to end onto one rail, largest first, each starting at a multiple of its own height, and low zero cells pad the vector to 32. Then a hash tree grows up from the vector, pair by pair, to a single root: the commitment. The tree is simplified: leanVM first encodes the vector in 64 lanes and builds its Merkle tree over the columns of that matrix.',
+  desc: 'Six table columns of heights 8, 8, 4, 2, 2 and 1 stand as slabs, one cell per value, as in the draft’s Figure 24. They slide end to end onto one rail, largest first, each starting at a multiple of its own height. Low zero cells pad the vector to 32. Then a hash tree grows up from the vector, pair by pair, to a single root: the commitment. The tree is simplified: leanVM first encodes the vector in 64 lanes and builds its Merkle tree over the columns of that matrix.',
   parts: [
     { id: 'rail', faces: [rails([-0.6, VY + ST / 2, 0], [N * C + 0.6, VY + ST / 2, 0], 1.4)] },
     ...HEIGHTS.map((h, r): Part => ({ id: `c${r}`, faces: standingSlab(0, r * RY, h), label: `A column of ${h} value${h > 1 ? 's' : ''}` })),
@@ -173,7 +173,7 @@ export const lvmCommit: Figure = {
   rest: { label: 'Table columns of heights 8, 8, 4, 2, 2 and 1', hide: ['zeros', ...treeIds], draw: { r0: 0, r1: 0 } },
   focus: 'root',
   play: [
-    { label: 'Each slides to its place, largest first: each starts at a multiple of its own height', move: Object.fromEntries(OFFS.map((o, r) => [`c${r}`, X(o * C)])), hide: ['zeros', ...treeIds], draw: { r0: 0, r1: 0 }, ms: 800 },
+    { label: 'Largest first, each column slides to a multiple of its own height', move: Object.fromEntries(OFFS.map((o, r) => [`c${r}`, X(o * C)])), hide: ['zeros', ...treeIds], draw: { r0: 0, r1: 0 }, ms: 800 },
     { label: `End to end on one rail, padded with zeros: one vector of ${N}`, move: onRail, hide: treeIds, draw: { r0: 0, r1: 0 }, stagger: true, ms: 700 },
     { label: 'A hash tree grows up from the vector, pair by pair', move: onRail, hide: ['L2', 'root'], draw: { r0: 1, r1: 0 }, ms: 700 },
     { label: 'One root: the 32-byte commitment to every column', move: onRail, draw: { r0: 1, r1: 1 }, lit: ['root'], ms: 700 },
@@ -219,7 +219,7 @@ export const lvmKeccak: Figure = {
   name: 'lvm-keccak',
   readout: { prefix: 'Simplified.' },
   title: 'Keccak: 25 lanes, 24 rounds',
-  desc: 'The Keccak state, 1,600 bits, drawn as a cube of 25 lanes of 64 bits in a 5 by 5 grid. One round plays, stylized: the lanes shift along the rows, then along the columns, as the linear steps θ, ρ and π move bits between lanes; then χ mixes each row and ι adds a round constant to lane 0. A track in front counts the rounds to 24, one Keccak permutation.',
+  desc: 'The Keccak state of 1,600 bits is drawn as a cube of 25 lanes of 64 bits in a 5 by 5 grid. One round plays, stylized. The lanes shift along the rows, then along the columns, as the linear steps θ, ρ and π move bits between lanes. Then χ mixes each row, and ι adds a round constant to lane 0. A track in front counts the rounds to 24, which make one Keccak permutation.',
   parts: [
     ...lanes.map((l): Part => ({ id: l.id, faces: box(l.i * KP, l.j * KP, 0, KW, KW, KH), label: l.id === 'k00' ? 'Lane 0: ι adds the round constant here' : 'A lane: 64 bits' })),
     { id: 'rail', faces: slab(0, TRY, 0, TRL, 1.2, 0.3), label: `Rounds: ${ROUNDS} per permutation` },
@@ -277,7 +277,7 @@ export const lvmSwaps: Figure = {
   name: 'lvm-swaps',
   readout: {},
   title: 'Three swaps for Ethereum',
-  desc: `Three pairs on one floor. Each old part lifts out and its replacement drops in. BLS, 96 bytes, gives way to leanXMSS, ${fmt(2404)} bytes; ECDSA, 65 bytes, to leanSPHINCS, ${fmt(7740)} bytes. These four are standing signature sheets, to scale by height on one shared scale. Third, KZG, drawn as a round seal, gives way to LeanDA, drawn as a grid of encoded cells under a small hash tree, 128 KiB per blob. The draft gives no size for KZG, so that pair is not to scale and implies no ratio.`,
+  desc: `Three pairs stand on one floor. Each old part lifts out, and its replacement drops in. BLS at 96 bytes gives way to leanXMSS at ${fmt(2404)} bytes, and ECDSA at 65 bytes to leanSPHINCS at ${fmt(7740)} bytes. These four are standing signature sheets, drawn to scale by height on one shared scale. In the third pair, KZG, drawn as a round seal, gives way to LeanDA, drawn as a grid of encoded cells under a small hash tree, 128 KiB per blob. The draft gives no size for KZG, so that pair is not to scale and implies no ratio.`,
   parts: [
     { id: 'floor', faces: slab(-1.5, -1.5, 0, 2 * SP + SW + 3, SLOT_Y + SW + 3, FZ) },
     { id: 'bls', faces: sig(0, 96), label: 'BLS (consensus): 96 bytes' },

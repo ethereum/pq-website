@@ -21,7 +21,7 @@ export const tree: Figure = {
   caption: 'One leaf signs; its path to the root is the proof.',
   status: { claim: 'reference', label: 'Explainer coming' },
   title: 'A tree of one-time keys',
-  desc: 'A binary tree of one-time keys drawn as small blocks: eight leaves on the bottom row and their parents above. One leaf is lit; playing it raises the blocks on its path to the root, level by level.',
+  desc: 'A binary tree of one-time keys is drawn as small blocks, with eight leaves on the bottom row and their parents above. One leaf is lit. Playing it raises the blocks on its path to the root, level by level.',
   parts: [{ id: 'rods', faces: [t.rods] }, ...nodes.map((n) => ({ id: n.id, faces: t.nodes[n.id] }))],
   bounds: [...corners(0, 0, 0, N * STEP, B, L * LEVEL + B + 2), [0, 6, 0], [N * STEP, -4, 0]],
   rest: { label: 'A tree of one-time keys: each leaf signs once', lit: ['path-0'] },

@@ -2,7 +2,7 @@
 
 /** Visible "Last updated" date. Bump on material content edits only, never at build time. */
 export const LAST_UPDATED = '2026-11-23';
-export const LAST_UPDATED_DISPLAY = 'November 23, 2026';
+export const LAST_UPDATED_DISPLAY = '23 Nov 2026';
 
 /** One row in a menu: a page, what the reader gets there, and its icon (24 x 24, at most six strokes). */
 export type NavItem = { id: string; label: string; desc: string; href: string; icon: string; external?: boolean };

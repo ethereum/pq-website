@@ -62,7 +62,7 @@ export function latestFigure(entries: LatestEntry[]): Figure {
     readout: {},
     caption: 'The latest entries in the record, oldest at the back.',
     title: `The latest ${old.length} entries in the record`,
-    desc: `The chain as a short train of ${old.length} blocks on rails, one block per entry in the list beside it, oldest at the back. Each block's top carries the mark of its kind of claim: a solid square for a decision, a dashed ring for a working session, a ring with a dot for a position, two rings for a target. The newest block, ${entries[0]?.date ?? ''}, is drawn solid. Playing it rolls the blocks in along the rails, back to front.`,
+    desc: `The chain is drawn as a short train of ${old.length} blocks on rails. Each block stands for one entry in the list beside it, with the oldest at the back. The top of each block carries the mark for its kind of claim: a solid square for a decision, a dashed ring for a working session, a ring with a dot for a position and two rings for a target. The newest block, ${entries[0]?.date ?? ''}, is drawn solid. Playing it rolls the blocks in along the rails, back to front.`,
     parts,
     rest,
     play: [{ label: '', ms: 900, stagger: true }, final],

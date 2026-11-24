@@ -38,7 +38,7 @@ export const hdrRoadmap: Figure = {
   name: 'hdr-roadmap',
   focus: 'platform',
   title: 'Two tracks through two gates to one target',
-  desc: 'Rails leave on one line, split into two tracks, each passing under a gantry, and rejoin at a platform that carries the Ethereum mark. Playing it moves a small token along one track, under its gantry, to the platform.',
+  desc: 'Rails leave on one line and split into two tracks, each passing under a gantry. They rejoin at a platform that carries the Ethereum mark. Playing it moves a small token along one track, under its gantry, to the platform.',
   parts: roadmapParts,
   rest: { label: 'Two tracks, two gates, one target' },
   play: [
@@ -71,7 +71,7 @@ export const hdrLearn: Figure = {
   name: 'hdr-learn',
   focus: 'check',
   title: 'Two explainers on one bench',
-  desc: 'A bench holding the subjects of the two explainers: a frame transaction drawn as a stack of three thin slabs with two small lamps on top, and a press with a few signature tiles on its bed. Playing it lifts the check frame off the stack, then the press comes down on the tiles and one small slab, the proof, comes out.',
+  desc: 'A bench holds the subjects of the two explainers. One is a frame transaction, drawn as a stack of three thin slabs with two small lamps on top. The other is a press with a few signature tiles on its bed. Playing it lifts the check frame off the stack. Then the press comes down on the tiles, and one small slab, the proof, comes out.',
   parts: learnParts,
   rest: { label: 'Frames and leanVM', move: { proof: X(-2) }, hide: ['proof'] },
   play: [
@@ -103,7 +103,7 @@ export const hdrUpdates: Figure = {
   name: 'hdr-updates',
   focus: 't2',
   title: 'The record, entry by entry',
-  desc: 'A short train of blocks on rails, the chain, with a ruler on the floor beside it. Playing it moves the train along; as it passes each mark on the ruler, a small marker stands up from the floor, one per entry in the record. The marks are not dated or drawn to scale.',
+  desc: 'A short train of blocks on rails, the chain, runs beside a ruler on the floor. Playing it moves the train along. As the train passes each mark on the ruler, a small marker stands up from the floor, one per entry in the record. The marks are not dated or drawn to scale.',
   parts: updatesParts,
   rest: { ...updState(0), label: 'The record' },
   play: [1, 2].map(updState),
@@ -127,7 +127,7 @@ export const hdrEvents: Figure = {
   name: 'hdr-events',
   focus: 'canopy',
   title: 'A station where trains meet',
-  desc: 'A station platform with a track on each side. Playing it brings a short train of blocks in on each track, from opposite ends, and both stop at the platform.',
+  desc: 'A station platform has a track on each side. Playing it brings a short train of blocks in on each track, from opposite ends, and both stop at the platform.',
   parts: eventsParts,
   rest: { label: 'A station', move: evMove(-4, 4), hide: [] },
   play: [
@@ -153,7 +153,7 @@ export const hdrVideos: Figure = {
   name: 'hdr-videos',
   focus: 'screen',
   title: 'A screen and its playhead',
-  desc: 'A screen standing on a stand, with a play mark on its face, and a scrubber line on the floor in front of it. Playing it lights the play mark and runs the playhead from the start of the line to the end.',
+  desc: 'A screen stands on a stand, with a play mark on its face and a scrubber line on the floor in front of it. Playing it lights the play mark and runs the playhead from the start of the line to the end.',
   parts: videosParts,
   rest: { label: 'Videos' },
   play: [
@@ -180,7 +180,7 @@ export const hdrLibrary: Figure = {
   name: 'hdr-library',
   focus: 'pulled',
   title: 'A rack of briefs',
-  desc: 'A rack of three shelves, each holding standing sheets, one per brief. Playing it draws one sheet forward off the middle shelf and lays it open on the floor in front of the rack.',
+  desc: 'A rack has three shelves, each holding standing sheets, one per brief. Playing it draws one sheet forward off the middle shelf and lays it open on the floor in front of the rack.',
   parts: libraryParts,
   rest: { label: 'A rack of briefs', hide: ['open'] },
   play: [
@@ -205,7 +205,7 @@ export const hdrFaq: Figure = {
   name: 'hdr-faq',
   focus: 'drawer',
   title: 'A cabinet with one drawer open',
-  desc: 'A cabinet of three drawers. Playing it pulls the middle drawer open, and the sheet inside it, the answer, lifts and lights.',
+  desc: 'A cabinet has three drawers. Playing it pulls the middle drawer open, and the sheet inside, the answer, lifts and lights.',
   parts: faqParts,
   rest: { label: 'Questions and answers', hide: ['answer'] },
   play: [

@@ -34,7 +34,7 @@ export const tldrChanging: Figure = {
   unit: 1,
   focus: 'o3',
   title: 'Three layers being replaced',
-  desc: 'Three signature sheets stand in a row, one for each layer whose cryptography is replaced: accounts, consensus and data. A rack unit at the end stands for the code layer. Playing it replaces the sheets one at a time, accounts, then consensus, then data: the old sheet lifts out and a taller new sheet drops into its place. The rack unit stays. The heights are not to scale.',
+  desc: 'Three signature sheets stand in a row, one for each layer whose cryptography is replaced: accounts, consensus and data. A rack unit at the end stands for the code layer. Playing it replaces the sheets one at a time: accounts, then consensus, then data. Each old sheet lifts out, and a taller new sheet drops into its place. The rack unit stays. The heights are not to scale.',
   parts: [
     { id: 'o0', faces: rackUnit(5.6, -0.2, 0, 1.6, 1.3, 0.6), label: 'Code: it stays, and is hardened' },
     ...[3, 2, 1].flatMap((lv, j): Part[] => [
@@ -88,7 +88,7 @@ export function standsFigure(layers: LayerStatus[]): Figure {
     unit: 1,
     focus: `s${order.length - 1}`,
     title: 'Where each layer stands',
-    desc: `A building section of four slabs, each drawn at the status of the work that changes it: a dashed outline for research or a draft, an outline with scaffolding for work in progress, a solid textured slab for work that is specified. ${layers.map((l) => `${l.name}: ${l.status}, drawn ${standing(l) === 'solid' ? 'solid' : standing(l) === 'scaffold' ? 'with scaffolding' : 'dashed'}.`).join(' ')}`,
+    desc: `A building is drawn in section as four slabs. Each slab shows the status of the work that changes it: a dashed outline for research or a draft, an outline with scaffolding for work in progress, and a solid, textured slab for work that is specified. ${layers.map((l) => `${l.name}: ${l.status}, drawn ${standing(l) === 'solid' ? 'solid' : standing(l) === 'scaffold' ? 'with scaffolding' : 'dashed'}.`).join(' ')}`,
     parts,
     rest: { label: 'Where each layer stands', hide: solids, draw: none, move: Object.fromEntries(solids.map((id) => [id, [0, 0, 0.6] as V3])) },
     play: [
@@ -125,7 +125,7 @@ export const tldrTarget: Figure = {
   unit: 1,
   focus: 'gantry',
   title: 'The chain runs toward the target',
-  desc: `The chain, a train of three blocks on two rails, runs toward one gantry that carries the Ethereum mark: the published target, December 2029. A ruler on the floor under the rails marks only published dates: September 2026, when the target was published; January 2027, when it is reassessed; and December 2029. Playing it advances the train to where the work stands at the last research check.`,
+  desc: `The chain, a train of three blocks on two rails, runs toward one gantry that carries the Ethereum mark. The gantry is the published target, December 2029. A ruler on the floor under the rails marks only published dates. They are September 2026, when the target was published; January 2027, when it is to be reassessed; and December 2029. Playing it advances the train to where the work stood at the last research check.`,
   parts: [
     { id: 'ruler', faces: [ruler(RULER0 - 0.5, GX + 0.5, 2.1, TARGET_DATES.map((d) => xOf(d.y, d.m)))], label: 'Only published dates are marked' },
     { id: 'rails', faces: [trainRails(T0 - BACK - 1, GX + 1.6, 0)] },
@@ -157,7 +157,7 @@ export const tldrNext: Figure = {
   unit: 1,
   focus: 'token',
   title: 'Two tracks through gates',
-  desc: 'Rails leave a start, split into two tracks and rejoin before a gantry. Small gantries across each track are the gates, what has to be proven. A token stands at the start. Playing it moves the token along the first track until it stops at the first gate.',
+  desc: 'Rails leave a start, split into two tracks and rejoin before a gantry. Small gantries across each track are the gates: what has to be proven. A token stands at the start. Playing it moves the token along the first track until it stops at the first gate.',
   parts: [
     { id: 'rails', faces: nextRails },
     { id: 'g-b1', faces: smallGate(6, LANE), label: 'A gate on the second track', ctx: true },

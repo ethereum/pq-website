@@ -58,13 +58,13 @@ const h4 = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-te
             <div>
               <h4 class={h4}>Depends on</h4>
               <p class="font-body-serif text-[15px] leading-[1.7]">
-                {deps.length ? deps.map((d, j) => <>{j > 0 && <br />}<a href={`#gate-${d}`} data-goto={d}>{name(d)}</a></>) : 'Nothing upstream. This can start now.'}
+                {deps.length ? deps.map((d, j) => <>{j > 0 && <br />}<a href={`#gate-${d}`} data-goto={d}>{name(d)}</a></>) : 'Nothing upstream, so this can start now.'}
               </p>
             </div>
             <div>
-              <h4 class={h4}>Unlocks</h4>
+              <h4 class={h4}>Leads to</h4>
               <p class="font-body-serif text-[15px] leading-[1.7]">
-                {unl.length ? unl.map((d, j) => <>{j > 0 && <br />}<a href={`#gate-${d}`} data-goto={d}>{name(d)}</a></>) : 'An end state.'}
+                {unl.length ? unl.map((d, j) => <>{j > 0 && <br />}<a href={`#gate-${d}`} data-goto={d}>{name(d)}</a></>) : 'Nothing. This is an end state.'}
               </p>
             </div>
             {n.refs.length > 0 && (

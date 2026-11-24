@@ -92,7 +92,7 @@ export function gatesFigure(gates: GateIn[], ends: EndIn[]): Figure {
     readout: {},
     focus: 'arch-g1',
     title: 'What has to be proven: nine gates on two tracks',
-    desc: `A plan on the floor. Rails leave one station and split into tracks through nine gantries, one per gate, and rejoin at two platforms, ${ends.map((e) => e.title).join(' and ')}. Each dependency is a rail branch on the floor. Selecting a gate lights its gantry and draws the rails of the gates it depends on back to the station, one segment at a time. Playing it walks through the gates in order.`,
+    desc: `A plan is drawn on the floor. Rails leave one station and split into tracks that pass through nine gantries, one per gate. They rejoin at two platforms: ${ends.map((e) => e.title).join(' and ')}. Each dependency is a rail branch on the floor. Selecting a gate lights its gantry. It then draws the rails back to the station through every gate it depends on, one segment at a time. Playing it walks through the gates in order.`,
     parts: [
       { id: 'rails', faces: [{ k: 'detail', cls: 'rail', d: edges.map((e) => railsOn(route(e))).join('') } as Face] },
       ...edges.map((e): Part => ({ id: eid(e), faces: [{ k: 'draw', d: railsOn(route(e)) }] })),

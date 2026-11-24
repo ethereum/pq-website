@@ -3,8 +3,8 @@
     "id": "changing",
     "order": 0,
     "heading": "What is changing",
-    "statement": "Three cryptographic primitives are being replaced, and the code is being hardened.",
-    "text": "ECDSA for accounts, BLS for validators and KZG for data are all exposed to a future quantum computer. AI tools raise the pressure on every client implementation.",
+    "statement": "Ethereum is replacing three cryptographic primitives and hardening its code.",
+    "text": "Three schemes are exposed to a future quantum computer: the Elliptic Curve Digital Signature Algorithm (ECDSA) for accounts, Boneh–Lynn–Shacham (BLS) signatures for validators, and Kate–Zaverucha–Goldberg (KZG) commitments for data. AI tools raise the pressure on every client implementation.",
     "linkLabel": "The transition",
     "href": "/transition/"
   },
@@ -13,7 +13,7 @@
     "order": 1,
     "heading": "Where it stands",
     "statement": "The first post-quantum pieces are entering fork scope. The consensus design is still open.",
-    "text": "As of 23 November 2026, Frame transactions are scheduled for Hegotá. Client teams are weighing how much else the fork should carry, and FOCIL's place is being decided on the consensus calls. PQ key registration is proposed. The consensus design and the account signature scheme are both still open.",
+    "text": "As of 23 November 2026, Frame transactions are scheduled for Hegotá. Client teams are weighing how much else the fork should carry, and the consensus calls are deciding where fork-choice enforced inclusion lists (FOCIL) fit. Post-quantum (PQ) key registration is proposed. The consensus design and the account signature scheme are both still open.",
     "linkLabel": "Updates",
     "href": "/updates/"
   },
@@ -22,7 +22,7 @@
     "order": 2,
     "heading": "The target",
     "statement": "December 2029, published by EF Protocol.",
-    "text": "Quantum resistance across execution, consensus and data, with a contingency if a quantum computer arrives sooner. The target is reassessed in January 2027. No fork has a date.",
+    "text": "Quantum resistance across execution, consensus and data, with a contingency if a quantum computer arrives sooner. EF Protocol reassesses it in January 2027. No fork has a date.",
     "linkLabel": "The roadmap",
     "href": "/roadmap/"
   },
@@ -30,7 +30,7 @@
     "id": "next",
     "order": 3,
     "heading": "What comes next",
-    "statement": "Nine things have to be proven, starting with the consensus path.",
+    "statement": "Nine things still need proof, starting with the consensus path.",
     "text": "Each one is open work in public calls, specifications and repositories.",
     "linkLabel": "What has to be proven",
     "href": "/roadmap/#gates"

@@ -20,7 +20,7 @@ export const leanvm: Figure = {
   caption: 'Thousands of signatures in, one small proof out.',
   status: { brief: 'leanvm' },
   title: 'leanVM: 1,400 signatures in, one proof out',
-  desc: 'A tray of 1,400 small tiles, one per signature, beside a press and the single small block it outputs. Drawn to scale: the block is the 209 KiB proof, about a sixteenth of the signatures it replaces. Playing it lifts the tray, brings the press’s head down, and slides the block out of the press.',
+  desc: 'A tray of 1,400 small tiles, one per signature, sits beside a press and the single small block it puts out. The drawing is to scale: the block is the 209 KiB proof, about a sixteenth of the size of the signatures it replaces. Playing it lifts the tray, brings the head of the press down and slides the block out of the press.',
   parts: [
     { id: 'tray', faces: tileGrid(0, 0, 0, COLS, ROWS, Q, TH * Q), label: '1,400 signatures, 2,404 bytes each' },
     { id: 'press', faces: P.frame, label: 'The press: leanVM' },

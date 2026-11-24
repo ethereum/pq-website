@@ -4,7 +4,7 @@
     "order": 0,
     "who": "Potuz",
     "when": "9 Nov",
-    "head": "A minimal viable PQ fork, specified first.",
+    "head": "A minimal viable PQ fork, specified first",
     "text": "Ground the fork in specifications, real performance limits and operator preparation rather than in feature lists.",
     "ref": "potuz"
   },
@@ -13,7 +13,7 @@
     "order": 1,
     "who": "Mike Neuder",
     "when": "15 Nov",
-    "head": "Harden now. Commit to PQ without picking a scheme yet.",
+    "head": "Harden now. Commit to PQ without picking a scheme yet",
     "text": "Backs hardening and formal verification immediately. Argues that post-quantum and post-AI are separate goals that can pull against each other, and that choosing a signature scheme now closes options.",
     "ref": "neuder"
   },
@@ -22,7 +22,7 @@
     "order": 2,
     "who": "Thomas Thiery",
     "when": "17 Nov",
-    "head": "Keep ready features moving in parallel.",
+    "head": "Keep ready features moving in parallel",
     "text": "Bounded Frames and FOCIL work can progress alongside PQ research. Deferring them is not automatically acceleration.",
     "ref": "debate-focil"
   },
@@ -31,7 +31,7 @@
     "order": 3,
     "who": "Toni Wahrstätter",
     "when": "18 Nov",
-    "head": "Slim forks. Every feature must be hardened.",
+    "head": "Slim forks. Every feature must be hardened",
     "text": "Extra code and interactions add to the hardening burden, so feature forks should stay slim.",
     "ref": "debate-focil"
   }
