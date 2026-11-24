@@ -55,6 +55,7 @@ function setup(el: HTMLElement) {
   let running: Animation[] = [];
   let visible = false;
   let played = false;
+  let started = false;
   let hoverLabel: string | null = null;
   const final = data.play[data.play.length - 1] ?? data.rest;
   // A named state chosen by another part of the page and kept (data-keep on the figure): the gate
@@ -129,6 +130,7 @@ function setup(el: HTMLElement) {
   /** Play from the start: jump to rest, then run every state in order, ending on the last. */
   async function play() {
     const me = ++run;
+    el.dataset.plays = String(+(el.dataset.plays ?? 0) + 1); // counted by the tests: autoplay runs once
     if (reduced.matches) { to(end(), 0); markStage(data.play.length - 1); return done(true); }
     syncToggle(false);
     await to(data.rest, 0);
@@ -219,7 +221,8 @@ function setup(el: HTMLElement) {
   // A figure taller than the screen counts as in view once it fills 60% of the viewport.
   new IntersectionObserver(([en]) => {
     const enough = en.intersectionRatio >= 0.6 || en.intersectionRect.height >= innerHeight * 0.6;
-    if (enough && !played && !reduced.matches) { visible = true; play(); }
+    // Once only: a sticky figure stays in view, and a figure scrolled away mid-play resumes, not restarts.
+    if (enough && !played && !started && !reduced.matches) { started = true; visible = true; play(); }
   }, { threshold: [0.2, 0.4, 0.6, 0.8] }).observe(el);
   new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;

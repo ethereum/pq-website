@@ -28,7 +28,7 @@ const { label, description, roadmapNote, update, learn, figure } = Astro.props;
     {learn && <p class="mt-3"><a href={learn.href} class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">{learn.label} &rarr;</a></p>}
     {Astro.slots.has('default') && <div class="flex flex-wrap gap-1.5 mt-4"><slot /></div>}
   </div>
-  {figure && <div class="col-span-12 lg:col-span-5 layer-fig"><IsoFigure name={figure} /></div>}
+  {figure && <div class="col-span-12 lg:col-span-5 layer-fig stick"><IsoFigure name={figure} /></div>}
 </div>
 
 <style>

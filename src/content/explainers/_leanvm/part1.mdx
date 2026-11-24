@@ -3,7 +3,6 @@ import Figure from '../../../components/explainer/Figure.astro';
 import Box from '../../../components/explainer/Box.astro';
 import Check from '../../../components/explainer/Check.astro';
 import InkKey from '../../../components/explainer/InkKey.astro';
-import IsoFigure from '../../../components/iso/IsoFigure.astro';
 
 <Section n={1} id="why" title="Checking without redoing">
 
@@ -134,9 +133,9 @@ $2 = x$ and $9 = x^3 + 1$, so $2 \cdot 9 = x^4 + x$. Replace $x^4$ by $x + 1$: $
 
 </Section>
 
-<Section n={3} id="machine" title="The machine" collapsed>
+<Section n={3} id="machine" title="The machine" collapsed fig="lvm-machine">
 
-<div class="ex-iso"><IsoFigure name="lvm-machine" /></div>
+<Fragment slot="lead">
 
 Before proving anything about a computation, we need to say exactly what a computation is. leanVM's answer is a deliberately tiny computer: two registers, one memory, six instructions.
 
@@ -145,6 +144,8 @@ Before proving anything about a computation, we need to say exactly what a compu
 The <dfn>memory</dfn> is a row of $2^{k_{\text{mem}}}$ words, each an element of $\mathbb E$ (128 bits). Following Section 2, cells are numbered in the exponent: the first is <code>mem[g⁰]</code>, the next <code>mem[g¹]</code>, and so on up to the last cell, $g^{2^{k_{\text{mem}}} - 1}$. Any other address is invalid.
 
 Two registers, both elements of $\mathbb K$, hold the state. The <dfn>program counter</dfn> <code>pc</code> is the address of the next instruction in the program, called the <dfn>bytecode</dfn>. The <dfn>frame pointer</dfn> <code>fp</code> is the base of the cells the current function uses. An instruction never names a cell directly. It names an <dfn>offset</dfn> $o = g^{j}$, meaning the cell <code>mem[fp·o]</code>. If <code>fp</code> $= g^{f}$, that is cell $g^{f+j}$: adding offsets is multiplying powers (Figure 7).
+
+</Fragment>
 
 <Figure id="fig-addr" n={7} aspect={0.34} aspectNarrow={0.95} hint="Play, scrub, or step with ← →" label="Eight memory cells. With fp = g^0, offset g^3 names cell g^3; with fp = g^2, the same offset names cell g^5.">
 An offset is relative to the frame pointer. The same offset $g^3$ names cell $g^3$ when <code>fp</code> $= g^0$, and cell $g^{2+3} = g^5$ when <code>fp</code> $= g^2$. A function call only has to change <code>fp</code> to get a fresh set of cells.
@@ -274,9 +275,9 @@ A coordinate of a tuple may be any polynomial of degree at most 2 in the row's c
 
 </Section>
 
-<Section n={6} id="bus" title="The bus: balance means a correct run" collapsed>
+<Section n={6} id="bus" title="The bus: balance means a correct run" collapsed fig="lvm-bus">
 
-<div class="ex-iso"><IsoFigure name="lvm-bus" /></div>
+<Fragment slot="lead">
 
 <Box kind="definition" n={4} title="Balance">
 
@@ -289,6 +290,8 @@ This is the whole cross-row check. It may look too weak to say anything about a 
 ### The state: dominoes
 
 Each row pulls the state it ran in, (ST, <code>pc</code>, <code>fp</code>), and pushes the state it leaves behind. On top of the rows, the verifier itself pushes the start state $(g^0, g^0)$ and pulls the final state $(g^3, g^0)$. These extra tuples are the <dfn>boundary</dfn>. Figure 14 draws each row as a domino whose left half is its pull and whose right half is its push.
+
+</Fragment>
 
 <Figure id="fig-domino" n={14} aspect={0.42} aspectNarrow={1.15} hint="Play, scrub, or step with ← →" label="Three dominoes, one per row, plus the boundary start and end. Balanced, they chain from the start state to the final state. Removing a row breaks the chain and the bus no longer balances.">
 The state tuples of the running example. Balance forces the rows to chain from the start state to the final state, in some order: that chain is the run. A missing row, or a row that jumps somewhere it should not, leaves a tuple without a partner (drawn dashed).

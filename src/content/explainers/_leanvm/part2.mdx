@@ -2,7 +2,6 @@ import Section from '../../../components/explainer/Section.astro';
 import Figure from '../../../components/explainer/Figure.astro';
 import Check from '../../../components/explainer/Check.astro';
 import FurtherReading from '../../../components/explainer/FurtherReading.astro';
-import IsoFigure from '../../../components/iso/IsoFigure.astro';
 
 <Section n={8} id="busproof" title="Proving that the bus balances" collapsed>
 
@@ -102,15 +101,17 @@ One more claim joins the pool for free. The first two memory cells must hold the
 
 </Section>
 
-<Section n={9} id="commit" title="Committing to the tables" collapsed>
+<Section n={9} id="commit" title="Committing to the tables" collapsed fig="lvm-commit">
 
-<div class="ex-iso"><IsoFigure name="lvm-commit" /></div>
+<Fragment slot="lead">
 
 Every check so far assumed the columns were fixed <em>before</em> the verifier drew its challenges. Otherwise a prover who sees $\beta$ could pick columns to fit it. So the prover first <dfn>commits</dfn>: it publishes a short fingerprint of all its data that it cannot later change, and at the end it must answer the claim pool consistently with that fingerprint.
 
 ### One long vector
 
 There are dozens of columns of many heights: the two memory limbs, the finalize counts, every table's columns, the Keccak states. Committing to each separately would multiply the cost of the final proof. Instead the prover lays them end to end in one vector $q$, largest first, and pads with zeros to a power of two (Figure 24).
+
+</Fragment>
 
 <Figure id="fig-stack" n={24} label="Columns of heights 8, 8, 4, 2, 2 and 1 are placed end to end in one vector of 32, largest first, followed by zeros. Each column starts at a multiple of its own height." aspect={0.4} aspectNarrow={1.0} hint="Play, scrub, or step with ← →">
   Stacking. Placed largest first, each column starts at a multiple of its own height, so its position is fixed by a few high bits of the index, its <dfn>selector</dfn>. A claim “column $P$ at point $z$” becomes the claim “$\tilde q$ at the point $(z, \text{selector})$”, a claim on the one stacked vector.
@@ -205,15 +206,17 @@ A query catches a cheating level when it lands on a position where the old matri
 
 </Section>
 
-<Section n={11} id="keccak" title="Keccak: one instruction, its own proof" collapsed>
+<Section n={11} id="keccak" title="Keccak: one instruction, its own proof" collapsed fig="lvm-keccak">
 
-<div class="ex-iso"><IsoFigure name="lvm-keccak" /></div>
+<Fragment slot="lead">
 
 Hash-based signatures spend almost all their time in Keccak, so leanVM makes one Keccak permutation a single instruction. Its row cannot be checked by a few degree-2 constraints: the permutation is 24 rounds over 1600 bits. This section shows how the instruction lays its state out in memory, then how a separate protocol proves millions of permutations at once.
 
 ### The permutation
 
 The Keccak state is 1600 bits: 25 <dfn>lanes</dfn> of 64 bits, arranged in a 5 × 5 grid. One of the 24 <dfn>rounds</dfn> does three things. It mixes bits linearly (the steps θ, ρ, π: XORs and rotations). It applies <dfn>χ</dfn>, the only nonlinear step, to each row of five bits. And it XORs a round constant into lane 0 (ι). Figure 31 shows χ on one row.
+
+</Fragment>
 
 <Figure id="fig-chi" n={31} label="The 5 by 5 lane grid; one row of five bits 1 0 1 1 0; chi computes each output bit from the bit and its two right neighbors, giving 0 0 1 0 0." aspect={0.46} aspectNarrow={1.15} hint="Play, scrub, or step with ← →">
   χ on one row of five bits: $a'_j = b_j + (1 + b_{j+1})\, b_{j+2}$, indices mod 5. It is a polynomial of degree 2, one AND per bit. Everything else in the round is linear, so a round is a degree-2 map on 1600 bits.
@@ -308,11 +311,13 @@ Read top to bottom, the ladder is the map of Figure 2 made precise. Two details 
 
 </Section>
 
-<Section n={14} id="ethereum" title="What leanVM proves for Ethereum">
+<Section n={14} id="ethereum" title="What leanVM proves for Ethereum" fig="lvm-swaps">
 
-<div class="ex-iso"><IsoFigure name="lvm-swaps" /></div>
+<Fragment slot="lead">
 
 Section 1 started from a problem: post-quantum signatures are big, and Ethereum has many of them. Three uses replace three elliptic-curve tools.
+
+</Fragment>
 
 <div class="ex-html">
 <table>
