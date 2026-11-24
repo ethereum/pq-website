@@ -402,9 +402,14 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 .pq-disclosure-pm[open] > summary .pm-open { display: inline; }
 .pq-disclosure > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
-/* Reader groups (/for-you/ picker and the homepage "What can you do?" grid). Group drawings: 24 x 24
-   grid, 1.5px at any size, 56px (44px on mobile). Urgency marks: 10px squares. */
-.group-il { display: block; width: 44px; height: 44px; stroke-width: 1.5; }
-.group-il path { vector-effect: non-scaling-stroke; }
-@media (min-width: 1024px) { .group-il { width: 56px; height: 56px; } }
+/* Reader groups (/for-you/ picker and the homepage "What can you do?" grid). Group icons: small
+   isometric objects from the sprite in src/lib/group-icons.ts, 56px (48px below 640px), flush with
+   the card text. Hover or focus within a card lights the lit part (--gi-on, 120ms) and moves it 3px
+   (--gi-lift, 200ms, in the symbol); reduced motion keeps the fill change only. Urgency marks: 10px. */
+@property --gi-on { syntax: '<number>'; inherits: true; initial-value: 0; }
+.group-il { display: block; width: 48px; height: 48px; overflow: visible; }
+@media (min-width: 640px) { .group-il { width: 56px; height: 56px; } }
+:is(.picker-group, .wtd-card) { --gi-on: 0; --gi-lift: 0; transition: --gi-on 0.12s linear; }
+:is(.picker-group, .wtd-card):is(:hover, :focus-within) { --gi-on: 1; --gi-lift: 1; }
+@media (prefers-reduced-motion: reduce) { :is(.picker-group, .wtd-card):is(:hover, :focus-within) { --gi-lift: 0; } }
 .urg-mark { width: 10px; height: 10px; flex: none; display: inline-block; }

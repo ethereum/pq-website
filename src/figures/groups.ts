@@ -1,8 +1,10 @@
-// /for-you/ header (round 7 redraw): the chain, a short train of blocks on rails, runs past six small
-// stations, one per group of readers. No icons. The picker selects a group by name (g-use ...
-// g-follow): its station lights. Playing it runs the train past each station in turn.
-import { box } from '../lib/iso';
+// /for-you/ header (round 7 redraw): the chain, a short train of blocks on rails, runs past six
+// stations, one per group of readers. Each station is its group's icon object (src/lib/group-icons.ts)
+// at station scale: the cabinet with a key sheet, the stacked blocks, the rack units, the vault, the
+// block under a gantry, the brief sheets. The picker selects a group by name (g-use ... g-follow): its
+// station lights. Playing it runs the train past each station in turn.
 import { block, link, trainXs, trainRails } from '../lib/iso-objects';
+import { groupObject, type GroupId } from '../lib/group-icons';
 import { type Figure, type Part, type State } from './types';
 
 const groups = [
@@ -16,12 +18,8 @@ const groups = [
 const PITCH = 3.6; // between stations along the rails
 const SX = (i: number) => 2.4 + i * PITCH;
 const SY = 2.3; // stations stand on the near side of the rails
-// A station: a low platform with one sign post and a blank board.
-const station = (x: number) => [
-  ...box(x, SY, 0, 2.4, 1.1, 0.4),
-  ...box(x + 0.3, SY + 0.45, 0.4, 0.18, 0.18, 1.2),
-  ...box(x + 0.05, SY + 0.45, 1.6, 0.7, 0.18, 0.45),
-];
+// A station: the group's icon object, all of it one part (the figure lights the whole station).
+const station = (id: GroupId, x: number) => { const o = groupObject(id, x, SY); return [...o.base, ...o.lit]; };
 const TX = trainXs(2, 0, 0.5);
 const TRAIN_LEN = TX[1] + 1.6;
 const at = (i: number) => SX(i) + 1.2 - TRAIN_LEN / 2; // the train centred on station i
@@ -31,7 +29,7 @@ const END = SX(groups.length - 1) + 3.2;
 
 const parts: Part[] = [
   { id: 'rails', faces: [trainRails(-1, END, 0)] },
-  ...groups.map((g, i): Part => ({ id: `g-${g.id}`, faces: station(SX(i)), label: g.name })),
+  ...groups.map((g, i): Part => ({ id: `g-${g.id}`, faces: station(g.id as GroupId, SX(i)), label: g.name })),
   ...TX.map((x, i): Part => ({ id: `t${i}`, faces: [...block(x, 0), ...(i === 0 ? [link(x, 0, 0.5)] : [])], steady: true, label: 'The chain' })),
 ];
 
