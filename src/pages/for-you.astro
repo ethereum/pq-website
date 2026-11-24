@@ -10,7 +10,7 @@ import BriefChip from '../components/pqai/BriefChip.astro';
 import EndNote from '../components/pqai/EndNote.astro';
 import ExposureBlock from '../components/ExposureBlock.astro';
 import { ordered, pqai } from '../lib/pqai';
-import { GROUP_GLYPHS, glyphSvg } from '../lib/role-glyphs';
+import { groupIcon, groupSprite, type GroupId } from '../lib/group-icons';
 import { GROUPS, URGENCY, URGENCIES, urgencyMark, type Urgency } from '../lib/reader-groups';
 
 const personas = await ordered('personas');
@@ -68,11 +68,12 @@ const mark = urgencyMark;
           ))}
         </div>
       </div>
+      <Fragment set:html={groupSprite()} />
       <div class="picker grid gap-px bg-line border border-line md:grid-cols-2 lg:grid-cols-3">
         {groups.map((g) => (
           <div class="picker-group bg-bg px-4 py-3" data-group={g.id} data-step={g.step}>
             <a href={`#${g.id}`} class="block no-underline group mb-2">
-              <Fragment set:html={glyphSvg(GROUP_GLYPHS[g.id], 'group-il', 24)} />
+              <Fragment set:html={groupIcon(g.id as GroupId)} />
               <span class="block mt-4 font-serif text-[19px] leading-[1.2] group-hover:underline underline-offset-4">{g.short}</span>
             </a>
             <ul class="picker-roles list-none flex flex-wrap gap-x-4 gap-y-0.5">
