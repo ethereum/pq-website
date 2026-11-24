@@ -297,6 +297,9 @@ html:not([data-theme]) .icon-moon { display: block; }
   .beside > * { grid-column: 1 / span 7; min-width: 0; }
   .beside > .beside-fig { grid-column: 8 / -1; grid-row: 1 / -1; width: 100%; max-width: 480px; margin: var(--fig-dy, 0px) 0 var(--sp-figure); }
   .beside-label { --fig-dy: 35px; }
+  /* Mirrored: the figure in columns 1 to 5, the text in 6 to 12 (the homepage's latest entries). */
+  .beside.beside-l > * { grid-column: 6 / -1; }
+  .beside.beside-l > .beside-fig { grid-column: 1 / span 5; }
   :is(.beside-fig, .stick) { position: sticky; top: calc(var(--head-h) + 32px); align-self: start; }
   :is(.beside-fig, .stick) .iso-box { width: min(100%, var(--fw), calc((100vh - var(--head-h) - 64px - var(--fx, 0px)) * var(--ar, 1))); }
 }
@@ -398,3 +401,10 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 .pq-disclosure-pm > summary .pm-open, .pq-disclosure-pm[open] > summary .pm-closed { display: none; }
 .pq-disclosure-pm[open] > summary .pm-open { display: inline; }
 .pq-disclosure > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+/* Reader groups (/for-you/ picker and the homepage "What can you do?" grid). Group drawings: 24 x 24
+   grid, 1.5px at any size, 56px (44px on mobile). Urgency marks: 10px squares. */
+.group-il { display: block; width: 44px; height: 44px; stroke-width: 1.5; }
+.group-il path { vector-effect: non-scaling-stroke; }
+@media (min-width: 1024px) { .group-il { width: 56px; height: 56px; } }
+.urg-mark { width: 10px; height: 10px; flex: none; display: inline-block; }

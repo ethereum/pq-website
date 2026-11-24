@@ -273,6 +273,9 @@ const scoped = `#${uid} .f-left{fill:url(#${uid}-hv)}#${uid} .f-right{fill:url(#
   /* A break mark on a capped sheet: 1.5px, in ink even when the sheet is lit. */
   .iso-svg .f-line.brk { stroke-width: 1.5; }
   .iso-part.lit .f-sil, .iso-part.lit .f-shackle, .iso-part.lit .f-draw, .iso-part.lit .f-line, .iso-part.lit .f-dash { stroke: currentColor; }
+  /* A mark drawn on a top face (the latest entries' claim marks) turns to the background when its part is lit. */
+  .iso-part.lit path.mark { stroke: var(--bg); }
+  .iso-part.lit path.f-solid.mark { fill: var(--bg); }
   /* After a figure has played: one small replay icon in its top right corner. */
   .iso-replay { position: absolute; top: 0; right: 0; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; background: none; border: 0; color: var(--text-secondary); opacity: 0; visibility: hidden; cursor: pointer; transition: opacity 0.3s, visibility 0.3s; }
   .iso-fig.played .iso-replay { opacity: 1; visibility: visible; }
@@ -291,7 +294,7 @@ const scoped = `#${uid} .f-left{fill:url(#${uid}-hv)}#${uid} .f-right{fill:url(#
   .iso-switch[aria-checked='true'] .iso-switch-box::after { left: 16px; }
   .iso-switch:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   /* The readout: one line in the label style, 16px under the drawing. */
-  .iso-fig .iso-readout { margin: var(--sp-caption) 0 0; max-width: none; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.6; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iso-fig .iso-readout { margin: var(--sp-caption) 0 0; max-width: none; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.6; min-height: 1.6em; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* Reduced motion: no lift or parallax; the hovered part keeps a heavier silhouette instead. */
   @media (prefers-reduced-motion: reduce) { .iso-lift, .iso-replay { transition: none; translate: none !important; } .iso-part.hov .f-sil { stroke-width: 2.25; } }
 </style>

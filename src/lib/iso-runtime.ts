@@ -167,7 +167,11 @@ function setup(el: HTMLElement) {
     });
     hoverLabel = (id && data.labels[id]) || null;
     say(hoverLabel ?? state.label);
+    // The page can follow the lifted part (the homepage's latest list highlights its entry).
+    el.dispatchEvent(new CustomEvent('iso-hover', { detail: id ?? null }));
   };
+  // ...and lift one from outside: the list item under the pointer lifts its block.
+  el.addEventListener('iso-lift', (e) => lift((e as CustomEvent<string | null>).detail ?? undefined));
   svg.addEventListener('pointermove', (e) => {
     const over = (e.target as Element).closest<SVGGElement>('.iso-part')?.dataset.part;
     const id = over && data.labels[over] ? over : data.focus;

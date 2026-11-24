@@ -4,13 +4,13 @@ import OrbitalHero from '../assets/svg/OrbitalHero.astro';
 import SectionHeader from '../components/pqai/SectionHeader.astro';
 import HeroTimeline from '../components/pqai/HeroTimeline.astro';
 import Tldr from '../components/pqai/Tldr.astro';
-import ChronoList from '../components/pqai/ChronoList.astro';
-import PageList from '../components/pqai/PageList.astro';
+import WhatToDo from '../components/pqai/WhatToDo.astro';
 import WhyNow from '../components/pqai/WhyNow.astro';
 import IsoFigure from '../components/iso/IsoFigure.astro';
+import ClaimMark from '../components/pqai/ClaimMark.astro';
 import { pqai } from '../lib/pqai';
 import { LAST_UPDATED } from '../config/site';
-import { announcements } from '../lib/announcements';
+import { latestFigure } from '../figures/latest';
 
 const SITE_URL = 'https://pq.ethereum.org';
 // Freshness signals — bump dateModified (and the visible "Last updated" line
@@ -20,10 +20,14 @@ const dateModified = LAST_UPDATED;
 
 const pageDescription = "Mission PQAI: the Ethereum Foundation's Post-Quantum team is futureproofing Ethereum for the post-quantum and AI era, replacing the cryptography that keeps it honest and hardening the code that runs it.";
 
-const { chronology } = await pqai();
-// The two most recent decisions or targets. Sessions, positions and references never show here.
-const newestPost = (await announcements())[0];
-const latest = chronology.filter((c) => !c.data.future && ['decision', 'target'].includes(c.data.claim)).slice(-2).reverse();
+const { chronology, C } = await pqai();
+// The latest four entries in the record, newest first: decisions, working sessions, positions and
+// targets that have happened (scheduled entries and references are left to /updates/). Each shows the
+// first sentence of its own text; nothing new is written here.
+const MARKED = ['decision', 'session', 'position', 'target'];
+const latest = chronology.filter((c) => !c.data.future && MARKED.includes(c.data.claim)).slice(-4).reverse();
+const firstSentence = (t: string) => t.match(/^(.+?[.!?])(?=\s+[A-Z(“"]|$)/)?.[1] ?? t;
+const latestFig = latestFigure(latest.map((c) => ({ id: c.id, date: c.data.label, claim: c.data.claim, title: c.data.title })));
 
 // Entities this page is about, grounded in Wikidata for AI/answer-engine confidence.
 const aboutEntities = [
@@ -134,11 +138,11 @@ const definedTermSetSchema = {
   activeNav="home"
   sections={[
     { id: 'start', label: 'Start' },
-    { id: 'why', label: 'Why now' },
-    { id: 'before', label: 'Done before' },
     { id: 'tldr', label: 'TL;DR' },
+    { id: 'why', label: 'Why now' },
     { id: 'latest', label: 'Latest' },
-    { id: 'deeper', label: 'Go deeper' },
+    { id: 'what-to-do', label: 'What to do' },
+    { id: 'before', label: 'Done before' },
   ]}
   structuredData={[webSiteSchema, orgSchema, webPageSchema, techArticleSchema, definedTermSetSchema]}
 >
@@ -146,6 +150,8 @@ const definedTermSetSchema = {
     // The homepage used to hold every section. Send old anchors to their new pages.
     (function () {
       var h = location.hash;
+      // "Where to go next" became "What can you do?".
+      if (h === '#deeper') { history.replaceState(null, '', '#what-to-do'); return; }
       var map = { '#overview': '/transition/', '#layers': '/transition/', '#roadmap': '/roadmap/', '#resources': '/library/', '#faq': '/faq/' };
       if (map[h]) location.replace(map[h]);
       else if (h.indexOf('#brief-') === 0) location.replace('/library/' + h);
@@ -196,25 +202,6 @@ const definedTermSetSchema = {
     }
   </style>
 
-  <!-- WHY NOW / WHAT IS ALREADY MOVING -->
-  <WhyNow />
-
-  <!-- WE HAVE DONE THIS BEFORE -->
-  <section class="sec" id="before" aria-labelledby="h-before">
-    <div class="wrap grid grid-cols-12 gap-x-8 gap-y-12 items-start fade-in">
-      <div class="col-span-12 md:col-span-5 lg:col-span-7">
-        <h2 id="h-before" class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-6">We have done this before</h2>
-        <div class="font-body-serif text-body">
-          <p>On 15 September 2022, Ethereum replaced its consensus engine while the chain stayed live, with no downtime and no lost funds. This upgrade is harder, and there is less time.</p>
-          <p>The Merge changed Ethereum's engine in flight. This time we change the locks.</p>
-        </div>
-      </div>
-      <div class="col-span-12 md:col-span-7 lg:col-span-5 stick">
-        <IsoFigure name="inflight" />
-      </div>
-    </div>
-  </section>
-
   <hr />
 
   <!-- TL;DR -->
@@ -225,28 +212,107 @@ const definedTermSetSchema = {
     </div>
   </section>
 
-  <hr />
+  <!-- WHY NOW / WHAT IS ALREADY MOVING -->
+  <WhyNow />
 
-  <!-- LATEST -->
+  <!-- LATEST: the figure on the left (columns 1 to 5, sticky), the text on the right from 1024px;
+       below, the figure sits between the intro and the list. -->
   <section class="sec" id="latest" aria-labelledby="h-latest">
-    <div class="wrap">
-      <SectionHeader label="Latest" title="The latest decisions and targets." id="h-latest" tight />
-      <ChronoList entries={latest} compact post={newestPost} />
-      <div class="mt-6 fade-in">
-        <a href="/updates/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">See all updates &rarr;</a>
+    <div class="wrap beside beside-l beside-label">
+      <SectionHeader label="Latest" title="The latest decisions and targets." id="h-latest" tight>
+        <p>What has been decided, scheduled or published, newest first. Each entry links to its full record and sources.</p>
+      </SectionHeader>
+      <div class="beside-fig latest-fig mb-[var(--sp-figure)]"><IsoFigure figure={latestFig} /></div>
+      <div>
+        <ol class="latest-list list-none border-t-2 border-text">
+          {latest.map((c, k) => (
+            <li class="border-b border-line fade-in">
+              <a href={`/updates/#${c.id}`} data-part={`b${latest.length - 1 - k}`} data-entry={c.id} class="latest-item grid grid-cols-[72px_16px_minmax(0,1fr)] md:grid-cols-[120px_16px_minmax(0,1fr)] gap-x-4 items-baseline py-4 no-underline group">
+                <span class="font-mono text-mono-sm font-medium uppercase">{c.data.label}</span>
+                <span class="translate-y-[2px]" title={C[c.data.claim].label}><ClaimMark claim={c.data.claim} /><span class="sr-only">{C[c.data.claim].label}:</span></span>
+                <span>
+                  <span class="latest-title block font-body-serif text-[18px] leading-[1.4] font-semibold group-hover:underline underline-offset-4">{c.data.title}</span>
+                  <span class="block font-body-serif text-[15px] leading-[1.6] text-text-secondary mt-1">{firstSentence(c.data.text)}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div class="mt-6 fade-in">
+          <a href="/updates/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">See all updates &rarr;</a>
+        </div>
       </div>
     </div>
   </section>
 
   <hr />
 
-  <!-- GO DEEPER -->
-  <section class="sec" id="deeper" aria-labelledby="h-deeper">
+  <!-- WHAT CAN YOU DO? (was "Where to go next") -->
+  <section class="sec" id="what-to-do" aria-labelledby="h-what-to-do">
     <div class="wrap">
-      <SectionHeader label="Go deeper" title="Where to go next." id="h-deeper" tight />
-      <PageList />
+      <SectionHeader label="What to do" title="What can you do?" id="h-what-to-do" tight>
+        <p>Find your group to see what changes for you and what to do now.</p>
+      </SectionHeader>
+      <WhatToDo />
     </div>
   </section>
 
   <hr />
+
+  <!-- WE HAVE DONE THIS BEFORE -->
+  <section class="sec" id="before" aria-labelledby="h-before">
+    <div class="wrap grid grid-cols-12 gap-x-8 gap-y-12 items-start fade-in">
+      <div class="col-span-12 md:col-span-5 lg:col-span-7">
+        <h2 id="h-before" class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-6">We have done this before</h2>
+        <div class="font-body-serif text-body">
+          <p>On 15 September 2022, Ethereum replaced its consensus engine while the chain kept running: no downtime, no lost funds. The same open process, with many independent teams working in public, is now upgrading Ethereum's cryptography.</p>
+        </div>
+      </div>
+      <div class="col-span-12 md:col-span-7 lg:col-span-5 stick">
+        <IsoFigure name="inflight" />
+      </div>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- CLOSING LINE -->
+  <section class="sec" id="closing" aria-label="Closing">
+    <div class="wrap">
+      <p class="closing-line font-serif font-normal">The Merge changed Ethereum's engine in flight. This time we change the locks.</p>
+    </div>
+  </section>
+
+  <hr />
+
+  <style>
+    /* Centred at clamp(32px, 4.5vw, 60px), balanced. 40ch makes two lines of about 38 characters at
+       full size (20ch would make four); narrower screens take more lines at the clamp's minimum. */
+    .closing-line { margin: 0 auto; max-width: 40ch; text-align: center; font-size: clamp(32px, 4.5vw, 60px); line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+    /* The list item for the block under the pointer (and the reverse). */
+    .latest-item.hl .latest-title { text-decoration: underline; text-underline-offset: 4px; }
+  </style>
+
+  <script>
+    // The latest list and its figure: an item lifts and lights its block; a hovered block highlights
+    // its item. The figure's own runtime does the drawing (iso-state, iso-lift, iso-hover).
+    const fig = document.querySelector<HTMLElement>('.iso-fig[data-iso="latest"]');
+    const items = [...document.querySelectorAll<HTMLAnchorElement>('.latest-item')];
+    if (fig && items.length) {
+      const show = (a: HTMLAnchorElement | null) => {
+        fig.dispatchEvent(new CustomEvent('iso-state', { detail: a ? `e-${a.dataset.entry}` : null }));
+        fig.dispatchEvent(new CustomEvent('iso-lift', { detail: a ? a.dataset.part : null }));
+      };
+      items.forEach((a) => {
+        a.addEventListener('pointerenter', () => show(a));
+        a.addEventListener('pointerleave', () => show(null));
+        a.addEventListener('focus', () => show(a));
+        a.addEventListener('blur', () => show(null));
+      });
+      fig.addEventListener('iso-hover', (e) => {
+        const id = (e as CustomEvent<string | null>).detail;
+        items.forEach((a) => a.classList.toggle('hl', !!id && a.dataset.part === id));
+      });
+    }
+  </script>
 </MissionLayout>
