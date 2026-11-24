@@ -1,4 +1,4 @@
-// "For you" picker drawings: one simple object per group, 24 x 24, 1.5px lines in currentColor.
+// "What to do" picker drawings: one simple object per group, 24 x 24, 1.5px lines in currentColor.
 // (The 14 role drawings were removed in round 7: the role rows start with the role name.)
 
 /** The /for-you/ picker: one simple object per group on a 24 x 24 grid, at most six strokes, drawn at
