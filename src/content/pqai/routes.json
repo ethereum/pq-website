@@ -45,10 +45,6 @@
     "role": "stakers",
     "links": [
       {
-        "label": "leanSig",
-        "url": "https://github.com/leanEthereum/leanSig"
-      },
-      {
         "label": "Accelerate or slim the forks?",
         "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
       }
@@ -78,10 +74,6 @@
     "text": "Review the hash-based signature scheme and the aggregation zkVM, and publish analysis where the parameters look thin.",
     "role": "researchers",
     "links": [
-      {
-        "label": "leanSig",
-        "url": "https://github.com/leanEthereum/leanSig"
-      },
       {
         "label": "leanVM",
         "url": "https://github.com/leanEthereum/leanVM"

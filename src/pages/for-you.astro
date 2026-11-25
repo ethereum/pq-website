@@ -12,6 +12,7 @@ import ExposureBlock from '../components/ExposureBlock.astro';
 import { ordered, pqai } from '../lib/pqai';
 import { groupIcon, groupSprite, type GroupId } from '../lib/group-icons';
 import { GROUPS, URGENCY, URGENCIES, urgencyMark, type Urgency } from '../lib/reader-groups';
+import { explainerLink } from '../config/explainers';
 
 const personas = await ordered('personas');
 const { R } = await pqai();
@@ -36,7 +37,10 @@ const readMore = (p: (typeof personas)[number]) => {
   const seen = new Set<string>();
   const norm = (h: string) => h.replace(/\/+$/, '').replace(/^https:\/\/pq\.ethereum\.org(?=\/|$)/, '') || '/';
   const briefUrls = new Set(p.data.briefs.map((id) => norm(R[id].url)));
-  const links = [...p.data.learn.map((l) => ({ ...l, learn: true })), ...p.data.links.map((l) => ({ ...l, learn: false }))].filter((l) => {
+  // While the explainers are hidden, an explainer link becomes its source and is dropped if a brief
+  // already links that source.
+  const learn = p.data.learn.map(explainerLink).filter((l) => l !== undefined);
+  const links = [...learn, ...p.data.links.map((l) => ({ ...l, learn: false }))].filter((l) => {
     const k = norm(l.href);
     if (seen.has(k) || (!l.learn && briefUrls.has(k))) return false;
     seen.add(k);

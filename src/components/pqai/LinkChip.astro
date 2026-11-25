@@ -1,0 +1,6 @@
+---
+// A chip that links out (a call's Forkcast page or its agenda), beside the brief chips.
+interface Props { href: string; label: string; title?: string }
+const { href, label, title } = Astro.props;
+---
+<a class="pq-chip no-underline" href={href} target="_blank" rel="noopener" title={title}><span>{label}</span><span aria-hidden="true">&nearr;</span></a>

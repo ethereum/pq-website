@@ -10,8 +10,11 @@ import EndNote from '../../components/pqai/EndNote.astro';
 import IsoFigure from '../../components/iso/IsoFigure.astro';
 import { pqai, fmtDate } from '../../lib/pqai';
 import { related } from '../../lib/announcements';
+import { EXPLAINERS_ENABLED } from '../../config/explainers';
 
 export async function getStaticPaths() {
+  // Hidden until the EF blog announces the explainers (src/config/explainers.ts).
+  if (!EXPLAINERS_ENABLED) return [];
   const all = await getCollection('explainers');
   return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
@@ -35,7 +38,11 @@ sections.forEach((s, i) => {
 });
 
 const { R } = await pqai();
-for (const id of d.briefs) if (!R[id]) throw new Error(`${entry.id}.mdx: unknown brief "${id}"`);
+// Briefs removed after a draft was written (Nov 2026: the leanMultisig repository became leanVM; leanSig
+// and the lean roadmap were dropped). The draft keeps its text; its chips follow the current briefs.
+const RENAMED: Record<string, string | null> = { leanmultisig: 'leanvm', leansig: null, leanroadmap: null };
+const briefs = [...new Set(d.briefs.map((id) => (id in RENAMED ? RENAMED[id] : id)).filter((id): id is string => !!id))];
+for (const id of briefs) if (!R[id]) throw new Error(`${entry.id}.mdx: unknown brief "${id}"`);
 const posts = d.announce.length ? await related(d.announce) : [];
 
 const figureScripts = import.meta.glob<{ default: unknown }>('../../components/explainer/*/Figures.astro', { eager: true });
@@ -90,10 +97,10 @@ const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.as
 
     <Content />
 
-    {d.briefs.length > 0 && (
+    {briefs.length > 0 && (
       <div class="sp-group">
         <p class="pq-label mb-3">Briefs on this site</p>
-        <div class="flex flex-wrap gap-1.5">{d.briefs.map((id) => <BriefChip id={id} />)}</div>
+        <div class="flex flex-wrap gap-1.5">{briefs.map((id) => <BriefChip id={id} />)}</div>
       </div>
     )}
 
@@ -102,7 +109,7 @@ const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.as
       {posts.length ? (
         <ul class="!list-none !pl-0 grid gap-2">
           {posts.map((p) => (
-            <li class="!block"><a href={p.url} target="_blank" rel="noopener" class="font-body-serif text-[17px] font-semibold">{p.title}</a> <span class="font-mono text-mono-xs uppercase tracking-[0.12em] text-text-secondary">{fmtDate(p.date)}, Ethereum Foundation blog</span></li>
+            <li class="!block"><a href={p.url} target="_blank" rel="noopener" class="font-body-serif text-[17px] font-semibold"><span data-work-title>{p.title}</span></a> <span class="font-mono text-mono-xs uppercase tracking-[0.12em] text-text-secondary">{fmtDate(p.date)}, Ethereum Foundation blog</span></li>
           ))}
         </ul>
       ) : (

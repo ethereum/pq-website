@@ -1,8 +1,9 @@
-// /roadmap/, fork sequence (round 7 redraw): five plates stacked in order (I*, J*, L*, M*, longer term),
-// each carrying miniatures of what it adds, on the front ledge the plate above leaves open: the key
-// registry as a small cabinet, signature precompiles as a rack unit, attestations as tiles, aggregation
-// as a press, blobs as cells. "Longer term" is drawn dashed. Built from forks.json. Named states f0 ...
-// f4 lift one plate (the fork table's rows select them); playing it assembles the stack bottom up.
+// /roadmap/, fork sequence (round 7 redraw): one plate per fork in forks.json, stacked in order (H*, I*,
+// J* per strawmap.org, 20 Nov 2026), each carrying miniatures of what it adds, on the front ledge the
+// plate above leaves open: the key registry as a small cabinet, leanVM proofs as a press, PQ
+// transactions as a rack unit, attestations as tiles, sampling as cells. A "Longer term" plate, if one is
+// added, is drawn dashed. Named states f0, f1 ... lift one plate (the fork table's rows select them);
+// playing it assembles the stack bottom up.
 import { box, tileGrid, type Face, type V3 } from '../lib/iso';
 import { cabinet, rackUnit, press } from '../lib/iso-objects';
 import { type Figure, type Part, type State } from './types';
@@ -10,13 +11,14 @@ import { type Figure, type Part, type State } from './types';
 export type ForkIn = { fork: string; milestone: string; layer: string };
 
 const S0 = 6, SHRINK = 0.9, T = 0.3, STEP = 1.5;
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
 // The miniatures for what a fork adds, picked from the words of its milestone.
 const minis: [RegExp, (x: number, y: number, z: number) => Face[]][] = [
   [/registry/i, (x, y, z) => cabinet(x, y, z, 0.8, 0.6, 0.7, 2, false)],
-  [/precompile/i, (x, y, z) => rackUnit(x, y, z, 0.7, 0.6, 0.3)],
+  [/proofs|aggregation/i, (x, y, z) => { const p = press(x, y, 0.7, 0.7, 0.5, z); return [...p.frame, ...p.head]; }],
+  [/transactions|precompile/i, (x, y, z) => rackUnit(x, y, z, 0.7, 0.6, 0.3)],
   [/attestation/i, (x, y, z) => tileGrid(x, y, z, 2, 2, 0.35, 0.12)],
-  [/aggregation/i, (x, y, z) => { const p = press(x, y, 0.7, 0.7, 0.5, z); return [...p.frame, ...p.head]; }],
-  [/blob/i, (x, y, z) => tileGrid(x, y, z, 2, 2, 0.3, 0.1)],
+  [/sampling|blob/i, (x, y, z) => tileGrid(x, y, z, 2, 2, 0.3, 0.1)],
 ];
 const dashed = (fs: Face[]): Face[] => fs.filter((f) => f.k !== 'sil').map((f) => ({ ...f, k: f.k === 'detail' || f.k === 'grid' || f.k === 'groove' ? f.k : 'dash' }));
 
@@ -52,7 +54,7 @@ export function forksFigure(forks: ForkIn[]): Figure {
     unit: 1,
     focus: `f${forks.length - 1}`,
     title: 'The fork sequence as a stack',
-    desc: `Five plates are stacked in order: ${forks.map((f) => f.fork).join(', ')}. Each plate carries small objects for what that fork adds. A cabinet stands for the key registry, a rack unit for signature precompiles, tiles for attestations, a press for aggregation and cells for blobs. The longer-term plate is drawn dashed. Playing it assembles the stack from the bottom up. Hovering over a row of the fork table lifts its plate.`,
+    desc: `${WORDS[forks.length] ?? forks.length} plates are stacked in order: ${forks.map((f) => f.fork).join(', ')}. Each plate carries small objects for what that fork adds. A cabinet stands for the key registry, a press for leanVM proofs, a rack unit for post-quantum transactions, tiles for attestations and cells for sampling.${forks.some((f) => /longer/i.test(f.fork)) ? ' The longer-term plate is drawn dashed.' : ''} Playing it assembles the stack from the bottom up. Hovering over a row of the fork table lifts its plate.`,
     parts,
     rest: { label: `${forks[0].fork} at the bottom, ${forks[forks.length - 1].fork.toLowerCase()} on top`, lit: [] },
     play: [

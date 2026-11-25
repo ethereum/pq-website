@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { existsSync } from 'node:fs';
 
 const OFFLINE_PAGES = ['/', '/for-you/', '/transition/', '/roadmap/', '/updates/', '/events/', '/videos/', '/learn/', '/learn/frame-transactions/', '/learn/leanvm/', '/library/', '/faq/', '/cambridge/'];
 const EXTRA_ASSETS = ['/site.webmanifest', '/favicon.svg', '/favicon-32.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
@@ -18,7 +19,8 @@ export default function serviceWorker() {
         const assets = new Set(EXTRA_ASSETS);
         const hash = createHash('sha256');
 
-        for (const page of OFFLINE_PAGES) {
+        // The /learn/ pages exist only while EXPLAINERS_ENABLED (src/config/explainers.ts).
+        for (const page of OFFLINE_PAGES.filter((p) => existsSync(path.join(outDir, p, 'index.html')))) {
           const html = await readFile(path.join(outDir, page, 'index.html'), 'utf8');
           hash.update(html);
           for (const [, ref] of html.matchAll(/(?:href|src)="(\/(?:_astro|fonts)\/[^"?#]+)"/g)) assets.add(ref);

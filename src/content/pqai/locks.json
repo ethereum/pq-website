@@ -19,7 +19,7 @@
     "guards": "Validator votes, aggregated so that hundreds of thousands fit in each slot.",
     "risk": "The same quantum threat to the pairing-friendly curves BLS depends on.",
     "replacement": "Hash-based multi-signatures, aggregated by a minimal proving machine.",
-    "refs": ["leansig", "leanvm", "eip8450", "eip8483"]
+    "refs": ["leanvm", "eip8450", "eip8483"]
   },
   {
     "id": "kzg",

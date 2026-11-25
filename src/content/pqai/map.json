@@ -62,11 +62,9 @@
       "shadow"
     ],
     "proto": [
-      "leansig",
       "leanvm",
       "ethlib",
       "hashpaper",
-      "leanmultisig",
       "cambridge26"
     ],
     "declined": [],

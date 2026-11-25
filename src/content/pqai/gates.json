@@ -54,8 +54,7 @@
     "refs": [
       "eip8292",
       "leanvm",
-      "shadow",
-      "leanmultisig"
+      "shadow"
     ]
   },
   {
@@ -69,8 +68,7 @@
       "g4"
     ],
     "refs": [
-      "eip8310",
-      "leansig"
+      "eip8310"
     ]
   },
   {

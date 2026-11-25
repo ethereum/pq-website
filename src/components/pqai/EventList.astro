@@ -1,5 +1,6 @@
 ---
 import BriefChip from './BriefChip.astro';
+import LinkChip from './LinkChip.astro';
 import { ordered, type PqEvent } from '../../lib/pqai';
 interface Props { entries?: PqEvent[] }
 const events = Astro.props.entries ?? (await ordered('events'));
@@ -13,10 +14,16 @@ const ext = (u: string) => !own(u).startsWith('/');
       <span class="font-mono text-mono-sm font-medium uppercase">{e.data.when}</span>
       <span class="font-mono text-mono-xs uppercase text-text-secondary">{e.data.state}</span>
       <div>
-        <a href={own(e.data.url)} target={ext(e.data.url) ? '_blank' : undefined} rel={ext(e.data.url) ? 'noopener' : undefined} class="font-body-serif text-[17px] leading-[1.4] font-semibold">{e.data.title}</a>
+        {e.data.forkcast
+          ? <a href={e.data.forkcast} target="_blank" rel="noopener" class="font-body-serif text-[17px] leading-[1.4] font-semibold">{e.data.title}</a>
+          : <a href={own(e.data.url)} target={ext(e.data.url) ? '_blank' : undefined} rel={ext(e.data.url) ? 'noopener' : undefined} class="font-body-serif text-[17px] leading-[1.4] font-semibold">{e.data.title}</a>}
         <p class="font-body-serif text-[15px] leading-[1.65] text-text-secondary mt-1">{e.data.text}</p>
       </div>
-      <span><BriefChip id={e.data.ref} /></span>
+      <span class="flex flex-wrap gap-1.5">
+        {e.data.forkcast && <LinkChip href={e.data.forkcast} label="Forkcast" title={`${e.data.title} on Forkcast`} />}
+        {e.data.forkcast && <LinkChip href={e.data.url} label="Agenda" title={`${e.data.title}: agenda`} />}
+        <BriefChip id={e.data.ref} />
+      </span>
     </li>
   ))}
 </ul>

@@ -11,7 +11,6 @@ This is the official website of the Post-Quantum team within the Ethereum Founda
 
 ### Learn
 - [What is changing](https://pq.ethereum.org/transition/): Why the cryptography has to change, layer by layer: overview, the four things that change (accounts, validators, data, code), what it will cost, and where the work stands
-- [Explainers](https://pq.ethereum.org/learn/): How each piece works, with interactive figures. Drafts under review: EIP-8141 Frame transactions (https://pq.ethereum.org/learn/frame-transactions/) and leanVM, a proof system built from zero (https://pq.ethereum.org/learn/leanvm/). An explainer on hash-based signatures is coming.
 - [FAQ](https://pq.ethereum.org/faq/): Plain answers on quantum risk and AI-era security, twenty in all
 
 ### Progress
@@ -36,20 +35,18 @@ EF Protocol has published one target date: quantum resistance across execution, 
 
 ## Key projects
 
-- **leanSig**: Rust implementation of leanXMSS hash signatures for Ethereum consensus
-- **leanVM**: Minimal zero-knowledge virtual machine for proof generation
-- **leanMultisig**: SNARK-based signature aggregation built on leanVM
+- **leanVM**: The minimal zkVM for aggregating post-quantum signatures
 - **EthLib**: Ethereum's consensus, execution and cryptographic primitives, formally specified in Lean 4 as one shared library. Passes the consensus-specs and execution-specs test suites. Replaces leanSpec, which is no longer used
 - **EIP-8051**: ML-DSA (Dilithium) precompile for execution layer
 - **EIP-8052**: Falcon precompile for execution layer
 
 ## Roadmap milestones
 
-- I*: PQ key registry (Consensus)
-- J*: PQ sig precompiles (Execution)
-- L*: PQ attestations, real-time CL proofs, leanVM (Consensus + Data)
-- M*: PQ sig aggregation, PQ blobs (Execution + Data)
-- Longer term: Full PQ consensus, PQ transactions, PQ sampling (All layers)
+Post-quantum milestones on strawmap.org, updated 20 Nov 2026:
+
+- H*: PQ key registry (Consensus)
+- I*: leanVM PQ proofs, leanSPHINCS PQ transactions (Execution + cross-layer)
+- J*: leanXMSS PQ attestations, leanDA PQ sampling, hash-based PQ L1 (All layers)
 
 ## Protocol Layers
 
@@ -69,11 +66,10 @@ Everything above, implemented in many independent clients. AI tools can find imp
 
 - GitHub: https://github.com/leanEthereum
 - EthLib: https://github.com/ethereum/EthLib
-- leanSig: https://github.com/leanEthereum/leanSig
-- leanMultisig: https://github.com/leanEthereum/leanMultisig
+- leanVM: https://github.com/leanEthereum/leanVM
 - leanSig paper: https://eprint.iacr.org/2025/055.pdf
 - Protocol L1 Roadmap: https://strawmap.org
-- Consensus Roadmap: https://leanroadmap.org
+- Forkcast: https://forkcast.org
 
 ## Events
 

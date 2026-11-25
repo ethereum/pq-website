@@ -27,6 +27,7 @@
     "title": "PQ-CL breakouts",
     "text": "Post-quantum consensus-layer (PQ-CL) working sessions, with agendas on ethereum/pm.",
     "url": "https://github.com/ethereum/pm/issues/2310",
+    "forkcast": "https://forkcast.org/calls/pqcl/",
     "ref": "pqcl2"
   },
   {

@@ -15,7 +15,9 @@ const { title, description, activeNav, showSideNav = false } = Astro.props;
 
 <BaseLayout title={title} description={description}>
   <Nav activeNav={activeNav} />
-  <slot />
+  <main id="main-content">
+    <slot />
+  </main>
   <hr />
   <Footer />
   <script>

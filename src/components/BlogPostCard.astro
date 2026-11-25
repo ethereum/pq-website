@@ -5,15 +5,17 @@ interface Props {
   excerpt: string;
   tags: string[];
   slug: string;
+  /** Overrides the /blog/<slug> link (the design page's sample card links nowhere). */
+  href?: string;
 }
 
-const { title, date, excerpt, tags, slug } = Astro.props;
+const { title, date, excerpt, tags, slug, href = `/blog/${slug}` } = Astro.props;
 ---
 
 <article class="py-12 border-b border-line first:pt-0 fade-in">
   <p class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-3">{date}</p>
   <h2 class="font-serif text-[28px] max-md:text-[22px] font-normal leading-[1.25] mb-4 tracking-[-0.01em]">
-    <a href={`/blog/${slug}`} class="no-underline hover:underline hover:[text-decoration-thickness:1px]">{title}</a>
+    <a href={href} class="no-underline hover:underline hover:[text-decoration-thickness:1px]">{title}</a>
   </h2>
   <p class="font-body-serif text-[16px] leading-[1.8] text-text-secondary mb-5 measure">{excerpt}</p>
   <div class="flex gap-3 flex-wrap">

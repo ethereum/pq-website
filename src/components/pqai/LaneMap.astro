@@ -2,6 +2,7 @@
 // Where the work stands, lane by lane. Grid on desktop, stacked lanes under 900px.
 import ClaimMark from './ClaimMark.astro';
 import { pqai } from '../../lib/pqai';
+import { explainerLink } from '../../config/explainers';
 
 const { map, R, L, G } = await pqai();
 const cols = [
@@ -33,7 +34,9 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
               <>{i > 0 && ', '}<a href={`/library/#brief-${id}`} data-brief={id} class="pq-focus underline underline-offset-4">{R[id].short}</a></>
             ))}</p>
           )}
-          {d.learn && <p><a href={d.learn.href} class="underline underline-offset-4">{d.learn.label} &rarr;</a></p>}
+          {d.learn && ((l) => l && (/^https?:/.test(l.href)
+            ? <p><a href={l.href} target="_blank" rel="noopener" class="underline underline-offset-4">{l.label} <span aria-hidden="true">↗</span></a></p>
+            : <p><a href={l.href} class="underline underline-offset-4">{l.label} &rarr;</a></p>))(explainerLink(d.learn))}
           {d.declined.length > 0 && (
             <p class="dead">Paths not taken: {d.declined.map((id, i) => (
               <>{i > 0 && ', '}<a href={`/library/#brief-${id}`} data-brief={id} class="pq-focus" aria-label={`${R[id].short}, declined`}>{R[id].short}</a></>

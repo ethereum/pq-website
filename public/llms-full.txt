@@ -14,7 +14,6 @@
 
 ### Learn
 - [What is changing](https://pq.ethereum.org/transition/): Why the cryptography has to change, layer by layer: overview, the four things that change (accounts, validators, data, code), what it will cost, and where the work stands
-- [Explainers](https://pq.ethereum.org/learn/): How each piece works, with interactive figures. Drafts under review: EIP-8141 Frame transactions (https://pq.ethereum.org/learn/frame-transactions/) and leanVM, a proof system built from zero (https://pq.ethereum.org/learn/leanvm/). An explainer on hash-based signatures is coming.
 - [FAQ](https://pq.ethereum.org/faq/): Plain answers on quantum risk and AI-era security, twenty in all
 
 ### Progress
@@ -49,19 +48,19 @@ This page outlines the post-quantum work underway across the Ethereum protocol, 
 
 Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths.
 
-Roadmap: PQ sig precompiles (J*) → PQ transactions → PQ sig aggregation (M*)
+Roadmap: frame transactions (H*) → PQ transactions (I*) → hash-based PQ L1 (J*)
 
 ### Consensus Layer
 
 Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability.
 
-Roadmap: PQ key registry (I*) → PQ attestations + real-time CL proofs (L*) → full PQ consensus (longer term)
+Roadmap: PQ key registry (H*) → PQ attestations (J*) → real-time CL proofs (L*)
 
 ### Data Layer
 
 Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored.
 
-Roadmap: leanVM (L*) → PQ blobs (M*)
+Roadmap: leanVM (I*) → PQ sampling (J*)
 
 ### Code: all layers
 
@@ -77,11 +76,11 @@ The EF Protocol Architecture team maintains a living roadmap reflecting rough di
 
 | Fork | Milestone | Layer |
 |------|-----------|-------|
-| I* | PQ key registry | Consensus |
-| J* | PQ sig precompiles | Execution |
-| L* | PQ attestations, real-time CL proofs, leanVM | Consensus + Data |
-| M* | PQ sig aggregation, PQ blobs | Execution + Data |
-| Longer term | Full PQ consensus, PQ transactions, PQ sampling | All layers |
+| H* | PQ key registry | Consensus |
+| I* | leanVM PQ proofs, leanSPHINCS PQ transactions | Execution + cross-layer |
+| J* | leanXMSS PQ attestations, leanDA PQ sampling, hash-based PQ L1 | All layers |
+
+Post-quantum milestones as shown on strawmap.org, updated 20 Nov 2026.
 
 The roadmap reflects rough consensus within EF Architecture and is subject to change. Final protocol direction is determined through Ethereum's open governance processes (e.g., All Core Devs). Full roadmap: https://strawmap.org
 
@@ -110,11 +109,10 @@ All post-quantum work is developed as open-source public goods.
 
 - leanEthereum GitHub org: https://github.com/leanEthereum
 - EthLib: https://github.com/ethereum/EthLib
-- leanSig: https://github.com/leanEthereum/leanSig
-- leanMultisig: https://github.com/leanEthereum/leanMultisig
+- leanVM, the minimal zkVM for aggregating post-quantum signatures: https://github.com/leanEthereum/leanVM
 - leanSig paper: https://eprint.iacr.org/2025/055.pdf
-- lean Consensus Roadmap: https://leanroadmap.org
 - EF Protocol L1 Roadmap: https://strawmap.org
+- Forkcast, summaries and agendas for Ethereum's core dev calls: https://forkcast.org
 
 ---
 

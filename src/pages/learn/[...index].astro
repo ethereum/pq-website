@@ -1,5 +1,11 @@
 ---
-// Explainers index: one row per explainer with its figure, what you need first and reading time.
+// Explainers index (/learn/): one row per explainer with its figure, what you need first and reading time.
+// A rest route so the page can be left out of the build: it is built only while EXPLAINERS_ENABLED
+// (src/config/explainers.ts); the explainers stay hidden until the EF blog announces them.
+import { EXPLAINERS_ENABLED } from '../../config/explainers';
+export function getStaticPaths() {
+  return EXPLAINERS_ENABLED ? [{ params: { index: undefined } }] : [];
+}
 import { getCollection } from 'astro:content';
 import MissionLayout from '../../layouts/MissionLayout.astro';
 import PageHeader from '../../components/pqai/PageHeader.astro';

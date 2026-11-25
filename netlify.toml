@@ -4,6 +4,9 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  # The explainers (/learn/) stay out of the build until the EF blog announces them
+  # (src/config/explainers.ts). Set to "true" to build them.
+  EXPLAINERS_ENABLED = "false"
 
 # Renamed pages. The browser keeps any #fragment across a 301.
 [[redirects]]
@@ -29,6 +32,18 @@
   to = "/library/"
   status = 301
   force = true
+
+# The explainers are hidden until the EF blog announces them (EXPLAINERS_ENABLED). Not forced: once
+# the pages are built again, Netlify serves them and these redirects stop applying.
+[[redirects]]
+  from = "/learn"
+  to = "/transition/"
+  status = 301
+
+[[redirects]]
+  from = "/learn/*"
+  to = "/transition/"
+  status = 301
 
 [[redirects]]
   from = "/*"
