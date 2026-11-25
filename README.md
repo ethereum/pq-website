@@ -70,7 +70,7 @@ src/
 ├── pages/
 │   ├── index.astro      # Homepage: hero, timeline, why now, done before, TL;DR, latest, go deeper
 │   ├── for-you.astro    # What it means for each kind of reader (14 personas in 6 groups)
-│   ├── learn/           # Explainers: index.astro and [slug].astro (one page per MDX file)
+│   ├── learn/           # Explainers: [...index].astro and [slug].astro, built only with EXPLAINERS_ENABLED
 │   ├── transition.astro # Overview, protocol layers, what it will cost, lane map
 │   ├── roadmap.astro    # December 2029 target, upcoming dates, fork sequence, what has to be proven
 │   ├── updates.astro    # Official announcements (EF blog feed), record since 7 Sep 2026, trade-offs
@@ -121,7 +121,7 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 | `/updates/` | Progress / Updates | Official announcements (the PQAI series on the EF blog, read from its feed), record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
 | `/events/` | Progress / Events | Cambridge workshop, then calls and talks (upcoming before past) |
 | `/videos/` | Resources / Videos | Featured video, three playlists, Cambridge workshop recordings |
-| `/learn/` | Learn / Explainers | Explainers: one row per explainer with its figure, what you need first and reading time. `/learn/frame-transactions/` and `/learn/leanvm/` are drafts under review (noindex) |
+| `/learn/` | Learn / Explainers | Explainers: one row per explainer with its figure, what you need first and reading time. `/learn/frame-transactions/` and `/learn/leanvm/` are drafts under review (noindex). Built only with `EXPLAINERS_ENABLED=true`; until then `/learn/*` redirects to `/transition/` |
 | `/library/` | Resources / Library | Resource links, brief index, ways to get involved by role, sources last verified (collapsed) |
 | `/faq/` | Learn / FAQ | Disclaimer, six PQAI answers, the fourteen original answers |
 | `/cambridge/` | Progress / Events (archive) | Workshop archive |
@@ -165,6 +165,19 @@ npm run lint:copy
 ```
 
 ## Explainers
+
+The explainers are hidden until the EF blog announces them. They build only when
+`EXPLAINERS_ENABLED=true` is set at build time (`netlify.toml` sets it to `"false"`); the source,
+figures and tests stay in the repo. While the flag is off, `/learn/` and both explainer pages are not
+built or listed in the sitemap, "Explainers" leaves the menus, the footer and the homepage, and each
+"How it works" link points at its source instead (`src/config/explainers.ts`). `netlify.toml` sends
+`/learn/*` to `/transition/` with a 301 that is not forced, so it stops applying once the pages are
+built again.
+
+To turn them on:
+
+1. Set `EXPLAINERS_ENABLED = "true"` in `netlify.toml` (or the Netlify site settings).
+2. Restore the Explainers line under "Learn" in `public/llms.txt` and `public/llms-full.txt`.
 
 Each explainer is one MDX file in `src/content/explainers/`. The frontmatter holds the title,
 statement, "You need" / "You will learn", reading time, header figure, status and the keywords that
@@ -264,7 +277,8 @@ leaving a long-lived build hook in place.
 ## Offline
 
 A service worker (`src/sw/sw.js`, built by `integrations/service-worker.mjs`) precaches the
-homepage, the site's pages (including `/for-you/`, `/learn/` and both explainers) and `/cambridge/` with their assets, so any visit makes them available
+homepage, the site's pages (including `/for-you/`, and `/learn/` with both explainers while they are
+built) and `/cambridge/` with their assets, so any visit makes them available
 offline.
 
 - HTML is network-first: online visitors always get the deployed page. The cached copy is used

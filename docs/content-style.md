@@ -93,6 +93,8 @@ readouts, alt, aria, title and meta text), the content collections in `src/conte
 - lowercase "eth";
 - e.g. or i.e. without a comma, and ellipses.
 
-It skips protected content and the explainer drafts (listed in `scripts/copy-protected.mjs`). It cannot
+It skips protected content and the explainer drafts (listed in `scripts/copy-protected.mjs`), and the
+titles of published works that the site reads at build time, such as EF blog posts (marked
+`data-work-title`). It cannot
 judge passive voice, long sentences, contrasts, groups of three, unexplained acronyms or hype, so read
 the page after every edit.

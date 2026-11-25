@@ -66,7 +66,7 @@ const code = locks.code;
         description="Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths."
         learn={{ label: 'How it works: Frame transactions', href: '/learn/frame-transactions/' }}
         update="Since this was written, the account signature scheme has been under active comparison. All Core Devs Execution (ACDE) call #249 discussed both hash-based leanSPHINCS and the lattice-based scheme ML-DSA (Module-Lattice-Based Digital Signature Algorithm)."
-        roadmapNote="Roadmap: PQ sig precompiles (J*) &rarr; PQ transactions &rarr; PQ sig aggregation (M*)"
+        roadmapNote="Roadmap: frame transactions (H*) &rarr; PQ transactions (I*) &rarr; hash-based PQ L1 (J*)"
       >
         {locks.ecdsa.refs.map((id) => <BriefChip id={id} />)}
       </LayerItem>
@@ -76,7 +76,7 @@ const code = locks.code;
         illustration="merge"
         description="Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability."
         learn={{ label: 'How it works: leanVM', href: '/learn/leanvm/' }}
-        roadmapNote="Roadmap: PQ key registry (I*) &rarr; PQ attestations + real-time CL proofs (L*) &rarr; full PQ consensus (longer term)"
+        roadmapNote="Roadmap: PQ key registry (H*) &rarr; PQ attestations (J*) &rarr; real-time CL proofs (L*)"
       >
         {locks.bls.refs.map((id) => <BriefChip id={id} />)}
       </LayerItem>
@@ -85,7 +85,7 @@ const code = locks.code;
         figure="layer-data"
         illustration="grid"
         description="Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored."
-        roadmapNote="Roadmap: leanVM (L*) &rarr; PQ blobs (M*)"
+        roadmapNote="Roadmap: leanVM (I*) &rarr; PQ sampling (J*)"
       >
         {locks.kzg.refs.map((id) => <BriefChip id={id} />)}
       </LayerItem>

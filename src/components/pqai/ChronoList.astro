@@ -4,6 +4,7 @@
 import ClaimTag from './ClaimTag.astro';
 import ClaimMark from './ClaimMark.astro';
 import BriefChip from './BriefChip.astro';
+import LinkChip from './LinkChip.astro';
 import { pqai, fmtDate, type Chrono } from '../../lib/pqai';
 import type { Announcement } from '../../lib/announcements';
 // `post`: an official announcement shown as the first compact line, linking out to the EF blog.
@@ -18,7 +19,7 @@ const { C } = await pqai();
       <a href={post.url} target="_blank" rel="noopener" class="grid grid-cols-[72px_16px_minmax(0,1fr)] md:grid-cols-[120px_16px_minmax(0,1fr)] gap-x-4 items-baseline py-4 no-underline group">
         <span class="font-mono text-mono-sm font-medium uppercase">{fmtDate(post.date).replace(/ \d{4}$/, '')}</span>
         <span aria-hidden="true" class="text-text-secondary">&nearr;</span>
-        <span class="font-body-serif text-[18px] leading-[1.4] font-semibold group-hover:underline underline-offset-4"><span class="sr-only">Official announcement: </span>{post.title}</span>
+        <span class="font-body-serif text-[18px] leading-[1.4] font-semibold group-hover:underline underline-offset-4"><span class="sr-only">Official announcement: </span><span data-work-title>{post.title}</span></span>
       </a>
     </li>
   )}
@@ -44,6 +45,12 @@ const { C } = await pqai();
       </div>
       <div class="flex flex-wrap gap-1.5 content-start">
         {c.data.refs.map((id) => <BriefChip id={id} />)}
+        {c.data.calls.map((k) => (
+          <>
+            <LinkChip href={k.forkcast} label={`${k.label} on Forkcast`} />
+            <LinkChip href={k.agenda} label={`${k.label} agenda`} />
+          </>
+        ))}
       </div>
     </li>
   ))}

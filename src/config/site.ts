@@ -1,4 +1,5 @@
 // Site-wide settings for Mission PQAI.
+import { EXPLAINERS_ENABLED } from './explainers';
 
 /** Visible "Last updated" date. Bump on material content edits only, never at build time. */
 export const LAST_UPDATED = '2026-11-23';
@@ -8,7 +9,7 @@ export const LAST_UPDATED_DISPLAY = '23 Nov 2026';
 export type NavItem = { id: string; label: string; desc: string; href: string; icon: string; external?: boolean };
 export type NavGroup = { id: 'learn' | 'progress' | 'resources'; label: string; items: NavItem[] };
 
-/** The navigation: three menus of three rows, used by the top bar, the mobile sheet, the footer
+/** The navigation: three menus of up to three rows (Explainers is listed only while EXPLAINERS_ENABLED), used by the top bar, the mobile sheet, the footer
  *  sitemap, the homepage's "Where to go next" and the page header labels. */
 export const NAV_GROUPS: NavGroup[] = [
   {
@@ -16,7 +17,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Learn',
     items: [
       { id: 'transition', label: 'What is changing', desc: 'Why the cryptography has to change, layer by layer', href: '/transition/', icon: '<path d="M5 11h14v10H5z"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/>' },
-      { id: 'learn', label: 'Explainers', desc: 'How each piece works, with interactive figures', href: '/learn/', icon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/>' },
+      ...(EXPLAINERS_ENABLED ? [{ id: 'learn', label: 'Explainers', desc: 'How each piece works, with interactive figures', href: '/learn/', icon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/>' }] : []),
       { id: 'faq', label: 'FAQ', desc: 'Plain answers on quantum risk and AI-era security', href: '/faq/', icon: '<path d="M3 3h18v18H3z"/><path d="M9.5 9.2a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.7v.6"/><path d="M12 17h.01"/>' },
     ],
   },

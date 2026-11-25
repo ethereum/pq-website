@@ -43,7 +43,9 @@ function pageCopy(html) {
   for (const m of html.matchAll(/<script[^>]*type="application\/(?:ld\+)?json"[^>]*>([\s\S]*?)<\/script>/g)) { try { runs.push(...strings(JSON.parse(m[1]))); } catch { /* not JSON */ } }
   for (const m of html.matchAll(/\sdata-fig="([^"]*)"/g)) { try { const d = JSON.parse(decode(m[1])); runs.push(...strings([d.rest?.label, d.play?.map((s) => s.label), Object.values(d.named ?? {}).map((s) => s.label), Object.values(d.labels ?? {})])); } catch { /* skip */ } }
   for (const m of html.matchAll(/\s(?:alt|aria-label|title|placeholder|content|data-label|data-on|data-off)="([^"]*)"/g)) runs.push(decode(m[1]));
-  const body = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ');
+  // Titles of published works (EF blog posts, read from the feed at build time) stay as their authors
+  // wrote them: the page marks them with data-work-title.
+  const body = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<span data-work-title[^>]*>[^<]*<\/span>/g, ' ');
   const headings = [...body.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g)].map((m) => norm(decode(m[2].replace(/<[^>]+>/g, ' '))));
   // Visible and screen-reader text: block-level tags become breaks so runs don't merge.
   const text = decode(body.replace(/<(?:\/?(?:p|li|h[1-6]|div|section|header|footer|nav|td|th|dt|dd|figcaption|summary|button|br|ul|ol|figure|main|article|aside|label|select|option|table|tr)\b)[^>]*>/gi, '\n').replace(/<[^>]+>/g, ''));

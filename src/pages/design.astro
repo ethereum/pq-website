@@ -13,6 +13,7 @@ import Footer from '../components/Footer.astro';
 <BaseLayout title="Design System — PQ" description="Design system documentation for pq.ethereum.org" noindex={true}>
   <Nav />
 
+  <main id="main-content">
   <!-- Header -->
   <div class="py-20 text-center border-b border-line">
     <div class="wrap">
@@ -297,7 +298,8 @@ import Footer from '../components/Footer.astro';
             date="March 15, 2026"
             excerpt="A short excerpt describing the blog post content. This provides enough context for readers to decide whether to click through."
             tags={["Tag One", "Tag Two"]}
-            slug="#"
+            slug="example"
+            href="#"
           />
         </div>
         <p class="font-mono text-mono-xs text-text-secondary mt-3">BlogPostCard.astro · Props: title, date, excerpt, tags, slug</p>
@@ -483,6 +485,7 @@ import Footer from '../components/Footer.astro';
     </section>
 
   </div>
+  </main>
 
   <hr />
   <Footer />

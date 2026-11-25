@@ -106,6 +106,8 @@ const chronology = defineCollection({
     key: z.string().optional(),
     text: z.string(),
     refs: z.array(z.string()),
+    /** PQ-CL and PQTS calls in this entry: the call's Forkcast page and its agenda thread. */
+    calls: z.array(z.object({ label: z.string(), forkcast: z.string().url(), agenda: z.string().url() })).optional().default([]),
     future: z.boolean().optional().default(false),
   }),
 });
@@ -222,6 +224,9 @@ const events = defineCollection({
     short: z.string().optional(),
     text: z.string(),
     url: z.string().url(),
+    /** The call's page on Forkcast, where there is one. The title links there; `url` (the agenda)
+     *  becomes a chip. */
+    forkcast: z.string().url().optional(),
     ref: z.string(),
   }),
 });

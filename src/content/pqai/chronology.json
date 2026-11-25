@@ -88,6 +88,13 @@
     "text": "Post-Quantum Transaction Signatures (PQTS) breakout #18 discusses hash-based lifetime parameters and signer performance, alongside a Falcon implementation presentation.",
     "refs": [
       "pqts18"
+    ],
+    "calls": [
+      {
+        "label": "PQTS #18",
+        "forkcast": "https://forkcast.org/calls/pqts/018/",
+        "agenda": "https://github.com/ethereum/pm/issues/2298"
+      }
     ]
   },
   {
@@ -128,6 +135,13 @@
     "refs": [
       "pqcl1",
       "frames8"
+    ],
+    "calls": [
+      {
+        "label": "PQ-CL #1",
+        "forkcast": "https://forkcast.org/calls/pqcl/001/",
+        "agenda": "https://github.com/ethereum/pm/issues/2304"
+      }
     ]
   },
   {
@@ -153,6 +167,13 @@
     "text": "The second consensus working session takes place. A day later no notes are posted, but the thread lists spec changes on exits, committees and aggregators.",
     "refs": [
       "pqcl2"
+    ],
+    "calls": [
+      {
+        "label": "PQ-CL #2",
+        "forkcast": "https://forkcast.org/calls/pqcl/002/",
+        "agenda": "https://github.com/ethereum/pm/issues/2310"
+      }
     ]
   },
   {

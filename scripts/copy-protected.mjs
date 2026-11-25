@@ -36,9 +36,11 @@ const ORIGINAL = [
   "Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths.",
   "Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability.",
   'Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored.',
-  'Roadmap: PQ sig precompiles (J*) → PQ transactions → PQ sig aggregation (M*)',
-  'Roadmap: PQ key registry (I*) → PQ attestations + real-time CL proofs (L*) → full PQ consensus (longer term)',
-  'Roadmap: leanVM (L*) → PQ blobs (M*)',
+  // The three roadmap notes: fork letters and milestones updated from strawmap.org (20 Nov 2026) at the
+  // PQ team's request; the rest of each layer's text is the original.
+  'Roadmap: frame transactions (H*) → PQ transactions (I*) → hash-based PQ L1 (J*)',
+  'Roadmap: PQ key registry (H*) → PQ attestations (J*) → real-time CL proofs (L*)',
+  'Roadmap: leanVM (I*) → PQ sampling (J*)',
 ];
 
 const norm = (s) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();

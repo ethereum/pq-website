@@ -1,6 +1,7 @@
 ---
 // The brief dialog. Every [data-brief] element on the page opens it; #brief-<id> opens it on load.
 import { pqai, fmtDate } from '../../lib/pqai';
+import { EXPLAINERS_ENABLED } from '../../config/explainers';
 
 const { resources, C, L, research, where } = await pqai();
 
@@ -37,7 +38,8 @@ const briefs = Object.fromEntries(
         evidence: d.evidence,
         links,
         where: where(r.id),
-        learn: d.learn ?? '',
+        // The explainer link shows only while the explainers are public; the brief already links its source.
+        learn: EXPLAINERS_ENABLED ? d.learn ?? '' : '',
       },
     ];
   }),

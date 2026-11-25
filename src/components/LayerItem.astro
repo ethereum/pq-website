@@ -1,6 +1,7 @@
 ---
 import IsoFigure from './iso/IsoFigure.astro';
 import type { FigureName } from '../figures';
+import { explainerLink } from '../config/explainers';
 
 interface Props {
   label: string;
@@ -10,13 +11,15 @@ interface Props {
   illustration?: string;
   /** A dated line added under the original description, which stays as written. */
   update?: string;
-  /** "How it works" link to an explainer. */
+  /** "How it works" link to an explainer (its source while the explainers are hidden). */
   learn?: { label: string; href: string };
   /** An isometric figure of what this layer replaces, beside the text from 1024px. */
   figure?: FigureName;
 }
 
-const { label, description, roadmapNote, update, learn, figure } = Astro.props;
+const { label, description, roadmapNote, update, figure } = Astro.props;
+const learn = Astro.props.learn && explainerLink(Astro.props.learn);
+const ext = !!learn && /^https?:/.test(learn.href);
 ---
 
 <div class:list={['mb-[var(--sp-group)] fade-in', { 'grid grid-cols-12 gap-x-8 gap-y-8 items-start': figure }]}>
@@ -25,7 +28,7 @@ const { label, description, roadmapNote, update, learn, figure } = Astro.props;
     <p class="font-body-serif text-[16px] leading-[1.8] mb-3" set:html={description} />
     {update && <p class="font-body-serif text-[15px] leading-[1.7] text-text-secondary border-l border-line pl-4 mb-3">{update}</p>}
     <p class="font-mono text-mono-sm text-text-secondary leading-[1.6]" set:html={roadmapNote} />
-    {learn && <p class="mt-3"><a href={learn.href} class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">{learn.label} &rarr;</a></p>}
+    {learn && <p class="mt-3"><a href={learn.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined} class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">{learn.label} <span aria-hidden="true">{ext ? '↗' : '→'}</span></a></p>}
     {Astro.slots.has('default') && <div class="flex flex-wrap gap-1.5 mt-4"><slot /></div>}
   </div>
   {figure && <div class="col-span-12 lg:col-span-5 layer-fig stick"><IsoFigure name={figure} /></div>}
