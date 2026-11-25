@@ -3,7 +3,8 @@
 //   So far (left, about 55%): from the first record entry to the build date, to scale. Entries with a
 //   `key` label in chronology.json are marked and labeled; the rest are small ticks.
 //   Ahead (right, about 45%): the dated events still to come (events.json), then the scheduled
-//   checkpoints from the record, then a dotted undated stretch, ending at the published target.
+//   checkpoints from the record, then a dotted undated stretch with the target (Dec 2028) on it, ending
+//   at the EF's internal deadline (Dec 2029). Both come from dates.json (states Target and Deadline).
 // Everything is read at build time, so a date that passes moves into "So far" on the next build.
 // Labels alternate above and below the line; a small script moves a label to a second row if it would
 // touch its neighbor. Below 1024px the same data is a vertical list in two groups.
@@ -38,7 +39,10 @@ for (const c of chronology) {
   if (c.data.date > today && c.data.key && !ahead.some((a) => a.date === c.data.date)) ahead.push({ date: c.data.date, when: c.data.label, label: c.data.key, claim: c.data.claim });
 }
 ahead.sort((a, b) => a.date.localeCompare(b.date));
-const target = dates.find((d) => d.data.state === 'Target')!.data;
+// The end of the line: the last of the Target and Deadline dates; any earlier one sits on the undated stretch.
+const ends = dates.filter((d) => d.data.state === 'Target' || d.data.state === 'Deadline').map((d) => d.data);
+const target = ends[ends.length - 1];
+const onUndated = ends.slice(0, -1);
 
 // Positions, in % of the line's width.
 const SPLIT = 55;
@@ -49,6 +53,9 @@ const A0 = SPLIT + 4.5;
 const A1 = 80;
 const xAhead = (i: number) => (ahead.length > 1 ? A0 + (i * (A1 - A0)) / (ahead.length - 1) : A0);
 const UNDATED = [A1 + 2.5, 97];
+// Points on the undated stretch (the Dec 2028 target), evenly between its middle and its end.
+const xOn = (i: number) => 91 + (i * 4) / Math.max(1, onUndated.length);
+const undatedMid = onUndated.length ? (UNDATED[0] + 89) / 2 : (UNDATED[0] + UNDATED[1]) / 2;
 const todayLabel = `Today, ${fmtDate(today)}`;
 
 type Label = { x: number; date: string; text: string; align: 'start' | 'end' | 'center'; pin: boolean };
@@ -56,7 +63,8 @@ const labels: Label[] = [
   ...past.filter((p) => p.label).map((p) => ({ x: xPast(p.date), date: p.when, text: p.label!, align: 'start' as const, pin: true })),
   { x: SPLIT, date: todayLabel, text: '', align: 'start', pin: false },
   ...ahead.map((a, i) => ({ x: xAhead(i), date: a.when, text: a.label!, align: 'start' as const, pin: true })),
-  { x: (UNDATED[0] + UNDATED[1]) / 2, date: '', text: 'Undated: forks and gates', align: 'center', pin: false },
+  { x: undatedMid, date: '', text: 'Undated: forks and gates', align: 'center', pin: false },
+  ...onUndated.map((t, i) => ({ x: xOn(i), date: t.when, text: t.key ?? t.text, align: 'end' as const, pin: true })),
   { x: 100, date: target.when, text: target.key ?? target.text, align: 'end', pin: true },
 ];
 
@@ -65,7 +73,7 @@ const ariaLabel = [
   past.filter((p) => p.label).map((p) => `${p.when}, ${p.label}`).join('; ') + '.',
   'Ahead:',
   ahead.map((a) => `${a.when}, ${a.label}`).join('; ') + '.',
-  `Then undated forks and gates, ending at ${target.when}, ${target.key ?? target.text}.`,
+  `Then undated forks and gates${onUndated.map((t) => `, with ${t.when}, ${t.key ?? t.text}`).join('')}, ending at ${target.when}, ${target.key ?? target.text}.`,
 ].join(' ');
 ---
 
@@ -80,6 +88,7 @@ const ariaLabel = [
   <span class="tl-break" style={`left:calc(${SPLIT}% + 10px)`} aria-hidden="true">//</span>
   {past.filter((p) => p.label).map((p) => <span class="tl-mk" style={`left:${xPast(p.date)}%`}><ClaimMark claim={p.claim} /></span>)}
   {ahead.map((a, i) => <span class="tl-mk" style={`left:${xAhead(i)}%`}><ClaimMark claim={a.claim} /></span>)}
+  {onUndated.map((t, i) => <span class="tl-mk" style={`left:${xOn(i)}%`}><ClaimMark claim={t.claim} /></span>)}
   <span class="tl-mk eth" style="left:100%"><svg viewBox="0 0 256 417" aria-hidden="true" set:html={ETH_LINE} /></span>
   {labels.map((l, i) => (
     <>
@@ -104,6 +113,7 @@ const ariaLabel = [
     <ul>
       {ahead.map((a) => <li><ClaimMark claim={a.claim} /><span><b>{a.when}</b> {a.label}</span></li>)}
       <li class="undated"><span class="dots"></span><span>Undated: forks and gates</span></li>
+      {onUndated.map((t) => <li><ClaimMark claim={t.claim} /><span><b>{t.when}</b> {t.key ?? t.text}</span></li>)}
       <li><svg class="eth-sm" viewBox="0 0 256 417" aria-hidden="true" set:html={ETH_LINE} /><span><b>{target.when}</b> {target.key ?? target.text}</span></li>
     </ul>
   </div>

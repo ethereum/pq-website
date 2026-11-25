@@ -29,8 +29,8 @@ const roadmapParts: Part[] = [
   { id: 'rails', faces: [railsOn([[-2, MID], [SPLIT, MID], [SPLIT, TA], [JOIN, TA], [JOIN, MID], [PX, MID]]), railsOn([[SPLIT, MID], [SPLIT, TB], [JOIN, TB], [JOIN, MID]])], ctx: true },
   { id: 'gate-a', faces: gantry(GX, TA, 1.8, 2.2, 0.28), label: 'A gate on one track' },
   { id: 'gate-b', faces: gantry(GX, TB, 1.8, 2.2, 0.28), label: 'A gate on the other track' },
-  { id: 'platform', faces: box(PX, MID - 1.4, 0, 2.6, 2.8, 0.5), label: 'The published target' },
-  { id: 'mark', faces: [ethMark(PX + 1.3, MID - 1.1, 0.5, 3.2)], label: 'The published target' },
+  { id: 'platform', faces: box(PX, MID - 1.4, 0, 2.6, 2.8, 0.5), label: 'The target' },
+  { id: 'mark', faces: [ethMark(PX + 1.3, MID - 1.1, 0.5, 3.2)], label: 'The target' },
   { id: 'token', faces: token(-1.6, MID - 0.4), label: 'The work, moving' },
 ];
 const tok = (v: V3, label: string, ms: number, lit: string[] = []): State => ({ label, move: { token: v }, lit, ms });

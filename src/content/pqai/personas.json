@@ -325,7 +325,7 @@
     "actions": [
       "Map which of your keys are exposed and long-lived.",
       "Check where custody systems encrypt sensitive data with algorithms a quantum computer could break.",
-      "Plan around the December 2029 target and its January 2027 reassessment, not a fork date."
+      "Plan around the December 2028 target and the EF's 2029 internal deadline, with a timeline review planned for January 2027, not a fork date."
     ],
     "learn": [],
     "links": [
@@ -335,6 +335,7 @@
       }
     ],
     "briefs": [
+      "pqai0",
       "priorities",
       "google-ef"
     ]
@@ -420,10 +421,10 @@
     "urgency": "watch",
     "name": "Journalists, policymakers and the curious",
     "who": "You want to understand what is happening and explain it.",
-    "changes": "There is one published target: quantum resistance across execution, consensus and data by December 2029, reassessed with outside experts in January 2027. No fork has a date. Ethereum's long-dormant exposure is about 0.1% of supply (an EF estimate), against roughly 5% for Bitcoin.",
+    "changes": "At Devcon, Justin Drake put forward December 2028 as a target. 2029 is still the EF's internal deadline, and a timeline review is planned for January 2027. No fork has a date. Ethereum's long-dormant exposure is about 0.1% of supply (an EF estimate), against roughly 5% for Bitcoin.",
     "actions": [
       "Start with the TL;DR on the homepage, then the FAQ.",
-      "Describe December 2029 as a target, not a deadline.",
+      "Describe December 2028 as a target and December 2029 as the EF's internal deadline. Neither is a fork date.",
       "Check the Updates page for what has actually been decided."
     ],
     "learn": [],
@@ -438,6 +439,7 @@
       }
     ],
     "briefs": [
+      "pqai0",
       "priorities",
       "devcon",
       "pq-video"

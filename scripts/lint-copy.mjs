@@ -1,12 +1,12 @@
 // npm run lint:copy: checks the rules in docs/content-style.md that a script can check, on the built
 // pages in dist/ (visible text, hidden descriptions, figure readouts and labels, alt, aria, title and
-// meta text, structured data), the content collections in src/content/pqai/ and public/llms*.txt.
-// Protected content and the explainer drafts are skipped (scripts/copy-protected.mjs). Exits 1 on any
-// hit. Run `npm run build` first.
+// meta text, structured data), the content collections in src/content/pqai/ and the built
+// dist/llms*.txt. Protected content, the explainer drafts and the titles of official posts, quoted
+// verbatim, are skipped (scripts/copy-protected.mjs). Exits 1 on any hit. Run `npm run build` first.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EXCLUDED_PAGES, PROTECTED, LLMS_MIRRORS } from './copy-protected.mjs';
+import { EXCLUDED_PAGES, PROTECTED, LLMS_MIRRORS, OFFICIAL_TITLES } from './copy-protected.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -29,8 +29,8 @@ const decode = (s) => s
   .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
   .replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&rarr;/g, '→').replace(/&amp;/g, '&');
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
-/** Remove protected text from a run of text, so only in-scope copy is checked. */
-const unprotect = (s) => { let t = norm(s); for (const p of PROTECTED) if (t.includes(p)) t = t.split(p).join(' ⟨protected⟩ '); return t; };
+/** Remove protected text and official post titles from a run of text, so only in-scope copy is checked. */
+const unprotect = (s) => { let t = norm(s); for (const p of [...PROTECTED, ...OFFICIAL_TITLES]) if (t.includes(p)) t = t.split(p).join(' ⟨protected⟩ '); return t; };
 const urls = (s) => s.replace(/\bhttps?:\/\/\S+/g, ' ').replace(/\b[\w.-]+\.(?:org|com|ch|io|md|pdf|json|xyz|dev|net)(?:\/\S*)?/g, ' ');
 
 /** Every string value in a JSON value. */
@@ -81,9 +81,10 @@ for (const f of pages) {
 // 2. Content collections.
 const coll = join(ROOT, 'src/content/pqai');
 for (const f of readdirSync(coll).filter((x) => x.endsWith('.json'))) check(strings(JSON.parse(readFileSync(join(coll, f), 'utf8'))), `src/content/pqai/${f}`);
-// 3. llms.txt and llms-full.txt (their explainer and protected parts are skipped like the pages).
+// 3. llms.txt and llms-full.txt, as built from the page sources (src/lib/llms.ts). Their protected
+//    parts are skipped like the pages.
 for (const f of ['llms.txt', 'llms-full.txt']) {
-  const p = join(ROOT, 'public', f);
+  const p = join(DIST, f);
   if (!existsSync(p)) continue;
   // Sections that mirror protected text (LLMS_MIRRORS) are skipped, from their heading to the next
   // heading of the same or a higher level.
@@ -98,7 +99,7 @@ for (const f of ['llms.txt', 'llms-full.txt']) {
     }
     if (!skip) lines.push(l.replace(/^#+\s*/, '').replace(/^[-*>]\s+/, ''));
   }
-  check(lines, `public/${f}`);
+  check(lines, `/${f}`);
 }
 
 if (!hits.size) { console.log(`lint:copy: ${checked} pages, the content collections and llms files are clean.`); process.exit(0); }

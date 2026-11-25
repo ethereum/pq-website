@@ -43,7 +43,7 @@
     "id": "log-05",
     "order": 5,
     "what": "EF 2029 target",
-    "result": "Carried from 18 Nov: fixed until a January 2027 reassessment with outside experts.",
+    "result": "The 7 September post. PQAI #0 now calls 2029 the EF's internal deadline and plans a timeline review for January.",
     "state": "confirmed",
     "url": "https://blog.ethereum.org/2026/09/07/protocol-priorities"
   },
@@ -74,7 +74,7 @@
   {
     "id": "log-09",
     "order": 9,
-    "what": "Mike Neuder, HackMD, 15 Nov",
+    "what": "Mike Neuder, “Initial thoughts on pqai27”",
     "result": "Read in full. His brief and his view under Trade-offs now follow the fuller reading.",
     "state": "new",
     "url": "https://hackmd.io/@mikeneuder/thoughts-on-pqai27"
@@ -83,8 +83,32 @@
     "id": "log-10",
     "order": 10,
     "what": "Toni Wahrstätter’s summary, 18 Nov",
-    "result": "A public post on X confirms the four attributed views. The threads he links could not be opened.",
+    "result": "A public post on X confirms the four attributed views and names a fifth, from Ethlabs. The fifth is now under Trade-offs, after PQAI #0. The threads he links could not be opened.",
     "state": "unverified",
     "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
+  },
+  {
+    "id": "log-11",
+    "order": 11,
+    "what": "PQAI #0, EF blog, 23 Nov",
+    "result": "Read in full on 25 Nov. The target, the internal deadline and the timeline review follow its wording. Ethlabs is the fifth view under Trade-offs.",
+    "state": "new",
+    "url": "https://blog.ethereum.org/2026/11/23/pqai-0"
+  },
+  {
+    "id": "log-12",
+    "order": 12,
+    "what": "PQAI #1, EF blog, 24 Nov",
+    "result": "Read in full on 25 Nov. Added to the record with a brief.",
+    "state": "new",
+    "url": "https://blog.ethereum.org/2026/11/24/pqai-1"
+  },
+  {
+    "id": "log-13",
+    "order": 13,
+    "what": "Ethlabs, “pqai27”",
+    "result": "Opened on 25 Nov. Added as a brief and as the fifth view under Trade-offs.",
+    "state": "new",
+    "url": "https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351"
   }
 ]

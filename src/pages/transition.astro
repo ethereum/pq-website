@@ -10,6 +10,7 @@ import LaneMap from '../components/pqai/LaneMap.astro';
 import ClaimKey from '../components/pqai/ClaimKey.astro';
 import EndNote from '../components/pqai/EndNote.astro';
 import { pqai, ordered, fmtDate } from '../lib/pqai';
+import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS } from '../data/transition';
 
 const { research } = await pqai();
 // Folded in from the PQAI material: the AI-era paragraph, the Code row and each layer's briefs.
@@ -38,11 +39,8 @@ const code = locks.code;
       <SectionLabel text="Overview" />
     </div>
     <div class="wrap fade-in">
-      <p class="font-body-serif text-body mb-6">Ethereum is designed to serve as resilient, self-sovereign infrastructure — not for decades, but for centuries. Security is one of its non-negotiable properties: things must do what they claim to do, no more and no less. That commitment extends to ensuring Ethereum can withstand fundamental shifts in how the universe processes information.</p>
-      <p class="font-body-serif text-body mb-6">Quantum computing will eventually break the public-key cryptography that secures ownership, authentication, and consensus across all digital systems. We do not believe a cryptographically relevant quantum computer is imminent. But migrating a decentralized, global protocol takes years of coordination, engineering, and formal verification. The work must begin well before the threat arrives.</p>
-      <p class="font-body-serif text-body mb-6">{aiThreat.text}</p>
-      <p class="font-body-serif text-body mb-6">Ethereum's approach is grounded in cryptographic agility — the ability to upgrade core primitives without destabilizing the network — and in treating this transition as an opportunity to strengthen the protocol's security, simplicity, and decentralization.</p>
-      <p class="font-body-serif text-[15px] italic text-text-secondary sp-group">This page outlines the post-quantum work underway across the Ethereum protocol, maintained by the Post-Quantum team within the Ethereum Foundation's Protocol cluster.</p>
+      {OVERVIEW.map((p) => <p class="font-body-serif text-body mb-6">{typeof p === 'string' ? p : aiThreat.text}</p>)}
+      <p class="font-body-serif text-[15px] italic text-text-secondary sp-group">{OVERVIEW_NOTE}</p>
       <div class="flex gap-10 sp-group max-[480px]:flex-col max-[480px]:gap-5">
         <a href="/roadmap/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View roadmap</a>
         <a href="/faq/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">Explore FAQ</a>
@@ -57,35 +55,35 @@ const code = locks.code;
     <div class="wrap">
       <SectionLabel text="Protocol Layers" />
       <div class="measure sp-head fade-in">
-        <p class="font-body-serif text-body">Post-quantum considerations touch every layer of the Ethereum protocol. The transition is not a single event — it is a coordinated, multi-layer migration that will unfold over years.</p>
+        <p class="font-body-serif text-body">{LAYERS_INTRO}</p>
       </div>
       <LayerItem
-        label="Execution Layer: user accounts"
+        label={LAYERS.execution.label}
         figure="layer-accounts"
         illustration="key"
-        description="Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths."
+        description={LAYERS.execution.description}
         learn={{ label: 'How it works: Frame transactions', href: '/learn/frame-transactions/' }}
         update="Since this was written, the account signature scheme has been under active comparison. All Core Devs Execution (ACDE) call #249 discussed both hash-based leanSPHINCS and the lattice-based scheme ML-DSA (Module-Lattice-Based Digital Signature Algorithm)."
-        roadmapNote="Roadmap: frame transactions (H*) &rarr; PQ transactions (I*) &rarr; hash-based PQ L1 (J*)"
+        roadmapNote={LAYERS.execution.roadmap}
       >
         {locks.ecdsa.refs.map((id) => <BriefChip id={id} />)}
       </LayerItem>
       <LayerItem
-        label="Consensus Layer"
+        label={LAYERS.consensus.label}
         figure="layer-consensus"
         illustration="merge"
-        description="Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability."
+        description={LAYERS.consensus.description}
         learn={{ label: 'How it works: leanVM', href: '/learn/leanvm/' }}
-        roadmapNote="Roadmap: PQ key registry (H*) &rarr; PQ attestations (J*) &rarr; real-time CL proofs (L*)"
+        roadmapNote={LAYERS.consensus.roadmap}
       >
         {locks.bls.refs.map((id) => <BriefChip id={id} />)}
       </LayerItem>
       <LayerItem
-        label="Data Layer"
+        label={LAYERS.data.label}
         figure="layer-data"
         illustration="grid"
-        description="Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored."
-        roadmapNote="Roadmap: leanVM (I*) &rarr; PQ sampling (J*)"
+        description={LAYERS.data.description}
+        roadmapNote={LAYERS.data.roadmap}
       >
         {locks.kzg.refs.map((id) => <BriefChip id={id} />)}
       </LayerItem>

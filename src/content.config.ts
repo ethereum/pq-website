@@ -178,7 +178,8 @@ const personas = defineCollection({
 /** Attributed positions in the open debate. `when` is a day in 2026, e.g. "9 Nov". */
 const positions = defineCollection({
   loader: file(`${PQAI}/positions.json`),
-  schema: z.object({ order: z.number(), who: z.string(), when: z.string(), head: z.string(), text: z.string(), ref: z.string() }),
+  /** `also`: further briefs the view relies on, shown as chips after the source. */
+  schema: z.object({ order: z.number(), who: z.string(), when: z.string(), head: z.string(), text: z.string(), ref: z.string(), also: z.array(z.string()).default([]) }),
 });
 
 /** What was rechecked at the last research check. */
@@ -231,16 +232,17 @@ const events = defineCollection({
   }),
 });
 
-/** The dates we know. December 2029 is the only target. */
+/** The dates we know. Dec 2028 is the target put forward at Devcon and Dec 2029 the EF's internal
+ *  deadline (PQAI #0); the homepage timeline ends on them. */
 const dates = defineCollection({
   loader: file(`${PQAI}/dates.json`),
   schema: z.object({
     order: z.number(),
     when: z.string(),
-    state: z.enum(['Done', 'Scheduled', 'Target']),
+    state: z.enum(['Done', 'Scheduled', 'Target', 'Deadline']),
     claim: claimId,
     text: z.string(),
-    /** Short label for the homepage timeline (the December 2029 target). */
+    /** Short label for the homepage timeline (the target and the deadline). */
     key: z.string().optional(),
     ref: z.string(),
   }),
@@ -284,6 +286,8 @@ const tldr = defineCollection({
     text: z.string(),
     linkLabel: z.string(),
     href: z.string(),
+    /** The source brief for the statement, shown as a chip. */
+    ref: z.string().optional(),
   }),
 });
 
@@ -317,10 +321,11 @@ const moving = defineCollection({
   }),
 });
 
-/** The December 2029 target block. */
+/** The target block on /roadmap/: the Dec 2028 target, the 2029 deadline and the timeline review. Each
+ *  fact carries its source briefs. */
 const target = defineCollection({
   loader: file(`${PQAI}/target.json`),
-  schema: z.object({ order: z.number(), term: z.string(), text: z.string() }),
+  schema: z.object({ order: z.number(), term: z.string(), text: z.string(), refs: z.array(z.string()).default([]) }),
 });
 
 /** "What would settle parts of it", linked to gates. */
@@ -332,7 +337,8 @@ const settle = defineCollection({
 /** New PQAI FAQ entries. The fourteen existing answers stay in src/data/faq.ts, unchanged. */
 const faq = defineCollection({
   loader: file(`${PQAI}/faq.json`),
-  schema: z.object({ order: z.number(), question: z.string(), answer: z.string() }),
+  /** `refs`: source briefs shown as chips under the answer. */
+  schema: z.object({ order: z.number(), question: z.string(), answer: z.string(), refs: z.array(z.string()).default([]) }),
 });
 
 export const collections = {

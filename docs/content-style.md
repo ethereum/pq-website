@@ -82,7 +82,7 @@ top to bottom for the rest.
 
 `npm run lint:copy` reads the built pages in `dist/` (visible text, hidden descriptions, figure
 readouts, alt, aria, title and meta text), the content collections in `src/content/pqai/`, and
-`public/llms*.txt`. It fails on:
+the built `dist/llms.txt` and `dist/llms-full.txt`. It fails on:
 
 - em dashes (—);
 - spaced hyphens used as dashes;
@@ -95,6 +95,8 @@ readouts, alt, aria, title and meta text), the content collections in `src/conte
 
 It skips protected content and the explainer drafts (listed in `scripts/copy-protected.mjs`), and the
 titles of published works that the site reads at build time, such as EF blog posts (marked
-`data-work-title`). It cannot
+`data-work-title`). Official post titles quoted verbatim, wherever they appear (a brief, the record,
+the llms files), are skipped too: they are read from `src/content/pqai/posts.json`, so add each new
+PQAI post there. It cannot
 judge passive voice, long sentences, contrasts, groups of three, unexplained acronyms or hype, so read
 the page after every edit.

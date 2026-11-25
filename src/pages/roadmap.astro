@@ -23,7 +23,7 @@ const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
 <MissionLayout
   sectionBar
   title="Roadmap | Mission PQAI | pq.ethereum.org"
-  description="EF Protocol's December 2029 target for quantum resistance, the dates still ahead, the post-quantum fork sequence and the nine things that have to be proven."
+  description="The December 2028 target put forward at Devcon, the EF's 2029 internal deadline, the dates still ahead, the post-quantum fork sequence and the nine things that have to be proven."
   activeNav="roadmap"
   sections={[
     { id: 'target', label: 'Target' },
@@ -37,11 +37,11 @@ const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
   <!-- TARGET -->
   <section class="surface-inverse band-invert band-dots sec-band" data-surface="inverse" id="target" aria-labelledby="h-target">
     <div class="wrap">
-      <SectionHeader label="The target" title="One published target" id="h-target" />
-      <TargetBlock year="2029" ref="priorities" />
+      <SectionHeader label="The target" title="A target and an internal deadline" id="h-target" />
+      <TargetBlock years={['2028', '2029']} />
       <div class="sp-group grid grid-cols-12 gap-x-8 gap-y-6 border-t border-line pt-6 fade-in">
         <h3 class="col-span-12 md:col-span-5 font-serif text-[clamp(24px,2.6vw,32px)] leading-[1.2]">What no date promises</h3>
-        <p class="col-span-12 md:col-span-7 font-body-serif text-body">Protocol readiness is where migration starts. No date means every wallet, application, bridge, custodian or rollup has moved. The published target is a protocol goal, and the ecosystem has its own road to travel.</p>
+        <p class="col-span-12 md:col-span-7 font-body-serif text-body">Protocol readiness is where migration starts. No date means every wallet, application, bridge, custodian or rollup has moved. The target and the deadline are protocol goals, and the ecosystem has its own road to travel.</p>
       </div>
     </div>
   </section>

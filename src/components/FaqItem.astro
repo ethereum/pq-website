@@ -16,5 +16,6 @@ const { question, answer } = Astro.props;
   </h4>
   <div class="faq-answer">
     <div class="pb-7 font-body-serif text-[15px] leading-[1.8] text-text-secondary measure" set:html={answer} />
+    {Astro.slots.has('default') && <div class="-mt-3 pb-7 flex flex-wrap gap-3"><slot /></div>}
   </div>
 </div>

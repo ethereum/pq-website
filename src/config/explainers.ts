@@ -6,8 +6,8 @@
 // - "Explainers" leaves the Learn menu, the mobile menu, the footer and the homepage;
 // - every "How it works" link to an explainer points at the matching source (explainerLink) or is
 //   dropped where the matching brief is already shown.
-// To turn them on: build with EXPLAINERS_ENABLED=true and restore the Explainers lines in
-// public/llms.txt and public/llms-full.txt (see README, "Explainers").
+// To turn them on: build with EXPLAINERS_ENABLED=true (see README, "Explainers"). The llms files are
+// built from the menus (src/lib/llms.ts), so their Explainers line comes back too.
 
 const env: Record<string, string | undefined> = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
 export const EXPLAINERS_ENABLED = env.EXPLAINERS_ENABLED === 'true';

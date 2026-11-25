@@ -2,8 +2,8 @@
 import { EXPLAINERS_ENABLED } from './explainers';
 
 /** Visible "Last updated" date. Bump on material content edits only, never at build time. */
-export const LAST_UPDATED = '2026-11-23';
-export const LAST_UPDATED_DISPLAY = '23 Nov 2026';
+export const LAST_UPDATED = '2026-11-25';
+export const LAST_UPDATED_DISPLAY = '25 Nov 2026';
 
 /** One row in a menu: a page, what the reader gets there, and its icon (24 x 24, at most six strokes). */
 export type NavItem = { id: string; label: string; desc: string; href: string; icon: string; external?: boolean };
@@ -25,7 +25,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: 'progress',
     label: 'Progress',
     items: [
-      { id: 'roadmap', label: 'Roadmap', desc: 'The 2029 target, upcoming dates and what has to be proven', href: '/roadmap/', icon: '<path d="M7 16V3"/><path d="M7 4h11l-2.5 3.5L18 11H7"/><path d="M3 21c3-3 6-4 9-3.5s6 .5 9-1.5"/>' },
+      { id: 'roadmap', label: 'Roadmap', desc: 'The 2028 target, the 2029 deadline and what has to be proven', href: '/roadmap/', icon: '<path d="M7 16V3"/><path d="M7 4h11l-2.5 3.5L18 11H7"/><path d="M3 21c3-3 6-4 9-3.5s6 .5 9-1.5"/>' },
       { id: 'updates', label: 'Updates', desc: 'Official announcements and the record of decisions', href: '/updates/', icon: '<path d="M4 7h.01"/><path d="M8 7h12"/><path d="M8 12h12"/><path d="M8 17h8"/>' },
       { id: 'events', label: 'Events', desc: 'Public calls and workshops, including Cambridge', href: '/events/', icon: '<path d="M3 5h18v16H3z"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/>' },
     ],

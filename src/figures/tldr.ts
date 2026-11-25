@@ -98,15 +98,18 @@ export function standsFigure(layers: LayerStatus[]): Figure {
   };
 }
 
-// The target: the chain runs on its rails toward one gantry carrying the Ethereum mark. A floor ruler
-// under the rails marks only published dates. Playing it advances the train to the last research check.
+// The target: the chain runs on its rails toward a gantry carrying the Ethereum mark, the Dec 2028 target
+// put forward at Devcon, and past it to a smaller gantry, the EF's 2029 internal deadline (PQAI #0). A
+// floor ruler under the rails marks only published dates. Playing it advances the train to the last
+// research check.
 const MONTH = 0.2; // world units per month on the ruler
 const RULER0 = 4; // x of September 2026, when the target was published
 const monthsFrom = (y: number, m: number) => (y - 2026) * 12 + (m - 9);
 export const TARGET_DATES = [
-  { label: 'September 2026: the target is published', y: 2026, m: 9 },
-  { label: 'January 2027: the target is reassessed', y: 2027, m: 1 },
-  { label: 'December 2029: the published target', y: 2029, m: 12 },
+  { label: 'September 2026: the EF Protocol priorities are published', y: 2026, m: 9 },
+  { label: 'January 2027: the timeline review', y: 2027, m: 1 },
+  { label: 'December 2028: the target put forward at Devcon', y: 2028, m: 12 },
+  { label: "December 2029: the EF's internal deadline", y: 2029, m: 12 },
 ];
 const xOf = (y: number, m: number) => RULER0 + monthsFrom(y, m) * MONTH;
 // "Today" is the date the research was last checked (research.json), not the build date, so the train
@@ -117,7 +120,8 @@ const TODAY_X = RULER0 + (monthsFrom(cy, cm) + (cd - 1) / 30) * MONTH;
 const TX = trainXs(3, 0, 0.5);
 const trainLen = TX[2] + 1.6;
 const T0 = TODAY_X - trainLen; // the train's tail when its front is at today
-const GX = xOf(2029, 12);
+const GX = xOf(2028, 12); // the target
+const DX = xOf(2029, 12); // the internal deadline
 const BACK = 3; // how far behind today the train starts
 export const tldrTarget: Figure = {
   name: 'tldr-target',
@@ -125,12 +129,13 @@ export const tldrTarget: Figure = {
   unit: 1,
   focus: 'gantry',
   title: 'The chain runs toward the target',
-  desc: `The chain, a train of three blocks on two rails, runs toward one gantry that carries the Ethereum mark. The gantry is the published target, December 2029. A ruler on the floor under the rails marks only published dates. They are September 2026, when the target was published; January 2027, when it is to be reassessed; and December 2029. Playing it advances the train to where the work stood at the last research check.`,
+  desc: `The chain, a train of three blocks on two rails, runs toward a gantry that carries the Ethereum mark. The gantry is December 2028, the target Justin Drake put forward at Devcon. Past it, a smaller gantry is 2029, the EF's internal deadline. A ruler on the floor under the rails marks only published dates. They are September 2026, when the EF Protocol priorities were published; January 2027, the timeline review; December 2028; and December 2029. Playing it advances the train to where the work stood at the last research check.`,
   parts: [
-    { id: 'ruler', faces: [ruler(RULER0 - 0.5, GX + 0.5, 2.1, TARGET_DATES.map((d) => xOf(d.y, d.m)))], label: 'Only published dates are marked' },
-    { id: 'rails', faces: [trainRails(T0 - BACK - 1, GX + 1.6, 0)] },
+    { id: 'ruler', faces: [ruler(RULER0 - 0.5, DX + 0.5, 2.1, TARGET_DATES.map((d) => xOf(d.y, d.m)))], label: 'Only published dates are marked' },
+    { id: 'rails', faces: [trainRails(T0 - BACK - 1, DX + 1.2, 0)] },
     ...TX.map((x, i): Part => ({ id: `t${i}`, faces: [...block(T0 + x, 0), ...(i < 2 ? [link(T0 + x, 0, 0.5)] : [])], steady: true, label: i === 2 ? 'Today: where the work stands' : 'The chain' })),
-    { id: 'gantry', faces: [...gantry(GX, 0.7, 2.2, 2.6), ethMark(GX + 0.15, 0.7, 3.05, 1.5)], label: 'December 2029: the published target' },
+    { id: 'gantry', faces: [...gantry(GX, 0.7, 2.2, 2.6), ethMark(GX + 0.15, 0.7, 3.05, 1.5)], label: 'December 2028: the target put forward at Devcon' },
+    { id: 'deadline', faces: gantry(DX, 0.7, 2.2, 1.6, 0.2), label: "2029: the EF's internal deadline" },
   ],
   rest: { label: 'The chain runs toward the target', lit: ['gantry'], move: Object.fromEntries(TX.map((_, i) => [`t${i}`, [-BACK, 0, 0] as V3])) },
   play: [
