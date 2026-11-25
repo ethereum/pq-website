@@ -177,7 +177,9 @@ built again.
 To turn them on:
 
 1. Set `EXPLAINERS_ENABLED = "true"` in `netlify.toml` (or the Netlify site settings).
-2. Restore the Explainers line under "Learn" in `public/llms.txt` and `public/llms-full.txt`.
+
+`llms.txt` and `llms-full.txt` are built from the page sources (`src/lib/llms.ts`), so the
+Explainers line comes back with the menu.
 
 Each explainer is one MDX file in `src/content/explainers/`. The frontmatter holds the title,
 statement, "You need" / "You will learn", reading time, header figure, status and the keywords that

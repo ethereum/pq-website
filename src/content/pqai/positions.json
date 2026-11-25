@@ -34,5 +34,17 @@
     "head": "Slim forks. Every feature must be hardened",
     "text": "Extra code and interactions add to the hardening burden, so feature forks should stay slim.",
     "ref": "debate-focil"
+  },
+  {
+    "id": "pos-4",
+    "order": 4,
+    "who": "Ethlabs",
+    "when": "11 Nov",
+    "head": "Post-quantum and (plausibly) post-AI in 2027",
+    "text": "Ethlabs published pqai27 and withdrew its Quick Slots proposal from Hegotá to free up engineering time.",
+    "ref": "pqai27",
+    "also": [
+      "pqai0"
+    ]
   }
 ]

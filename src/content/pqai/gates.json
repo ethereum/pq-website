@@ -39,7 +39,8 @@
     ],
     "refs": [
       "eip8483",
-      "eip8450"
+      "eip8450",
+      "pqai0"
     ]
   },
   {
@@ -54,7 +55,8 @@
     "refs": [
       "eip8292",
       "leanvm",
-      "shadow"
+      "shadow",
+      "pqai0"
     ]
   },
   {
@@ -83,7 +85,8 @@
       "eip7805",
       "eip8497",
       "neuder",
-      "acde249"
+      "acde249",
+      "pqai0"
     ]
   },
   {

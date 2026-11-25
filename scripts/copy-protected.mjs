@@ -39,7 +39,7 @@ const ORIGINAL = [
   // The three roadmap notes: fork letters and milestones updated from strawmap.org (20 Nov 2026) at the
   // PQ team's request; the rest of each layer's text is the original.
   'Roadmap: frame transactions (H*) → PQ transactions (I*) → hash-based PQ L1 (J*)',
-  'Roadmap: PQ key registry (H*) → PQ attestations (J*) → real-time CL proofs (L*)',
+  'Roadmap: PQ key registry (H*) → leanVM PQ proofs (I*) → PQ attestations (J*)',
   'Roadmap: leanVM (I*) → PQ sampling (J*)',
 ];
 
@@ -47,7 +47,11 @@ const norm = (s) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 /** Every protected string, normalized (tags dropped, whitespace collapsed), longest first. */
 export const PROTECTED = [...faqStrings(), ...ORIGINAL].map(norm).filter(Boolean).sort((a, b) => b.length - a.length);
 
-/** Sections of public/llms.txt and llms-full.txt that mirror protected text (by heading): the original
+/** Titles of official posts (the PQAI series on the EF blog), quoted verbatim wherever they appear. Read
+ *  from src/content/pqai/posts.json, the published posts. */
+export const OFFICIAL_TITLES = JSON.parse(read('src/content/pqai/posts.json')).map((p) => norm(p.title)).filter(Boolean);
+
+/** Sections of llms.txt and llms-full.txt that mirror protected text (by heading): the original
  *  Overview and three layers, the original FAQ categories, and the /cambridge/ workshop. */
 export const LLMS_MIRRORS = [
   'Overview', 'Execution Layer', 'Consensus Layer', 'Data Layer', '2nd Annual Post-Quantum Research Workshop',

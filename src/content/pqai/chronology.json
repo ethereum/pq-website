@@ -105,11 +105,12 @@
     "claim": "decision",
     "title": "The first concrete scope changes",
     "key": "First PQ scope for Hegotá",
-    "text": "All Core Devs Consensus (ACDC) call #191 marks EIP-8483 as proposed for Hegotá, declines Quick Slots and abandons BLS-only decoupled consensus. The choice between PQ Gasper and PQ decoupled consensus stays open.",
+    "text": "All Core Devs Consensus (ACDC) call #191 marks EIP-8483 as proposed for Hegotá and abandons BLS-only decoupled consensus. Ethlabs withdrew Quick Slots from Hegotá; ACDC #191 moved it to declined. The choice between PQ Gasper and PQ decoupled consensus stays open.",
     "refs": [
       "acdc191",
       "eip8483",
-      "eip8198"
+      "eip8198",
+      "pqai27"
     ]
   },
   {
@@ -190,8 +191,33 @@
     ]
   },
   {
-    "id": "rec-13",
+    "id": "rec-15",
     "order": 13,
+    "date": "2026-11-23",
+    "label": "23 Nov",
+    "claim": "target",
+    "title": "PQAI #0: a target and an internal deadline",
+    "key": "PQAI #0",
+    "text": "The EF blog publishes PQAI #0. It says that at Devcon, Justin Drake put forward December 2028 as a target, with 2029 still the EF's internal deadline and a timeline review planned for January.",
+    "refs": [
+      "pqai0"
+    ]
+  },
+  {
+    "id": "rec-16",
+    "order": 14,
+    "date": "2026-11-24",
+    "label": "24 Nov",
+    "claim": "position",
+    "title": "PQAI #1: Keccak-256 as the one hash",
+    "text": "PQAI #1 recommends Keccak-256 as the hash function for Ethereum's hash-based cryptography, with a family of symmetric primitives derived from the Keccak-f[1600] permutation.",
+    "refs": [
+      "pqai1"
+    ]
+  },
+  {
+    "id": "rec-13",
+    "order": 15,
     "date": "2026-11-25",
     "label": "25 Nov 2026",
     "claim": "checkpoint",
@@ -204,15 +230,16 @@
   },
   {
     "id": "rec-14",
-    "order": 14,
+    "order": 16,
     "date": "2027-01-15",
     "label": "Jan 2027",
     "claim": "checkpoint",
     "future": true,
-    "title": "The published target is reassessed",
-    "key": "Scheduled reassessment",
-    "text": "EF Protocol treats December 2029 as fixed until January 2027, when quantum progress is reviewed with outside experts.",
+    "title": "Timeline review",
+    "key": "Timeline review",
+    "text": "PQAI #0 says a timeline review is planned for January. The 7 September priorities had set January 2027 as the date to reassess the target with outside experts.",
     "refs": [
+      "pqai0",
       "priorities"
     ]
   }

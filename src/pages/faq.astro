@@ -7,6 +7,7 @@ import FaqCategory from '../components/FaqCategory.astro';
 import ExposureBlock from '../components/ExposureBlock.astro';
 import { faqCategories, faqDisclaimer } from '../data/faq';
 import { ordered } from '../lib/pqai';
+import BriefChip from '../components/pqai/BriefChip.astro';
 
 const SITE_URL = 'https://pq.ethereum.org';
 const pqaiFaq = await ordered('faq');
@@ -49,7 +50,9 @@ const faqSchema = {
         <div class="faq-a min-w-0">
           <FaqCategory title="Post-quantum and AI" first />
           {pqaiFaq.map(q => (
-            <FaqItem question={q.data.question} answer={q.data.answer} />
+            <FaqItem question={q.data.question} answer={q.data.answer}>
+              {q.data.refs.map((id) => <BriefChip id={id} />)}
+            </FaqItem>
           ))}
         </div>
         <div class="faq-fig"><ExposureBlock href="/for-you/#holders" /></div>

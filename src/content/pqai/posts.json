@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "title": "PQAI #0: Preparing Ethereum for a post-quantum, post-AI world",
+    "date": "2026-11-23",
+    "url": "https://blog.ethereum.org/2026/11/23/pqai-0",
+    "summary": "Coming away from Devcon in Mumbai, one thing was clear across client teams, researchers, and the wider Ethereum community: people are ready to take on Ethereum's next major transition."
+  },
+  {
+    "title": "PQAI #1: One hash to rule them all — Keccak-256 for Ethereum's post-quantum, post-AI era",
+    "date": "2026-11-24",
+    "url": "https://blog.ethereum.org/2026/11/24/pqai-1",
+    "summary": "We recommend Keccak-256 as the hash function for Ethereum's hash-based cryptography."
+  }
+]

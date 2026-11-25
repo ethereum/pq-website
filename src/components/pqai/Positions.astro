@@ -20,6 +20,7 @@ const positions = (await ordered('positions')).sort((a, b) => parseInt(a.data.wh
           <div class="mt-4 flex flex-wrap gap-4 items-center">
             <a href={r.url} target="_blank" rel="noopener" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">Read the source &nearr;</a>
             <BriefChip id={p.data.ref} label="Open brief" />
+            {p.data.also.map((id) => <BriefChip id={id} />)}
           </div>
         </div>
       </li>

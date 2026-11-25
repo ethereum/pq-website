@@ -5,5 +5,5 @@
   { "id": "prototype", "order": 3, "status": "In prototype", "links": [{ "label": "leanVM", "ref": "leanvm" }] },
   { "id": "specified", "order": 4, "status": "Formally specified in Lean 4", "links": [{ "label": "EthLib", "note": ", passing the consensus and execution test suites", "ref": "ethlib" }] },
   { "id": "practice", "order": 5, "status": "In practice", "links": [{ "label": "Formal verification", "ref": "verified" }, { "label": "AI-assisted security triage", "ref": "triage" }] },
-  { "id": "target", "order": 6, "status": "Published target", "links": [{ "label": "December 2029", "ref": "priorities" }] }
+  { "id": "target", "order": 6, "status": "Target", "links": [{ "label": "December 2028", "note": ", put forward at Devcon. 2029 is still the EF's internal deadline", "ref": "pqai0" }] }
 ]

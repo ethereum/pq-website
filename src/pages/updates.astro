@@ -9,6 +9,7 @@ import Positions from '../components/pqai/Positions.astro';
 import Settle from '../components/pqai/Settle.astro';
 import IsoFigure from '../components/iso/IsoFigure.astro';
 import { pqai, fmtDate } from '../lib/pqai';
+import BriefChip from '../components/pqai/BriefChip.astro';
 import { announcements } from '../lib/announcements';
 
 const { chronology } = await pqai();
@@ -53,6 +54,7 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
             </li>
           ))}
         </ol>
+      <p class="font-body-serif text-[16px] leading-[1.6] text-text-secondary mt-5 measure fade-in">The series name comes from pqai, a term coined by Ethlabs. <BriefChip id="pqai0" /> <BriefChip id="pqai27" /></p>
     </div>
   </section>
 
@@ -80,7 +82,7 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
   <section class="sec" id="debate" aria-labelledby="h-debate">
     <div class="wrap beside beside-label">
       <SectionHeader label="Open now" title="Trade-offs being worked through" id="h-debate">
-        <p>People working on the transition agree on the goal and are working through the sequencing and the risks. The four attributed views below appear in the order they were published.</p>
+        <p>People working on the transition agree on the goal and are working through the sequencing and the risks. The five attributed views below appear in the order they were published.</p>
       </SectionHeader>
       <div class="mb-[var(--sp-figure)] max-w-[720px] beside-fig"><IsoFigure name="tradeoffs" /></div>
       <div>

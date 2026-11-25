@@ -66,8 +66,10 @@ async function load(): Promise<Announcement[]> {
   } catch (err) {
     console.warn(`[pqai] EF blog feed not read (${(err as Error).message}); using src/content/pqai/posts.json`);
   }
-  const seen = new Set(feed.map((p) => p.url));
-  return [...feed, ...local.filter((p) => !seen.has(p.url))].sort((a, b) => b.date.localeCompare(a.date));
+  // The feed links to /en/2026/...; posts.json may use the address without the language. Same post.
+  const key = (u: string) => u.replace(/^https?:\/\/blog\.ethereum\.org\/en\//, 'https://blog.ethereum.org/').replace(/\/$/, '');
+  const seen = new Set(feed.map((p) => key(p.url)));
+  return [...feed, ...local.filter((p) => !seen.has(key(p.url)))].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 let cache: Promise<Announcement[]> | undefined;
