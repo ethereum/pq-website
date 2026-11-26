@@ -229,13 +229,16 @@ const mark = urgencyMark;
     bulkUntil = performance.now() + 500;
     roles.forEach((x) => (x.open = x === d));
   };
-  // Open a role from the URL (#wallets) and scroll to it; group ids (#build) scroll natively.
+  // Open a role from the URL (#wallets) and scroll to it. A group (#build) is scrolled to as well, not
+  // left to the browser's one native jump: the layout can still grow above it after that jump.
   function fromHash() {
-    const d = byId.get(decodeURIComponent(location.hash.slice(1)));
-    if (!d) return;
-    only(d);
+    const id = decodeURIComponent(location.hash.slice(1));
+    const d = byId.get(id);
+    const target = d ?? (id && document.querySelector<HTMLElement>(`[data-group-section="${CSS.escape(id)}"], section#${CSS.escape(id)}`));
+    if (!target) return;
+    if (d) only(d);
     // Jump rather than glide: the site scrolls smoothly, which would leave a deep link mid-flight.
-    const go = () => d.scrollIntoView({ block: 'start', behavior: 'instant' });
+    const go = () => target.scrollIntoView({ block: 'start', behavior: 'instant' });
     requestAnimationFrame(go);
     // Fonts and the header figure can shift the layout after the first scroll: settle once more.
     document.fonts?.ready.then(() => requestAnimationFrame(go));
