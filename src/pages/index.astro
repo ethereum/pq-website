@@ -8,6 +8,7 @@ import WhatToDo from '../components/pqai/WhatToDo.astro';
 import WhyNow from '../components/pqai/WhyNow.astro';
 import IsoFigure from '../components/iso/IsoFigure.astro';
 import ClaimMark from '../components/pqai/ClaimMark.astro';
+import BriefChip from '../components/pqai/BriefChip.astro';
 import { pqai } from '../lib/pqai';
 import { LAST_UPDATED } from '../config/site';
 import { latestFigure } from '../figures/latest';
@@ -172,7 +173,7 @@ const definedTermSetSchema = {
         <p class="font-mono text-mono-sm font-normal tracking-[0.2em] uppercase text-text-secondary mb-6 lg:mb-8 fade-in">
           Securing the protocol for the next century and beyond.
         </p>
-        <p class="font-body-serif text-body mb-8 measure fade-in">A large enough quantum computer could forge the signatures Ethereum uses today. AI already finds software bugs faster than people can review them. Moving a global network takes years, so Ethereum has started now, in public, one layer at a time.</p>
+        <p class="font-body-serif text-body mb-8 measure fade-in">A large enough quantum computer could forge the signatures Ethereum uses today. AI already finds software bugs faster than people can review them. <BriefChip id="pqai0" /> Moving a global network takes years, so Ethereum has started now, in public, one layer at a time.</p>
         <div class="flex flex-wrap gap-4 fade-in">
           <a href="/for-you/" class="pq-btn lg solid">What to do</a>
           <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
