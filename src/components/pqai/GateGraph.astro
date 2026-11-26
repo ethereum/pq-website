@@ -32,10 +32,12 @@ const h4 = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-te
     {nodes.map((n) => {
       const [c, r] = pos(n.id);
       return (
-        <button type="button" role="listitem" class:list={['gate pq-focus', { end: n.end }]} id={`gate-${n.id}`} data-gate={n.id} style={`grid-column:${c};grid-row:${r}`} aria-pressed="false" aria-controls="gatePanel">
-          <span class="n">{n.end ? 'Outcome' : `G${n.n}`}{!n.end && <em>{TRACK[n.track!]}</em>}</span>
-          <span class="t">{n.title}</span>
-        </button>
+        <div role="listitem" class="gate-li" style={`grid-column:${c};grid-row:${r}`}>
+          <button type="button" class:list={['gate pq-focus', { end: n.end }]} id={`gate-${n.id}`} data-gate={n.id} aria-pressed="false" aria-controls="gatePanel">
+            <span class="n">{n.end ? 'Outcome' : `G${n.n}`}{!n.end && <em>{TRACK[n.track!]}</em>}</span>
+            <span class="t">{n.title}</span>
+          </button>
+        </div>
       );
     })}
   </div>
@@ -85,15 +87,18 @@ const h4 = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-te
   .edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
   .edges :global(path) { fill: none; stroke: var(--line); stroke-width: 1; transition: stroke 0.2s, stroke-width 0.2s; }
   .edges :global(path.on) { stroke: var(--text); stroke-width: 1.5; }
-  .gate { position: relative; z-index: 1; display: grid; gap: 6px; text-align: left; padding: 12px 14px 14px; border: 1px solid var(--text); background: var(--bg); color: var(--text); cursor: pointer; transition: opacity 0.2s; }
+  /* The list role sits on the wrappers; each gate stays a native button with aria-pressed. */
+  .gate-li { position: relative; z-index: 1; display: grid; }
+  .gate { position: relative; z-index: 1; width: 100%; height: 100%; display: grid; gap: 6px; text-align: left; padding: 12px 14px 14px; border: 1px solid var(--text); background: var(--bg); color: var(--text); cursor: pointer; transition: border-color 0.2s, color 0.2s; }
   .gate .n { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; }
   .gate .n em { font-style: normal; font-weight: 500; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
   .gate .t { font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.3; }
   .gate.end { border-style: dashed; }
   .gate.end .t { font-family: 'Playfair Display', Georgia, serif; }
   .gate.end .n { color: var(--text-secondary); }
-  .dag.focus .gate { opacity: 0.4; }
-  .dag.focus .gate.up, .dag.focus .gate.down, .dag.focus .gate.picked { opacity: 1; }
+  /* Unrelated gates while one is selected: the box dims (a --line outline), the text stays readable
+     (--text-secondary, at least 4.5:1 on --bg in both themes). */
+  .dag.focus .gate:not(.up, .down, .picked) { border-color: var(--line); color: var(--text-secondary); }
   /* Dark: the gate you selected. Double outline: what it needs first. Shaded: what it unlocks. */
   .gate.picked { background: var(--text); color: var(--bg); }
   .gate.picked .n em { color: var(--bg); }

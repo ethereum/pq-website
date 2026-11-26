@@ -1,18 +1,22 @@
 ---
 import BriefChip from './BriefChip.astro';
 import LinkChip from './LinkChip.astro';
-import { ordered, type PqEvent } from '../../lib/pqai';
-interface Props { entries?: PqEvent[] }
+import WhenState from './WhenState.astro';
+import { ordered, BUILD_NOW, type PqEvent } from '../../lib/pqai';
+import { nextIndex, timeAttrs } from '../../lib/event-time';
+// `next`: mark the earliest item still to come as "Next" (the upcoming list).
+interface Props { entries?: PqEvent[]; next?: boolean }
 const events = Astro.props.entries ?? (await ordered('events'));
+const nx = Astro.props.next ? nextIndex(events.map((e) => e.data), BUILD_NOW) : -1;
 // This site's own pages (the Cambridge workshop) open here, by path; the rest in a new tab.
 const own = (u: string) => u.replace(/^https:\/\/pq\.ethereum\.org(?=\/)/, '');
 const ext = (u: string) => !own(u).startsWith('/');
 ---
-<ul class="list-none border-t-2 border-text">
-  {events.map((e) => (
-    <li class="grid gap-x-6 gap-y-2 py-5 border-b border-line md:grid-cols-[150px_90px_minmax(0,1fr)_auto] items-baseline fade-in">
+<ul class="list-none border-t-2 border-text" data-when-group={Astro.props.next ? 'next' : undefined}>
+  {events.map((e, i) => (
+    <li {...timeAttrs(e.data, e.data.state)} class="grid gap-x-6 gap-y-2 py-5 border-b border-line md:grid-cols-[150px_90px_minmax(0,1fr)_auto] items-baseline fade-in">
       <span class="font-mono text-mono-sm font-medium uppercase">{e.data.when}</span>
-      <span class="font-mono text-mono-xs uppercase text-text-secondary">{e.data.state}</span>
+      <WhenState class="when-state font-mono text-mono-xs uppercase text-text-secondary" item={e.data} base={e.data.state} next={i === nx} />
       <div>
         {e.data.forkcast
           ? <a href={e.data.forkcast} target="_blank" rel="noopener" class="font-body-serif text-[17px] leading-[1.4] font-semibold">{e.data.title}</a>

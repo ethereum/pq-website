@@ -73,7 +73,9 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
         <div class="mt-4"><ClaimKey /></div>
       </details>
       <DensityStrip caption={`Drawn to scale. ${late} of the ${past.length} entries so far fall on or after Devcon, 3 November.`} />
-      <ChronoList entries={chronology} anchors />
+      <!-- Newest first by default; the button flips the list in place. -->
+      <div class="flex justify-end mb-3 fade-in"><button type="button" class="pq-btn quiet" id="recordOrder" aria-pressed="false" aria-controls="record-list">Show oldest first</button></div>
+      <div id="record-list"><ChronoList entries={[...chronology].reverse()} anchors /></div>
     </div>
   </section>
 
@@ -93,4 +95,16 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
   </section>
 
   <hr />
+  <script>
+    // The record: newest first. "Show oldest first" is a toggle button (aria-pressed) that reverses it.
+    const btn = document.getElementById('recordOrder');
+    const list = document.querySelector('#record-list > ol');
+    btn?.addEventListener('click', () => {
+      if (!list) return;
+      [...list.children].reverse().forEach((li) => list.appendChild(li));
+      const oldest = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(oldest));
+      list.setAttribute('data-order', oldest ? 'oldest' : 'newest');
+    });
+  </script>
 </MissionLayout>

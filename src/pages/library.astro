@@ -24,8 +24,8 @@ const checked = fmtDate(research.checked, 'long');
   description={`Post-quantum Ethereum library: open-source repositories, papers, and a searchable index of ${briefs.length} dated briefs.`}
   activeNav="library"
   sections={[
-    { id: 'resources', label: 'Resources' },
     { id: 'index', label: 'The index' },
+    { id: 'resources', label: 'Resources' },
     { id: 'sources', label: 'Sources' },
   ]}
 >
@@ -34,7 +34,21 @@ const checked = fmtDate(research.checked, 'long');
     if (location.hash === '#events') location.replace('/events/');
   </script>
 
-  <PageHeader page="library" />
+  <PageHeader page="library" compact />
+
+  <!-- INDEX -->
+  <section class="sec" id="index" aria-labelledby="h-index">
+    <div class="wrap">
+      <SectionHeader label="Briefs" title="The index" id="h-index" numeral={briefs.length} wide>
+        <p class="measure">{briefs.length} dated briefs, each with its sources. A brief keeps a document's own status apart from what the fork process has decided.</p>
+      </SectionHeader>
+      <!-- The shelves sit beside the search and filters: the claim filter lights the matching shelf. -->
+      <div class="fade-in"><ResourceIndex><div slot="aside" class="lib-shelves"><IsoFigure figure={shelvesFig} /></div></ResourceIndex></div>
+      <EndNote>Your saved briefs stay in this browser only. The site sends them nowhere, and clearing site data removes them.</EndNote>
+    </div>
+  </section>
+
+  <hr />
 
   <!-- RESOURCES (the YouTube playlists are on /videos/) -->
   <section class="sec" id="resources">
@@ -47,20 +61,6 @@ const checked = fmtDate(research.checked, 'long');
           <ResourceItem label={r.label} href={r.href} description={r.description} />
         ))}
       </div>
-    </div>
-  </section>
-
-  <hr />
-
-  <!-- INDEX -->
-  <section class="sec" id="index" aria-labelledby="h-index">
-    <div class="wrap">
-      <SectionHeader label="Briefs" title="The index" id="h-index" numeral={briefs.length} wide>
-        <p class="measure">{briefs.length} dated briefs, each with its sources. A brief keeps a document's own status apart from what the fork process has decided.</p>
-      </SectionHeader>
-      <!-- The shelves sit beside the search and filters: the claim filter lights the matching shelf. -->
-      <div class="fade-in"><ResourceIndex><div slot="aside" class="lib-shelves"><IsoFigure figure={shelvesFig} /></div></ResourceIndex></div>
-      <EndNote>Your saved briefs stay in this browser only. The site sends them nowhere, and clearing site data removes them.</EndNote>
     </div>
   </section>
 
@@ -81,7 +81,7 @@ const checked = fmtDate(research.checked, 'long');
       <details class="pq-disclosure pq-disclosure-pm fade-in" id="sources-details">
         <summary class="font-mono text-label font-medium tracking-[0.15em] uppercase"><span class="pm-closed">Show the log</span><span class="pm-open">Hide the log</span></summary>
         <div class="mt-8">
-          <p class="font-body-serif text-body text-text-secondary measure mb-[var(--sp-group)]">We first checked the PQAI research on 18 November 2026 and re-opened it on 19 and 23 November. Where a source would not open, the log carries over the earlier finding and marks it.</p>
+          <p class="font-body-serif text-body text-text-secondary measure mb-[var(--sp-group)]">Each row gives a claim, its source, the date it was last checked and its state. Unverified claims say so.</p>
           <RecheckLog />
         </div>
       </details>

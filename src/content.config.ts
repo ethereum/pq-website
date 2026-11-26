@@ -109,6 +109,14 @@ const chronology = defineCollection({
     /** PQ-CL and PQTS calls in this entry: the call's Forkcast page and its agenda thread. */
     calls: z.array(z.object({ label: z.string(), forkcast: z.string().url(), agenda: z.string().url() })).optional().default([]),
     future: z.boolean().optional().default(false),
+    /** Shown in place of the claim type's label, keeping its mark (PQAI #1: "EF research recommendation"). */
+    tag: z.string().optional(),
+    /** When a scheduled item starts: an ISO timestamp with a time zone, or a bare date (day-level, for
+     *  approximate dates too). Once it passes, the item shows "Held" with its outcome, or "Time passed;
+     *  outcome not yet confirmed" (src/lib/event-time.ts). */
+    start: z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2}))?$/).optional(),
+    /** What the item produced (agenda, notes or recording), once it has taken place. */
+    outcome: z.object({ label: z.string(), url: z.string().url() }).optional(),
   }),
 });
 
@@ -187,9 +195,15 @@ const log = defineCollection({
   loader: file(`${PQAI}/log.json`),
   schema: z.object({
     order: z.number(),
+    /** The claim, in a few words. */
     what: z.string(),
-    result: z.string(),
-    state: z.enum(['confirmed', 'new', 'unverified', 'blocked']),
+    /** Where it comes from. */
+    source: z.string(),
+    /** When it was last checked against that source. */
+    checked: isoDate,
+    state: z.enum(['confirmed', 'new', 'unverified']),
+    /** One short phrase, only where it adds something (an unverified claim says so here). */
+    note: z.string().optional(),
     url: z.string().url(),
   }),
 });
@@ -229,6 +243,12 @@ const events = defineCollection({
      *  becomes a chip. */
     forkcast: z.string().url().optional(),
     ref: z.string(),
+    /** When a scheduled item starts: an ISO timestamp with a time zone, or a bare date (day-level, for
+     *  approximate dates too). Once it passes, the item shows "Held" with its outcome, or "Time passed;
+     *  outcome not yet confirmed" (src/lib/event-time.ts). */
+    start: z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2}))?$/).optional(),
+    /** What the item produced (agenda, notes or recording), once it has taken place. */
+    outcome: z.object({ label: z.string(), url: z.string().url() }).optional(),
   }),
 });
 
@@ -245,6 +265,12 @@ const dates = defineCollection({
     /** Short label for the homepage timeline (the target and the deadline). */
     key: z.string().optional(),
     ref: z.string(),
+    /** When a scheduled item starts: an ISO timestamp with a time zone, or a bare date (day-level, for
+     *  approximate dates too). Once it passes, the item shows "Held" with its outcome, or "Time passed;
+     *  outcome not yet confirmed" (src/lib/event-time.ts). */
+    start: z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2}))?$/).optional(),
+    /** What the item produced (agenda, notes or recording), once it has taken place. */
+    outcome: z.object({ label: z.string(), url: z.string().url() }).optional(),
   }),
 });
 

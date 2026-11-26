@@ -75,6 +75,7 @@ const code = locks.code;
         description={LAYERS.consensus.description}
         learn={{ label: 'How it works: leanVM', href: '/learn/leanvm/' }}
         roadmapNote={LAYERS.consensus.roadmap}
+        update={LAYERS.consensus.update}
       >
         {locks.bls.refs.map((id) => <BriefChip id={id} />)}
       </LayerItem>
@@ -84,6 +85,7 @@ const code = locks.code;
         illustration="grid"
         description={LAYERS.data.description}
         roadmapNote={LAYERS.data.roadmap}
+        update={LAYERS.data.update}
       >
         {locks.kzg.refs.map((id) => <BriefChip id={id} />)}
       </LayerItem>
@@ -113,7 +115,12 @@ const code = locks.code;
         <p class="mb-6">The change touches every layer of the protocol and the ecosystem, and some features will have to wait.</p>
         <p>Tooling built around BLS needs rework, and contracts that assume today's cryptography need updates. Wallets, multisigs and staking pools need serious changes. Signatures get much larger, so hardware requirements need close watching to keep home nodes viable.</p>
       </div>
-      <div class="sp-figure max-w-[720px] beside-fig"><IsoFigure name="sizes" /></div>
+      <div class="sp-figure max-w-[720px] beside-fig">
+        <IsoFigure name="sizes" />
+        <!-- Source line under the readout: per-signature sizes only. The leanVM proof is a per-batch size
+             and stays out of this comparison. -->
+        <p class="fig-source mt-3 font-body-serif text-[13px] leading-[1.6] text-text-secondary" id="sizes-source">Per-signature sizes, one signature each. ECDSA (secp256k1): 65 bytes, r, s and v, as in Ethereum transactions today. BLS (BLS12-381, compressed G2 point): 96 bytes, from the consensus specifications. leanXMSS (two layers of XMSS, stateful): 2,404 bytes, and leanSPHINCS (stateless, after SPHINCS+ / FIPS 205): 7,740 bytes, both from the leanVM repository's benchmarks. Not compared here: the leanVM proof, about 209 KiB per batch of 1,400 leanXMSS signatures.</p>
+      </div>
     </div>
   </section>
 

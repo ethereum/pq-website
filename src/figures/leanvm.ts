@@ -20,18 +20,18 @@ export const leanvm: Figure = {
   caption: 'Thousands of signatures in, one small proof out.',
   status: { brief: 'leanvm' },
   title: 'leanVM: 1,400 signatures in, one proof out',
-  desc: 'A tray of 1,400 small tiles, one per signature, sits beside a press and the single small block it puts out. The drawing is to scale: the block is the 209 KiB proof, about a sixteenth of the size of the signatures it replaces. Playing it lifts the tray, brings the head of the press down and slides the block out of the press.',
+  desc: 'A tray of 1,400 small tiles, one per signature, sits beside a press and the single small block it puts out. The drawing is to scale: the block is the 209 KiB proof for the batch of 1,400, about a sixteenth of the size of the signatures it replaces. Playing it lifts the tray, brings the head of the press down and slides the block out of the press.',
   parts: [
     { id: 'tray', faces: tileGrid(0, 0, 0, COLS, ROWS, Q, TH * Q), label: '1,400 signatures, 2,404 bytes each' },
     { id: 'press', faces: P.frame, label: 'The press: leanVM' },
     { id: 'ram', faces: P.head, label: 'The press: leanVM' },
-    { id: 'block', faces: box(BX, py + (pd - side) / 2, 0, side, side, side), label: 'One proof: 209 KiB' },
+    { id: 'block', faces: box(BX, py + (pd - side) / 2, 0, side, side, side), label: 'One proof per batch of 1,400: 209 KiB' },
   ],
   rest: { label: '1,400 signatures in, one proof out, drawn to scale by size', lit: ['block'] },
   preview: { label: 'The tray: 1,400 signatures, 2,404 bytes each', move: { tray: up(0.8) }, lit: ['block'] },
   play: [
     { label: 'The tray: 1,400 signatures, 2,404 bytes each', move: { tray: up(1.4) }, lit: ['block'], ms: 700 },
     { label: 'The press: leanVM proves them all in 0.89 s', move: { ram: DOWN, block: [px + (pw - side) / 2 - BX, 0, 0.3] }, hide: ['block'], lit: ['ram'], ms: 800 },
-    { label: 'The block: one 209 KiB proof, checked in 4.5 ms', move: {}, lit: ['block'], ms: 800 },
+    { label: 'The block: one 209 KiB proof for the batch, checked in 4.5 ms', move: {}, lit: ['block'], ms: 800 },
   ],
 };

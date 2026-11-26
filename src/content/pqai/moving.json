@@ -4,6 +4,7 @@
   { "id": "proposed", "order": 2, "status": "Proposed for Hegotá", "links": [{ "label": "Post-quantum key registration (EIP-8483)", "ref": "eip8483" }] },
   { "id": "prototype", "order": 3, "status": "In prototype", "links": [{ "label": "leanVM", "ref": "leanvm" }] },
   { "id": "specified", "order": 4, "status": "Formally specified in Lean 4", "links": [{ "label": "EthLib", "note": ", passing the consensus and execution test suites", "ref": "ethlib" }] },
-  { "id": "practice", "order": 5, "status": "In practice", "links": [{ "label": "Formal verification", "ref": "verified" }, { "label": "AI-assisted security triage", "ref": "triage" }] },
-  { "id": "target", "order": 6, "status": "Target", "links": [{ "label": "December 2028", "note": ", put forward at Devcon. 2029 is still the EF's internal deadline", "ref": "pqai0" }] }
+  { "id": "recommended", "order": 5, "status": "Recommended by EF research", "links": [{ "label": "Keccak-256 as the one hash (PQAI #1)", "ref": "pqai1" }] },
+  { "id": "practice", "order": 6, "status": "In practice", "links": [{ "label": "Formal verification", "ref": "verified" }, { "label": "AI-assisted security triage", "ref": "triage" }] },
+  { "id": "target", "order": 7, "status": "Target", "links": [{ "label": "December 2028", "note": ", put forward at Devcon. 2029 is still the EF's internal deadline", "ref": "pqai0" }] }
 ]

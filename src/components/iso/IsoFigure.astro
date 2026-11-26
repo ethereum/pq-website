@@ -17,8 +17,9 @@ import { iso, shift, face, type V3, type Pt } from '../../lib/iso';
 import type { Figure, State } from '../../figures/types';
 
 // `name` picks a figure from the registry; `figure` passes one built from page data (gates, forks).
-interface Props { name?: FigureName; figure?: Figure; still?: boolean; compact?: boolean; class?: string; frozen?: 'rest' | number | string }
-const { name: picked, figure, still: stillProp = false, compact = false, class: cls, frozen } = Astro.props;
+// `size` overrides the figure's own size; `autoplay={false}` keeps it static until hovered or played.
+interface Props { name?: FigureName; figure?: Figure; still?: boolean; compact?: boolean; class?: string; frozen?: 'rest' | number | string; size?: 'S' | 'M' | 'L'; autoplay?: boolean }
+const { name: picked, figure, still: stillProp = false, compact = false, class: cls, frozen, size, autoplay = true } = Astro.props;
 const still = stillProp || frozen !== undefined;
 const fig = figure ?? (picked ? FIGURES[picked] : undefined);
 if (!fig) throw new Error(`IsoFigure: no figure "${picked}" in src/figures/index.ts`);
@@ -28,7 +29,7 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 
 // Size: the largest drawing area the frame may take, in CSS px.
 const AREA = { S: [200, 160], M: [480, 360], L: [1000, 480] } as const;
-const [AW, AH] = AREA[fig.size ?? 'M'];
+const [AW, AH] = AREA[size ?? fig.size ?? 'M'];
 
 // Every state the figure can show, for cropping the frame around all of them.
 const allStates: State[] = [fig.rest, ...fig.play, ...Object.values(fig.named ?? {}), ...(fig.preview ? [fig.preview] : [])];
@@ -168,7 +169,7 @@ const descId = `${uid}-desc`;
 const scoped = `#${uid} .f-left{fill:url(#${uid}-hv)}#${uid} .f-right{fill:url(#${uid}-dt)}#${uid} .iso-shadow{fill:url(#${uid}-sh)}` +
   `#${uid} .lit .f-left,#${uid} .lit .f-right{fill:currentColor}#${uid} .ctx:not(.hov):not(.lit) .f-left,#${uid} .ctx:not(.hov):not(.lit) .f-right{fill:var(--bg)}`;
 ---
-<figure class:list={['iso-fig', cls, { 'iso-still': still, 'iso-compact': compact }]} data-iso={name} data-fig={interactive ? JSON.stringify(data) : undefined} tabindex={interactive ? 0 : undefined} aria-describedby={interactive ? descId : undefined} style={`--fw: ${fw}px; --ar: ${ar}; --fx: ${fx}px; --k: ${r2(k * 1000) / 1000}; --px: ${r2(1.25 * k * 1000) / 1000}`}>
+<figure class:list={['iso-fig', cls, { 'iso-still': still, 'iso-compact': compact }]} data-iso={name} data-no-autoplay={autoplay ? undefined : ''} data-fig={interactive ? JSON.stringify(data) : undefined} tabindex={interactive ? 0 : undefined} aria-describedby={interactive ? descId : undefined} style={`--fw: ${fw}px; --ar: ${ar}; --fx: ${fx}px; --k: ${r2(k * 1000) / 1000}; --px: ${r2(1.25 * k * 1000) / 1000}`}>
   <div class="iso-box">
     <svg class="iso-svg" id={uid} viewBox={viewBox} role="img" aria-label={fig.title} preserveAspectRatio="xMidYMid meet">
       <style set:html={scoped} />

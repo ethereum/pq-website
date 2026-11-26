@@ -85,9 +85,10 @@ const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
       <SectionHeader label={`G1 to G${gates.length}`} title="What has to be proven" id="h-gates" numeral={gates.length} wide>
         <p class="measure">After today, nothing on the critical path has a date, only dependencies. Select a gate to see what it needs, what it leads to and which work to watch.</p>
       </SectionHeader>
+      <p class="font-body-serif text-[15px] italic text-text-secondary mb-[var(--sp-group)] measure fade-in" id="gates-caveat">Editorial synthesis from the cited sources, not an official activation sequence.</p>
       <div class="mb-[var(--sp-figure)] max-w-[900px]"><IsoFigure figure={gatesFig} /></div>
       <div class="fade-in"><GateGraph /></div>
-      <EndNote>Dark: the gate you selected. Double outline: what it needs first. Shaded: what it leads to. The gates are this publication's editorial synthesis of the dependencies in the cited sources. They are not an official activation sequence.</EndNote>
+      <EndNote>Dark: the gate you selected. Double outline: what it needs first. Shaded: what it leads to.</EndNote>
     </div>
   </section>
 

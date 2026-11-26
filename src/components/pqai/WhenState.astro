@@ -1,0 +1,10 @@
+---
+// The state text of a scheduled item, as the build sees it. The browser recomputes it on load
+// (src/lib/event-time-client.ts); both use src/lib/event-time.ts.
+import { stateLabel, HELD_TEXT, type Timed } from '../../lib/event-time';
+import { BUILD_NOW } from '../../lib/pqai';
+interface Props { item: Timed; base: string; next?: boolean; class?: string }
+const { item, base, next = false, class: cls } = Astro.props;
+const label = stateLabel(item, base, BUILD_NOW, next);
+---
+<span class={cls} data-when-state>{label === HELD_TEXT && item.outcome ? <>{HELD_TEXT}: <a href={item.outcome.url} target="_blank" rel="noopener">{item.outcome.label}</a></> : label}</span>

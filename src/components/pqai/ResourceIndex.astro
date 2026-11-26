@@ -25,7 +25,7 @@ const exportObj = {
   })),
   chronology: chronology.map((c) => ({ date: c.data.date, label: c.data.label, claim: c.data.claim, title: c.data.title, text: c.data.text, refs: c.data.refs, ...(c.data.future ? { future: true } : {}) })),
   gates: gates.map((g) => ({ id: g.id, ...g.data })),
-  recheck_log: log.map((l) => ({ what: l.data.what, result: l.data.result, state: l.data.state, url: l.data.url })),
+  recheck_log: log.map((l) => ({ claim: l.data.what, source: l.data.source, checked: l.data.checked, state: l.data.state, note: l.data.note, url: l.data.url })),
 };
 const lbl = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary';
 ---
@@ -34,7 +34,7 @@ const lbl = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-t
   <script type="application/json" id="pqai-export" set:html={JSON.stringify(exportObj)} />
 
   <!-- Search and filters, with an optional aside beside them (the library's shelves figure). Below
-       1024px the aside sits above the filters. -->
+       1024px the aside sits under the filters, so the search field is in the first screen. -->
   <div class="grid grid-cols-12 gap-x-8 gap-y-8 mb-6 items-start">
   <div class="col-span-12 lg:col-span-7 grid gap-5">
     <div>
@@ -60,13 +60,13 @@ const lbl = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-t
       <label class={`${lbl} flex items-center gap-3`} for="fSort">Order
         <select id="fSort" class="pq-focus bg-bg text-text border border-line px-2 py-1.5 font-mono text-[12px] normal-case tracking-normal">
           <option value="new">Newest first</option>
-          <option value="real">Most real first</option>
+          <option value="real">Most mature first</option>
           <option value="az">A to Z</option>
         </select>
       </label>
     </div>
   </div>
-  {Astro.slots.has('aside') && <div class="col-span-12 lg:col-span-5 max-lg:order-first"><slot name="aside" /></div>}
+  {Astro.slots.has('aside') && <div class="col-span-12 lg:col-span-5"><slot name="aside" /></div>}
   </div>
 
   <div class="flex flex-wrap items-center justify-between gap-3 py-3 border-y border-line mb-2">
@@ -105,6 +105,8 @@ const lbl = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-t
 <style>
   :global(.js) .pq-index:not(.ready) .brief-row:nth-child(n + 13) { display: none; }
   .brief-row[hidden] { display: none; }
+  /* Filter chips and index buttons: at least 44px to tap on phones. */
+  @media (max-width: 639px) { .pq-index :global(.pq-btn) { min-height: 44px; } }
   .brief-row { grid-template-columns: 16px minmax(0, 1fr); }
   .brief-row > :nth-child(n + 3) { grid-column: 2; }
   .brief-row :global(.claim-mark) { width: 12px; height: 12px; }
