@@ -60,10 +60,10 @@ const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.as
   <header class="page-hero wrap pt-12 md:pt-16 lg:pt-20 pb-10 md:pb-14" data-hide-side id="start">
     <div class="grid grid-cols-12 gap-x-8 gap-y-8 items-center fade-in">
       <div class="col-span-12 lg:col-span-7 min-w-0">
-        <p class="font-mono text-mono-sm tracking-[0.2em] uppercase text-text-secondary mb-5"><a href="/learn/" class="no-underline hover:underline">Learn / Explainers</a></p>
+ <p class="font-mono text-mono-label uppercase text-text-secondary mb-5"><a href="/learn/" class="no-underline hover:underline">Learn / Explainers</a></p>
         <h1 class="ex-title font-serif font-normal leading-[0.98] tracking-[-0.02em] mb-6">{d.title}</h1>
-        <p class="font-body-serif text-[20px] md:text-[22px] leading-[1.5] measure">{d.statement}</p>
-        <p class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary mt-6">
+ <p class="font-body-serif text-lead measure">{d.statement}</p>
+ <p class="font-mono text-mono-label uppercase text-text-secondary mt-6">
           <span class="border border-text text-text px-1.5 py-px mr-2">{d.status}</span>
           {d.author && <span class="mr-2">By {d.author} ·</span>}
           <span>{fmtDate(d.date)}</span>
@@ -78,18 +78,18 @@ const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.as
     <div class="grid grid-cols-12 gap-x-8 gap-y-6 border-t border-line pt-6 mb-4">
       <div class="col-span-12 md:col-span-6">
         <p class="pq-label mb-2">You need</p>
-        <p class="font-body-serif text-[16px] leading-[1.65] !mb-0">{d.need}</p>
+ <p class="font-body-serif text-body !mb-0">{d.need}</p>
       </div>
       <div class="col-span-12 md:col-span-6">
         <p class="pq-label mb-2">You will learn</p>
-        <p class="font-body-serif text-[16px] leading-[1.65] !mb-0">{d.learn}</p>
+ <p class="font-body-serif text-body !mb-0">{d.learn}</p>
       </div>
     </div>
 
     <nav aria-label="Sections" class="mb-4 lg:hidden">
       <p class="pq-label mb-2">Sections</p>
-      <ol class="!list-none !pl-0 grid gap-1 font-body-serif text-[16px]">
-        {sections.map((s) => <li class="grid grid-cols-[2rem_minmax(0,1fr)]"><span class="font-mono text-mono-sm text-text-secondary">{s.n}</span><a href={`#${s.id}`}>{s.title}</a></li>)}
+ <ol class="!list-none !pl-0 grid gap-1 font-body-serif text-body">
+ {sections.map((s) => <li class="grid grid-cols-[2rem_minmax(0,1fr)]"><span class="font-mono text-mono-data text-text-secondary">{s.n}</span><a href={`#${s.id}`}>{s.title}</a></li>)}
       </ol>
     </nav>
 
@@ -109,15 +109,15 @@ const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.as
       {posts.length ? (
         <ul class="!list-none !pl-0 grid gap-2">
           {posts.map((p) => (
-            <li class="!block"><a href={p.url} target="_blank" rel="noopener" class="font-body-serif text-[17px] font-semibold"><span data-work-title>{p.title}</span></a> <span class="font-mono text-mono-xs uppercase tracking-[0.12em] text-text-secondary">{fmtDate(p.date)}, Ethereum Foundation blog</span></li>
+ <li class="!block"><a href={p.url} target="_blank" rel="noopener" class="font-body-serif text-body font-semibold"><span data-work-title>{p.title}</span></a> <span class="font-mono text-mono-label uppercase text-text-secondary">{fmtDate(p.date)}, Ethereum Foundation blog</span></li>
           ))}
         </ul>
       ) : (
-        <p class="font-body-serif text-[16px] text-text-secondary !mb-0">None yet. When a PQAI post on the Ethereum Foundation blog covers this topic, this page will link to it.</p>
+ <p class="font-body-serif text-body text-text-secondary !mb-0">None yet. When a PQAI post on the Ethereum Foundation blog covers this topic, this page will link to it.</p>
       )}
     </section>
 
-    <p class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary sp-group">
+ <p class="font-mono text-mono-label uppercase text-text-secondary sp-group">
       {d.status}{d.author ? ` · ${d.author}` : ''} · {fmtDate(d.date)} · <a href="/learn/">All explainers</a>
     </p>
   </div>
@@ -150,9 +150,9 @@ const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.as
 </script>
 
 <style>
-  .ex-title { font-size: 40px; }
-  @media (min-width: 768px) { .ex-title { font-size: 56px; } }
-  @media (min-width: 1024px) { .ex-title { font-size: clamp(56px, calc(5vw - 4px), 84px); } }
+  .ex-title { font-size: var(--fs-h1); }
+  @media (min-width: 768px) { .ex-title { font-size: var(--fs-h1); } }
+  @media (min-width: 1024px) { .ex-title { font-size: var(--fs-h1); } }
   .ex-hero-fig { width: 100%; max-width: 400px; }
   /* Stacked above the title below 1024px: 64px to the next element (the grid gap gives 32). */
   @media (max-width: 1023px) { .ex-hero-fig { max-width: 320px; margin-bottom: calc(var(--sp-figure) - 32px); } }

@@ -9,28 +9,28 @@ const why = await ordered('why');
 const moving = await ordered('moving');
 const { R } = await pqai();
 for (const m of moving) if (!R[m.data.ref]) throw new Error(`moving.json: unknown brief "${m.data.ref}"`);
-const th = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-left py-3 pr-4 border-b-2 border-text text-text-secondary';
+const th = 'font-mono text-mono-label font-medium uppercase text-left py-3 pr-4 border-b-2 border-text text-text-secondary';
 ---
 <section class="surface-inverse band-invert band-dots sec-band" data-surface="inverse" id="why" aria-label="Why now and what is already moving">
   <div class="wrap grid grid-cols-12 gap-x-8 gap-y-14">
     <div class="col-span-12 lg:col-span-8 fade-in" id="why-now">
-      <h2 class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-8">Why now</h2>
+ <h2 class="font-serif font-normal text-h2 mb-8">Why now</h2>
       {why.map((w, i) => (
-        <p class:list={['font-body-serif leading-[1.6] measure', i === 0 ? 'text-[22px] md:text-[24px] mb-6' : 'text-[18px] mb-5 text-text-secondary']}>{w.data.text}</p>
+ <p class:list={['font-body-serif measure', i === 0 ? 'text-lead mb-6' : 'text-body mb-5 text-text-secondary']}>{w.data.text}</p>
       ))}
       <p class="mt-2"><BriefChip id="pqai0" /></p>
     </div>
     <div class="col-span-12 fade-in" id="moving">
-      <h2 class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-8">What is already moving</h2>
-      <table class="mv w-full border-collapse font-body-serif text-[16px]">
+ <h2 class="font-serif font-normal text-h2 mb-8">What is already moving</h2>
+ <table class="mv w-full border-collapse font-body-serif text-body">
         <thead><tr><th scope="col" class={th}>Layer</th><th scope="col" class={th}>What</th><th scope="col" class={th}>Detail</th><th scope="col" class={`${th} pr-0`}>Status</th></tr></thead>
         <tbody>
           {moving.map((m) => (
             <tr data-row={m.id}>
-              <td data-label="Layer" class="mv-layer font-mono text-mono-xs uppercase tracking-[0.12em] text-text-secondary whitespace-nowrap">{m.data.layer}</td>
+ <td data-label="Layer" class="mv-layer font-mono text-mono-label uppercase text-text-secondary whitespace-nowrap">{m.data.layer}</td>
               <td data-label="What" class="mv-what"><a href={`/library/#brief-${m.data.ref}`} data-brief={m.data.ref} class="underline underline-offset-4 pq-focus">{m.data.what}</a></td>
-              <td data-label="Detail" class="mv-detail text-[15px] leading-[1.5] text-text-secondary">{m.data.detail}</td>
-              <td data-label="Status" class="mv-status"><span class="inline-flex items-center gap-2 font-mono text-mono-xs uppercase tracking-[0.12em]"><ClaimMark claim={m.data.claim ?? R[m.data.ref].claim} />{m.data.status}</span></td>
+ <td data-label="Detail" class="mv-detail text-small text-text-secondary">{m.data.detail}</td>
+ <td data-label="Status" class="mv-status"><span class="inline-flex items-center gap-2 font-mono text-mono-label uppercase"><ClaimMark claim={m.data.claim ?? R[m.data.ref].claim} />{m.data.status}</span></td>
             </tr>
           ))}
         </tbody>
@@ -53,7 +53,7 @@ const th = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-le
     .mv tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
     .mv td { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; padding: 4px 0; border: 0; white-space: normal; }
     .mv .mv-what { width: auto; }
-    .mv td::before { content: attr(data-label); font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-secondary); padding-top: 4px; }
+    .mv td::before { content: attr(data-label); font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); padding-top: 4px; }
     .mv .mv-layer { white-space: normal; }
   }
 </style>

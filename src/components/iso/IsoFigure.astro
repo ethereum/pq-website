@@ -289,13 +289,13 @@ const scoped = `#${uid} .f-left{fill:url(#${uid}-hv)}#${uid} .f-right{fill:url(#
   .iso-dot[aria-current='true'] span { background: var(--text); }
   .iso-dot:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
   /* The one figure with a switch of its own. */
-  .iso-switch { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; background: none; border: 0; padding: 4px 0; cursor: pointer; color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .iso-switch { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; background: none; border: 0; padding: 4px 0; cursor: pointer; color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
   .iso-switch-box { width: 28px; height: 14px; border: 1px solid var(--text); position: relative; }
   .iso-switch-box::after { content: ''; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; background: var(--text); transition: left 0.2s; }
   .iso-switch[aria-checked='true'] .iso-switch-box::after { left: 16px; }
   .iso-switch:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   /* The readout: one line in the label style, 16px under the drawing. */
-  .iso-fig .iso-readout { margin: var(--sp-caption) 0 0; max-width: none; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.6; min-height: 1.6em; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iso-fig .iso-readout { margin: var(--sp-caption) 0 0; max-width: none; font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; line-height: var(--lh-mono-label); min-height: 1.5em; color: var(--text-secondary); }
   /* Reduced motion: no lift or parallax; the hovered part keeps a heavier silhouette instead. */
   @media (prefers-reduced-motion: reduce) { .iso-lift, .iso-replay { transition: none; translate: none !important; } .iso-part.hov .f-sil { stroke-width: 2.25; } }
 </style>

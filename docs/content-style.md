@@ -82,6 +82,29 @@ top to bottom for the rest.
   - Before: "Hegotá will arguably ship in 2027." After: "No date is set for Hegotá; ACDE has not
     scheduled it."
 
+## Type
+
+One scale for the whole site. Each token is a CSS custom property in `src/styles/global.css` (`--fs-*`,
+`--lh-*`) and a Tailwind size (`text-display` to `text-mono-label`). Fluid sizes run linearly from 390px
+to 1440px wide. Use a token, never a hard-coded size: in markup, in component styles and in figure
+readouts.
+
+| Token | Font | Size | Line height | Use |
+| --- | --- | --- | --- | --- |
+| display | Playfair Display | 52px → 88px | 1.0 | Home hero, large numerals |
+| h1 | Playfair Display | 40px → 64px | 1.1 | Page titles |
+| h2 | Playfair Display | 32px → 48px | 1.15 | Section headings |
+| h3 | Playfair Display | 24px → 28px | 1.25 | Card, TL;DR and role headlines |
+| lead | Source Serif 4 | 20px → 22px | 1.55 | Leads and statements |
+| body | Source Serif 4 | 18px | 1.65 | Running text |
+| small | Source Serif 4 | 16px | 1.55 | Timeline labels, list and table text, notes, footer descriptions |
+| mono-data | IBM Plex Mono | 13px | 1.5 | Dates, chips, repository names (tabular numbers) |
+| mono-label | IBM Plex Mono | 12px | 1.5 | Uppercase, letter-spacing 0.1em: nav, section labels, table headers, status marks, buttons, figure readouts |
+
+Floors: no text below 12px anywhere, and no serif text below 16px. A test scans every page at 390, 1024
+and 1440 and fails on visible text below either floor (text inside SVG drawings and visually hidden
+text excepted). When a layout gets tight, fix the wrapping or the layout; don't shrink the text.
+
 ## What the lint checks
 
 `npm run lint:copy` reads the built pages in `dist/` (visible text, hidden descriptions, figure

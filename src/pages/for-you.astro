@@ -64,7 +64,7 @@ const mark = urgencyMark;
   <section class="pb-[var(--sp-group)]" style="padding-top: calc(var(--sp-section) / 2)" id="choose" aria-labelledby="h-choose">
     <div class="wrap">
       <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 mb-5">
-        <h2 id="h-choose" class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary">This is for you if you are</h2>
+ <h2 id="h-choose" class="font-mono text-mono-label font-medium uppercase text-text-secondary">This is for you if you are</h2>
         <div class="urg-filter flex flex-wrap gap-1.5" role="group" aria-label="Show roles by urgency">
           <button type="button" class="pq-btn quiet" data-filter="all" aria-pressed="true">All</button>
           {URGENCIES.map((u) => (
@@ -78,23 +78,23 @@ const mark = urgencyMark;
           <div class="picker-group bg-bg px-4 py-3" data-group={g.id} data-step={g.step}>
             <a href={`#${g.id}`} class="block no-underline group mb-2">
               <Fragment set:html={groupIcon(g.id as GroupId)} />
-              <span class="block mt-4 font-serif text-[19px] leading-[1.2] group-hover:underline underline-offset-4">{g.short}</span>
+ <span class="block mt-4 font-serif text-h3 group-hover:underline underline-offset-4">{g.short}</span>
             </a>
             <ul class="picker-roles list-none flex flex-wrap gap-x-4 gap-y-0.5">
               {g.people.map((p) => (
                 <li data-urgency={p.data.urgency}>
-                  <a href={`#${p.id}`} class="picker-role flex items-baseline gap-2 font-body-serif text-[15px] leading-[1.4] no-underline hover:underline underline-offset-4 py-0.5">
+ <a href={`#${p.id}`} class="picker-role flex items-baseline gap-2 font-body-serif text-small no-underline hover:underline underline-offset-4 py-0.5">
                     <span title={URGENCY[p.data.urgency].label}><Fragment set:html={mark(p.data.urgency)} /><span class="sr-only">{URGENCY[p.data.urgency].label}:</span></span>
                     <span>{p.data.name}</span>
                   </a>
                 </li>
               ))}
-              <li class="picker-none font-body-serif text-[15px] text-text-secondary py-0.5" hidden>No roles with this label.</li>
+ <li class="picker-none font-body-serif text-small text-text-secondary py-0.5" hidden>No roles with this label.</li>
             </ul>
           </div>
         ))}
       </div>
-      <div class="font-mono text-mono-xs tracking-[0.12em] uppercase text-text-secondary mt-3 leading-[1.9]">
+ <div class="font-mono text-mono-label uppercase text-text-secondary mt-3">
         {URGENCIES.map((u) => (
           <span class="inline-flex items-baseline gap-1.5 mr-5"><Fragment set:html={mark(u)} /><span><b class="font-medium text-text">{URGENCY[u].label}:</b> {URGENCY[u].note}.</span></span>
         ))}
@@ -108,7 +108,7 @@ const mark = urgencyMark;
       <div class="flex items-center gap-4">
       <ul class="group-bar-list list-none flex gap-6 overflow-x-auto min-w-0 flex-1">
         {groups.map((g) => (
-          <li class="shrink-0"><a href={`#${g.id}`} data-bar={g.id} class="block py-3 font-mono text-mono-sm uppercase no-underline whitespace-nowrap text-text-secondary hover:text-text">{g.short}</a></li>
+ <li class="shrink-0"><a href={`#${g.id}`} data-bar={g.id} class="block py-3 font-mono text-mono-label uppercase no-underline whitespace-nowrap text-text-secondary hover:text-text">{g.short}</a></li>
         ))}
       </ul>
       <button type="button" class="pq-btn quiet shrink-0 my-1.5" data-expand aria-pressed="false" aria-controls="roles">Expand all</button>
@@ -121,7 +121,7 @@ const mark = urgencyMark;
     {groups.map((g) => (
       <section class="role-group sp-group" id={g.id} aria-labelledby={`h-${g.id}`} data-group-section={g.id}>
         <div class="mb-2">
-          <h2 id={`h-${g.id}`} class="font-serif font-normal text-[24px] md:text-[26px] leading-[1.15] tracking-[-0.01em]">{g.title}</h2>
+ <h2 id={`h-${g.id}`} class="font-serif font-normal text-h3">{g.title}</h2>
         </div>
         <div class="border-t-2 border-text">
           {g.people.map((p) => {
@@ -134,21 +134,21 @@ const mark = urgencyMark;
                 <summary class="role-sum grid grid-cols-12 gap-x-8 gap-y-2 py-2.5 cursor-pointer">
                   <div class="col-span-12 md:col-span-5">
                     <div class="min-w-0">
-                      <h3 class="font-serif font-normal text-[20px] md:text-[21px] leading-[1.25] tracking-[-0.01em]">{p.data.name} <span class="urg font-mono text-mono-xs tracking-[0.12em] uppercase inline-flex items-center gap-1.5 align-[3px] ml-1.5 whitespace-nowrap"><Fragment set:html={mark(p.data.urgency)} />{URGENCY[p.data.urgency].label}</span></h3>
-                      <p class="font-body-serif text-[15px] leading-[1.5] text-text-secondary mt-1"><span class="sr-only">This is for you if: </span>{p.data.who}</p>
+ <h3 class="font-serif font-normal text-h3">{p.data.name} <span class="urg font-mono text-mono-label uppercase inline-flex items-center gap-1.5 align-[3px] ml-1.5 whitespace-nowrap"><Fragment set:html={mark(p.data.urgency)} />{URGENCY[p.data.urgency].label}</span></h3>
+ <p class="font-body-serif text-small text-text-secondary mt-1"><span class="sr-only">This is for you if: </span>{p.data.who}</p>
                     </div>
                   </div>
                   <div class="col-span-12 md:col-span-7 min-w-0 md:pt-1 grid grid-cols-[minmax(0,1fr)_auto] gap-4 items-start">
-                    <p class="role-lead font-body-serif text-[17px] leading-[1.5]"><span class="sr-only">What changes for you: </span>{lead}</p>
-                    <span class="role-toggle font-mono text-mono-xs tracking-[0.12em] uppercase border border-line px-2 py-0.5 mt-1" aria-hidden="true"><span class="o">Open</span><span class="c">Close</span></span>
+ <p class="role-lead font-body-serif text-body"><span class="sr-only">What changes for you: </span>{lead}</p>
+ <span class="role-toggle font-mono text-mono-label uppercase border border-line px-2 py-0.5 mt-1" aria-hidden="true"><span class="o">Open</span><span class="c">Close</span></span>
                   </div>
                 </summary>
                 <div class="role-body grid grid-cols-12 gap-x-8 pb-8">
                   <div class="min-w-0 col-span-12 md:col-start-6 md:col-span-7">
-                    {rest && p.id !== 'holders' && <p class="font-body-serif text-[17px] leading-[1.75] mb-6">{rest}</p>}
+ {rest && p.id !== 'holders' && <p class="font-body-serif text-body mb-6">{rest}</p>}
                     {p.id === 'holders' && <ExposureBlock href={`#${p.id}-now`} class="mb-[var(--sp-figure)]" />}
                     <h4 class="pq-label mb-2" id={`${p.id}-now`}>What to do now</h4>
-                    <ul class="role-actions font-body-serif text-[17px] leading-[1.65] mb-6">
+ <ul class="role-actions font-body-serif text-body mb-6">
                       {p.data.actions.map((a) => <li>{a}</li>)}
                     </ul>
                     <h4 class="pq-label mb-3">Read more</h4>
@@ -176,8 +176,8 @@ const mark = urgencyMark;
                       <button type="button" class="pq-btn quiet" data-copy-list={p.id} data-name={p.data.name} data-actions={JSON.stringify(p.data.actions)}>Copy as checklist</button>
                     </div>
                     <div class="flex flex-col sm:flex-row sm:flex-wrap gap-x-6 gap-y-3 sm:items-center">
-                      {next && <a href={`#${next.id}`} class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">Next role: {next.data.name} &rarr;</a>}
-                      <a href="#choose" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">Back to roles &uarr;</a>
+ {next && <a href={`#${next.id}`} class="font-mono text-mono-label uppercase underline underline-offset-4">Next role: {next.data.name} &rarr;</a>}
+ <a href="#choose" class="font-mono text-mono-label uppercase underline underline-offset-4">Back to roles &uarr;</a>
                     </div>
                   </div>
                 </div>
@@ -354,7 +354,7 @@ const mark = urgencyMark;
     let ta = foot.querySelector<HTMLTextAreaElement>('textarea.copy-fallback');
     if (!ta) {
       ta = document.createElement('textarea');
-      ta.className = 'copy-fallback basis-full w-full font-mono text-mono-sm normal-case tracking-normal border border-line bg-bg text-text p-2';
+ ta.className = 'copy-fallback basis-full w-full font-mono text-mono-data normal-case tracking-normal border border-line bg-bg text-text p-2';
       ta.readOnly = true;
       ta.setAttribute('aria-label', 'Text to copy');
       foot.append(ta);

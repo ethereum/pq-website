@@ -4,19 +4,19 @@
 import { ordered, fmtDate } from '../../lib/pqai';
 const log = await ordered('log');
 const STATE: Record<string, string> = { confirmed: 'Confirmed', new: 'Added', unverified: 'Unverified' };
-const th = 'font-mono text-label font-medium tracking-[0.15em] uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary';
+const th = 'font-mono text-mono-label font-medium uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary';
 const td = 'py-3.5 px-4 border-b border-line align-top';
 ---
 <div class="overflow-x-auto fade-in">
-  <table class="w-full border-collapse font-body-serif text-[15px] min-w-[640px]">
+ <table class="w-full border-collapse font-body-serif text-small min-w-[640px]">
     <thead><tr><th scope="col" class={th}>Claim</th><th scope="col" class={th}>Source</th><th scope="col" class={th}>Checked</th><th scope="col" class={th}>State</th></tr></thead>
     <tbody>
       {log.map((l) => (
         <tr>
-          <td class={td}><span class="font-semibold">{l.data.what}</span>{l.data.note && <span class="block mt-1 text-[14px] leading-[1.5] text-text-secondary">{l.data.note}</span>}</td>
+ <td class={td}><span class="font-semibold">{l.data.what}</span>{l.data.note && <span class="block mt-1 text-small text-text-secondary">{l.data.note}</span>}</td>
           <td class={`${td} leading-[1.5]`}><a href={l.data.url} target="_blank" rel="noopener">{l.data.source}</a></td>
-          <td class={`${td} font-mono text-mono-xs uppercase whitespace-nowrap`}>{fmtDate(l.data.checked)}</td>
-          <td class={`${td} whitespace-nowrap`}><span class:list={['font-mono text-mono-xs uppercase px-1.5 py-0.5 border', l.data.state === 'confirmed' ? 'border-text' : l.data.state === 'new' ? 'border-text border-double border-[3px]' : 'border-line border-dashed text-text-secondary']}>{STATE[l.data.state]}</span></td>
+ <td class={`${td} font-mono text-mono-label uppercase whitespace-nowrap`}>{fmtDate(l.data.checked)}</td>
+ <td class={`${td} whitespace-nowrap`}><span class:list={['font-mono text-mono-label uppercase px-1.5 py-0.5 border', l.data.state === 'confirmed' ? 'border-text' : l.data.state === 'new' ? 'border-text border-double border-[3px]' : 'border-line border-dashed text-text-secondary']}>{STATE[l.data.state]}</span></td>
         </tr>
       ))}
     </tbody>

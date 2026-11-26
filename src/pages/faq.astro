@@ -44,8 +44,8 @@ const faqSchema = {
   <section class="sec" id="faq">
     <div class="wrap">
       <SectionLabel text="Frequently asked questions" />
-      <h3 class="font-mono text-[11px] font-semibold tracking-[0.15em] uppercase text-text-secondary mb-3 fade-in">Disclaimer</h3>
-      <p class="italic text-[13px] text-text-secondary leading-[1.7] mb-8 fade-in" set:html={faqDisclaimer} />
+ <h3 class="font-mono text-mono-label font-semibold uppercase text-text-secondary mb-3 fade-in">Disclaimer</h3>
+ <p class="italic text-small text-text-secondary mb-8 fade-in" set:html={faqDisclaimer} />
       <!-- Every answer in one 68ch column; the exposure figure and its text in the column to the right,
            in view as you scroll, from 1024px. Below that, it sits after the post-quantum and AI group. -->
       <div class="mb-2 fade-in"><button type="button" class="pq-btn quiet" data-faq-all aria-expanded="false" aria-controls="faq-list">Expand all</button></div>

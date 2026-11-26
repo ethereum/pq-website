@@ -168,12 +168,12 @@ const definedTermSetSchema = {
         <h1 class="hero-title font-serif font-normal leading-[0.95] tracking-[-0.02em] mb-4 fade-in">
           <span class="whitespace-nowrap">Mission PQAI</span>
         </h1>
-        <p class="font-serif text-[clamp(26px,3.2vw,48px)] leading-[1.15] tracking-[-0.01em] mb-3 fade-in">Futureproof Ethereum</p>
-        <p class="font-mono text-mono-sm font-normal tracking-[0.2em] uppercase text-text mb-6 fade-in">PQAI: post-quantum and post-AI</p>
-        <p class="font-mono text-mono-sm font-normal tracking-[0.2em] uppercase text-text-secondary mb-6 lg:mb-8 fade-in">
+ <p class="font-serif text-h2 mb-3 fade-in">Futureproof Ethereum</p>
+ <p class="font-mono text-mono-label font-normal uppercase text-text mb-6 fade-in">PQAI: post-quantum and post-AI</p>
+ <p class="font-mono text-mono-label font-normal uppercase text-text-secondary mb-6 lg:mb-8 fade-in">
           Securing the protocol for the next century and beyond.
         </p>
-        <p class="font-body-serif text-body mb-8 measure fade-in">A large enough quantum computer could forge the signatures Ethereum uses today. AI already finds software bugs faster than people can review them. <BriefChip id="pqai0" /> Moving a global network takes years, so Ethereum has started now, in public, one layer at a time.</p>
+ <p class="font-body-serif text-body mb-8 measure fade-in">A large enough quantum computer could forge the signatures Ethereum uses today. AI already finds software bugs faster than people can review them. <BriefChip id="pqai0" /> Moving a global network takes years, so Ethereum has started now, in public, one layer at a time.</p>
         <div class="flex flex-wrap gap-4 fade-in">
           <a href="/for-you/" class="pq-btn lg solid">What to do</a>
           <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
@@ -194,8 +194,7 @@ const definedTermSetSchema = {
     /* The orbit fills its five columns, and never so tall that the hero passes one screen. */
     .hero { --orbit: min(var(--c5), calc(100svh - 430px)); }
     /* Sized to the seven-column text column, so "Mission PQAI" stays on one line. */
-    .hero-title { font-size: 52px; }
-    @media (min-width: 1024px) { .hero-title { font-size: calc(var(--c7) / 6.3); } }
+    .hero-title { font-size: var(--fs-display); line-height: var(--lh-display); }
     .hero-orbit :global(.orbital-svg) { max-width: min(100%, 480px); }
     /* "No blocks stopped" sits under the drawing, not at the column's edge. */
     #before :global(.iso-readout) { width: min(100%, var(--fw)); text-align: center; }
@@ -230,18 +229,18 @@ const definedTermSetSchema = {
           {latest.map((c, k) => (
             <li class="border-b border-line fade-in">
               <a href={`/updates/#${c.id}`} data-part={`b${latest.length - 1 - k}`} data-entry={c.id} class="latest-item grid grid-cols-[72px_16px_minmax(0,1fr)] md:grid-cols-[120px_16px_minmax(0,1fr)] gap-x-4 items-baseline py-4 no-underline group">
-                <span class="font-mono text-mono-sm font-medium uppercase">{c.data.label}</span>
+ <span class="font-mono text-mono-label font-medium uppercase">{c.data.label}</span>
                 <span class="translate-y-[2px]" title={C[c.data.claim].label}><ClaimMark claim={c.data.claim} /><span class="sr-only">{C[c.data.claim].label}:</span></span>
                 <span>
-                  <span class="latest-title block font-body-serif text-[18px] leading-[1.4] font-semibold group-hover:underline underline-offset-4">{c.data.title}</span>
-                  <span class="block font-body-serif text-[15px] leading-[1.6] text-text-secondary mt-1">{firstSentence(c.data.text)}</span>
+ <span class="latest-title block font-body-serif text-body font-semibold group-hover:underline underline-offset-4">{c.data.title}</span>
+ <span class="block font-body-serif text-small text-text-secondary mt-1">{firstSentence(c.data.text)}</span>
                 </span>
               </a>
             </li>
           ))}
         </ol>
         <div class="mt-6 fade-in">
-          <a href="/updates/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">See all updates &rarr;</a>
+ <a href="/updates/" class="font-mono text-mono-label uppercase underline underline-offset-4">See all updates &rarr;</a>
         </div>
       </div>
     </div>
@@ -255,7 +254,7 @@ const definedTermSetSchema = {
       <SectionHeader label="What to do" title="What can you do?" id="h-what-to-do" tight>
         <p>Find your group to see what changes for you and what to do now.</p>
       </SectionHeader>
-      <p class="font-body-serif text-[15px] italic text-text-secondary leading-[1.7] mb-6 measure fade-in" id="holding-eth">Holding ETH? There's nothing to do today. No quantum computer known today can break Ethereum's signatures. Ignore anyone asking you to “migrate” or “register” your wallet keys.</p>
+ <p class="font-body-serif text-small italic text-text-secondary mb-6 measure fade-in" id="holding-eth">Holding ETH? There's nothing to do today. No quantum computer known today can break Ethereum's signatures. Ignore anyone asking you to “migrate” or “register” your wallet keys.</p>
       <WhatToDo />
     </div>
   </section>
@@ -266,8 +265,8 @@ const definedTermSetSchema = {
   <section class="sec" id="before" aria-labelledby="h-before">
     <div class="wrap grid grid-cols-12 gap-x-8 gap-y-12 items-start fade-in">
       <div class="col-span-12 md:col-span-5 lg:col-span-7">
-        <h2 id="h-before" class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-6">We have done this before</h2>
-        <div class="font-body-serif text-body">
+ <h2 id="h-before" class="font-serif font-normal text-h2 mb-6">We have done this before</h2>
+ <div class="font-body-serif text-body">
           <p>On 15 September 2022, Ethereum replaced its consensus engine while the chain stayed live, with no downtime and no lost funds. The same open process, with many independent teams working in public, is now upgrading Ethereum's cryptography.</p>
         </div>
       </div>
@@ -291,7 +290,7 @@ const definedTermSetSchema = {
   <style>
     /* Centred at clamp(32px, 4.5vw, 60px), balanced. 40ch makes two lines of about 38 characters at
        full size (20ch would make four); narrower screens take more lines at the clamp's minimum. */
-    .closing-line { margin: 0 auto; max-width: 40ch; text-align: center; font-size: clamp(32px, 4.5vw, 60px); line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+    .closing-line { margin: 0 auto; max-width: 40ch; text-align: center; font-size: var(--fs-h2); line-height: var(--lh-h2); text-wrap: balance; }
     /* The list item for the block under the pointer (and the reverse). */
     .latest-item.hl .latest-title { text-decoration: underline; text-underline-offset: 4px; }
   </style>

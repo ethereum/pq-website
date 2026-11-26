@@ -8,10 +8,10 @@ for (const r of routes) if (r.data.role && !roles.has(r.data.role)) throw new Er
   {routes.map((r) => (
     <div class="border-t-2 border-text pt-5 fade-in">
       <h3 class="font-mono text-[1rem] font-semibold tracking-[0.15em] uppercase mb-3">{r.data.title}</h3>
-      <p class="font-body-serif text-[16px] leading-[1.75] mb-4">{r.data.text}</p>
+ <p class="font-body-serif text-body mb-4">{r.data.text}</p>
       <ul class="list-none grid gap-2">
-        {r.data.role && <li><a href={`/for-you/#${r.data.role}`} class="font-mono text-mono-sm underline underline-offset-4">What it means for you &rarr;</a></li>}
-        {r.data.links.map((l) => <li><a href={l.url} target="_blank" rel="noopener" class="font-mono text-mono-sm underline underline-offset-4">{l.label}</a></li>)}
+ {r.data.role && <li><a href={`/for-you/#${r.data.role}`} class="font-mono text-mono-data underline underline-offset-4">What it means for you &rarr;</a></li>}
+ {r.data.links.map((l) => <li><a href={l.url} target="_blank" rel="noopener" class="font-mono text-mono-data underline underline-offset-4">{l.label}</a></li>)}
       </ul>
     </div>
   ))}

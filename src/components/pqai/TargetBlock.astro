@@ -8,14 +8,14 @@ const { years } = Astro.props;
 const facts = await ordered('target');
 ---
 <div class="grid grid-cols-12 gap-x-8 gap-y-8 border-t border-line pt-6 fade-in">
-  <div class="col-span-12 md:col-span-5 font-serif text-[clamp(88px,14vw,168px)] leading-[1] tracking-[-0.03em]" aria-hidden="true">
+ <div class="col-span-12 md:col-span-5 font-serif text-display" aria-hidden="true">
     {years.map((y, i) => <div class:list={{ 'text-text-secondary': i > 0 }}>{y}</div>)}
   </div>
   <dl class="col-span-12 md:col-span-7 grid gap-5">
     {facts.map((f) => (
       <div>
-        <dt class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-1">{f.data.term}</dt>
-        <dd class="font-body-serif text-[16px] leading-[1.7]">{f.data.text}</dd>
+ <dt class="font-mono text-mono-label font-medium uppercase text-text-secondary mb-1">{f.data.term}</dt>
+ <dd class="font-body-serif text-body">{f.data.text}</dd>
         {f.data.refs.length > 0 && <dd class="mt-2 flex flex-wrap gap-3">{f.data.refs.map((id) => <BriefChip id={id} />)}</dd>}
       </div>
     ))}
