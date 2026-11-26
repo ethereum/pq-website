@@ -123,7 +123,7 @@ Post-quantum milestones on strawmap.org, updated 20 Nov 2026:
 
 ${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).join('\n')}
 
-## Protocol Layers
+## Protocol layers
 
 ### Execution Layer
 Enabling quantum-safe authentication through account abstraction and a vector math precompile. Gradual, opt-in migration without a flag day.
@@ -190,7 +190,7 @@ ${OVERVIEW_NOTE}
 
 ---
 
-## Protocol Layers
+## Protocol layers
 
 ### Execution Layer
 

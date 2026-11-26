@@ -1,4 +1,4 @@
-// The original Overview and Protocol Layers text on /transition/, shared by the page and the llms files
+// The original Overview and Protocol layers text on /transition/, shared by the page and the llms files
 // (src/lib/llms.ts) so they never drift. The text is protected (scripts/copy-protected.mjs keeps its own
 // copy to check against): change it only on the PQ team's request.
 

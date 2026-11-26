@@ -14,7 +14,7 @@ top to bottom for the rest.
 - **Suggest only:** protected content and the explainer drafts. Write the suggestions in
   `content-review/suggestions.md` (current text, suggested text, rule broken) and leave the text alone.
   - Protected content: the 14 original FAQ answers, the FAQ disclaimer, the original tagline, the
-    original Overview and Protocol Layers text, and `/cambridge/`.
+    original Overview and Protocol layers text, and `/cambridge/`.
   - The explainer drafts (`/learn/frame-transactions/`, `/learn/leanvm/`) belong to their author.
 - **Attributed positions and quotes** stay faithful to their sources. Fix punctuation and the patterns
   below, never the meaning.
@@ -40,6 +40,10 @@ top to bottom for the rest.
    use the acronym.
    - Before: "EIP-8141 removes all three rules." (first use on the page)
    - After: "Ethereum Improvement Proposal (EIP) 8141 removes all three rules."
+   - In summaries (the home TL;DR, cards, teasers), explain an acronym by what it does, with the
+     acronym in brackets. Spell it out in full on the page that covers it.
+     Before: "the Elliptic Curve Digital Signature Algorithm (ECDSA) for accounts"
+     After: "the signatures on accounts (ECDSA)" (spelled out in full on /transition/)
 6. **Headings in sentence case, with no trailing full stop.** Keep question marks.
    - Before: "The record." / "One Published Target." After: "The record" / "One published target".
    - Kept: "What can you do?"

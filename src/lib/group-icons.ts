@@ -1,8 +1,8 @@
 // The six reader groups as small isometric objects: the icons on the /for-you/ picker and the homepage
 // "What can you do?" grid (an inline SVG sprite, one <symbol> per group), and the six stations of the
 // /for-you/ header figure (the same objects in world units, at station scale).
-//   Use: the account cabinet with a key sheet in its slot (lit: the key sheet, rises on hover).
-//   Build: two stacked blocks and a third hovering above (lit: the hovering block, lowers on hover).
+//   Use: the account cabinet with a large key sheet in its slot (lit: the key sheet, rises on hover).
+//   Build: two stacked blocks and a third hovering above (lit: the hovering block, solid --text at rest, lowers on hover).
 //   Run: two rack units stacked (lit: an indicator square on the top unit's front face).
 //   Hold keys for others: a vault box with a round dial on its front face (lit: the dial).
 //   Study or secure: a block under the inspection gantry from /updates/ (lit: the crossbar).
@@ -10,10 +10,12 @@
 // Drawing rules (round 7, scaled for icons): 30-degree isometric, light from the top left; silhouette
 // 1.25px and inner edges 1px in --text; top faces --bg, left faces a vertical hatch and right faces a
 // dot grid at a 4px pitch in --text-secondary; no floor lattice; a hatched contact shadow only under a
-// floating part. All six share one scale and one baseline, left-aligned in a 56 x 56 box.
+// floating part. Each drawing is cropped to its own bounds and scaled so its larger side fills 90% of
+// the 56 x 56 box, flush left and on one baseline. Scaling the geometry, not the viewBox, keeps the 4px pattern pitch and the
+// line weights the same on all six.
 // Hover runs on inherited custom properties, since selectors cannot reach into a <use>: the card sets
 // --gi-lift: 1 (a 3px move along z for Use, Build and Follow, over 200ms) and --gi-on: 1 (the lit
-// part's fill from --text-secondary to --text, over 120ms, for all six). Reduced motion keeps --gi-lift
+// part's fill from --text-secondary to --text, over 120ms, for all six; Build's block stays --text). Reduced motion keeps --gi-lift
 // at 0, so only the fill changes. The CSS is in global.css.
 import { box, face, line, iso, hull, circleXZ, type Face, type V3, type Pt } from './iso';
 import { cabinet } from './iso-objects';
@@ -26,7 +28,8 @@ const gap = 0.45; // between a floating part and what is under it
 export function groupObject(id: GroupId, x = 0, y = 0): Obj {
   switch (id) {
     case 'use': {
-      const w = 2.6, d = 2, h = 2.2, kw = 1.1, kh = 0.85, t = 0.12;
+      // A large key sheet standing well clear of the top, so Use does not read as Run's stacked units.
+      const w = 2.6, d = 2, h = 2.2, kw = 2.1, kh = 2, t = 0.18;
       const kx = x + (w - kw) / 2, ky = y + d / 2 - t / 2;
       return { base: cabinet(x, y, 0, w, d, h, 3, true), lit: [...box(kx, ky, h - 0.25, kw, t, kh)], move: -1 };
     }
@@ -85,7 +88,7 @@ export function groupObject(id: GroupId, x = 0, y = 0): Obj {
 export const GROUP_IDS: GroupId[] = ['use', 'build', 'run', 'keys', 'study', 'follow'];
 
 // ---- The sprite ----
-const BOX = 56, PAD = 1.5; // px; every object sits on one baseline at the bottom, flush left
+const BOX = 56, FILL = 0.9; // px; each drawing's larger side fills 90% of the box
 const pts = (o: Obj) => [...o.base, ...o.lit].flatMap((f) => (f.d.match(/-?\d*\.?\d+/g) ?? []).length ? pathPts(f.d) : []);
 /** Absolute points of the kit's compact path data (M, then relative l, z). */
 function pathPts(d: string): Pt[] {
@@ -103,15 +106,18 @@ const bounds = Object.fromEntries(GROUP_IDS.map((id) => {
   const p = pts(OBJS[id]);
   return [id, [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1]))]];
 })) as Record<GroupId, number[]>;
-/** One scale for all six: the largest object fits the box. */
-const S = Math.min(...GROUP_IDS.map((id) => { const [x0, y0, x1, y1] = bounds[id]; return Math.min((BOX - 2 * PAD) / (x1 - x0), (BOX - 2 * PAD) / (y1 - y0)); }));
+/** Per group: its own scale, so the larger side of its bounds fills FILL of the box. */
+const scale = (id: GroupId) => { const [x0, y0, x1, y1] = bounds[id]; return (BOX * FILL) / Math.max(x1 - x0, y1 - y0); };
 
 const r1 = (n: number) => Math.round(n * 2) / 2; // half-pixel grid
 const fmt = (n: number) => String(r1(n));
 /** Re-project a face's path into icon pixels for this group. */
 function px(d: string, id: GroupId) {
-  const [x0, , , y1] = bounds[id];
-  const tx = (x: number) => (x - x0) * S + PAD, ty = (y: number) => BOX - PAD - (y1 - y) * S;
+  const [x0, y0, x1, y1] = bounds[id], S = scale(id);
+  // Flush left with the card text and on one baseline: 1px in from the left, the margin at the bottom
+  // equal to the one at the top of the tallest drawing.
+  const ox = 1, oy = BOX - (BOX * (1 - FILL)) / 2 - (y1 - y0) * S;
+  const tx = (x: number) => (x - x0) * S + ox, ty = (y: number) => (y - y0) * S + oy;
   return d.split('M').filter(Boolean).map((seg) => {
     const closed = /z\s*$/.test(seg);
     const p = pathPts('M' + seg);
@@ -130,6 +136,8 @@ const STYLE: Partial<Record<Face['k'], string>> = {
 };
 // The lit part: solid in the lit fill (--text-secondary at rest, --text on hover); its inner edges in --bg.
 const LIT = 'fill:var(--gi-fill);stroke:var(--bg);stroke-width:1';
+// Build's hovering block is solid --text at rest as well.
+const SOLID_LIT: Partial<Record<GroupId, string>> = { build: 'var(--text)' };
 const LITSIL = 'fill:none;stroke:var(--gi-fill);stroke-width:1.25;stroke-linejoin:round';
 const path = (d: string, style: string) => `<path d="${d}" style="${style}" vector-effect="non-scaling-stroke"/>`;
 
@@ -141,7 +149,7 @@ function symbol(id: GroupId) {
   // Lift: 3px along the isometric vertical, up (-1) or down (1), while the card sets --gi-lift to 1.
   const move = o.move ? `translate:0 calc(var(--gi-lift,0) * ${o.move * 3}px);transition:translate .2s cubic-bezier(.2,.7,.2,1);` : '';
   // The lit fill follows --gi-on (0 to 1, a registered number the card animates over 120ms).
-  return `<symbol id="gi-${id}" viewBox="0 0 ${BOX} ${BOX}">${base}${shadow}<g class="gi-lit" style="${move}--gi-fill:color-mix(in srgb,var(--text) calc(var(--gi-on,0) * 100%),var(--text-secondary))">${lit}</g></symbol>`;
+  return `<symbol id="gi-${id}" viewBox="0 0 ${BOX} ${BOX}" style="overflow:visible">${base}${shadow}<g class="gi-lit" style="${move}--gi-fill:${SOLID_LIT[id] ?? 'color-mix(in srgb,var(--text) calc(var(--gi-on,0) * 100%),var(--text-secondary))'}">${lit}</g></symbol>`;
 }
 
 /** The sprite: patterns and the six symbols, once per page. */
