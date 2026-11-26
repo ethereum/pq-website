@@ -27,6 +27,11 @@ const items = (await getCollection('tldr')).sort((a, b) => a.data.order - b.data
 <style>
   /* 64px from a vignette to the next row's rule (the row's own 24px padding included). */
   .tldr-fig { width: 100%; max-width: 260px; min-width: 240px; margin-bottom: calc(var(--sp-figure) - 24px); }
+  /* The vignettes' readouts (the target's two dates, the two tracks, a gate's number and name) are
+     longer than the drawing is wide: they run on one line across the free column beside or under it.
+     At phone width the tracking tightens so the longest still fits on one line. */
+  .tldr-fig :global(.iso-readout) { width: max-content; max-width: calc(100vw - 32px); }
+  @media (max-width: 479px) { .tldr-fig :global(.iso-readout) { letter-spacing: 0.04em; } }
   /* From 1024px: a 2 x 2 grid of equal cells, 1px --line rules between them and no boxes. Each cell
      stacks the vignette (size S, top left), the label, the headline, the text and the link; the two
      cells of a row stretch to the same height. Below 1024px the stacked rows stay as they were. */

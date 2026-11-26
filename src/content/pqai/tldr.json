@@ -13,7 +13,7 @@
     "order": 1,
     "heading": "Where it stands",
     "statement": "The first post-quantum pieces are entering fork scope. The consensus design is still open.",
-    "text": "As of 23 November 2026, Frame transactions are scheduled for Hegotá. Client teams are weighing how much else the fork should carry, and the consensus calls are deciding where inclusion lists (FOCIL) fit. Post-quantum (PQ) key registration is proposed. The consensus design and the account signature scheme are both still open.",
+    "text": "As of 23 November 2026, Frame transactions are scheduled for Hegotá. Client teams are weighing how much else the fork should carry, and the consensus calls are deciding where inclusion lists (FOCIL) fit. Validator post-quantum (PQ) key registration (EIP-8483) is proposed, for validators, not user wallets. The consensus design and the account signature scheme are both still open.",
     "linkLabel": "Updates",
     "href": "/updates/"
   },

@@ -1,106 +1,80 @@
 ---
-// The homepage timeline: one line, two scales joined at today.
-//   So far (left, about 55%): from the first record entry to the build date, to scale. Entries with a
-//   `key` label in chronology.json are marked and labeled; the rest are small ticks.
-//   Ahead (right, about 45%): the dated events still to come (events.json), then the scheduled
-//   checkpoints from the record, then a dotted undated stretch with the target (Dec 2028) on it, ending
-//   at the EF's internal deadline (Dec 2029). Both come from dates.json (states Target and Deadline).
-// Everything is read at build time, so a date that passes moves into "So far" on the next build. Between
-// builds, an "Ahead" item whose start has passed shows "Held" or "Time passed; outcome not yet
-// confirmed" under its label (src/lib/event-time.ts, recomputed in the browser on load).
-// Labels alternate above and below the line; a small script moves a label to a second row if it would
-// touch its neighbor. Below 1024px the same data is a vertical list in two groups.
+// The homepage timeline: milestones only, on one line with two scales joined at today.
+//   So far (left, about 55%): from the first milestone to today, to scale.
+//   Ahead (right, about 45%): the dated milestones still to come, then a dotted undated stretch with the
+//   target (Dec 2028) on it, ending at the EF's internal deadline (Dec 2029).
+// The milestones are the dates.json entries with a `hero` field. Calls (ACDE, ACDC, PQTS) and client
+// deadlines are not on it: they are on /roadmap/ ("What is scheduled next") and /events/.
+// "Today" is placed in the browser on load (the build's date is the fallback), and the "So far" points
+// are rescaled to it. The footer's "Last updated" stays the research date.
+// Labels alternate above and below the line; a small script moves a label to another row if it would
+// touch its neighbor. Below 1024px, or when labels would still touch, the same data is a vertical list.
 import ClaimMark from './ClaimMark.astro';
-import WhenState from './WhenState.astro';
-import { ordered, isoFromWhen, fmtDate, BUILD_NOW, BUILD_TODAY } from '../../lib/pqai';
-import { timeState, timeAttrs, type Timed } from '../../lib/event-time';
+import { ordered, fmtDate, BUILD_TODAY } from '../../lib/pqai';
 import { ETH_LINE } from '../../lib/glyphs';
 
 const today = BUILD_TODAY;
-// Passed: its start time has gone by (or, without one, its date is today or earlier).
-const gone = (d: string, t: Timed) => (t.start ? timeState(t, BUILD_NOW) !== 'upcoming' : d <= today);
-const chronology = await ordered('chronology');
-const events = await ordered('events');
 const dates = await ordered('dates');
 
-type Point = { date: string; when: string; label?: string; claim: string; timed?: Timed };
-const short = (when: string) => when.replace(/^About /, 'About ').replace(/ \d{4}$/, '');
-
-// So far: every record entry on or before today, plus dated events that have passed and have no entry.
-const past: Point[] = chronology
-  .filter((c) => gone(c.data.date, c.data))
-  .map((c) => ({ date: c.data.date, when: c.data.label, label: c.data.key, claim: c.data.claim }));
-for (const e of events) {
-  const d = isoFromWhen(e.data.when);
-  if (d && gone(d, e.data) && !past.some((p) => p.date === d)) past.push({ date: d, when: short(e.data.when), claim: 'session' });
-}
-past.sort((a, b) => a.date.localeCompare(b.date));
-
-// Ahead: dated events still to come, then record checkpoints on other dates.
-const ahead: Point[] = events
-  .map((e) => ({ e, d: isoFromWhen(e.data.when) }))
-  .filter(({ e, d }) => d && !gone(d, e.data) && e.data.state !== 'Held')
-  .map(({ e, d }) => ({ date: d!, when: short(e.data.when), label: e.data.short ?? e.data.title, claim: 'checkpoint', timed: e.data }));
-for (const c of chronology) {
-  if (!gone(c.data.date, c.data) && c.data.key && !ahead.some((a) => a.date === c.data.date)) ahead.push({ date: c.data.date, when: c.data.label, label: c.data.key, claim: c.data.claim, timed: c.data });
-}
-ahead.sort((a, b) => a.date.localeCompare(b.date));
+type Point = { date: string; when: string; label: string; claim: string };
+const milestones: (Point & { end: boolean })[] = dates
+  .filter((d) => d.data.hero)
+  .map((d) => ({ date: d.data.hero!.date, when: d.data.hero!.when, label: d.data.hero!.label, claim: d.data.hero!.claim ?? d.data.claim, end: d.data.state === 'Target' || d.data.state === 'Deadline' }))
+  .sort((a, b) => a.date.localeCompare(b.date));
+const ends = milestones.filter((m) => m.end);
+const past = milestones.filter((m) => !m.end && m.date <= today);
+const ahead = milestones.filter((m) => !m.end && m.date > today);
 // The end of the line: the last of the Target and Deadline dates; any earlier one sits on the undated stretch.
-const ends = dates.filter((d) => d.data.state === 'Target' || d.data.state === 'Deadline').map((d) => d.data);
 const target = ends[ends.length - 1];
 const onUndated = ends.slice(0, -1);
 
 // Positions, in % of the line's width.
 const SPLIT = 55;
 const t0 = Date.parse(past[0].date);
-const tNow = Date.parse(today);
-const xPast = (d: string) => ((Date.parse(d) - t0) / Math.max(1, tNow - t0)) * SPLIT;
+const xPast = (d: string) => ((Date.parse(d) - t0) / Math.max(1, Date.parse(today) - t0)) * SPLIT;
 const A0 = SPLIT + 4.5;
-const A1 = 80;
+const A1 = 70;
 const xAhead = (i: number) => (ahead.length > 1 ? A0 + (i * (A1 - A0)) / (ahead.length - 1) : A0);
-const UNDATED = [A1 + 2.5, 97];
+const UNDATED = [(ahead.length ? xAhead(ahead.length - 1) : A0) + 12, 97];
 // Points on the undated stretch (the Dec 2028 target), evenly between its middle and its end.
 const xOn = (i: number) => 91 + (i * 4) / Math.max(1, onUndated.length);
-const undatedMid = onUndated.length ? (UNDATED[0] + 89) / 2 : (UNDATED[0] + UNDATED[1]) / 2;
 const todayLabel = `Today, ${fmtDate(today)}`;
 
-type Label = { x: number; date: string; text: string; align: 'start' | 'end' | 'center'; pin: boolean; timed?: Timed };
+type Label = { x: number; date: string; text: string; align: 'start' | 'end'; pin: boolean; d?: string; today?: boolean };
 const labels: Label[] = [
-  ...past.filter((p) => p.label).map((p) => ({ x: xPast(p.date), date: p.when, text: p.label!, align: 'start' as const, pin: true })),
-  { x: SPLIT, date: todayLabel, text: '', align: 'start', pin: false },
-  ...ahead.map((a, i) => ({ x: xAhead(i), date: a.when, text: a.label!, align: 'start' as const, pin: true, timed: a.timed })),
-  { x: undatedMid, date: '', text: 'Undated: forks and gates', align: 'center', pin: false },
-  ...onUndated.map((t, i) => ({ x: xOn(i), date: t.when, text: t.key ?? t.text, align: 'end' as const, pin: true })),
-  { x: 100, date: target.when, text: target.key ?? target.text, align: 'end', pin: true },
+  ...past.map((p) => ({ x: xPast(p.date), date: p.when, text: p.label, align: 'start' as const, pin: true, d: p.date })),
+  { x: SPLIT, date: todayLabel, text: '', align: 'start', pin: false, today: true },
+  ...ahead.map((a, i) => ({ x: xAhead(i), date: a.when, text: a.label, align: 'start' as const, pin: true })),
+  ...onUndated.map((t, i) => ({ x: xOn(i), date: t.when, text: t.label, align: 'end' as const, pin: true })),
+  { x: 100, date: target.when, text: target.label, align: 'end', pin: true },
 ];
 
 const ariaLabel = [
-  `Timeline. So far, to scale from ${fmtDate(past[0].date)} to today, ${fmtDate(today)}:`,
-  past.filter((p) => p.label).map((p) => `${p.when}, ${p.label}`).join('; ') + '.',
+  `Timeline of milestones. So far, to scale from ${fmtDate(past[0].date)} to today:`,
+  past.map((p) => `${p.when}, ${p.label}`).join('; ') + '.',
   'Ahead:',
-  ahead.map((a) => `${a.when}, ${a.label}`).join('; ') + '.',
-  `Then undated forks and gates${onUndated.map((t) => `, with ${t.when}, ${t.key ?? t.text}`).join('')}, ending at ${target.when}, ${target.key ?? target.text}.`,
+  [...ahead, ...onUndated].map((a) => `${a.when}, ${a.label}`).join('; ') + ',',
+  `then undated forks and gates, ending at ${target.when}, ${target.label}.`,
 ].join(' ');
 ---
 
-<div class="tl pq-draw" role="img" aria-label={ariaLabel} data-tl>
+<div class="tl pq-draw" role="img" aria-label={ariaLabel} data-tl data-t0={past[0].date} data-split={SPLIT}>
   <span class="tl-head" style="left:0">So far</span>
   <span class="tl-head" style={`left:${A0 - 1.5}%`}>Ahead</span>
   <div class="tl-seg past" style={`left:0;width:${SPLIT}%`}></div>
   <div class="tl-seg near" style={`left:${SPLIT + 1.8}%;width:${UNDATED[0] - SPLIT - 1.8}%`}></div>
   <div class="tl-seg undated" style={`left:${UNDATED[0]}%;width:${UNDATED[1] - UNDATED[0]}%`}></div>
-  {past.filter((p) => !p.label).map((p) => <span class="tl-tick" style={`left:${xPast(p.date)}%`}></span>)}
   <span class="tl-today" style={`left:${SPLIT}%`}></span>
   <span class="tl-break" style={`left:calc(${SPLIT}% + 10px)`} aria-hidden="true">//</span>
-  {past.filter((p) => p.label).map((p) => <span class="tl-mk" style={`left:${xPast(p.date)}%`}><ClaimMark claim={p.claim} /></span>)}
+  {past.map((p) => <span class="tl-mk" data-d={p.date} style={`left:${xPast(p.date)}%`}><ClaimMark claim={p.claim} /></span>)}
   {ahead.map((a, i) => <span class="tl-mk" style={`left:${xAhead(i)}%`}><ClaimMark claim={a.claim} /></span>)}
   {onUndated.map((t, i) => <span class="tl-mk" style={`left:${xOn(i)}%`}><ClaimMark claim={t.claim} /></span>)}
   <span class="tl-mk eth" style="left:100%"><svg viewBox="0 0 256 417" aria-hidden="true" set:html={ETH_LINE} /></span>
   {labels.map((l, i) => (
     <>
-      {l.pin && <span class="tl-pin" data-pin={i} style={`left:${l.x}%`}></span>}
-      <span class:list={['tl-lab', `al-${l.align}`, i % 2 ? 'b1' : 'a1']} data-lab={i} data-x={l.x} data-align={l.align} style={`left:${l.x}%`} {...(l.timed?.start ? timeAttrs(l.timed, '') : {})}>
-        {l.date && <b>{l.date}</b>}{l.text}{l.timed?.start && <WhenState class="tl-when" item={l.timed} base="" />}
+      {l.pin && <span class="tl-pin" data-pin={i} data-d={l.d} style={`left:${l.x}%`}></span>}
+      <span class:list={['tl-lab', `al-${l.align}`, i % 2 ? 'b1' : 'a1']} data-lab={i} data-x={l.x} data-d={l.d} data-align={l.align} data-milestone={l.today ? 'today' : l.date} style={`left:${l.x}%`}>
+        {l.date && <b data-today={l.today ? '' : undefined}>{l.date}</b>}{l.text}
       </span>
     </>
   ))}
@@ -110,17 +84,16 @@ const ariaLabel = [
   <div>
     <p class="tl-list-h">So far</p>
     <ul>
-      {past.filter((p) => p.label).map((p) => <li><ClaimMark claim={p.claim} /><span><b>{p.when}</b> {p.label}</span></li>)}
-      <li class="now"><span class="dot"></span><span><b>{todayLabel}</b></span></li>
+      {past.map((p) => <li data-milestone={p.when}><ClaimMark claim={p.claim} /><span><b>{p.when}</b> {p.label}</span></li>)}
+      <li class="now" data-milestone="today"><span class="dot"></span><span><b data-today>{todayLabel}</b></span></li>
     </ul>
   </div>
   <div>
     <p class="tl-list-h">Ahead</p>
     <ul>
-      {ahead.map((a) => <li {...(a.timed?.start ? timeAttrs(a.timed, '') : {})}><ClaimMark claim={a.claim} /><span><b>{a.when}</b> {a.label}{a.timed?.start && <WhenState class="tl-when" item={a.timed} base="" />}</span></li>)}
-      <li class="undated"><span class="dots"></span><span>Undated: forks and gates</span></li>
-      {onUndated.map((t) => <li><ClaimMark claim={t.claim} /><span><b>{t.when}</b> {t.key ?? t.text}</span></li>)}
-      <li><svg class="eth-sm" viewBox="0 0 256 417" aria-hidden="true" set:html={ETH_LINE} /><span><b>{target.when}</b> {target.key ?? target.text}</span></li>
+      {ahead.map((a) => <li data-milestone={a.when}><ClaimMark claim={a.claim} /><span><b>{a.when}</b> {a.label}</span></li>)}
+      {onUndated.map((t) => <li data-milestone={t.when}><ClaimMark claim={t.claim} /><span><b>{t.when}</b> {t.label}</span></li>)}
+      <li data-milestone={target.when}><svg class="eth-sm" viewBox="0 0 256 417" aria-hidden="true" set:html={ETH_LINE} /><span><b>{target.when}</b> {target.label}</span></li>
     </ul>
   </div>
 </div>
@@ -133,7 +106,6 @@ const ariaLabel = [
   .tl-seg.past { height: 2px; margin-top: -1px; background: var(--text); transform-origin: left; animation: tl-grow 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
   .tl-seg.near { height: 1px; background: repeating-linear-gradient(90deg, var(--text) 0 6px, transparent 6px 11px); animation: tl-fade 0.4s 0.8s both; }
   .tl-seg.undated { height: 1px; background: repeating-linear-gradient(90deg, var(--text) 0 1.5px, transparent 1.5px 6px); animation: tl-fade 0.4s 1s both; }
-  .tl-tick { position: absolute; top: calc(var(--line) - 5px); height: 10px; border-left: 1px solid var(--text); }
   .tl-today { position: absolute; top: calc(var(--line) - 18px); height: 36px; border-left: 1px solid var(--text); animation: tl-fade 0.3s 0.8s both; }
   .tl-break { position: absolute; top: var(--line); transform: translate(-50%, -52%); padding: 0 3px; background: var(--bg); font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: -0.1em; line-height: 1; color: var(--text); }
   .tl-mk { position: absolute; top: var(--line); transform: translate(-50%, -50%); display: grid; place-items: center; width: 16px; height: 16px; background: var(--bg); animation: tl-pop 0.35s 0.6s both; }
@@ -145,17 +117,11 @@ const ariaLabel = [
   .tl-lab b { display: block; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text); margin-bottom: 1px; }
   .tl-lab.al-start { transform: translateX(-6px); }
   .tl-lab.al-end { transform: translateX(-100%); text-align: right; }
-  .tl-lab.al-center { transform: translateX(-50%); font-style: italic; }
   .tl-lab.a1 { bottom: calc(100% - var(--line) + 24px); }
   .tl-lab.a2 { bottom: calc(100% - var(--line) + 24px + var(--row)); }
   .tl-lab.b1 { top: calc(var(--line) + 24px); }
   .tl-lab.b2 { top: calc(var(--line) + 24px + var(--row)); }
   .tl-list { display: none; }
-  /* A passed "Ahead" item: its state on its own line, small. Empty while it is still to come. */
-  .tl :global(.tl-when), .tl-list :global(.tl-when) { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); }
-  /* On the line, the state wraps under its label instead of widening it. */
-  .tl :global(.tl-when) { white-space: normal; width: 15em; line-height: 1.3; margin-top: 2px; }
-  :global(.tl-when:empty) { display: none !important; }
   .tl-list-h { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 8px; }
   .tl-list ul { list-style: none; display: grid; gap: 8px; margin: 0 0 20px; }
   .tl-list li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.45; color: var(--text-secondary); }
@@ -163,7 +129,6 @@ const ariaLabel = [
   .tl-list :global(svg) { width: 12px; height: 12px; margin-top: 5px; }
   .tl-list .eth-sm { width: 12px; height: 19px; margin-top: 2px; }
   .tl-list .dot { width: 1px; height: 16px; margin: 2px 0 0 6px; border-left: 1px solid var(--text); }
-  .tl-list .dots { height: 1px; width: 14px; margin-top: 11px; background: repeating-linear-gradient(90deg, var(--text) 0 1.5px, transparent 1.5px 4px); }
   @keyframes tl-grow { from { transform: scaleX(0); } }
   @keyframes tl-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } }
   @keyframes tl-fade { from { opacity: 0; } }
@@ -183,7 +148,7 @@ const ariaLabel = [
   // Place labels so none overlap: walk them left to right and give each the first row, in the order
   // natural side, other side, natural side further out, other side further out, whose last label ends
   // before this one starts. Pins stretch from the line to the label.
-  // Then check every pair of label boxes (and the line's own marks are below them). If any two still
+  // Then check every pair of label boxes. If any two still
   // touch, or a label has no free row, the timeline gives way to the vertical list at this width
   // (.crowded); below 1024px the list always shows.
   const GAP = 14;
@@ -228,13 +193,30 @@ const ariaLabel = [
     tl.classList.toggle('crowded', clash);
     list?.setAttribute('aria-hidden', String(!clash && getComputedStyle(tl).display !== 'none'));
   }
+  // Today, from the browser's clock: the label, and the "So far" points rescaled from the first
+  // milestone to it. The build placed them for the build's date.
+  function today(tl: HTMLElement, list: HTMLElement | null) {
+    const now = Date.now();
+    const iso = new Date(now).toISOString().slice(0, 10);
+    const text = `Today, ${new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
+    [tl, list].forEach((root) => root?.querySelectorAll<HTMLElement>('[data-today]').forEach((b) => { b.textContent = text; }));
+    const t0 = Date.parse(tl.dataset.t0 ?? '');
+    const split = Number(tl.dataset.split);
+    const tNow = Date.parse(iso);
+    if (!(tNow > t0)) return;
+    tl.querySelectorAll<HTMLElement>('[data-d]').forEach((el) => {
+      const x = Math.min(split, ((Date.parse(el.dataset.d!) - t0) / (tNow - t0)) * split);
+      el.style.left = `${x}%`;
+      if (el.dataset.x) el.dataset.x = String(x);
+    });
+  }
   document.querySelectorAll<HTMLElement>('[data-tl]').forEach((tl) => {
     const list = tl.nextElementSibling?.classList.contains('tl-list') ? (tl.nextElementSibling as HTMLElement) : null;
+    today(tl, list);
     const run = () => place(tl, list);
     run();
     document.fonts?.ready.then(run);
     // Watch the parent: a crowded timeline is hidden, so it cannot report its own width.
     new ResizeObserver(run).observe(tl.parentElement ?? tl);
-    document.addEventListener('when:applied', run);
   });
 </script>

@@ -47,12 +47,12 @@
     "order": 4,
     "when": "26 Nov 2026",
     "state": "Scheduled",
-    "title": "ACDC",
-    "short": "Consensus call",
-    "text": "All Core Devs Consensus (ACDC). The decision on fork-choice enforced inclusion lists (FOCIL) continues here.",
-    "url": "https://github.com/ethereum/pm/issues",
+    "title": "ACDC #192",
+    "short": "ACDC #192",
+    "text": "All Core Devs Consensus (ACDC) #192, 14:00 UTC. The decision on fork-choice enforced inclusion lists (FOCIL) continues here.",
+    "url": "https://github.com/ethereum/pm/issues/2305",
     "ref": "acde249",
-    "start": "2026-11-26"
+    "start": "2026-11-26T14:00:00Z"
   },
   {
     "id": "event-6",
