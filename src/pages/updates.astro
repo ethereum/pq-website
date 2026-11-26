@@ -33,7 +33,7 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
   ]}
 >
   <PageHeader page="updates">
-    {!posts.length && <p class="font-body-serif text-[16px] leading-[1.6] text-text-secondary mt-5 measure">The first PQAI post will appear on the <a href="https://blog.ethereum.org" target="_blank" rel="noopener" class="underline underline-offset-4">Ethereum Foundation blog</a>, and this page will list it.</p>}
+ {!posts.length && <p class="font-body-serif text-body text-text-secondary mt-5 measure">The first PQAI post will appear on the <a href="https://blog.ethereum.org" target="_blank" rel="noopener" class="underline underline-offset-4">Ethereum Foundation blog</a>, and this page will list it.</p>}
   </PageHeader>
 
   <!-- Official announcements: shown once the first post exists; until then, a note under the page lead. -->
@@ -47,14 +47,14 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
           {posts.map((p) => (
             <li class="border-b border-line fade-in">
               <a href={p.url} target="_blank" rel="noopener" class="grid grid-cols-[72px_minmax(0,1fr)] md:grid-cols-[120px_minmax(0,1fr)_auto] gap-x-4 gap-y-1 items-baseline py-4 no-underline group">
-                <span class="font-mono text-mono-sm font-medium uppercase">{p.n !== null ? `#${p.n}` : 'PQAI'}</span>
-                <span class="font-body-serif text-[18px] leading-[1.4] font-semibold group-hover:underline underline-offset-4"><span data-work-title>{p.title}</span><span aria-hidden="true"> &nearr;</span></span>
-                <span class="font-mono text-mono-xs tracking-[0.1em] uppercase text-text-secondary col-start-2 md:col-start-auto">{fmtDate(p.date)}</span>
+ <span class="font-mono text-mono-label font-medium uppercase">{p.n !== null ? `#${p.n}` : 'PQAI'}</span>
+ <span class="font-body-serif text-body font-semibold group-hover:underline underline-offset-4"><span data-work-title>{p.title}</span><span aria-hidden="true"> &nearr;</span></span>
+ <span class="font-mono text-mono-label uppercase text-text-secondary col-start-2 md:col-start-auto">{fmtDate(p.date)}</span>
               </a>
             </li>
           ))}
         </ol>
-      <p class="font-body-serif text-[16px] leading-[1.6] text-text-secondary mt-5 measure fade-in">The series name comes from pqai, a term coined by Ethlabs. <BriefChip id="pqai0" /> <BriefChip id="pqai27" /></p>
+ <p class="font-body-serif text-body text-text-secondary mt-5 measure fade-in">The series name comes from pqai, a term coined by Ethlabs. <BriefChip id="pqai0" /> <BriefChip id="pqai27" /></p>
     </div>
   </section>
 
@@ -69,7 +69,7 @@ const range = `${fmtDate(past[0].data.date, 'long').replace(/ \d{4}$/, '')} to $
       </SectionHeader>
 
       <details class="pq-disclosure mb-8 fade-in">
-        <summary class="font-mono text-label font-medium tracking-[0.15em] uppercase">How to read this</summary>
+ <summary class="font-mono text-mono-label font-medium uppercase">How to read this</summary>
         <div class="mt-4"><ClaimKey /></div>
       </details>
       <DensityStrip caption={`Drawn to scale. ${late} of the ${past.length} entries so far fall on or after Devcon, 3 November.`} />

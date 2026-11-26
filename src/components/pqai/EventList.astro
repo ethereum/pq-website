@@ -15,13 +15,13 @@ const ext = (u: string) => !own(u).startsWith('/');
 <ul class="list-none border-t-2 border-text" data-when-group={Astro.props.next ? 'next' : undefined}>
   {events.map((e, i) => (
     <li {...timeAttrs(e.data, e.data.state)} class="grid gap-x-6 gap-y-2 py-5 border-b border-line md:grid-cols-[150px_90px_minmax(0,1fr)_auto] items-baseline fade-in">
-      <span class="font-mono text-mono-sm font-medium uppercase">{e.data.when}</span>
-      <WhenState class="when-state font-mono text-mono-xs uppercase text-text-secondary" item={e.data} base={e.data.state} next={i === nx} />
+ <span class="font-mono text-mono-label font-medium uppercase">{e.data.when}</span>
+ <WhenState class="when-state font-mono text-mono-label uppercase text-text-secondary" item={e.data} base={e.data.state} next={i === nx} />
       <div>
         {e.data.forkcast
-          ? <a href={e.data.forkcast} target="_blank" rel="noopener" class="font-body-serif text-[17px] leading-[1.4] font-semibold">{e.data.title}</a>
-          : <a href={own(e.data.url)} target={ext(e.data.url) ? '_blank' : undefined} rel={ext(e.data.url) ? 'noopener' : undefined} class="font-body-serif text-[17px] leading-[1.4] font-semibold">{e.data.title}</a>}
-        <p class="font-body-serif text-[15px] leading-[1.65] text-text-secondary mt-1">{e.data.text}</p>
+ ? <a href={e.data.forkcast} target="_blank" rel="noopener" class="font-body-serif text-body font-semibold">{e.data.title}</a>
+ : <a href={own(e.data.url)} target={ext(e.data.url) ? '_blank' : undefined} rel={ext(e.data.url) ? 'noopener' : undefined} class="font-body-serif text-body font-semibold">{e.data.title}</a>}
+ <p class="font-body-serif text-small text-text-secondary mt-1">{e.data.text}</p>
       </div>
       <span class="flex flex-wrap gap-1.5">
         {e.data.forkcast && <LinkChip href={e.data.forkcast} label="Forkcast" title={`${e.data.title} on Forkcast`} />}

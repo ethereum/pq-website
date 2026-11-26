@@ -16,9 +16,9 @@ const nx = show === 'past' ? -1 : nextIndex(dates.map((d) => d.data), BUILD_NOW)
 <ol class="list-none border-t-2 border-text" data-when-group="next">
   {dates.map((d, i) => (
     <li {...timeAttrs(d.data, d.data.state)} class:list={['grid gap-x-6 gap-y-2 py-4 border-b border-line items-baseline md:grid-cols-[160px_120px_minmax(0,1fr)_auto] fade-in', { 'border-dashed': d.data.state !== 'Done' }]}>
-      <b class="font-mono text-mono-sm font-medium uppercase">{d.data.when}</b>
+ <b class="font-mono text-mono-label font-medium uppercase">{d.data.when}</b>
       <span class="pq-claim"><ClaimMark claim={d.data.claim} /><WhenState item={d.data} base={d.data.state} next={i === nx} /></span>
-      <p class="font-body-serif text-[16px] leading-[1.6]">{d.data.text}</p>
+ <p class="font-body-serif text-body">{d.data.text}</p>
       <span><BriefChip id={d.data.ref} /></span>
     </li>
   ))}

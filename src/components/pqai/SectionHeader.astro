@@ -6,10 +6,10 @@ interface Props { label: string; title: string; id?: string; wide?: boolean; num
 const { label, title, id, wide = false, numeral } = Astro.props;
 ---
 <header class:list={['sp-head fade-in', wide ? '' : 'measure', { 'grid gap-x-8 md:gap-x-12 gap-y-2 md:grid-cols-[auto_minmax(0,1fr)] items-start': numeral !== undefined }]}>
-  {numeral !== undefined && <p class="font-serif text-[clamp(88px,12vw,148px)] leading-[0.85] tracking-[-0.03em]" aria-hidden="true">{numeral}</p>}
+ {numeral !== undefined && <p class="font-serif text-display" aria-hidden="true">{numeral}</p>}
   <div>
-    <p class="font-mono text-label font-medium tracking-[0.2em] uppercase text-text-secondary mb-4">{label}</p>
-    <h2 id={id} class="font-serif font-normal text-[clamp(30px,4vw,48px)] leading-[1.15] tracking-[-0.01em] mb-6">{title}</h2>
-    {Astro.slots.has('default') && <div class="font-body-serif text-body text-text-secondary"><slot /></div>}
+ <p class="font-mono text-mono-label font-medium uppercase text-text-secondary mb-4">{label}</p>
+ <h2 id={id} class="font-serif font-normal text-h2 mb-6">{title}</h2>
+ {Astro.slots.has('default') && <div class="font-body-serif text-body text-text-secondary"><slot /></div>}
   </div>
 </header>

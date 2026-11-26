@@ -19,18 +19,18 @@ const { C } = await pqai();
   {post && (
     <li class="border-b border-line fade-in">
       <a href={post.url} target="_blank" rel="noopener" class="grid grid-cols-[72px_16px_minmax(0,1fr)] md:grid-cols-[120px_16px_minmax(0,1fr)] gap-x-4 items-baseline py-4 no-underline group">
-        <span class="font-mono text-mono-sm font-medium uppercase">{fmtDate(post.date).replace(/ \d{4}$/, '')}</span>
+ <span class="font-mono text-mono-label font-medium uppercase">{fmtDate(post.date).replace(/ \d{4}$/, '')}</span>
         <span aria-hidden="true" class="text-text-secondary">&nearr;</span>
-        <span class="font-body-serif text-[18px] leading-[1.4] font-semibold group-hover:underline underline-offset-4"><span class="sr-only">Official announcement: </span><span data-work-title>{post.title}</span></span>
+ <span class="font-body-serif text-body font-semibold group-hover:underline underline-offset-4"><span class="sr-only">Official announcement: </span><span data-work-title>{post.title}</span></span>
       </a>
     </li>
   )}
   {entries.map((c) => (
     <li class="border-b border-line fade-in">
       <a href={`/updates/#${c.id}`} class="grid grid-cols-[72px_16px_minmax(0,1fr)] md:grid-cols-[120px_16px_minmax(0,1fr)] gap-x-4 items-baseline py-4 no-underline group">
-        <span class="font-mono text-mono-sm font-medium uppercase">{c.data.label}</span>
+ <span class="font-mono text-mono-label font-medium uppercase">{c.data.label}</span>
         <span class="translate-y-[2px]" title={C[c.data.claim].label}><ClaimMark claim={c.data.claim} /><span class="sr-only">{C[c.data.claim].label}:</span></span>
-        <span class="font-body-serif text-[18px] leading-[1.4] font-semibold group-hover:underline underline-offset-4">{c.data.title}</span>
+ <span class="font-body-serif text-body font-semibold group-hover:underline underline-offset-4">{c.data.title}</span>
       </a>
     </li>
   ))}
@@ -39,11 +39,11 @@ const { C } = await pqai();
 <ol class="list-none border-t-2 border-text">
   {entries.map((c) => (
     <li id={anchors ? c.id : undefined} {...(c.data.future ? timeAttrs(c.data, 'Scheduled') : {})} class:list={['chrono-row grid gap-x-10 gap-y-3 py-6 border-b border-line md:grid-cols-[120px_minmax(0,1fr)_minmax(0,220px)] scroll-mt-24 fade-in', { 'border-dashed': c.data.future }]}>
-      <div class="font-mono text-mono-sm font-medium uppercase">{c.data.label}{c.data.future && <WhenState class="block text-text-secondary text-mono-xs mt-1" item={c.data} base="Scheduled" />}</div>
+ <div class="font-mono text-mono-label font-medium uppercase">{c.data.label}{c.data.future && <WhenState class="block text-text-secondary text-mono-label mt-1" item={c.data} base="Scheduled" />}</div>
       <div>
         <ClaimTag claim={c.data.claim} label={c.data.tag} title={c.data.tag ? C[c.data.claim].label : undefined} />
-        <h3 class="font-body-serif text-[20px] leading-[1.35] font-semibold mt-2 mb-2">{c.data.title}</h3>
-        <p class="font-body-serif text-[16px] leading-[1.75] text-text-secondary">{c.data.text}</p>
+ <h3 class="font-body-serif text-lead font-semibold mt-2 mb-2">{c.data.title}</h3>
+ <p class="font-body-serif text-body text-text-secondary">{c.data.text}</p>
       </div>
       <div class="flex flex-wrap gap-1.5 content-start">
         {c.data.refs.map((id) => <BriefChip id={id} />)}

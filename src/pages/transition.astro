@@ -39,11 +39,11 @@ const code = locks.code;
       <SectionLabel text="Overview" />
     </div>
     <div class="wrap fade-in">
-      {OVERVIEW.map((p) => <p class="font-body-serif text-body mb-6">{typeof p === 'string' ? p : aiThreat.text}</p>)}
-      <p class="font-body-serif text-[15px] italic text-text-secondary sp-group">{OVERVIEW_NOTE}</p>
+ {OVERVIEW.map((p) => <p class="font-body-serif text-body mb-6">{typeof p === 'string' ? p : aiThreat.text}</p>)}
+ <p class="font-body-serif text-small italic text-text-secondary sp-group">{OVERVIEW_NOTE}</p>
       <div class="flex gap-10 sp-group max-[480px]:flex-col max-[480px]:gap-5">
-        <a href="/roadmap/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View roadmap</a>
-        <a href="/faq/" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">Explore FAQ</a>
+ <a href="/roadmap/" class="font-mono text-mono-label uppercase underline underline-offset-4">View roadmap</a>
+ <a href="/faq/" class="font-mono text-mono-label uppercase underline underline-offset-4">Explore FAQ</a>
       </div>
     </div>
   </section>
@@ -55,7 +55,7 @@ const code = locks.code;
     <div class="wrap">
       <SectionLabel text="Protocol layers" />
       <div class="measure sp-head fade-in">
-        <p class="font-body-serif text-body">{LAYERS_INTRO}</p>
+ <p class="font-body-serif text-body">{LAYERS_INTRO}</p>
       </div>
       <LayerItem
         label={LAYERS.execution.label}
@@ -99,7 +99,7 @@ const code = locks.code;
         {code.refs.map((id) => <BriefChip id={id} />)}
       </LayerItem>
       <div class="sp-group fade-in">
-        <a href="https://strawmap.org" target="_blank" class="font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4">View full roadmap &rarr;</a>
+ <a href="https://strawmap.org" target="_blank" class="font-mono text-mono-label uppercase underline underline-offset-4">View full roadmap &rarr;</a>
       </div>
       <EndNote>No quantum computer known today can break any of these, and the work aims to get ahead of one. Post-quantum (PQ) risk and AI risk are related but distinct. "Post-AI" names a resilience goal. It does not certify that any system is safe from every future capability.</EndNote>
     </div>
@@ -111,7 +111,7 @@ const code = locks.code;
   <section class="sec" id="cost" aria-labelledby="h-cost">
     <div class="wrap beside beside-label">
       <SectionHeader label="Cost" title="What it will cost" id="h-cost" tight />
-      <div class="measure font-body-serif text-body fade-in">
+ <div class="measure font-body-serif text-body fade-in">
         <p class="mb-6">The change touches every layer of the protocol and the ecosystem, and some features will have to wait.</p>
         <p>Tooling built around BLS needs rework, and contracts that assume today's cryptography need updates. Wallets, multisigs and staking pools need serious changes. Signatures get much larger, so hardware requirements need close watching to keep home nodes viable.</p>
       </div>
@@ -119,7 +119,7 @@ const code = locks.code;
         <IsoFigure name="sizes" />
         <!-- Source line under the readout: per-signature sizes only. The leanVM proof is a per-batch size
              and stays out of this comparison. -->
-        <p class="fig-source mt-3 font-body-serif text-[13px] leading-[1.6] text-text-secondary" id="sizes-source">Per-signature sizes, one signature each. ECDSA (secp256k1): 65 bytes, r, s and v, as in Ethereum transactions today. BLS (BLS12-381, compressed G2 point): 96 bytes, from the consensus specifications. leanXMSS (two layers of XMSS, stateful): 2,404 bytes, and leanSPHINCS (stateless, after SPHINCS+ / FIPS 205): 7,740 bytes, both from the leanVM repository's benchmarks. Not compared here: the leanVM proof, about 209 KiB per batch of 1,400 leanXMSS signatures.</p>
+ <p class="fig-source mt-3 font-body-serif text-small text-text-secondary" id="sizes-source">Per-signature sizes, one signature each. ECDSA (secp256k1): 65 bytes, r, s and v, as in Ethereum transactions today. BLS (BLS12-381, compressed G2 point): 96 bytes, from the consensus specifications. leanXMSS (two layers of XMSS, stateful): 2,404 bytes, and leanSPHINCS (stateless, after SPHINCS+ / FIPS 205): 7,740 bytes, both from the leanVM repository's benchmarks. Not compared here: the leanVM proof, about 209 KiB per batch of 1,400 leanXMSS signatures.</p>
       </div>
     </div>
   </section>

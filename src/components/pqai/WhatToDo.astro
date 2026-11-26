@@ -20,14 +20,14 @@ const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.
     return (
       <li class="wtd-card bg-bg px-4 pt-3 pb-4 flex flex-col" data-group={g.id}>
         <Fragment set:html={groupIcon(g.id as GroupId)} />
-        <h3 class="mt-4 font-serif font-normal text-[19px] leading-[1.2]">{g.short}</h3>
-        <p class="mt-2 font-mono text-mono-xs tracking-[0.12em] uppercase inline-flex items-center gap-1.5" data-card-status={mixed ? 'mixed' : us[0]}>{mixed ? 'Mixed' : <><Fragment set:html={urgencyMark(us[0])} />{URGENCY[us[0]].label}</>}</p>
+ <h3 class="mt-4 font-serif font-normal text-h3">{g.short}</h3>
+ <p class="mt-2 font-mono text-mono-label uppercase inline-flex items-center gap-1.5" data-card-status={mixed ? 'mixed' : us[0]}>{mixed ? 'Mixed' : <><Fragment set:html={urgencyMark(us[0])} />{URGENCY[us[0]].label}</>}</p>
         <ul class="mt-3 mb-4 list-none flex flex-wrap gap-x-4 gap-y-0.5">
           {g.people.map((p) => (
-            <li class="inline-flex items-baseline gap-1.5" data-role-status={p.data.urgency}><span class="wtd-mark" title={URGENCY[p.data.urgency].label}><Fragment set:html={urgencyMark(p.data.urgency)} /></span><a href={`/for-you/#${p.id}`} class="font-body-serif text-[15px] leading-[1.4] no-underline hover:underline underline-offset-4">{p.data.name}<span class="sr-only"> ({URGENCY[p.data.urgency].label})</span></a></li>
+ <li class="inline-flex items-baseline gap-1.5" data-role-status={p.data.urgency}><span class="wtd-mark" title={URGENCY[p.data.urgency].label}><Fragment set:html={urgencyMark(p.data.urgency)} /></span><a href={`/for-you/#${p.id}`} class="font-body-serif text-small no-underline hover:underline underline-offset-4">{p.data.name}<span class="sr-only"> ({URGENCY[p.data.urgency].label})</span></a></li>
           ))}
         </ul>
-        <a href={`/for-you/#${g.id}`} class="mt-auto font-mono text-mono-sm tracking-[0.1em] uppercase underline underline-offset-4 self-start">What to do<span class="sr-only">: {g.short}</span> &rarr;</a>
+ <a href={`/for-you/#${g.id}`} class="mt-auto font-mono text-mono-label uppercase underline underline-offset-4 self-start">What to do<span class="sr-only">: {g.short}</span> &rarr;</a>
       </li>
     );
   })}

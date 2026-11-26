@@ -9,7 +9,7 @@ const { sections } = Astro.props;
   <div class="wrap">
     <ul class="sec-bar-list list-none flex gap-6 overflow-x-auto">
       {sections.map((s) => (
-        <li class="shrink-0"><a href={`#${s.id}`} data-secbar={s.id} class="block py-3 font-mono text-mono-sm uppercase no-underline whitespace-nowrap text-text-secondary hover:text-text">{s.label}</a></li>
+ <li class="shrink-0"><a href={`#${s.id}`} data-secbar={s.id} class="block py-3 font-mono text-mono-label uppercase no-underline whitespace-nowrap text-text-secondary hover:text-text">{s.label}</a></li>
       ))}
     </ul>
   </div>

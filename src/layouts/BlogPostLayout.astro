@@ -54,15 +54,15 @@ const articleSchema = {
   <main id="main-content">
     <div class="wrap">
       <div class="pt-12 mb-8">
-        <a href="/blog" class="font-mono text-mono-sm tracking-[0.1em] uppercase text-text-secondary hover:text-text no-underline">&larr; Back to Blog</a>
+ <a href="/blog" class="font-mono text-mono-label uppercase text-text-secondary hover:text-text no-underline">&larr; Back to Blog</a>
       </div>
       <article>
         <header class="mb-16 fade-in">
-          <time datetime={frontmatter.date} class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-3 block">{formattedDate}</time>
-          <h1 class="font-serif text-page-title font-normal mb-6">{frontmatter.title}</h1>
+ <time datetime={frontmatter.date} class="font-mono text-mono-label font-medium uppercase text-text-secondary mb-3 block">{formattedDate}</time>
+ <h1 class="font-serif text-h1 font-normal mb-6">{frontmatter.title}</h1>
           <div class="flex gap-3 flex-wrap">
             {frontmatter.tags.map(tag => (
-              <span class="font-mono text-mono-xs font-medium tracking-[0.12em] uppercase text-text-secondary border border-line px-2.5 py-1">{tag}</span>
+ <span class="font-mono text-mono-label font-medium uppercase text-text-secondary border border-line px-2.5 py-1">{tag}</span>
             ))}
           </div>
         </header>
