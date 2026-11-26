@@ -4,7 +4,7 @@
     "order": 0,
     "heading": "What is changing",
     "statement": "Ethereum is replacing three cryptographic primitives and hardening its code.",
-    "text": "Three schemes are exposed to a future quantum computer: the Elliptic Curve Digital Signature Algorithm (ECDSA) for accounts, Boneh–Lynn–Shacham (BLS) signatures for validators, and Kate–Zaverucha–Goldberg (KZG) commitments for data. AI tools raise the pressure on every client implementation.",
+    "text": "Three schemes are exposed to a future quantum computer: the signatures on accounts (ECDSA) and validators (BLS), and the commitments for data (KZG). AI tools raise the pressure on every client implementation.",
     "linkLabel": "The transition",
     "href": "/transition/"
   },
@@ -13,7 +13,7 @@
     "order": 1,
     "heading": "Where it stands",
     "statement": "The first post-quantum pieces are entering fork scope. The consensus design is still open.",
-    "text": "As of 23 November 2026, Frame transactions are scheduled for Hegotá. Client teams are weighing how much else the fork should carry, and the consensus calls are deciding where fork-choice enforced inclusion lists (FOCIL) fit. Post-quantum (PQ) key registration is proposed. The consensus design and the account signature scheme are both still open.",
+    "text": "As of 23 November 2026, Frame transactions are scheduled for Hegotá. Client teams are weighing how much else the fork should carry, and the consensus calls are deciding where inclusion lists (FOCIL) fit. Post-quantum (PQ) key registration is proposed. The consensus design and the account signature scheme are both still open.",
     "linkLabel": "Updates",
     "href": "/updates/"
   },

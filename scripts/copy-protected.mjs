@@ -21,7 +21,7 @@ function faqStrings() {
   return out;
 }
 
-/** The original tagline and the original Overview and Protocol Layers text on /transition/. */
+/** The original tagline and the original Overview and Protocol layers text on /transition/. */
 const ORIGINAL = [
   'Securing the protocol for the next century and beyond.',
   'Ethereum is designed to serve as resilient, self-sovereign infrastructure — not for decades, but for centuries. Security is one of its non-negotiable properties: things must do what they claim to do, no more and no less. That commitment extends to ensuring Ethereum can withstand fundamental shifts in how the universe processes information.',
@@ -32,7 +32,7 @@ const ORIGINAL = [
   'Execution Layer: user accounts',
   'Consensus Layer',
   'Data Layer',
-  'Protocol Layers',
+  'Protocol layers',
   "Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths.",
   "Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability.",
   'Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored.',

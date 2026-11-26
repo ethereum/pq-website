@@ -165,7 +165,7 @@
     "label": "18 Nov",
     "claim": "session",
     "title": "PQ-CL #2 meets",
-    "text": "The second consensus working session takes place. A day later no notes are posted, but the thread lists spec changes on exits, committees and aggregators.",
+    "text": "The thread for the second consensus working session lists spec changes on exits, committees and aggregators. A day later, no notes are posted.",
     "refs": [
       "pqcl2"
     ],
@@ -198,7 +198,7 @@
     "claim": "target",
     "title": "PQAI #0: a target and an internal deadline",
     "key": "PQAI #0",
-    "text": "The EF blog publishes PQAI #0. It says that at Devcon, Justin Drake put forward December 2028 as a target, with 2029 still the EF's internal deadline and a timeline review planned for January.",
+    "text": "December 2028 put forward as a target; 2029 stays the EF's internal deadline. PQAI #0 on the EF blog reports that Justin Drake put forward the target at Devcon, and that a timeline review is planned for January.",
     "refs": [
       "pqai0"
     ]
