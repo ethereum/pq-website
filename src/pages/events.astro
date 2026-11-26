@@ -3,12 +3,16 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionHeader from '../components/pqai/SectionHeader.astro';
 import EventList from '../components/pqai/EventList.astro';
-import { ordered } from '../lib/pqai';
+import { ordered, BUILD_NOW } from '../lib/pqai';
+import { timeState } from '../lib/event-time';
 
 const events = await ordered('events');
 // Upcoming and recurring first, then past; the Cambridge workshop is in Past, linking to its page.
-const upcoming = events.filter((e) => e.data.state !== 'Held');
-const past = events.filter((e) => e.data.state === 'Held');
+// A scheduled call whose time has passed moves to Past at build time (Held with its outcome, or "Time
+// passed; outcome not yet confirmed"); between builds the browser updates its state in place.
+const gone = (e: (typeof events)[number]) => e.data.state === 'Held' || timeState(e.data, BUILD_NOW) !== 'upcoming';
+const upcoming = events.filter((e) => !gone(e));
+const past = events.filter(gone);
 ---
 
 <MissionLayout
@@ -17,7 +21,7 @@ const past = events.filter((e) => e.data.state === 'Held');
   activeNav="events"
   sections={[{ id: 'calls', label: 'Calls and talks' }]}
 >
-  <PageHeader page="events" />
+  <PageHeader page="events" compact />
 
   <!-- CALLS AND TALKS -->
   <section class="sec" id="calls" aria-labelledby="h-calls">
@@ -26,7 +30,7 @@ const past = events.filter((e) => e.data.state === 'Held');
         <p>Each call links to its agenda thread on ethereum/pm or Ethereum Magicians, and to its Forkcast page where there is one.</p>
       </SectionHeader>
       <h3 class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary mb-4 fade-in">Upcoming and recurring</h3>
-      <EventList entries={upcoming} />
+      <EventList entries={upcoming} next />
       <h3 class="font-mono text-label font-medium tracking-[0.15em] uppercase text-text-secondary sp-group mb-4 fade-in">Past</h3>
       <EventList entries={past} />
     </div>

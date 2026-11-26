@@ -5,7 +5,9 @@ import ClaimTag from './ClaimTag.astro';
 import ClaimMark from './ClaimMark.astro';
 import BriefChip from './BriefChip.astro';
 import LinkChip from './LinkChip.astro';
+import WhenState from './WhenState.astro';
 import { pqai, fmtDate, type Chrono } from '../../lib/pqai';
+import { timeAttrs } from '../../lib/event-time';
 import type { Announcement } from '../../lib/announcements';
 // `post`: an official announcement shown as the first compact line, linking out to the EF blog.
 interface Props { entries: Chrono[]; anchors?: boolean; compact?: boolean; post?: Announcement }
@@ -36,10 +38,10 @@ const { C } = await pqai();
 ) : (
 <ol class="list-none border-t-2 border-text">
   {entries.map((c) => (
-    <li id={anchors ? c.id : undefined} class:list={['chrono-row grid gap-x-10 gap-y-3 py-6 border-b border-line md:grid-cols-[120px_minmax(0,1fr)_minmax(0,220px)] scroll-mt-24 fade-in', { 'border-dashed': c.data.future }]}>
-      <div class="font-mono text-mono-sm font-medium uppercase">{c.data.label}{c.data.future && <span class="block text-text-secondary text-mono-xs mt-1">Scheduled</span>}</div>
+    <li id={anchors ? c.id : undefined} {...(c.data.future ? timeAttrs(c.data, 'Scheduled') : {})} class:list={['chrono-row grid gap-x-10 gap-y-3 py-6 border-b border-line md:grid-cols-[120px_minmax(0,1fr)_minmax(0,220px)] scroll-mt-24 fade-in', { 'border-dashed': c.data.future }]}>
+      <div class="font-mono text-mono-sm font-medium uppercase">{c.data.label}{c.data.future && <WhenState class="block text-text-secondary text-mono-xs mt-1" item={c.data} base="Scheduled" />}</div>
       <div>
-        <ClaimTag claim={c.data.claim} />
+        <ClaimTag claim={c.data.claim} label={c.data.tag} title={c.data.tag ? C[c.data.claim].label : undefined} />
         <h3 class="font-body-serif text-[20px] leading-[1.35] font-semibold mt-2 mb-2">{c.data.title}</h3>
         <p class="font-body-serif text-[16px] leading-[1.75] text-text-secondary">{c.data.text}</p>
       </div>

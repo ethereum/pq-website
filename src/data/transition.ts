@@ -24,10 +24,14 @@ export const LAYERS = {
     label: 'Consensus Layer',
     description: "Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability.",
     roadmap: 'Roadmap: PQ key registry (H*) → leanVM PQ proofs (I*) → PQ attestations (J*)',
+    /** Added under the original text, which stays as written. */
+    update: 'PQAI #1 recommends Keccak-256 for the hash-based parts.',
   },
   data: {
     label: 'Data Layer',
     description: 'Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored.',
     roadmap: 'Roadmap: leanVM (I*) → PQ sampling (J*)',
+    /** Added under the original text, which stays as written. */
+    update: 'PQAI #1 recommends Keccak-256 for the hash-based parts.',
   },
 } as const;

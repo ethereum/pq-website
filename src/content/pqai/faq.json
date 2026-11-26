@@ -34,8 +34,17 @@
     "answer": "Not on their own. EIP-7702 delegation leaves Elliptic Curve Digital Signature Algorithm (ECDSA) authority in place. Frames lets an account adopt a new signature scheme but does not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths."
   },
   {
-    "id": "contribute",
+    "id": "hash",
     "order": 5,
+    "question": "Which hash function will post-quantum Ethereum use?",
+    "answer": "EF researchers recommend Keccak-256, already used across Ethereum, as the single hash for its hash-based cryptography (<a href=\"https://blog.ethereum.org/2026/11/24/pqai-1\" target=\"_blank\" rel=\"noopener\">PQAI #1</a>). They chose it for its long record of cryptanalysis and its security margin, now that proofs handle standard hashes efficiently. It's a recommendation, not a fork decision.",
+    "refs": [
+      "pqai1"
+    ]
+  },
+  {
+    "id": "contribute",
+    "order": 6,
     "question": "How can I follow the work or contribute?",
     "answer": "The gates section lists what must be proven next and links each item to its specification, call or repository. The breakout calls are public, including the next transaction-signature call, with agendas on ethereum/pm."
   }

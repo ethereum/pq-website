@@ -39,15 +39,53 @@ const { title, description, activeNav, sections = [], structuredData, noindex = 
 
   <script>
     import { initFade } from '../lib/fade';
-    // FAQ toggle
+    import { applyEventTime } from '../lib/event-time-client';
+    // Scheduled items: recompute Held / passed / Next against the reader's clock.
+    if (document.querySelector('[data-when-start]')) applyEventTime();
+    // FAQ: each question toggles its panel (aria-expanded). Opening one puts its #q- link in the
+    // address; a #q- link on load (or a hash change) opens that answer and scrolls to it. "Expand all"
+    // and "Collapse all" ([data-faq-all]) open or close every answer.
+    const setOpen = (item: Element, open: boolean) => {
+      item.classList.toggle('open', open);
+      item.querySelector('.faq-question')?.setAttribute('aria-expanded', String(open));
+    };
+    const faqItems = [...document.querySelectorAll<HTMLElement>('.faq-item')];
+    const syncAll = () => {
+      const allOpen = faqItems.length > 0 && faqItems.every((i) => i.classList.contains('open'));
+      document.querySelectorAll<HTMLButtonElement>('[data-faq-all]').forEach((b) => {
+        b.textContent = allOpen ? 'Collapse all' : 'Expand all';
+        b.setAttribute('aria-expanded', String(allOpen));
+      });
+    };
     document.querySelectorAll('.faq-question').forEach(btn => {
       btn.addEventListener('click', () => {
-        const item = btn.closest('.faq-item');
-        item?.classList.toggle('open');
-        const expanded = item?.classList.contains('open') ?? false;
-        btn.setAttribute('aria-expanded', String(expanded));
+        const item = btn.closest<HTMLElement>('.faq-item');
+        if (!item) return;
+        const open = !item.classList.contains('open');
+        setOpen(item, open);
+        if (item.id) {
+          if (open) history.replaceState(null, '', `#${item.id}`);
+          else if (location.hash === `#${item.id}`) history.replaceState(null, '', location.pathname + location.search);
+        }
+        syncAll();
       });
     });
+    const openFromHash = () => {
+      const h = decodeURIComponent(location.hash.slice(1));
+      if (!h.startsWith('q-')) return;
+      const item = document.getElementById(h);
+      if (!item?.classList.contains('faq-item')) return;
+      setOpen(item, true);
+      syncAll();
+      requestAnimationFrame(() => item.scrollIntoView({ block: 'start' }));
+    };
+    openFromHash();
+    addEventListener('hashchange', openFromHash);
+    document.querySelectorAll<HTMLButtonElement>('[data-faq-all]').forEach((b) => b.addEventListener('click', () => {
+      const open = !faqItems.every((i) => i.classList.contains('open'));
+      faqItems.forEach((i) => setOpen(i, open));
+      syncAll();
+    }));
 
     // Scroll fade-in
     initFade();

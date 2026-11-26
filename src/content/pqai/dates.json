@@ -60,7 +60,8 @@
     "state": "Scheduled",
     "claim": "checkpoint",
     "text": "Post-Quantum Transaction Signatures (PQTS) breakout #19, 14:00 UTC.",
-    "ref": "pqts19"
+    "ref": "pqts19",
+    "start": "2026-11-25T14:00:00Z"
   },
   {
     "id": "date-7",
@@ -69,7 +70,8 @@
     "state": "Scheduled",
     "claim": "checkpoint",
     "text": "All Core Devs Consensus (ACDC), where the decision on fork-choice enforced inclusion lists (FOCIL) continues.",
-    "ref": "acde249"
+    "ref": "acde249",
+    "start": "2026-11-26"
   },
   {
     "id": "date-8",
@@ -78,7 +80,8 @@
     "state": "Scheduled",
     "claim": "checkpoint",
     "text": "Client teams' written positions on Hegotá scope are due.",
-    "ref": "acde249"
+    "ref": "acde249",
+    "start": "2026-11-27"
   },
   {
     "id": "date-9",
@@ -105,7 +108,7 @@
     "state": "Target",
     "claim": "target",
     "text": "The target Justin Drake put forward at Devcon.",
-    "key": "Target put forward at Devcon",
+    "key": "Target (Devcon)",
     "ref": "pqai0"
   },
   {

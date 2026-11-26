@@ -226,7 +226,8 @@ function setup(el: HTMLElement) {
   new IntersectionObserver(([en]) => {
     const enough = en.intersectionRatio >= 0.6 || en.intersectionRect.height >= innerHeight * 0.6;
     // Once only: a sticky figure stays in view, and a figure scrolled away mid-play resumes, not restarts.
-    if (enough && !played && !started && !reduced.matches) { started = true; visible = true; play(); }
+    // data-no-autoplay (the compact page headers): static until hovered, clicked or played.
+    if (enough && !played && !started && !reduced.matches && el.dataset.noAutoplay === undefined) { started = true; visible = true; play(); }
   }, { threshold: [0.2, 0.4, 0.6, 0.8] }).observe(el);
   new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;

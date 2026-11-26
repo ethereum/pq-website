@@ -210,10 +210,11 @@
     "label": "24 Nov",
     "claim": "position",
     "title": "PQAI #1: Keccak-256 as the one hash",
-    "text": "PQAI #1 recommends Keccak-256 as the hash function for Ethereum's hash-based cryptography, with a family of symmetric primitives derived from the Keccak-f[1600] permutation.",
+    "text": "EF researchers recommend Keccak-256 as the single hash for Ethereum's hash-based cryptography, with a family built on the same Keccak-f[1600] permutation. Poseidon, BLAKE3, BLAKE2, SHA2-256 and SHA3-256 were considered and not chosen. No fork or date is set.",
     "refs": [
       "pqai1"
-    ]
+    ],
+    "tag": "EF research recommendation"
   },
   {
     "id": "rec-13",
@@ -222,11 +223,12 @@
     "label": "25 Nov 2026",
     "claim": "checkpoint",
     "future": true,
-    "title": "Next transaction-signature call",
+    "title": "Transaction-signature call: PQTS #19",
     "text": "PQTS breakout #19 is scheduled for 14:00 UTC. No agenda yet.",
     "refs": [
       "pqts19"
-    ]
+    ],
+    "start": "2026-11-25T14:00:00Z"
   },
   {
     "id": "rec-14",

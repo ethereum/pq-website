@@ -135,7 +135,8 @@
     "actions": [
       "Find where your code assumes ECDSA or Boneh–Lynn–Shacham (BLS) key and signature sizes and formats.",
       "Follow the schemes under discussion: hash-based signatures for validators, and the Falcon and Module-Lattice-Based Digital Signature Algorithm (ML-DSA) precompile proposals, including why some were declined.",
-      "Plan for aggregation, which is how large signatures are expected to stay affordable."
+      "Plan for aggregation, which is how large signatures are expected to stay affordable.",
+      "Plan for Keccak-256 and its sponge modes in hash-based signature and proof tooling (recommended in PQAI #1)."
     ],
     "learn": [],
     "links": [
@@ -147,7 +148,8 @@
     "briefs": [
       "eip8052",
       "eip8355",
-      "eip8288"
+      "eip8288",
+      "pqai1"
     ]
   },
   {
@@ -254,7 +256,8 @@
     "actions": [
       "Implement against EthLib and run the consensus-specs and execution-specs tests.",
       "Bring bandwidth and latency numbers to the core dev calls.",
-      "Open issues where the spec and the code disagree."
+      "Open issues where the spec and the code disagree.",
+      "Note the long-term proposal to move SSZ merkleization from SHA2-256 to Keccak-256 (PQAI #1)."
     ],
     "learn": [
       {
@@ -281,7 +284,8 @@
       "pqcl1",
       "pqcl2",
       "acdc191",
-      "metafork"
+      "metafork",
+      "pqai1"
     ]
   },
   {
@@ -351,7 +355,8 @@
     "actions": [
       "Review the hash-based signature scheme and the aggregation zkVM.",
       "Publish analysis where the parameters look thin.",
-      "Post on ethresear.ch and join the research calls."
+      "Post on ethresear.ch and join the research calls.",
+      "Review the Keccak-based constructions PQAI #1 recommends, including Keccak-duplex for Fiat–Shamir."
     ],
     "learn": [
       {
@@ -377,7 +382,8 @@
       "hashpaper",
       "leanvm",
       "eip8292",
-      "pqts18"
+      "pqts18",
+      "pqai1"
     ]
   },
   {

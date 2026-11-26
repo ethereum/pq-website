@@ -102,11 +102,15 @@ hr {
 .faq-answer {
   max-height: 0;
   overflow: hidden;
-  transition: max-height 0.35s ease, padding 0.35s ease;
+  /* Closed answers leave the tab order and the accessibility tree once they have folded. */
+  visibility: hidden;
+  transition: max-height 0.35s ease, padding 0.35s ease, visibility 0s linear 0.35s;
 }
 
 .faq-item.open .faq-answer {
   max-height: 1200px;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 .faq-item.open .faq-toggle {

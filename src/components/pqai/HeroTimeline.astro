@@ -5,38 +5,44 @@
 //   Ahead (right, about 45%): the dated events still to come (events.json), then the scheduled
 //   checkpoints from the record, then a dotted undated stretch with the target (Dec 2028) on it, ending
 //   at the EF's internal deadline (Dec 2029). Both come from dates.json (states Target and Deadline).
-// Everything is read at build time, so a date that passes moves into "So far" on the next build.
+// Everything is read at build time, so a date that passes moves into "So far" on the next build. Between
+// builds, an "Ahead" item whose start has passed shows "Held" or "Time passed; outcome not yet
+// confirmed" under its label (src/lib/event-time.ts, recomputed in the browser on load).
 // Labels alternate above and below the line; a small script moves a label to a second row if it would
 // touch its neighbor. Below 1024px the same data is a vertical list in two groups.
 import ClaimMark from './ClaimMark.astro';
-import { ordered, isoFromWhen, fmtDate } from '../../lib/pqai';
+import WhenState from './WhenState.astro';
+import { ordered, isoFromWhen, fmtDate, BUILD_NOW, BUILD_TODAY } from '../../lib/pqai';
+import { timeState, timeAttrs, type Timed } from '../../lib/event-time';
 import { ETH_LINE } from '../../lib/glyphs';
 
-const today = new Date().toISOString().slice(0, 10);
+const today = BUILD_TODAY;
+// Passed: its start time has gone by (or, without one, its date is today or earlier).
+const gone = (d: string, t: Timed) => (t.start ? timeState(t, BUILD_NOW) !== 'upcoming' : d <= today);
 const chronology = await ordered('chronology');
 const events = await ordered('events');
 const dates = await ordered('dates');
 
-type Point = { date: string; when: string; label?: string; claim: string };
+type Point = { date: string; when: string; label?: string; claim: string; timed?: Timed };
 const short = (when: string) => when.replace(/^About /, 'About ').replace(/ \d{4}$/, '');
 
 // So far: every record entry on or before today, plus dated events that have passed and have no entry.
 const past: Point[] = chronology
-  .filter((c) => c.data.date <= today)
+  .filter((c) => gone(c.data.date, c.data))
   .map((c) => ({ date: c.data.date, when: c.data.label, label: c.data.key, claim: c.data.claim }));
 for (const e of events) {
   const d = isoFromWhen(e.data.when);
-  if (d && d <= today && !past.some((p) => p.date === d)) past.push({ date: d, when: short(e.data.when), claim: 'session' });
+  if (d && gone(d, e.data) && !past.some((p) => p.date === d)) past.push({ date: d, when: short(e.data.when), claim: 'session' });
 }
 past.sort((a, b) => a.date.localeCompare(b.date));
 
 // Ahead: dated events still to come, then record checkpoints on other dates.
 const ahead: Point[] = events
   .map((e) => ({ e, d: isoFromWhen(e.data.when) }))
-  .filter(({ e, d }) => d && d > today && e.data.state !== 'Held')
-  .map(({ e, d }) => ({ date: d!, when: short(e.data.when), label: e.data.short ?? e.data.title, claim: 'checkpoint' }));
+  .filter(({ e, d }) => d && !gone(d, e.data) && e.data.state !== 'Held')
+  .map(({ e, d }) => ({ date: d!, when: short(e.data.when), label: e.data.short ?? e.data.title, claim: 'checkpoint', timed: e.data }));
 for (const c of chronology) {
-  if (c.data.date > today && c.data.key && !ahead.some((a) => a.date === c.data.date)) ahead.push({ date: c.data.date, when: c.data.label, label: c.data.key, claim: c.data.claim });
+  if (!gone(c.data.date, c.data) && c.data.key && !ahead.some((a) => a.date === c.data.date)) ahead.push({ date: c.data.date, when: c.data.label, label: c.data.key, claim: c.data.claim, timed: c.data });
 }
 ahead.sort((a, b) => a.date.localeCompare(b.date));
 // The end of the line: the last of the Target and Deadline dates; any earlier one sits on the undated stretch.
@@ -58,11 +64,11 @@ const xOn = (i: number) => 91 + (i * 4) / Math.max(1, onUndated.length);
 const undatedMid = onUndated.length ? (UNDATED[0] + 89) / 2 : (UNDATED[0] + UNDATED[1]) / 2;
 const todayLabel = `Today, ${fmtDate(today)}`;
 
-type Label = { x: number; date: string; text: string; align: 'start' | 'end' | 'center'; pin: boolean };
+type Label = { x: number; date: string; text: string; align: 'start' | 'end' | 'center'; pin: boolean; timed?: Timed };
 const labels: Label[] = [
   ...past.filter((p) => p.label).map((p) => ({ x: xPast(p.date), date: p.when, text: p.label!, align: 'start' as const, pin: true })),
   { x: SPLIT, date: todayLabel, text: '', align: 'start', pin: false },
-  ...ahead.map((a, i) => ({ x: xAhead(i), date: a.when, text: a.label!, align: 'start' as const, pin: true })),
+  ...ahead.map((a, i) => ({ x: xAhead(i), date: a.when, text: a.label!, align: 'start' as const, pin: true, timed: a.timed })),
   { x: undatedMid, date: '', text: 'Undated: forks and gates', align: 'center', pin: false },
   ...onUndated.map((t, i) => ({ x: xOn(i), date: t.when, text: t.key ?? t.text, align: 'end' as const, pin: true })),
   { x: 100, date: target.when, text: target.key ?? target.text, align: 'end', pin: true },
@@ -93,8 +99,8 @@ const ariaLabel = [
   {labels.map((l, i) => (
     <>
       {l.pin && <span class="tl-pin" data-pin={i} style={`left:${l.x}%`}></span>}
-      <span class:list={['tl-lab', `al-${l.align}`, i % 2 ? 'b1' : 'a1']} data-lab={i} data-x={l.x} data-align={l.align} style={`left:${l.x}%`}>
-        {l.date && <b>{l.date}</b>}{l.text}
+      <span class:list={['tl-lab', `al-${l.align}`, i % 2 ? 'b1' : 'a1']} data-lab={i} data-x={l.x} data-align={l.align} style={`left:${l.x}%`} {...(l.timed?.start ? timeAttrs(l.timed, '') : {})}>
+        {l.date && <b>{l.date}</b>}{l.text}{l.timed?.start && <WhenState class="tl-when" item={l.timed} base="" />}
       </span>
     </>
   ))}
@@ -111,7 +117,7 @@ const ariaLabel = [
   <div>
     <p class="tl-list-h">Ahead</p>
     <ul>
-      {ahead.map((a) => <li><ClaimMark claim={a.claim} /><span><b>{a.when}</b> {a.label}</span></li>)}
+      {ahead.map((a) => <li {...(a.timed?.start ? timeAttrs(a.timed, '') : {})}><ClaimMark claim={a.claim} /><span><b>{a.when}</b> {a.label}{a.timed?.start && <WhenState class="tl-when" item={a.timed} base="" />}</span></li>)}
       <li class="undated"><span class="dots"></span><span>Undated: forks and gates</span></li>
       {onUndated.map((t) => <li><ClaimMark claim={t.claim} /><span><b>{t.when}</b> {t.key ?? t.text}</span></li>)}
       <li><svg class="eth-sm" viewBox="0 0 256 417" aria-hidden="true" set:html={ETH_LINE} /><span><b>{target.when}</b> {target.key ?? target.text}</span></li>
@@ -145,6 +151,11 @@ const ariaLabel = [
   .tl-lab.b1 { top: calc(var(--line) + 24px); }
   .tl-lab.b2 { top: calc(var(--line) + 24px + var(--row)); }
   .tl-list { display: none; }
+  /* A passed "Ahead" item: its state on its own line, small. Empty while it is still to come. */
+  .tl :global(.tl-when), .tl-list :global(.tl-when) { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); }
+  /* On the line, the state wraps under its label instead of widening it. */
+  .tl :global(.tl-when) { white-space: normal; width: 15em; line-height: 1.3; margin-top: 2px; }
+  :global(.tl-when:empty) { display: none !important; }
   .tl-list-h { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 8px; }
   .tl-list ul { list-style: none; display: grid; gap: 8px; margin: 0 0 20px; }
   .tl-list li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.45; color: var(--text-secondary); }
@@ -160,6 +171,9 @@ const ariaLabel = [
     .tl { display: none; }
     .tl-list { display: block; margin-top: 28px; }
   }
+  /* Labels that would still touch: the list takes over at this width (the script sets .crowded). */
+  .tl.crowded { display: none; }
+  .tl.crowded + .tl-list { display: block; margin-top: 28px; }
   @media (prefers-reduced-motion: reduce) {
     .tl-seg, .tl-mk, .tl-today { animation: none; }
   }
@@ -169,20 +183,34 @@ const ariaLabel = [
   // Place labels so none overlap: walk them left to right and give each the first row, in the order
   // natural side, other side, natural side further out, other side further out, whose last label ends
   // before this one starts. Pins stretch from the line to the label.
-  function place(tl: HTMLElement) {
+  // Then check every pair of label boxes (and the line's own marks are below them). If any two still
+  // touch, or a label has no free row, the timeline gives way to the vertical list at this width
+  // (.crowded); below 1024px the list always shows.
+  const GAP = 14;
+  const hit = (a: DOMRect, b: DOMRect) => a.left < b.right + 4 && b.left < a.right + 4 && a.top < b.bottom + 2 && b.top < a.bottom + 2;
+  function place(tl: HTMLElement, list: HTMLElement | null) {
+    tl.classList.remove('crowded');
     const W = tl.clientWidth;
-    if (!W) return;
+    if (!W) { list?.setAttribute('aria-hidden', 'false'); return; }
     const labs = [...tl.querySelectorAll<HTMLElement>('[data-lab]')];
-    const ends: Record<string, number> = { a1: -Infinity, b1: -Infinity, a2: -Infinity, b2: -Infinity };
-    const GAP = 14;
+    // Each row keeps the spans its labels take. A label taller than one row (a state line under it)
+    // also takes the outer row on its side, over the same span.
+    const spans: Record<string, [number, number][]> = { a1: [], b1: [], a2: [], b2: [] };
+    const rowH = parseFloat(getComputedStyle(tl).getPropertyValue('--row'));
+    const free = (r: string, l: number, rt: number) => spans[r].every(([s0, s1]) => rt + GAP <= s0 || s1 + GAP <= l);
+    const needs = (r: string, h: number) => (h > rowH - 6 && r.endsWith('1') ? [r, r[0] + '2'] : [r]);
+    let full = false;
     labs.forEach((el, i) => {
-      const w = el.offsetWidth;
+      el.classList.remove('a1', 'a2', 'b1', 'b2');
+      el.classList.add(i % 2 ? 'b1' : 'a1');
+      const w = el.offsetWidth, hgt = el.offsetHeight;
       const x = (Number(el.dataset.x) / 100) * W;
       const al = el.dataset.align;
       const left = al === 'end' ? x - w : al === 'center' ? x - w / 2 : x - 6;
       const order = i % 2 ? ['b1', 'a1', 'b2', 'a2'] : ['a1', 'b1', 'a2', 'b2'];
-      const row = order.find((r) => ends[r] + GAP <= left) ?? order.reduce((m, r) => (ends[r] < ends[m] ? r : m), order[0]);
-      ends[row] = left + w;
+      let row = order.find((r) => needs(r, hgt).every((q) => free(q, left, left + w)));
+      if (!row) { full = true; row = order[0]; }
+      needs(row, hgt).forEach((q) => spans[q].push([left, left + w]));
       el.classList.remove('a1', 'a2', 'b1', 'b2');
       el.classList.add(row);
       const pin = tl.querySelector<HTMLElement>(`[data-pin="${el.dataset.lab}"]`);
@@ -194,11 +222,19 @@ const ariaLabel = [
         pin.style.height = `${reach - 9}px`;
       }
     });
+    // Box check: rows can still touch when a label wraps to more lines than its row allows.
+    const boxes = labs.map((el) => el.getBoundingClientRect());
+    const clash = full || boxes.some((a, i) => boxes.some((b, k) => k > i && hit(a, b)));
+    tl.classList.toggle('crowded', clash);
+    list?.setAttribute('aria-hidden', String(!clash && getComputedStyle(tl).display !== 'none'));
   }
   document.querySelectorAll<HTMLElement>('[data-tl]').forEach((tl) => {
-    const run = () => place(tl);
+    const list = tl.nextElementSibling?.classList.contains('tl-list') ? (tl.nextElementSibling as HTMLElement) : null;
+    const run = () => place(tl, list);
     run();
     document.fonts?.ready.then(run);
-    new ResizeObserver(run).observe(tl);
+    // Watch the parent: a crowded timeline is hidden, so it cannot report its own width.
+    new ResizeObserver(run).observe(tl.parentElement ?? tl);
+    document.addEventListener('when:applied', run);
   });
 </script>

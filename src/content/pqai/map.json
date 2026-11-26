@@ -65,7 +65,8 @@
       "leanvm",
       "ethlib",
       "hashpaper",
-      "cambridge26"
+      "cambridge26",
+      "pqai1"
     ],
     "declined": [],
     "gates": [
@@ -101,7 +102,8 @@
       "eip8288"
     ],
     "proto": [
-      "pqhub"
+      "pqhub",
+      "pqai1"
     ],
     "declined": [],
     "gates": [

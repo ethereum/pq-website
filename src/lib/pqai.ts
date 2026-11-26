@@ -70,3 +70,9 @@ export function isoFromWhen(when: string): string | null {
   const mo = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[2]) / 3 + 1;
   return `${m[3]}-${String(mo).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
 }
+
+/** The build's clock, in ms. PQ_NOW (an ISO timestamp) fixes it, for tests; otherwise the build time.
+ *  Scheduled items use it for their time-based state (src/lib/event-time.ts). */
+export const BUILD_NOW = process.env.PQ_NOW ? Date.parse(process.env.PQ_NOW) : Date.now();
+/** BUILD_NOW as YYYY-MM-DD (UTC). */
+export const BUILD_TODAY = new Date(BUILD_NOW).toISOString().slice(0, 10);

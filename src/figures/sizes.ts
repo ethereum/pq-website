@@ -1,6 +1,7 @@
 // /transition/, "What it will cost" (round 7 redraw): signature sizes as sheets, drawn to scale, standing
 // side by side. ECDSA 65 and BLS 96 bytes are standard sizes; leanXMSS 2,404 and leanSPHINCS 7,740 bytes
-// come from the leanVM draft. The tallest sheet is capped with a break mark. Playing it raises the
+// come from the leanVM repository's benchmarks (as quoted in the leanVM explainer draft). All four are
+// per-signature sizes; the per-batch proof size stays out of this comparison (source line on /transition/). The tallest sheet is capped with a break mark. Playing it raises the
 // sheets out of the floor to their sizes, smallest first.
 import { sheetUp } from '../lib/iso-objects';
 import { type Figure, type Part, type State } from './types';
@@ -33,8 +34,8 @@ export const sizes: Figure = {
   unit: 1,
   readout: {},
   focus: 'sphincs',
-  title: 'Signature sizes to scale',
-  desc: `Four signatures are drawn to scale as thin sheets standing side by side. ECDSA at ${fmt(65)} bytes and BLS at ${fmt(96)} bytes barely rise above the floor. leanXMSS is ${fmt(2404)} bytes. leanSPHINCS is ${fmt(7740)} bytes, so tall that it is drawn with a break mark. Playing it raises the sheets out of the floor, smallest first. Aggregation changes the picture for each block. BLS signatures already aggregate into one 96-byte signature. leanVM is planned to collapse a block's leanXMSS signatures into one proof of about 209 KiB. Account signatures are not aggregated today, and in-mempool aggregation (EIP-8288) is a draft.`,
+  title: 'Per-signature sizes to scale',
+  desc: `Four signatures are drawn to scale as thin sheets standing side by side. ECDSA at ${fmt(65)} bytes and BLS at ${fmt(96)} bytes barely rise above the floor. leanXMSS is ${fmt(2404)} bytes. leanSPHINCS is ${fmt(7740)} bytes, so tall that it is drawn with a break mark. Playing it raises the sheets out of the floor, smallest first. These are per-signature sizes. Aggregation is a per-batch matter and is not drawn here: BLS signatures already aggregate into one 96-byte signature, and leanVM is planned to prove a batch of leanXMSS signatures in one proof, about 209 KiB per batch of 1,400. Account signatures are not aggregated today, and in-mempool aggregation (EIP-8288) is a draft.`,
   parts: sheets,
   rest: { label: 'Signature sizes: 65, 96, 2,404 and 7,740 bytes', move: below(0) },
   play: [...SIGS.map((_, k) => rise(k)).slice(0, -1), { ...rise(SIGS.length - 1), label: 'Signature sizes: 65, 96, 2,404 and 7,740 bytes' }],
