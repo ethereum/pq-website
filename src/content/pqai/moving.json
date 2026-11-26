@@ -1,10 +1,10 @@
 [
-  { "id": "live", "order": 0, "status": "Live", "links": [{ "label": "Smart accounts (EIP-7702)", "ref": "eip7702" }] },
-  { "id": "scheduled", "order": 1, "status": "Scheduled for Hegotá", "links": [{ "label": "Frame transactions (EIP-8141)", "ref": "eip8141" }] },
-  { "id": "proposed", "order": 2, "status": "Proposed for Hegotá", "links": [{ "label": "Post-quantum key registration (EIP-8483)", "ref": "eip8483" }] },
-  { "id": "prototype", "order": 3, "status": "In prototype", "links": [{ "label": "leanVM", "ref": "leanvm" }] },
-  { "id": "specified", "order": 4, "status": "Formally specified in Lean 4", "links": [{ "label": "EthLib", "note": ", passing the consensus and execution test suites", "ref": "ethlib" }] },
-  { "id": "recommended", "order": 5, "status": "Recommended by EF research", "links": [{ "label": "Keccak-256 as the one hash (PQAI #1)", "ref": "pqai1" }] },
-  { "id": "practice", "order": 6, "status": "In practice", "links": [{ "label": "Formal verification", "ref": "verified" }, { "label": "AI-assisted security triage", "ref": "triage" }] },
-  { "id": "target", "order": 7, "status": "Target", "links": [{ "label": "December 2028", "note": ", put forward at Devcon. 2029 is still the EF's internal deadline", "ref": "pqai0" }] }
+  { "id": "eip7702", "order": 0, "layer": "Accounts", "what": "Smart accounts (EIP-7702)", "detail": "Live on Mainnet", "status": "Live", "ref": "eip7702" },
+  { "id": "eip8141", "order": 1, "layer": "Accounts", "what": "Frame transactions (EIP-8141)", "detail": "Lets accounts set their own signature rules, the path to post-quantum account signatures. Scheduled for Hegotá, the fork after Glamsterdam; no date set", "status": "Scheduled for Hegotá", "ref": "eip8141" },
+  { "id": "eip8483", "order": 2, "layer": "Consensus", "what": "Validator PQ key registration (EIP-8483)", "detail": "For validators, not user wallets", "status": "Proposed for Hegotá", "ref": "eip8483" },
+  { "id": "keccak", "order": 3, "layer": "All layers", "what": "Keccak-256 as the one hash (PQAI #1)", "detail": "Recommended by EF research; not a fork decision", "status": "Recommended", "ref": "pqai1" },
+  { "id": "ethlib", "order": 4, "layer": "Code", "what": "EthLib", "detail": "Core primitives formally specified in Lean 4, passing the consensus and execution test suites; still expanding", "status": "In progress", "ref": "ethlib" },
+  { "id": "leanvm", "order": 5, "layer": "Consensus", "what": "leanVM and the first pq-cl devnet", "detail": "Aggregation prototype; devnet being iterated (PQAI #0)", "status": "In prototype", "ref": "leanvm" },
+  { "id": "quickslots", "order": 6, "layer": "Scope", "what": "Quick Slots (EIP-8198) withdrawn from Hegotá", "detail": "Ethlabs withdrew it to free engineering time; ACDC #191 moved it to declined", "status": "Recorded decision", "claim": "decision", "ref": "eip8198" },
+  { "id": "target", "order": 7, "layer": "All layers", "what": "December 2028 target, December 2029 deadline", "detail": "Target put forward at Devcon; EF internal deadline; review in January 2027", "status": "Target", "ref": "pqai0" }
 ]

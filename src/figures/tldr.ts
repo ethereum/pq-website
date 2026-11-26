@@ -1,10 +1,11 @@
 // Home, TL;DR: one small vignette (size S) beside each of the four lines (round 7 redraw). No locks here:
-// the protocol is a building section of four slabs, the chain is a train on rails, a target or a gate
+// the protocol is a building section of four slabs, the target is a milestone ruler on the floor, a gate
 // is a gantry over the rails.
 import { box, line, rails, ethMark, type Face, type V3 } from '../lib/iso';
-import { block, link, trainXs, trainRails, gantry, ruler, token, rackUnit, sheetUp } from '../lib/iso-objects';
+import { gantry, token, rackUnit, sheetUp } from '../lib/iso-objects';
 import { type Figure, type Part, type State } from './types';
 import research from '../content/pqai/research.json';
+import gates from '../content/pqai/gates.json';
 
 // The building section: four slabs, code at the bottom, then data, consensus and accounts on top.
 const SW = 3, SD = 3, ST = 0.6, SG = 0.1;
@@ -50,9 +51,9 @@ export const tldrChanging: Figure = {
 // dashed (research or a draft), scaffolded (in progress: proposed for a fork) or solid with texture
 // (specified: scheduled, or formally specified). Built from page data; hover gives the status.
 // `claimLabel` is the short name of the claim, used when the status is too long for the readout line.
-export type LayerStatus = { id: string; name: string; claim: string; status: string; claimLabel?: string };
+export type LayerStatus = { id: string; name: string; claim: string; status: string; claimLabel?: string; kind?: 'solid' | 'scaffold' | 'dashed' };
 export const standing = (l: LayerStatus): 'solid' | 'scaffold' | 'dashed' =>
-  l.claim === 'live' || l.claim === 'specified' || /scheduled/i.test(l.status) ? 'solid' : l.claim === 'decision' || /proposed/i.test(l.status) ? 'scaffold' : 'dashed';
+  l.kind ?? (l.claim === 'live' || l.claim === 'specified' || /scheduled/i.test(l.status) ? 'solid' : l.claim === 'decision' || /proposed/i.test(l.status) ? 'scaffold' : 'dashed');
 export function standsFigure(layers: LayerStatus[]): Figure {
   // layers come top first (accounts ... code); the section stacks them bottom up.
   const order = [...layers].reverse();
@@ -98,53 +99,61 @@ export function standsFigure(layers: LayerStatus[]): Figure {
   };
 }
 
-// The target: the chain runs on its rails toward a gantry carrying the Ethereum mark, the Dec 2028 target
-// put forward at Devcon, and past it to a smaller gantry, the EF's 2029 internal deadline (PQAI #0). A
-// floor ruler under the rails marks only published dates. Playing it advances the train to the last
-// research check.
-const MONTH = 0.2; // world units per month on the ruler
-const RULER0 = 4; // x of September 2026, when the target was published
+// The target: a milestone ruler drawn flat on the floor, in isometric, from September 2026 (when the
+// 2029 target was published) to December 2029. One tick per month, a longer one per year. Posts stand on
+// it at the published dates only: September 2026, the January 2027 timeline review, the December 2028
+// target put forward at Devcon (the tallest, carrying the Ethereum mark) and the EF's December 2029
+// internal deadline (PQAI #0). A marker in front of the ruler plays once, from September 2026 to where
+// the work stood at the last research check. No words in the drawing; the readout names the two dates.
+const MONTH = 0.22; // world units per month on the ruler
 const monthsFrom = (y: number, m: number) => (y - 2026) * 12 + (m - 9);
 export const TARGET_DATES = [
-  { label: 'September 2026: the EF Protocol priorities are published', y: 2026, m: 9 },
-  { label: 'January 2027: the timeline review', y: 2027, m: 1 },
-  { label: 'December 2028: the target put forward at Devcon', y: 2028, m: 12 },
-  { label: "December 2029: the EF's internal deadline", y: 2029, m: 12 },
+  { id: 'm0', label: 'Sep 2026: the 2029 target published', y: 2026, m: 9, h: 0.45 },
+  { id: 'm1', label: 'Jan 2027: the timeline review', y: 2027, m: 1, h: 0.7 },
+  { id: 'm2', label: 'Dec 2028: the target put forward at Devcon', y: 2028, m: 12, h: 1.7 },
+  { id: 'm3', label: "Dec 2029: the EF's internal deadline", y: 2029, m: 12, h: 1.1 },
 ];
-const xOf = (y: number, m: number) => RULER0 + monthsFrom(y, m) * MONTH;
-// "Today" is the date the research was last checked (research.json), not the build date, so the train
+const xOf = (y: number, m: number) => monthsFrom(y, m) * MONTH;
+// "Now" is the date the research was last checked (research.json), not the build date, so the marker
 // stands where the content says the work stands.
 const [CHECKED] = research as { checked: string }[];
 const [cy, cm, cd] = CHECKED.checked.split('-').map(Number);
-const TODAY_X = RULER0 + (monthsFrom(cy, cm) + (cd - 1) / 30) * MONTH;
-const TX = trainXs(3, 0, 0.5);
-const trainLen = TX[2] + 1.6;
-const T0 = TODAY_X - trainLen; // the train's tail when its front is at today
-const GX = xOf(2028, 12); // the target
-const DX = xOf(2029, 12); // the internal deadline
-const BACK = 3; // how far behind today the train starts
+const NOW_X = (monthsFrom(cy, cm) + (cd - 1) / 30) * MONTH;
+const END = xOf(2029, 12);
+const RD = 0.8, RT = 0.12; // the ruler's depth (along y) and thickness
+const monthTicks = Array.from({ length: monthsFrom(2029, 12) + 1 }, (_, i) => {
+  const x = i * MONTH;
+  const year = (i + 8) % 12 === 0; // January
+  return line([x, RD - (year ? 0.45 : 0.2), RT], [x, RD, RT]);
+}).join('');
+const post = (x: number, h: number) => box(x - 0.09, RD / 2 - 0.09, RT, 0.18, 0.18, h);
+const MK = 0.36; // the marker's size
+const TARGET_READOUT = 'Target Dec 2028 (Devcon) · EF deadline Dec 2029';
 export const tldrTarget: Figure = {
   name: 'tldr-target',
   size: 'S',
   unit: 1,
-  focus: 'gantry',
-  title: 'The chain runs toward the target',
-  desc: `The chain, a train of three blocks on two rails, runs toward a gantry that carries the Ethereum mark. The gantry is December 2028, the target Justin Drake put forward at Devcon. Past it, a smaller gantry is 2029, the EF's internal deadline. A ruler on the floor under the rails marks only published dates. They are September 2026, when the EF Protocol priorities were published; January 2027, the timeline review; December 2028; and December 2029. Playing it advances the train to where the work stood at the last research check.`,
+  focus: 'm2',
+  title: 'Milestones to the target',
+  desc: `A ruler lies flat on the floor from September 2026 to December 2029, with a tick for every month and a longer tick for every year. Posts stand on it at the published dates only: September 2026, when the 2029 target was published; January 2027, the timeline review; December 2028, the target Justin Drake put forward at Devcon, the tallest post, carrying the Ethereum mark; and December 2029, the EF's internal deadline. A marker in front of the ruler moves once from September 2026 to where the work stood at the last research check, ${CHECKED.checked}.`,
+  readout: {},
   parts: [
-    { id: 'ruler', faces: [ruler(RULER0 - 0.5, DX + 0.5, 2.1, TARGET_DATES.map((d) => xOf(d.y, d.m)))], label: 'Only published dates are marked' },
-    { id: 'rails', faces: [trainRails(T0 - BACK - 1, DX + 1.2, 0)] },
-    ...TX.map((x, i): Part => ({ id: `t${i}`, faces: [...block(T0 + x, 0), ...(i < 2 ? [link(T0 + x, 0, 0.5)] : [])], steady: true, label: i === 2 ? 'Today: where the work stands' : 'The chain' })),
-    { id: 'gantry', faces: [...gantry(GX, 0.7, 2.2, 2.6), ethMark(GX + 0.15, 0.7, 3.05, 1.5)], label: 'December 2028: the target put forward at Devcon' },
-    { id: 'deadline', faces: gantry(DX, 0.7, 2.2, 1.6, 0.2), label: "2029: the EF's internal deadline" },
+    { id: 'ruler', faces: [...box(-0.3, 0, 0, END + 0.6, RD, RT), { k: 'detail', d: monthTicks }], label: 'One tick per month, Sep 2026 to Dec 2029' },
+    ...TARGET_DATES.map((d): Part => ({
+      id: d.id,
+      faces: [...post(xOf(d.y, d.m), d.h), ...(d.id === 'm2' ? [ethMark(xOf(d.y, d.m), RD / 2, RT + d.h + 0.12, 0.9)] : [])],
+      label: d.label,
+      ctx: d.id === 'm0' || d.id === 'm1',
+    })),
+    { id: 'now', faces: box(NOW_X - MK / 2, RD + 0.25, 0, MK, MK, MK), label: 'Now: where the work stood at the last research check' },
   ],
-  rest: { label: 'The chain runs toward the target', lit: ['gantry'], move: Object.fromEntries(TX.map((_, i) => [`t${i}`, [-BACK, 0, 0] as V3])) },
-  play: [
-    { label: 'Today: where the work stands', lit: ['gantry'], ms: 1800 },
-  ],
+  rest: { label: TARGET_READOUT, lit: ['m2'], move: { now: [-NOW_X, 0, 0] } },
+  play: [{ label: TARGET_READOUT, lit: ['m2'], ms: 1400 }],
 };
 
 // What comes next: rails split into two tracks and rejoin before a gantry; small gantries are the
-// gates on each track. A token travels the first track and stops at its next gate.
+// gates on each track (gates.json: number and name). The first track is consensus and data, the second
+// accounts and execution. A token travels the first track and stops at its next gate, gate 1.
 const R = 0.8; // rail gauge
 const SPLIT = 2.5, JOIN = 9.5, LANE = 2.6;
 const nextRails: Face[] = [
@@ -156,24 +165,27 @@ const nextRails: Face[] = [
   rails([JOIN, 0, 0], [JOIN + 3, 0, 0], R),
 ];
 const smallGate = (x: number, y: number) => gantry(x, y, 1.3, 1.3, 0.2);
+const G = Object.fromEntries((gates as { id: string; n: number; title: string }[]).map((g) => [g.id, `Gate ${g.n}: ${g.title}`]));
+const NEXT_READOUT = 'Two tracks: accounts and execution, consensus and data';
 export const tldrNext: Figure = {
   name: 'tldr-next',
   size: 'S',
   unit: 1,
   focus: 'token',
   title: 'Two tracks through gates',
-  desc: 'Rails leave a start, split into two tracks and rejoin before a gantry. Small gantries across each track are the gates: what has to be proven. A token stands at the start. Playing it moves the token along the first track until it stops at the first gate.',
+  desc: `Rails leave a start, split into two tracks and rejoin before a gantry. The first track is consensus and data, the second accounts and execution. Small gantries across each track are gates, what has to be proven: on the first track, ${G.g1} and ${G.g4}; on the second, ${G.g2}. The gantry where the tracks rejoin is ${G.g8}. A token stands at the start. Playing it moves the token along the first track until it stops at gate 1.`,
+  readout: {},
   parts: [
     { id: 'rails', faces: nextRails },
-    { id: 'g-b1', faces: smallGate(6, LANE), label: 'A gate on the second track', ctx: true },
-    { id: 'g-a2', faces: smallGate(7.5, 0), label: 'A later gate', ctx: true },
+    { id: 'g-b1', faces: smallGate(6, LANE), label: G.g2, ctx: true },
+    { id: 'g-a2', faces: smallGate(7.5, 0), label: G.g4, ctx: true },
     { id: 'token', faces: token(0, -0.4), label: 'Where the work stands' },
-    { id: 'g-a1', faces: smallGate(4.6, 0), label: 'The next gate: choose the consensus path' },
-    { id: 'end', faces: gantry(JOIN + 2, 0, 2, 2.4), label: 'Readiness and full capacity' },
+    { id: 'g-a1', faces: smallGate(4.6, 0), label: G.g1 },
+    { id: 'end', faces: gantry(JOIN + 2, 0, 2, 2.4), label: G.g8 },
   ],
-  rest: { label: 'Two tracks, gates on each', lit: ['token'] },
+  rest: { label: NEXT_READOUT, lit: ['token'] },
   play: [
-    { label: 'Moving along the first track', move: { token: [2.6, 0, 0] }, lit: ['token'], ms: 1000 },
-    { label: 'Stopped at the next gate', move: { token: [3.6, 0, 0] }, lit: ['token'], ms: 900 },
+    { label: NEXT_READOUT, move: { token: [2.6, 0, 0] }, lit: ['token'], ms: 1000 },
+    { label: NEXT_READOUT, move: { token: [3.6, 0, 0] }, lit: ['token'], ms: 900 },
   ],
 };

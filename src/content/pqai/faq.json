@@ -25,7 +25,7 @@
     "id": "hegota",
     "order": 3,
     "question": "What has actually been decided for Hegotá?",
-    "answer": "As of 23 November 2026, Frame transactions are scheduled for Hegotá. Client teams are weighing how much else the fork should carry, and the consensus calls are deciding where fork-choice enforced inclusion lists (FOCIL) fit. Post-quantum (PQ) key registration, Ethereum Improvement Proposal (EIP) 8483, is proposed, not scheduled. The consensus design and the account signature scheme are both still open. The Hegotá meta-EIP lags some call records."
+    "answer": "As of 23 November 2026, Frame transactions are scheduled for Hegotá. Client teams are weighing how much else the fork should carry, and the consensus calls are deciding where fork-choice enforced inclusion lists (FOCIL) fit. Validator post-quantum (PQ) key registration, Ethereum Improvement Proposal (EIP) 8483, is proposed, not scheduled. It is for validators, not user wallets. The consensus design and the account signature scheme are both still open. The Hegotá meta-EIP lags some call records."
   },
   {
     "id": "account-safe",

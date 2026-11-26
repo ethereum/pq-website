@@ -264,6 +264,9 @@ const dates = defineCollection({
     text: z.string(),
     /** Short label for the homepage timeline (the target and the deadline). */
     key: z.string().optional(),
+    /** A milestone on the homepage timeline, which shows milestones only (no calls, no client
+     *  deadlines): the date it sits at, the date and label it shows, and its mark. */
+    hero: z.object({ date: isoDate, when: z.string(), label: z.string(), claim: claimId.optional() }).optional(),
     ref: z.string(),
     /** When a scheduled item starts: an ISO timestamp with a time zone, or a bare date (day-level, for
      *  approximate dates too). Once it passes, the item shows "Held" with its outcome, or "Time passed;
@@ -336,14 +339,19 @@ const why = defineCollection({
   schema: z.object({ order: z.number(), text: z.string() }),
 });
 
-/** Homepage "What is already moving". Each link opens a brief; the mark is the first brief's claim. */
+/** Homepage "What is already moving": a table of Layer, What, Detail and Status. Each row links to
+ *  its brief, and its mark is that brief's claim unless the row names one. */
 const moving = defineCollection({
   loader: file(`${PQAI}/moving.json`),
   schema: z.object({
     order: z.number(),
+    layer: z.string(),
+    what: z.string(),
+    detail: z.string(),
     status: z.string(),
-    /** `label` is the item's name and the only linked text; `note` follows it as plain text. */
-    links: z.array(z.object({ label: z.string(), note: z.string().optional(), ref: z.string() })).min(1),
+    /** The mark, when it is not the brief's own claim (Quick Slots: a recorded decision to decline it). */
+    claim: claimId.optional(),
+    ref: z.string(),
   }),
 });
 

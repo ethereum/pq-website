@@ -119,7 +119,7 @@
     "kind": "Proposals",
     "layer": "consensus",
     "title": "EIP-8483 / Post-Quantum Material Registration",
-    "summary": "Preregisters opaque validator material through an execution-withdrawal-address route. ACDC #191 accepted it only as proposed for Hegotá. Later activation and scheme/schema compatibility remain separate work.",
+    "summary": "For validators, not user wallets. Preregisters opaque validator material through an execution-withdrawal-address route. ACDC #191 accepted it only as proposed for Hegotá. Later activation and scheme/schema compatibility remain separate work.",
     "detail": "Preregisters opaque validator material through an execution-withdrawal-address route. ACDC #191 accepted it only as proposed for Hegotá. Later activation and scheme/schema compatibility remain separate work.",
     "status": "Proposed for Hegotá",
     "document": "Open Draft PR",
@@ -131,7 +131,7 @@
     "next": "Resolve contract/schema compatibility with the signature direction, prepare operator tooling, and specify how a later fork consumes registrations.",
     "caveat": "Registration is preparation; a later fork activates use of PQ material.",
     "claim": "decision",
-    "short": "8483 PQ registration"
+    "short": "Validator PQ key registration (EIP-8483)"
   },
   {
     "id": "eip8292",

@@ -6,7 +6,12 @@
     "state": "Done",
     "claim": "target",
     "text": "EF Protocol publishes the December 2029 target, with a minimum viable contingency.",
-    "ref": "priorities"
+    "ref": "priorities",
+    "hero": {
+      "date": "2026-09-07",
+      "when": "7 Sep",
+      "label": "2029 target published"
+    }
   },
   {
     "id": "date-1",
@@ -15,7 +20,12 @@
     "state": "Done",
     "claim": "session",
     "text": "2nd Post-Quantum Research Workshop, Cambridge.",
-    "ref": "cambridge26"
+    "ref": "cambridge26",
+    "hero": {
+      "date": "2026-10-10",
+      "when": "10–12 Oct",
+      "label": "Cambridge workshop"
+    }
   },
   {
     "id": "date-2",
@@ -24,7 +34,12 @@
     "state": "Done",
     "claim": "session",
     "text": "Devcon 8 keynote on the post-quantum transition, Mumbai.",
-    "ref": "devcon"
+    "ref": "devcon",
+    "hero": {
+      "date": "2026-11-03",
+      "when": "3 Nov",
+      "label": "Devcon 8 keynote"
+    }
   },
   {
     "id": "date-3",
@@ -42,7 +57,13 @@
     "state": "Done",
     "claim": "target",
     "text": "PQAI #0: at Devcon, Justin Drake put forward December 2028 as a target, with 2029 still the EF's internal deadline.",
-    "ref": "pqai0"
+    "ref": "pqai0",
+    "hero": {
+      "date": "2026-11-23",
+      "when": "23–24 Nov",
+      "label": "PQAI #0 and #1",
+      "claim": "position"
+    }
   },
   {
     "id": "date-11",
@@ -69,9 +90,9 @@
     "when": "26 Nov 2026",
     "state": "Scheduled",
     "claim": "checkpoint",
-    "text": "All Core Devs Consensus (ACDC), where the decision on fork-choice enforced inclusion lists (FOCIL) continues.",
+    "text": "All Core Devs Consensus (ACDC) #192, 14:00 UTC, where the decision on fork-choice enforced inclusion lists (FOCIL) continues.",
     "ref": "acde249",
-    "start": "2026-11-26"
+    "start": "2026-11-26T14:00:00Z"
   },
   {
     "id": "date-8",
@@ -99,7 +120,12 @@
     "state": "Scheduled",
     "claim": "checkpoint",
     "text": "Timeline review, planned for January, as PQAI #0 says.",
-    "ref": "pqai0"
+    "ref": "pqai0",
+    "hero": {
+      "date": "2027-01-15",
+      "when": "Jan 2027",
+      "label": "Timeline review"
+    }
   },
   {
     "id": "date-12",
@@ -109,7 +135,12 @@
     "claim": "target",
     "text": "The target Justin Drake put forward at Devcon.",
     "key": "Target (Devcon)",
-    "ref": "pqai0"
+    "ref": "pqai0",
+    "hero": {
+      "date": "2028-12-01",
+      "when": "Dec 2028",
+      "label": "Target (Devcon)"
+    }
   },
   {
     "id": "date-6",
@@ -119,6 +150,11 @@
     "claim": "target",
     "text": "The EF's internal deadline. The 7 September priorities set December 2029 for quantum resistance across execution, consensus and data.",
     "key": "EF internal deadline",
-    "ref": "pqai0"
+    "ref": "pqai0",
+    "hero": {
+      "date": "2029-12-01",
+      "when": "Dec 2029",
+      "label": "EF internal deadline"
+    }
   }
 ]
