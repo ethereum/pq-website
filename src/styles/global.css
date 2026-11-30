@@ -15,6 +15,7 @@
 /* Type scale (docs/content-style.md, "Type"). Fluid sizes run linearly from 390px to 1440px wide.
    Floors: no text below 12px, no serif text below 16px. Tailwind: text-display ... text-mono-label. */
 :root {
+  --fs-hero: clamp(46px, calc(35.57px + 5.12vw), 106px); --lh-hero: 1;
   --fs-display: clamp(52px, calc(38.63px + 3.4286vw), 88px); --lh-display: 1;
   --fs-h1: clamp(40px, calc(31.09px + 2.2857vw), 64px); --lh-h1: 1.1;
   --fs-h2: clamp(32px, calc(26.06px + 1.5238vw), 48px); --lh-h2: 1.15;

@@ -85,13 +85,14 @@ top to bottom for the rest.
 ## Type
 
 One scale for the whole site. Each token is a CSS custom property in `src/styles/global.css` (`--fs-*`,
-`--lh-*`) and a Tailwind size (`text-display` to `text-mono-label`). Fluid sizes run linearly from 390px
+`--lh-*`) and a Tailwind size (`text-hero` to `text-mono-label`). Fluid sizes run linearly from 390px
 to 1440px wide. Use a token, never a hard-coded size: in markup, in component styles and in figure
 readouts.
 
 | Token | Font | Size | Line height | Use |
 | --- | --- | --- | --- | --- |
-| display | Playfair Display | 52px → 88px | 1.0 | Home hero, large numerals |
+| hero | Playfair Display | 55px → 106px | 1.0 | The home hero title only: one line in its column from 360px wide |
+| display | Playfair Display | 52px → 88px | 1.0 | Large numerals |
 | h1 | Playfair Display | 40px → 64px | 1.1 | Page titles |
 | h2 | Playfair Display | 32px → 48px | 1.15 | Section headings |
 | h3 | Playfair Display | 24px → 28px | 1.25 | Card, TL;DR and role headlines |
