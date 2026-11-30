@@ -2,8 +2,8 @@
 // "What to do" (/for-you/): what the transition means for each kind of reader, grouped by how they meet Ethereum.
 // Content is in src/content/pqai/personas.json. Every claim there comes from the FAQ, the briefs
 // or the transition page; this page adds no new facts.
-// Layout: a picker grouped by the six groups, a sticky bar of group names, then one <details> row per
-// role. Closed, a row shows its drawing, name, "for you if" line, urgency and first sentence.
+// Layout: a picker grouped by the six groups, then one <details> row per role (the groups are in the
+// side rail from 1024px, and in the section bar below it). Closed, a row shows its drawing, name, "for you if" line, urgency and first sentence.
 import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
@@ -57,6 +57,8 @@ const mark = urgencyMark;
   title="What to do | Mission PQAI | pq.ethereum.org"
   description="What Ethereum's post-quantum and AI-era transition means for ETH holders, app and wallet developers, node operators, stakers, client teams, rollups, custodians, researchers and auditors."
   activeNav="for-you"
+  sectionBar
+  sections={[{ id: 'choose', label: 'Find your role' }, ...groups.map((g) => ({ id: g.id, label: g.short }))]}
 >
   <PageHeader page="for-you" />
 
@@ -102,22 +104,11 @@ const mark = urgencyMark;
     </div>
   </section>
 
-  <!-- STICKY GROUP BAR -->
-  <nav class="group-bar sticky z-[90] bg-bg border-y border-line" aria-label="Groups on this page">
-    <div class="wrap">
-      <div class="flex items-center gap-4">
-      <ul class="group-bar-list list-none flex gap-6 overflow-x-auto min-w-0 flex-1">
-        {groups.map((g) => (
- <li class="shrink-0"><a href={`#${g.id}`} data-bar={g.id} class="block py-3 font-mono text-mono-label uppercase no-underline whitespace-nowrap text-text-secondary hover:text-text">{g.short}</a></li>
-        ))}
-      </ul>
-      <button type="button" class="pq-btn quiet shrink-0 my-1.5" data-expand aria-pressed="false" aria-controls="roles">Expand all</button>
-      </div>
-    </div>
-  </nav>
-
   <!-- ROLES -->
   <div class="wrap" style="padding-bottom: var(--sp-section)" id="roles">
+    <div class="flex justify-end">
+      <button type="button" class="pq-btn quiet" data-expand aria-pressed="false" aria-controls="roles">Expand all</button>
+    </div>
     {groups.map((g) => (
       <section class="role-group sp-group" id={g.id} aria-labelledby={`h-${g.id}`} data-group-section={g.id}>
         <div class="mb-2">
@@ -195,15 +186,9 @@ const mark = urgencyMark;
   /* .group-il and .urg-mark are in global.css: the homepage grid uses them too. */
   .urg-filter .pq-btn { display: inline-flex; align-items: center; gap: 6px; }
   .urg-filter .pq-btn[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
-  .group-bar { top: 56px; }
-  .group-bar-list { scrollbar-width: none; }
-  .group-bar-list::-webkit-scrollbar { display: none; }
-  .group-bar a[aria-current="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
-  /* Below the nav (56px) and the sticky group bar (46px). Beats the site-wide `main [id]` margin. */
-  main .role-group, main details.role, main #choose { scroll-margin-top: 112px; }
   .role > summary, .more-links > summary { list-style: none; }
   .role > summary::-webkit-details-marker, .more-links > summary::-webkit-details-marker { display: none; }
-  .role > summary:focus-visible, .picker a:focus-visible, .group-bar a:focus-visible, .more-links > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .role > summary:focus-visible, .picker a:focus-visible, .more-links > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .role > summary:hover .role-toggle { border-color: var(--text); }
   .role .role-toggle .c, .role[open] .role-toggle .o { display: none; }
   .role[open] .role-toggle .c { display: inline; }
@@ -325,30 +310,6 @@ const mark = urgencyMark;
     g.addEventListener('focusin', () => lift(name));
     g.addEventListener('focusout', (e) => { if (!g.contains(e.relatedTarget as Node)) lift(null); });
   });
-
-  // Sticky bar: underline the group in view and keep its link visible inside the bar.
-  const bar = document.querySelector<HTMLElement>('.group-bar-list')!;
-  const barLinks = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-bar]')].map((a) => [a.dataset.bar!, a]));
-  const sections = [...document.querySelectorAll<HTMLElement>('[data-group-section]')];
-  function current() {
-    let cur: string | null = null;
-    for (const s of sections) if (s.getBoundingClientRect().top <= 140) cur = s.id;
-    const end = document.getElementById('roles')!.getBoundingClientRect().bottom < 140;
-    if (end) cur = null;
-    barLinks.forEach((a, id) => {
-      const on = id === cur;
-      if (on && a.getAttribute('aria-current') !== 'true') bar.scrollTo({ left: a.parentElement!.offsetLeft - 20, behavior: 'smooth' });
-      if (on) a.setAttribute('aria-current', 'true');
-      else a.removeAttribute('aria-current');
-    });
-  }
-  let ticking = false;
-  addEventListener('scroll', () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => { ticking = false; current(); });
-  }, { passive: true });
-  current();
 
   // Copy link / copy as checklist. Clipboard first; otherwise show the text, selected, to copy by hand.
   const link = (id: string) => `${location.origin}${location.pathname}#${id}`;
