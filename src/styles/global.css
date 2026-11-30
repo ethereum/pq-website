@@ -15,7 +15,8 @@
 /* Type scale (docs/content-style.md, "Type"). Fluid sizes run linearly from 390px to 1440px wide.
    Floors: no text below 12px, no serif text below 16px. Tailwind: text-display ... text-mono-label. */
 :root {
-  --fs-hero: clamp(46px, calc(35.57px + 5.12vw), 106px); --lh-hero: 1;
+  /* The hero headline: 9.7vw on phones, so its longest balanced line fits the content width. */
+  --fs-hero: clamp(30px, min(9.7vw, calc(22.17px + 4.5714vw)), 88px); --lh-hero: 1.05;
   --fs-display: clamp(52px, calc(38.63px + 3.4286vw), 88px); --lh-display: 1;
   --fs-h1: clamp(40px, calc(31.09px + 2.2857vw), 64px); --lh-h1: 1.1;
   --fs-h2: clamp(32px, calc(26.06px + 1.5238vw), 48px); --lh-h2: 1.15;
@@ -37,6 +38,9 @@
   --text-secondary: #666666;
   --line: #c8c5bc;
   --dot: #d0cdc6;
+  /* The one accent (vermilion): the most urgent status and a page's primary action, nothing else.
+     4.9:1 on --bg here, 7.4:1 in the dark theme, as text and as a button fill under --bg text. */
+  --accent: #B33A0A;
 }
 
 [data-theme="dark"] {
@@ -45,6 +49,7 @@
   --text-secondary: #9a9590;
   --line: #2a2825;
   --dot: #1e1c1a;
+  --accent: #F0865A;
 }
 
 html {
@@ -79,6 +84,9 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
+/* No double-tap zoom delay on controls. */
+a, button, summary, input, select, textarea { touch-action: manipulation; }
+
 hr {
   border: none;
   border-top: 1px solid var(--line);
@@ -89,7 +97,7 @@ hr {
    it has run, and reveals everything after 1.5 s regardless. */
 .fade-armed {
   opacity: 0;
-  transition: opacity 0.8s ease;
+  transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .fade-armed.visible {
@@ -183,8 +191,9 @@ html:not([data-theme]) .icon-moon { display: block; }
 }
 
 /* ---------------------------------------------------------------------------
-   Mission PQAI components. Site tokens only: no new colours, no radius, no shadows.
-   State is shown by solid, outlined or dashed 1px borders.
+   Mission PQAI components. Site tokens only: no radius, no shadows, and one accent (--accent) kept
+   for the most urgent status, the primary action and text links. State is shown by solid, outlined or dashed
+   1px borders.
    --------------------------------------------------------------------------- */
 
 .claim-mark {
@@ -227,7 +236,7 @@ html:not([data-theme]) .icon-moon { display: block; }
   align-items: center;
   gap: 7px;
   border: 1px solid var(--line);
-  background: transparent;
+  background: var(--bg);
   color: var(--text);
   padding: 4px 9px;
   font-family: 'IBM Plex Mono', 'Courier New', monospace;
@@ -241,21 +250,25 @@ html:not([data-theme]) .icon-moon { display: block; }
   transition: border-color 0.2s;
   font-variant-numeric: tabular-nums;
 }
+.pq-chip { position: relative; }
+/* A 44px-tall hit area around the 30px chip. */
+.pq-chip::after { content: ''; position: absolute; inset: -7px 0; }
 .pq-chip .claim-mark { width: 10px; height: 10px; }
 .pq-chip:hover { border-color: var(--text); }
 
-/* Buttons: outlined, or solid --text on --bg when pressed */
+/* Buttons: outlined on a --bg surface (so the page's dot grid stops at the button's edge), or solid
+   --text on --bg when pressed */
 .pq-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   border: 1px solid var(--text);
-  background: transparent;
+  background: var(--bg);
   color: var(--text);
   padding: 6px 12px;
   font-family: 'IBM Plex Mono', 'Courier New', monospace;
   font-size: var(--fs-mono-label);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: var(--ls-mono-label);
   text-transform: uppercase;
   line-height: var(--lh-mono-label);
@@ -266,6 +279,7 @@ html:not([data-theme]) .icon-moon { display: block; }
 .pq-btn:hover { opacity: 0.8; }
 .pq-btn[aria-pressed='true'],
 .pq-btn.solid { background: var(--text); color: var(--bg); }
+.pq-btn.accent { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .pq-btn.quiet { border-color: var(--line); }
 .pq-btn.quiet:hover { border-color: var(--text); opacity: 1; }
 
@@ -371,6 +385,7 @@ main [id] { scroll-margin-top: 72px; }
   --text-secondary: #9a9590;
   --line: #666666;
   --dot: #2a2825;
+  --accent: #F0865A;
 }
 [data-theme="dark"] .surface-inverse {
   --bg: #e8e4dc;
@@ -378,6 +393,7 @@ main [id] { scroll-margin-top: 72px; }
   --text-secondary: #666666;
   --line: #c8c5bc;
   --dot: #d0cdc6;
+  --accent: #B33A0A;
 }
 /* Inverted band: background in the text colour, text in the background colour. */
 .band-invert {
@@ -404,6 +420,23 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 /* Larger outlined/solid button for page calls to action */
 .pq-btn.lg { padding: 12px 20px; }
 
+/* A standalone text link: the body serif at the small size, underlined, in the accent, in a 44px-tall target. Mono
+   capitals stay for labels and data. */
+.pq-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: 'Source Serif 4', 'Georgia', serif;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* In the accent, on paper and on the inverted band alike. */
+.pq-link, .band-invert .pq-link { color: var(--accent); }
+.pq-link.body { font-size: var(--fs-body); line-height: var(--lh-body); }
+.pq-link:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
 /* Disclosure (details/summary) in the site's mono label style */
 .pq-disclosure > summary {
   list-style: none;
@@ -426,14 +459,14 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 .pq-disclosure-pm[open] > summary .pm-open { display: inline; }
 .pq-disclosure > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
-/* Reader groups (/for-you/ picker and the homepage "What can you do?" grid). Group icons: small
+/* Reader groups (/for-you/ picker and the homepage "Do I need to do anything?" grid). Group icons: small
    isometric objects from the sprite in src/lib/group-icons.ts, 56px (48px below 640px), flush with
-   the card text. Hover or focus within a card lights the lit part (--gi-on, 120ms) and moves it 3px
+   the card text. Hover or focus within a card lights the lit part (--gi-fill, from --text-secondary to
+   --text; the lit paths fade to it over 120ms, the same on all six) and moves it 3px
    (--gi-lift, 200ms, in the symbol); reduced motion keeps the fill change only. Urgency marks: 10px. */
-@property --gi-on { syntax: '<number>'; inherits: true; initial-value: 0; }
 .group-il { display: block; width: 48px; height: 48px; overflow: visible; }
 @media (min-width: 640px) { .group-il { width: 56px; height: 56px; } }
-:is(.picker-group, .wtd-card) { --gi-on: 0; --gi-lift: 0; transition: --gi-on 0.12s linear; }
-:is(.picker-group, .wtd-card):is(:hover, :focus-within) { --gi-on: 1; --gi-lift: 1; }
+:is(.picker-group, .wtd-card) { --gi-fill: var(--text-secondary); --gi-lift: 0; }
+:is(.picker-group, .wtd-card):is(:hover, :focus-within) { --gi-fill: var(--text); --gi-lift: 1; }
 @media (prefers-reduced-motion: reduce) { :is(.picker-group, .wtd-card):is(:hover, :focus-within) { --gi-lift: 0; } }
 .urg-mark { width: 10px; height: 10px; flex: none; display: inline-block; }

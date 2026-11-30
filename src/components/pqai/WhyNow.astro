@@ -1,59 +1,26 @@
 ---
-// Homepage band: why the work starts now (from PQAI #0), and what is already moving, as a table:
-// Layer, What, Detail, Status. Each row's "What" opens its brief; its mark is the brief's claim unless
-// the row names one. Below 768px each row stacks into label-value pairs.
-import ClaimMark from './ClaimMark.astro';
-import BriefChip from './BriefChip.astro';
-import { ordered, pqai } from '../../lib/pqai';
+// Homepage band: why the work starts now, as three reasons side by side (from PQAI #0). Each is a
+// statement and one short paragraph, in the band's text color. Stacked below 768px.
+import { ordered } from '../../lib/pqai';
 const why = await ordered('why');
-const moving = await ordered('moving');
-const { R } = await pqai();
-for (const m of moving) if (!R[m.data.ref]) throw new Error(`moving.json: unknown brief "${m.data.ref}"`);
-const th = 'font-mono text-mono-label font-medium uppercase text-left py-3 pr-4 border-b-2 border-text text-text-secondary';
 ---
-<section class="surface-inverse band-invert band-dots sec-band" data-surface="inverse" id="why" aria-label="Why now and what is already moving">
-  <div class="wrap grid grid-cols-12 gap-x-8 gap-y-14">
-    <div class="col-span-12 lg:col-span-8 fade-in" id="why-now">
- <h2 class="font-serif font-normal text-h2 mb-8">Why now</h2>
-      {why.map((w, i) => (
- <p class:list={['font-body-serif measure', i === 0 ? 'text-lead mb-6' : 'text-body mb-5 text-text-secondary']}>{w.data.text}</p>
+<section class="surface-inverse band-invert band-dots sec-band" data-surface="inverse" id="why" aria-labelledby="h-why">
+  <div class="wrap">
+    <h2 id="h-why" class="font-serif font-normal text-h2 sp-head fade-in">Futureproof Ethereum: why now</h2>
+    <ol class="list-none grid gap-x-8 gap-y-10 md:grid-cols-3 fade-in">
+      {why.map((w) => (
+        <li class="border-t border-text pt-5">
+          <h3 class="why-title font-serif font-normal text-h3 mb-3">{w.data.title}</h3>
+          <p class="why-text font-body-serif text-body">{w.data.text}</p>
+        </li>
       ))}
-      <p class="mt-2"><BriefChip id="pqai0" /></p>
-    </div>
-    <div class="col-span-12 fade-in" id="moving">
- <h2 class="font-serif font-normal text-h2 mb-8">What is already moving</h2>
- <table class="mv w-full border-collapse font-body-serif text-body">
-        <thead><tr><th scope="col" class={th}>Layer</th><th scope="col" class={th}>What</th><th scope="col" class={th}>Detail</th><th scope="col" class={`${th} pr-0`}>Status</th></tr></thead>
-        <tbody>
-          {moving.map((m) => (
-            <tr data-row={m.id}>
- <td data-label="Layer" class="mv-layer font-mono text-mono-label uppercase text-text-secondary whitespace-nowrap">{m.data.layer}</td>
-              <td data-label="What" class="mv-what"><a href={`/library/#brief-${m.data.ref}`} data-brief={m.data.ref} class="underline underline-offset-4 pq-focus">{m.data.what}</a></td>
- <td data-label="Detail" class="mv-detail text-small text-text-secondary">{m.data.detail}</td>
- <td data-label="Status" class="mv-status"><span class="inline-flex items-center gap-2 font-mono text-mono-label uppercase"><ClaimMark claim={m.data.claim ?? R[m.data.ref].claim} />{m.data.status}</span></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    </ol>
+    <p class="mt-6 fade-in"><a href="/transition/" class="pq-link body">Why the cryptography has to change, layer by layer</a></p>
   </div>
 </section>
 
 <style>
-  .mv td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .mv td:last-child { padding-right: 0; }
-  .mv .mv-what { width: 30%; line-height: 1.45; }
-  .mv .mv-status { white-space: nowrap; }
-  .mv .mv-status span { transform: translateY(1px); }
-  /* Below 768px: each row is a block of label-value pairs. */
-  @media (max-width: 767px) {
-    .mv thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .mv, .mv tbody, .mv tr, .mv td { display: block; width: auto; }
-    .mv tbody { border-top: 2px solid var(--text); }
-    .mv tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
-    .mv td { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; padding: 4px 0; border: 0; white-space: normal; }
-    .mv .mv-what { width: auto; }
-    .mv td::before { content: attr(data-label); font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); padding-top: 4px; }
-    .mv .mv-layer { white-space: normal; }
-  }
+  /* No single word left alone on a last line: the titles balance, the paragraphs avoid orphans. */
+  .why-title { text-wrap: balance; }
+  .why-text { text-wrap: pretty; }
 </style>

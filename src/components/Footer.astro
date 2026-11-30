@@ -1,7 +1,7 @@
 ---
-// Footer: the sitemap (the three menus, then "What to do" as a link of its own; names only), then the external links, each with
+// Footer: the sitemap (the three menus in three equal columns; names only), then the external links, each with
 // a one-line explanation and how technical it is.
-import { NAV_GROUPS, FOR_YOU, LAST_UPDATED_DISPLAY } from '../config/site';
+import { NAV_GROUPS, LAST_UPDATED_DISPLAY } from '../config/site';
 type Level = 'Technical' | 'Specialist';
 interface Link { label: string; href: string; what: string; level: Level }
 
@@ -26,34 +26,30 @@ const columns: { title: string; links: Link[] }[] = [
 ];
 ---
 
-<footer class="wrap py-20">
+<footer class="wrap pt-20 pb-2">
   <nav aria-label="Sitemap" class="mb-14 pb-12 border-b border-line">
-    <div class="grid grid-cols-12 gap-x-8 gap-y-8">
+    <div class="grid md:grid-cols-3 gap-x-8 gap-y-8">
       {NAV_GROUPS.map((g) => (
-        <div class="col-span-6 md:col-span-3">
+        <div>
  <h4 class="font-mono text-mono-label font-semibold uppercase text-text-secondary mb-4">{g.label}</h4>
-          <ul class="list-none grid gap-2">
+          <ul class="list-none grid">
             {g.items.map((it) => (
- <li><a href={it.href} class="font-body-serif text-body no-underline hover:underline underline-offset-4" target={it.external ? '_blank' : undefined} rel={it.external ? 'noopener' : undefined}>{it.label}{it.external && <span aria-hidden="true"> &nearr;</span>}</a></li>
+ <li><a href={it.href} class="inline-block py-2 font-body-serif text-body no-underline hover:underline underline-offset-4" target={it.external ? '_blank' : undefined} rel={it.external ? 'noopener' : undefined}>{it.label}{it.external && <span aria-hidden="true"> &nearr;</span>}</a></li>
             ))}
           </ul>
         </div>
       ))}
-      <!-- "What to do" is a page of its own, a link beside the three menus rather than a heading above them. -->
-      <div class="col-span-6 md:col-span-3">
- <a href={FOR_YOU.href} class="font-body-serif text-body no-underline hover:underline underline-offset-4">{FOR_YOU.label} &rarr;</a>
-      </div>
     </div>
   </nav>
-  <div class="grid grid-cols-12 gap-x-8 gap-y-14 mb-10">
+  <div class="grid md:grid-cols-2 gap-x-8 gap-y-14 mb-10">
     {columns.map((col) => (
-      <div class="col-span-12 md:col-span-6">
+      <div>
  <h4 class="font-mono text-mono-label font-semibold uppercase text-text-secondary mb-5">{col.title}</h4>
         <ul class="list-none grid gap-5">
           {col.links.map((l) => (
             <li>
               <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
- <a href={l.href} target="_blank" rel="noopener" class="font-mono text-mono-data text-text no-underline hover:underline">{l.label}</a>
+ <a href={l.href} target="_blank" rel="noopener" class="inline-block py-3 -my-3 font-mono text-mono-data text-text no-underline hover:underline">{l.label}</a>
  <span class="font-mono text-mono-label uppercase text-text-secondary border border-line px-1.5 py-px">{l.level}</span>
               </div>
  <p class="font-body-serif text-small text-text-secondary mt-1">{l.what}</p>
@@ -63,9 +59,42 @@ const columns: { title: string; links: Link[] }[] = [
       </div>
     ))}
   </div>
-  <!-- The last line: the level key, and when the site was last updated. -->
- <div class="flex flex-wrap justify-between gap-x-8 gap-y-3 font-mono text-mono-label uppercase text-text-secondary">
-    <p>Technical: assumes some protocol background. Specialist: source code or cryptography research.</p>
+  <!-- The last line: the level key (from 768px), and when the site was last updated. -->
+ <div class="flex flex-wrap justify-between items-end gap-x-8 gap-y-3 font-mono text-mono-label uppercase text-text-secondary">
+    <ul class="list-none hidden md:grid gap-2">
+      <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="border border-line px-1.5 py-px">Technical</span><span>Assumes some protocol background</span></li>
+      <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="border border-line px-1.5 py-px">Specialist</span><span>Source code or cryptography research</span></li>
+    </ul>
     <p class="whitespace-nowrap">Last updated: {LAST_UPDATED_DISPLAY}</p>
   </div>
+  <!-- The name, as a sign-off: Playfair italic, sized so the two words span the content's full width.
+       The CSS size is an estimate from the container's width; the script below fits it exactly once
+       the font has loaded, and again when the footer's width changes. -->
+  <p class="foot-mark font-serif italic font-normal mt-16" data-fit><span>Mission PQAI</span></p>
 </footer>
+
+<style>
+  .foot-mark { container-type: inline-size; max-width: none; white-space: nowrap; line-height: 1.15; overflow-x: clip; }
+  .foot-mark span { display: inline-block; font-size: 17cqw; }
+</style>
+
+<script>
+  // Fit a line of display text to its container ([data-fit], here and the homepage hero's name):
+  // scale the font size by the ratio of the line's width to the text's.
+  document.querySelectorAll<HTMLElement>('[data-fit]').forEach((mark) => {
+    const word = mark.querySelector<HTMLElement>('span');
+    if (!word) return;
+    const fit = () => {
+      const box = mark.clientWidth;
+      const w = word.getBoundingClientRect().width;
+      if (!box || !w) return;
+      const size = parseFloat(getComputedStyle(word).fontSize);
+      // A hair under the full width, so the italic's overhang stays inside the line.
+      const next = Math.floor(size * (box / w) * 0.995 * 10) / 10;
+      if (Math.abs(next - size) > 0.2) word.style.fontSize = `${next}px`;
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    new ResizeObserver(fit).observe(mark);
+  });
+</script>

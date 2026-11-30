@@ -19,7 +19,7 @@ top to bottom for the rest.
 - **Attributed positions and quotes** stay faithful to their sources. Fix punctuation and the patterns
   below, never the meaning.
 - **Keep as written:** "Futureproof Ethereum" (the brand line) and the closing line, "The Merge changed
-  Ethereum's engine in flight. This time we change the locks."
+  Ethereum's engine mid-flight. This time we change the locks."
 
 ## Voice
 
@@ -40,7 +40,7 @@ top to bottom for the rest.
    use the acronym.
    - Before: "EIP-8141 removes all three rules." (first use on the page)
    - After: "Ethereum Improvement Proposal (EIP) 8141 removes all three rules."
-   - In summaries (the home "At a glance" section, cards, teasers), explain an acronym by what it does, with the
+   - In summaries (the home "Where each layer stands" board, cards, teasers), explain an acronym by what it does, with the
      acronym in brackets. Spell it out in full on the page that covers it.
      Before: "the Elliptic Curve Digital Signature Algorithm (ECDSA) for accounts"
      After: "the signatures on accounts (ECDSA)" (spelled out in full on /transition/)
@@ -91,11 +91,11 @@ readouts.
 
 | Token | Font | Size | Line height | Use |
 | --- | --- | --- | --- | --- |
-| hero | Playfair Display | 55px → 106px | 1.0 | The home hero title only: one line in its column from 360px wide |
+| hero | Playfair Display | 38px → 88px | 1.05 | The home hero headline only: one sentence, balanced over two or three lines |
 | display | Playfair Display | 52px → 88px | 1.0 | Large numerals |
 | h1 | Playfair Display | 40px → 64px | 1.1 | Page titles |
 | h2 | Playfair Display | 32px → 48px | 1.15 | Section headings |
-| h3 | Playfair Display | 24px → 28px | 1.25 | Card, "At a glance" and role headlines |
+| h3 | Playfair Display | 24px → 28px | 1.25 | Card, layer and role headlines |
 | lead | Source Serif 4 | 20px → 22px | 1.55 | Leads and statements |
 | body | Source Serif 4 | 18px | 1.65 | Running text |
 | small | Source Serif 4 | 16px | 1.55 | Timeline labels, list and table text, notes, footer descriptions |

@@ -3,13 +3,16 @@
   @keyframes orbit-spin-2 { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
   @keyframes orbit-spin-3 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   @keyframes rays-pulse { 0%,100% { opacity: 0.18; } 50% { opacity: 0.35; } }
-  @keyframes core-pulse { 0%,100% { r: 24; } 50% { r: 27; } }
+  @keyframes core-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.125); } }
   .orbital-svg { max-width: 480px; width: 100%; height: auto; display: block; margin: 0 auto; }
   .orbit-group-1 { animation: orbit-spin-1 30s linear infinite; transform-origin: 250px 250px; }
   .orbit-group-2 { animation: orbit-spin-2 45s linear infinite; transform-origin: 250px 250px; }
   .orbit-group-3 { animation: orbit-spin-3 60s linear infinite; transform-origin: 250px 250px; }
   .rays-group { animation: rays-pulse 8s ease-in-out infinite; }
-  .core-circle { animation: core-pulse 6s ease-in-out infinite; }
+  .core-circle { animation: core-pulse 6s ease-in-out infinite; transform-origin: 250px 250px; }
+  @media (prefers-reduced-motion: reduce) {
+    .orbit-group-1, .orbit-group-2, .orbit-group-3, .rays-group, .core-circle { animation: none; }
+  }
 </style>
 <svg class="orbital-svg" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
   <g class="rays-group" stroke="currentColor" stroke-width="0.8" opacity="0.2">

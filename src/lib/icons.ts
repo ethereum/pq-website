@@ -1,0 +1,33 @@
+// The site's icons: IBM Carbon (@carbon/icons, Apache-2.0), inlined at build time from the 32px
+// artwork and drawn in currentColor. Add an icon by importing its SVG here and naming it in ICONS.
+// The isometric group drawings, the claim marks and the status marks are the site's own drawings
+// (src/lib/group-icons.ts, src/lib/glyphs.ts, src/lib/reader-groups.ts), not icons from this set.
+import arrowRight from '@carbon/icons/svg/32/arrow--right.svg?raw';
+import book from '@carbon/icons/svg/32/book.svg?raw';
+import calendar from '@carbon/icons/svg/32/calendar.svg?raw';
+import chevronDown from '@carbon/icons/svg/32/chevron--down.svg?raw';
+import cube from '@carbon/icons/svg/32/cube.svg?raw';
+import help from '@carbon/icons/svg/32/help.svg?raw';
+import link from '@carbon/icons/svg/32/link.svg?raw';
+import list from '@carbon/icons/svg/32/list.svg?raw';
+import locked from '@carbon/icons/svg/32/locked.svg?raw';
+import map from '@carbon/icons/svg/32/map.svg?raw';
+import moon from '@carbon/icons/svg/32/moon.svg?raw';
+import roadmap from '@carbon/icons/svg/32/roadmap.svg?raw';
+import search from '@carbon/icons/svg/32/search.svg?raw';
+import sun from '@carbon/icons/svg/32/sun.svg?raw';
+import table from '@carbon/icons/svg/32/table.svg?raw';
+import video from '@carbon/icons/svg/32/video.svg?raw';
+
+const ICONS = {
+  'arrow-right': arrowRight, book, calendar, 'chevron-down': chevronDown, cube, help, link, list, locked, map, moon, roadmap,
+  search, sun, table, video,
+} as const;
+export type IconName = keyof typeof ICONS;
+
+/** A Carbon icon as inline SVG: `size` px square (the CSS class can resize it), currentColor, decorative. */
+export function icon(name: IconName, opts: { size?: number; class?: string } = {}) {
+  const { size = 16, class: cls } = opts;
+  const inner = ICONS[name].replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<title>[\s\S]*?<\/title>/, '');
+  return `<svg${cls ? ` class="${cls}"` : ''} width="${size}" height="${size}" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false">${inner}</svg>`;
+}

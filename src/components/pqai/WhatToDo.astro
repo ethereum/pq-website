@@ -1,38 +1,58 @@
 ---
-// Homepage "What can you do?": the six reader groups from /for-you/, in the same order and with the
-// same names, icons and roles. Each card: the group's drawing, its name, its status (the roles' shared
-// label, or "Mixed" when they differ), its roles (each with its own status mark, linking to the role on
-// /for-you/) and "What to do →" (the group on /for-you/). The card
-// itself is not a link. 1px --line rules between cards, as in the /for-you/ picker: 3 columns from
-// 1024px, 2 from 640px, 1 below. Data only from personas.json and src/lib/reader-groups.ts.
+// Homepage "Do I need to do anything?": the six reader groups from /for-you/, in the same order and
+// with the same names, icons and roles. Each card is one link to its group on /for-you/: the group's
+// drawing with its status opposite (the most urgent among its roles, in words), its name with an
+// arrow that moves on hover, and its roles, each with
+// its own status mark, the most urgent first. A key under the grid says what the three statuses mean. "Act now" takes the
+// accent. 1px --line rules between cards, as in the /for-you/ picker: 3 columns from 1024px, 2 from
+// 640px, 1 below. Data only from personas.json and src/lib/reader-groups.ts.
 import { ordered } from '../../lib/pqai';
 import { groupIcon, groupSprite, type GroupId } from '../../lib/group-icons';
-import { GROUPS, URGENCY, urgencyMark } from '../../lib/reader-groups';
+import { icon } from '../../lib/icons';
+import { GROUPS, URGENCY, URGENCIES, mostUrgent, urgencyMark } from '../../lib/reader-groups';
 
 const personas = await ordered('personas');
-const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.group === g.id) })).filter((g) => g.people.length);
+// Within a group, the most urgent roles first: act now, prepare, watch (then the order in personas.json).
+const rank = (u: string) => URGENCIES.indexOf(u as (typeof URGENCIES)[number]);
+const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.group === g.id).sort((a, b) => rank(a.data.urgency) - rank(b.data.urgency)) })).filter((g) => g.people.length);
 ---
 <Fragment set:html={groupSprite()} />
 <ul class="wtd grid gap-px bg-line border border-line sm:grid-cols-2 lg:grid-cols-3 list-none fade-in" role="list">
   {groups.map((g) => {
-    const us = [...new Set(g.people.map((p) => p.data.urgency))];
-    const mixed = us.length > 1;
+    const top = mostUrgent(g.people.map((p) => p.data.urgency));
     return (
-      <li class="wtd-card bg-bg px-4 pt-3 pb-4 flex flex-col" data-group={g.id}>
-        <Fragment set:html={groupIcon(g.id as GroupId)} />
- <h3 class="mt-4 font-serif font-normal text-h3">{g.short}</h3>
- <p class="mt-2 font-mono text-mono-label uppercase inline-flex items-center gap-1.5" data-card-status={mixed ? 'mixed' : us[0]}>{mixed ? 'Mixed' : <><Fragment set:html={urgencyMark(us[0])} />{URGENCY[us[0]].label}</>}</p>
-        <ul class="mt-3 mb-4 list-none flex flex-wrap gap-x-4 gap-y-0.5">
-          {g.people.map((p) => (
- <li class="inline-flex items-baseline gap-1.5" data-role-status={p.data.urgency}><span class="wtd-mark" title={URGENCY[p.data.urgency].label}><Fragment set:html={urgencyMark(p.data.urgency)} /></span><a href={`/for-you/#${p.id}`} class="font-body-serif text-small no-underline hover:underline underline-offset-4">{p.data.name}<span class="sr-only"> ({URGENCY[p.data.urgency].label})</span></a></li>
-          ))}
-        </ul>
- <a href={`/for-you/#${g.id}`} class="mt-auto font-mono text-mono-label uppercase underline underline-offset-4 self-start">What to do<span class="sr-only">: {g.short}</span> &rarr;</a>
+      <li class="bg-bg flex">
+        <a href={`/for-you/#${g.id}`} class="wtd-card flex flex-col w-full px-5 pt-4 pb-5 no-underline" data-group={g.id}>
+          <span class="flex items-start justify-between gap-3">
+            <Fragment set:html={groupIcon(g.id as GroupId)} />
+            <span class:list={['pt-1 font-mono text-mono-label font-medium uppercase inline-flex items-center gap-1.5 whitespace-nowrap', `urg-${top}`]} data-card-status={top}><Fragment set:html={urgencyMark(top)} />{URGENCY[top].label}</span>
+          </span>
+          <h3 class="mt-4 font-serif font-normal text-h3 flex items-center gap-2.5"><span>{g.short}</span><Fragment set:html={icon('arrow-right', { size: 16, class: 'wtd-go' })} /></h3>
+          <ul class="mt-4 list-none grid gap-1">
+            {g.people.map((p) => (
+ <li class="flex items-baseline gap-2 font-body-serif text-small text-text-secondary" data-role-status={p.data.urgency}><span class:list={['wtd-mark', `urg-${p.data.urgency}`]}><Fragment set:html={urgencyMark(p.data.urgency)} /></span><span>{p.data.name}<span class="sr-only"> ({URGENCY[p.data.urgency].label})</span></span></li>
+            ))}
+          </ul>
+        </a>
       </li>
     );
   })}
 </ul>
+<p class="wtd-key mt-8 font-body-serif text-small text-text-secondary fade-in">
+  {URGENCIES.map((u) => (
+    <span class="inline-flex items-baseline gap-1.5 mr-5"><span class:list={['wtd-mark', `urg-${u}`]}><Fragment set:html={urgencyMark(u)} /></span><span><b class="font-medium text-text">{URGENCY[u].label}:</b> {URGENCY[u].note}.</span></span>
+  ))}
+</p>
 
 <style>
-  .wtd-mark { display: inline-flex; transform: translateY(1px); }
+  .wtd-mark { display: inline-flex; flex: none; transform: translateY(1px); color: var(--text); }
+  .urg-act, .wtd-mark.urg-act { color: var(--accent); }
+  .wtd-key { max-width: none; }
+  .wtd-card :global(.wtd-go) { flex: none; color: var(--text-secondary); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.12s linear; }
+  .wtd-card:focus-visible :global(.wtd-go) { color: var(--text); transform: translateX(3px); }
+  /* Hover only where there is a pointer that hovers: a tap leaves nothing stuck. */
+  @media (hover: hover) and (pointer: fine) { .wtd-card:hover :global(.wtd-go) { color: var(--text); transform: translateX(3px); } .wtd-card:hover h3 > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; } }
+  .wtd-card:focus-visible h3 > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  .wtd-card:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+  @media (prefers-reduced-motion: reduce) { .wtd-card :global(.wtd-go) { transition: none; transform: none !important; } }
 </style>

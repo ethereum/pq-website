@@ -68,7 +68,7 @@ src/
 │   ├── MissionLayout    # Nav + side section indicator + Last updated + Footer + brief dialog
 │   └── BlogPostLayout   # Blog post with back nav + prose styles
 ├── pages/
-│   ├── index.astro      # Homepage: hero, timeline, why now, done before, at a glance, latest, go deeper
+│   ├── index.astro      # Homepage: verdict hero, do I need to do anything, layer status, why now, done before, latest, closing action
 │   ├── for-you.astro    # What it means for each kind of reader (14 personas in 6 groups)
 │   ├── learn/           # Explainers: [...index].astro and [slug].astro, built only with EXPLAINERS_ENABLED
 │   ├── transition.astro # Overview, protocol layers, what it will cost, lane map
@@ -114,7 +114,7 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 
 | Route | Menu / name | Contents |
 |-------|-------------|----------|
-| `/` | Home | Two-column hero, timeline, "Why now / What is already moving" band, "We have done this before", "At a glance", two latest decisions or targets, go deeper |
+| `/` | Home | Verdict hero with three dated facts, "Do I need to do anything?" (the holder answer and the six reader groups), "Where each layer stands", the "Why now" band, "We have done this before", the three latest entries, a closing action |
 | `/for-you/` | For you (the solid button in the top bar) | A picker of six groups (filterable by urgency: Act now, Prepare, Watch), a sticky bar of group names, then one collapsible row per role: what changes, what to do now, how it works and what to read. `/for-you/#<role>` opens a role |
 | `/transition/` | Learn / What is changing | Overview, protocol layers (execution, consensus, data, code) with brief chips, what it will cost, lane map |
 | `/roadmap/` | Progress / Roadmap | December 2029 target band, upcoming dates, fork sequence (table), what has to be proven (G1 to G9) |
