@@ -1,7 +1,5 @@
 [
-  { "id": "risk", "order": 0, "text": "The EF has planned for the threat quantum computers pose to Ethereum's cryptography for several years. Recently, AI emerged as a more urgent risk." },
-  { "id": "ai", "order": 1, "text": "AI models already find bugs in production software faster than people can review them, and are starting to improve on decades-old algorithms. There is no reason to expect the math behind cryptography to be any different. That does not mean AI can or will break the hardness assumptions cryptography relies on today." },
-  { "id": "hashes", "order": 2, "text": "Hash-based cryptography does not add a new assumption, because Ethereum already relies on hashes being secure." },
-  { "id": "harden", "order": 3, "text": "Hardening the protocol is now the top priority: core components verified against a specification, and a protocol security team the EF has doubled." },
-  { "id": "years", "order": 4, "text": "Moving a live global network takes years. Starting now lets Ethereum migrate on its own schedule." }
+  { "id": "quantum", "order": 0, "title": "A quantum computer could forge signatures", "text": "A large enough quantum computer could forge the signatures Ethereum uses today. The EF has planned for that threat for several years." },
+  { "id": "ai", "order": 1, "title": "AI finds bugs faster than people can review them", "text": "AI models already do this in production software, though that does not mean AI will break the math behind cryptography. Hardening the protocol is the top priority." },
+  { "id": "years", "order": 2, "title": "A live network takes years to move", "text": "Moving a live global network takes years. Starting now, in public and one layer at a time, lets Ethereum migrate on its own schedule." }
 ]

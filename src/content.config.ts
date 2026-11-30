@@ -333,24 +333,25 @@ const headers = defineCollection({
   }),
 });
 
-/** Homepage "Why now". */
+/** Homepage "Why now": three reasons, each a statement and one short paragraph. */
 const why = defineCollection({
   loader: file(`${PQAI}/why.json`),
-  schema: z.object({ order: z.number(), text: z.string() }),
+  schema: z.object({ order: z.number(), title: z.string(), text: z.string() }),
 });
 
-/** Homepage "What is already moving": a table of Layer, What, Detail and Status. Each row links to
- *  its brief, and its mark is that brief's claim unless the row names one. */
+/** Homepage "Where each layer stands": one row per layer. What changes there, the state of the work
+ *  in words (the brief's own status unless the row gives one), a plain line on what is happening,
+ *  and the brief it comes from. `tone` draws the state: solid, outlined or dashed. */
 const moving = defineCollection({
   loader: file(`${PQAI}/moving.json`),
   schema: z.object({
     order: z.number(),
     layer: z.string(),
+    replaces: z.string(),
     what: z.string(),
     detail: z.string(),
-    status: z.string(),
-    /** The mark, when it is not the brief's own claim (Quick Slots: a recorded decision to decline it). */
-    claim: claimId.optional(),
+    status: z.string().optional(),
+    tone: z.enum(['solid', 'outline', 'dashed']),
     ref: z.string(),
   }),
 });

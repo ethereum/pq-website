@@ -7,6 +7,7 @@
 // shared .surface-inverse class, except while a menu panel or the mobile sheet is open.
 import ThemeToggle from './ThemeToggle.astro';
 import { NAV_GROUPS, FOR_YOU, navPlace, navIcon } from '../config/site';
+import { icon } from '../lib/icons';
 
 interface Props {
   activeNav?: string;
@@ -18,7 +19,7 @@ const forYou = activeNav === FOR_YOU.id;
 const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopener' } : {});
 ---
 
-<nav class="site-head surface-swap wrap-pad sticky top-0 z-[100] bg-bg/[0.97] backdrop-blur-md border-b border-line h-14 flex items-center gap-6" aria-label="Main">
+<nav class="site-head surface-swap wrap-pad sticky top-0 z-[100] bg-bg border-b border-line h-14 flex items-center gap-6" aria-label="Main">
  <a href="/" class="font-serif text-h3 font-normal no-underline text-text whitespace-nowrap" aria-current={activeNav === 'home' ? 'page' : undefined}>Mission PQAI</a>
 
   <!-- Desktop menus -->
@@ -27,7 +28,7 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
       <li class="nav-menu relative" data-menu={g.id}>
         <button type="button" class:list={['nav-btn', { current: here?.group.id === g.id }]} aria-expanded="false" aria-controls={`menu-${g.id}`} id={`menu-btn-${g.id}`}>
           {g.label}
-          <svg class="nav-chev" width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" /></svg>
+          <Fragment set:html={icon('chevron-down', { size: 12, class: 'nav-chev' })} />
         </button>
         <ul class:list={['nav-panel list-none', { 'nav-panel-end': gi === NAV_GROUPS.length - 1 }]} id={`menu-${g.id}`} aria-labelledby={`menu-btn-${g.id}`} hidden>
           {g.items.map((it) => (
@@ -48,20 +49,22 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
   </ul>
 
   <div class="flex items-center gap-3 ml-auto lg:ml-0">
-    <a href={FOR_YOU.href} class:list={['nav-foryou hidden lg:inline-flex', { current: forYou }]} aria-current={forYou ? 'page' : undefined}>{FOR_YOU.label}</a>
-    <button type="button" class="nav-menu-btn lg:hidden" id="mobileToggle" aria-expanded="false" aria-controls="navSheet">Menu</button>
-    <ThemeToggle />
+    <a href={FOR_YOU.href} class:list={['nav-foryou hidden lg:inline-flex', { current: forYou }]} aria-current={forYou ? 'page' : undefined}>{FOR_YOU.cta}</a>
+    <!-- From 1024px: the theme switch. Below: the menu button in its place, at the bar's right edge;
+         the theme switch moves into the menu. -->
+    <div class="hidden lg:block"><ThemeToggle /></div>
+    <button type="button" class="nav-menu-btn lg:hidden" id="mobileToggle" aria-expanded="false" aria-controls="navSheet" aria-label="Menu">
+      <span class="nav-menu-lbl when-closed" aria-hidden="true">Menu</span>
+      <span class="nav-menu-lbl when-open" aria-hidden="true">Close</span>
+    </button>
   </div>
 </nav>
 
-<!-- Mobile sheet: everything at once, no nested taps -->
-<div class="nav-sheet" id="navSheet" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-  <div class="wrap h-14 flex items-center justify-between border-b border-line">
- <a href="/" class="font-serif text-h3 no-underline text-text">Mission PQAI</a>
-    <button type="button" class="nav-menu-btn" id="navSheetClose">Close</button>
-  </div>
+<!-- Mobile menu: everything at once, no nested taps. It opens under the header, which stays in
+     place: the same button that opened it closes it, so nothing moves. -->
+<div class="nav-sheet" id="navSheet" hidden>
   <div class="wrap py-6">
-    <a href={FOR_YOU.href} class:list={['nav-foryou nav-foryou-block', { current: forYou }]} aria-current={forYou ? 'page' : undefined}>{FOR_YOU.label}</a>
+    <a href={FOR_YOU.href} class:list={['nav-foryou nav-foryou-block', { current: forYou }]} aria-current={forYou ? 'page' : undefined}>{FOR_YOU.cta}</a>
     {NAV_GROUPS.map((g) => (
       <section class="mt-8" aria-labelledby={`sheet-${g.id}`}>
  <h2 id={`sheet-${g.id}`} class="font-mono text-mono-label uppercase text-text-secondary mb-2">{g.label}</h2>
@@ -81,6 +84,10 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
         </ul>
       </section>
     ))}
+    <section class="mt-8" aria-labelledby="sheet-theme">
+ <h2 id="sheet-theme" class="font-mono text-mono-label uppercase text-text-secondary mb-2">Theme</h2>
+      <ThemeToggle variant="row" />
+    </section>
   </div>
 </div>
 
@@ -95,7 +102,6 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
   .nav-panel-end { left: auto; right: 0; }
   .nav-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 8px; gap: 14px; align-items: center; padding: 10px 10px; color: var(--text); text-decoration: none; }
   .nav-row .nav-ic { width: 32px; height: 32px; }
-  .nav-row .nav-ic path { vector-effect: non-scaling-stroke; }
   .nav-row-text { display: grid; gap: 2px; min-width: 0; }
   .nav-row-name { font-family: 'Source Serif 4', Georgia, serif; font-size: var(--fs-body); line-height: var(--lh-body); }
   .nav-row-desc { font-family: 'Source Serif 4', Georgia, serif; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-secondary); }
@@ -103,14 +109,24 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
   /* Hover or focus inverts a row, icon included. */
   .nav-row:hover, .nav-row:focus-visible { background: var(--text); color: var(--bg); outline: none; }
   .nav-row:hover .nav-row-desc, .nav-row:focus-visible .nav-row-desc { color: var(--bg); }
-  .nav-foryou { align-items: center; padding: 7px 14px; background: var(--text); color: var(--bg); border: 1px solid var(--text); font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+  .nav-foryou { align-items: center; padding: 7px 14px; background: var(--accent); color: var(--bg); border: 1px solid var(--accent); font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 600; letter-spacing: var(--ls-mono-label); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
   .nav-foryou:hover { background: var(--bg); color: var(--text); }
   /* On /for-you/ the button shows it is the current page: outlined, with the current-page square. */
   .nav-foryou.current { background: var(--bg); color: var(--text); }
   .nav-foryou.current::after { content: ''; width: 6px; height: 6px; margin-left: 8px; background: currentColor; display: inline-block; }
   .nav-foryou-block { display: flex; justify-content: center; padding: 12px 14px; }
-  .nav-menu-btn { padding: 6px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--text); cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
-  .nav-sheet { position: fixed; inset: 0; z-index: 200; background: var(--bg); overflow-y: auto; }
+  .nav-menu-btn { min-height: 44px; padding: 6px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--text); cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
+  /* The button's two words share one cell: the one in use sits in place, the other waits a line
+     below (or leaves a line above), and they swap over 200ms. */
+  .nav-menu-btn { display: inline-grid; place-items: center; overflow: hidden; }
+  /* Mobile only. This rule sets display, so it has to hide the button itself from 1024px. */
+  @media (min-width: 1024px) { .nav-menu-btn { display: none; } }
+  .nav-menu-lbl { grid-area: 1 / 1; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease-out; }
+  .nav-menu-lbl.when-open { transform: translateY(110%); opacity: 0; }
+  .nav-menu-btn[aria-expanded='true'] .when-closed { transform: translateY(-110%); opacity: 0; }
+  .nav-menu-btn[aria-expanded='true'] .when-open { transform: none; opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .nav-menu-lbl { transition: none; } }
+  .nav-sheet { position: fixed; inset: var(--head-h) 0 0 0; z-index: 200; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; }
   .nav-sheet[hidden] { display: none; }
   html.nav-locked, html.nav-locked body { overflow: hidden; }
   @media (min-width: 1024px) { .nav-sheet { display: none !important; } }
@@ -182,21 +198,25 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
     if (!(e.target as Element).closest('.nav-menu')) ctl.forEach((c) => c.set(false));
   });
 
-  // Mobile sheet: everything at once; body scroll locked while open; Escape or Close closes.
+  // Mobile menu: everything at once, under the header. The header's button opens and closes it (its
+  // label swaps between Menu and Close); the page behind is locked and inert while it is open;
+  // Escape closes and returns focus to the button; it closes itself if the window reaches 1024px.
   const toggle = document.getElementById('mobileToggle') as HTMLButtonElement | null;
   const sheet = document.getElementById('navSheet');
-  const close = document.getElementById('navSheetClose');
+  const behind = [document.getElementById('main-content'), document.querySelector('footer')];
+  const sheetOpen = () => !!sheet && !sheet.hidden;
   const setSheet = (open: boolean) => {
     if (!sheet || !toggle) return;
     sheet.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
     document.documentElement.classList.toggle('nav-locked', open);
+    behind.forEach((el) => el?.toggleAttribute('inert', open));
+    if (open) sheet.scrollTop = 0;
     surface();
-    if (open) close?.focus();
-    else toggle.focus();
   };
-  toggle?.addEventListener('click', () => setSheet(true));
-  close?.addEventListener('click', () => setSheet(false));
-  sheet?.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSheet(false); });
-  sheet?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { document.documentElement.classList.remove('nav-locked'); }));
+  toggle?.addEventListener('click', () => setSheet(!sheetOpen()));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetOpen()) { setSheet(false); toggle?.focus(); } });
+  matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches && sheetOpen()) setSheet(false); });
+  sheet?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setSheet(false)));
 </script>

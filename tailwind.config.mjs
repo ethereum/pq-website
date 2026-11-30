@@ -9,6 +9,7 @@ export default {
         'text-secondary': 'var(--text-secondary)',
         line: 'var(--line)',
         dot: 'var(--dot)',
+        accent: 'var(--accent)',
       },
       fontFamily: {
         serif: ['Playfair Display', 'Georgia', 'serif'],

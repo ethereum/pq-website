@@ -1,17 +1,12 @@
 ---
 import MissionLayout from '../layouts/MissionLayout.astro';
-import OrbitalHero from '../assets/svg/OrbitalHero.astro';
-import SectionHeader from '../components/pqai/SectionHeader.astro';
-import HeroTimeline from '../components/pqai/HeroTimeline.astro';
-import Tldr from '../components/pqai/Tldr.astro';
+import LayerBoard from '../components/pqai/LayerBoard.astro';
 import WhatToDo from '../components/pqai/WhatToDo.astro';
 import WhyNow from '../components/pqai/WhyNow.astro';
 import IsoFigure from '../components/iso/IsoFigure.astro';
-import ClaimMark from '../components/pqai/ClaimMark.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
-import { pqai } from '../lib/pqai';
-import { LAST_UPDATED } from '../config/site';
-import { latestFigure } from '../figures/latest';
+import { pqai, ordered, fmtDate, BUILD_TODAY } from '../lib/pqai';
+import { LAST_UPDATED, LAST_UPDATED_DISPLAY } from '../config/site';
 
 const SITE_URL = 'https://pq.ethereum.org';
 // Freshness signals — bump dateModified (and the visible "Last updated" line
@@ -22,13 +17,31 @@ const dateModified = LAST_UPDATED;
 const pageDescription = "Mission PQAI: the Ethereum Foundation's Post-Quantum team is futureproofing Ethereum for the post-quantum and AI era. It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.";
 
 const { chronology, C } = await pqai();
-// The latest four entries in the record, newest first: decisions, working sessions, positions and
-// targets that have happened (scheduled entries and references are left to /updates/). Each shows the
-// first sentence of its own text; nothing new is written here.
+
+// The hero's three facts. The target, the deadline and the next milestone are the dates.json entries
+// with a `hero` field: the Target, the Deadline, and the first of the others still ahead of the build.
+const monthYear = (iso: string) => fmtDate(iso, 'long').replace(/^\d+ /, '');
+const heroDates = (await ordered('dates'))
+  .filter((d) => d.data.hero)
+  .map((d) => ({ ...d.data.hero!, state: d.data.state }))
+  .sort((a, b) => a.date.localeCompare(b.date));
+const targetDate = heroDates.find((d) => d.state === 'Target');
+const deadlineDate = heroDates.find((d) => d.state === 'Deadline');
+if (!targetDate || !deadlineDate) throw new Error('dates.json: the hero needs a Target and a Deadline entry with a `hero` field');
+const nextDate = heroDates.find((d) => d.state !== 'Target' && d.state !== 'Deadline' && d.date > BUILD_TODAY);
+
+// What still has to be proven: the line under the layer board, from the tldr collection.
+const stillOpen = (await ordered('tldr')).find((t) => t.id === 'next')!.data;
+// Its opening clause (up to the first comma) is the link to the gates.
+const cut = stillOpen.statement.indexOf(',');
+const openLead = cut === -1 ? stillOpen.statement : stillOpen.statement.slice(0, cut);
+const openRest = cut === -1 ? '' : stillOpen.statement.slice(cut);
+
+// The latest three entries in the record, newest first: decisions, working sessions, positions and
+// targets that have happened (scheduled entries and references are left to /updates/). Each shows its
+// date with the year, its kind in words and its title; nothing new is written here.
 const MARKED = ['decision', 'session', 'position', 'target'];
-const latest = chronology.filter((c) => !c.data.future && MARKED.includes(c.data.claim)).slice(-4).reverse();
-const firstSentence = (t: string) => t.match(/^(.+?[.!?])(?=\s+[A-Z(“"]|$)/)?.[1] ?? t;
-const latestFig = latestFigure(latest.map((c) => ({ id: c.id, date: c.data.label, claim: c.data.claim, title: c.data.title })));
+const latest = chronology.filter((c) => !c.data.future && MARKED.includes(c.data.claim)).slice(-3).reverse();
 
 // Entities this page is about, grounded in Wikidata for AI/answer-engine confidence.
 const aboutEntities = [
@@ -53,7 +66,7 @@ const orgSchema = {
     "url": "https://ethereum.foundation",
     "sameAs": "https://www.wikidata.org/wiki/Q114736857",
   },
-  "description": "Securing Ethereum against quantum computing threats through cryptographic agility, hash-based signatures, and SNARK-based aggregation.",
+  "description": "The Ethereum Foundation team behind Mission PQAI. It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.",
   "sameAs": [
     "https://github.com/leanEthereum",
     "https://ethresear.ch",
@@ -64,9 +77,10 @@ const webSiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
-  "name": "Post-Quantum Ethereum",
+  "name": "Mission PQAI",
+  "alternateName": "Post-Quantum Ethereum",
   "url": SITE_URL,
-  "description": "Securing the Ethereum protocol for the post-quantum era.",
+  "description": "Futureproofing Ethereum for the post-quantum and AI era.",
   "inLanguage": "en",
   "publisher": { "@id": `${SITE_URL}/#organization` },
 };
@@ -108,7 +122,7 @@ const definedTermSetSchema = {
   "@context": "https://schema.org",
   "@type": "DefinedTermSet",
   "@id": `${SITE_URL}/#glossary`,
-  "name": "Post-Quantum Ethereum glossary",
+  "name": "Mission PQAI glossary",
   "hasDefinedTerm": [
     {
       "@type": "DefinedTerm",
@@ -130,29 +144,21 @@ const definedTermSetSchema = {
     },
   ],
 };
-
 ---
 
 <MissionLayout
   title="Mission PQAI: Futureproof Ethereum | pq.ethereum.org"
   description={pageDescription}
   activeNav="home"
-  sections={[
-    { id: 'start', label: 'Start' },
-    { id: 'tldr', label: 'At a glance' },
-    { id: 'why', label: 'Why now' },
-    { id: 'latest', label: 'Latest' },
-    { id: 'what-to-do', label: 'What to do' },
-    { id: 'before', label: 'Done before' },
-  ]}
   structuredData={[webSiteSchema, orgSchema, webPageSchema, techArticleSchema, definedTermSetSchema]}
 >
   <script is:inline slot="head">
-    // The homepage used to hold every section. Send old anchors to their new pages.
+    // The homepage used to hold every section. Send old anchors to their new pages, and the anchors
+    // of sections that were merged to the section that took them in.
     (function () {
       var h = location.hash;
-      // "Where to go next" became "What can you do?".
-      if (h === '#deeper') { history.replaceState(null, '', '#what-to-do'); return; }
+      var here = { '#deeper': '#what-to-do', '#tldr': '#status', '#moving': '#status', '#why-now': '#why' };
+      if (here[h]) { history.replaceState(null, '', here[h]); return; }
       var map = { '#overview': '/transition/', '#layers': '/transition/', '#roadmap': '/roadmap/', '#resources': '/library/', '#faq': '/faq/' };
       if (map[h]) location.replace(map[h]);
       else if (h.indexOf('#brief-') === 0) location.replace('/library/' + h);
@@ -160,117 +166,86 @@ const definedTermSetSchema = {
     })();
   </script>
 
-  <!-- HERO: in the 1200px container. Text in 7 columns, orbit in 5, from 1024px; stacked,
-       text first, below. The timeline runs the container's full width. -->
-  <section class="hero wrap pt-16 md:pt-20 lg:pt-24 pb-6 md:pb-8" id="start" data-hide-side>
-    <div class="grid grid-cols-12 gap-x-8 gap-y-8 items-center">
-      <div class="col-span-12 lg:col-span-7 text-left min-w-0">
-        <p class="font-body-serif italic text-lead text-text mb-3 fade-in">PQAI: post-quantum and post-AI</p>
-        <h1 class="hero-title font-serif font-normal leading-[0.95] tracking-[-0.02em] mb-4 fade-in">
-          <span class="whitespace-nowrap">Mission PQAI</span>
-        </h1>
- <p class="font-serif text-h2 mb-3 fade-in">Futureproof Ethereum</p>
- <p class="font-mono text-mono-label font-normal uppercase text-text-secondary mb-6 lg:mb-8 fade-in">
-          Securing the protocol for the next century and beyond.
-        </p>
- <p class="font-body-serif text-body mb-8 measure fade-in">A large enough quantum computer could forge the signatures Ethereum uses today. AI already finds software bugs faster than people can review them. <BriefChip id="pqai0" /> Moving a global network takes years, so Ethereum has started now, in public, one layer at a time.</p>
-        <div class="flex flex-wrap gap-4 fade-in">
-          <a href="/for-you/" class="pq-btn lg solid">What to do</a>
-          <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
-        </div>
-      </div>
-      <div class="hero-orbit col-span-12 lg:col-span-5 fade-in lg:justify-self-end">
-        <OrbitalHero />
+  <!-- HERO: the verdict, one screen tall. One sentence of status as the headline, one line on the
+       plan and two buttons, left-aligned and vertically centred in the space above; three dated facts and their source at the
+       foot of the screen. No drawing. -->
+  <section class="hero wrap pt-16 md:pt-20 lg:pt-24" id="start">
+    <div class="hero-head">
+      <h1 class="hero-title font-serif font-normal">Ethereum is safe from AI &amp; quantum computers today</h1>
+      <p class="hero-plan font-serif font-normal text-h3">It's replacing its cryptography by {monthYear(targetDate.date)} to stay that way.</p>
+      <div class="cta-row">
+        <a href="/for-you/" class="pq-btn lg accent">What can I do?</a>
+        <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
       </div>
     </div>
-    <div class="mt-2 lg:mt-4 fade-in">
-      <HeroTimeline />
-    </div>
-  </section>
 
-  <style>
-    /* Seven of twelve columns in the container (content up to 1200px, gutters 48px, gaps 32px). */
-    .hero { --c7: calc((min(100vw, 1296px) - 96px - 352px) * 7 / 12 + 192px); --c5: calc((min(100vw, 1296px) - 96px - 352px) * 5 / 12 + 128px); }
-    /* The orbit fills its five columns, and never so tall that the hero passes one screen. */
-    .hero { --orbit: min(var(--c5), calc(100svh - 494px)); }
-    /* The hero token, sized to the seven-column text column so "Mission PQAI" stays on one line (the
-       column is narrowest at 1024px). */
-    .hero-title { font-size: var(--fs-hero); line-height: var(--lh-hero); }
-    .hero-orbit :global(.orbital-svg) { max-width: min(100%, 480px); }
-    /* "No blocks stopped" sits under the drawing, not at the column's edge. */
-    #before :global(.iso-readout) { width: min(100%, var(--fw)); text-align: center; }
-    @media (min-width: 1024px) {
-      .hero-orbit :global(.orbital-svg) { max-width: none; width: var(--orbit); }
-    }
-  </style>
-
-  <hr />
-
-  <!-- AT A GLANCE (id tldr kept, so old links work) -->
-  <section class="sec" id="tldr" aria-labelledby="h-tldr">
-    <div class="wrap">
-      <SectionHeader label="At a glance" title="The mission in four lines" id="h-tldr" tight />
-      <Tldr />
-    </div>
-  </section>
-
-  <!-- WHY NOW / WHAT IS ALREADY MOVING -->
-  <WhyNow />
-
-  <!-- LATEST: the figure on the left (columns 1 to 5, sticky), the text on the right from 1024px;
-       below, the figure sits between the intro and the list. -->
-  <section class="sec" id="latest" aria-labelledby="h-latest">
-    <div class="wrap beside beside-l beside-label">
-      <SectionHeader label="Latest" title="The latest decisions and targets" id="h-latest" tight>
-        <p>Recent decisions, scheduled dates and publications, newest first. Each entry links to its full record and sources.</p>
-      </SectionHeader>
-      <div class="beside-fig latest-fig mb-[var(--sp-figure)]"><IsoFigure figure={latestFig} /></div>
+    <dl class="hero-facts">
       <div>
-        <ol class="latest-list list-none border-t-2 border-text">
-          {latest.map((c, k) => (
-            <li class="border-b border-line fade-in">
-              <a href={`/updates/#${c.id}`} data-part={`b${latest.length - 1 - k}`} data-entry={c.id} class="latest-item grid grid-cols-[72px_16px_minmax(0,1fr)] md:grid-cols-[120px_16px_minmax(0,1fr)] gap-x-4 items-baseline py-4 no-underline group">
- <span class="font-mono text-mono-label font-medium uppercase">{c.data.label}</span>
-                <span class="translate-y-[2px]" title={C[c.data.claim].label}><ClaimMark claim={c.data.claim} /><span class="sr-only">{C[c.data.claim].label}:</span></span>
-                <span>
- <span class="latest-title block font-body-serif text-body font-semibold group-hover:underline underline-offset-4">{c.data.title}</span>
- <span class="block font-body-serif text-small text-text-secondary mt-1">{firstSentence(c.data.text)}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
-        <div class="mt-6 fade-in">
- <a href="/updates/" class="font-mono text-mono-label uppercase underline underline-offset-4">See all updates &rarr;</a>
-        </div>
+        <dt class="pq-label">Today</dt>
+        <dd class="hero-fact font-serif">Safe</dd>
+        <dd class="font-body-serif text-small text-text-secondary">No quantum computer known today can break Ethereum's signatures.</dd>
       </div>
-    </div>
+      <div>
+        <dt class="pq-label">Target</dt>
+        <dd class="hero-fact font-serif">{monthYear(targetDate.date)}</dd>
+        <dd class="font-body-serif text-small text-text-secondary">Put forward at Devcon. {monthYear(deadlineDate.date)} is the EF's internal deadline.</dd>
+      </div>
+      {nextDate && (
+        <div>
+          <dt class="pq-label">Next milestone</dt>
+          <dd class="hero-fact font-serif">{monthYear(nextDate.date)}</dd>
+          <dd class="font-body-serif text-small text-text-secondary">{nextDate.label}.</dd>
+        </div>
+      )}
+    </dl>
+    <p class="hero-source font-mono text-mono-data text-text-secondary">
+      <span>Source</span> <BriefChip id="pqai0" /> <span>Last updated {LAST_UPDATED_DISPLAY}</span>
+    </p>
   </section>
 
-  <hr />
+  <!-- THE NAME: a section of its own between the hero and the first question. -->
+  <section class="name-band wrap" aria-label="What PQAI stands for">
+    <p class="hero-name font-serif italic font-normal" data-fit><span>PQAI: <br class="sm:hidden" />post-quantum <br class="sm:hidden" />and post-AI</span></p>
+  </section>
 
-  <!-- WHAT CAN YOU DO? (was "Where to go next") -->
+
+  <!-- DO I NEED TO DO ANYTHING? The holder answer and the scam warning first, at full weight, then
+       the six reader groups. -->
   <section class="sec" id="what-to-do" aria-labelledby="h-what-to-do">
     <div class="wrap">
-      <SectionHeader label="What to do" title="What can you do?" id="h-what-to-do" tight>
-        <p>Find your group to see what changes for you and what to do now.</p>
-      </SectionHeader>
- <p class="font-body-serif text-small italic text-text-secondary mb-6 measure fade-in" id="holding-eth">Holding ETH? There's nothing to do today. No quantum computer known today can break Ethereum's signatures. Ignore anyone asking you to “migrate” or “register” your wallet keys.</p>
+      <div class="grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 sp-head">
+        <h2 id="h-what-to-do" class="col-span-12 lg:col-span-5 font-serif font-normal text-h2 fade-in">Do I need to do anything?</h2>
+        <div class="col-span-12 lg:col-span-7 fade-in" id="holding-eth">
+          <p class="font-serif font-normal text-h3">Holding ETH? There's nothing to do today.</p>
+          <p class="holder-warn font-body-serif text-body">Ignore anyone asking you to “migrate” or “register” your wallet keys.</p>
+        </div>
+      </div>
       <WhatToDo />
     </div>
   </section>
 
-  <hr />
 
-  <!-- WE HAVE DONE THIS BEFORE -->
+  <!-- WHERE EACH LAYER STANDS (takes in "At a glance" and "What is already moving") -->
+  <section class="sec" id="status" aria-labelledby="h-status">
+    <div class="wrap">
+      <h2 id="h-status" class="font-serif font-normal text-h2 sp-head fade-in">Where each layer stands</h2>
+      <LayerBoard />
+      <p class="still-open font-body-serif text-body fade-in"><a href={stillOpen.href} class="underline underline-offset-4 pq-focus">{openLead}</a>{openRest}</p>
+    </div>
+  </section>
+
+  <!-- WHY NOW: three reasons on the inverted band -->
+  <WhyNow />
+
+  <!-- WE HAVE DONE THIS BEFORE: why it will work, straight after why now -->
   <section class="sec" id="before" aria-labelledby="h-before">
-    <div class="wrap grid grid-cols-12 gap-x-8 gap-y-12 items-start fade-in">
+    <div class="wrap grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-12 items-start fade-in">
       <div class="col-span-12 md:col-span-5 lg:col-span-7">
- <h2 id="h-before" class="font-serif font-normal text-h2 mb-6">We have done this before</h2>
- <div class="font-body-serif text-body">
+        <h2 id="h-before" class="font-serif font-normal text-h2 mb-6">We have done this before</h2>
+        <div class="font-body-serif text-body">
           <p>On 15 September 2022, Ethereum replaced its consensus engine while the chain stayed live, with no downtime and no lost funds. The same open process, with many independent teams working in public, is now upgrading Ethereum's cryptography.</p>
         </div>
-        <p class="closing-line font-serif font-normal">The Merge changed Ethereum's engine in flight. This time we change the locks.</p>
+        <p class="closing-line font-serif font-normal"><span>The Merge changed Ethereum's engine mid-flight.</span> <span>This time we change the locks.</span></p>
       </div>
       <div class="col-span-12 md:col-span-7 lg:col-span-5 stick">
         <IsoFigure name="inflight" />
@@ -278,37 +253,101 @@ const definedTermSetSchema = {
     </div>
   </section>
 
-  <hr />
 
-  <style>
-    /* The closing line, under the Merge paragraph in the same column: Playfair at the h3 token, set
-       apart from the paragraph by the group space. */
-    .closing-line { margin-top: var(--sp-group); font-size: var(--fs-h3); line-height: var(--lh-h3); text-wrap: balance; }
-    @media (min-width: 1024px) { .closing-line { max-width: 30ch; } }
-    /* The list item for the block under the pointer (and the reverse). */
-    .latest-item.hl .latest-title { text-decoration: underline; text-underline-offset: 4px; }
+  <!-- LATEST: three dated entries, each with its kind in words -->
+  <section class="sec" id="latest" aria-labelledby="h-latest">
+    <div class="wrap grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-8">
+      <h2 id="h-latest" class="col-span-12 lg:col-span-4 font-serif font-normal text-h2 fade-in">Latest</h2>
+      <div class="col-span-12 lg:col-span-8">
+        <ol class="list-none border-t border-text">
+          {latest.map((c) => (
+            <li class="border-b border-line fade-in">
+              <a href={`/updates/#${c.id}`} class="latest-item grid md:grid-cols-[104px_156px_minmax(0,1fr)] gap-x-6 gap-y-1 items-baseline py-4 no-underline group pq-focus">
+                <span class="flex flex-wrap gap-x-4 md:contents">
+                  <span class="font-mono text-mono-data">{fmtDate(c.data.date)}</span>
+                  <span class="font-mono text-mono-label font-medium uppercase text-text-secondary">{C[c.data.claim].label}</span>
+                </span>
+                <span class="font-body-serif text-body font-semibold group-hover:underline underline-offset-4">{c.data.title}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <p class="mt-2 fade-in"><a href="/updates/" class="pq-link body">See all updates</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING ACTION: the routing button again, and the ways to follow the work. -->
+  <section class="sec" id="next" aria-labelledby="h-next">
+    <div class="wrap fade-in">
+      <h2 id="h-next" class="font-serif font-normal text-h2 mb-8">Find what this means for you</h2>
+      <div class="cta-row">
+        <a href="/for-you/" class="pq-btn lg accent">What can I do?</a>
+        <a href="/updates/" class="pq-btn lg">Follow the updates</a>
+        <a href="/events/" class="pq-btn lg">Join a public call</a>
+      </div>
+    </div>
+  </section>
+
+  <style is:global>
+    /* The homepage only: a tighter section space than the long pages, 96px at most, above and below
+       each section. */
+    #main-content:has(> .hero) { --sp-section: clamp(64px, 7vw, 96px); }
+    /* On a phone, a section's heading sits closer to its content. */
+    @media (max-width: 639px) { #main-content:has(> .hero) { --sp-head: 40px; } }
+    /* No rules between sections on the homepage, the one above the footer included: space alone. */
+    #main-content:has(> .hero) + hr { display: none; }
   </style>
 
-  <script>
-    // The latest list and its figure: an item lifts and lights its block; a hovered block highlights
-    // its item. The figure's own runtime does the drawing (iso-state, iso-lift, iso-hover).
-    const fig = document.querySelector<HTMLElement>('.iso-fig[data-iso="latest"]');
-    const items = [...document.querySelectorAll<HTMLAnchorElement>('.latest-item')];
-    if (fig && items.length) {
-      const show = (a: HTMLAnchorElement | null) => {
-        fig.dispatchEvent(new CustomEvent('iso-state', { detail: a ? `e-${a.dataset.entry}` : null }));
-        fig.dispatchEvent(new CustomEvent('iso-lift', { detail: a ? a.dataset.part : null }));
-      };
-      items.forEach((a) => {
-        a.addEventListener('pointerenter', () => show(a));
-        a.addEventListener('pointerleave', () => show(null));
-        a.addEventListener('focus', () => show(a));
-        a.addEventListener('blur', () => show(null));
-      });
-      fig.addEventListener('iso-hover', (e) => {
-        const id = (e as CustomEvent<string | null>).detail;
-        items.forEach((a) => a.classList.toggle('hl', !!id && a.dataset.part === id));
-      });
+  <style>
+    /* The headline: one sentence at the hero token, balanced over two lines (three on a phone). */
+    /* The hero fills the first screen under the header: the headline block sits in the middle of the
+       space above the facts, left-aligned, and the facts sit 40px above the bottom edge. On a short screen it simply grows. */
+    .hero { display: flex; flex-direction: column; min-height: calc(100svh - var(--head-h)); padding-bottom: 40px; }
+    .hero-head { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 48px; }
+    /* Calls to action: side by side at their own width from 480px; below, each takes a full row of
+       its own, easy to hit with a thumb. */
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+    .cta-row .pq-btn { flex: 1 1 100%; justify-content: center; }
+    @media (min-width: 480px) { .cta-row { gap: 16px; } .cta-row .pq-btn { flex: none; } }
+    .hero-title { font-size: var(--fs-hero); line-height: var(--lh-hero); letter-spacing: -0.02em; text-wrap: balance; margin-bottom: 32px; }
+    .hero-plan { max-width: 30em; text-wrap: balance; margin-bottom: 40px; }
+    @media (min-width: 768px) { .hero-head { padding-bottom: 64px; } .hero-title { margin-bottom: 40px; } .hero-plan { margin-bottom: 48px; } }
+    /* Three facts under a 1px rule in the text color: a label, the fact in Playfair,
+       one line of detail. In a row from 768px; stacked, with a rule between, below. */
+    .hero-facts { display: grid; border-top: 1px solid var(--text); }
+    /* The fact itself: midway between the h3 and h2 tokens. */
+    .hero-fact { font-size: calc((var(--fs-h2) + var(--fs-h3)) / 2); line-height: 1.2; }
+    /* Below 768px the facts stack, each left-aligned: label, fact, detail, with a rule between. */
+    .hero-facts > div { display: grid; gap: 4px; align-content: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .hero-facts > div:last-child { border-bottom: 0; padding-bottom: 0; }
+    .hero-facts dd { margin: 0; }
+    .hero-facts dd + dd { max-width: 34ch; }
+    .hero-source { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; max-width: none; }
+    @media (min-width: 768px) {
+      .hero-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
+      .hero-facts > div { gap: 6px; padding: 24px 0 0; border-bottom: 0; }
     }
-  </script>
+    /* The programme's name, in a section of its own: Playfair italic at 10%, sized so it spans the
+       content's full width (an estimate here; the footer's fit script makes it exact). */
+    /* Equal space above and below: the hero's 40px of bottom padding is matched under the name, so
+       both sides come to 40px plus one section space. */
+    .name-band { padding-top: var(--sp-section); padding-bottom: 40px; }
+    .hero-name { margin: 0 auto; max-width: none; text-align: center; container-type: inline-size; white-space: nowrap; line-height: 1.15; overflow-x: clip; color: var(--text); opacity: 0.1; }
+    .hero-name span { display: inline-block; font-size: 7cqw; }
+    /* Below 640px the name runs over three lines, left-aligned, so it stays large: the fit script
+       sizes it to the widest line. */
+    @media (max-width: 639px) { .hero-name { text-align: left; line-height: 1.05; } .hero-name span { font-size: 17cqw; } }
+    /* The scam warning: body text, set off by a rule in the text color. */
+    .holder-warn { margin-top: 16px; padding-left: 16px; border-left: 2px solid var(--text); }
+    .still-open { margin-top: var(--sp-group); }
+    .still-open a { color: var(--accent); }
+    /* "No blocks stopped" sits under the drawing, not at the column's edge. */
+    #before :global(.iso-readout) { width: min(100%, var(--fw)); text-align: center; }
+    /* The closing line, under the Merge paragraph in the same column: Playfair at the h3 token, set
+       apart from the paragraph by the group space, and never broken mid-sentence across the two. */
+    .closing-line { margin-top: var(--sp-group); max-width: none; font-size: var(--fs-h3); line-height: var(--lh-h3); }
+    /* One sentence to a line; where the column is too narrow for that, each sentence balances on its own. */
+    .closing-line span { display: block; text-wrap: balance; }
+  </style>
 </MissionLayout>
