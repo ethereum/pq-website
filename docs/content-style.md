@@ -40,7 +40,7 @@ top to bottom for the rest.
    use the acronym.
    - Before: "EIP-8141 removes all three rules." (first use on the page)
    - After: "Ethereum Improvement Proposal (EIP) 8141 removes all three rules."
-   - In summaries (the home TL;DR, cards, teasers), explain an acronym by what it does, with the
+   - In summaries (the home "At a glance" section, cards, teasers), explain an acronym by what it does, with the
      acronym in brackets. Spell it out in full on the page that covers it.
      Before: "the Elliptic Curve Digital Signature Algorithm (ECDSA) for accounts"
      After: "the signatures on accounts (ECDSA)" (spelled out in full on /transition/)
@@ -95,7 +95,7 @@ readouts.
 | display | Playfair Display | 52px → 88px | 1.0 | Large numerals |
 | h1 | Playfair Display | 40px → 64px | 1.1 | Page titles |
 | h2 | Playfair Display | 32px → 48px | 1.15 | Section headings |
-| h3 | Playfair Display | 24px → 28px | 1.25 | Card, TL;DR and role headlines |
+| h3 | Playfair Display | 24px → 28px | 1.25 | Card, "At a glance" and role headlines |
 | lead | Source Serif 4 | 20px → 22px | 1.55 | Leads and statements |
 | body | Source Serif 4 | 18px | 1.65 | Running text |
 | small | Source Serif 4 | 16px | 1.55 | Timeline labels, list and table text, notes, footer descriptions |

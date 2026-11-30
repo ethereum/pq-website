@@ -429,14 +429,14 @@
     "who": "You want to understand what is happening and explain it.",
     "changes": "At Devcon, Justin Drake put forward December 2028 as a target. 2029 is still the EF's internal deadline, and a timeline review is planned for January 2027. No fork has a date. Ethereum's long-dormant exposure is about 0.1% of supply (an EF estimate), against roughly 5% for Bitcoin.",
     "actions": [
-      "Start with the TL;DR on the homepage, then the FAQ.",
+      "Start with the summary at the top of the homepage, then the FAQ.",
       "Describe December 2028 as a target and December 2029 as the EF's internal deadline. Neither is a fork date.",
       "Check the Updates page for what has actually been decided."
     ],
     "learn": [],
     "links": [
       {
-        "label": "TL;DR",
+        "label": "At a glance",
         "href": "/#tldr"
       },
       {

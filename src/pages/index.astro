@@ -139,7 +139,7 @@ const definedTermSetSchema = {
   activeNav="home"
   sections={[
     { id: 'start', label: 'Start' },
-    { id: 'tldr', label: 'TL;DR' },
+    { id: 'tldr', label: 'At a glance' },
     { id: 'why', label: 'Why now' },
     { id: 'latest', label: 'Latest' },
     { id: 'what-to-do', label: 'What to do' },
@@ -162,7 +162,7 @@ const definedTermSetSchema = {
 
   <!-- HERO: in the 1200px container. Text in 7 columns, orbit in 5, from 1024px; stacked,
        text first, below. The timeline runs the container's full width. -->
-  <section class="hero wrap pt-10 md:pt-12 lg:pt-8 pb-6 md:pb-8" id="start" data-hide-side>
+  <section class="hero wrap pt-16 md:pt-20 lg:pt-24 pb-6 md:pb-8" id="start" data-hide-side>
     <div class="grid grid-cols-12 gap-x-8 gap-y-8 items-center">
       <div class="col-span-12 lg:col-span-7 text-left min-w-0">
         <p class="font-body-serif italic text-lead text-text mb-3 fade-in">PQAI: post-quantum and post-AI</p>
@@ -192,7 +192,7 @@ const definedTermSetSchema = {
     /* Seven of twelve columns in the container (content up to 1200px, gutters 48px, gaps 32px). */
     .hero { --c7: calc((min(100vw, 1296px) - 96px - 352px) * 7 / 12 + 192px); --c5: calc((min(100vw, 1296px) - 96px - 352px) * 5 / 12 + 128px); }
     /* The orbit fills its five columns, and never so tall that the hero passes one screen. */
-    .hero { --orbit: min(var(--c5), calc(100svh - 430px)); }
+    .hero { --orbit: min(var(--c5), calc(100svh - 494px)); }
     /* The hero token, sized to the seven-column text column so "Mission PQAI" stays on one line (the
        column is narrowest at 1024px). */
     .hero-title { font-size: var(--fs-hero); line-height: var(--lh-hero); }
@@ -206,10 +206,10 @@ const definedTermSetSchema = {
 
   <hr />
 
-  <!-- TL;DR -->
+  <!-- AT A GLANCE (id tldr kept, so old links work) -->
   <section class="sec" id="tldr" aria-labelledby="h-tldr">
     <div class="wrap">
-      <SectionHeader label="TL;DR" title="The mission in four lines" id="h-tldr" tight />
+      <SectionHeader label="At a glance" title="The mission in four lines" id="h-tldr" tight />
       <Tldr />
     </div>
   </section>
