@@ -165,11 +165,11 @@ const definedTermSetSchema = {
   <section class="hero wrap pt-10 md:pt-12 lg:pt-8 pb-6 md:pb-8" id="start" data-hide-side>
     <div class="grid grid-cols-12 gap-x-8 gap-y-8 items-center">
       <div class="col-span-12 lg:col-span-7 text-left min-w-0">
+        <p class="font-body-serif italic text-lead text-text mb-3 fade-in">PQAI: post-quantum and post-AI</p>
         <h1 class="hero-title font-serif font-normal leading-[0.95] tracking-[-0.02em] mb-4 fade-in">
           <span class="whitespace-nowrap">Mission PQAI</span>
         </h1>
  <p class="font-serif text-h2 mb-3 fade-in">Futureproof Ethereum</p>
- <p class="font-mono text-mono-label font-normal uppercase text-text mb-6 fade-in">PQAI: post-quantum and post-AI</p>
  <p class="font-mono text-mono-label font-normal uppercase text-text-secondary mb-6 lg:mb-8 fade-in">
           Securing the protocol for the next century and beyond.
         </p>
@@ -193,8 +193,9 @@ const definedTermSetSchema = {
     .hero { --c7: calc((min(100vw, 1296px) - 96px - 352px) * 7 / 12 + 192px); --c5: calc((min(100vw, 1296px) - 96px - 352px) * 5 / 12 + 128px); }
     /* The orbit fills its five columns, and never so tall that the hero passes one screen. */
     .hero { --orbit: min(var(--c5), calc(100svh - 430px)); }
-    /* Sized to the seven-column text column, so "Mission PQAI" stays on one line. */
-    .hero-title { font-size: var(--fs-display); line-height: var(--lh-display); }
+    /* The hero token, sized to the seven-column text column so "Mission PQAI" stays on one line (the
+       column is narrowest at 1024px). */
+    .hero-title { font-size: var(--fs-hero); line-height: var(--lh-hero); }
     .hero-orbit :global(.orbital-svg) { max-width: min(100%, 480px); }
     /* "No blocks stopped" sits under the drawing, not at the column's edge. */
     #before :global(.iso-readout) { width: min(100%, var(--fw)); text-align: center; }

@@ -17,6 +17,7 @@ export default {
       },
       // The type scale: values live in src/styles/global.css (:root, --fs-* and --lh-*).
       fontSize: {
+        hero: ['var(--fs-hero)', { lineHeight: 'var(--lh-hero)' }],
         display: ['var(--fs-display)', { lineHeight: 'var(--lh-display)' }],
         h1: ['var(--fs-h1)', { lineHeight: 'var(--lh-h1)' }],
         h2: ['var(--fs-h2)', { lineHeight: 'var(--lh-h2)' }],
