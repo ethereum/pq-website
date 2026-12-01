@@ -449,6 +449,21 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         }
       }
     };
+    // Design option 3: the end state opens with an impact. As the field comes up, one threat is put
+    // on a course to strike it FIRST_STRIKE_MS later (as the field settles), so the rings and the
+    // wave through the bits that an impact sets off are seen at once, not whenever the next threat
+    // happens to arrive.
+    const FIRST_STRIKE_MS = 600;
+    const spawnClose = (ms: number) => {
+      const [cx, cy] = centre();
+      const a = Math.random() * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a), speed = 320;
+      // How far the field's outline is from its centre in that direction.
+      const edge = toPx(scene.field[0]);
+      let r = 0;
+      while (r < 2000 && strike(edge, cx + dx * r, cy + dy * r)) r += 3;
+      const from = r + LEAD.q + (speed * ms) / 1000;
+      threats.push({ q: true, bx: cx + dx * from, by: cy + dy * from, vx: -dx * speed, vy: -dy * speed, s: 0, hit: 0 });
+    };
     /** Is (x, y) inside a convex outline (flat x, y pairs)? If so: the outward normal of the nearest
      *  edge, and how far inside that edge the point is. */
     const strike = (poly: number[], x: number, y: number): [number, number, number] | null => {
@@ -621,7 +636,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       }
       if (animated) {
         if (t >= grow && fig.dataset.stage === '0') fig.dataset.stage = '1';
-        if (t >= grow + SHIELD_AFTER && fig.dataset.stage === '1') { fig.dataset.stage = '2'; nextThreat = now + 900; fieldUp = now; nextHash = now + PULSE_AT; }
+        if (t >= grow + SHIELD_AFTER && fig.dataset.stage === '1') { fig.dataset.stage = '2'; nextThreat = now + 900; fieldUp = now; nextHash = now + PULSE_AT; if (document.documentElement.dataset.design === '3') spawnClose(FIRST_STRIKE_MS); }
       }
       // The bits: in once the field is up, swelling and fading with its light (2.4s each way), and
       // hashed again on every pulse (every 4.8s, as the echoes leave).
