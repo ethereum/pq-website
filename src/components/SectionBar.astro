@@ -16,7 +16,7 @@ const { sections } = Astro.props;
 </nav>
 
 <style is:global>
-  .sec-bar { top: 56px; }
+  .sec-bar { top: var(--head-h); }
   .sec-bar-list { scrollbar-width: none; }
   .sec-bar-list::-webkit-scrollbar { display: none; }
   .sec-bar a[aria-current='true'] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
