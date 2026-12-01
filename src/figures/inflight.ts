@@ -1,7 +1,8 @@
-// Home, "We have done this before": change the locks in flight (round 7 redraw). The chain is a train
+// Home, "We've done this before": change the locks in flight (round 7 redraw). The chain is a train
 // of blocks on two floor rails, joined by links, running the whole time at one steady speed. The front
 // block carries the old lock: it lifts straight out along z while the new lock comes down and settles
-// on the same block. The only place on the site where a lock is drawn.
+// on the same block. The only IsoFigure with a lock (the hero's design option 2
+// draws a padlock of its own, src/figures/hero-lock.ts).
 import { lock } from '../lib/iso';
 import { block, link, trainXs, trainRails } from '../lib/iso-objects';
 import { type Figure, type Part } from './types';
