@@ -5,7 +5,10 @@ import WhatToDo from '../components/pqai/WhatToDo.astro';
 import WhyNow from '../components/pqai/WhyNow.astro';
 import IsoFigure from '../components/iso/IsoFigure.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
+import DesignSwitch from '../components/DesignSwitch.astro';
+import HeroLock from '../components/pqai/HeroLock.astro';
 import { pqai, ordered, fmtDate, BUILD_TODAY } from '../lib/pqai';
+import { heroLock } from '../figures/hero-lock';
 import { LAST_UPDATED, LAST_UPDATED_DISPLAY } from '../config/site';
 
 const SITE_URL = 'https://pq.ethereum.org';
@@ -17,6 +20,11 @@ const dateModified = LAST_UPDATED;
 const pageDescription = "Mission PQAI: the Ethereum Foundation's Post-Quantum team is futureproofing Ethereum for the post-quantum and AI era. It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.";
 
 const { chronology, C } = await pqai();
+
+// Design option 3 lays the hero's text out along the edges of the drawing's force field: its shape,
+// as fractions of the drawing's height.
+const g = heroLock.shape;
+const fieldShape = `--g-w: ${g.halfWidth.toFixed(4)}; --g-up: ${g.upper.toFixed(4)}; --g-down: ${g.lower.toFixed(4)}; --g-mid: ${g.corners.toFixed(4)}`;
 
 // The hero's three facts. The target, the deadline and the next milestone are the dates.json entries
 // with a `hero` field: the Target, the Deadline, and the first of the others still ahead of the build.
@@ -153,6 +161,13 @@ const definedTermSetSchema = {
   structuredData={[webSiteSchema, orgSchema, webPageSchema, techArticleSchema, definedTermSetSchema]}
 >
   <script is:inline slot="head">
+    // Design review: apply the linked (?design=) or saved design option before the first paint.
+    // The options are listed in src/components/DesignSwitch.astro.
+    (function () {
+      var options = ['1', '2', '3', '4'], pick = null;
+      try { pick = new URLSearchParams(location.search).get('design') || localStorage.getItem('pq-design'); } catch (e) {}
+      document.documentElement.dataset.design = options.indexOf(pick) === -1 ? options[0] : pick;
+    })();
     // The homepage used to hold every section. Send old anchors to their new pages, and the anchors
     // of sections that were merged to the section that took them in.
     (function () {
@@ -168,15 +183,26 @@ const definedTermSetSchema = {
 
   <!-- HERO: the verdict, one screen tall. One sentence of status as the headline, one line on the
        plan and two buttons, left-aligned and vertically centred in the space above; three dated facts and their source at the
-       foot of the screen. No drawing. -->
-  <section class="hero wrap pt-16 md:pt-20 lg:pt-24" id="start">
-    <div class="hero-head">
-      <h1 class="hero-title font-serif font-normal">Ethereum is safe from AI &amp; quantum computers today</h1>
-      <p class="hero-plan font-serif font-normal text-h3">It's replacing its cryptography by {monthYear(targetDate.date)} to stay that way.</p>
-      <div class="cta-row">
-        <a href="/for-you/" class="pq-btn lg accent">What can I do?</a>
-        <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
+       foot of the screen. No drawing.
+       Design option 2 (html[data-design='2']): the text and buttons with the padlock
+       drawing to their right fill the first screen, and the three facts follow below it as a band of
+       their own.
+       Design option 3: option 2's drawing in the middle of the first screen, the headline to its
+       upper left and the plan line and buttons to its lower right, each set along the field's edge.
+       Design option 4: option 3 with the field's grey outline and inner lines showing all the time. -->
+  <section class="hero wrap pt-12 md:pt-20 lg:pt-24" id="start">
+    <div class="hero-head" data-hero-world style={fieldShape}>
+      <div class="hero-copy">
+        <h1 class="hero-title font-serif font-normal"><span class="hero-w" style="--i:0">Ethereum</span> <span class="hero-w" style="--i:1">is</span> <span class="hero-w" style="--i:2">safe</span> <br class="hero-br-4" /><span class="hero-w" style="--i:3">from</span> <span class="hero-w" style="--i:4">AI</span> <span class="hero-w" style="--i:5">&amp;</span> <br class="hero-br" /><span class="hero-w" style="--i:6">quantum</span> <br class="hero-br-4" /><span class="hero-w" style="--i:7">computers</span> <span class="hero-w" style="--i:8">today</span></h1>
+        <div class="hero-sub">
+          <p class="hero-plan font-serif font-normal text-h3"><span class="hero-l">It's upgrading its cryptography by</span> <br class="hero-plan-br" /><span class="hero-l">{monthYear(targetDate.date)} to stay that way.</span></p>
+          <div class="cta-row">
+            <a href="/for-you/" class="pq-btn lg accent">What can I do?</a>
+            <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
+          </div>
+        </div>
       </div>
+      <div class="hero-art"><HeroLock /></div>
     </div>
 
     <dl class="hero-facts">
@@ -205,7 +231,7 @@ const definedTermSetSchema = {
 
   <!-- THE NAME: a section of its own between the hero and the first question. -->
   <section class="name-band wrap" aria-label="What PQAI stands for">
-    <p class="hero-name font-serif italic font-normal" data-fit><span>PQAI: <br class="sm:hidden" />post-quantum <br class="sm:hidden" />and post-AI</span></p>
+    <p class="hero-name font-serif italic font-normal" data-fit><span data-scramble>PQAI: <br class="sm:hidden" />post-quantum <br class="sm:hidden" />and post-AI</span></p>
   </section>
 
 
@@ -289,14 +315,142 @@ const definedTermSetSchema = {
     </div>
   </section>
 
+  <DesignSwitch />
+
+  <script>
+    // Whether the page has been scrolled at all (html.is-scrolled): design option 3's header is clear
+    // until it has.
+    const mark = () => document.documentElement.classList.toggle('is-scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', mark, { passive: true });
+    mark();
+  </script>
+
+  <script>
+    // The programme's name, in design options 2 to 4, is deciphered by scrolling. Every letter and
+    // digit is a slot of its own, as wide as its final character, so nothing shifts as it changes.
+    // Progress runs from 0, when the name's top edge is 15% of the way up the screen, to 1, when its
+    // middle reaches the middle of the screen. Until then each slot not yet settled shows another
+    // character: a letter of the same case, a digit or a symbol, but only ever one that fits its
+    // slot (no wider than it, and not much narrower), so letters never run into each other. A new
+    // one every few px of scroll; the
+    // slots settle from left to right as progress passes them, and by 1 the name reads true.
+    // Scrolling back up scrambles it again. Spaces and punctuation never change. Screen readers
+    // get the name as written (the slots are hidden from them). Not under reduced motion.
+    const word = document.querySelector<HTMLElement>('[data-scramble]');
+    if (word && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', LOWER = 'abcdefghijklmnopqrstuvwxyz';
+      const EXTRA = '0123456789#%&$@?+=*/<>{}[]!~^';
+      const FROM = 0.85; // progress starts when the name's top is this far down the screen
+      const START = 0.12; // nothing settles before this much progress
+      const STEP_PX = 14; // a new character every this many px of scroll
+      const said = document.createElement('span');
+      said.className = 'sr-only';
+      said.textContent = word.textContent;
+      word.before(said);
+      word.setAttribute('aria-hidden', 'true');
+      // One slot per letter or digit, its width fixed (in em, so it follows the fitted size) to its own character's.
+      const slots: { el: HTMLElement; to: string; pool: string }[] = [];
+      const kinds: string[] = [];
+      for (const node of [...word.childNodes]) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        const frag = document.createDocumentFragment();
+        for (const ch of node.textContent ?? '') {
+          const kind = /[A-Z]/.test(ch) ? UPPER : /[a-z]/.test(ch) ? LOWER : /[0-9]/.test(ch) ? '' : null;
+          if (kind === null) { frag.append(ch); continue; }
+          const el = document.createElement('span');
+          el.textContent = ch;
+          el.className = 'scramble-slot';
+          frag.append(el);
+          slots.push({ el, to: ch, pool: ch });
+          kinds.push(kind + EXTRA);
+        }
+        node.replaceWith(frag);
+      }
+      // Measured once the fonts are in (and with each slot showing its own character), then the name
+      // is fitted to its line again, as the footer's fit script does, since slots do not kern.
+      const measure = () => {
+        slots.forEach((sl) => { sl.el.style.width = ''; sl.el.textContent = sl.to; });
+        const size = parseFloat(getComputedStyle(word).fontSize) || 1;
+        const widths = slots.map((sl) => sl.el.getBoundingClientRect().width / size);
+        // Every candidate's own width, measured in the name's font; a slot's pool is the candidates
+        // of its kind that are between 60% and 100% of its width (its own character always is).
+        const probe = document.createElement('span');
+        probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
+        word.append(probe);
+        const wide = new Map<string, number>();
+        for (const ch of new Set(UPPER + LOWER + EXTRA)) { probe.textContent = ch; wide.set(ch, probe.getBoundingClientRect().width / size); }
+        probe.remove();
+        slots.forEach((sl, i) => {
+          sl.pool = [...kinds[i]].filter((ch) => { const w = wide.get(ch) ?? 9; return w <= widths[i] * 1.01 && w >= widths[i] * 0.6; }).join('') || sl.to;
+          sl.el.style.width = `${widths[i].toFixed(4)}em`;
+        });
+        word.classList.add('is-slotted');
+        const box = word.parentElement!.clientWidth, w = word.getBoundingClientRect().width;
+        if (box && w) word.style.fontSize = `${Math.floor(size * (box / w) * 0.995 * 10) / 10}px`;
+        update();
+      };
+      // A fixed pick for a slot at a scroll step: the same place always shows the same scramble.
+      const pick = (i: number, step: number, pool: string) => pool[Math.abs(Math.imul(i * 7919 + step * 104729 + 13, 2654435761) >> 8) % pool.length];
+      let queued = false, near = false;
+      const update = () => {
+        queued = false;
+        const on = ['2', '3', '4'].includes(document.documentElement.dataset.design ?? '');
+        const r = word.getBoundingClientRect(), vh = window.innerHeight;
+        const from = vh * FROM, to = vh / 2 - r.height / 2; // where the name's top is at 0 and at 1
+        const p = on ? Math.min(1, Math.max(0, (from - r.top) / (from - to))) : 1;
+        const step = Math.floor(window.scrollY / STEP_PX);
+        slots.forEach((sl, i) => {
+          const settled = p >= START + (1 - START) * ((i + 1) / slots.length);
+          const ch = settled ? sl.to : pick(i, step, sl.pool);
+          if (sl.el.textContent !== ch) sl.el.textContent = ch;
+        });
+      };
+      const ask = () => { if (near && !queued) { queued = true; requestAnimationFrame(update); } };
+      new IntersectionObserver((entries) => { near = entries.some((e) => e.isIntersecting); ask(); }, { rootMargin: '200px 0px' }).observe(word);
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      measure();
+      document.fonts?.ready.then(measure);
+    }
+  </script>
+
   <style is:global>
     /* The homepage only: a tighter section space than the long pages, 96px at most, above and below
        each section. */
     #main-content:has(> .hero) { --sp-section: clamp(64px, 7vw, 96px); }
     /* On a phone, a section's heading sits closer to its content. */
     @media (max-width: 639px) { #main-content:has(> .hero) { --sp-head: 40px; } }
+    /* On a phone, body copy on the homepage is 16px. */
+    @media (max-width: 639px) { #main-content:has(> .hero) { --fs-body: 16px; } }
     /* No rules between sections on the homepage, the one above the footer included: space alone. */
     #main-content:has(> .hero) + hr { display: none; }
+    /* The hero drawing's ripples may pass the screen's edge: they are cut there, and never widen the page. */
+    #main-content:has(> .hero) { overflow-x: clip; }
+    /* Design option 3: at the top of the page the header is clear, with no rule under it, and the
+       hero runs up behind it (so the drawing and its stars show through). Once the page is scrolled
+       (html.is-scrolled) it is as on every other page. It is also solid while the mobile menu is open. */
+    html:is([data-design='3'], [data-design='4']):not(.is-scrolled, .nav-locked) .site-head:not(.surface-inverse) { background-color: transparent; border-bottom-color: transparent; }
+    html:is([data-design='3'], [data-design='4']) #main-content > .hero { margin-top: calc(-1 * var(--head-h)); }
+    html:is([data-design='3'], [data-design='4']) #main-content > .hero > .hero-head { padding-top: calc(24px + var(--head-h)); }
+    @media (min-width: 1024px) { html:is([data-design='3'], [data-design='4']) #main-content > .hero > .hero-head { min-height: 100svh; padding-top: 48px; } }
+    /* The programme's name, once the script has split it into slots: each is as wide as its own
+       character, with whatever it is showing centred in it. */
+    .hero-name .is-slotted .scramble-slot { display: inline-block; font-size: inherit; text-align: center; overflow: visible; white-space: nowrap; }
+    /* Design option 3: the plan line and buttons wait for the upgrade. While the hero
+       drawing is in its first stage they are held back, clear; the rule lifts when the padlock starts
+       to grow. */
+    html:is([data-design='3'], [data-design='4']) .hero-head:has(.hero-lock[data-stage='0']) .hero-sub :is(.hero-l, .pq-btn) { opacity: 0; }
+    /* The plan line's lines come out of the same blur as the headline's words; the buttons do not. */
+    html:is([data-design='3'], [data-design='4']) .hero-sub .hero-l { display: inline-block; --fall-blur: 6px; }
+    /* When it lifts they come down into place one after another: the plan line's first line, its
+       second 0.12s later, then the buttons, 0.1s apart (--fall-after is each one's wait). (`translate`, not `transform`, so a button's own hover scale is left alone; and
+       the animation holds nothing once it has ended, so their hover styles are left alone too.) */
+    html:is([data-design='3'], [data-design='4']) .hero-head:not(:has(.hero-lock[data-stage='0'])) .hero-sub :is(.hero-l, .pq-btn) { animation: hero-fall 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--fall-after, 0s) backwards; }
+    html:is([data-design='3'], [data-design='4']) .hero-sub .hero-l:last-child { --fall-after: 0.12s; }
+    html:is([data-design='3'], [data-design='4']) .hero-sub .pq-btn:nth-child(1) { --fall-after: 0.26s; }
+    html:is([data-design='3'], [data-design='4']) .hero-sub .pq-btn:nth-child(2) { --fall-after: 0.36s; }
+    @keyframes hero-fall { from { opacity: 0; translate: 0 -24px; filter: blur(var(--fall-blur, 0px)); } }
+    @media (prefers-reduced-motion: reduce) { html:is([data-design='3'], [data-design='4']) .hero-sub :is(.hero-l, .pq-btn) { animation: none !important; } }
   </style>
 
   <style>
@@ -313,6 +467,10 @@ const definedTermSetSchema = {
     .hero-title { font-size: var(--fs-hero); line-height: var(--lh-hero); letter-spacing: -0.02em; text-wrap: balance; margin-bottom: 32px; }
     .hero-plan { max-width: 30em; text-wrap: balance; margin-bottom: 40px; }
     @media (min-width: 768px) { .hero-head { padding-bottom: 64px; } .hero-title { margin-bottom: 40px; } .hero-plan { margin-bottom: 48px; } }
+    /* On a phone: the plan line at the lead size (20px). */
+    @media (max-width: 639px) { .hero-plan { font-size: var(--fs-lead); } }
+    /* On a phone: 24px between the headline, the plan line and the buttons. */
+    @media (max-width: 639px) { .hero-title, .hero-plan { margin-bottom: 24px; } }
     /* Three facts under a 1px rule in the text color: a label, the fact in Playfair,
        one line of detail. In a row from 768px; stacked, with a rule between, below. */
     .hero-facts { display: grid; border-top: 1px solid var(--text); }
@@ -323,6 +481,84 @@ const definedTermSetSchema = {
     .hero-facts > div:last-child { border-bottom: 0; padding-bottom: 0; }
     .hero-facts dd { margin: 0; }
     .hero-facts dd + dd { max-width: 34ch; }
+    /* On a phone each fact is its label and the fact alone: the line of detail is left out. */
+    @media (max-width: 639px) { .hero-facts dd + dd { display: none; } }
+    /* Design option 2: the padlock drawing sits to the right of the text from 1024px, where the two
+       fill the first screen and the facts start below it. The drawing is sized by its height: the
+       screen's, less the header and a margin, between 440px and 720px, so it never shrinks
+       to a thumbnail on a small desktop. The headline and the plan line are sized to their column.
+       Below 1024px the drawing follows the buttons, 440px tall. The drawing's particles are drawn
+       across the whole of .hero-head (see HeroLock), under the text. */
+    .hero-copy { width: 100%; }
+    .hero-art { display: none; }
+    .hero-br, .hero-br-4, .hero-plan-br { display: none; }
+    :global(html:is([data-design='2'], [data-design='3'], [data-design='4'])) .hero { min-height: 0; padding-top: 0; }
+    :global(html:is([data-design='2'], [data-design='3'], [data-design='4'])) .hero-head { position: relative; flex: none; display: grid; align-items: center; gap: 40px; padding: 48px 0; }
+    :global(html:is([data-design='2'], [data-design='3'], [data-design='4'])) .hero-copy { position: relative; z-index: 2; }
+    :global(html:is([data-design='2'], [data-design='3'], [data-design='4'])) .hero-art { display: block; width: 100%; --hl-h: 440px; }
+    /* The drawing is shown 10% larger than its box: it grows into the space around it, and the layout stays as it is. */
+    :global(html:is([data-design='2'], [data-design='3'], [data-design='4'])) .hero-art :global(.hl-box) { transform: scale(1.1); }
+    @media (min-width: 1024px) {
+      :global(html:is([data-design='2'])) .hero-head { min-height: calc(100svh - var(--head-h)); grid-template-columns: minmax(0, 1fr) clamp(380px, 36vw, 460px); column-gap: 48px; }
+      :global(html:is([data-design='2'])) .hero-art { --hl-h: clamp(440px, calc(100svh - var(--head-h) - 72px), 720px); }
+      /* The headline on two lines and the plan line on one, all three the same width: the column's
+         (698px at most, where the headline is 59px). Each is sized from that width by its own
+         measure: the headline's longer line is 11.63em wide and the plan line 29.64em, so 11.75
+         and 29.9 leave 1% to spare. The headline breaks after "AI &"; its two lines are within 2%
+         of each other. */
+      :global(html:is([data-design='2'])) .hero-copy { container-type: inline-size; }
+      :global(html:is([data-design='2'])) :is(.hero-title, .hero-plan) { --line: min(100cqw, 698px); white-space: nowrap; max-width: none; }
+      :global(html:is([data-design='2'])) .hero-title { font-size: calc(var(--line) / 11.75); }
+      :global(html:is([data-design='2'])) .hero-plan { font-size: calc(var(--line) / 29.9); }
+      :global(html:is([data-design='2'])) .hero-br { display: inline; }
+      /* Tighter than option 1: 24px under the headline, 32px under the plan line. */
+      :global(html:is([data-design='2'])) .hero-title { margin-bottom: 24px; }
+      :global(html:is([data-design='2'])) .hero-plan { margin-bottom: 32px; }
+    }
+    /* Design option 3, from 1024px: the drawing in the middle of the first screen and the text set
+       against the field's edges. --g-w, --g-up, --g-down and --g-mid (on .hero-head) are the field's
+       half width, the heights of its upper and lower halves and how far its side corners sit below
+       the middle, as fractions of the drawing's height; --ga is that height as drawn (30% over its
+       box). The headline's box is the upper left: from the left edge to the middle, and from part
+       way down the field's upper half to its side corners. A float in its right-hand side has the
+       shape of the field's upper left edge, so each line of the headline stops short of the field
+       and the lines step back as it widens. The plan line and buttons are the lower right, the
+       lower right, as a plain block with one left edge, the buttons under the text. Below 1024px option 3 stacks, the
+       drawing first (see further down). The headline slides up into place and the rest slides down, at any width. */
+    /* The headline comes in a word at a time: each word rises half its height out of a blur and
+       sharpens, over 0.6s, 62.5ms after the word before it: the ninth and last is in place at 1.1s. */
+    :global(html:is([data-design='3'], [data-design='4'])) .hero-w { display: inline-block; animation: hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 62.5ms); }
+    /* Below 1024px the drawing comes first and the text and buttons follow it, and the four fill the
+       first screen exactly, as they do on a desktop: the facts start below it. The drawing takes the
+       height the text leaves (the screen's, less about 460px for the header, the text, the buttons
+       and the spacing), between 240px and 440px, and sits in the middle of the space above the text. */
+    @media (max-width: 1023px) {
+      :global(html:is([data-design='3'], [data-design='4'])) .hero-head { min-height: 100svh; grid-template-rows: 1fr auto; gap: 28px; padding-bottom: 32px; }
+      :global(html:is([data-design='3'], [data-design='4'])) .hero-art { order: -1; align-self: center; --hl-h: clamp(240px, calc(100svh - 460px), 440px); }
+    }
+    @keyframes hero-rise { from { opacity: 0; transform: translateY(0.5em); filter: blur(6px); } }
+    @media (prefers-reduced-motion: reduce) { :global(html:is([data-design='3'], [data-design='4'])) .hero-w { animation: none; } }
+    @media (min-width: 1024px) {
+      :global(html:is([data-design='3'], [data-design='4'])) .hero-head { min-height: calc(100svh - var(--head-h)); grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0; --hl-h: clamp(440px, calc(100svh - var(--head-h) - 96px), 720px); --ga: calc(var(--hl-h) * 1.3); --from-top: 0.4; --from-mid: 0.3; }
+      /* Grander here than in option 2: the drawing is shown 30% over its box, so the field fills the screen's height. */
+      :global(html:is([data-design='3'], [data-design='4'])) .hero-art :global(.hl-box) { transform: scale(1.3); }
+      :global(html:is([data-design='3'], [data-design='4'])) .hero-art { --hl-h: inherit; }
+      :global(html:is([data-design='3'], [data-design='4'])) .hero-copy { position: static; }
+      :global(html:is([data-design='3'], [data-design='4'])) :is(.hero-title, .hero-sub) { position: absolute; z-index: 2; width: 50%; margin: 0; }
+      :global(html:is([data-design='3'], [data-design='4'])) .hero-title { left: 0; height: calc(var(--ga) * var(--g-up) * (1 - var(--from-top))); top: calc(50% + var(--ga) * (var(--g-mid) - var(--g-up) * (1 - var(--from-top)))); font-size: clamp(32px, 3.1vw, 46px); line-height: 1.1; text-wrap: wrap; }
+      :global(html:is([data-design='3'], [data-design='4'])) .hero-title::before { content: ''; float: right; width: calc(var(--ga) * var(--g-w)); height: 100%; shape-outside: polygon(calc(100% * (1 - var(--from-top))) 0, 100% 0, 100% 100%, 0 100%); shape-margin: 28px; }
+      /* The plan line and buttons share one left edge: where the field's edge is at their top, and
+         28px clear of it. They start 30% of the way down the field's lower half (--from-mid), where
+         it has narrowed, so the block tucks in under the field's lower right edge and has more width. */
+      :global(html:is([data-design='3'], [data-design='4'])) .hero-sub { left: calc(50% + var(--ga) * var(--g-w) * (1 - var(--from-mid)) + 28px); right: 0; width: auto; top: calc(50% + var(--ga) * (var(--g-mid) + var(--g-down) * var(--from-mid))); }
+      /* The plan line on two lines, never three: sized from its block's width (its longer line is
+         15.12em wide, so 15.3 leaves 1% to spare), 28px at most. It breaks after "by". */
+      :global(html:is([data-design='3'], [data-design='4'])) .hero-sub { container-type: inline-size; }
+      :global(html:is([data-design='3'], [data-design='4'])) .hero-plan { max-width: none; font-size: clamp(16px, calc(100cqw / 15.3), 28px); white-space: nowrap; margin-bottom: 20px; }
+      /* The headline on three lines: "Ethereum is safe", "from AI & quantum", "computers today". */
+      :global(html:is([data-design='3'], [data-design='4'])) :is(.hero-br-4, .hero-plan-br) { display: inline; }
+      :global(html:is([data-design='3'], [data-design='4'])) .hero-title { white-space: nowrap; }
+    }
     .hero-source { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; max-width: none; }
     @media (min-width: 768px) {
       .hero-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
@@ -351,9 +587,3 @@ const definedTermSetSchema = {
     .closing-line span { display: block; text-wrap: balance; }
   </style>
 </MissionLayout>
-    /* On a phone, body copy on the homepage is 16px. */
-    @media (max-width: 639px) { #main-content:has(> .hero) { --fs-body: 16px; } }
-    /* On a phone: the plan line at the lead size (20px). */
-    @media (max-width: 639px) { .hero-plan { font-size: var(--fs-lead); } }
-    /* On a phone: 24px between the headline, the plan line and the buttons. */
-    @media (max-width: 639px) { .hero-title, .hero-plan { margin-bottom: 24px; } }
