@@ -22,12 +22,12 @@ const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.
     const top = mostUrgent(g.people.map((p) => p.data.urgency));
     return (
       <li class="bg-bg flex">
-        <a href={`/for-you/#${g.id}`} class="wtd-card flex flex-col w-full px-5 pt-4 pb-5 no-underline" data-group={g.id}>
+        <a href={`/for-you/#${g.id}`} class="wtd-card flex flex-col w-full p-4 sm:px-5 sm:pb-5 no-underline" data-group={g.id}>
           <span class="flex items-start justify-between gap-3">
             <Fragment set:html={groupIcon(g.id as GroupId)} />
             <span class:list={['pt-1 font-mono text-mono-label font-medium uppercase inline-flex items-center gap-1.5 whitespace-nowrap', `urg-${top}`]} data-card-status={top}><Fragment set:html={urgencyMark(top)} />{URGENCY[top].label}</span>
           </span>
-          <h3 class="mt-4 font-serif font-normal text-h3 flex items-center gap-2.5"><span>{g.short}</span><Fragment set:html={icon('arrow-right', { size: 16, class: 'wtd-go' })} /></h3>
+          <h3 class="mt-4 font-serif font-normal text-h3 flex items-center gap-2.5"><span class="link-draw">{g.short}</span><Fragment set:html={icon('arrow-right', { size: 16, class: 'wtd-go' })} /></h3>
           <ul class="mt-4 list-none grid gap-1">
             {g.people.map((p) => (
  <li class="flex items-baseline gap-2 font-body-serif text-small text-text-secondary" data-role-status={p.data.urgency}><span class:list={['wtd-mark', `urg-${p.data.urgency}`]}><Fragment set:html={urgencyMark(p.data.urgency)} /></span><span>{p.data.name}<span class="sr-only"> ({URGENCY[p.data.urgency].label})</span></span></li>
@@ -51,8 +51,7 @@ const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.
   .wtd-card :global(.wtd-go) { flex: none; color: var(--text-secondary); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.12s linear; }
   .wtd-card:focus-visible :global(.wtd-go) { color: var(--text); transform: translateX(3px); }
   /* Hover only where there is a pointer that hovers: a tap leaves nothing stuck. */
-  @media (hover: hover) and (pointer: fine) { .wtd-card:hover :global(.wtd-go) { color: var(--text); transform: translateX(3px); } .wtd-card:hover h3 > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; } }
-  .wtd-card:focus-visible h3 > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  @media (hover: hover) and (pointer: fine) { .wtd-card:hover :global(.wtd-go) { color: var(--text); transform: translateX(3px); } }
   .wtd-card:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
   @media (prefers-reduced-motion: reduce) { .wtd-card :global(.wtd-go) { transition: none; transform: none !important; } }
 </style>

@@ -9,13 +9,13 @@ const why = await ordered('why');
     <h2 id="h-why" class="font-serif font-normal text-h2 sp-head fade-in">Futureproof Ethereum: why now</h2>
     <ol class="list-none grid gap-x-8 gap-y-10 md:grid-cols-3 fade-in">
       {why.map((w) => (
-        <li class="border-t border-text pt-5">
+        <li class="border-t border-text pt-5 max-sm:first:border-t-0 max-sm:first:pt-0">
           <h3 class="why-title font-serif font-normal text-h3 mb-3">{w.data.title}</h3>
           <p class="why-text font-body-serif text-body">{w.data.text}</p>
         </li>
       ))}
     </ol>
-    <p class="mt-6 fade-in"><a href="/transition/" class="pq-link body">Why the cryptography has to change, layer by layer</a></p>
+    <p class="mt-6 fade-in"><a href="/transition/" class="pq-link body"><span>Why the cryptography has to change, layer by layer</span></a></p>
   </div>
 </section>
 
