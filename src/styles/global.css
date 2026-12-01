@@ -294,11 +294,11 @@ html:not([data-theme]) .icon-moon { display: block; }
 /* Wide blocks (lane map, gate graph, index) */
 /* ---- One layout grid ------------------------------------------------------------------------
    Every page, the nav, the hero, every section and the footer sit in one 1200px container with
-   24px side padding (48px from 1024px). Full-width backgrounds keep spanning the browser; their
+   20px side padding (48px from 1024px). Full-width backgrounds keep spanning the browser; their
    content uses .wrap, or .wrap-pad when the full-width element is itself the container.
    Inside it, a 12-column grid with one 32px gap (Tailwind grid-cols-12 gap-x-8): two-column
    sections split 5 + 7, or 6 + 6 where the content is balanced. Reading text stops at 68ch. */
-:root { --gutter: 24px; --wrap: 1200px; }
+:root { --gutter: 20px; --wrap: 1200px; }
 @media (min-width: 1024px) { :root { --gutter: 48px; } }
 .wrap { box-sizing: border-box; width: 100%; max-width: calc(var(--wrap) + 2 * var(--gutter)); margin-left: auto; margin-right: auto; padding-left: var(--gutter); padding-right: var(--gutter); }
 .wrap-pad { padding-left: max(var(--gutter), calc((100% - var(--wrap)) / 2)); padding-right: max(var(--gutter), calc((100% - var(--wrap)) / 2)); }
@@ -329,8 +329,10 @@ html:not([data-theme]) .icon-moon { display: block; }
    The drawing scales down to fit the viewport less the header and 64px (`--ar` and `--fx` come from
    IsoFigure: its aspect ratio and the height of its readout, dots or switch). Below 600px of height a
    figure could not fit at a useful size, so nothing sticks. Below 1024px none of this applies. */
-:root { --head-h: 56px; }
+/* The header's height: below 1024px, the 44px menu button, 4px above and below it and the 1px rule. */
+:root { --head-h: 53px; }
 @media (min-width: 1024px) {
+  :root { --head-h: 56px; }
   .beside { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: 32px; align-items: start; }
   .beside > * { grid-column: 1 / span 7; min-width: 0; }
   .beside > .beside-fig { grid-column: 8 / -1; grid-row: 1 / -1; width: 100%; max-width: 480px; margin: var(--fig-dy, 0px) 0 var(--sp-figure); }
