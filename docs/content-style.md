@@ -19,7 +19,7 @@ top to bottom for the rest.
 - **Attributed positions and quotes** stay faithful to their sources. Fix punctuation and the patterns
   below, never the meaning.
 - **Keep as written:** "Futureproof Ethereum" (the brand line) and the closing line, "The Merge changed
-  Ethereum's engine mid-flight. This time we change the locks."
+  Ethereum's engine mid-flight. This time, we'll change the locks."
 
 ## Voice
 
