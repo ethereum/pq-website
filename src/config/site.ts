@@ -61,5 +61,5 @@ export const navLabel = (activeNav: string, fallback: string) => {
   return at ? `${at.group.label} / ${at.item.label}` : fallback;
 };
 
-/** A menu row's icon as inline SVG: a Carbon icon at 32px, currentColor. */
-export const navIcon = (name: IconName, cls = 'nav-ic') => icon(name, { size: 32, class: cls });
+/** A menu row's icon as inline SVG: a Carbon icon at 20px (1.25px lines), currentColor. */
+export const navIcon = (name: IconName, cls = 'nav-ic') => icon(name, { size: 20, class: cls });
