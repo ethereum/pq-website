@@ -10,7 +10,7 @@ for (const m of rows) if (!R[m.data.ref]) throw new Error(`moving.json: unknown 
 ---
 <div class="board fade-in">
   <div class="board-head" aria-hidden="true"><span>Layer</span><span>Status</span><span>What is happening</span></div>
-  <ol class="list-none border-t border-text">
+  <ol class="list-none sm:border-t border-text">
     {rows.map((m) => (
       <li class="board-row border-b border-line" data-row={m.id}>
         <div>
@@ -20,7 +20,7 @@ for (const m of rows) if (!R[m.data.ref]) throw new Error(`moving.json: unknown 
         <p><span class="sr-only">Status: </span><span class:list={['board-state', `is-${m.data.tone}`]}>{m.data.status ?? R[m.data.ref].status}</span></p>
         <div>
           <p class="font-body-serif text-body">{m.data.detail}</p>
-          <a href={`/library/#brief-${m.data.ref}`} data-brief={m.data.ref} class="pq-link">{m.data.what}</a>
+          <a href={`/library/#brief-${m.data.ref}`} data-brief={m.data.ref} class="pq-link"><span>{m.data.what}</span></a>
         </div>
       </li>
     ))}

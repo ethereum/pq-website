@@ -405,6 +405,8 @@ main [id] { scroll-margin-top: 72px; }
 /* The header and the rail fade between surfaces over 150ms; at once on load, on hash jumps, on
    back/forward navigation and under reduced motion. */
 .surface-swap, .surface-swap > a, .surface-swap :is(.nav-btn, .nav-foryou, .nav-menu-btn, #themeToggle) { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
+/* The header's buttons keep their scale transition beside the surface swap. */
+.surface-swap :is(.nav-foryou, .nav-menu-btn) { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 150ms ease-out; }
 html.surface-instant .surface-swap, html.surface-instant .surface-swap * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .surface-swap, .surface-swap * { transition: none !important; }
@@ -421,8 +423,26 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 
 /* Larger outlined/solid button for page calls to action */
 .pq-btn.lg { padding: 12px 20px; }
+/* Every button grows a little under the pointer and shrinks when pressed. */
+:is(.pq-btn, .nav-foryou, .nav-menu-btn) { transition: transform 150ms ease-out; }
+@media (hover: hover) and (pointer: fine) { :is(.pq-btn, .nav-foryou, .nav-menu-btn):hover { transform: scale(1.03); } }
+:is(.pq-btn, .nav-foryou, .nav-menu-btn):active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { :is(.pq-btn, .nav-foryou, .nav-menu-btn) { transition: none; } }
+/* The primary (accent) button, the header's included: a lighter accent under the pointer, a darker
+   one when pressed. Mixed from --accent where it is used, so it follows the theme and the inverted band. */
+:is(.pq-btn.accent, .nav-foryou:not(.current)) { transition: transform 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; }
+:is(.pq-btn.accent, .nav-foryou:not(.current)):hover { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, white); border-color: color-mix(in srgb, var(--accent) 80%, white); }
+:is(.pq-btn.accent, .nav-foryou:not(.current)):active { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, black); border-color: color-mix(in srgb, var(--accent) 80%, black); }
 
-/* A standalone text link: the body serif at the small size, underlined, in the accent, in a 44px-tall target. Mono
+/* A text link's underline: none at rest; on hover or keyboard focus a 1px line in the text's own
+   color draws in from the left (a background, so it can animate). The class goes on the text itself:
+   the link, or a span inside a link that is larger than its text. */
+.link-draw, .pq-link > span { text-decoration: none; padding-bottom: 3px; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px; transition: background-size 150ms ease-out; }
+:is(.link-draw, .pq-link > span):focus-visible, a:focus-visible :is(.link-draw, .pq-link > span) { background-size: 100% 1px; }
+@media (hover: hover) and (pointer: fine) { :is(.link-draw, .pq-link > span):hover, a:hover :is(.link-draw, .pq-link > span) { background-size: 100% 1px; } }
+@media (prefers-reduced-motion: reduce) { .link-draw, .pq-link > span { transition: none; } }
+
+/* A standalone text link: the body serif at the small size, in the accent, in a 44px-tall target. Mono
    capitals stay for labels and data. */
 .pq-link {
   display: inline-flex;
@@ -431,8 +451,7 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
   font-family: 'Source Serif 4', 'Georgia', serif;
   font-size: var(--fs-small);
   line-height: var(--lh-small);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration: none;
 }
 /* In the accent, on paper and on the inverted band alike. */
 .pq-link, .band-invert .pq-link { color: var(--accent); }
