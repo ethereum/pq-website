@@ -213,7 +213,7 @@ const definedTermSetSchema = {
        the six reader groups. -->
   <section class="sec" id="what-to-do" aria-labelledby="h-what-to-do">
     <div class="wrap">
-      <div class="grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 sp-head">
+      <div class="grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 lg:items-end sp-head">
         <h2 id="h-what-to-do" class="col-span-12 lg:col-span-5 font-serif font-normal text-h2 fade-in">Do I need to do anything?</h2>
         <div class="col-span-12 lg:col-span-7 fade-in" id="holding-eth">
           <p class="font-serif font-normal text-h3">Holding ETH? There's nothing to do today.</p>
@@ -230,22 +230,22 @@ const definedTermSetSchema = {
     <div class="wrap">
       <h2 id="h-status" class="font-serif font-normal text-h2 sp-head fade-in">Where each layer stands</h2>
       <LayerBoard />
-      <p class="still-open font-body-serif text-body fade-in"><a href={stillOpen.href} class="underline underline-offset-4 pq-focus">{openLead}</a>{openRest}</p>
+      <p class="still-open font-body-serif text-body fade-in"><a href={stillOpen.href} class="link-draw pq-focus">{openLead}</a>{openRest}</p>
     </div>
   </section>
 
   <!-- WHY NOW: three reasons on the inverted band -->
   <WhyNow />
 
-  <!-- WE HAVE DONE THIS BEFORE: why it will work, straight after why now -->
+  <!-- WE'VE DONE THIS BEFORE: why it will work, straight after why now -->
   <section class="sec" id="before" aria-labelledby="h-before">
     <div class="wrap grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-12 items-start fade-in">
       <div class="col-span-12 md:col-span-5 lg:col-span-7">
-        <h2 id="h-before" class="font-serif font-normal text-h2 mb-6">We have done this before</h2>
+        <h2 id="h-before" class="font-serif font-normal text-h2 mb-6">We've done this before</h2>
         <div class="font-body-serif text-body">
           <p>On 15 September 2022, Ethereum replaced its consensus engine while the chain stayed live, with no downtime and no lost funds. The same open process, with many independent teams working in public, is now upgrading Ethereum's cryptography.</p>
         </div>
-        <p class="closing-line font-serif font-normal"><span>The Merge changed Ethereum's engine mid-flight.</span> <span>This time we change the locks.</span></p>
+        <p class="closing-line font-serif font-normal"><span>The Merge changed Ethereum's engine mid-flight.</span> <span>This time, we'll change the locks.</span></p>
       </div>
       <div class="col-span-12 md:col-span-7 lg:col-span-5 stick">
         <IsoFigure name="inflight" />
@@ -259,7 +259,7 @@ const definedTermSetSchema = {
     <div class="wrap grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-8">
       <h2 id="h-latest" class="col-span-12 lg:col-span-4 font-serif font-normal text-h2 fade-in">Latest</h2>
       <div class="col-span-12 lg:col-span-8">
-        <ol class="list-none border-t border-text">
+        <ol class="list-none sm:border-t border-text">
           {latest.map((c) => (
             <li class="border-b border-line fade-in">
               <a href={`/updates/#${c.id}`} class="latest-item grid md:grid-cols-[104px_156px_minmax(0,1fr)] gap-x-6 gap-y-1 items-baseline py-4 no-underline group pq-focus">
@@ -267,12 +267,12 @@ const definedTermSetSchema = {
                   <span class="font-mono text-mono-data">{fmtDate(c.data.date)}</span>
                   <span class="font-mono text-mono-label font-medium uppercase text-text-secondary">{C[c.data.claim].label}</span>
                 </span>
-                <span class="font-body-serif text-body font-semibold group-hover:underline underline-offset-4">{c.data.title}</span>
+                <span class="font-body-serif text-body font-semibold"><span class="link-draw">{c.data.title}</span></span>
               </a>
             </li>
           ))}
         </ol>
-        <p class="mt-2 fade-in"><a href="/updates/" class="pq-link body">See all updates</a></p>
+        <p class="mt-2 fade-in"><a href="/updates/" class="pq-link body"><span>See all updates</span></a></p>
       </div>
     </div>
   </section>
@@ -351,3 +351,9 @@ const definedTermSetSchema = {
     .closing-line span { display: block; text-wrap: balance; }
   </style>
 </MissionLayout>
+    /* On a phone, body copy on the homepage is 16px. */
+    @media (max-width: 639px) { #main-content:has(> .hero) { --fs-body: 16px; } }
+    /* On a phone: the plan line at the lead size (20px). */
+    @media (max-width: 639px) { .hero-plan { font-size: var(--fs-lead); } }
+    /* On a phone: 24px between the headline, the plan line and the buttons. */
+    @media (max-width: 639px) { .hero-title, .hero-plan { margin-bottom: 24px; } }
