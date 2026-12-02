@@ -1,11 +1,11 @@
 ---
 // The in-page menu below 1024px on long pages: the page's sections as a horizontal bar, sticky under
 // the main nav, scrolling sideways inside itself on narrow screens. From 1024px the side rail
-// (SideNav) takes over. It stacks under the nav's panels and the mobile sheet, never over them.
-interface Props { sections: { id: string; label: string }[] }
-const { sections } = Astro.props;
+// (SideNav) takes over, unless `wide` keeps the bar at every width. It stacks under the nav's panels and the mobile sheet, never over them.
+interface Props { sections: { id: string; label: string }[]; wide?: boolean }
+const { sections, wide = false } = Astro.props;
 ---
-<nav class="sec-bar sticky z-[90] bg-bg border-b border-line lg:hidden" aria-label="On this page">
+<nav class:list={['sec-bar sticky z-[90] bg-bg border-b border-line', !wide && 'lg:hidden']} aria-label="On this page">
   <div class="wrap">
     <ul class="sec-bar-list list-none flex gap-6 overflow-x-auto">
       {sections.map((s) => (
@@ -19,6 +19,16 @@ const { sections } = Astro.props;
   .sec-bar { top: var(--head-h); }
   .sec-bar-list { scrollbar-width: none; }
   .sec-bar-list::-webkit-scrollbar { display: none; }
+  /* Below 1024px the list runs to both edges of the screen, past the page gutters, and fades out at
+     each. At rest the first link sits on the gutter, clear of the left fade; the end padding lets
+     the last link scroll clear of the right one. */
+  @media (max-width: 1023px) {
+    .sec-bar-list {
+      margin-inline: calc(-1 * var(--gutter)); padding-left: var(--gutter); padding-right: 48px;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - 48px), transparent);
+      mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - 48px), transparent);
+    }
+  }
   .sec-bar a[aria-current='true'] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
   .sec-bar a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   /* Anchors land below the nav (56px) and this bar (46px). */
@@ -50,11 +60,14 @@ const { sections } = Astro.props;
     const a = id ? links.get(id) : null;
     if (a) reveal(a, smooth);
   };
-  const LINE = 140; // the nav (56px), the bar (46px) and a little more
-  const w = watchLine({ y: () => LINE, targets, onChange: (hits) => { if (hits.length) set(hits[hits.length - 1].id); } });
+  // The line: under the nav (56px) and the bar (46px), with a little more. Where a page lands its
+  // sections lower than that (its own scroll margin, for a second bar under this one), the line is
+  // just below where they land, so a section reached by a link is the current one.
+  const line = () => Math.max(140, (targets[0] ? parseFloat(getComputedStyle(targets[0]).scrollMarginTop) || 0 : 0) + 8);
+  const w = watchLine({ y: line, targets, onChange: (hits) => { if (hits.length) set(hits[hits.length - 1].id); } });
   if (list) list.scrollLeft = 0;
   onLand(() => {
     w.now();
-    if (targets[0] && targets[0].getBoundingClientRect().top > LINE) set(null, false);
+    if (targets[0] && targets[0].getBoundingClientRect().top > line()) set(null, false);
   });
 </script>
