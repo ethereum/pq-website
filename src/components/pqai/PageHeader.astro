@@ -1,30 +1,28 @@
 ---
 // Opens every page except the homepage, in the hero's layout at a smaller size: full-bleed,
 // left-aligned with the hero's gutters (20px, 48px from 1024px), text left and the page's line
-// drawing on the right. Copy comes from the `headers` collection; the label from the navigation.
+// drawing on the right. Copy comes from the `headers` collection. No label above the title.
 import { getEntry } from 'astro:content';
 import { LAYER_ILLUSTRATIONS } from '../../lib/glyphs';
 import IsoFigure from '../iso/IsoFigure.astro';
-import { navLabel } from '../../config/site';
 // `compact` (utility pages: /library/, /events/, /faq/, /videos/): about 40% less vertical padding and
 // the drawing at size S, static (no autoplay; hover still works). Content pages keep the full header.
-interface Props { page: string; compact?: boolean }
+// `figure={false}` leaves the drawing out: the text alone, in its seven columns.
+interface Props { page: string; compact?: boolean; figure?: boolean }
 const entry = await getEntry('headers', Astro.props.page);
 if (!entry) throw new Error(`No header for page "${Astro.props.page}" in src/content/pqai/headers.json`);
-const { label: own, title, statement, illustration, iso } = entry.data;
-// The small label shows the page's place in the navigation, for example "Learn / Explainers".
-const label = navLabel(Astro.props.page, own);
+const { title, statement, illustration, iso } = entry.data;
 const compact = Astro.props.compact ?? false;
+const figure = Astro.props.figure ?? true;
 ---
 <header class:list={['page-hero wrap', compact ? 'page-hero-compact pt-7 md:pt-10 lg:pt-12 pb-7 md:pb-10 lg:pb-12' : 'pt-12 md:pt-16 lg:pt-20 pb-12 md:pb-16 lg:pb-20']} data-hide-side>
   <div class="grid grid-cols-12 gap-x-8 gap-y-8 items-center lg:items-start fade-in">
     <div class="col-span-12 lg:col-span-7 min-w-0">
- <p class="page-hero-label font-mono text-mono-label font-normal uppercase text-text-secondary mb-5">{label}</p>
       <h1 class="page-hero-title font-serif font-normal leading-[0.98] tracking-[-0.02em] mb-6">{title}</h1>
  <p class="font-body-serif text-lead measure">{statement}</p>
       <slot />
     </div>
-    {iso ? (
+    {!figure ? null : iso ? (
       <div class="page-hero-iso col-span-12 lg:col-span-5 max-lg:order-first">{compact ? <IsoFigure name={iso} size="S" autoplay={false} /> : <IsoFigure name={iso} />}</div>
     ) : (
       <svg class="page-hero-il layer-il col-span-12 lg:col-span-5 shrink-0 opacity-70 max-lg:order-first" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={LAYER_ILLUSTRATIONS[illustration]} />
@@ -44,15 +42,15 @@ const compact = Astro.props.compact ?? false;
   @media (min-width: 1024px) { .page-hero-il { width: var(--il); height: auto; aspect-ratio: 1; justify-self: end; } }
   /* Stacked above the title below 1024px: 64px to the next element (the grid gap gives 32). */
   .page-hero-iso { width: 100%; max-width: 280px; margin-bottom: calc(var(--sp-figure) - 32px); }
-  /* From 1024px its top lines up with the title's (the label above it is 20px of text and a 20px gap). */
-  @media (min-width: 1024px) { .page-hero-iso { max-width: none; width: var(--il); justify-self: end; margin-bottom: 0; margin-top: 40px; } }
+  /* From 1024px its top lines up with the title's. */
+  @media (min-width: 1024px) { .page-hero-iso { max-width: none; width: var(--il); justify-self: end; margin-bottom: 0; margin-top: 0; } }
   /* Compact: the size-S drawing, with less room around it. */
   /* Below 1024px the drawing sits to the right of the label and title, not above them, so the page's
      first content (the library's search) stays in the first screen. */
   @media (max-width: 1023px) {
     .page-hero-compact { position: relative; }
     .page-hero-compact .page-hero-iso { position: absolute; top: 20px; right: 24px; width: 104px; max-width: none; margin: 0; }
-    .page-hero-compact .page-hero-label, .page-hero-compact .page-hero-title { padding-right: 116px; }
+    .page-hero-compact .page-hero-title { padding-right: 116px; }
   }
-  @media (min-width: 1024px) { .page-hero-compact .page-hero-iso { width: min(100%, 200px); max-width: none; margin-bottom: 0; margin-top: 24px; } }
+  @media (min-width: 1024px) { .page-hero-compact .page-hero-iso { width: min(100%, 200px); max-width: none; margin-bottom: 0; margin-top: 0; } }
 </style>
