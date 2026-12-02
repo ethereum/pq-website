@@ -55,7 +55,7 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
   </ul>
 
   <div class="flex items-center gap-3 ml-auto lg:ml-0">
-    <a href={FOR_YOU.href} class:list={['nav-foryou hidden lg:inline-flex', { current: forYou }]} aria-current={forYou ? 'page' : undefined}>{FOR_YOU.cta}</a>
+    <a href={FOR_YOU.href} class="nav-foryou hidden lg:inline-flex" aria-current={forYou ? 'page' : undefined}>{FOR_YOU.cta}</a>
     <!-- From 1024px: the theme switch. Below: the menu button in its place, at the bar's right edge;
          the theme switch moves into the menu. -->
     <div class="hidden lg:block"><ThemeToggle /></div>
@@ -70,7 +70,7 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
      place: the same button that opened it closes it, so nothing moves. -->
 <div class="nav-sheet" id="navSheet" hidden>
   <div class="wrap py-6">
-    <a href={FOR_YOU.href} class:list={['nav-foryou nav-foryou-block', { current: forYou }]} aria-current={forYou ? 'page' : undefined}>{FOR_YOU.cta}</a>
+    <a href={FOR_YOU.href} class="nav-foryou nav-foryou-block" aria-current={forYou ? 'page' : undefined}>{FOR_YOU.cta}</a>
     {NAV_GROUPS.map((g) => (
       <section class="mt-8" aria-labelledby={`sheet-${g.id}`}>
  <h2 id={`sheet-${g.id}`} class="font-mono text-mono-label uppercase text-text-secondary mb-2">{g.label}</h2>
@@ -146,9 +146,6 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
   .nav-row:hover, .nav-row:focus-visible { background: var(--text); color: var(--bg); outline: none; }
   .nav-row:hover .nav-row-desc, .nav-row:focus-visible .nav-row-desc { color: var(--bg); }
   .nav-foryou { align-items: center; padding: 7px 14px; background: var(--accent); color: var(--bg); border: 1px solid var(--accent); font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 600; letter-spacing: var(--ls-mono-label); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
-  /* On /for-you/ the button shows it is the current page: outlined, with the current-page square. */
-  .nav-foryou.current { background: var(--bg); color: var(--text); }
-  .nav-foryou.current::after { content: ''; width: 6px; height: 6px; margin-left: 8px; background: currentColor; display: inline-block; }
   .nav-foryou-block { display: flex; justify-content: center; padding: 12px 14px; }
   .nav-menu-btn { min-height: 44px; padding: 6px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--text); cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
   /* The button's two words share one cell and move the way the menu does. Opening, everything goes

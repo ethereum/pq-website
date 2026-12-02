@@ -430,9 +430,9 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 @media (prefers-reduced-motion: reduce) { :is(.pq-btn, .nav-foryou, .nav-menu-btn) { transition: none; } }
 /* The primary (accent) button, the header's included: a lighter accent under the pointer, a darker
    one when pressed. Mixed from --accent where it is used, so it follows the theme and the inverted band. */
-:is(.pq-btn.accent, .nav-foryou:not(.current)) { transition: transform 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; }
-:is(.pq-btn.accent, .nav-foryou:not(.current)):hover { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, white); border-color: color-mix(in srgb, var(--accent) 80%, white); }
-:is(.pq-btn.accent, .nav-foryou:not(.current)):active { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, black); border-color: color-mix(in srgb, var(--accent) 80%, black); }
+:is(.pq-btn.accent, .nav-foryou) { transition: transform 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; }
+:is(.pq-btn.accent, .nav-foryou):hover { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, white); border-color: color-mix(in srgb, var(--accent) 80%, white); }
+:is(.pq-btn.accent, .nav-foryou):active { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, black); border-color: color-mix(in srgb, var(--accent) 80%, black); }
 
 /* A text link's underline: none at rest; on hover or keyboard focus a 1px line in the text's own
    color draws in from the left (a background, so it can animate). The class goes on the text itself:
