@@ -137,8 +137,8 @@ const STYLE: Partial<Record<Face['k'], string>> = {
 // The lit part: solid in the lit fill (--text-secondary at rest, --text on hover); its inner edges in --bg.
 // The fade is a transition on the lit paths themselves (120ms), the same on all six, so it does not
 // depend on an animated property reaching into the <use>.
-const LIT = 'fill:var(--gi-fill,var(--text-secondary));stroke:var(--bg);stroke-width:1;transition:fill .12s linear';
-const LITSIL = 'fill:none;stroke:var(--gi-fill,var(--text-secondary));stroke-width:1.25;stroke-linejoin:round;transition:stroke .12s linear';
+const LIT = 'fill:var(--gi-fill,var(--text-secondary));stroke:var(--bg);stroke-width:1;transition:fill var(--gi-ms,.12s) var(--gi-ease,linear)';
+const LITSIL = 'fill:none;stroke:var(--gi-fill,var(--text-secondary));stroke-width:1.25;stroke-linejoin:round;transition:stroke var(--gi-ms,.12s) var(--gi-ease,linear)';
 const path = (d: string, style: string) => `<path d="${d}" style="${style}" vector-effect="non-scaling-stroke"/>`;
 
 function symbol(id: GroupId) {
@@ -147,7 +147,7 @@ function symbol(id: GroupId) {
   const shadow = o.shadow ? path(px(hull(o.shadow.map((q) => iso(...q))), id), 'fill:url(#gi-sh);stroke:none') : '';
   const lit = o.lit.map((f) => path(px(f.d, id), f.k === 'sil' ? LITSIL : f.k === 'line' || f.k === 'detail' ? 'fill:none;stroke:var(--bg);stroke-width:1' : LIT)).join('');
   // Lift: 3px along the isometric vertical, up (-1) or down (1), while the card sets --gi-lift to 1.
-  const move = o.move ? `translate:0 calc(var(--gi-lift,0) * ${o.move * 3}px);transition:translate .2s cubic-bezier(.2,.7,.2,1);` : '';
+  const move = o.move ? `translate:0 calc(var(--gi-lift,0) * ${o.move * 3}px);transition:translate var(--gi-ms,.2s) var(--gi-ease,cubic-bezier(.2,.7,.2,1));` : '';
   // The lit fill is --gi-fill, which the card switches on hover (global.css); the paths fade to it.
   return `<symbol id="gi-${id}" viewBox="0 0 ${BOX} ${BOX}" style="overflow:visible">${base}${shadow}<g class="gi-lit" style="${move}">${lit}</g></symbol>`;
 }
