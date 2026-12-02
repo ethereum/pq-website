@@ -182,7 +182,7 @@ const definedTermSetSchema = {
       <div class="hero-copy">
         <h1 class="hero-title font-serif font-normal"><span class="hero-w" style="--i:0">Ethereum</span> <span class="hero-w" style="--i:1">is</span> <span class="hero-w" style="--i:2">safe</span> <br class="hero-br-4" /><span class="hero-w" style="--i:3">from</span> <span class="hero-w" style="--i:4">AI</span> <span class="hero-w" style="--i:5">&amp;</span> <span class="hero-w" style="--i:6">quantum</span> <br class="hero-br-4" /><span class="hero-w" style="--i:7">computers</span> <span class="hero-w" style="--i:8">today</span></h1>
         <div class="hero-sub">
-          <p class="hero-plan font-serif font-normal text-h3"><span class="hero-l">It's upgrading its cryptography by</span> <br class="hero-plan-br" /><span class="hero-l">{monthYear(targetDate.date)} to stay that way.</span></p>
+          <p class="hero-plan font-serif font-normal text-h3"><span class="hero-l">It's upgrading its cryptography</span> <br class="hero-plan-br" /><span class="hero-l">to stay that way.</span></p>
           <div class="cta-row">
             <a href="/for-you/" class="pq-btn lg accent">What can I do?</a>
             <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
@@ -508,8 +508,9 @@ const definedTermSetSchema = {
          28px clear of it. They start 30% of the way down the field's lower half (--from-mid), where
          it has narrowed, so the block tucks in under the field's lower right edge and has more width. */
       .hero-sub { left: calc(50% + var(--ga) * var(--g-w) * (1 - var(--from-mid)) + 28px); right: 0; width: auto; top: calc(50% + var(--ga) * (var(--g-mid) + var(--g-down) * var(--from-mid))); }
-      /* The plan line on two lines, never three: sized from its block's width (its longer line is
-         15.12em wide, so 15.3 leaves 1% to spare), 28px at most. It breaks after "by". */
+      /* The plan line on two lines, never three: sized from its block's width (15.3 was set for a
+         longer first line, 15.12em wide, so the lines now have room to spare), 28px at most. It
+         breaks after "cryptography". */
       .hero-sub { container-type: inline-size; }
       .hero-plan { max-width: none; font-size: clamp(16px, calc(100cqw / 15.3), 28px); white-space: nowrap; margin-bottom: 20px; }
       /* The headline on three lines: "Ethereum is safe", "from AI & quantum", "computers today". */
