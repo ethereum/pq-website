@@ -4,13 +4,16 @@
 // drawn on one canvas that covers the hero's whole first screen (the nearest [data-hero-world], full
 // viewport width), so the padlock sits in a world of particles rather than in a frame of its own.
 // Three stages, set as data-stage on the figure:
-//   0  the padlock, small and thin, inside a small Ethereum mark drawn in grey dots, which blinks
+//   0  the padlock, small and thin, inside a small Ethereum mark drawn in grey dots, which is
+//      filled with a faint pattern: the elliptic curve Ethereum's signatures use today (secp256k1),
+//      repeated side by side in thin grey lines (the cryptography before the upgrade). The mark blinks
 //      while short lines shoot along it from dot to dot (the field to come: nothing stops at it
 //      yet). Threats streak in from every side, strike it and glance
 //      off; then particles drift in and settle in a ring around it: its own outline, at full size;
 //   1  the padlock grows to fill the ring and takes its full weight and textures, and the ring's
 //      dots fade into its outline;
-//   2  the dotted mark grows, a little past its full size and back, and becomes the field: the
+//   2  the pattern of curves breaks into dots and fades (curves give way to hashes), and
+//      the dotted mark grows, a little past its full size and back, and becomes the field: the
 //      Ethereum mark (the same mark as the keyhole). The field has no standing lines: its outline
 //      and inner lines show only on a pulse, every 4.8s, and on a click. The
 //      field is filled with hash bits (a second canvas, under the drawing): a fine grid of cells,
@@ -43,11 +46,14 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       <defs>
         <pattern id={`${uid}-hv`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform={`scale(${r3(k)})`}><rect width="5" height="5" class="p-bg" /><path d="M0.5 0V5" class="p-ln" /></pattern>
         <pattern id={`${uid}-dt`} width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform={`scale(${r3(k)})`}><rect width="4.5" height="4.5" class="p-bg" /><circle cx="2.25" cy="2.25" r="0.6" class="p-dt" /></pattern>
+        <clipPath id={`${uid}-mark`}><path d={L.field.outline} /></clipPath>
       </defs>
 
       <g class="hl-all">
         {/* Before the field is up: the mark, small, in grey dots that blink (its outline and its fold lines), with short lines shooting along it; around and behind the small padlock. */}
         <g class="hl-ghost">
+          {/* Today's cryptography, as a pattern inside the mark: the secp256k1 curve, repeated, cut to the mark's outline. Its dots, once it breaks up, are as far apart as the hash bits (4px). */}
+          <g clip-path={`url(#${uid}-mark)`}><path d={L.curves} class="hl-curve" style={`stroke-width:${r3(k)};--dot:${r3(4 * k)}`} /></g>
           <path d={L.field.outline + L.field.crease + L.field.folds} class="hl-ghost-dots" style={`stroke-width:${r3(2 * k)};stroke-dasharray:0 ${r3(7 * k)}`} />
           <path d={L.field.outline} class="hl-ghost-zip" pathLength="100" style={`stroke-width:${r3(1.2 * k)}`} />
         </g>
@@ -108,6 +114,13 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
   /* The thin padlock: 1px lines in the secondary colour, no texture. It stays under the full one. */
   .hl-thin path { stroke: var(--text-secondary); stroke-width: 1; }
   .hl-thin .skin { stroke: none; }
+  /* The curves: today's cryptography, shown gently before the upgrade as a pattern inside the dotted
+     mark (and so sized, shown and hidden with it). Thin grey lines at half strength, fading in as
+     the page loads. When the field comes up they break into dots (their dashes shrink to points,
+     4px apart, as the hash bits are) while the dotted mark fades out and the bits fade in. */
+  .hl-svg .hl-ghost .hl-curve { opacity: 0.5; stroke-dasharray: 0 var(--dot); transition: stroke-dasharray 0.5s ease-out; }
+  .hero-lock:is([data-stage='0'], [data-stage='1']) .hl-ghost .hl-curve { stroke-dasharray: var(--dot) 0; animation: hl-curve-in 0.8s ease-out backwards; }
+  @keyframes hl-curve-in { from { opacity: 0; } }
   /* The field: the Ethereum mark, with no standing lines and no tint: the hash bits alone carry its
      light (see the script). Its outline and its inner lines (the fold lines and far edges, behind
      the padlock) are 1px and grey, and show only on a pulse: every 4.8s, with the bits' rehash,
@@ -150,7 +163,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
   @keyframes hl-zip { to { stroke-dashoffset: 25; } }
   @media (prefers-reduced-motion: reduce) {
     .hero-lock .hl-field :is(.hl-edge, .hl-fold), .hero-lock .hl-key, .hl-all { animation: none !important; }
-    .hl-full, .hl-grow, .hl-field, .hl-ghost { transition: none; }
+    .hl-full, .hl-grow, .hl-field, .hl-ghost, .hl-svg .hl-curve { transition: none; }
     .hl-svg .hl-ghost path { animation: none; }
     .hl-box { cursor: auto; }
   }
