@@ -125,6 +125,29 @@ const field = {
   cy: r2((outline[0][1] + outline[2][1]) / 2),
 };
 
+// ---- The curves ------------------------------------------------------------------------------------
+// The cryptography in use today, shown before the upgrade inside the mark: secp256k1, the elliptic
+// curve behind Ethereum's account signatures, y^2 = x^3 + 7 over the reals, drawn large,
+// CURVES times across the mark (once, as it stands). Each is drawn flat on the screen (not in the kit's
+// camera), in its true proportions: its nose to the left and its two arms opening to the right,
+// mirrored about the mark's centre line and running as far up and down as the mark does. One unit
+// of the curve is CURVE_UNIT of the drawing's. Each curve's nose is CURVE_GAP to the right of the
+// one before, the first at CURVE_FIRST; the drawing clips them all to the mark's outline.
+const CURVES = 1, CURVE_UNIT = 2.6, CURVE_GAP = 4.4, CURVE_FIRST = -8;
+const curves = (() => {
+  const nose = -Math.cbrt(7); // where the curve meets its axis
+  const reach = (field.cy - outline[0][1]) / CURVE_UNIT; // the arms' height, in the curve's units
+  // Round the nose the points are stepped in y (x changes slowly there); along the arms, in x.
+  const TURN = 1.5, xTurn = Math.cbrt(TURN * TURN - 7), xEnd = Math.cbrt(reach * reach - 7);
+  const one = (x0: number) => {
+    const at = (x: number, y: number): Pt => [x0 + (x - nose) * CURVE_UNIT, field.cy + y * CURVE_UNIT];
+    const arm = (side: number): Pt[] => Array.from({ length: 60 }, (_, i) => { const x = xTurn + ((i + 1) / 60) * (xEnd - xTurn); return at(x, side * Math.sqrt(x ** 3 + 7)); });
+    const round: Pt[] = Array.from({ length: 25 }, (_, i) => { const y = -TURN + (i / 24) * 2 * TURN; return at(Math.cbrt(y * y - 7), y); });
+    return path([...arm(-1).reverse(), ...round, ...arm(1)]);
+  };
+  return Array.from({ length: CURVES }, (_, i) => one(CURVE_FIRST + i * CURVE_GAP)).join('');
+})();
+
 // ---- The frame -------------------------------------------------------------------------------------
 const all = outline;
 const PAD = 2.2;
@@ -185,9 +208,9 @@ const shape = {
 
 export const heroLock = {
   title: 'A padlock inside an Ethereum-shaped force field',
-  desc: 'A small traditional padlock, drawn in thin lines, with the Ethereum mark as its keyhole. Two kinds of threat come in from every side, strike it and glance off. Particles then drift in and settle in a ring around it, and the padlock grows to fill the ring, taking on full weight and texture. A force field in the shape of the Ethereum mark then rises around it, with the padlock at its centre, and pulses slowly, sending out ripples. Threats keep arriving, and now glance off the field before they reach the padlock. The threats are of two kinds: quantum ones are small atoms, a dot with two crossed orbits, and AI ones come in small squads of squares.',
+  desc: 'A small traditional padlock, drawn in thin lines, with the Ethereum mark as its keyhole. Two kinds of threat come in from every side, strike it and glance off. Particles then drift in and settle in a ring around it, and the padlock grows to fill the ring, taking on full weight and texture. Around the small padlock is a faint outline of the Ethereum mark, crossed by one large elliptic curve, the kind Ethereum signatures use today; the curve breaks into dots and fades as the upgrade arrives. A force field in the shape of the Ethereum mark then rises around it, with the padlock at its centre, and pulses slowly, sending out ripples. Threats keep arriving, and now glance off the field before they reach the padlock. The threats are of two kinds: quantum ones are small atoms, a dot with two crossed orbits, and AI ones come in small squads of squares.',
   viewBox: vb.map(r2).join(' '),
   vb, k, width: WIDTH, ratio: Math.round((vb[2] / vb[3]) * 10000) / 10000,
   coreBody: body(CORE), keyhole: keyhole(CORE), coreShackle: coreShackle.faces,
-  field, shape, targets, lockHulls, grow0: GROW0,
+  field, curves, shape, targets, lockHulls, grow0: GROW0,
 };
