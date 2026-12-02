@@ -4,7 +4,7 @@
     "order": 0,
     "group": "use",
     "urgency": "watch",
-    "name": "ETH holders and everyday users",
+    "name": "ETH holders & users",
     "who": "You hold ETH or tokens in a wallet and use apps.",
     "changes": "No current quantum computer is known to break Ethereum. Once one exists, any account that has sent a transaction has a public key onchain that could be used to forge its signatures. Accounts that have never revealed a public key are not directly exposed. Past transactions stay valid either way.",
     "actions": [
@@ -34,7 +34,7 @@
     "order": 1,
     "group": "build",
     "urgency": "prepare",
-    "name": "App and smart contract developers",
+    "name": "App & smart contract developers",
     "who": "You write contracts or build apps that check signatures.",
     "changes": "When an account moves to post-quantum keys, contracts that still accept its old Elliptic Curve Digital Signature Algorithm (ECDSA) signature, such as token permits through ecrecover, keep a legacy path open. EIP-8151, considered for Hegotá, restricts ecRecover for accounts with regular code. Custom ECDSA verifiers need separate attention. Larger signatures could also raise gas costs.",
     "actions": [
@@ -66,7 +66,7 @@
     "order": 2,
     "group": "build",
     "urgency": "act",
-    "name": "Wallet and multisig teams",
+    "name": "Wallet & multisig teams",
     "who": "You build the wallets, smart accounts or multisigs people sign with.",
     "changes": "Frame transactions (EIP-8141), scheduled for Hegotá, let an account adopt a new signature scheme, but they do not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths. Hash-based keys are stateful: restoring a seed is not the same as safely resuming signing, and reusing a one-time signature can compromise the key.",
     "actions": [
@@ -103,7 +103,7 @@
     "order": 3,
     "group": "build",
     "urgency": "prepare",
-    "name": "Rollup, L2 and bridge teams",
+    "name": "Rollup, L2 & bridge teams",
     "who": "You run a rollup, a bridge or cross-chain messaging.",
     "changes": "Blob commitments use Kate–Zaverucha–Goldberg (KZG) commitments, which are pairing-based and share the quantum exposure. EIP-8479, a draft, proposes hash-based commitments and scalable transparent argument of knowledge (STARK) proofs instead. Your own trust points need upgrading too: sequencer and admin keys, bridges and cross-chain messaging, user accounts, and for zk-rollups the proof system itself.",
     "actions": [
@@ -129,7 +129,7 @@
     "order": 4,
     "group": "build",
     "urgency": "prepare",
-    "name": "Tooling, library and infrastructure providers",
+    "name": "Tooling, library & infrastructure providers",
     "who": "You maintain software development kits (SDKs), signers, indexers, remote procedure call (RPC) services or developer tools.",
     "changes": "Tooling built around BLS needs rework, and code that assumes today's cryptography needs updates. Post-quantum signatures are much larger, which increases bandwidth and storage, and verification takes more computation.",
     "actions": [
@@ -219,7 +219,7 @@
     "order": 7,
     "group": "run",
     "urgency": "prepare",
-    "name": "Staking pools and operators",
+    "name": "Staking pools & operators",
     "who": "You run validators for others, at scale.",
     "changes": "Everything that applies to solo stakers, multiplied: key generation, registration and rotation across many validators. Stateful hash-based keys change failover, because two machines signing with copies of one key can reuse one-time signatures and compromise it.",
     "actions": [
@@ -293,7 +293,7 @@
     "order": 9,
     "group": "keys",
     "urgency": "prepare",
-    "name": "DAOs and protocol admins",
+    "name": "DAOs & protocol admins",
     "who": "You hold governance, upgrade or admin keys for a protocol.",
     "changes": "Governance and upgrade keys are among the most concerning risk surfaces: a small number of exposed, long-lived keys that control a lot of value or a whole protocol. Admin multisigs are part of that.",
     "actions": [
@@ -323,7 +323,7 @@
     "order": 10,
     "group": "keys",
     "urgency": "prepare",
-    "name": "Exchanges, custodians and institutions",
+    "name": "Exchanges, custodians & institutions",
     "who": "You hold assets for others or plan around Ethereum's roadmap.",
     "changes": "High-value operational keys, such as exchange, bridge and custody hot wallets, come right after user accounts in priority. \"Harvest now, decrypt later\" does not threaten past transactions, but it does apply to encrypted data around custody: communications, custody infrastructure and sensitive offchain data.",
     "actions": [
@@ -349,7 +349,7 @@
     "order": 11,
     "group": "study",
     "urgency": "act",
-    "name": "Cryptographers and researchers",
+    "name": "Cryptographers & researchers",
     "who": "You work on cryptography, protocol design or proof systems.",
     "changes": "Many parameters are still open: hash-based signature lifetime and signer performance, aggregation, and post-quantum data availability. The proposals and prototypes are public.",
     "actions": [
@@ -391,7 +391,7 @@
     "order": 12,
     "group": "study",
     "urgency": "act",
-    "name": "Auditors and formal verification engineers",
+    "name": "Auditors & formal verification engineers",
     "who": "You review, test or prove code correct.",
     "changes": "AI tools can find implementation flaws faster than they are fixed, for attackers and defenders alike. The answer is hardening: formal verification, independently reproduced findings and client diversity. New cryptography in many independent clients means a lot of new code to check.",
     "actions": [
