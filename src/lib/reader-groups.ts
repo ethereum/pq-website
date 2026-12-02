@@ -1,12 +1,13 @@
-// The six reader groups and the three urgency labels, shared by /for-you/ and the homepage's
+// The six reader groups and the three urgency labels (`title` is the group's heading on /for-you/,
+// and `key` the words in it that stand out there), shared by /for-you/ and the homepage's
 // "What can you do?" grid. Roles and their urgency live in src/content/pqai/personas.json.
 export const GROUPS = [
-  { id: 'use', short: 'Use', title: 'If you use Ethereum' },
-  { id: 'build', short: 'Build', title: 'If you build on Ethereum' },
-  { id: 'run', short: 'Run', title: 'If you run Ethereum' },
-  { id: 'keys', short: 'Hold keys for others', title: 'If you hold keys for others' },
-  { id: 'study', short: 'Study or secure', title: 'If you study or secure it' },
-  { id: 'follow', short: 'Follow', title: 'If you follow it' },
+  { id: 'use', short: 'Use', title: 'I use Ethereum', key: 'use' },
+  { id: 'build', short: 'Build', title: 'I build on Ethereum', key: 'build' },
+  { id: 'run', short: 'Run', title: 'I run Ethereum', key: 'run' },
+  { id: 'keys', short: 'Hold keys for others', title: 'I hold keys for others', key: 'hold keys' },
+  { id: 'study', short: 'Study or secure', title: 'I study or secure Ethereum', key: 'study or secure' },
+  { id: 'follow', short: 'Follow', title: 'I follow Ethereum', key: 'follow' },
 ] as const;
 
 export const URGENCY = {
