@@ -18,15 +18,17 @@ interface Props {
   noindex?: boolean;
   /** Long pages: show the sections as a sticky bar under the nav below 1024px (the side rail above). */
   sectionBar?: boolean;
+  /** The side rail from 1024px. Off on pages that follow the homepage and have none. */
+  rail?: boolean;
 }
 
-const { title, description, activeNav, sections = [], structuredData, noindex = false, sectionBar = false } = Astro.props;
+const { title, description, activeNav, sections = [], structuredData, noindex = false, sectionBar = false, rail = true } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description} structuredData={structuredData} noindex={noindex}>
   <slot name="head" slot="head" />
   <Nav activeNav={activeNav} />
-  {sections.length >= 3 && <SideNav sections={sections} />}
+  {rail && sections.length >= 3 && <SideNav sections={sections} />}
   {sectionBar && sections.length >= 2 && <SectionBar sections={sections} />}
 
   <main id="main-content">

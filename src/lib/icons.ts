@@ -3,6 +3,7 @@
 // The isometric group drawings, the claim marks and the status marks are the site's own drawings
 // (src/lib/group-icons.ts, src/lib/glyphs.ts, src/lib/reader-groups.ts), not icons from this set.
 import arrowRight from '@carbon/icons/svg/32/arrow--right.svg?raw';
+import arrowUpRight from '@carbon/icons/svg/32/arrow--up-right.svg?raw';
 import book from '@carbon/icons/svg/32/book.svg?raw';
 import calendar from '@carbon/icons/svg/32/calendar.svg?raw';
 import chevronDown from '@carbon/icons/svg/32/chevron--down.svg?raw';
@@ -20,7 +21,7 @@ import table from '@carbon/icons/svg/32/table.svg?raw';
 import video from '@carbon/icons/svg/32/video.svg?raw';
 
 const ICONS = {
-  'arrow-right': arrowRight, book, calendar, 'chevron-down': chevronDown, cube, help, link, list, locked, map, moon, roadmap,
+  'arrow-right': arrowRight, 'arrow-up-right': arrowUpRight, book, calendar, 'chevron-down': chevronDown, cube, help, link, list, locked, map, moon, roadmap,
   search, sun, table, video,
 } as const;
 export type IconName = keyof typeof ICONS;
