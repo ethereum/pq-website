@@ -1,4 +1,4 @@
-// Home hero, design options 2 to 4: a padlock that grows into a ring of particles, inside an Ethereum-shaped
+// Home hero: a padlock that grows into a ring of particles, inside an Ethereum-shaped
 // force field. Drawn with the isometric kit's camera, textures and line weights, but not an
 // IsoFigure: its motion (particles that fly in and settle around it, threats that bounce off) is its
 // own, in src/components/pqai/HeroLock.astro.
@@ -174,7 +174,7 @@ const ring = (h: Pt[], other: Pt[], n: number) => {
 const targets = [...ring(hulls[0], hulls[1], 104), ...ring(hulls[1], hulls[0], 70)];
 
 // The field's shape against the frame's height, for laying text out along its edges (the homepage's
-// design option 3): its half width, the height of its upper and lower halves (above and below its
+// hero): its half width, the height of its upper and lower halves (above and below its
 // left and right corners), and how far those corners sit below the frame's middle.
 const shape = {
   halfWidth: outline[3][0] / vb[3],

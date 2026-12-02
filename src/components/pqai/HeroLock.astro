@@ -1,5 +1,5 @@
 ---
-// Home hero, design options 2 to 4: the padlock that grows into a ring of particles, inside an Ethereum-shaped force
+// Home hero: the padlock that grows into a ring of particles, inside an Ethereum-shaped force
 // field (src/figures/hero-lock.ts holds the drawing). The drawing is an SVG; everything that flies is
 // drawn on one canvas that covers the hero's whole first screen (the nearest [data-hero-world], full
 // viewport width), so the padlock sits in a world of particles rather than in a frame of its own.
@@ -11,15 +11,16 @@
 //   1  the padlock grows to fill the ring and takes its full weight and textures, and the ring's
 //      dots fade into its outline;
 //   2  the dotted mark grows, a little past its full size and back, and becomes the field: the
-//      Ethereum mark (the same mark as the keyhole), which then pulses every few seconds. The
+//      Ethereum mark (the same mark as the keyhole). The field has no standing lines: its outline
+//      and inner lines show only on a pulse, every 4.8s, and on a click. The
 //      field is filled with hash bits (a second canvas, under the drawing): a fine grid of cells,
 //      on or off, in blocks of 16 by 16. A block is 256 bits, one Keccak-256 digest, the hash the
 //      upgrade is built on. On every pulse each block is hashed again: about half its bits flip
 //      at once, as a hash's output does when its input changes. Threats keep arriving, and now
-//      glance off the field instead.
+//      glance off the field instead; each one that strikes it sends two echoes of its outline
+//      outwards and a wave through the bits. The first strikes 0.6s after the field comes up.
 // The padlock and the field breathe (a very slight scale, in and out) and the field's light swells
-// and fades the whole time. The pointer: the stars near it move aside; over the drawing, the field's
-// outline lights; a click sends a shockwave out from the field that throws back every threat on
+// and fades the whole time. The pointer: the stars near it move aside; a click sends a shockwave out from the field that throws back every threat on
 // screen and ripples through the stars. The stars blink now and then, gently.
 // With no data-stage (no script, or reduced motion) the drawing shows finished, and nothing moves.
 // It plays once, the first time it is on screen, and the end state keeps running while it is in view.
@@ -64,11 +65,8 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
 
         {/* The field's near faces and edges, in front, and the echoes that leave it on each pulse. */}
         <g class="hl-field hl-field-front">
-          <path d={L.field.outline} class="hl-glass" />
           <path d={L.field.outline} class="hl-edge" />
-          <path d={L.field.outline} class="hl-hot" />
-          <path d={L.field.outline} class="hl-zip" pathLength="100" style={`stroke-width:${r3(1.2 * k)}`} />
-          {[0, 1, 2, 3].map((i) => <path d={L.field.outline} class="hl-echo" style={`--i:${i}`} />)}
+          {[0, 1, 2].map(() => <path d={L.field.outline} class="hl-echo" />)}
         </g>
       </g>
     </svg>
@@ -110,64 +108,31 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
   /* The thin padlock: 1px lines in the secondary colour, no texture. It stays under the full one. */
   .hl-thin path { stroke: var(--text-secondary); stroke-width: 1; }
   .hl-thin .skin { stroke: none; }
-  /* The field: the Ethereum mark as glass. A faint fill, a 1px grey outline, and its inner lines
-     (the fold lines and far edges) faint, solid and grey, behind the padlock. */
-  /* Design options 2 and 3 only: the field without its standing lines: no outer outline (nor the heavier
-     one that lights on hover) and no short lines running round it. Its inner lines show only on a
-     pulse: they fade in as the echoes leave and out again (the same 4.8s cycle and delay as the
-     echoes). It has no tint behind the hash bits either: the bits alone carry the light, over a
-     wider range (see the script). */
-  html:is([data-design='2'], [data-design='3'], [data-design='4']) .hl-field :is(.hl-zip, .hl-glass) { display: none; }
-  /* Options 2 and 3 hide the outline too, and show the inner lines only on a pulse. Option 4 is
-     option 3 with the field's grey lines back: its outline and its inner lines, all the time. */
-  html:is([data-design='2'], [data-design='3']) .hl-field :is(.hl-edge, .hl-hot) { display: none; }
-  html:is([data-design='2'], [data-design='3']) .hl-field .hl-fold { opacity: 0; }
-  /* And three echoes on a pulse, not four. */
-  html:is([data-design='2'], [data-design='3'], [data-design='4']) .hl-field .hl-echo[style*='--i:3'] { display: none; }
-  html:is([data-design='2'], [data-design='3']) .hero-lock:not([data-stage='0'], [data-stage='1']) .hl-field .hl-fold { animation: hl-pulse-fold 4.8s ease-out infinite; animation-delay: 1.85s; }
+  /* The field: the Ethereum mark, with no standing lines and no tint: the hash bits alone carry its
+     light (see the script). Its outline and its inner lines (the fold lines and far edges, behind
+     the padlock) are 1px and grey, and show only on a pulse: every 4.8s, with the bits' rehash,
+     they fade in and out again. */
+  .hl-field :is(.hl-edge, .hl-fold) { stroke: var(--text-secondary); stroke-width: 1; opacity: 0; }
+  .hero-lock:not([data-stage='0'], [data-stage='1']) .hl-field :is(.hl-edge, .hl-fold) { animation: hl-pulse-fold 4.8s ease-out infinite; animation-delay: 1.85s; }
   @keyframes hl-pulse-fold { 0%, 6% { opacity: 0; } 14% { opacity: 0.7; } 50%, 100% { opacity: 0; } }
-  /* The field's lines are grey, always. */
-  .hl-field .hl-edge { stroke: var(--text-secondary); stroke-width: 1; opacity: 0.6; }
-  .hl-field .hl-glass { stroke: none; fill: currentColor; fill-opacity: 0.03; }
-  .hl-field .hl-fold { stroke: var(--text-secondary); stroke-width: 1; opacity: 0.4; }
-  /* Four echoes of the outline: on each pulse they leave one after another, 0.3s apart, each fainter
-     and travelling further than the one before: ripples. */
-  .hl-field .hl-echo { opacity: 0; transform-origin: 0 var(--hl-cy); --peak: calc(0.6 - var(--i) * 0.13); --grow: calc(1.2 + var(--i) * 0.14); }
-  /* Design option 3 has no echoes on a clock (its light still swells and its bits are still hashed
-     again every 4.8s): its echoes come from the threats that strike it, two for each (added and
-     animated by the script), and from a click. */
-  html[data-design='3'] .hero-lock .hl-field .hl-echo { animation: none; }
-  /* And when its inner lines show (on the 4.8s beat, with the bits' rehash), its outer outline shows with them. */
-  html[data-design='3'] .hero-lock .hl-field .hl-edge { display: inline; opacity: 0; animation: none; }
-  html[data-design='3'] .hero-lock:not([data-stage='0'], [data-stage='1']) .hl-field .hl-edge { animation: hl-pulse-fold 4.8s ease-out infinite; animation-delay: 1.85s; }
-  .hl-field .hl-echo-hit { opacity: 0; transform-origin: 0 var(--hl-cy); pointer-events: none; }
-  /* The outline again, heavier: lit while the pointer is over the drawing. */
-  .hl-field .hl-hot { stroke: var(--text-secondary); stroke-width: 1.75; opacity: 0; transition: opacity 0.25s ease-out; }
-  .hero-lock.is-hot .hl-field .hl-hot { opacity: 0.95; }
-  /* The field's light, once it is up: its edges, its glass and the keyhole swell and fade together,
-     2.4s each way, without a rest. Every second swell (4.8s) the echoes leave at its brightest. */
-  .hero-lock:not([data-stage='0'], [data-stage='1']) .hl-field .hl-edge { animation: hl-glow-edge 2.4s ease-in-out infinite alternate; }
-  .hero-lock:not([data-stage='0'], [data-stage='1']) .hl-field .hl-glass { animation: hl-glow-glass 2.4s ease-in-out infinite alternate; }
+  /* Echoes of the outline. Three stand ready for a click's shockwave; a threat that strikes the
+     field gets two of its own (.hl-echo-hit), added and animated by the script. */
+  .hl-field :is(.hl-echo, .hl-echo-hit) { opacity: 0; transform-origin: 0 var(--hl-cy); }
+  .hl-field .hl-echo-hit { pointer-events: none; }
+  /* The keyhole's light, once the field is up: it swells and fades, 2.4s each way, without a rest. */
   .hero-lock:not([data-stage='0'], [data-stage='1']) .hl-key { animation: hl-glow-key 2.4s ease-in-out infinite alternate; }
-  .hero-lock:not([data-stage='0'], [data-stage='1']) .hl-field .hl-echo { animation: hl-pulse-echo 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; animation-delay: calc(1.85s + var(--i) * 0.3s); }
-  @keyframes hl-glow-edge { from { opacity: 0.28; } to { opacity: 1; } }
-  @keyframes hl-glow-glass { from { fill-opacity: 0.015; } to { fill-opacity: 0.06; } }
   @keyframes hl-glow-key { from { opacity: 0.45; } to { opacity: 1; } }
-  @keyframes hl-pulse-echo { 0%, 8% { opacity: 0; transform: scale(1); } 12% { opacity: var(--peak); transform: scale(1); } 60%, 100% { opacity: 0; transform: scale(var(--grow)); } }
   /* Breathing: the padlock and the field together, a very slight scale in and out. */
   .hl-all { transform-origin: 0 var(--hl-cy); animation: hl-breathe 6.5s ease-in-out infinite alternate; }
   @keyframes hl-breathe { from { transform: scale(0.985); } to { transform: scale(1.015); } }
   .hl-box { cursor: pointer; }
   .hl-press { transform-origin: 0 var(--hl-cy); }
-  /* Stages. The padlock starts small and grows to full size, a little past it and back; the field
-     grows from the same centre. */
+  /* Stages. The padlock starts small and grows to full size, about 5% past it and back; the field
+     grows from the same centre, in the same way. */
   .hl-full { transition: opacity 0.7s ease-out; }
-  .hl-grow { transform-origin: 0 var(--hl-cy); transition: transform 0.9s cubic-bezier(0.34, 1.45, 0.64, 1); }
+  .hl-grow { transform-origin: 0 var(--hl-cy); transition: transform 0.9s cubic-bezier(0.34, 2.2, 0.64, 1); }
   .hero-lock[data-stage='0'] .hl-grow { transform: scale(var(--hl-grow0)); }
-  /* Design option 2: the padlock and the field both go further past full size before they settle (about 5%, against 1 to 2%). */
-  html:is([data-design='2'], [data-design='3'], [data-design='4']) .hl-grow { transition-timing-function: cubic-bezier(0.34, 2.2, 0.64, 1); }
-  html:is([data-design='2'], [data-design='3'], [data-design='4']) :is(.hl-field, .hl-ghost) { --rise: transform 0.9s cubic-bezier(0.34, 2.2, 0.64, 1); }
-  .hl-field, .hl-ghost { --rise: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1); transform-origin: 0 var(--hl-cy); }
+  .hl-field, .hl-ghost { --rise: transform 0.9s cubic-bezier(0.34, 2.2, 0.64, 1); transform-origin: 0 var(--hl-cy); }
   .hl-field { transition: opacity 0.9s ease-out, var(--rise); }
   .hero-lock[data-stage='0'] .hl-full { opacity: 0; }
   /* The dotted mark, until the field takes its place: small (--hl-small of the field's size), its
@@ -179,15 +144,14 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
   .hero-lock:is([data-stage='0'], [data-stage='1']) .hl-ghost { opacity: 1; transform: scale(var(--hl-small)); }
   .hl-svg .hl-ghost path { stroke: var(--text-secondary); vector-effect: none; stroke-linecap: round; }
   .hl-svg .hl-ghost-dots { animation: hl-blink 2.8s linear infinite; }
-  /* The short lines that run round the mark's outer outline (not its fold lines): on the dotted mark at first, and on the field after. One lap every 2.2s. */
-  .hl-svg :is(.hl-ghost-zip, .hl-zip) { stroke: currentColor; vector-effect: none; stroke-linecap: round; stroke-dasharray: 2.2 22.8; opacity: 0.85; animation: hl-zip 2.2s linear infinite; }
+  /* The short lines that run round the dotted mark's outer outline (not its fold lines). One lap every 2.2s. */
+  .hl-svg .hl-ghost-zip { stroke: currentColor; vector-effect: none; stroke-linecap: round; stroke-dasharray: 2.2 22.8; opacity: 0.85; animation: hl-zip 2.2s linear infinite; }
   @keyframes hl-blink { 0%, 38% { opacity: 0.85; } 41% { opacity: 0.25; } 44%, 70% { opacity: 0.85; } 73% { opacity: 0.4; } 76% { opacity: 0.85; } 79% { opacity: 0.2; } 83%, 100% { opacity: 0.85; } }
   @keyframes hl-zip { to { stroke-dashoffset: 25; } }
   @media (prefers-reduced-motion: reduce) {
-    .hero-lock .hl-field :is(.hl-edge, .hl-glass, .hl-echo, .hl-fold), .hero-lock .hl-key, .hl-all { animation: none !important; }
+    .hero-lock .hl-field :is(.hl-edge, .hl-fold), .hero-lock .hl-key, .hl-all { animation: none !important; }
     .hl-full, .hl-grow, .hl-field, .hl-ghost { transition: none; }
     .hl-svg .hl-ghost path { animation: none; }
-    .hl-svg .hl-zip { display: none; }
     .hl-box { cursor: auto; }
   }
 </style>
@@ -216,8 +180,6 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
   if (fig && canvas && svg && ctx) {
     const world = fig.closest<HTMLElement>('[data-hero-world]') ?? fig;
     const scene: { targets: number[]; vb: number[]; lock: number[][]; field: number[][]; cy: number; grow0: number } = JSON.parse(fig.dataset.scene!);
-    /** Design options 2 and 3: the field without its standing lines, and what goes with that. */
-    const bare = () => ['2', '3', '4'].includes(document.documentElement.dataset.design ?? '');
     const all = fig.querySelector<SVGGElement>('.hl-all')!;
     const box = fig.querySelector<HTMLElement>('.hl-box')!;
     const fieldEl = fig.querySelector<SVGGElement>('.hl-field-front')!;
@@ -228,15 +190,13 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
     // Timings, in ms from the start of the play.
     const RAID = [100, 1200]; // the first threats set off, one every RAID_EVERY
     const RAID_EVERY = 190;
-    // The settlers: when they set off, and how long each one's flight is. Design option 3 is quicker:
-    // they set off almost at once, while the raid is still on, and fly faster.
-    const four = () => ['3', '4'].includes(document.documentElement.dataset.design ?? ''); // option 3, and option 4 built on it
-    const settle = () => (four() ? [120, 780] : [500, 1300]);
-    const fly = () => (four() ? [780, 1100] : [900, 1300]);
-    // When the padlock starts to grow into the ring. The last settler can land as late as 2600 (1880
-    // in design option 3); in option 3 the padlock does not wait for it (the last few are still easing into place,
-    // a px or two out, as it starts).
-    const layerAt = () => (four() ? 1780 : 2700);
+    // The settlers: when they set off, and how long each one's flight is. They set off almost at
+    // once, while the raid is still on.
+    const SETTLE = [120, 780], FLY = [780, 1100];
+    // When the padlock starts to grow into the ring. The last settler can land as late as 1880; the
+    // padlock does not wait for it (the last few are still easing into place, a px or two out, as
+    // it starts).
+    const LAYER_AT = 1780;
     const SHIELD_AFTER = 200; // the field starts to rise this long after, close behind the padlock
     const DOTS_OUT = [150, 600]; // the ring's dots fade as the padlock reaches them: from and to, after it starts
     const LATER = [900, 1900]; // once the field is up: the wait between threats
@@ -328,7 +288,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         bctx.globalAlpha = 0.6 * (1 - u);
         for (let i = 0; i < 256; i++) if (b.flipped[i]) bctx.fillRect(b.x + (i % SIDE) * PITCH, b.y + ((i / SIDE) | 0) * PITCH, CELL, CELL);
       }
-      // Where a threat has just struck the field (design option 3): a ring of lit bits spreads from
+      // Where a threat has just struck the field: a ring of lit bits spreads from
       // the point of impact through the nearest blocks and dies away within WAVE_REACH px.
       waves = waves.filter((w) => {
         const u = (now - w.t) / WAVE_MS;
@@ -349,7 +309,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       });
       bctx.restore();
     };
-    /** Design option 3: a pulse of the field for every threat that strikes it. Two copies of the
+    /** A pulse of the field for every threat that strikes it. Two copies of the
      *  field's outline grow away from it and fade, once, and are removed. */
     let lastPulse = 0;
     const hitPulse = () => {
@@ -363,7 +323,6 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       [0, 1].forEach((i) => {
         const ring = from.cloneNode() as SVGPathElement;
         ring.setAttribute('class', 'hl-echo-hit');
-        ring.removeAttribute('style');
         from.parentNode!.append(ring);
         ring.animate([{ opacity: 0.6 - i * 0.2, transform: 'scale(1)' }, { opacity: 0, transform: `scale(${1.14 + i * 0.1})` }], { duration: 750, delay: i * 130, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).finished.then(() => ring.remove(), () => ring.remove());
       });
@@ -413,7 +372,6 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
     // The settlers, in the drawing's units.
     let settlers: { tx: number; ty: number; sx: number; sy: number; mx: number; my: number; delay: number; dur: number; r: number }[] = [];
     const makeSettlers = () => {
-      const SETTLE = settle(), FLY = fly();
       settlers = Array.from({ length: scene.targets.length / 2 }, (_, i) => {
         const tx = scene.targets[2 * i], ty = scene.targets[2 * i + 1];
         const a = rnd() * Math.PI * 2, far = (Math.max(W, H) * (0.3 + rnd() * 0.25)) / sc;
@@ -450,7 +408,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         }
       }
     };
-    // Design option 3: the end state opens with an impact. As the field comes up, one threat is put
+    // The end state opens with an impact. As the field comes up, one threat is put
     // on a course to strike it FIRST_STRIKE_MS later (as the field settles), so the rings and the
     // wave through the bits that an impact sets off are seen at once, not whenever the next threat
     // happens to arrive.
@@ -487,8 +445,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
     // The pointer, in canvas px (far away when it is not over the hero), and the last shockwave.
     const NEAR = 90, SHOCK_MS = 1000;
     const STAR_REACH = 3.6; // how far its front travels through the stars, on the same measure
-    // How far a click's shockwave goes: the size of its furthest echo, against the field's. Further in design option 2.
-    const shockReach = () => (bare() ? 2.6 : 1.72);
+    const SHOCK_REACH = 2.6; // how far a click's shockwave goes: the size of its furthest echo, against the field's
     let mouse = [-9999, -9999];
     let shock = -1e9;
     const stage = () => fig.dataset.stage ?? '2';
@@ -543,11 +500,11 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         const sp = Math.hypot(p.vx, p.vy) || 1;
         p.bx += p.vx * dt; p.by += p.vy * dt; p.s += sp * dt;
         let x = p.bx, y = p.by;
-        // Design option 2: a quantum threat in flight is in two places at once. It is drawn as two
+        // A quantum threat in flight is in two places at once. It is drawn as two
         // atoms, one each side of its course, the two paths weaving apart and together, each
         // flickering between plain and faint on its own beat. Whichever of the two reaches an
         // outline first is where it turns out to be: it strikes there, and the other is gone.
-        const twin = p.q && !p.hit && bare();
+        const twin = p.q && !p.hit;
         const px = -p.vy / sp, py = p.vx / sp; // across its course
         const apart = twin ? 9 + 7 * Math.sin(p.s / 46) : 0;
         if (!p.hit) {
@@ -571,8 +528,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
             // Its new course starts where it struck.
             p.bx = hx + n[0] * lead; p.by = hy + n[1] * lead; p.s = 0; p.hit = now;
             rings.push({ x: hx, y: hy, t: now, q: p.q });
-            if (stage() === '2' && four()) strikeBits(hx, hy, now);
-            if (stage() === '2' && document.documentElement.dataset.design === '3') hitPulse();
+            if (stage() === '2') { strikeBits(hx, hy, now); hitPulse(); }
             x = p.bx; y = p.by;
           }
         }
@@ -581,7 +537,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         ctx.globalAlpha = 0.85 * fade;
         if (p.q) {
           // An atom: two orbits crossed at 60 degrees either side of upright, turning with the
-          // distance flown, around a dot. One of them, or (option 2, in flight) the two.
+          // distance flown, around a dot. One of them, or (in flight) the two.
           const turn = p.s / 26;
           const atom = (ax: number, ay: number, a: number) => {
             ctx.globalAlpha = 0.85 * a;
@@ -619,7 +575,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       });
 
       // The settlers, until the padlock has grown into their ring.
-      const grow = layerAt();
+      const grow = LAYER_AT;
       if (animated && t < grow + DOTS_OUT[1]) {
         const out = t <= grow + DOTS_OUT[0] ? 1 : Math.max(0, 1 - (t - grow - DOTS_OUT[0]) / (DOTS_OUT[1] - DOTS_OUT[0]));
         // The settlers are the accent, the primary button's colour: the upgrade and the call to act
@@ -637,15 +593,15 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       }
       if (animated) {
         if (t >= grow && fig.dataset.stage === '0') fig.dataset.stage = '1';
-        if (t >= grow + SHIELD_AFTER && fig.dataset.stage === '1') { fig.dataset.stage = '2'; nextThreat = now + 900; fieldUp = now; nextHash = now + PULSE_AT; if (document.documentElement.dataset.design === '3') spawnClose(FIRST_STRIKE_MS); }
+        if (t >= grow + SHIELD_AFTER && fig.dataset.stage === '1') { fig.dataset.stage = '2'; nextThreat = now + 900; fieldUp = now; nextHash = now + PULSE_AT; spawnClose(FIRST_STRIKE_MS); }
       }
       // The bits: in once the field is up, swelling and fading with its light (2.4s each way), and
-      // hashed again on every pulse (every 4.8s, as the echoes leave).
+      // hashed again on every pulse (every 4.8s, as the field's lines show).
       if (fieldUp) {
         if (now >= nextHash) { rehash(now); while (nextHash <= now) nextHash += 4800; }
         const up = Math.min(1, (now - fieldUp) / 900), swell = 0.5 - 0.5 * Math.cos((Math.PI * (now - fieldUp)) / 2400);
-        // Option 2 has no tint behind the bits, so they swell further: from faint to nearly solid.
-        const [low, high] = bare() ? [0.24, 0.62] : [0.13, 0.35];
+        // There is no tint behind the bits, so they swell from faint to nearly solid.
+        const [low, high] = [0.24, 0.62];
         drawBits(now, up * (low + (high - low) * swell));
       }
       requestAnimationFrame(draw);
@@ -671,28 +627,24 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         requestAnimationFrame(draw);
       } else if (!on) running = false;
     };
-    // The pointer. Over the hero, the stars near it move aside. Over the drawing, the field's outline
-    // lights (nothing in the drawing moves). A click presses the padlock and, once
-    // the field is up, sends out a shockwave: extra echoes from the field, every threat thrown back.
+    // The pointer. Over the hero, the stars near it move aside. A click presses the padlock and, once
+    // the field is up, sends out a shockwave: echoes from the field, every threat thrown back.
     if (animated) {
       const box = fig.querySelector<HTMLElement>('.hl-box')!;
       world.addEventListener('pointermove', (e) => { mouse = [e.clientX, e.clientY - world.getBoundingClientRect().top]; });
       world.addEventListener('pointerleave', () => { mouse = [-9999, -9999]; });
-      box.addEventListener('pointerenter', () => fig.classList.add('is-hot'));
-      box.addEventListener('pointerleave', () => fig.classList.remove('is-hot'));
       box.addEventListener('click', () => {
         fig.querySelector('.hl-press')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.95)', offset: 0.25 }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
         if (stage() !== '2') return;
-        const far = shockReach();
-        // The echoes in use (option 2 has one fewer): the last of them goes as far as the reach.
-        const echoes = [...fig.querySelectorAll('.hl-echo')].filter((el) => getComputedStyle(el).display !== 'none');
+        const far = SHOCK_REACH;
+        // The last of the echoes goes as far as the reach.
+        const echoes = [...fig.querySelectorAll('.hl-echo')];
         echoes.forEach((el, i) => el.animate([{ opacity: 0.95, transform: 'scale(1)' }, { opacity: 0, transform: `scale(${1.3 + i * ((far - 1.3) / Math.max(1, echoes.length - 1))})` }], { duration: 900, delay: i * 80, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }));
         const now = performance.now();
         shock = now;
         rehash(now);
-        // Option 2 shows the field's inner lines on a pulse: on this one too.
-        if (document.documentElement.dataset.design === '3') fig.querySelector('.hl-field-front .hl-edge')?.animate([{ opacity: 0 }, { opacity: 0.7, offset: 0.2 }, { opacity: 0 }], { duration: 1100, easing: 'ease-out' });
-        if (['2', '3'].includes(document.documentElement.dataset.design ?? '')) fig.querySelector('.hl-fold')?.animate([{ opacity: 0 }, { opacity: 0.7, offset: 0.2 }, { opacity: 0 }], { duration: 1100, easing: 'ease-out' });
+        // The field's outline and inner lines show on a pulse: on this one too.
+        for (const el of fig.querySelectorAll('.hl-field-front .hl-edge, .hl-fold')) el.animate([{ opacity: 0 }, { opacity: 0.7, offset: 0.2 }, { opacity: 0 }], { duration: 1100, easing: 'ease-out' });
         const [cx, cy] = centre();
         // Only what is inside the shockwave's reach is thrown back: the field's outline at the size
         // of its furthest echo. A threat further out flies on, and meets the field as usual.
@@ -705,19 +657,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         }
       });
     }
-    // A design option has been chosen (the switch on the homepage): play again from the start. If the
-    // drawing is running, its clock is wound back here; if it is not on screen yet (it is not
-    // rendered in option 1), it starts afresh when it appears.
-    document.addEventListener('pq-design', () => {
-      if (!animated) return;
-      fig.dataset.stage = '0';
-      threats = []; rings = [];
-      fieldUp = 0; raid = RAID[0]; seed = 8141; quantumNext = true;
-      bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, bitsCanvas.width, bitsCanvas.height);
-      started = false;
-      if (running) { started = true; makeSettlers(); start = performance.now() + 300; }
-    });
-    // Run while the drawing is on screen (it is not rendered in the other design options).
+    // Run while the drawing is on screen.
     new IntersectionObserver((entries) => { visible = entries.some((e) => e.isIntersecting); run(); }, { threshold: 0.05 }).observe(svg);
     document.addEventListener('visibilitychange', run);
     const ro = new ResizeObserver(() => { if (visible) { layout(); if (!animated) still(); } });
