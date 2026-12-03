@@ -2,7 +2,7 @@
 // "What to do" (/for-you/): what the transition means for each kind of reader, grouped by how they meet Ethereum.
 // Content is in src/content/pqai/personas.json. Every claim there comes from the FAQ, the briefs
 // or the transition page; this page adds no new facts.
-// Layout: the page header without its drawing, the section bar (the groups), the key to the three
+// Layout: the page header, the section bar (the groups), the key to the three
 // statuses (it scrolls away with the page), then the groups, each a
 // heading with its drawing opposite and one card per role, the most urgent first. A card is a <details>: closed, it shows the role's status, name and
 // "for you if" line; open, it grows to the full row with a border in the text color, and shows what
@@ -68,7 +68,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   activeNav="for-you"
   rail={false}
 >
-  <PageHeader page="for-you" figure={false} />
+  <PageHeader page="for-you" />
 
   <!-- The groups, as a bar under the header's rule; it stays under the nav from there on. -->
   <SectionBar sections={groups.map((g) => ({ id: g.id, label: g.id === 'keys' ? 'Hold keys' : g.short }))} wide />
