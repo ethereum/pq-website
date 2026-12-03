@@ -1,142 +1,459 @@
 ---
 import MissionLayout from '../layouts/MissionLayout.astro';
-import SectionLabel from '../components/SectionLabel.astro';
-import LayerItem from '../components/LayerItem.astro';
+import LayerCard from '../components/LayerCard.astro';
+import SizesTable from '../components/SizesTable.astro';
 import IsoFigure from '../components/iso/IsoFigure.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
-import SectionHeader from '../components/pqai/SectionHeader.astro';
+import SectionBar from '../components/SectionBar.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
 import LaneMap from '../components/pqai/LaneMap.astro';
 import ClaimKey from '../components/pqai/ClaimKey.astro';
 import EndNote from '../components/pqai/EndNote.astro';
 import { pqai, ordered, fmtDate } from '../lib/pqai';
-import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS } from '../data/transition';
+import { icon } from '../lib/icons';
+import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, AFFECTS, NO_FORK } from '../data/transition';
 
-const { research } = await pqai();
+const { research, layers, map: mapRows } = await pqai();
 // Folded in from the PQAI material: the AI-era paragraph, the Code row and each layer's briefs.
 const aiThreat = (await ordered('threats')).find((t) => t.id === 'ai')!.data;
-const locks = Object.fromEntries((await ordered('locks')).map((l) => [l.id, l.data]));
-const code = locks.code;
+
+// The four changes, one per lock (locks.json), each with the same parts: its layer, what is in use
+// today and what that guards, the risk, the plan, the fork path (the original roadmap note, where the
+// layer has one), the roles it affects on /for-you/, and its lane in "Where the work stands".
+const ORIGINAL = { ecdsa: LAYERS.execution, bls: LAYERS.consensus, kzg: LAYERS.data } as Record<string, (typeof LAYERS)[keyof typeof LAYERS] | undefined>;
+const personaIds = new Set((await ordered('personas')).map((x) => x.id));
+// "Today" where the page words it differently from locks.json: the Execution Layer's names ECDSA.
+const TODAY: Record<string, string> = { ecdsa: 'Every account and transaction signature uses ECDSA.' };
+// The four changes as cards: each layer's plan as a sentence that stands on its own.
+const PLAN_ALONE: Record<string, string> = {
+  ecdsa: 'Accounts gain programmable authentication, so they can adopt post-quantum signatures and then retire ECDSA.',
+  bls: 'Validators move from BLS to hash-based signatures, aggregated by a minimal proving machine.',
+  kzg: 'Blob data moves from KZG to hash-based commitments, with STARK proofs for data availability.',
+  code: 'Client code is hardened with formal verification, independently reproduced findings and client diversity.',
+};
+const changes = (await ordered('locks')).map((l) => {
+  const lane = layers.find((x) => x.data.lock === l.data.name);
+  if (!lane) throw new Error(`layers.json: no lane for the lock "${l.data.name}"`);
+  const affects = AFFECTS[l.id] ?? [];
+  for (const a of affects) if (!personaIds.has(a.id)) throw new Error(`AFFECTS: unknown role "${a.id}" for ${l.id}`);
+  const path = ORIGINAL[l.id]?.roadmap.replace(/^Roadmap: /, '').split(' → ');
+  return {
+    id: l.id,
+    ...l.data,
+    guards: TODAY[l.id] ?? l.data.guards,
+    path,
+    // The path's steps by fork, for the cards: "frame transactions (H*)" is the step in H*.
+    steps: path?.map((step) => { const m = step.match(/^(.*) \((.+)\)$/); return { label: m ? m[1] : step, fork: m ? m[2] : '' }; }),
+    affects: affects.map((a) => ({ href: `/for-you/#${a.id}`, label: a.label })),
+    layer: l.data.lane,
+    declined: mapRows.find((m) => m.data.lane === lane.id)?.data.declined ?? [],
+    laneLink: { href: `#lane-${lane.id}`, label: `Where it stands: the ${lane.data.name} lane` },
+    facts: [
+      { label: 'Today', term: l.data.name, text: TODAY[l.id] ?? l.data.guards },
+      { label: 'Risk', text: l.data.risk },
+      { label: 'Plan', text: l.data.replacement },
+    ],
+  };
+});
+// The dated line under the Execution layer's original text.
+const ACCOUNT_UPDATE = 'Since this was written, the account signature scheme has been under active comparison. All Core Devs Execution (ACDE) call #249 discussed both hash-based leanSPHINCS and the lattice-based scheme ML-DSA (Module-Lattice-Based Digital Signature Algorithm).';
+// The forks the paths run through, in order.
+const FORKS = ['H*', 'I*', 'J*'];
+// One name per layer, used in the four changes, the cards and "Where the work stands".
+const NAMES: Record<string, string> = { ecdsa: 'Execution Layer', bls: 'Consensus Layer', kzg: 'Data Layer', code: 'All Layers' };
+const LANE_NAMES = Object.fromEntries(changes.map((x) => [x.laneLink.href.slice('#lane-'.length), NAMES[x.id]]));
+// The forks' names where they have one, and each layer's paths not taken (its lane's declined briefs).
+const FORK_NAMES: Record<string, string> = { 'H*': 'Hegotá' };
+const DECLINED: Record<string, string[]> = Object.fromEntries(changes.map((x) => [x.id, x.declined]));
+const LEARN: Record<string, { label: string; href: string } | undefined> = {
+  ecdsa: { label: 'How it works: Frame transactions', href: '/learn/frame-transactions/' },
+  bls: { label: 'How it works: leanVM', href: '/learn/leanvm/' },
+};
+const FIGURE = { ecdsa: 'layer-accounts', bls: 'layer-consensus', kzg: 'layer-data', code: 'layer-code' } as const;
+const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.update, kzg: LAYERS.data.update };
+
+// The page follows the homepage: a serif heading opens each section with no label above it, space
+// alone separates the sections (no rules), the sections are in the section bar at every width (no
+// side rail), text links are in the body serif, and the page closes on its next steps. It opens
+// with the four changes side by side, for a reader who knows the protocol and wants the plan.
+const sections = [
+  { id: 'changes', label: 'Summary' },
+  { id: 'layers', label: 'Protocol layers' },
+  { id: 'why', label: 'Why now' },
+  { id: 'cost', label: 'What it will cost' },
+  { id: 'map', label: 'Where the work stands' },
+];
 ---
 
 <MissionLayout
-  sectionBar
   title="The transition | Mission PQAI | pq.ethereum.org"
   description="Why Ethereum is moving to post-quantum cryptography and hardening its code for the AI era, the four things that change, and where each piece of work stands."
   activeNav="transition"
-  sections={[
-    { id: 'overview', label: 'Overview' },
-    { id: 'layers', label: 'Protocol layers' },
-    { id: 'cost', label: 'What it will cost' },
-    { id: 'map', label: 'Where it stands' },
-  ]}
+  rail={false}
 >
   <PageHeader page="transition" />
 
-  <!-- OVERVIEW -->
-  <section class="sec" id="overview">
-    <div class="wrap fade-in">
-      <SectionLabel text="Overview" />
-    </div>
-    <div class="wrap fade-in">
- {OVERVIEW.map((p) => <p class="font-body-serif text-body mb-6">{typeof p === 'string' ? p : aiThreat.text}</p>)}
- <p class="font-body-serif text-small italic text-text-secondary sp-group">{OVERVIEW_NOTE}</p>
-      <div class="flex gap-10 sp-group max-[480px]:flex-col max-[480px]:gap-5">
- <a href="/roadmap/" class="font-mono text-mono-label uppercase underline underline-offset-4">View roadmap</a>
- <a href="/faq/" class="font-mono text-mono-label uppercase underline underline-offset-4">Explore FAQ</a>
-      </div>
+  <!-- The sections, as a bar under the header's rule; it stays under the nav from there on. -->
+  <SectionBar sections={sections} wide />
+
+  <!-- THE FOUR CHANGES: one row per layer, the same five parts in each. Five columns from 1024px
+       under a row of labels; stacked below, each part under its own label. -->
+  <section class="sec" id="changes" aria-labelledby="h-changes">
+    <div class="wrap">
+      <h2 id="h-changes" class="font-serif font-normal text-h2 text-balance sp-head fade-in">Summary</h2>
+      <!-- A card per layer, four across from 1024px: its drawing, still, as a small mark, its name over
+           its plan, and its next upgrade (the first step on its roadmap) under a rule at the foot. -->
+      <ol class="tr-plans tr-plans-next tr-plans-a list-none fade-in">
+        {changes.map((c) => (
+          <li>
+            <span class="tr-plan-more font-mono text-mono-label font-medium uppercase" aria-hidden="true">Learn more<Fragment set:html={icon('arrow-right', { size: 16, class: 'tr-plan-down' })} /></span>
+            <div class="lyr-fig tr-plan-fig" data-fine="0.6" aria-hidden="true"><IsoFigure name={FIGURE[c.id as keyof typeof FIGURE]} still size="S" anchor="start" /></div>
+            <div class="tr-plan-text">
+              <h3 class="font-serif font-normal"><a href={`#layer4-${c.id}`} class="link-draw pq-focus no-underline">{NAMES[c.id]}</a></h3>
+              <p class="font-body-serif text-small">{PLAN_ALONE[c.id]}</p>
+              <div class="tr-plan-next">
+                <span class="pq-label">{c.path ? 'Next upgrade' : 'Continuous'}</span>
+                <span class:list={['font-mono text-mono-data', { 'text-text-secondary': !c.path }]}>{c.path ? c.path[0].replace('(H*)', '(Hegotá)') : 'Not tied to any fork'}</span>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
-  <hr />
-
   <!-- PROTOCOL LAYERS -->
-  <section class="sec" id="layers">
+  <section class="sec" id="layers" aria-labelledby="h-layers">
     <div class="wrap">
-      <SectionLabel text="Protocol layers" />
-      <div class="measure sp-head fade-in">
- <p class="font-body-serif text-body">{LAYERS_INTRO}</p>
+      <div class="tr-layers-head grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 lg:items-end sp-head">
+        <h2 id="h-layers" class="col-span-12 lg:col-span-5 font-serif font-normal text-h2 text-balance fade-in">Protocol layers</h2>
+        <div class="col-span-12 lg:col-span-7 fade-in">
+          <p class="font-body-serif text-body">{LAYERS_INTRO}</p>
+          <a href="https://strawmap.org" target="_blank" rel="noopener" class="tr-layers-map pq-link body"><span>View full roadmap</span><Fragment set:html={icon('arrow-up-right', { size: 16, class: 'tr-go' })} /></a>
+        </div>
       </div>
-      <LayerItem
-        label={LAYERS.execution.label}
-        figure="layer-accounts"
-        illustration="key"
-        description={LAYERS.execution.description}
-        learn={{ label: 'How it works: Frame transactions', href: '/learn/frame-transactions/' }}
-        update="Since this was written, the account signature scheme has been under active comparison. All Core Devs Execution (ACDE) call #249 discussed both hash-based leanSPHINCS and the lattice-based scheme ML-DSA (Module-Lattice-Based Digital Signature Algorithm)."
-        roadmapNote={LAYERS.execution.roadmap}
-      >
-        {locks.ecdsa.refs.map((id) => <BriefChip id={id} />)}
-      </LayerItem>
-      <LayerItem
-        label={LAYERS.consensus.label}
-        figure="layer-consensus"
-        illustration="merge"
-        description={LAYERS.consensus.description}
-        learn={{ label: 'How it works: leanVM', href: '/learn/leanvm/' }}
-        roadmapNote={LAYERS.consensus.roadmap}
-        update={LAYERS.consensus.update}
-      >
-        {locks.bls.refs.map((id) => <BriefChip id={id} />)}
-      </LayerItem>
-      <LayerItem
-        label={LAYERS.data.label}
-        figure="layer-data"
-        illustration="grid"
-        description={LAYERS.data.description}
-        roadmapNote={LAYERS.data.roadmap}
-        update={LAYERS.data.update}
-      >
-        {locks.kzg.refs.map((id) => <BriefChip id={id} />)}
-      </LayerItem>
-      <LayerItem
-        label={`${code.name}: ${code.lane.toLowerCase()}`}
-        figure="layer-code"
-        illustration="proof"
-        description={`${code.guards} ${code.risk}`}
-        roadmapNote={`Replacement under study: ${code.replacement.charAt(0).toLowerCase()}${code.replacement.slice(1)}`}
-      >
-        {code.refs.map((id) => <BriefChip id={id} />)}
-      </LayerItem>
-      <div class="sp-group fade-in">
- <a href="https://strawmap.org" target="_blank" class="font-mono text-mono-label uppercase underline underline-offset-4">View full roadmap &rarr;</a>
+      <!-- One name per layer; the paths not taken among the briefs; a "Play diagram" button. The
+           styles at the foot of the page restyle the closed card. -->
+      <div class="tr-cards fade-in">
+        {changes.map((c) => (
+          <LayerCard
+            id={`layer4-${c.id}`}
+            inside
+            motion
+            fine
+            paired
+            lean
+            forkNames={FORK_NAMES}
+            label={NAMES[c.id]}
+            term={c.name}
+            figure={FIGURE[c.id as keyof typeof FIGURE]}
+            description={ORIGINAL[c.id]?.description}
+            update={c.id === 'ecdsa' ? ACCOUNT_UPDATE : UPDATE[c.id]}
+            facts={c.facts.map((f) => ({ label: f.label, text: f.text }))}
+            forks={FORKS}
+            steps={c.steps}
+            noFork={NO_FORK}
+            affects={c.affects}
+            learn={LEARN[c.id]}
+            lane={{ href: `#row4-${c.laneLink.href.slice('#lane-'.length)}`, label: `Where it stands: ${NAMES[c.id]}` }}
+          >
+            {c.refs.map((id) => <BriefChip id={id} />)}
+            {DECLINED[c.id].map((id) => <BriefChip id={id} />)}
+          </LayerCard>
+        ))}
       </div>
       <EndNote>No quantum computer known today can break any of these, and the work aims to get ahead of one. Post-quantum (PQ) risk and AI risk are related but distinct. "Post-AI" names a resilience goal. It does not certify that any system is safe from every future capability.</EndNote>
     </div>
   </section>
 
-  <hr />
-
-  <!-- WHAT IT WILL COST -->
-  <section class="sec" id="cost" aria-labelledby="h-cost">
-    <div class="wrap beside beside-label">
-      <SectionHeader label="Cost" title="What it will cost" id="h-cost" tight />
- <div class="measure font-body-serif text-body fade-in">
-        <p class="mb-6">The change touches every layer of the protocol and the ecosystem, and some features will have to wait.</p>
-        <p>Tooling built around BLS needs rework, and contracts that assume today's cryptography need updates. Wallets, multisigs and staking pools need serious changes. Signatures get much larger, so hardware requirements need close watching to keep home nodes viable.</p>
-      </div>
-      <div class="sp-figure max-w-[720px] beside-fig">
-        <IsoFigure name="sizes" />
-        <!-- Source line under the readout: per-signature sizes only. The leanVM proof is a per-batch size
-             and stays out of this comparison. -->
- <p class="fig-source mt-3 font-body-serif text-small text-text-secondary" id="sizes-source">Per-signature sizes, one signature each. ECDSA (secp256k1): 65 bytes, r, s and v, as in Ethereum transactions today. BLS (BLS12-381, compressed G2 point): 96 bytes, from the consensus specifications. leanXMSS (two layers of XMSS, stateful): 2,404 bytes, and leanSPHINCS (stateless, after SPHINCS+ / FIPS 205): 7,740 bytes, both from the leanVM repository's benchmarks. Not compared here: the leanVM proof, about 209 KiB per batch of 1,400 leanXMSS signatures.</p>
+  <!-- WHY NOW: the overview's text, after the layers. -->
+  <section class="sec" id="why" aria-labelledby="h-why">
+    <div class="wrap grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6">
+      <h2 id="h-why" class="col-span-12 lg:col-span-4 font-serif font-normal text-h2 text-balance fade-in">Why now</h2>
+      <div class="col-span-12 lg:col-span-8 fade-in">
+        <!-- Shows the first paragraph and opens for the rest (the button under it). -->
+        <div class="tr-ov" data-more>
+          <p class="font-body-serif text-body">{OVERVIEW[0]}</p>
+          <div class="tr-ov-rest" id="why-rest">
+            <div class="tr-ov-inner">
+              {OVERVIEW.slice(1).map((p) => <p class="font-body-serif text-body">{typeof p === 'string' ? p : aiThreat.text}</p>)}
+              <p class="font-body-serif text-small italic text-text-secondary">{OVERVIEW_NOTE}</p>
+            </div>
+          </div>
+          <button type="button" class="tr-ov-btn font-mono text-mono-label font-medium uppercase" aria-expanded="false" aria-controls="why-rest"><span class="tr-ov-lbl"><span class="o">Read more</span><span class="c">Read less</span></span><Fragment set:html={icon('chevron-down', { size: 20, class: 'tr-ov-chev' })} /></button>
+        </div>
       </div>
     </div>
   </section>
 
-  <hr />
+  <!-- WHAT IT WILL COST -->
+  <section class="sec" id="cost" aria-labelledby="h-cost">
+    <div class="wrap beside">
+      <h2 id="h-cost" class="font-serif font-normal text-h2 text-balance mb-6 fade-in">What it will cost</h2>
+      <div class="measure font-body-serif text-body fade-in">
+        <p class="mb-6">The change touches every layer of the protocol and the ecosystem, and some features will have to wait.</p>
+        <p>Tooling built around BLS needs rework, and contracts that assume today's cryptography need updates. Wallets, multisigs and staking pools need serious changes. A signature grows from under 100 bytes today to 2,404 bytes or more, so hardware requirements need close watching to keep home nodes viable.</p>
+      </div>
+      <!-- Each size stays under the drawing long enough to read, as in the layer cards. -->
+      <div class="sp-figure max-w-[720px] beside-fig tr-cost-fig">
+        <IsoFigure name="sizes" autoplay={false} playButton startAtEnd paced />
+      </div>
+      <!-- The sizes behind the drawing: per-signature sizes only. The leanVM proof is a per-batch size
+           and stays out of the comparison. -->
+      <div class="tr-ov tr-cost-more" data-more>
+        <div class="tr-ov-rest" id="sizes-rest">
+          <div class="tr-ov-inner"><div class="tr-sizes"><SizesTable /></div></div>
+        </div>
+        <button type="button" class="tr-ov-btn font-mono text-mono-label font-medium uppercase" aria-expanded="false" aria-controls="sizes-rest"><span class="tr-ov-lbl"><span class="o">Show the sizes</span><span class="c">Hide the sizes</span></span><Fragment set:html={icon('chevron-down', { size: 20, class: 'tr-ov-chev' })} /></button>
+      </div>
+    </div>
+  </section>
 
   <!-- LANE MAP -->
   <section class="sec" id="map" aria-labelledby="h-map">
     <div class="wrap">
-      <SectionHeader label={`Today, ${fmtDate(research.checked, 'long')}`} title="Where the work stands" id="h-map">
-        <p>Read each lane left to right, from what runs today to what still has to be proven. Select any mark to open its brief.</p>
-      </SectionHeader>
-      <div class="mb-6"><ClaimKey exclude={['checkpoint']} /></div>
-      <div class="fade-in"><LaneMap /></div>
+      <div class="grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 lg:items-end sp-head">
+        <h2 id="h-map" class="col-span-12 lg:col-span-5 font-serif font-normal text-h2 text-balance fade-in">Where the work stands</h2>
+        <!-- What the table holds, then the date it was last checked. -->
+        <div class="col-span-12 lg:col-span-7 fade-in">
+          <p class="font-body-serif text-body">The work on record for each layer, from what is live and in scope for Hegotá to what is drafted, still early, or yet to be proven.</p>
+          <p class="tr-updated pq-label">Last updated {fmtDate(research.checked, 'long')}</p>
+        </div>
+      </div>
+      <div class="tr-key3"><ClaimKey exclude={['checkpoint', 'reference']} bare /></div>
+      <!-- Each lane has its layer's name. -->
+      <div class="fade-in"><LaneMap compact splitRefs stacked names={LANE_NAMES} prefix="row4" early="Early work" plainProve /></div>
       <EndNote>A fork stage on record does not mean the change has activated. Considered and proposed Ethereum Improvement Proposals (EIPs) can still be declined, and scheduled ones can still change. Where the Hegotá meta-EIP and newer call records disagree, the brief shows both.</EndNote>
     </div>
   </section>
 
-  <hr />
+  <!-- CLOSING ACTION: the routing button and where to go next, as the homepage closes. -->
+  <section class="sec" id="next" aria-labelledby="h-next">
+    <div class="wrap fade-in">
+      <h2 id="h-next" class="font-serif font-normal text-h2 mb-8">Find what this means for you</h2>
+      <div class="tr-cta">
+        <a href="/for-you/" class="pq-btn lg accent">What can I do?</a>
+        <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
+        <a href="/faq/" class="pq-btn lg">Explore FAQ</a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // "Show more" (the Overview and the sizes): the button opens and closes
+    // the text above it. The styles do the moving.
+    document.querySelectorAll<HTMLElement>('[data-more]').forEach((box) => {
+      const btn = box.querySelector<HTMLButtonElement>('.tr-ov-btn');
+      btn?.addEventListener('click', () => {
+        const open = box.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', String(open));
+      });
+    });
+  </script>
+
 </MissionLayout>
+
+<style is:global>
+  /* The homepage's spacing on this page: a section space of 96px at most, and on a phone 16px body
+     copy and a heading closer to its content. No rule above the footer: space alone. */
+  #main-content:has(> #layers) { --sp-section: clamp(64px, 7vw, 96px); }
+  @media (max-width: 639px) { #main-content:has(> #layers) { --sp-head: 40px; --fs-body: 16px; } }
+  #main-content:has(> #layers) + hr { display: none; }
+  /* From 1024px too, links to a section land below the nav and the section bar. */
+  @media (min-width: 1024px) { #main-content:has(> #layers) [id] { scroll-margin-top: 112px; } }
+
+  /* The Overview. The first paragraph is shown and
+     the rest opens under it: the rest's height runs from nothing to its own (a grid row from 0fr to
+     1fr) over 300ms with a strong ease-out while the text fades in and settles 8px down; closing is
+     the same in reverse and shorter (200ms). Closed, the rest is out of reach of the keyboard and
+     of screen readers (visibility), and the button's chevron points down. */
+  .tr-ov-inner > p:first-child { margin-top: 1em; }
+  .tr-ov-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 8px; padding: 0; background: none; border: 0; color: var(--text-secondary); cursor: pointer; transition: color 150ms ease-out; }
+  .tr-ov-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; color: var(--text); }
+  @media (hover: hover) and (pointer: fine) { .tr-ov-btn:hover { color: var(--text); } }
+  .tr-ov-lbl { display: inline-grid; grid-template-areas: 'l'; }
+  .tr-ov-lbl > * { grid-area: l; }
+  .tr-ov-lbl .c, .tr-ov.is-open .tr-ov-lbl .o { visibility: hidden; }
+  .tr-ov.is-open .tr-ov-lbl .c { visibility: visible; }
+  .tr-ov-chev { flex: none; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .tr-ov.is-open .tr-ov-chev { transform: rotate(180deg); }
+  .tr-ov-rest { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 200ms; }
+  .tr-ov-inner { min-height: 0; overflow: hidden; opacity: 0; transform: translateY(-8px); transition: opacity 120ms ease-out, transform 200ms ease-out; }
+  .tr-ov.is-open .tr-ov-rest { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+  .tr-ov.is-open .tr-ov-inner { opacity: 1; transform: none; transition: opacity 250ms ease-out 50ms, transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+  @media (prefers-reduced-motion: reduce) { .tr-ov-rest, .tr-ov-inner, .tr-ov-chev, .tr-ov-btn { transition: none !important; } .tr-ov-inner { transform: none; } }
+
+  /* The layer cards, 12px apart. */
+  .tr-layers-map { margin-top: 16px; }
+  /* The four changes: a card per layer (two across from 640px, four from 1024px), in the
+     layer cards' surface and border, with the layer's name over its plan. */
+  .tr-plans { display: grid; gap: 12px; }
+  .tr-plans li { padding: 20px 20px 24px; background: var(--bg); border: 1px solid var(--line); }
+  .tr-plans h3 { font-size: var(--fs-lead); line-height: 1.3; margin-bottom: 10px; }
+  .tr-plans p { margin: 0; max-width: none; }
+  @media (min-width: 640px) { .tr-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .tr-plans { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tr-plans li { padding: 24px 24px 28px; } }
+  /* Each card is a column, with the next upgrade under a rule at its foot. */
+  .tr-plans-next li { display: flex; flex-direction: column; }
+  .tr-plans-next li > p { margin-bottom: 20px; }
+  .tr-plan-next { display: grid; gap: 4px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+  /* The line under the cards stands further from them. The drawing is a mark, 96 by 72px, at the
+     top left of each card. */
+  .tr-plan-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .tr-plan-text > p { margin-bottom: 20px; }
+  .tr-plan-fig :is(.iso-fig, .iso-box, .iso-svg) { width: 100%; height: 100%; }
+  .tr-plans-a .tr-plan-fig { width: 96px; height: 72px; margin-bottom: 20px; }
+  .tr-plans-a .tr-plan-fig .iso-svg path { stroke-width: 0.5; }
+  .tr-plans-a .tr-plan-fig .iso-svg .f-sil { stroke-width: 0.75; }
+  .tr-plans-a .tr-plan-fig .iso-svg :is(.f-grid, .f-groove, .f-detail, .rail) { stroke-width: 0.4; }
+  .tr-plans-a .tr-plan-fig .iso-svg .f-shackle { stroke-width: 1.25; }
+  /* The brief chips in a layer card are set at 12px; the hit area stays 44px tall. */
+  .lyr .pq-chip { font-size: 12px; }
+  .lyr .pq-chip::after { inset: -8px 0; }
+  .tr-ext { display: inline-block; vertical-align: -2px; margin-left: 6px; color: var(--accent); }
+  /* External arrows are one size with one gap. Below 1024px the cost drawing stands above the text;
+     its readout and button are centred under it at every width. */
+  /* The lanes carry their layers' names, which are longer: a wider first column from 900px. */
+  @media (min-width: 900px) { #map .lane-map.compact { grid-template-columns: minmax(230px, 1.2fr) repeat(4, minmax(0, 1fr)) minmax(0, 1.35fr); } }
+  @media (max-width: 1023px) {
+    #cost .beside { display: flex; flex-direction: column; align-items: stretch; }
+    #cost .beside > * { order: 2; }
+    #cost .beside > h2 { order: 0; }
+    #cost .beside > .tr-cost-fig { order: 1; position: static; align-self: flex-start; width: 100%; max-width: 380px; margin: 8px 0 32px; }
+  }
+  #cost :is(.iso-readout) { text-align: center; }
+  #cost .iso-box { margin-inline: auto; }
+  .tr-cards { display: grid; gap: 12px; }
+  /* the closed layer card: no tag over the name and no "Roadmap" label (both stay for
+     screen readers). Each fork's line ends in an arrowhead, 10px long and 10px tall; the line stops
+     inside the head, so nothing shows past its point. A fork with no step keeps its plain dashed
+     line. From 1024px everything hangs on one line across the card, half the name's height (--mid)
+     below the card's 20px top padding: the name is centred on it, the fork lines and the dashed lines
+     lie on it, and the control is centred on it, with room to its left for "Expand". */
+  #layers :is(.lyr-term, .lyr-road > .pq-label) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  #layers .lyr-track li:not(.empty) { position: relative; border-top-color: transparent; }
+  #layers .lyr-track li:not(.empty)::before { content: ''; position: absolute; top: -2px; left: 0; right: 8px; height: 2px; background: var(--text); }
+  #layers .lyr-track li:not(.empty)::after { content: ''; position: absolute; top: -6px; right: 0; width: 10px; height: 10px; background: var(--text); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  @media (min-width: 1024px) {
+    #layers .lyr-in .lyr-sum { --mid: calc(var(--fs-h3) * 0.575); padding: 20px 24px 24px; }
+    #layers .lyr-in .lyr-name { margin-top: 0; padding-top: 0; }
+    #layers .lyr-in .lyr-road { padding-right: 120px; }
+    #layers .lyr-in .lyr-road > .lyr-track { grid-row: 2; margin-top: calc(var(--mid) - 1px); }
+    /* The dashed line of a layer with no fork: on the same line, over as much room as a fork takes, so the card is as tall as the others. (The site's paragraph spacing is !important, so this is too.) */
+    #layers .lyr-in .lyr-road > .lyr-nofork { grid-row: 2; margin-top: calc(var(--mid) - 0.5px) !important; min-height: calc(var(--fs-lead) * 1.3 + 31px); }
+    #layers .lyr-track li.empty { margin-top: 0.5px; padding-top: 9.5px; }
+    #layers .lyr-in .lyr-ctl { top: calc(20px + var(--mid) - 10px); }
+  }
+  /* the summary cards: the whole card is the link to its layer's card below (the name's
+     link is stretched over it). Under the pointer or on keyboard focus the border takes the text
+     color and the card grows as the buttons do (to 1.03, and to 0.97 while pressed), over 150ms. */
+  /* 4px less room above the drawing than the cards had: 16px, and 20px from 1024px. */
+  .tr-plans-a li { padding-top: 16px; }
+  @media (min-width: 1024px) { .tr-plans-a li { padding-top: 20px; } }
+  .tr-plans-a li { position: relative; transition: transform 150ms ease-out, border-color 150ms ease-out; }
+  .tr-plans-a h3 a::after { content: ''; position: absolute; inset: -1px; }
+  .tr-plans-a h3 a:focus-visible { outline: none; }
+  .tr-plans-a li:has(h3 a:focus-visible) { z-index: 1; border-color: var(--text); outline: 2px solid var(--text); outline-offset: 3px; transform: scale(1.03); }
+  @media (hover: hover) and (pointer: fine) { .tr-plans-a li:hover { z-index: 1; border-color: var(--text); transform: scale(1.03); } }
+  .tr-plans-a li:has(h3 a:active) { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) { .tr-plans-a li, .tr-plan-more { transition: none; } }
+  /* "Learn more", the layer cards' label, in the card's top right corner: from 1024px, under the
+     pointer or on keyboard focus, as "Expand" is on a layer card. */
+  .tr-plan-more { display: none; }
+  /* Its arrow points down, to the card below: the right arrow, turned. */
+  .tr-plan-down { flex: none; transform: rotate(90deg); }
+  @media (min-width: 1024px) {
+    .tr-plan-more { display: inline-flex; align-items: center; gap: 4px; position: absolute; top: 20px; right: 24px; color: var(--text); opacity: 0; transition: opacity 150ms ease-out; }
+    .tr-plans-a li:has(h3 a:focus-visible) .tr-plan-more { opacity: 1; }
+  }
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) { .tr-plans-a li:hover .tr-plan-more { opacity: 1; } }
+  /* from 1024px the text beside the "Protocol layers" and "Why now" headings starts 12px
+     lower, nearer the top of the heading's lowercase letters. */
+  @media (min-width: 1024px) { #layers .tr-layers-head > div, #why .wrap > div { margin-top: 12px; } }
+  /* a layer with no fork: "Continuous" set as a fork's name, and "Not tied to any fork"
+     under it as a step, in grey. */
+  #layers .lyr-nofork { display: grid; gap: 2px; color: var(--text); }
+  #layers .lyr-nofork-a { font-family: 'Playfair Display', Georgia, serif; font-size: var(--fs-lead); line-height: 1.3; }
+  #layers .lyr-nofork-sep { display: none; }
+  #layers .lyr-nofork-b { font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: var(--fs-mono-data); line-height: var(--lh-mono-data); color: var(--text-secondary); }
+  #layers .lyr-nofork-b::first-letter { text-transform: uppercase; }
+  /* "Where the work stands". The lanes' names at the lead size. From 900px every column
+     after the lane's starts at a dashed line, as "Still to prove" does, with its heading and its
+     marks 14px in from it. A mark stands on the first line of a brief that runs to two. */
+  #map .ln h3 { font-size: var(--fs-lead); line-height: 1.3; }
+  #map .node { align-items: flex-start; }
+  #map .node :is(.claim-mark, svg) { flex: none; margin-top: calc((var(--fs-mono-data) * var(--lh-mono-data) - 11px) / 2); }
+  @media (min-width: 900px) {
+    #map .lane > .cell { border-left: 1px dashed var(--line); padding-left: 14px; }
+    #map .hd:not(:first-child) { padding-left: 14px; }
+    /* The table opens on a thin line, like the one under its headings. */
+    #map .lane-map { border-top: 1px solid var(--line); }
+  }
+  /* the date under the text over "Where the work stands". */
+  .tr-updated { margin-top: 12px !important; }
+  /* The sizes under their button, close to the text. */
+  .tr-cost-more .tr-sizes { margin-top: 20px; margin-bottom: 4px; }
+  .tr-cost-more .tr-ov-btn { margin-top: 12px; }
+  /* The cost drawing at a third of the row, not sticky. */
+  @media (min-width: 1024px) {
+    #cost .beside-fig { position: static; grid-column: 8 / -1; max-width: 380px; justify-self: end; margin-top: 8px; }
+  }
+  @media (max-width: 1023px) { #cost .beside-fig { max-width: 380px; } }
+  /* The Live mark in green, as light as the accent (oklch lightness 0.73 on the dark
+     theme, 0.52 on the light one), in the key and on every live piece of work. */
+  :root { --live: #0A7E39; }
+  :root[data-theme='dark'] { --live: #5CBF75; }
+  #map [data-claim='live'] :is(.claim-mark, svg) { color: var(--live); }
+  /* The key sits on its own, with no rules above or below it; the lanes' details follow
+     the map after a group's space. */
+  #map .tr-key3 ul { border: 0; padding: 0; }
+  .tr-key3 { margin-bottom: 32px; }
+
+  /* Figures that stay in view sit below the section bar as well as the nav, and leave room for it. */
+  @media (min-width: 1024px) and (min-height: 600px) {
+    #main-content:has(> #layers) :is(.beside-fig, .stick) { top: calc(var(--head-h) + 46px + 24px); }
+    #main-content:has(> #layers) :is(.beside-fig, .stick) .iso-box { width: min(100%, var(--fw), calc((100vh - var(--head-h) - 46px - 56px - var(--fx, 0px)) * var(--ar, 1))); }
+  }
+
+  /* From 1024px the Overview's text starts where the roadmap starts in a layer card (the
+     card's 24px padding, five of its twelve columns and the 32px gap), under the same wrap. */
+  @media (min-width: 1024px) {
+    #why .wrap > h2 { grid-column: 1 / span 4; grid-row: 1; }
+    #why .wrap > div { grid-column: 1 / -1; grid-row: 1; margin-left: calc((100% - 80px) * 5 / 12 + 56px); }
+  }
+  /* The gates under "Still to prove" at the size of the marks in the other columns (their
+     text 14px, and less room between them), so the column does not outweigh the row. The fork
+     drawing keeps its size. */
+  #map .gchip { gap: 7px; padding: 5px 0; font-size: 14px; line-height: 1.4; }
+  #map .gchip b { font-size: 11px; padding: 0 4px; }
+  @media (pointer: coarse) { #map .gchip { padding: 12px 0; } }
+  /* No "Also under" line on a gate that sits in two lanes. From 1024px the layers'
+     introduction is beside their heading, with the link to the full roadmap under it, starting where the Overview's
+     text starts, with the heading's top on the text's. */
+  #map .gchip .also { display: none; }
+  @media (min-width: 1024px) {
+    #layers .tr-layers-head { align-items: start; }
+    #layers .tr-layers-head > h2 { grid-column: 1 / span 4; grid-row: 1; }
+    #layers .tr-layers-head > div { grid-column: 1 / -1; grid-row: 1; margin-left: calc((100% - 80px) * 5 / 12 + 56px); }
+  }
+  /* The line under the summary cards: its link in the accent. */
+  .tr-legend a { position: relative; color: var(--accent); }
+  .tr-legend { margin-top: 24px; max-width: 68ch; }
+
+  /* The sizes table: the scheme and what it is, its size, and that size against ECDSA's. Numbers are
+     right-aligned in tabular figures. */
+  .tr-sizes { margin-top: var(--sp-group); max-width: 68ch; }
+  .tr-sizes table { width: 100%; border-collapse: collapse; }
+  .tr-sizes caption { text-align: left; padding-bottom: 12px; }
+  .tr-sizes thead th { padding: 0 0 8px; border-bottom: 1px solid var(--text); font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); line-height: var(--lh-mono-label); text-transform: uppercase; color: var(--text-secondary); text-align: left; white-space: nowrap; }
+  .tr-sizes tbody :is(th, td) { padding: 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 400; text-align: left; }
+  .tr-sizes :is(th, td).num { text-align: right; padding-left: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tr-sizes-detail { display: block; margin-top: 2px; }
+
+  /* The arrow after a text link. */
+  .pq-link .tr-go { flex: none; margin-left: 6px; }
+  /* The closing buttons: side by side from 480px; below, each a full row. */
+  .tr-cta { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+  .tr-cta .pq-btn { flex: 1 1 100%; justify-content: center; }
+  @media (min-width: 480px) { .tr-cta { gap: 16px; } .tr-cta .pq-btn { flex: none; } }
+</style>

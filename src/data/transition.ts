@@ -35,3 +35,49 @@ export const LAYERS = {
     update: 'PQAI #1 recommends Keccak-256 for the hash-based parts.',
   },
 } as const;
+
+/** Not protected, added for the page's summary and layer blocks. */
+
+/** Who each change affects, by lock id (locks.json): roles on /for-you/ (ids from personas.json), with
+ *  the short names this page uses for them. */
+export const AFFECTS: Record<string, { id: string; label: string }[]> = {
+  ecdsa: [
+    { id: 'wallets', label: 'Wallet teams' },
+    { id: 'apps', label: 'App developers' },
+    { id: 'holders', label: 'ETH holders' },
+    { id: 'admins', label: 'DAOs and admins' },
+    { id: 'custody', label: 'Custodians' },
+  ],
+  bls: [
+    { id: 'clients', label: 'Client developers' },
+    { id: 'stakers', label: 'Solo stakers' },
+    { id: 'pools', label: 'Staking pools' },
+    { id: 'nodes', label: 'Node operators' },
+  ],
+  kzg: [
+    { id: 'rollups', label: 'Rollup teams' },
+    { id: 'clients', label: 'Client developers' },
+  ],
+  code: [
+    { id: 'clients', label: 'Client developers' },
+    { id: 'auditors', label: 'Auditors' },
+    { id: 'researchers', label: 'Researchers' },
+  ],
+};
+
+/** The fork path of the one change that has none. */
+export const NO_FORK = 'Continuous, not tied to any fork';
+
+/** Per-signature sizes, one signature each: the table under "What it will cost". */
+export const SIZES = [
+  { name: 'ECDSA', detail: 'secp256k1: r, s and v, as in transactions today', bytes: 65, source: 'Ethereum transactions' },
+  { name: 'BLS', detail: 'BLS12-381, a compressed G2 point', bytes: 96, source: 'the consensus specifications' },
+  { name: 'leanXMSS', detail: 'Two layers of XMSS, stateful', bytes: 2404, source: 'the leanVM repository benchmarks' },
+  { name: 'leanSPHINCS', detail: 'Stateless, after SPHINCS+ (FIPS 205)', bytes: 7740, source: 'the leanVM repository benchmarks' },
+] as const;
+/** A size with its thousands separator, and against ECDSA's ("37×"; one decimal below ten). */
+export const bytes = (n: number) => n.toLocaleString('en-US');
+export const times = (n: number) => {
+  const r = n / SIZES[0].bytes;
+  return `${r < 10 ? Math.round(r * 10) / 10 : Math.round(r)}×`;
+};

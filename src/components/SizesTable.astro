@@ -1,0 +1,24 @@
+---
+// The sizes behind the "What it will cost" drawing (/transition/): per-signature sizes only. The
+// leanVM proof is a per-batch size and stays out of the comparison. Styled by the page (.tr-sizes).
+import { SIZES, bytes, times } from '../data/transition';
+---
+<table>
+  <caption class="pq-label">Per-signature sizes, one signature each</caption>
+  <thead>
+    <tr><th scope="col">Scheme</th><th scope="col" class="num">Bytes</th><th scope="col" class="num">ECDSA = 1</th></tr>
+  </thead>
+  <tbody>
+    {SIZES.map((z) => (
+      <tr>
+        <th scope="row">
+          <span class="font-mono text-mono-data font-semibold">{z.name}</span>
+          <span class="tr-sizes-detail font-body-serif text-small text-text-secondary">{z.detail}. Source: {z.source}.</span>
+        </th>
+        <td class="num font-mono text-mono-data">{bytes(z.bytes)}</td>
+        <td class="num font-mono text-mono-data">{times(z.bytes)}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+<p class="font-body-serif text-small text-text-secondary mt-3">Not compared here: the leanVM proof, about 209 KiB per batch of 1,400 leanXMSS signatures.</p>
