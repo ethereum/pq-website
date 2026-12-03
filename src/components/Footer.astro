@@ -67,10 +67,10 @@ const columns: { title: string; links: Link[] }[] = [
     </ul>
     <p class="whitespace-nowrap">Last updated: {LAST_UPDATED_DISPLAY}</p>
   </div>
-  <!-- The name, as a sign-off: Playfair italic, sized so the two words span the content's full width.
+  <!-- The name, as a sign-off: Playfair, upright, sized so the two words span the content's full width.
        The CSS size is an estimate from the container's width; the script below fits it exactly once
        the font has loaded, and again when the footer's width changes. -->
-  <p class="foot-mark font-serif italic font-normal mt-16" data-fit><span>Mission PQAI</span></p>
+  <p class="foot-mark font-serif font-normal mt-16" data-fit><span>Mission PQAI</span></p>
 </footer>
 
 <style>
@@ -89,7 +89,7 @@ const columns: { title: string; links: Link[] }[] = [
       const w = word.getBoundingClientRect().width;
       if (!box || !w) return;
       const size = parseFloat(getComputedStyle(word).fontSize);
-      // A hair under the full width, so the italic's overhang stays inside the line.
+      // A hair under the full width, so the letters' overhang stays inside the line.
       const next = Math.floor(size * (box / w) * 0.995 * 10) / 10;
       if (Math.abs(next - size) > 0.2) word.style.fontSize = `${next}px`;
     };
