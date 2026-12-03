@@ -127,6 +127,16 @@ function setup(el: HTMLElement) {
     el.classList.add('played');
     if (full) syncToggle(true);
   }
+  // Reading time for a readout line: 300ms a word, 1.4s at least. The wait is a silent animation, so it
+  // pauses off screen and ends when another state is chosen.
+  const paced = el.dataset.paced !== undefined;
+  const readMs = (label: string) => Math.max(1400, label.trim().split(/\s+/).length * 300);
+  function hold(ms: number) {
+    const a = el.animate([{ opacity: 1 }, { opacity: 1 }], { duration: ms });
+    running = [a];
+    if (!visible) a.pause();
+    return a.finished.then(() => { if (running[0] === a) running = []; }, () => undefined);
+  }
   /** Play from the start: jump to rest, then run every state in order, ending on the last. */
   async function play() {
     const me = ++run;
@@ -138,6 +148,8 @@ function setup(el: HTMLElement) {
       markStage(i);
       await to(data.play[i], data.play[i].ms);
       if (me !== run) return;
+      // Paced: a readout line stays long enough to read before the next one replaces it.
+      if (paced && readout && i < data.play.length - 1 && data.play[i + 1].label !== data.play[i].label) { await hold(readMs(data.play[i].label)); if (me !== run) return; }
     }
     // A state chosen elsewhere on the page (a gate picked in the graph) is where the play ends.
     if (chosen) await to(end(), 450);
@@ -157,8 +169,9 @@ function setup(el: HTMLElement) {
   let hovered: string | undefined;
   let held = 0;
   let pending = 0;
+  const noHover = el.dataset.noHover !== undefined; // no lift, parallax or part labels
   const lift = (id: string | undefined) => {
-    if (id === hovered) return;
+    if (noHover || id === hovered) return;
     hovered = id;
     held = performance.now();
     parts.forEach((p, key) => {
@@ -173,6 +186,7 @@ function setup(el: HTMLElement) {
   // ...and lift one from outside: the list item under the pointer lifts its block.
   el.addEventListener('iso-lift', (e) => lift((e as CustomEvent<string | null>).detail ?? undefined));
   svg.addEventListener('pointermove', (e) => {
+    if (noHover) return;
     const over = (e.target as Element).closest<SVGGElement>('.iso-part')?.dataset.part;
     const id = over && data.labels[over] ? over : data.focus;
     clearTimeout(pending);
@@ -192,6 +206,7 @@ function setup(el: HTMLElement) {
   // Click, tap, Enter or Space replays. Dots and the switch handle their own clicks.
   svg.addEventListener('click', () => play());
   el.querySelector('.iso-replay')?.addEventListener('click', (e) => { e.stopPropagation(); play(); });
+  el.querySelector('.iso-play')?.addEventListener('click', (e) => { e.stopPropagation(); play(); });
   el.addEventListener('keydown', (e) => {
     if ((e.target as Element).closest('button')) return;
     const key = e.key;
@@ -221,6 +236,8 @@ function setup(el: HTMLElement) {
 
   // Reduced motion: the final state, no autoplay.
   if (reduced.matches) { to(final, 0); markStage(data.play.length - 1); done(true); }
+  // data-start-end: the last state shows until the figure is played.
+  else if (el.dataset.startEnd !== undefined) to(final, 0);
   // Autoplay once at 60% in view; pause whenever off screen.
   // A figure taller than the screen counts as in view once it fills 60% of the viewport.
   new IntersectionObserver(([en]) => {
