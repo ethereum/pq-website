@@ -303,13 +303,6 @@ const definedTermSetSchema = {
   </section>
 
   <script>
-    // Whether the page has been scrolled at all (html.is-scrolled): the header is clear until it has.
-    const mark = () => document.documentElement.classList.toggle('is-scrolled', window.scrollY > 8);
-    window.addEventListener('scroll', mark, { passive: true });
-    mark();
-  </script>
-
-  <script>
     // The programme's name is deciphered by scrolling. Every letter and
     // digit is a slot of its own, as wide as its final character, so nothing shifts as it changes.
     // Progress runs from 0, when the name's top edge is 15% of the way up the screen, to 1, when its
@@ -409,10 +402,8 @@ const definedTermSetSchema = {
     #main-content:has(> .hero) + hr { display: none; }
     /* The hero drawing's ripples may pass the screen's edge: they are cut there, and never widen the page. */
     #main-content:has(> .hero) { overflow-x: clip; }
-    /* At the top of the homepage the header is clear, with no rule under it, and the hero runs up
-       behind it (so the drawing and its stars show through). Once the page is scrolled
-       (html.is-scrolled) it is as on every other page. It is also solid while the mobile menu is open. */
-    html:has(#main-content > .hero):not(.is-scrolled, .nav-locked) .site-head:not(.surface-inverse) { background-color: transparent; border-bottom-color: transparent; }
+    /* The header is clear at the top of a page (see Nav), and here the hero runs up behind it, so the
+       drawing and its stars show through. */
     #main-content > .hero { margin-top: calc(-1 * var(--head-h)); }
     /* The programme's name, once the script has split it into slots: each is as wide as its own
        character, with whatever it is showing centred in it. */

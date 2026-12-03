@@ -98,6 +98,10 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
 </div>
 
 <style is:global>
+  /* At the top of a page the header is clear, with no rule under it. Once the page is scrolled
+     (html.is-scrolled, set by the script) it is filled, with its rule. It is also filled while the
+     mobile menu is open, and it keeps its inverted surface over an inverted band. */
+  html:not(.is-scrolled, .nav-locked) .site-head:not(.surface-inverse) { background-color: transparent; border-bottom-color: transparent; }
   .nav-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; background: none; border: 0; cursor: pointer; color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; position: relative; }
   .nav-btn .nav-chev { transition: transform 0.2s ease; }
   .nav-btn[aria-expanded='true'] .nav-chev { transform: rotate(180deg); }
@@ -191,6 +195,10 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
   // The menus share one content area: opening sets its height to the menu's rows and plays the
   // appear animation; switching slides the old rows out and the new rows in, by the buttons' order.
   import { watchLine, onLand, inverseBands } from '../lib/onpage';
+  // Whether the page has been scrolled at all (html.is-scrolled): the header is clear until it has.
+  const markScrolled = () => document.documentElement.classList.toggle('is-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', markScrolled, { passive: true });
+  markScrolled();
   const head = document.querySelector<HTMLElement>('.site-head')!;
   const menuRoot = document.querySelector<HTMLElement>('.nav-menus')!;
   // The header's surface: inverse while a 1px line at its vertical centre is inside an inverted band,
