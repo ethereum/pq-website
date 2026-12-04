@@ -26,7 +26,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: 'progress',
     label: 'Progress',
     items: [
-      { id: 'roadmap', label: 'Roadmap', desc: 'The 2028 target, the 2029 deadline and what has to be proven', href: '/roadmap/', icon: 'roadmap' },
+      { id: 'roadmap', label: 'Roadmap', desc: 'The 2027 target, the 2029 deadline and what has to be proven', href: '/roadmap/', icon: 'roadmap' },
       { id: 'updates', label: 'Updates', desc: 'Official announcements and the record of decisions', href: '/updates/', icon: 'list' },
       { id: 'events', label: 'Events', desc: 'Public calls and workshops, including Cambridge', href: '/events/', icon: 'calendar' },
     ],

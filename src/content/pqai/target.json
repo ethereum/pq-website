@@ -1,5 +1,5 @@
 [
-  { "id": "target", "order": 0, "term": "Target put forward at Devcon", "text": "December 2028. At Devcon, Justin Drake put forward December 2028 as a target.", "refs": ["pqai0"] },
+  { "id": "target", "order": 0, "term": "Target put forward at Devcon", "text": "December 2027. At Devcon, Justin Drake put forward December 2027 as a target.", "refs": ["pqai0"] },
   { "id": "deadline", "order": 1, "term": "EF internal deadline", "text": "2029 is still the EF's internal deadline. The EF Protocol priorities of 7 September 2026 set December 2029 for quantum resistance across execution, consensus and data, with a minimum viable contingency to keep Ethereum running if a quantum computer arrives sooner.", "refs": ["pqai0", "priorities"] },
   { "id": "review", "order": 2, "term": "Timeline review", "text": "A timeline review is planned for January 2027.", "refs": ["pqai0"] }
 ]
