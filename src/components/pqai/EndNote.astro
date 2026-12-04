@@ -3,4 +3,4 @@
 interface Props { class?: string }
 const { class: cls = '' } = Astro.props;
 ---
-<p class:list={['font-body-serif text-small italic text-text-secondary mt-10 measure fade-in', cls]}><slot /></p>
+<p class:list={['font-body text-small italic text-text-secondary mt-10 measure fade-in', cls]}><slot /></p>

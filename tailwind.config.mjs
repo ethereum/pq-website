@@ -13,7 +13,8 @@ export default {
       },
       fontFamily: {
         serif: ['Playfair Display', 'Georgia', 'serif'],
-        'body-serif': ['Source Serif 4', 'Georgia', 'serif'],
+        // The body face (the class font-body).
+        body: ['Instrument Sans', 'system-ui', 'sans-serif'],
         mono: ['IBM Plex Mono', 'Courier New', 'monospace'],
       },
       // The type scale: values live in src/styles/global.css (:root, --fs-* and --lh-*).

@@ -25,8 +25,8 @@ const ext = !!learn && /^https?:/.test(learn.href);
 <div class:list={['mb-[var(--sp-group)] fade-in', { 'grid grid-cols-12 gap-x-8 gap-y-8 items-start': figure }]}>
   <div class:list={[{ 'col-span-12 lg:col-span-7': figure }]}>
     <h3 class="font-mono text-[1rem] font-semibold tracking-[0.15em] uppercase mb-3">{label}</h3>
- <p class="font-body-serif text-body mb-3" set:html={description} />
- {update && <p class="font-body-serif text-small text-text-secondary border-l border-line pl-4 mb-3">{update}</p>}
+ <p class="font-body text-body mb-3" set:html={description} />
+ {update && <p class="font-body text-small text-text-secondary border-l border-line pl-4 mb-3">{update}</p>}
  <p class="font-mono text-mono-data text-text-secondary" set:html={roadmapNote} />
  {learn && <p class="mt-3"><a href={learn.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined} class="font-mono text-mono-label uppercase underline underline-offset-4">{learn.label} <span aria-hidden="true">{ext ? '↗' : '→'}</span></a></p>}
     {Astro.slots.has('default') && <div class="flex flex-wrap gap-1.5 mt-4"><slot /></div>}

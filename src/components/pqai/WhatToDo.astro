@@ -27,10 +27,10 @@ const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.
             <Fragment set:html={groupIcon(g.id as GroupId)} />
             <span class:list={['pt-1 font-mono text-mono-label font-medium uppercase inline-flex items-center gap-1.5 whitespace-nowrap', `urg-${top}`]} data-card-status={top}><Fragment set:html={urgencyMark(top)} />{URGENCY[top].label}</span>
           </span>
-          <h3 class="mt-4 font-serif font-normal text-h3 flex items-center gap-2.5"><span class="link-draw">{g.short}</span><Fragment set:html={icon('arrow-right', { size: 16, class: 'wtd-go' })} /></h3>
+          <h3 class="mt-4 font-serif text-h3 flex items-center gap-2.5"><span class="link-draw">{g.short}</span><Fragment set:html={icon('arrow-right', { size: 16, class: 'wtd-go' })} /></h3>
           <ul class="mt-4 list-none grid gap-1">
             {g.people.map((p) => (
- <li class="flex items-baseline gap-2 font-body-serif text-small text-text-secondary" data-role-status={p.data.urgency}><span class:list={['wtd-mark', `urg-${p.data.urgency}`]}><Fragment set:html={urgencyMark(p.data.urgency)} /></span><span>{p.data.name}<span class="sr-only"> ({URGENCY[p.data.urgency].label})</span></span></li>
+ <li class="flex items-baseline gap-2 font-body text-small text-text-secondary" data-role-status={p.data.urgency}><span class:list={['wtd-mark', `urg-${p.data.urgency}`]}><Fragment set:html={urgencyMark(p.data.urgency)} /></span><span>{p.data.name}<span class="sr-only"> ({URGENCY[p.data.urgency].label})</span></span></li>
             ))}
           </ul>
         </a>
@@ -38,7 +38,7 @@ const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.
     );
   })}
 </ul>
-<p class="wtd-key mt-8 font-body-serif text-small text-text-secondary fade-in">
+<p class="wtd-key mt-8 font-body text-small text-text-secondary fade-in">
   {URGENCIES.map((u) => (
     <span class="inline-flex items-baseline gap-1.5 mr-5"><span class:list={['wtd-mark', `urg-${u}`]}><Fragment set:html={urgencyMark(u)} /></span><span><b class="font-medium text-text">{URGENCY[u].label}:</b> {URGENCY[u].note}.</span></span>
   ))}

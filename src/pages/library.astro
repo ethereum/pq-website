@@ -55,7 +55,7 @@ const checked = fmtDate(research.checked, 'long');
     <div class="wrap">
       <SectionLabel text="Resources" />
       <MeshNetwork />
- <p class="font-body-serif text-small italic text-text-secondary mb-[var(--sp-group)] fade-in">All post-quantum work is open source, built as public goods.</p>
+ <p class="font-body text-small italic text-text-secondary mb-[var(--sp-group)] fade-in">All post-quantum work is open source, built as public goods.</p>
       <div class="fade-in">
         {resources.filter((r) => r.description !== 'YouTube playlist').map(r => (
           <ResourceItem label={r.label} href={r.href} description={r.description} />
@@ -68,7 +68,7 @@ const checked = fmtDate(research.checked, 'long');
 
   <!-- GET INVOLVED: one line; the roles live on /for-you/ -->
   <div class="wrap py-12">
- <p class="font-body-serif text-body fade-in">Every gate on the roadmap is open work in public repositories, calls and threads. <a href="/for-you/" class="underline underline-offset-4">Find where you fit: What to do &rarr;</a></p>
+ <p class="font-body text-body fade-in">Every gate on the roadmap is open work in public repositories, calls and threads. <a href="/for-you/" class="underline underline-offset-4">Find where you fit: What to do &rarr;</a></p>
   </div>
 
   <hr />
@@ -77,11 +77,11 @@ const checked = fmtDate(research.checked, 'long');
   <section class="sec" id="sources" aria-labelledby="h-sources">
     <div class="wrap">
  <p class="font-mono text-mono-label font-medium uppercase text-text-secondary mb-4 fade-in">Checked {checked}</p>
- <h2 id="h-sources" class="font-serif font-normal text-h2 mb-6 fade-in">Sources last verified</h2>
+ <h2 id="h-sources" class="font-serif text-h2 mb-6 fade-in">Sources last verified</h2>
       <details class="pq-disclosure pq-disclosure-pm fade-in" id="sources-details">
  <summary class="font-mono text-mono-label font-medium uppercase"><span class="pm-closed">Show the log</span><span class="pm-open">Hide the log</span></summary>
         <div class="mt-8">
- <p class="font-body-serif text-body text-text-secondary measure mb-[var(--sp-group)]">Each row gives a claim, its source, the date it was last checked and its state. Unverified claims say so.</p>
+ <p class="font-body text-body text-text-secondary measure mb-[var(--sp-group)]">Each row gives a claim, its source, the date it was last checked and its state. Unverified claims say so.</p>
           <RecheckLog />
         </div>
       </details>

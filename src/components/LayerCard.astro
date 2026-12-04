@@ -63,7 +63,7 @@ const ext = !!learn && /^https?:/.test(learn.href);
   <summary class="lyr-sum">
     {!inside && <div class="lyr-fig" aria-hidden="true"><IsoFigure name={figure} still size="S" /></div>}
     <div class="lyr-id">
-      <h3 class="lyr-name font-serif font-normal">{label}</h3>
+      <h3 class="lyr-name font-serif">{label}</h3>
       <p class="lyr-term"><span class="sr-only">In use today: </span>{term}</p>
     </div>
     <div class="lyr-road">
@@ -81,7 +81,7 @@ const ext = !!learn && /^https?:/.test(learn.href);
           })}
         </ol>
       ) : (
-        <p class="lyr-nofork font-body-serif text-body">{noFork.includes(', ') ? <><span class="lyr-nofork-a">{noFork.split(', ')[0]}</span><span class="lyr-nofork-sep">, </span><span class="lyr-nofork-b">{noFork.split(', ').slice(1).join(', ')}</span></> : noFork}</p>
+        <p class="lyr-nofork font-body text-body">{noFork.includes(', ') ? <><span class="lyr-nofork-a">{noFork.split(', ')[0]}</span><span class="lyr-nofork-sep">, </span><span class="lyr-nofork-b">{noFork.split(', ').slice(1).join(', ')}</span></> : noFork}</p>
       )}
     </div>
     <span class="lyr-ctl" aria-hidden="true"><span class="lyr-ctl-label font-mono text-mono-label font-medium uppercase"><span class="o">Expand</span><span class="c">Close</span></span><Fragment set:html={icon('chevron-down', { size: 20, class: 'lyr-chev' })} /></span>
@@ -91,14 +91,14 @@ const ext = !!learn && /^https?:/.test(learn.href);
       <div class="lyr-inner">
         <div class="lyr-first">
           <div class="lyr-text">
-            {description && <p class="font-body-serif text-body" set:html={description} />}
-            {update && <p class="font-body-serif text-small text-text-secondary">{update}</p>}
+            {description && <p class="font-body text-body" set:html={description} />}
+            {update && <p class="font-body text-small text-text-secondary">{update}</p>}
             {!description && (
               <dl class="lyr-facts">
                 {facts.map((f) => (
                   <div>
                     <dt class="pq-label">{f.label}</dt>
-                    <dd class="font-body-serif text-small">{f.text}</dd>
+                    <dd class="font-body text-small">{f.text}</dd>
                   </div>
                 ))}
               </dl>
@@ -113,7 +113,7 @@ const ext = !!learn && /^https?:/.test(learn.href);
             {facts.map((f) => (
               <div>
                 <dt class="pq-label">{f.label}</dt>
-                <dd class="font-body-serif text-small">{f.text}</dd>
+                <dd class="font-body text-small">{f.text}</dd>
               </div>
             ))}
           </dl>
@@ -122,12 +122,12 @@ const ext = !!learn && /^https?:/.test(learn.href);
           <div class="lyr-pair">
         <div class="lyr-aff">
           <h4 class="pq-label">Affects</h4>
-          <ul class="list-none font-body-serif text-small">{affects.map((a) => <li><a href={a.href} class="link-draw">{a.label}</a></li>)}</ul>
+          <ul class="list-none font-body text-small">{affects.map((a) => <li><a href={a.href} class="link-draw">{a.label}</a></li>)}</ul>
         </div>
         {(learn || lane) && (
           <div class="lyr-aff">
             <h4 class="pq-label">Read more</h4>
-            <ul class="lyr-more list-none font-body-serif text-small">
+            <ul class="lyr-more list-none font-body text-small">
               {learn && <li><a href={learn.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined} class="link-draw">{learn.label}</a>{ext && <Fragment set:html={icon('arrow-up-right', { size: 16, class: 'lyr-go' })} />}</li>}
               {lane && <li><a href={lane.href} class="link-draw">{lane.label}</a></li>}
             </ul>
@@ -137,7 +137,7 @@ const ext = !!learn && /^https?:/.test(learn.href);
         ) : (
           <div class="lyr-aff">
           <h4 class="pq-label">Affects</h4>
-          <ul class="list-none font-body-serif text-small">{affects.map((a) => <li><a href={a.href} class="link-draw">{a.label}</a></li>)}</ul>
+          <ul class="list-none font-body text-small">{affects.map((a) => <li><a href={a.href} class="link-draw">{a.label}</a></li>)}</ul>
         </div>
         )}
         {Astro.slots.has('default') && (
@@ -155,7 +155,7 @@ const ext = !!learn && /^https?:/.test(learn.href);
         {!paired && (learn || lane) && (
           <div class="lyr-aff">
             <h4 class="pq-label">Read more</h4>
-            <ul class="lyr-more list-none font-body-serif text-small">
+            <ul class="lyr-more list-none font-body text-small">
               {learn && <li><a href={learn.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined} class="link-draw">{learn.label}</a>{ext && <Fragment set:html={icon('arrow-up-right', { size: 16, class: 'lyr-go' })} />}</li>}
               {lane && <li><a href={lane.href} class="link-draw">{lane.label}</a></li>}
             </ul>
@@ -167,22 +167,22 @@ const ext = !!learn && /^https?:/.test(learn.href);
         <div class:list={['lyr-top', { solo: !description }]}>
           {description && (
             <div class="lyr-text">
-              <p class="font-body-serif text-body" set:html={description} />
-              {update && <p class="font-body-serif text-small text-text-secondary">{update}</p>}
+              <p class="font-body text-body" set:html={description} />
+              {update && <p class="font-body text-small text-text-secondary">{update}</p>}
             </div>
           )}
           <div class="lyr-side">
             {Astro.slots.has('default') && (
               <div>
                 <h4 class="pq-label">Related briefs</h4>
-                <p class="lyr-hint font-body-serif text-small text-text-secondary">The proposals and work behind this layer. Select one to open its brief.</p>
+                <p class="lyr-hint font-body text-small text-text-secondary">The proposals and work behind this layer. Select one to open its brief.</p>
                 <div class="flex flex-wrap gap-1.5"><slot /></div>
               </div>
             )}
             {(learn || lane) && (
               <div>
                 <h4 class="pq-label">Read more</h4>
-                <ul class="lyr-more list-none font-body-serif text-small">
+                <ul class="lyr-more list-none font-body text-small">
                   {learn && <li><a href={learn.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined} class="link-draw">{learn.label}</a>{ext && <Fragment set:html={icon('arrow-up-right', { size: 16, class: 'lyr-go' })} />}</li>}
                   {lane && <li><a href={lane.href} class="link-draw">{lane.label}</a></li>}
                 </ul>
@@ -194,30 +194,30 @@ const ext = !!learn && /^https?:/.test(learn.href);
           {facts.map((f) => (
             <div>
               <dt class="pq-label">{f.label}</dt>
-              <dd class="font-body-serif text-small">{f.text}</dd>
+              <dd class="font-body text-small">{f.text}</dd>
             </div>
           ))}
         </dl>
         <div class="lyr-aff">
           <h4 class="pq-label">Affects</h4>
-          <ul class="list-none font-body-serif text-small">{affects.map((a) => <li><a href={a.href} class="link-draw">{a.label}</a></li>)}</ul>
+          <ul class="list-none font-body text-small">{affects.map((a) => <li><a href={a.href} class="link-draw">{a.label}</a></li>)}</ul>
         </div>
       </div>
     ) : (
       <div class="lyr-inner">
-        {description && <p class="font-body-serif text-body" set:html={description} />}
-        {update && <p class="font-body-serif text-small text-text-secondary">{update}</p>}
+        {description && <p class="font-body text-body" set:html={description} />}
+        {update && <p class="font-body text-small text-text-secondary">{update}</p>}
         <dl class="lyr-facts">
           {facts.map((f) => (
             <div>
               <dt class="pq-label">{f.label}</dt>
-              <dd class="font-body-serif text-small">{f.text}</dd>
+              <dd class="font-body text-small">{f.text}</dd>
             </div>
           ))}
         </dl>
         <div class="lyr-foot">
-          <p class="lyr-affects font-body-serif text-small text-text-secondary"><span class="pq-label">Affects</span> {affects.map((a, i) => <>{i > 0 && ', '}<a href={a.href} class="link-draw">{a.label}</a></>)}</p>
-          <p class="lyr-links font-body-serif text-small">
+          <p class="lyr-affects font-body text-small text-text-secondary"><span class="pq-label">Affects</span> {affects.map((a, i) => <>{i > 0 && ', '}<a href={a.href} class="link-draw">{a.label}</a></>)}</p>
+          <p class="lyr-links font-body text-small">
             {learn && <a href={learn.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined} class="link-draw">{learn.label}</a>}
             {lane && <a href={lane.href} class="link-draw">{lane.label}</a>}
           </p>

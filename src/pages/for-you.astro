@@ -78,7 +78,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   <!-- ROLES: the key to the statuses, then the groups. -->
   <div id="roles">
     <div class="wrap">
-    <p class="fy-key font-body-serif text-small text-text-secondary">
+    <p class="fy-key font-body text-small text-text-secondary">
       {URGENCIES.map((u) => (
         <span class="fy-key-item"><span class:list={['fy-key-tag font-mono text-mono-label font-medium uppercase', `urg-${u}`]}><Fragment set:html={mark(u)} />{URGENCY[u].label}</span><span>{URGENCY[u].note}</span></span>
       ))}
@@ -87,8 +87,8 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
       <section class="role-group" id={g.id} aria-labelledby={`h-${g.id}`} data-group-section={g.id}>
         <div class="fy-group-head">
           <div class="min-w-0">
-            <h2 id={`h-${g.id}`} class="fy-group-title font-serif font-normal">{g.title.split(g.key)[0]}<b>{g.key}</b>{g.title.split(g.key)[1]}</h2>
-            {g.id === 'use' && <p class="fy-group-sub font-body-serif text-body">Holding ETH? Nothing to do today. Ignore requests to “migrate” or “register” your keys.</p>}
+            <h2 id={`h-${g.id}`} class="fy-group-title font-serif">{g.title.split(g.key)[0]}<b>{g.key}</b>{g.title.split(g.key)[1]}</h2>
+            {g.id === 'use' && <p class="fy-group-sub font-body text-body">Holding ETH? Nothing to do today. Ignore requests to “migrate” or “register” your keys.</p>}
           </div>
           <Fragment set:html={groupIcon(g.id as GroupId)} />
         </div>
@@ -102,14 +102,14 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
                 <summary class="role-sum">
                   <span class:list={['role-urg font-mono text-mono-label font-medium uppercase', `urg-${p.data.urgency}`]}><Fragment set:html={mark(p.data.urgency)} />{URGENCY[p.data.urgency].label}</span>
                   <span class="role-ctl" aria-hidden="true"><span class="role-ctl-label font-mono text-mono-label font-medium uppercase"><span class="o">Expand</span><span class="c">Close</span></span><Fragment set:html={icon('chevron-down', { size: 20, class: 'role-chev' })} /></span>
-                  <h3 class="role-name font-serif font-normal">{p.data.name}</h3>
-                  <p class="role-who font-body-serif text-small text-text-secondary"><span class="sr-only">This is for you if: </span>{p.data.who}</p>
+                  <h3 class="role-name font-serif">{p.data.name}</h3>
+                  <p class="role-who font-body text-small text-text-secondary"><span class="sr-only">This is for you if: </span>{p.data.who}</p>
                 </summary>
                 <button type="button" class="role-link fy-tert fy-hit font-mono text-mono-label font-medium uppercase" data-copy-link={p.id}><Fragment set:html={icon('link', { size: 16 })} />Copy link</button>
                 <div class="role-body">
                   <div class="role-do">
-                    <h4 class="font-body-serif text-body font-semibold">What to do now</h4>
-                    <ul class="role-actions font-body-serif text-body">
+                    <h4 class="font-body text-body font-semibold">What to do now</h4>
+                    <ul class="role-actions font-body text-body">
                       {p.data.actions.map((a) => <li>{a}</li>)}
                     </ul>
                     <div class="role-tools">
@@ -117,12 +117,12 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
                     </div>
                   </div>
                   <div class="role-more">
-                    <div class="role-why font-body-serif text-body">
-                      <h4 class="font-body-serif text-body font-semibold">What changes</h4>
+                    <div class="role-why font-body text-body">
+                      <h4 class="font-body text-body font-semibold">What changes</h4>
                       {p.id === 'holders' ? <><p>{lead}</p><ExposureBlock class="mt-6" /></> : <p>{p.data.changes}</p>}
                     </div>
                     <div class="role-src">
-                      <h4 class="font-body-serif text-body font-semibold">Read more</h4>
+                      <h4 class="font-body text-body font-semibold">Read more</h4>
                       <div class="role-links">
                         {rm.main && (
                           <a href={rm.main.href} class="pq-link body" target={external(rm.main.href) ? '_blank' : undefined} rel={external(rm.main.href) ? 'noopener' : undefined}>
@@ -158,7 +158,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   <!-- CLOSING ACTION: the ways to follow the work, as the homepage closes. -->
   <section class="sec" id="next" aria-labelledby="h-next">
     <div class="wrap fade-in">
-      <h2 id="h-next" class="font-serif font-normal text-h2 mb-8">Follow the work</h2>
+      <h2 id="h-next" class="font-serif text-h2 mb-8">Follow the work</h2>
       <div class="fy-cta">
         <a href="/updates/" class="pq-btn lg accent">Follow the updates</a>
         <a href="/events/" class="pq-btn lg">Join a public call</a>

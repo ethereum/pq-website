@@ -1,6 +1,6 @@
 /* Explainer pages (/learn/*). Site tokens only: one ink, square corners, 1px lines. */
 
-.ex-prose { font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.75; }
+.ex-prose { font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 18px; line-height: 1.65; }
 /* Reading text at 68ch; figures, tables and the key use the container's full width. */
 .ex-prose p, .ex-prose ul, .ex-prose ol, .ex-prose h3, .ex-box, .ex-check, .ex-prose .katex-display, .ex-h2 { max-width: 68ch; }
 .ex-fig p, .ex-fig ul, .ex-fig ol, .ex-key { max-width: none; }
@@ -13,7 +13,7 @@
 .ex-prose ul:not(.ex-key) > li::before { content: '\2014'; color: var(--text-secondary); position: absolute; left: 0; }
 .ex-prose ol { list-style: decimal; }
 .ex-prose ol > li { margin-bottom: .4rem; padding-left: .2rem; }
-.ex-prose h3 { font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 21px; line-height: 1.35; margin: 2.4rem 0 .7rem; }
+.ex-prose h3 { font-family: 'Instrument Sans', system-ui, sans-serif; font-weight: 600; font-size: 21px; line-height: 1.35; margin: 2.4rem 0 .7rem; }
 .ex-prose strong, .ex-prose b { font-weight: 600; }
 .ex-prose dfn { font-style: normal; font-weight: 600; }
 .ex-prose code { font-family: 'IBM Plex Mono', monospace; font-size: .84em; border: 1px solid var(--line); padding: .05em .3em; }
@@ -30,7 +30,7 @@
 /* A folded section is a heading only: the group spacing keeps a run of them together. */
 .ex-fold:not([open]) { padding-top: var(--sp-group); margin-top: var(--sp-group); }
 .ex-fold:not([open]) + .ex-fold:not([open]) { margin-top: 0; }
-.ex-h2 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.15; letter-spacing: -.01em; margin: 0 0 var(--sp-head); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; align-items: baseline; }
+.ex-h2 { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.15; letter-spacing: -.01em; margin: 0 0 var(--sp-head); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; align-items: baseline; }
 .ex-num { font-family: 'IBM Plex Mono', monospace; font-size: 14px; letter-spacing: .1em; color: var(--text-secondary); min-width: 1.6rem; }
 .ex-fold > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: baseline; }
 .ex-fold > summary::-webkit-details-marker { display: none; }
@@ -53,7 +53,7 @@
 
 /* Self-checks */
 .ex-check { border: 1px dashed var(--line); padding: .9rem 1.2rem; margin: 1rem 0; }
-.ex-check > summary { cursor: pointer; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 17px; line-height: 1.5; list-style: none; }
+.ex-check > summary { cursor: pointer; font-family: 'Instrument Sans', system-ui, sans-serif; font-weight: 600; font-size: 17px; line-height: 1.5; list-style: none; }
 .ex-check > summary::-webkit-details-marker { display: none; }
 .ex-check-k { font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); margin-right: .5rem; }
 .ex-check[open] > summary { margin-bottom: .7rem; }
@@ -70,7 +70,7 @@
 .ex-html svg { display: block; width: 100%; height: auto; }
 .ex-hint { position: absolute; right: 12px; top: 8px; margin: 0 !important; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); pointer-events: none; }
 @media (max-width: 559px) { .ex-hint { position: static; margin-top: 8px !important; } }
-.ex-fig figcaption { font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.6; color: var(--text-secondary); margin-top: var(--sp-caption); }
+.ex-fig figcaption { font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.6; color: var(--text-secondary); margin-top: var(--sp-caption); }
 .ex-fig figcaption b { color: var(--text); font-weight: 600; }
 .ex-fig:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
 
@@ -85,7 +85,7 @@
 .controls label { display: inline-flex; gap: 6px; align-items: center; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .1em; font-size: 11px; }
 .controls output { color: var(--text); min-width: 2.5em; }
 .controls input[type="range"], .scrub { flex: 1 1 160px; min-width: 120px; accent-color: var(--text); }
-.step-log { flex-basis: 100%; list-style: none; margin: 6px 0 0; padding: 0; counter-reset: beat; display: grid; gap: 2px; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.5; }
+.step-log { flex-basis: 100%; list-style: none; margin: 6px 0 0; padding: 0; counter-reset: beat; display: grid; gap: 2px; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
 .step-log li { counter-increment: beat; display: grid; grid-template-columns: 2rem minmax(0, 1fr); color: var(--text-secondary); cursor: pointer; padding: 2px 0; }
 .step-log li::before { content: counter(beat); font-family: 'IBM Plex Mono', monospace; font-size: 11px; line-height: 2; }
 .step-log li.now { color: var(--text); }
@@ -100,7 +100,7 @@
 /* SVG figures: one ink with the same treatments as the canvases */
 .ex-svg { color: var(--text); }
 .ex-svg text { fill: currentColor; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
-.ex-svg .serif { font-family: 'Source Serif 4', Georgia, serif; }
+.ex-svg .serif { font-family: 'Instrument Sans', system-ui, sans-serif; }
 .ex-svg .muted { fill: var(--text-secondary); }
 .ex-svg .ln { fill: none; stroke: currentColor; stroke-width: 1; }
 .ex-svg .ln-dash { stroke-dasharray: 6 4; }

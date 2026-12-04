@@ -9,7 +9,7 @@ const { label, title, id, wide = false, numeral } = Astro.props;
  {numeral !== undefined && <p class="font-serif text-display" aria-hidden="true">{numeral}</p>}
   <div>
  <p class="font-mono text-mono-label font-medium uppercase text-text-secondary mb-4">{label}</p>
- <h2 id={id} class="font-serif font-normal text-h2 mb-6">{title}</h2>
- {Astro.slots.has('default') && <div class="font-body-serif text-body text-text-secondary"><slot /></div>}
+ <h2 id={id} class="font-serif text-h2 mb-6">{title}</h2>
+ {Astro.slots.has('default') && <div class="font-body text-body text-text-secondary"><slot /></div>}
   </div>
 </header>

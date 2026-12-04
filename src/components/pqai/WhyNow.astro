@@ -6,12 +6,12 @@ const why = await ordered('why');
 ---
 <section class="surface-inverse band-invert band-dots sec-band" data-surface="inverse" id="why" aria-labelledby="h-why">
   <div class="wrap">
-    <h2 id="h-why" class="font-serif font-normal text-h2 sp-head fade-in">Futureproof Ethereum: why now</h2>
+    <h2 id="h-why" class="font-serif text-h2 sp-head fade-in">Futureproof Ethereum: why now</h2>
     <ol class="list-none grid gap-x-8 gap-y-10 md:grid-cols-3 fade-in">
       {why.map((w) => (
         <li class="border-t border-text pt-5 max-sm:first:border-t-0 max-sm:first:pt-0">
-          <h3 class="why-title font-serif font-normal text-h3 mb-3">{w.data.title}</h3>
-          <p class="why-text font-body-serif text-body">{w.data.text}</p>
+          <h3 class="why-title font-serif text-h3 mb-3">{w.data.title}</h3>
+          <p class="why-text font-body text-body">{w.data.text}</p>
         </li>
       ))}
     </ol>

@@ -13,7 +13,7 @@ import { SIZES, bytes, times } from '../data/transition';
       <tr>
         <th scope="row">
           <span class="font-mono text-mono-data font-semibold">{z.name}</span>
-          <span class="tr-sizes-detail font-body-serif text-small text-text-secondary">{z.detail}. Source: {z.source}.</span>
+          <span class="tr-sizes-detail font-body text-small text-text-secondary">{z.detail}. Source: {z.source}.</span>
         </th>
         <td class="num font-mono text-mono-data">{bytes(z.bytes)}</td>
         <td class="num font-mono text-mono-data">{times(z.bytes)}</td>
@@ -21,4 +21,4 @@ import { SIZES, bytes, times } from '../data/transition';
     ))}
   </tbody>
 </table>
-<p class="font-body-serif text-small text-text-secondary mt-3">Not compared here: the leanVM proof, about 209 KiB per batch of 1,400 leanXMSS signatures.</p>
+<p class="font-body text-small text-text-secondary mt-3">Not compared here: the leanVM proof, about 209 KiB per batch of 1,400 leanXMSS signatures.</p>

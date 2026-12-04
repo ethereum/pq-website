@@ -24,7 +24,7 @@ const nowLabel = new Date(Date.UTC(2026, nm - 1, nd)).toLocaleDateString('en-GB'
     <a href={`#${m.id}`} class="pq-focus" data-rec={m.id} style={`left:calc(${m.left}% - ${m.off}px)`} aria-label={m.label} title={m.label}><ClaimMark claim={m.claim} /></a>
   ))}
 </div>
-<p class="font-body-serif text-small italic text-text-secondary mb-8">{caption}</p>
+<p class="font-body text-small italic text-text-secondary mb-8">{caption}</p>
 
 <style>
   .density { position: relative; height: 64px; margin: 28px 0 12px; }
