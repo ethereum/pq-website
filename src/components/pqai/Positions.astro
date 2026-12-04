@@ -2,10 +2,11 @@
 // Attributed positions in the open debate, sorted by date.
 import BriefChip from './BriefChip.astro';
 import { pqai, ordered } from '../../lib/pqai';
+import { icon } from '../../lib/icons';
 const { R } = await pqai();
 const positions = (await ordered('positions')).sort((a, b) => parseInt(a.data.when) - parseInt(b.data.when));
 ---
-<ol class="list-none border-t-2 border-text">
+<ol class="list-none border-t border-text">
   {positions.map((p) => {
     const r = R[p.data.ref];
     return (
@@ -15,10 +16,10 @@ const positions = (await ordered('positions')).sort((a, b) => parseInt(a.data.wh
  <p class="font-mono text-mono-label uppercase text-text-secondary mt-2">{p.data.when} 2026</p>
         </div>
         <div>
- <h3 class="font-serif italic text-h3 mb-3">{p.data.head}</h3>
+ <h3 class="font-serif text-h3 mb-3">{p.data.head}</h3>
  <p class="font-body text-body text-text-secondary">{p.data.text}</p>
           <div class="mt-4 flex flex-wrap gap-4 items-center">
- <a href={r.url} target="_blank" rel="noopener" class="font-mono text-mono-label uppercase underline underline-offset-4">Read the source &nearr;</a>
+ <a href={r.url} target="_blank" rel="noopener" class="pq-link"><span>Read the source</span><Fragment set:html={icon('arrow-up-right', { size: 16, class: 'pos-go' })} /></a>
             <BriefChip id={p.data.ref} label="Open brief" />
             {p.data.also.map((id) => <BriefChip id={id} />)}
           </div>
@@ -27,3 +28,7 @@ const positions = (await ordered('positions')).sort((a, b) => parseInt(a.data.wh
     );
   })}
 </ol>
+
+<style>
+  .pq-link :global(.pos-go) { flex: none; margin-left: 6px; }
+</style>

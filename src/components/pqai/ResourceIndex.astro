@@ -3,6 +3,7 @@
 import ClaimMark from './ClaimMark.astro';
 import { pqai, ordered, fmtDate } from '../../lib/pqai';
 import { LAST_UPDATED } from '../../config/site';
+import { icon } from '../../lib/icons';
 
 const { resources, claims, layers, chronology, gates, research, C, L } = await pqai();
 const log = await ordered('log');
@@ -33,41 +34,48 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
 <div class="pq-index" data-checked={research.checked} data-checked-label={fmtDate(research.checked)}>
   <script type="application/json" id="pqai-export" set:html={JSON.stringify(exportObj)} />
 
-  <!-- Search and filters, with an optional aside beside them (the library's shelves figure). Below
-       1024px the aside sits under the filters, so the search field is in the first screen. -->
-  <div class="grid grid-cols-12 gap-x-8 gap-y-8 mb-6 items-start">
-  <div class="col-span-12 lg:col-span-7 grid gap-5">
-    <div>
-      <label for="briefSearch" class={`${lbl} block mb-2`}>Search</label>
- <input id="briefSearch" type="search" autocomplete="off" placeholder="EIP number, person, idea" class="pq-focus w-full bg-transparent border border-line focus:border-text px-3 py-2.5 font-body text-body text-text placeholder:text-text-secondary" />
+  <!-- One row of controls: the search field, the Filters button (with how many are set) and the
+       order. The filters themselves (type, lane, claim) are in a panel the button opens: over the
+       list from 768px, in the page's flow below. The filters that are set are listed under the row,
+       each a button that removes it. -->
+  <div class="ri-bar">
+    <div class="ri-search">
+      <label for="briefSearch" class="sr-only">Search the briefs</label>
+      <Fragment set:html={icon('search', { size: 16, class: 'ri-search-ic' })} />
+      <input id="briefSearch" type="search" autocomplete="off" placeholder="EIP number, person, idea" class="pq-focus font-body text-small text-text placeholder:text-text-secondary" />
     </div>
-    <fieldset class="flex flex-wrap items-center gap-1.5" id="fKind">
-      <legend class={`${lbl} mb-2`}>Type</legend>
-      {kinds.map((k) => <button type="button" class="pq-btn quiet" data-kind={k} aria-pressed={k === 'All' ? 'true' : 'false'}>{k}</button>)}
-    </fieldset>
-    <fieldset class="flex flex-wrap items-center gap-1.5" id="fLayer">
-      <legend class={`${lbl} mb-2`}>Lane</legend>
-      <button type="button" class="pq-btn quiet" data-layer="all" aria-pressed="true">All</button>
-      {layers.map((l) => <button type="button" class="pq-btn quiet" data-layer={l.id} aria-pressed="false">{l.data.name}</button>)}
-    </fieldset>
-    <div class="flex flex-wrap gap-x-8 gap-y-3">
-      <label class={`${lbl} flex items-center gap-3`} for="fClaim">Claim
- <select id="fClaim" class="pq-focus bg-bg text-text border border-line px-2 py-1.5 font-mono text-mono-data normal-case tracking-normal">
+    <button type="button" class="pq-btn quiet ri-filter-btn" id="filterBtn" aria-expanded="false" aria-controls="filterPanel">Filters<span id="filterCount" class="ri-count" hidden></span></button>
+    <label class={`${lbl} ri-sort`} for="fSort">Order
+      <select id="fSort" class="pq-focus bg-bg text-text border border-line px-2 py-1.5 font-mono text-mono-data normal-case tracking-normal">
+        <option value="new">Newest first</option>
+        <option value="real">Most mature first</option>
+        <option value="az">A to Z</option>
+      </select>
+    </label>
+    <div class="ri-panel" id="filterPanel" role="group" aria-label="Filters" hidden>
+      <fieldset class="flex flex-wrap items-center gap-1.5" id="fKind">
+        <legend class={`${lbl} mb-2`}>Type</legend>
+        {kinds.map((k) => <button type="button" class="pq-btn quiet" data-kind={k} aria-pressed={k === 'All' ? 'true' : 'false'}>{k}</button>)}
+      </fieldset>
+      <fieldset class="flex flex-wrap items-center gap-1.5" id="fLayer">
+        <legend class={`${lbl} mb-2`}>Lane</legend>
+        <button type="button" class="pq-btn quiet" data-layer="all" aria-pressed="true">All</button>
+        {layers.map((l) => <button type="button" class="pq-btn quiet" data-layer={l.id} aria-pressed="false">{l.data.name}</button>)}
+      </fieldset>
+      <div>
+        <label class={`${lbl} block mb-2`} for="fClaim">Claim</label>
+        <select id="fClaim" class="pq-focus bg-bg text-text border border-line px-2 py-1.5 font-mono text-mono-data normal-case tracking-normal">
           <option value="all">Any</option>
           {usedClaims.map((c) => <option value={c.id}>{c.data.label}</option>)}
         </select>
-      </label>
-      <label class={`${lbl} flex items-center gap-3`} for="fSort">Order
- <select id="fSort" class="pq-focus bg-bg text-text border border-line px-2 py-1.5 font-mono text-mono-data normal-case tracking-normal">
-          <option value="new">Newest first</option>
-          <option value="real">Most mature first</option>
-          <option value="az">A to Z</option>
-        </select>
-      </label>
+      </div>
+      <div class="ri-panel-foot">
+        <button type="button" class="pq-btn quiet" id="filterClear">Clear all</button>
+        <button type="button" class="pq-btn" id="filterDone">Done</button>
+      </div>
     </div>
   </div>
-  {Astro.slots.has('aside') && <div class="col-span-12 lg:col-span-5"><slot name="aside" /></div>}
-  </div>
+  <div class="ri-active" id="filterActive" hidden></div>
 
   <div class="flex flex-wrap items-center justify-between gap-3 py-3 border-y border-line mb-2">
  <span id="briefCount" class="font-mono text-mono-label uppercase" aria-live="polite">Showing {rows.length} of {rows.length}</span>
@@ -110,6 +118,31 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
   .brief-row { grid-template-columns: 16px minmax(0, 1fr); }
   .brief-row > :nth-child(n + 3) { grid-column: 2; }
   .brief-row :global(.claim-mark) { width: 12px; height: 12px; }
+  /* The controls: the search field (no wider than 320px), the Filters button, and the order at the
+     row's right from 768px. */
+  .ri-bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .ri-search { position: relative; flex: 1 1 220px; max-width: 320px; }
+  .ri-search :global(.ri-search-ic) { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); pointer-events: none; }
+  .ri-search input { width: 100%; height: 40px; padding: 0 12px 0 36px; background: transparent; border: 1px solid var(--line); }
+  .ri-search input:focus { border-color: var(--text); }
+  .ri-filter-btn { min-height: 40px; gap: 8px; }
+  .ri-filter-btn[aria-expanded='true'] { border-color: var(--text); }
+  /* How many filters are set: a filled square on the button. */
+  .ri-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; background: var(--text); color: var(--bg); font-size: 11px; letter-spacing: 0; }
+  .ri-sort { display: flex; align-items: center; gap: 12px; }
+  .ri-sort select { height: 40px; }
+  /* The filters: in the page's flow below 768px; from there, a panel over the list. */
+  .ri-panel { flex: 1 1 100%; display: grid; gap: 20px; padding: 20px; background: var(--bg); border: 1px solid var(--text); }
+  .ri-panel[hidden] { display: none; }
+  .ri-panel-foot { display: flex; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+  /* The filters that are set, each a button that removes it. */
+  .ri-active { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 16px; }
+  .ri-active[hidden] { display: none; }
+  @media (max-width: 639px) { .ri-search { flex-basis: 100%; max-width: none; } .ri-search input, .ri-sort select { height: 44px; } }
+  @media (min-width: 768px) {
+    .ri-sort { margin-left: auto; }
+    .ri-panel { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: min(640px, 100%); }
+  }
   @media (min-width: 900px) {
     .brief-row { grid-template-columns: 16px minmax(0, 2.6fr) minmax(0, 1.3fr) 90px 100px 76px; }
     .brief-row > :nth-child(n + 3) { grid-column: auto; }
@@ -179,23 +212,72 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
       more.hidden = match.length <= state.limit;
       more.textContent = `Show ${Math.min(PAGE, match.length - state.limit)} more`;
       onlySaved.setAttribute('aria-pressed', String(state.saved));
+      showFilters();
     }
 
     let qt: number | undefined;
     search.addEventListener('input', () => { window.clearTimeout(qt); qt = window.setTimeout(() => { state.q = search.value; render(); }, 120); });
-    const group = (id: string, key: 'kind' | 'layer') => {
-      const el = document.getElementById(id)!;
-      el.addEventListener('click', (e) => {
+    // The two button groups. `set` chooses a value from anywhere (a click, a removed filter, Clear all).
+    const NONE = { kind: 'All', layer: 'all' } as const;
+    const set = (key: 'kind' | 'layer', value: string) => {
+      state[key] = value;
+      document.getElementById(key === 'kind' ? 'fKind' : 'fLayer')!.querySelectorAll<HTMLElement>(`[data-${key}]`).forEach((x) => x.setAttribute('aria-pressed', String(x.dataset[key] === value)));
+    };
+    const setClaim = (value: string) => { state.claim = value; fClaim.value = value; };
+    (['kind', 'layer'] as const).forEach((key) => {
+      document.getElementById(key === 'kind' ? 'fKind' : 'fLayer')!.addEventListener('click', (e) => {
         const b = (e.target as Element).closest<HTMLElement>(`[data-${key}]`);
         if (!b) return;
-        state[key] = b.dataset[key]!;
-        el.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        set(key, b.dataset[key]!);
         render();
       });
-    };
-    group('fKind', 'kind');
-    group('fLayer', 'layer');
-    fClaim.addEventListener('change', () => { state.claim = fClaim.value; render(); });
+    });
+    fClaim.addEventListener('change', () => { setClaim(fClaim.value); render(); });
+
+    // The filters that are set: counted on the button, and listed under the controls, each one a
+    // button that removes it.
+    const filterBtn = document.getElementById('filterBtn')!;
+    const filterPanel = document.getElementById('filterPanel')!;
+    const filterCount = document.getElementById('filterCount')!;
+    const filterActive = document.getElementById('filterActive')!;
+    const label = (sel: string) => document.querySelector<HTMLElement>(sel)?.textContent?.trim() ?? '';
+    function showFilters() {
+      const on: { key: 'kind' | 'layer' | 'claim'; text: string }[] = [];
+      if (state.kind !== NONE.kind) on.push({ key: 'kind', text: `Type: ${state.kind}` });
+      if (state.layer !== NONE.layer) on.push({ key: 'layer', text: `Lane: ${label(`#fLayer [data-layer="${state.layer}"]`)}` });
+      if (state.claim !== 'all') on.push({ key: 'claim', text: `Claim: ${fClaim.selectedOptions[0]?.textContent ?? ''}` });
+      filterCount.hidden = on.length === 0;
+      filterCount.textContent = String(on.length);
+      filterBtn.setAttribute('aria-label', on.length ? `Filters, ${on.length} set` : 'Filters');
+      filterActive.hidden = on.length === 0;
+      filterActive.replaceChildren(...on.map(({ key, text }) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pq-btn quiet';
+        b.dataset.unset = key;
+        b.setAttribute('aria-label', `Remove filter: ${text}`);
+        b.textContent = `${text} \u00d7`;
+        return b;
+      }));
+    }
+    const unset = (key: string) => { if (key === 'claim') setClaim('all'); else set(key as 'kind' | 'layer', NONE[key as 'kind' | 'layer']); };
+    filterActive.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-unset]');
+      if (!b) return;
+      unset(b.dataset.unset!);
+      render();
+      filterBtn.focus();
+    });
+    document.getElementById('filterClear')!.addEventListener('click', () => { ['kind', 'layer', 'claim'].forEach(unset); render(); });
+    // The panel: the button opens and closes it; so do Done, Escape and a press outside it.
+    const openPanel = (open: boolean) => { filterPanel.hidden = !open; filterBtn.setAttribute('aria-expanded', String(open)); };
+    filterBtn.addEventListener('click', () => openPanel(filterPanel.hidden));
+    document.getElementById('filterDone')!.addEventListener('click', () => { openPanel(false); filterBtn.focus(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !filterPanel.hidden) { openPanel(false); filterBtn.focus(); } });
+    document.addEventListener('pointerdown', (e) => {
+      const t = e.target as Element;
+      if (!filterPanel.hidden && !t.closest('#filterPanel, #filterBtn')) openPanel(false);
+    });
     fSort.addEventListener('change', () => { state.sort = fSort.value; render(); });
     onlySaved.addEventListener('click', () => { state.saved = !state.saved; render(); });
     more.addEventListener('click', () => { state.limit += PAGE; render(false); });
