@@ -2,7 +2,7 @@
   {
     "id": "accounts",
     "order": 0,
-    "name": "Accounts",
+    "name": "Execution",
     "lock": "ECDSA"
   },
   {

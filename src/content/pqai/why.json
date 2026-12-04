@@ -1,5 +1,5 @@
 [
   { "id": "quantum", "order": 0, "title": "A quantum computer could forge signatures", "text": "A large enough quantum computer could forge the signatures Ethereum uses today. The EF has planned for that threat for several years." },
   { "id": "ai", "order": 1, "title": "AI finds bugs faster than people can review them", "text": "AI models already do this in production software, though that does not mean AI will break the math behind cryptography. Hardening the protocol is the top priority." },
-  { "id": "years", "order": 2, "title": "A live network takes years to move", "text": "Moving a live global network takes years. Starting now, in public and one layer at a time, lets Ethereum migrate on its own schedule." }
+  { "id": "years", "order": 2, "title": "A live network can't be moved overnight", "text": "Moving a live global network takes coordination across every client, wallet and operator. Starting now, in public and one layer at a time, lets Ethereum migrate on its own schedule." }
 ]

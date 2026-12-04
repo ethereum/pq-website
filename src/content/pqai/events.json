@@ -39,6 +39,7 @@
     "short": "Transaction-signature call",
     "text": "Bi-weekly Post-Quantum Transaction Signatures (PQTS) call, 14:00 UTC.",
     "url": "https://github.com/ethereum/pm/issues/2311",
+    "forkcast": "https://forkcast.org/calls/pqts/",
     "ref": "pqts19",
     "start": "2026-11-25T14:00:00Z"
   },
@@ -67,19 +68,8 @@
     "start": "2026-11-27"
   },
   {
-    "id": "event-7",
-    "order": 6,
-    "when": "Date to confirm",
-    "state": "Scheduled",
-    "title": "Next ACDE",
-    "short": "Next execution call",
-    "text": "A native leanSPHINCS Ethereum Improvement Proposal (EIP) on Frames is to be proposed for Hegotá. Date on ethereum/pm.",
-    "url": "https://github.com/ethereum/pm/issues",
-    "ref": "acde249"
-  },
-  {
     "id": "event-4",
-    "order": 7,
+    "order": 6,
     "when": "Weekly",
     "state": "Recurring",
     "title": "Frames breakouts",

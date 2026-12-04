@@ -13,7 +13,7 @@ export const GROUPS = [
 export const URGENCY = {
   act: { label: 'Act now', note: 'work you can start today' },
   prepare: { label: 'Prepare', note: 'plan before a fork is scheduled' },
-  watch: { label: 'Watch', note: 'nothing to do yet' },
+  watch: { label: 'Follow', note: 'nothing to do yet' },
 } as const;
 export type Urgency = keyof typeof URGENCY;
 /** Most urgent first. */

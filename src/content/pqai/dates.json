@@ -105,17 +105,8 @@
     "start": "2026-11-27"
   },
   {
-    "id": "date-9",
-    "order": 9,
-    "when": "Next ACDE, date to confirm",
-    "state": "Scheduled",
-    "claim": "checkpoint",
-    "text": "A native leanSPHINCS Ethereum Improvement Proposal (EIP) on Frames is to be proposed for Hegotá.",
-    "ref": "acde249"
-  },
-  {
     "id": "date-5",
-    "order": 10,
+    "order": 9,
     "when": "Jan 2027",
     "state": "Scheduled",
     "claim": "checkpoint",
@@ -129,7 +120,7 @@
   },
   {
     "id": "date-12",
-    "order": 11,
+    "order": 10,
     "when": "Dec 2027",
     "state": "Target",
     "claim": "target",

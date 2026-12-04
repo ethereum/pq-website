@@ -4,7 +4,7 @@
     "order": 0,
     "illustration": "wave",
     "title": "The quantum threat",
-    "text": "Quantum computers will eventually break the public-key cryptography behind ownership, authentication and consensus. Such a machine is not imminent. But migrating a decentralized network takes years, so the work starts early."
+    "text": "Quantum computers will eventually break the public-key cryptography behind ownership, authentication and consensus. Such a machine is not imminent. But migrating a decentralized network takes coordination, so the work starts early."
   },
   {
     "id": "ai",

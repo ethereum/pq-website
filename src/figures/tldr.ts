@@ -9,7 +9,7 @@ import gates from '../content/pqai/gates.json';
 
 // The building section: four slabs, code at the bottom, then data, consensus and accounts on top.
 const SW = 3, SD = 3, ST = 0.6, SG = 0.1;
-const LEVELS = ['Code', 'Data', 'Consensus', 'Accounts'];
+const LEVELS = ['Code', 'Data', 'Consensus', 'Execution'];
 const zAt = (i: number) => i * (ST + SG);
 
 // What is changing (drawn unlike "Where it stands", which is the building section): three signature
@@ -171,15 +171,15 @@ export const tldrNext: Figure = {
   unit: 1,
   focus: 'token',
   title: 'Two tracks through gates',
-  desc: `Rails leave a start, split into two tracks and rejoin before a gantry. The first track is consensus and data, the second accounts and execution. Small gantries across each track are gates, what has to be proven: on the first track, ${G.g1} and ${G.g4}; on the second, ${G.g2}. The gantry where the tracks rejoin is ${G.g8}. A token stands at the start. Playing it moves the token along the first track until it stops at gate 1.`,
+  desc: `Rails leave a start, split into two tracks and rejoin before a gantry. The first track is consensus and data, the second accounts and execution. Small gantries across each track are gates, what has to be proven: on the first track, ${G.g2} and ${G.g1}; on the second, ${G.g7}. The gantry where the tracks rejoin is ${G.g9}. A token stands at the start. Playing it moves the token along the first track until it stops at gate 1.`,
   readout: {},
   parts: [
     { id: 'rails', faces: nextRails },
-    { id: 'g-b1', faces: smallGate(6, LANE), label: G.g2, ctx: true },
-    { id: 'g-a2', faces: smallGate(7.5, 0), label: G.g4, ctx: true },
+    { id: 'g-b1', faces: smallGate(6, LANE), label: G.g7, ctx: true },
+    { id: 'g-a2', faces: smallGate(7.5, 0), label: G.g1, ctx: true },
     { id: 'token', faces: token(0, -0.4), label: 'Where the work stands' },
-    { id: 'g-a1', faces: smallGate(4.6, 0), label: G.g1 },
-    { id: 'end', faces: gantry(JOIN + 2, 0, 2, 2.4), label: G.g8 },
+    { id: 'g-a1', faces: smallGate(4.6, 0), label: G.g2 },
+    { id: 'end', faces: gantry(JOIN + 2, 0, 2, 2.4), label: G.g9 },
   ],
   rest: { label: NEXT_READOUT, lit: ['token'] },
   play: [

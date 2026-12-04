@@ -17,8 +17,7 @@
       "eip8151"
     ],
     "draft": [
-      "eip8288",
-      "eip8052"
+      "eip8288"
     ],
     "proto": [
       "pqts18",
@@ -32,9 +31,9 @@
       "eip8355"
     ],
     "gates": [
-      "g2",
       "g7",
-      "g8"
+      "g8",
+      "g9"
     ],
     "learn": {
       "label": "How Frame transactions work",
@@ -70,10 +69,10 @@
     ],
     "declined": [],
     "gates": [
-      "g1",
+      "g2",
       "g3",
-      "g4",
-      "g5"
+      "g1",
+      "g4"
     ],
     "fork": {
       "open": [
@@ -107,7 +106,7 @@
     ],
     "declined": [],
     "gates": [
-      "g9"
+      "g5"
     ]
   },
   {

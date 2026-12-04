@@ -83,7 +83,7 @@
     "links": [
       {
         "label": "Transaction-signature calls",
-        "href": "https://youtube.com/playlist?list=PLJqWcTqh_zKEOum3uR0odkH59fmGUYuZB"
+        "href": "https://forkcast.org/calls/pqts/"
       },
       {
         "label": "Call agendas",
@@ -134,7 +134,7 @@
     "changes": "Tooling built around BLS needs rework, and code that assumes today's cryptography needs updates. Post-quantum signatures are much larger, which increases bandwidth and storage, and verification takes more computation.",
     "actions": [
       "Find where your code assumes ECDSA or Boneh–Lynn–Shacham (BLS) key and signature sizes and formats.",
-      "Follow the schemes under discussion: hash-based signatures for validators, and the Falcon and Module-Lattice-Based Digital Signature Algorithm (ML-DSA) precompile proposals, including why some were declined.",
+      "Follow the schemes under discussion: hash-based signatures for validators, and the Module-Lattice-Based Digital Signature Algorithm (ML-DSA) precompile proposal, including why it was declined.",
       "Plan for aggregation, which is how large signatures are expected to stay affordable.",
       "Plan for Keccak-256 and its sponge modes in hash-based signature and proof tooling (recommended in PQAI #1)."
     ],
@@ -146,7 +146,6 @@
       }
     ],
     "briefs": [
-      "eip8052",
       "eip8355",
       "eip8288",
       "pqai1"
@@ -162,7 +161,7 @@
     "changes": "Signatures get much larger and verification gets heavier, so hardware and bandwidth requirements need watching to keep home nodes viable. Researchers are building aggregation with leanVM, a minimal zero-knowledge virtual machine (zkVM), to keep that in check.",
     "actions": [
       "Nothing to change yet. No post-quantum fork has a date.",
-      "Follow the bandwidth and hardware numbers in the trade-offs being worked through, and add your own."
+      "Follow the bandwidth and hardware numbers in the trade-offs being worked through."
     ],
     "learn": [
       {
@@ -221,10 +220,10 @@
     "urgency": "prepare",
     "name": "Staking pools & operators",
     "who": "You run validators for others, at scale.",
-    "changes": "Everything that applies to solo stakers, multiplied: key generation, registration and rotation across many validators. Stateful hash-based keys change failover, because two machines signing with copies of one key can reuse one-time signatures and compromise it.",
+    "changes": "Validator BLS signatures are to be replaced by hash-based signatures, and each validator will register a post-quantum key. At your scale that means key generation, registration and rotation across many validators. Stateful hash-based keys change failover, because two machines signing with copies of one key can reuse one-time signatures and compromise it.",
     "actions": [
       "Plan key management and failover for stateful keys before they are needed.",
-      "Bring operator numbers to the scope debate: what key rotation and hardware mean for your operation."
+      "Bring operator numbers to the discussion on Hegotá's scope: what key rotation and hardware mean for your operation."
     ],
     "learn": [
       {
@@ -252,7 +251,7 @@
     "urgency": "act",
     "name": "Client developers",
     "who": "You build or maintain an execution or consensus client.",
-    "changes": "The consensus path is still open: the choice between post-quantum (PQ) Gasper and PQ decoupled consensus is undecided. EthLib specifies Ethereum's consensus, execution and cryptographic primitives formally, in Lean 4. AI tools find implementation flaws faster than before, so hardening and formal verification are part of the work.",
+    "changes": "Two consensus paths are being developed in parallel: post-quantum (PQ) Gasper and PQ decoupled consensus. EthLib specifies Ethereum's consensus, execution and cryptographic primitives formally, in Lean 4. AI tools find implementation flaws faster than before, so hardening and formal verification are part of the work.",
     "actions": [
       "Implement against EthLib and run the consensus-specs and execution-specs tests.",
       "Bring bandwidth and latency numbers to the core dev calls.",

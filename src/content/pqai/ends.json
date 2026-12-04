@@ -4,8 +4,8 @@
     "title": "Readiness",
     "text": "PQ consensus plus a working account escape route.",
     "deps": [
-      "g5",
-      "g7"
+      "g4",
+      "g8"
     ]
   },
   {
@@ -13,8 +13,8 @@
     "title": "Full capacity",
     "text": "PQ transactions and data at network scale.",
     "deps": [
-      "g9",
-      "g8"
+      "g5",
+      "g9"
     ]
   }
 ]
