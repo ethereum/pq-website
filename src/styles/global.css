@@ -42,9 +42,10 @@
   --text-secondary: #666666;
   --line: #c8c5bc;
   --dot: #d0cdc6;
-  /* The one accent (vermilion): the most urgent status and a page's primary action, nothing else.
-     4.9:1 on --bg here, 7.4:1 in the dark theme, as text and as a button fill under --bg text. */
-  --accent: #B33A0A;
+  /* The one accent (teal, an experiment in place of vermilion): the most urgent status and a page's
+     primary action, nothing else. 4.6:1 on --bg here, 10:1 in the dark theme, as text and as a
+     button fill under --bg text. */
+  --accent: #0F766E;
 }
 
 [data-theme="dark"] {
@@ -53,7 +54,7 @@
   --text-secondary: #9a9590;
   --line: #2a2825;
   --dot: #1e1c1a;
-  --accent: #F0865A;
+  --accent: #2DD4BF;
 }
 
 html {
@@ -393,7 +394,7 @@ main [id] { scroll-margin-top: 72px; }
   --text-secondary: #9a9590;
   --line: #666666;
   --dot: #2a2825;
-  --accent: #F0865A;
+  --accent: #2DD4BF;
 }
 [data-theme="dark"] .surface-inverse {
   --bg: #e8e4dc;
@@ -401,7 +402,7 @@ main [id] { scroll-margin-top: 72px; }
   --text-secondary: #666666;
   --line: #c8c5bc;
   --dot: #d0cdc6;
-  --accent: #B33A0A;
+  --accent: #0F766E;
 }
 /* Inverted band: background in the text colour, text in the background colour. */
 .band-invert {
