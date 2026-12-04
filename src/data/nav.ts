@@ -1,3 +1,3 @@
 export const navItems = [
-  { label: 'Protocol roadmap', href: 'https://strawmap.org', external: true },
+  { label: 'EF Protocol Roadmap', href: 'https://strawmap.org', external: true },
 ];

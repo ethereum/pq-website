@@ -1,57 +1,36 @@
 ---
-// The top bar. Desktop: the logo, three menus (Learn, Progress, Resources) whose panels list three
-// pages each with an icon and a line of description, the solid "What to do" button and the theme toggle.
-// The three menus share one content area (.nav-view): a fixed width, placed so the rows' text starts
-// under the first menu's label, and as tall as the open menu's rows. Each menu's rows stay inside
-// its own <li>, after its button, so the keyboard order is unchanged; they are laid over the area.
+// The top bar. Desktop: the logo (Home), three links (What is changing, Roadmap, Resources), the solid
+// "What to do" button and the theme toggle.
 // Below 1024px: the logo, a "Menu" button that opens a full-screen sheet with everything at once,
-// and the theme toggle. The groups come from src/config/site.ts.
+// and the theme toggle. The pages come from src/config/site.ts.
 // Over an inverted band ([data-surface="inverse"]) the header takes that band's colors through the
-// shared .surface-inverse class, except while a menu panel or the mobile sheet is open.
+// shared .surface-inverse class, except while the mobile sheet is open.
 import ThemeToggle from './ThemeToggle.astro';
-import { NAV_GROUPS, FOR_YOU, navPlace, navIcon } from '../config/site';
-import { icon } from '../lib/icons';
+import { NAV_LINKS, RESOURCES_PAGE, RESOURCES_IDS, NAV_ALIAS, FOR_YOU, navIcon } from '../config/site';
 
 interface Props {
   activeNav?: string;
 }
 
 const { activeNav = '' } = Astro.props;
-const here = navPlace(activeNav);
+const here = NAV_ALIAS[activeNav] ?? activeNav;
+const inResources = RESOURCES_IDS.includes(activeNav);
 const forYou = activeNav === FOR_YOU.id;
-const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopener' } : {});
 ---
 
 <nav class="site-head surface-swap wrap-pad sticky top-0 z-[100] bg-bg border-b border-line h-[var(--head-h)] max-lg:py-1 flex items-center gap-6" aria-label="Main">
  <a href="/" class="font-serif text-h3 no-underline text-text whitespace-nowrap" aria-current={activeNav === 'home' ? 'page' : undefined}>Mission PQAI</a>
 
-  <!-- Desktop menus -->
+  <!-- Desktop: the links -->
   <ul class="nav-menus relative hidden lg:flex list-none items-stretch self-stretch -mb-px ml-auto" role="list">
-    {NAV_GROUPS.map((g) => (
-      <li class="nav-menu flex items-center px-1" data-menu={g.id}>
-        <button type="button" class:list={['nav-btn', { current: here?.group.id === g.id }]} aria-expanded="false" aria-controls={`menu-${g.id}`} id={`menu-btn-${g.id}`}>
-          {g.label}
-          <Fragment set:html={icon('chevron-down', { size: 12, class: 'nav-chev' })} />
-        </button>
-        <div class="nav-panel" id={`menu-${g.id}`}>
-        <ul class="nav-panel-list list-none" aria-labelledby={`menu-btn-${g.id}`}>
-          {g.items.map((it) => (
-            <li>
-              <a href={it.href} class="nav-row" aria-current={here?.item.id === it.id ? 'page' : undefined} {...ext(it.external)}>
-                <Fragment set:html={navIcon(it.icon)} />
-                <span class="nav-row-text">
-                  <span class="nav-row-name">{it.label}{it.external && <span class="nav-ext" aria-hidden="true"> &nearr;</span>}{it.external && <span class="sr-only"> (opens in a new tab)</span>}</span>
-                  <span class="nav-row-desc">{it.desc}</span>
-                </span>
-                {here?.item.id === it.id && <span class="nav-here" aria-hidden="true"></span>}
-              </a>
-            </li>
-          ))}
-        </ul>
-        </div>
+    {NAV_LINKS.map((it) => (
+      <li class="flex items-center px-1">
+        <a href={it.href} class:list={['nav-btn', { current: here === it.id }]} aria-current={here === it.id ? 'page' : undefined}>{it.label}</a>
       </li>
     ))}
-    <li class="nav-view" role="presentation" aria-hidden="true"></li>
+    <li class="flex items-center px-1">
+      <a href={RESOURCES_PAGE.href} class:list={['nav-btn', { current: inResources }]} aria-current={activeNav === RESOURCES_PAGE.id ? 'page' : undefined}>{RESOURCES_PAGE.label}</a>
+    </li>
   </ul>
 
   <div class="flex items-center gap-3 ml-auto lg:ml-0">
@@ -67,29 +46,30 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
 </nav>
 
 <!-- Mobile menu: everything at once, no nested taps. It opens under the header, which stays in
-     place: the same button that opened it closes it, so nothing moves. -->
+     place: the same button that opened it closes it, so nothing moves. The pages as one list. -->
 <div class="nav-sheet" id="navSheet" hidden>
   <div class="wrap py-6">
     <a href={FOR_YOU.href} class="nav-foryou nav-foryou-block" aria-current={forYou ? 'page' : undefined}>{FOR_YOU.cta}</a>
-    {NAV_GROUPS.map((g) => (
-      <section class="mt-8" aria-labelledby={`sheet-${g.id}`}>
- <h2 id={`sheet-${g.id}`} class="font-mono text-mono-label uppercase text-text-secondary mb-2">{g.label}</h2>
-        <ul class="list-none border-t border-line">
-          {g.items.map((it) => (
-            <li class="border-b border-line">
-              <a href={it.href} class="nav-row" aria-current={here?.item.id === it.id ? 'page' : undefined} {...ext(it.external)}>
-                <Fragment set:html={navIcon(it.icon)} />
-                <span class="nav-row-text">
-                  <span class="nav-row-name">{it.label}{it.external && <span class="nav-ext" aria-hidden="true"> &nearr;</span>}{it.external && <span class="sr-only"> (opens in a new tab)</span>}</span>
-                  <span class="nav-row-desc">{it.desc}</span>
-                </span>
-                {here?.item.id === it.id && <span class="nav-here" aria-hidden="true"></span>}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
+    <section class="mt-8" aria-label="Pages">
+      <ul class="list-none border-t border-line">
+        {NAV_LINKS.map((it) => (
+          <li class="border-b border-line">
+            <a href={it.href} class="nav-row" aria-current={here === it.id ? 'page' : undefined}>
+              <Fragment set:html={navIcon(it.icon)} />
+              <span class="nav-row-text"><span class="nav-row-name">{it.label}</span><span class="nav-row-desc">{it.desc}</span></span>
+              {here === it.id && <span class="nav-here" aria-hidden="true"></span>}
+            </a>
+          </li>
+        ))}
+        <li class="border-b border-line">
+          <a href={RESOURCES_PAGE.href} class="nav-row" aria-current={activeNav === RESOURCES_PAGE.id ? 'page' : undefined}>
+            <Fragment set:html={navIcon('book')} />
+            <span class="nav-row-text"><span class="nav-row-name">{RESOURCES_PAGE.label}</span><span class="nav-row-desc">Events, documents and videos</span></span>
+            {inResources && <span class="nav-here" aria-hidden="true"></span>}
+          </a>
+        </li>
+      </ul>
+    </section>
     <section class="mt-8" aria-labelledby="sheet-theme">
  <h2 id="sheet-theme" class="font-mono text-mono-label uppercase text-text-secondary mb-2">Theme</h2>
       <ThemeToggle variant="row" />
@@ -103,41 +83,10 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
      mobile menu is open, and it keeps its inverted surface over an inverted band. */
   html:not(.is-scrolled, .nav-locked) .site-head:not(.surface-inverse) { background-color: transparent; border-bottom-color: transparent; }
   .nav-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; background: none; border: 0; cursor: pointer; color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; position: relative; }
-  .nav-btn .nav-chev { transition: transform 0.2s ease; }
-  .nav-btn[aria-expanded='true'] .nav-chev { transform: rotate(180deg); }
-  /* The menu holding the current page is underlined. */
+  a.nav-btn { text-decoration: none; }
+  /* The link to the current page (or, for Resources, to its section) is underlined. */
   .nav-btn.current::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -11px; height: 2px; background: var(--text); }
   .nav-btn:focus-visible, .nav-foryou:focus-visible, .nav-menu-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-  /* The shared content area and, over it, each menu's rows: the same box, 380px wide, directly under
-     the header's rule. It starts 37px left of the first menu, so the rows' text (7px edge + 10px row
-     padding + 20px icon + 14px gap = 51px in) starts under that menu's label (4px + 10px in).
-     --nav-h is the open menu's height, set by the script.
-     No gap for the pointer to fall into: each menu's <li> is the header's full height, rule included,
-     the menus touch each other (4px of padding each side, no gap between), and the area starts where
-     they end. So leaving really is leaving, and the menu closes at once. */
-  .nav-view, .nav-panel { position: absolute; top: 100%; left: -37px; width: 380px; height: var(--nav-h, auto); visibility: hidden; transform-origin: top center; }
-  .nav-view { background: var(--bg); border: 1px solid var(--text); z-index: 110; }
-  .nav-panel { padding: 7px; overflow: hidden; z-index: 111; pointer-events: none; }
-  .nav-panel[data-state='open'] { visibility: visible; pointer-events: auto; }
-  .nav-panel[data-motion] { visibility: visible; }
-  .nav-menus[data-state] .nav-view { visibility: visible; }
-  /* Appearing: the area and its rows fade in and scale from 0.95, from the top, over 200ms. Leaving: the same, back, in 150ms. */
-  .nav-menus[data-state='open'] .nav-view, .nav-panel[data-motion='in'] { animation: nav-in 200ms ease-out; }
-  .nav-menus[data-state='closing'] :is(.nav-view, .nav-panel[data-state='open']) { animation: nav-out 150ms ease-in forwards; }
-  /* Switching menus: the height follows the new rows; the old rows leave towards the side away from
-     the new menu's button and the new rows come in from that button's side. */
-  .nav-menus[data-switch] :is(.nav-view, .nav-panel) { transition: height 200ms ease-out; }
-  .nav-panel[data-motion='from-right'] .nav-panel-list { animation: nav-from-right 250ms ease-out; }
-  .nav-panel[data-motion='from-left'] .nav-panel-list { animation: nav-from-left 250ms ease-out; }
-  .nav-panel[data-motion='to-left'] .nav-panel-list { animation: nav-to-left 250ms ease-out forwards; }
-  .nav-panel[data-motion='to-right'] .nav-panel-list { animation: nav-to-right 250ms ease-out forwards; }
-  @keyframes nav-in { from { opacity: 0; transform: scale(0.95); } }
-  @keyframes nav-out { to { opacity: 0; transform: scale(0.95); } }
-  @keyframes nav-from-right { from { opacity: 0; transform: translateX(32px); } }
-  @keyframes nav-from-left { from { opacity: 0; transform: translateX(-32px); } }
-  @keyframes nav-to-left { to { opacity: 0; transform: translateX(-32px); } }
-  @keyframes nav-to-right { to { opacity: 0; transform: translateX(32px); } }
-  @media (prefers-reduced-motion: reduce) { .nav-menus :is(.nav-view, .nav-panel, .nav-panel-list) { animation: none !important; transition: none !important; } }
   .nav-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) 8px; gap: 14px; align-items: start; padding: 10px 10px; color: var(--text); text-decoration: none; }
   /* The icon at 20px (Carbon's lines are 1.25px there), centred on the row's name (its first line), not on the name and description together. */
   .nav-row .nav-ic { width: 20px; height: 20px; margin-top: calc((var(--fs-small) * var(--lh-small) - 20px) / 2); }
@@ -146,7 +95,7 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
   .nav-row-name { font-family: 'Instrument Sans', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); }
   .nav-row-desc { font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
   .nav-here { width: 8px; height: 8px; background: currentColor; align-self: center; }
-  /* Hover or focus inverts a row, icon included. */
+  /* In the mobile sheet. Hover or focus inverts a row, icon included. */
   .nav-row:hover, .nav-row:focus-visible { background: var(--text); color: var(--bg); outline: none; }
   .nav-row:hover .nav-row-desc, .nav-row:focus-visible .nav-row-desc { color: var(--bg); }
   .nav-foryou { align-items: center; padding: 7px 14px; background: var(--accent); color: var(--bg); border: 1px solid var(--accent); font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 600; letter-spacing: var(--ls-mono-label); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
@@ -189,23 +138,17 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
 </style>
 
 <script>
-  // Desktop menus: click or Enter toggles; hover opens after 120 ms (at once when another menu is
-  // already open) and closes as soon as the pointer leaves the menu and its rows; one open at a time;
-  // Escape closes and returns focus to the button; arrow keys move between rows; a click outside closes.
-  // The menus share one content area: opening sets its height to the menu's rows and plays the
-  // appear animation; switching slides the old rows out and the new rows in, by the buttons' order.
   import { watchLine, onLand, inverseBands } from '../lib/onpage';
   // Whether the page has been scrolled at all (html.is-scrolled): the header is clear until it has.
   const markScrolled = () => document.documentElement.classList.toggle('is-scrolled', window.scrollY > 8);
   window.addEventListener('scroll', markScrolled, { passive: true });
   markScrolled();
   const head = document.querySelector<HTMLElement>('.site-head')!;
-  const menuRoot = document.querySelector<HTMLElement>('.nav-menus')!;
   // The header's surface: inverse while a 1px line at its vertical centre is inside an inverted band,
-  // normal while a menu or the sheet is open (the content area keeps its own --bg and border).
+  // normal while the sheet is open.
   let over = false;
   const surface = () => {
-    const open = menuRoot.hasAttribute('data-state') || !(document.getElementById('navSheet')?.hidden ?? true);
+    const open = !(document.getElementById('navSheet')?.hidden ?? true);
     head.classList.toggle('surface-inverse', over && !open);
   };
   const bands = inverseBands();
@@ -213,93 +156,6 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
     const line = watchLine({ y: () => head.offsetHeight / 2, targets: bands, onChange: (hits) => { over = hits.length > 0; surface(); } });
     onLand(() => line.now());
   }
-
-  const hover = matchMedia('(hover: hover) and (min-width: 1024px)');
-  const menus = [...document.querySelectorAll<HTMLElement>('.nav-menu')].map((m) => {
-    const panel = m.querySelector<HTMLElement>('.nav-panel')!;
-    return { m, panel, btn: m.querySelector<HTMLButtonElement>('.nav-btn')!, list: panel.querySelector<HTMLElement>('.nav-panel-list')!, rows: [...panel.querySelectorAll<HTMLAnchorElement>('a')] };
-  });
-  const SWITCH_MS = 250; // the rows' slide (the height change, 200ms, ends inside it)
-  const OUT_MS = 150; // the area's leave
-  let current = -1; // the open menu's index, or -1
-  let hoverTimer = 0;
-  let tidyTimer = 0;
-  let closeTimer = 0;
-  const clearMotion = () => { menus.forEach((x) => x.panel.removeAttribute('data-motion')); menuRoot.removeAttribute('data-switch'); };
-  const openMenu = (i: number) => {
-    clearTimeout(hoverTimer);
-    if (i === current && menuRoot.dataset.state === 'open') return;
-    clearTimeout(tidyTimer);
-    clearTimeout(closeTimer);
-    clearMotion();
-    // A menu caught while the area is leaving opens afresh.
-    const prev = menuRoot.dataset.state === 'open' ? current : -1;
-    const next = menus[i];
-    // The rows' height plus the area's 6px padding and 1px border, top and bottom.
-    menuRoot.style.setProperty('--nav-h', `${next.list.offsetHeight + 14}px`);
-    if (prev === -1) {
-      next.panel.dataset.motion = 'in';
-    } else {
-      menuRoot.dataset.switch = '';
-      menus[prev].panel.dataset.motion = i > prev ? 'to-left' : 'to-right';
-      next.panel.dataset.motion = i > prev ? 'from-right' : 'from-left';
-    }
-    menus.forEach((x, k) => { x.panel.dataset.state = k === i ? 'open' : 'closed'; x.btn.setAttribute('aria-expanded', String(k === i)); });
-    menuRoot.dataset.state = 'open';
-    current = i;
-    tidyTimer = window.setTimeout(clearMotion, SWITCH_MS);
-    surface();
-  };
-  const closeMenu = () => {
-    clearTimeout(hoverTimer);
-    if (current === -1 || menuRoot.dataset.state !== 'open') return;
-    clearTimeout(tidyTimer);
-    clearMotion();
-    menus[current].btn.setAttribute('aria-expanded', 'false');
-    menuRoot.dataset.state = 'closing';
-    closeTimer = window.setTimeout(() => {
-      menus.forEach((x) => (x.panel.dataset.state = 'closed'));
-      menuRoot.removeAttribute('data-state');
-      current = -1;
-      surface();
-    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : OUT_MS);
-  };
-  const isOpen = (i: number) => current === i && menuRoot.dataset.state === 'open';
-  menus.forEach(({ m, btn, rows }, i) => {
-    btn.addEventListener('click', () => (isOpen(i) ? closeMenu() : openMenu(i)));
-    btn.addEventListener('keydown', (e) => {
-      // Handled here only: stop the rows' own arrow handling from moving a second row.
-      if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); openMenu(i); rows[0]?.focus(); }
-      if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); openMenu(i); rows[rows.length - 1]?.focus(); }
-    });
-    m.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isOpen(i)) { e.preventDefault(); closeMenu(); btn.focus(); return; }
-      const r = rows.indexOf(document.activeElement as HTMLAnchorElement);
-      if (r === -1) return;
-      if (e.key === 'ArrowDown') { e.preventDefault(); rows[(r + 1) % rows.length].focus(); }
-      if (e.key === 'ArrowUp') { e.preventDefault(); rows[(r - 1 + rows.length) % rows.length].focus(); }
-      if (e.key === 'Home') { e.preventDefault(); rows[0].focus(); }
-      if (e.key === 'End') { e.preventDefault(); rows[rows.length - 1].focus(); }
-    });
-    m.addEventListener('focusout', (e) => { if (isOpen(i) && !m.contains(e.relatedTarget as Node)) closeMenu(); });
-    m.addEventListener('pointerenter', (e) => {
-      if (!hover.matches || e.pointerType === 'touch') return;
-      clearTimeout(hoverTimer);
-      if (menuRoot.dataset.state === 'open') openMenu(i);
-      else hoverTimer = window.setTimeout(() => openMenu(i), 120);
-    });
-    m.addEventListener('pointerleave', (e) => {
-      if (!hover.matches || e.pointerType === 'touch') return;
-      // Leaving for another menu is a switch, not a close: that menu's pointerenter, which fires
-      // after this, slides the rows across. Closing here first would make it open afresh instead.
-      const to = e.relatedTarget as Node | null;
-      if (to && menus.some((x) => x.m !== m && x.m.contains(to))) { clearTimeout(hoverTimer); return; }
-      closeMenu();
-    });
-  });
-  document.addEventListener('click', (e) => {
-    if (!(e.target as Element).closest('.nav-menu')) closeMenu();
-  });
 
   // Mobile menu: everything at once, under the header. The header's button opens and closes it (its
   // label swaps between Menu and Close); it slides down from under the header and back up, and is

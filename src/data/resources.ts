@@ -9,3 +9,18 @@ export const resources = [
   { label: 'EF Protocol L1 roadmap', href: 'https://strawmap.org', description: 'strawmap.org' },
   { label: 'Forkcast', href: 'https://forkcast.org', description: "Summaries and agendas for Ethereum's core dev calls." },
 ];
+
+/** The repositories and papers as cards (LinkCards): what kind of thing each is, its name, a line
+ *  about it where the list has one (not a bare address), and the site it is on. The playlists are
+ *  left out: they are under Videos. */
+const KIND: [RegExp, string][] = [[/github\.com/, 'Repository'], [/\.pdf$/, 'Paper'], [/strawmap\.org/, 'Roadmap'], [/forkcast\.org/, 'Calls']];
+export const resourceCards = () =>
+  resources
+    .filter((r) => r.description !== 'YouTube playlist')
+    .map((r) => ({
+      label: KIND.find(([re]) => re.test(r.href))?.[1],
+      title: r.label.replace(/ \(paper\)$/, ''),
+      text: /^[\w.-]+\.[a-z]{2,}(\/\S*)?$/.test(r.description) ? undefined : r.description,
+      meta: new URL(r.href).hostname.replace(/^www\./, ''),
+      href: r.href,
+    }));

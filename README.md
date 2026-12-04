@@ -38,11 +38,11 @@ src/
 │   └── MeshNetwork      # Traveling node scanner (JS interval)
 ├── components/          # Reusable Astro components
 │   ├── BaseHead         # <head> meta, OG, fonts, structured data
-│   ├── Nav              # Top bar: three menus (Learn, Progress, Resources) with panels, "For you",
-│   │                    # and a full-screen sheet below 1024px; groups in src/config/site.ts
+│   ├── Nav              # Top bar: What is changing, Roadmap, Resources and the "What to do" button,
+│   │                    # and a full-screen sheet below 1024px; pages in src/config/site.ts
 │   ├── ThemeToggle      # Dark/light theme toggle
 │   ├── SideNav          # Fixed left section indicators (desktop)
-│   ├── Footer           # Sitemap (the three menus and For you), then external links
+│   ├── Footer           # Sitemap (every page, in three columns), then external links
 │   ├── SectionLabel     # Mono uppercase section label
 │   ├── FadeIn           # Scroll fade-in wrapper
 │   ├── FaqItem          # Accordion FAQ item
@@ -75,9 +75,9 @@ src/
 │   ├── updates.astro    # Official announcements (EF blog feed), record since 7 Sep 2026, trade-offs
 │   ├── events.astro     # Cambridge workshop, calls and talks
 │   ├── videos.astro     # Featured video, playlists, Cambridge recordings
-│   ├── library.astro    # Resource links, brief index, get involved, sources last verified
+│   ├── library.astro    # Brief index, repositories and papers, sources last verified
 │   ├── record.astro     # Redirects to /updates/
-│   ├── resources.astro  # Redirects to /library/
+│   ├── resources.astro  # Events, documents and videos on one page
 │   ├── faq.astro        # Six PQAI answers + the fourteen original answers
 │   ├── cambridge.astro  # Workshop archive
 │   └── 404.astro
@@ -126,8 +126,8 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 | `/cambridge/` | Progress / Events (archive) | Workshop archive |
 
 Old homepage anchors (`/#overview`, `/#layers`, `/#roadmap`, `/#resources`, `/#faq`) redirect to
-these pages, as do `/#brief-<id>` and `/#gate-<id>`. `/record/` and `/resources/` 301 to `/updates/` and
-`/library/` (netlify.toml), keeping the fragment; `/resources/#events` goes to `/events/`.
+these pages, as do `/#brief-<id>` and `/#gate-<id>`. `/record/` 301s to `/updates/`
+(netlify.toml), keeping the fragment.
 
 Deep links: `/library/#brief-<id>` opens a brief; `/roadmap/#gate-<id>` selects a gate.
 

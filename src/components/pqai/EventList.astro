@@ -1,9 +1,12 @@
 ---
+// Events and calls as the roadmap's dates are set (the shared dated list, .dl in global.css): when it
+// is and its state on the left, the event (its name as a link, then a line about it) in the middle,
+// its links and its brief on the right.
 import BriefChip from './BriefChip.astro';
 import LinkChip from './LinkChip.astro';
 import WhenState from './WhenState.astro';
 import { ordered, BUILD_NOW, type PqEvent } from '../../lib/pqai';
-import { nextIndex, timeAttrs } from '../../lib/event-time';
+import { nextIndex, timeAttrs, timeState } from '../../lib/event-time';
 // `next`: mark the earliest item still to come as "Next" (the upcoming list).
 interface Props { entries?: PqEvent[]; next?: boolean }
 const events = Astro.props.entries ?? (await ordered('events'));
@@ -12,22 +15,26 @@ const nx = Astro.props.next ? nextIndex(events.map((e) => e.data), BUILD_NOW) : 
 const own = (u: string) => u.replace(/^https:\/\/pq\.ethereum\.org(?=\/)/, '');
 const ext = (u: string) => !own(u).startsWith('/');
 ---
-<ul class="list-none border-t-2 border-text" data-when-group={Astro.props.next ? 'next' : undefined}>
-  {events.map((e, i) => (
-    <li {...timeAttrs(e.data, e.data.state)} class="grid gap-x-6 gap-y-2 py-5 border-b border-line md:grid-cols-[150px_90px_minmax(0,1fr)_auto] items-baseline fade-in">
- <span class="font-mono text-mono-label font-medium uppercase">{e.data.when}</span>
- <WhenState class="when-state font-mono text-mono-label uppercase text-text-secondary" item={e.data} base={e.data.state} next={i === nx} />
-      <div>
-        {e.data.forkcast
- ? <a href={e.data.forkcast} target="_blank" rel="noopener" class="font-body text-body font-semibold">{e.data.title}</a>
- : <a href={own(e.data.url)} target={ext(e.data.url) ? '_blank' : undefined} rel={ext(e.data.url) ? 'noopener' : undefined} class="font-body text-body font-semibold">{e.data.title}</a>}
- <p class="font-body text-small text-text-secondary mt-1">{e.data.text}</p>
-      </div>
-      <span class="flex flex-wrap gap-1.5">
-        {e.data.forkcast && <LinkChip href={e.data.forkcast} label="Forkcast" title={`${e.data.title} on Forkcast`} />}
-        {e.data.forkcast && <LinkChip href={e.data.url} label="Agenda" title={`${e.data.title}: agenda`} />}
-        <BriefChip id={e.data.ref} />
-      </span>
-    </li>
-  ))}
-</ul>
+<ol class="dl list-none" data-when-group={Astro.props.next ? 'next' : undefined}>
+  {events.map((e, i) => {
+    const href = e.data.forkcast ?? own(e.data.url);
+    const out = e.data.forkcast ? true : ext(e.data.url);
+    return (
+      <li {...timeAttrs(e.data, e.data.state)} data-when-now={timeState(e.data, BUILD_NOW)} class="dl-row fade-in">
+        <div class="dl-when">
+          <b class="font-mono text-mono-data font-medium">{e.data.when}</b>
+          <WhenState class="pq-claim dl-state" item={e.data} base={e.data.state} next={i === nx} />
+        </div>
+        <div class="dl-text">
+          <a href={href} target={out ? '_blank' : undefined} rel={out ? 'noopener' : undefined} class="font-body text-body font-medium no-underline pq-focus"><span class="link-draw">{e.data.title}</span></a>
+          <p class="font-body text-small text-text-secondary mt-1">{e.data.text}</p>
+        </div>
+        <span class="dl-ref">
+          {e.data.forkcast && <LinkChip href={e.data.forkcast} label="Forkcast" title={`${e.data.title} on Forkcast`} />}
+          {e.data.forkcast && <LinkChip href={e.data.url} label="Agenda" title={`${e.data.title}: agenda`} />}
+          <BriefChip id={e.data.ref} />
+        </span>
+      </li>
+    );
+  })}
+</ol>

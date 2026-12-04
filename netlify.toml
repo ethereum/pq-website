@@ -21,18 +21,6 @@
   status = 301
   force = true
 
-[[redirects]]
-  from = "/resources"
-  to = "/library/"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/resources/*"
-  to = "/library/"
-  status = 301
-  force = true
-
 # The explainers are hidden until the EF blog announces them (EXPLAINERS_ENABLED). Not forced: once
 # the pages are built again, Netlify serves them and these redirects stop applying.
 [[redirects]]
