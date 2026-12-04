@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Headings and titles: Playfair Display is set bold wherever it is used (the font-serif class). In
+   the base layer, so a weight utility on an element (font-normal on the two wordmarks) still wins. */
+@layer base { .font-serif { font-weight: 700; } }
+
 /* Self-hosted fonts (latin subset, SIL Open Font Licence) so pages render offline */
 @font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/ibm-plex-mono-400.woff2') format('woff2'); }
 @font-face { font-family: 'IBM Plex Mono'; font-style: italic; font-weight: 400; font-display: swap; src: url('/fonts/ibm-plex-mono-400-italic.woff2') format('woff2'); }
@@ -9,8 +13,8 @@
 @font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/ibm-plex-mono-600.woff2') format('woff2'); }
 @font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('/fonts/playfair-display-var.woff2') format('woff2'); }
 @font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400 900; font-display: swap; src: url('/fonts/playfair-display-italic-var.woff2') format('woff2'); }
-@font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 200 900; font-display: swap; src: url('/fonts/source-serif-4-var.woff2') format('woff2'); }
-@font-face { font-family: 'Source Serif 4'; font-style: italic; font-weight: 200 900; font-display: swap; src: url('/fonts/source-serif-4-italic-var.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Sans'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/instrument-sans-var.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Sans'; font-style: italic; font-weight: 400 700; font-display: swap; src: url('/fonts/instrument-sans-italic-var.woff2') format('woff2'); }
 
 /* Type scale (docs/content-style.md, "Type"). Fluid sizes run linearly from 390px to 1440px wide.
    Floors: no text below 12px, no serif text below 16px. Tailwind: text-display ... text-mono-label. */
@@ -21,9 +25,9 @@
   --fs-h1: clamp(40px, calc(31.09px + 2.2857vw), 64px); --lh-h1: 1.1;
   --fs-h2: clamp(32px, calc(26.06px + 1.5238vw), 48px); --lh-h2: 1.15;
   --fs-h3: clamp(24px, calc(22.51px + 0.381vw), 28px); --lh-h3: 1.25;
-  --fs-lead: clamp(20px, calc(19.26px + 0.1905vw), 22px); --lh-lead: 1.55;
+  --fs-lead: clamp(20px, calc(19.26px + 0.1905vw), 22px); --lh-lead: 1.5;
   --fs-body: 18px; --lh-body: 1.65;
-  --fs-small: 16px; --lh-small: 1.55;
+  --fs-small: 16px; --lh-small: 1.5;
   --fs-mono-data: 13px; --lh-mono-data: 1.5;
   --fs-mono-label: 12px; --lh-mono-label: 1.5; --ls-mono-label: 0.1em;
 }
@@ -62,8 +66,8 @@ html {
 body {
   background-color: var(--bg);
   color: var(--text);
-  font-family: 'Source Serif 4', 'Georgia', serif;
-  line-height: 1.7;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
@@ -157,7 +161,7 @@ html:not([data-theme]) .icon-moon { display: block; }
 /* Blog prose styles */
 .prose h1, .prose h2, .prose h3 {
   font-family: 'Playfair Display', 'Georgia', serif;
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 .prose h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); margin-top: 48px; margin-bottom: 16px; }
@@ -450,7 +454,7 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-family: 'Source Serif 4', 'Georgia', serif;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
   font-size: var(--fs-small);
   line-height: var(--lh-small);
   text-decoration: none;

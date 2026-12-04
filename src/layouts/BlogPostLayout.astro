@@ -59,7 +59,7 @@ const articleSchema = {
       <article>
         <header class="mb-16 fade-in">
  <time datetime={frontmatter.date} class="font-mono text-mono-label font-medium uppercase text-text-secondary mb-3 block">{formattedDate}</time>
- <h1 class="font-serif text-h1 font-normal mb-6">{frontmatter.title}</h1>
+ <h1 class="font-serif text-h1 mb-6">{frontmatter.title}</h1>
           <div class="flex gap-3 flex-wrap">
             {frontmatter.tags.map(tag => (
  <span class="font-mono text-mono-label font-medium uppercase text-text-secondary border border-line px-2.5 py-1">{tag}</span>

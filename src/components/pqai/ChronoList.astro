@@ -21,7 +21,7 @@ const { C } = await pqai();
       <a href={post.url} target="_blank" rel="noopener" class="grid grid-cols-[72px_16px_minmax(0,1fr)] md:grid-cols-[120px_16px_minmax(0,1fr)] gap-x-4 items-baseline py-4 no-underline group">
  <span class="font-mono text-mono-label font-medium uppercase">{fmtDate(post.date).replace(/ \d{4}$/, '')}</span>
         <span aria-hidden="true" class="text-text-secondary">&nearr;</span>
- <span class="font-body-serif text-body font-semibold group-hover:underline underline-offset-4"><span class="sr-only">Official announcement: </span><span data-work-title>{post.title}</span></span>
+ <span class="font-body text-body font-semibold group-hover:underline underline-offset-4"><span class="sr-only">Official announcement: </span><span data-work-title>{post.title}</span></span>
       </a>
     </li>
   )}
@@ -30,7 +30,7 @@ const { C } = await pqai();
       <a href={`/updates/#${c.id}`} class="grid grid-cols-[72px_16px_minmax(0,1fr)] md:grid-cols-[120px_16px_minmax(0,1fr)] gap-x-4 items-baseline py-4 no-underline group">
  <span class="font-mono text-mono-label font-medium uppercase">{c.data.label}</span>
         <span class="translate-y-[2px]" title={C[c.data.claim].label}><ClaimMark claim={c.data.claim} /><span class="sr-only">{C[c.data.claim].label}:</span></span>
- <span class="font-body-serif text-body font-semibold group-hover:underline underline-offset-4">{c.data.title}</span>
+ <span class="font-body text-body font-semibold group-hover:underline underline-offset-4">{c.data.title}</span>
       </a>
     </li>
   ))}
@@ -42,8 +42,8 @@ const { C } = await pqai();
  <div class="font-mono text-mono-label font-medium uppercase">{c.data.label}{c.data.future && <WhenState class="block text-text-secondary text-mono-label mt-1" item={c.data} base="Scheduled" />}</div>
       <div>
         <ClaimTag claim={c.data.claim} label={c.data.tag} title={c.data.tag ? C[c.data.claim].label : undefined} />
- <h3 class="font-body-serif text-lead font-semibold mt-2 mb-2">{c.data.title}</h3>
- <p class="font-body-serif text-body text-text-secondary">{c.data.text}</p>
+ <h3 class="font-body text-lead font-semibold mt-2 mb-2">{c.data.title}</h3>
+ <p class="font-body text-body text-text-secondary">{c.data.text}</p>
       </div>
       <div class="flex flex-wrap gap-1.5 content-start">
         {c.data.refs.map((id) => <BriefChip id={id} />)}

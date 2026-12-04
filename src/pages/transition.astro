@@ -100,7 +100,7 @@ const sections = [
        under a row of labels; stacked below, each part under its own label. -->
   <section class="sec" id="changes" aria-labelledby="h-changes">
     <div class="wrap">
-      <h2 id="h-changes" class="font-serif font-normal text-h2 text-balance sp-head fade-in">Summary</h2>
+      <h2 id="h-changes" class="font-serif text-h2 text-balance sp-head fade-in">Summary</h2>
       <!-- A card per layer, four across from 1024px: its drawing, still, as a small mark, its name over
            its plan, and its next upgrade (the first step on its roadmap) under a rule at the foot. -->
       <ol class="tr-plans tr-plans-next tr-plans-a list-none fade-in">
@@ -109,8 +109,8 @@ const sections = [
             <span class="tr-plan-more font-mono text-mono-label font-medium uppercase" aria-hidden="true">Learn more<Fragment set:html={icon('arrow-right', { size: 16, class: 'tr-plan-down' })} /></span>
             <div class="lyr-fig tr-plan-fig" data-fine="0.6" aria-hidden="true"><IsoFigure name={FIGURE[c.id as keyof typeof FIGURE]} still size="S" anchor="start" /></div>
             <div class="tr-plan-text">
-              <h3 class="font-serif font-normal"><a href={`#layer4-${c.id}`} class="link-draw pq-focus no-underline">{NAMES[c.id]}</a></h3>
-              <p class="font-body-serif text-small">{PLAN_ALONE[c.id]}</p>
+              <h3 class="font-serif"><a href={`#layer4-${c.id}`} class="link-draw pq-focus no-underline">{NAMES[c.id]}</a></h3>
+              <p class="font-body text-small">{PLAN_ALONE[c.id]}</p>
               <div class="tr-plan-next">
                 <span class="pq-label">{c.path ? 'Next upgrade' : 'Continuous'}</span>
                 <span class:list={['font-mono text-mono-data', { 'text-text-secondary': !c.path }]}>{c.path ? c.path[0].replace('(H*)', '(Hegotá)') : 'Not tied to any fork'}</span>
@@ -126,9 +126,9 @@ const sections = [
   <section class="sec" id="layers" aria-labelledby="h-layers">
     <div class="wrap">
       <div class="tr-layers-head grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 lg:items-end sp-head">
-        <h2 id="h-layers" class="col-span-12 lg:col-span-5 font-serif font-normal text-h2 text-balance fade-in">Protocol layers</h2>
+        <h2 id="h-layers" class="col-span-12 lg:col-span-5 font-serif text-h2 text-balance fade-in">Protocol layers</h2>
         <div class="col-span-12 lg:col-span-7 fade-in">
-          <p class="font-body-serif text-body">{LAYERS_INTRO}</p>
+          <p class="font-body text-body">{LAYERS_INTRO}</p>
           <a href="https://strawmap.org" target="_blank" rel="noopener" class="tr-layers-map pq-link body"><span>View full roadmap</span><Fragment set:html={icon('arrow-up-right', { size: 16, class: 'tr-go' })} /></a>
         </div>
       </div>
@@ -169,15 +169,15 @@ const sections = [
   <!-- WHY NOW: the overview's text, after the layers. -->
   <section class="sec" id="why" aria-labelledby="h-why">
     <div class="wrap grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6">
-      <h2 id="h-why" class="col-span-12 lg:col-span-4 font-serif font-normal text-h2 text-balance fade-in">Why now</h2>
+      <h2 id="h-why" class="col-span-12 lg:col-span-4 font-serif text-h2 text-balance fade-in">Why now</h2>
       <div class="col-span-12 lg:col-span-8 fade-in">
         <!-- Shows the first paragraph and opens for the rest (the button under it). -->
         <div class="tr-ov" data-more>
-          <p class="font-body-serif text-body">{OVERVIEW[0]}</p>
+          <p class="font-body text-body">{OVERVIEW[0]}</p>
           <div class="tr-ov-rest" id="why-rest">
             <div class="tr-ov-inner">
-              {OVERVIEW.slice(1).map((p) => <p class="font-body-serif text-body">{typeof p === 'string' ? p : aiThreat.text}</p>)}
-              <p class="font-body-serif text-small italic text-text-secondary">{OVERVIEW_NOTE}</p>
+              {OVERVIEW.slice(1).map((p) => <p class="font-body text-body">{typeof p === 'string' ? p : aiThreat.text}</p>)}
+              <p class="font-body text-small italic text-text-secondary">{OVERVIEW_NOTE}</p>
             </div>
           </div>
           <button type="button" class="tr-ov-btn font-mono text-mono-label font-medium uppercase" aria-expanded="false" aria-controls="why-rest"><span class="tr-ov-lbl"><span class="o">Read more</span><span class="c">Read less</span></span><Fragment set:html={icon('chevron-down', { size: 20, class: 'tr-ov-chev' })} /></button>
@@ -189,8 +189,8 @@ const sections = [
   <!-- WHAT IT WILL COST -->
   <section class="sec" id="cost" aria-labelledby="h-cost">
     <div class="wrap beside">
-      <h2 id="h-cost" class="font-serif font-normal text-h2 text-balance mb-6 fade-in">What it will cost</h2>
-      <div class="measure font-body-serif text-body fade-in">
+      <h2 id="h-cost" class="font-serif text-h2 text-balance mb-6 fade-in">What it will cost</h2>
+      <div class="measure font-body text-body fade-in">
         <p class="mb-6">The change touches every layer of the protocol and the ecosystem, and some features will have to wait.</p>
         <p>Tooling built around BLS needs rework, and contracts that assume today's cryptography need updates. Wallets, multisigs and staking pools need serious changes. A signature grows from under 100 bytes today to 2,404 bytes or more, so hardware requirements need close watching to keep home nodes viable.</p>
       </div>
@@ -213,10 +213,10 @@ const sections = [
   <section class="sec" id="map" aria-labelledby="h-map">
     <div class="wrap">
       <div class="grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 lg:items-end sp-head">
-        <h2 id="h-map" class="col-span-12 lg:col-span-5 font-serif font-normal text-h2 text-balance fade-in">Where the work stands</h2>
+        <h2 id="h-map" class="col-span-12 lg:col-span-5 font-serif text-h2 text-balance fade-in">Where the work stands</h2>
         <!-- What the table holds, then the date it was last checked. -->
         <div class="col-span-12 lg:col-span-7 fade-in">
-          <p class="font-body-serif text-body">The work on record for each layer, from what is live and in scope for Hegotá to what is drafted, still early, or yet to be proven.</p>
+          <p class="font-body text-body">The work on record for each layer, from what is live and in scope for Hegotá to what is drafted, still early, or yet to be proven.</p>
           <p class="tr-updated pq-label">Last updated {fmtDate(research.checked, 'long')}</p>
         </div>
       </div>
@@ -230,7 +230,7 @@ const sections = [
   <!-- CLOSING ACTION: the routing button and where to go next, as the homepage closes. -->
   <section class="sec" id="next" aria-labelledby="h-next">
     <div class="wrap fade-in">
-      <h2 id="h-next" class="font-serif font-normal text-h2 mb-8">Find what this means for you</h2>
+      <h2 id="h-next" class="font-serif text-h2 mb-8">Find what this means for you</h2>
       <div class="tr-cta">
         <a href="/for-you/" class="pq-btn lg accent">What can I do?</a>
         <a href="/roadmap/" class="pq-btn lg">View roadmap</a>

@@ -180,9 +180,9 @@ const definedTermSetSchema = {
   <section class="hero wrap" id="start">
     <div class="hero-head" data-hero-world style={fieldShape}>
       <div class="hero-copy">
-        <h1 class="hero-title font-serif font-normal"><span class="hero-w" style="--i:0">Ethereum</span> <span class="hero-w" style="--i:1">is</span> <span class="hero-w" style="--i:2">safe</span> <br class="hero-br-4" /><span class="hero-w" style="--i:3">from</span> <span class="hero-w" style="--i:4">AI</span> <span class="hero-w" style="--i:5">&amp;</span> <span class="hero-w" style="--i:6">quantum</span> <br class="hero-br-4" /><span class="hero-w" style="--i:7">computers</span> <span class="hero-w" style="--i:8">today</span></h1>
+        <h1 class="hero-title font-serif"><span class="hero-w" style="--i:0">Ethereum</span> <span class="hero-w" style="--i:1">is</span> <span class="hero-w" style="--i:2">safe</span> <br class="hero-br-4" /><span class="hero-w" style="--i:3">from</span> <span class="hero-w" style="--i:4">AI</span> <span class="hero-w" style="--i:5">&amp;</span> <span class="hero-w" style="--i:6">quantum</span> <br class="hero-br-4" /><span class="hero-w" style="--i:7">computers</span> <span class="hero-w" style="--i:8">today</span></h1>
         <div class="hero-sub">
-          <p class="hero-plan font-serif font-normal text-h3"><span class="hero-l">It's upgrading its cryptography</span> <br class="hero-plan-br" /><span class="hero-l">to stay that way.</span></p>
+          <p class="hero-plan font-serif text-h3"><span class="hero-l">It's upgrading its cryptography</span> <br class="hero-plan-br" /><span class="hero-l">to stay that way.</span></p>
           <div class="cta-row">
             <a href="/for-you/" class="pq-btn lg accent">What can I do?</a>
             <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
@@ -196,18 +196,18 @@ const definedTermSetSchema = {
       <div>
         <dt class="pq-label">Today</dt>
         <dd class="hero-fact font-serif">Safe</dd>
-        <dd class="font-body-serif text-small text-text-secondary">No quantum computer known today can break Ethereum's signatures.</dd>
+        <dd class="font-body text-small text-text-secondary">No quantum computer known today can break Ethereum's signatures.</dd>
       </div>
       <div>
         <dt class="pq-label">Target</dt>
         <dd class="hero-fact font-serif">{monthYear(targetDate.date)}</dd>
-        <dd class="font-body-serif text-small text-text-secondary">An ambitious target, and an achievable one.</dd>
+        <dd class="font-body text-small text-text-secondary">An ambitious target, and an achievable one.</dd>
       </div>
       {nextDate && (
         <div>
           <dt class="pq-label">Next milestone</dt>
           <dd class="hero-fact font-serif">{monthYear(nextDate.date)}</dd>
-          <dd class="font-body-serif text-small text-text-secondary">{nextDate.label}.</dd>
+          <dd class="font-body text-small text-text-secondary">{nextDate.label}.</dd>
         </div>
       )}
     </dl>
@@ -227,10 +227,10 @@ const definedTermSetSchema = {
   <section class="sec" id="what-to-do" aria-labelledby="h-what-to-do">
     <div class="wrap">
       <div class="grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 lg:items-end sp-head">
-        <h2 id="h-what-to-do" class="col-span-12 lg:col-span-5 font-serif font-normal text-h2 fade-in">Do I need to do anything?</h2>
+        <h2 id="h-what-to-do" class="col-span-12 lg:col-span-5 font-serif text-h2 fade-in">Do I need to do anything?</h2>
         <div class="col-span-12 lg:col-span-7 fade-in" id="holding-eth">
-          <p class="font-serif font-normal text-h3">Holding ETH? There's nothing to do today.</p>
-          <p class="holder-warn font-body-serif text-body">Ignore anyone asking you to “migrate” or “register” your wallet keys.</p>
+          <p class="font-serif text-h3">Holding ETH? There's nothing to do today.</p>
+          <p class="holder-warn font-body text-body">Ignore anyone asking you to “migrate” or “register” your wallet keys.</p>
         </div>
       </div>
       <WhatToDo />
@@ -241,9 +241,9 @@ const definedTermSetSchema = {
   <!-- WHERE EACH LAYER STANDS (takes in "At a glance" and "What is already moving") -->
   <section class="sec" id="status" aria-labelledby="h-status">
     <div class="wrap">
-      <h2 id="h-status" class="font-serif font-normal text-h2 sp-head fade-in">Where each layer stands</h2>
+      <h2 id="h-status" class="font-serif text-h2 sp-head fade-in">Where each layer stands</h2>
       <LayerBoard />
-      <p class="still-open font-body-serif text-body fade-in"><a href={stillOpen.href} class="link-draw pq-focus">{openLead}</a>{openRest}</p>
+      <p class="still-open font-body text-body fade-in"><a href={stillOpen.href} class="link-draw pq-focus">{openLead}</a>{openRest}</p>
     </div>
   </section>
 
@@ -254,11 +254,11 @@ const definedTermSetSchema = {
   <section class="sec" id="before" aria-labelledby="h-before">
     <div class="wrap grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-12 items-start fade-in">
       <div class="col-span-12 md:col-span-5 lg:col-span-7">
-        <h2 id="h-before" class="font-serif font-normal text-h2 mb-6">We've done this before</h2>
-        <div class="font-body-serif text-body">
+        <h2 id="h-before" class="font-serif text-h2 mb-6">We've done this before</h2>
+        <div class="font-body text-body">
           <p>On 15 September 2022, Ethereum replaced its consensus engine while the chain stayed live, with no downtime and no lost funds. The same open process, with many independent teams working in public, is now upgrading Ethereum's cryptography.</p>
         </div>
-        <p class="closing-line font-serif font-normal"><span>The Merge changed Ethereum's engine mid-flight.</span> <span>This time, we'll change the locks.</span></p>
+        <p class="closing-line font-serif"><span>The Merge changed Ethereum's engine mid-flight.</span> <span>This time, we'll change the locks.</span></p>
       </div>
       <div class="col-span-12 md:col-span-7 lg:col-span-5 stick">
         <IsoFigure name="inflight" />
@@ -270,7 +270,7 @@ const definedTermSetSchema = {
   <!-- LATEST: three dated entries, each with its kind in words -->
   <section class="sec" id="latest" aria-labelledby="h-latest">
     <div class="wrap grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-8">
-      <h2 id="h-latest" class="col-span-12 lg:col-span-4 font-serif font-normal text-h2 fade-in">Latest</h2>
+      <h2 id="h-latest" class="col-span-12 lg:col-span-4 font-serif text-h2 fade-in">Latest</h2>
       <div class="col-span-12 lg:col-span-8">
         <ol class="list-none sm:border-t border-text">
           {latest.map((c) => (
@@ -280,7 +280,7 @@ const definedTermSetSchema = {
                   <span class="font-mono text-mono-data">{fmtDate(c.data.date)}</span>
                   <span class="font-mono text-mono-label font-medium uppercase text-text-secondary">{C[c.data.claim].label}</span>
                 </span>
-                <span class="font-body-serif text-body font-semibold"><span class="link-draw">{c.data.title}</span></span>
+                <span class="font-body text-body font-semibold"><span class="link-draw">{c.data.title}</span></span>
               </a>
             </li>
           ))}
@@ -293,7 +293,7 @@ const definedTermSetSchema = {
   <!-- CLOSING ACTION: the routing button again, and the ways to follow the work. -->
   <section class="sec" id="next" aria-labelledby="h-next">
     <div class="wrap fade-in">
-      <h2 id="h-next" class="font-serif font-normal text-h2 mb-8">Find what this means for you</h2>
+      <h2 id="h-next" class="font-serif text-h2 mb-8">Find what this means for you</h2>
       <div class="cta-row">
         <a href="/for-you/" class="pq-btn lg accent">What can I do?</a>
         <a href="/updates/" class="pq-btn lg">Follow the updates</a>

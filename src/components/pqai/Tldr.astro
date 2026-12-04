@@ -15,7 +15,7 @@ const items = (await getCollection('tldr')).sort((a, b) => a.data.order - b.data
  <h3 class="font-mono text-mono-label font-medium uppercase text-text-secondary pt-1.5">{t.data.heading}</h3>
       <div>
  <p class="font-serif text-h3 mb-2">{t.data.statement}</p>
- <p class="font-body-serif text-body text-text-secondary mb-3">{t.data.text}</p>
+ <p class="font-body text-body text-text-secondary mb-3">{t.data.text}</p>
         {t.data.ref && <p class="mb-3"><BriefChip id={t.data.ref} /></p>}
  <a href={t.data.href} class="font-mono text-mono-label uppercase underline underline-offset-4">{t.data.linkLabel} &rarr;</a>
       </div>

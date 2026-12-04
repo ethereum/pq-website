@@ -89,21 +89,24 @@ One scale for the whole site. Each token is a CSS custom property in `src/styles
 to 1440px wide. Use a token, never a hard-coded size: in markup, in component styles and in figure
 readouts.
 
+Playfair Display is set bold (700) wherever it is used; the two wordmarks (the homepage's name band
+and the footer's sign-off) stay at regular weight.
+
 | Token | Font | Size | Line height | Use |
 | --- | --- | --- | --- | --- |
-| hero | Playfair Display | 38px → 88px | 1.05 | The home hero headline only: one sentence, balanced over two or three lines |
+| hero | Playfair Display | 30px → 88px | 1.05 | The home hero headline only: one sentence, balanced over two or three lines |
 | display | Playfair Display | 52px → 88px | 1.0 | Large numerals |
 | h1 | Playfair Display | 40px → 64px | 1.1 | Page titles |
 | h2 | Playfair Display | 32px → 48px | 1.15 | Section headings |
 | h3 | Playfair Display | 24px → 28px | 1.25 | Card, layer and role headlines |
-| lead | Source Serif 4 | 20px → 22px | 1.55 | Leads and statements |
-| body | Source Serif 4 | 18px | 1.65 | Running text |
-| small | Source Serif 4 | 16px | 1.55 | Timeline labels, list and table text, notes, footer descriptions |
+| lead | Instrument Sans | 20px → 22px | 1.5 | Leads and statements |
+| body | Instrument Sans | 18px | 1.65 | Running text |
+| small | Instrument Sans | 16px | 1.5 | Timeline labels, list and table text, notes, footer descriptions |
 | mono-data | IBM Plex Mono | 13px | 1.5 | Dates, chips, repository names (tabular numbers) |
 | mono-label | IBM Plex Mono | 12px | 1.5 | Uppercase, letter-spacing 0.1em: nav, section labels, table headers, status marks, buttons, figure readouts |
 
-Floors: no text below 12px anywhere, and no serif text below 16px. A test scans every page at 390, 1024
-and 1440 and fails on visible text below either floor (text inside SVG drawings and visually hidden
+Floor: no text below 12px anywhere. A test scans every page at 390, 1024
+and 1440 and fails on visible text below it (text inside SVG drawings and visually hidden
 text excepted). When a layout gets tight, fix the wrapping or the layout; don't shrink the text.
 
 ## What the lint checks

@@ -61,8 +61,8 @@ const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.as
     <div class="grid grid-cols-12 gap-x-8 gap-y-8 items-center fade-in">
       <div class="col-span-12 lg:col-span-7 min-w-0">
  <p class="font-mono text-mono-label uppercase text-text-secondary mb-5"><a href="/learn/" class="no-underline hover:underline">Learn / Explainers</a></p>
-        <h1 class="ex-title font-serif font-normal leading-[0.98] tracking-[-0.02em] mb-6">{d.title}</h1>
- <p class="font-body-serif text-lead measure">{d.statement}</p>
+        <h1 class="ex-title font-serif leading-[0.98] tracking-[-0.02em] mb-6">{d.title}</h1>
+ <p class="font-body text-lead measure">{d.statement}</p>
  <p class="font-mono text-mono-label uppercase text-text-secondary mt-6">
           <span class="border border-text text-text px-1.5 py-px mr-2">{d.status}</span>
           {d.author && <span class="mr-2">By {d.author} ·</span>}
@@ -78,17 +78,17 @@ const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.as
     <div class="grid grid-cols-12 gap-x-8 gap-y-6 border-t border-line pt-6 mb-4">
       <div class="col-span-12 md:col-span-6">
         <p class="pq-label mb-2">You need</p>
- <p class="font-body-serif text-body !mb-0">{d.need}</p>
+ <p class="font-body text-body !mb-0">{d.need}</p>
       </div>
       <div class="col-span-12 md:col-span-6">
         <p class="pq-label mb-2">You will learn</p>
- <p class="font-body-serif text-body !mb-0">{d.learn}</p>
+ <p class="font-body text-body !mb-0">{d.learn}</p>
       </div>
     </div>
 
     <nav aria-label="Sections" class="mb-4 lg:hidden">
       <p class="pq-label mb-2">Sections</p>
- <ol class="!list-none !pl-0 grid gap-1 font-body-serif text-body">
+ <ol class="!list-none !pl-0 grid gap-1 font-body text-body">
  {sections.map((s) => <li class="grid grid-cols-[2rem_minmax(0,1fr)]"><span class="font-mono text-mono-data text-text-secondary">{s.n}</span><a href={`#${s.id}`}>{s.title}</a></li>)}
       </ol>
     </nav>
@@ -109,11 +109,11 @@ const Figures = figureScripts[`../../components/explainer/${entry.id}/Figures.as
       {posts.length ? (
         <ul class="!list-none !pl-0 grid gap-2">
           {posts.map((p) => (
- <li class="!block"><a href={p.url} target="_blank" rel="noopener" class="font-body-serif text-body font-semibold"><span data-work-title>{p.title}</span></a> <span class="font-mono text-mono-label uppercase text-text-secondary">{fmtDate(p.date)}, Ethereum Foundation blog</span></li>
+ <li class="!block"><a href={p.url} target="_blank" rel="noopener" class="font-body text-body font-semibold"><span data-work-title>{p.title}</span></a> <span class="font-mono text-mono-label uppercase text-text-secondary">{fmtDate(p.date)}, Ethereum Foundation blog</span></li>
           ))}
         </ul>
       ) : (
- <p class="font-body-serif text-body text-text-secondary !mb-0">None yet. When a PQAI post on the Ethereum Foundation blog covers this topic, this page will link to it.</p>
+ <p class="font-body text-body text-text-secondary !mb-0">None yet. When a PQAI post on the Ethereum Foundation blog covers this topic, this page will link to it.</p>
       )}
     </section>
 

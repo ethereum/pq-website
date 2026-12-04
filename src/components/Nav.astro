@@ -23,7 +23,7 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
 ---
 
 <nav class="site-head surface-swap wrap-pad sticky top-0 z-[100] bg-bg border-b border-line h-[var(--head-h)] max-lg:py-1 flex items-center gap-6" aria-label="Main">
- <a href="/" class="font-serif text-h3 font-normal no-underline text-text whitespace-nowrap" aria-current={activeNav === 'home' ? 'page' : undefined}>Mission PQAI</a>
+ <a href="/" class="font-serif text-h3 no-underline text-text whitespace-nowrap" aria-current={activeNav === 'home' ? 'page' : undefined}>Mission PQAI</a>
 
   <!-- Desktop menus -->
   <ul class="nav-menus relative hidden lg:flex list-none items-stretch self-stretch -mb-px ml-auto" role="list">
@@ -143,8 +143,8 @@ const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopen
   .nav-row .nav-ic { width: 20px; height: 20px; margin-top: calc((var(--fs-small) * var(--lh-small) - 20px) / 2); }
   .nav-row-text { display: grid; gap: 2px; min-width: 0; }
   /* A row's name at 16px (the small token) and its description at 14px. */
-  .nav-row-name { font-family: 'Source Serif 4', Georgia, serif; font-size: var(--fs-small); line-height: var(--lh-small); }
-  .nav-row-desc { font-family: 'Source Serif 4', Georgia, serif; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+  .nav-row-name { font-family: 'Instrument Sans', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); }
+  .nav-row-desc { font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
   .nav-here { width: 8px; height: 8px; background: currentColor; align-self: center; }
   /* Hover or focus inverts a row, icon included. */
   .nav-row:hover, .nav-row:focus-visible { background: var(--text); color: var(--bg); outline: none; }

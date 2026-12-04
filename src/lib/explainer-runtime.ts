@@ -17,7 +17,7 @@ const TOKENS = {
   fg: 'text', 'fg-2': 'text-secondary', muted: 'text-secondary', bg: 'bg', 'bg-2': 'bg', 'bg-3': 'bg',
   rule: 'line', grid: 'line', focus: 'text', dot: 'dot', line: 'line', text: 'text', 'text-secondary': 'text-secondary',
 };
-const FONTS = { sans: "'IBM Plex Mono', monospace", mono: "'IBM Plex Mono', monospace", serif: "'Source Serif 4', Georgia, serif" };
+const FONTS = { sans: "'IBM Plex Mono', monospace", mono: "'IBM Plex Mono', monospace", serif: "'Instrument Sans', system-ui, sans-serif" };
 const tok = name => FONTS[name] ?? css(TOKENS[name] ?? 'text');
 
 /** Treatment per meaning, e.g. { orange: { dash: [6, 4], fill: 'dots' }, green: { fill: 'inverted' } }. */

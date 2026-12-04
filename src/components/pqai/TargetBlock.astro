@@ -15,7 +15,7 @@ const facts = await ordered('target');
     {facts.map((f) => (
       <div>
  <dt class="font-mono text-mono-label font-medium uppercase text-text-secondary mb-1">{f.data.term}</dt>
- <dd class="font-body-serif text-body">{f.data.text}</dd>
+ <dd class="font-body text-body">{f.data.text}</dd>
         {f.data.refs.length > 0 && <dd class="mt-2 flex flex-wrap gap-3">{f.data.refs.map((id) => <BriefChip id={id} />)}</dd>}
       </div>
     ))}
