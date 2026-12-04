@@ -40,7 +40,7 @@ async function pages() {
   ];
   for (const g of NAV_GROUPS) {
     out.push('', `### ${g.label}`);
-    for (const it of g.items) out.push(`- [${it.label}](${abs(it.href)}): ${sum[it.id] ?? it.desc}`);
+    for (const it of g.items) if (it.id !== FOR_YOU.id) out.push(`- [${it.label}](${abs(it.href)}): ${sum[it.id] ?? it.desc}`);
   }
   return out.join('\n');
 }

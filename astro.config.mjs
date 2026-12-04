@@ -16,7 +16,7 @@ export default defineConfig({
     sitemap({
       // Explainer pages are drafts under review (noindex), so only the /learn/ index is listed, and only
       // while EXPLAINERS_ENABLED builds it (src/config/explainers.ts).
-      filter: (page) => !page.includes('/design') && !page.includes('/dev/') && !/\/(record|resources)\/$/.test(page) && !/\/learn\/.+\/$/.test(page),
+      filter: (page) => !page.includes('/design') && !page.includes('/dev/') && !/\/record\/$/.test(page) && !/\/learn\/.+\/$/.test(page),
     }),
     serviceWorker(),
   ],

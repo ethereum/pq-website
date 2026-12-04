@@ -10,6 +10,7 @@ import { ordered } from '../../lib/pqai';
 import { groupIcon, groupSprite, type GroupId } from '../../lib/group-icons';
 import { icon } from '../../lib/icons';
 import { GROUPS, URGENCY, URGENCIES, mostUrgent, urgencyMark } from '../../lib/reader-groups';
+import UrgencyKey from './UrgencyKey.astro';
 
 const personas = await ordered('personas');
 // Within a group, the most urgent roles first: act now, prepare, watch (then the order in personas.json).
@@ -38,16 +39,11 @@ const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.
     );
   })}
 </ul>
-<p class="wtd-key mt-8 font-body text-small text-text-secondary fade-in">
-  {URGENCIES.map((u) => (
-    <span class="inline-flex items-baseline gap-1.5 mr-5"><span class:list={['wtd-mark', `urg-${u}`]}><Fragment set:html={urgencyMark(u)} /></span><span><b class="font-medium text-text">{URGENCY[u].label}:</b> {URGENCY[u].note}.</span></span>
-  ))}
-</p>
+<UrgencyKey class="mt-8 fade-in" />
 
 <style>
   .wtd-mark { display: inline-flex; flex: none; transform: translateY(1px); color: var(--text); }
   .urg-act, .wtd-mark.urg-act { color: var(--accent); }
-  .wtd-key { max-width: none; }
   .wtd-card :global(.wtd-go) { flex: none; color: var(--text-secondary); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.12s linear; }
   .wtd-card:focus-visible :global(.wtd-go) { color: var(--text); transform: translateX(3px); }
   /* Hover only where there is a pointer that hovers: a tap leaves nothing stuck. */

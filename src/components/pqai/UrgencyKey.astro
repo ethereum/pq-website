@@ -1,0 +1,22 @@
+---
+// The key to the three statuses (Act now, Prepare, Follow), on /for-you/ and under the homepage's
+// "Do I need to do anything?": each status set as it is on a card (its mark and its name in mono
+// capitals, "Act now" in the accent), then what it means. Stacked below 1024px, in a row from there.
+import { URGENCY, URGENCIES, urgencyMark } from '../../lib/reader-groups';
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+---
+<p class:list={['urg-key font-body text-small text-text-secondary', cls]}>
+  {URGENCIES.map((u) => (
+    <span class="urg-key-item"><span class:list={['urg-key-tag font-mono text-mono-label font-medium uppercase', `urg-${u}`]}><Fragment set:html={urgencyMark(u)} />{URGENCY[u].label}</span><span>{URGENCY[u].note}</span></span>
+  ))}
+</p>
+
+<style>
+  .urg-key { display: flex; flex-direction: column; gap: 4px; max-width: none; margin-bottom: 0; }
+  .urg-key-item { display: inline-flex; align-items: baseline; gap: 10px; }
+  .urg-key-tag { display: inline-flex; align-items: baseline; gap: 6px; flex: none; white-space: nowrap; color: var(--text); }
+  .urg-key-tag :global(.urg-mark) { align-self: center; }
+  .urg-key-tag.urg-act { color: var(--accent); }
+  @media (min-width: 1024px) { .urg-key { flex-direction: row; flex-wrap: wrap; gap: 4px 28px; } }
+</style>

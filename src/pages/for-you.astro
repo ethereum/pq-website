@@ -17,6 +17,7 @@ import { ordered, pqai } from '../lib/pqai';
 import { groupIcon, groupSprite, type GroupId } from '../lib/group-icons';
 import { icon } from '../lib/icons';
 import { GROUPS, URGENCY, URGENCIES, urgencyMark } from '../lib/reader-groups';
+import UrgencyKey from '../components/pqai/UrgencyKey.astro';
 import { explainerLink } from '../config/explainers';
 
 const personas = await ordered('personas');
@@ -78,11 +79,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   <!-- ROLES: the key to the statuses, then the groups. -->
   <div id="roles">
     <div class="wrap">
-    <p class="fy-key font-body text-small text-text-secondary">
-      {URGENCIES.map((u) => (
-        <span class="fy-key-item"><span class:list={['fy-key-tag font-mono text-mono-label font-medium uppercase', `urg-${u}`]}><Fragment set:html={mark(u)} />{URGENCY[u].label}</span><span>{URGENCY[u].note}</span></span>
-      ))}
-    </p>
+    <UrgencyKey class="fy-key" />
     {groups.map((g) => (
       <section class="role-group" id={g.id} aria-labelledby={`h-${g.id}`} data-group-section={g.id}>
         <div class="fy-group-head">
@@ -177,14 +174,8 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
 
   /* The key to the three statuses and what each means, under the section bar: one to a line, and in
      one row from 1024px. It scrolls away with the page. */
-  .fy-key { display: flex; flex-direction: column; gap: 4px; max-width: none; margin: 0; padding-top: 24px; }
-  /* Each status is set as it is on a card: its mark and its name in mono capitals, "Act now" in the accent. */
-  .fy-key-item { display: inline-flex; align-items: baseline; gap: 10px; }
-  /* The tag's baseline is its name's, not its mark's, so the name and the words after it share one. */
-  .fy-key-tag { display: inline-flex; align-items: baseline; gap: 6px; flex: none; white-space: nowrap; color: var(--text); }
-  .fy-key-tag .urg-mark { align-self: center; }
-  .fy-key-tag.urg-act { color: var(--accent); }
-  @media (min-width: 1024px) { .fy-key { flex-direction: row; flex-wrap: wrap; gap: 4px 28px; padding-top: 32px; } }
+  .fy-key { padding-top: 24px; }
+  @media (min-width: 1024px) { .fy-key { padding-top: 32px; } }
   /* The tertiary button, a card's "Copy link": text with an icon, no border, in the secondary color
      until it is under the pointer. */
   .fy-tert { display: inline-flex; align-items: center; gap: 6px; padding: 7px 0; background: none; border: 0; color: var(--text-secondary); cursor: pointer; white-space: nowrap; transition: color 150ms ease-out; }
