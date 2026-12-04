@@ -6,9 +6,9 @@ const items = await ordered('settle');
 ---
 <div class="sp-group grid gap-6 md:grid-cols-[200px_minmax(0,1fr)] gap-x-10 fade-in">
  <h3 class="font-serif text-h3">{title}</h3>
-  <ul class="list-none grid gap-3">
+  <ul class="list-none grid">
     {items.map((s) => (
- <li class="font-body text-body"><a href={`/roadmap/#gate-${s.data.gate}`} class="no-underline border-b border-line hover:border-text">{s.data.text}</a></li>
+ <li><a href={`/roadmap/#gate-${s.data.gate}`} class="pq-link body"><span>{s.data.text}</span></a></li>
     ))}
   </ul>
 </div>

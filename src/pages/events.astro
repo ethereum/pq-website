@@ -1,40 +1,47 @@
 ---
+// Events and calls, set as the roadmap is: a serif heading opens each section, space alone separates
+// them, and the sections are in the section bar at every width. Upcoming and recurring first, then
+// past; the Cambridge workshop is in Past, linking to its page. A scheduled call whose time has passed
+// moves to Past at build time (Held with its outcome, or "Time passed; outcome not yet confirmed");
+// between builds the browser updates its state in place.
 import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
-import SectionHeader from '../components/pqai/SectionHeader.astro';
+import SectionBar from '../components/SectionBar.astro';
 import EventList from '../components/pqai/EventList.astro';
 import { ordered, BUILD_NOW } from '../lib/pqai';
 import { timeState } from '../lib/event-time';
 
 const events = await ordered('events');
-// Upcoming and recurring first, then past; the Cambridge workshop is in Past, linking to its page.
-// A scheduled call whose time has passed moves to Past at build time (Held with its outcome, or "Time
-// passed; outcome not yet confirmed"); between builds the browser updates its state in place.
 const gone = (e: (typeof events)[number]) => e.data.state === 'Held' || timeState(e.data, BUILD_NOW) !== 'upcoming';
 const upcoming = events.filter((e) => !gone(e));
 const past = events.filter(gone);
+const sections = [
+  { id: 'calls', label: 'Upcoming calls' },
+  { id: 'past', label: 'Past events' },
+];
 ---
 
 <MissionLayout
   title="Events | Mission PQAI | pq.ethereum.org"
   description="Post-quantum Ethereum events and public calls: the Cambridge research workshop, the Devcon keynote and the recurring breakouts."
   activeNav="events"
-  sections={[{ id: 'calls', label: 'Calls and talks' }]}
+  rail={false}
 >
-  <PageHeader page="events" compact />
+  <PageHeader page="events" />
 
-  <!-- CALLS AND TALKS -->
-  <section class="sec" id="calls" aria-labelledby="h-calls">
+  <SectionBar sections={sections} wide />
+
+  <section class="sec" id="calls" aria-labelledby="h-calls" data-page="plain">
     <div class="wrap">
-      <SectionHeader label="Calls and talks" title="Coming up first" id="h-calls">
-        <p>Each call links to its agenda thread on ethereum/pm or Ethereum Magicians, and to its Forkcast page where there is one.</p>
-      </SectionHeader>
- <h3 class="font-mono text-mono-label font-medium uppercase text-text-secondary mb-4 fade-in">Upcoming and recurring</h3>
+      <h2 id="h-calls" class="font-serif text-h2 text-balance sp-head fade-in">Upcoming calls</h2>
       <EventList entries={upcoming} next />
- <h3 class="font-mono text-mono-label font-medium uppercase text-text-secondary sp-group mb-4 fade-in">Past</h3>
-      <EventList entries={past} />
     </div>
   </section>
 
-  <hr />
+  <section class="sec" id="past" aria-labelledby="h-past">
+    <div class="wrap">
+      <h2 id="h-past" class="font-serif text-h2 text-balance sp-head fade-in">Past events</h2>
+      <EventList entries={past} />
+    </div>
+  </section>
 </MissionLayout>

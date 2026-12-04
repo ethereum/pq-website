@@ -1,117 +1,89 @@
 ---
+// The library, set as the roadmap and the Resources page are: a serif heading opens each section with
+// no label above it, space alone separates the sections, and the sections are in the section bar at
+// every width (no side rail). The index of briefs, then the repositories and papers as cards (the
+// playlists are on /videos/), then the log of when each source was last checked, closed until opened.
 import MissionLayout from '../layouts/MissionLayout.astro';
-import SectionLabel from '../components/SectionLabel.astro';
-import ResourceItem from '../components/ResourceItem.astro';
-import MeshNetwork from '../assets/svg/MeshNetwork.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
-import SectionHeader from '../components/pqai/SectionHeader.astro';
+import SectionBar from '../components/SectionBar.astro';
 import ResourceIndex from '../components/pqai/ResourceIndex.astro';
 import RecheckLog from '../components/pqai/RecheckLog.astro';
+import LinkCards from '../components/pqai/LinkCards.astro';
 import EndNote from '../components/pqai/EndNote.astro';
-import IsoFigure from '../components/iso/IsoFigure.astro';
-import { buildShelves } from '../figures/from-data';
-import { resources } from '../data/resources';
+import { resourceCards } from '../data/resources';
 import { pqai, fmtDate } from '../lib/pqai';
 
 const { resources: briefs, research } = await pqai();
-const shelvesFig = await buildShelves();
 const checked = fmtDate(research.checked, 'long');
+const sections = [
+  { id: 'index', label: 'Briefs' },
+  { id: 'resources', label: 'Repositories and papers' },
+  { id: 'sources', label: 'Sources' },
+];
 ---
 
 <MissionLayout
-  sectionBar
   title="Library | Mission PQAI | pq.ethereum.org"
   description={`Post-quantum Ethereum library: open-source repositories, papers, and a searchable index of ${briefs.length} dated briefs.`}
   activeNav="library"
-  sections={[
-    { id: 'index', label: 'The index' },
-    { id: 'resources', label: 'Resources' },
-    { id: 'sources', label: 'Sources' },
-  ]}
+  rail={false}
 >
   <script is:inline slot="head">
     // Events and calls moved to their own page.
     if (location.hash === '#events') location.replace('/events/');
   </script>
 
-  <PageHeader page="library" compact />
+  <PageHeader page="library" />
 
-  <!-- INDEX -->
+  <SectionBar sections={sections} wide />
+
+  <!-- BRIEFS: the searchable index -->
   <section class="sec" id="index" aria-labelledby="h-index">
     <div class="wrap">
-      <SectionHeader label="Briefs" title="The index" id="h-index" numeral={briefs.length} wide>
-        <p class="measure">{briefs.length} dated briefs, each with its sources. A brief keeps a document's own status apart from what the fork process has decided.</p>
-      </SectionHeader>
-      <!-- The shelves sit beside the search and filters: the claim filter lights the matching shelf. -->
-      <div class="fade-in"><ResourceIndex><div slot="aside" class="lib-shelves"><IsoFigure figure={shelvesFig} /></div></ResourceIndex></div>
-      <EndNote>Your saved briefs stay in this browser only. The site sends them nowhere, and clearing site data removes them.</EndNote>
+      <h2 id="h-index" class="font-serif text-h2 text-balance sp-head fade-in">{briefs.length} briefs</h2>
+      <div class="fade-in"><ResourceIndex /></div>
+      <EndNote class="not-italic">Your saved briefs stay in this browser only. The site sends them nowhere, and clearing site data removes them.</EndNote>
     </div>
   </section>
 
-  <hr />
-
-  <!-- RESOURCES (the YouTube playlists are on /videos/) -->
-  <section class="sec" id="resources">
+  <!-- REPOSITORIES AND PAPERS (the YouTube playlists are on /videos/) -->
+  <section class="sec" id="resources" aria-labelledby="h-resources">
     <div class="wrap">
-      <SectionLabel text="Resources" />
-      <MeshNetwork />
- <p class="font-body text-small italic text-text-secondary mb-[var(--sp-group)] fade-in">All post-quantum work is open source, built as public goods.</p>
-      <div class="fade-in">
-        {resources.filter((r) => r.description !== 'YouTube playlist').map(r => (
-          <ResourceItem label={r.label} href={r.href} description={r.description} />
-        ))}
-      </div>
+      <h2 id="h-resources" class="font-serif text-h2 text-balance sp-head fade-in">Repositories and papers</h2>
+      <LinkCards cards={resourceCards()} />
     </div>
   </section>
-
-  <hr />
-
-  <!-- GET INVOLVED: one line; the roles live on /for-you/ -->
-  <div class="wrap py-12">
- <p class="font-body text-body fade-in">Every gate on the roadmap is open work in public repositories, calls and threads. <a href="/for-you/" class="underline underline-offset-4">Find where you fit: What to do &rarr;</a></p>
-  </div>
-
-  <hr />
 
   <!-- SOURCES LAST VERIFIED (collapsed) -->
   <section class="sec" id="sources" aria-labelledby="h-sources">
     <div class="wrap">
- <p class="font-mono text-mono-label font-medium uppercase text-text-secondary mb-4 fade-in">Checked {checked}</p>
- <h2 id="h-sources" class="font-serif text-h2 mb-6 fade-in">Sources last verified</h2>
+      <h2 id="h-sources" class="font-serif text-h2 text-balance mb-6 fade-in">Sources last verified</h2>
+      <p class="pq-label mb-6 fade-in">Checked {checked}</p>
       <details class="pq-disclosure pq-disclosure-pm fade-in" id="sources-details">
- <summary class="font-mono text-mono-label font-medium uppercase"><span class="pm-closed">Show the log</span><span class="pm-open">Hide the log</span></summary>
+        <summary class="font-mono text-mono-label font-medium uppercase"><span class="pm-closed">Show the log</span><span class="pm-open">Hide the log</span></summary>
         <div class="mt-8">
- <p class="font-body text-body text-text-secondary measure mb-[var(--sp-group)]">Each row gives a claim, its source, the date it was last checked and its state. Unverified claims say so.</p>
+          <p class="font-body text-body text-text-secondary measure mb-[var(--sp-group)]">Each row gives a claim, its source, the date it was last checked and its state. Unverified claims say so.</p>
           <RecheckLog />
         </div>
       </details>
     </div>
   </section>
 
-  <hr />
-
-  <style>
-    /* 64px from the shelves to the next element: the grid gap is 32 when stacked, its margin 24 beside. */
-    .lib-shelves { max-width: 560px; margin-bottom: calc(var(--sp-figure) - 32px); }
-    @media (min-width: 1024px) { .lib-shelves { margin-bottom: calc(var(--sp-figure) - 24px); } }
-  </style>
-
   <script>
-    // The index's claim filter (ResourceIndex) lights the matching shelf; "Any" returns the figure.
-    const shelves = document.querySelector<HTMLElement>('.iso-fig[data-iso="shelves"]');
-    const claimFilter = document.getElementById('fClaim') as HTMLSelectElement | null;
-    const showClaim = () => shelves?.dispatchEvent(new CustomEvent('iso-state', { detail: claimFilter && claimFilter.value !== 'all' ? claimFilter.value : null }));
-    claimFilter?.addEventListener('change', showClaim);
-    claimFilter?.addEventListener('input', showClaim);
-    // If the figure first plays after a claim was chosen, return it to that claim's shelf.
-    if (shelves) new MutationObserver(() => { if (claimFilter && claimFilter.value !== 'all') showClaim(); }).observe(shelves, { attributes: true, attributeFilter: ['class'] });
-  </script>
-
-  <script>
-    // Opening #sources from a link or the side indicator expands the log.
+    // Opening #sources from a link or the section bar expands the log.
     const details = document.getElementById('sources-details') as HTMLDetailsElement | null;
     const openIfTarget = () => { if (details && location.hash === '#sources') details.open = true; };
     openIfTarget();
     window.addEventListener('hashchange', openIfTarget);
   </script>
 </MissionLayout>
+
+<style is:global>
+  /* The homepage's spacing on this page, as on /roadmap/: a section space of 96px at most, and on a
+     phone 16px body copy and a heading closer to its content. No rule above the footer: space alone. */
+  #main-content:has(> #sources) { --sp-section: clamp(64px, 7vw, 96px); }
+  @media (max-width: 639px) { #main-content:has(> #sources) { --sp-head: 40px; --fs-body: 16px; } }
+  #main-content:has(> #sources) + hr { display: none; }
+  /* From 1024px too, links to a section land below the nav and the section bar. */
+  @media (min-width: 1024px) { #main-content:has(> #sources) [id] { scroll-margin-top: 112px; } }
+</style>

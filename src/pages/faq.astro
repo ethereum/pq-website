@@ -1,6 +1,5 @@
 ---
 import MissionLayout from '../layouts/MissionLayout.astro';
-import SectionLabel from '../components/SectionLabel.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import FaqItem from '../components/FaqItem.astro';
 import FaqCategory from '../components/FaqCategory.astro';
@@ -36,16 +35,16 @@ const faqSchema = {
   title="FAQ | Mission PQAI | pq.ethereum.org"
   description="Frequently asked questions about post-quantum and AI-era Ethereum, from the Ethereum Foundation's Post-Quantum team."
   activeNav="faq"
+  rail={false}
   structuredData={faqSchema}
 >
-  <PageHeader page="faq" compact />
+  <PageHeader page="faq" />
 
   <!-- FAQ -->
-  <section class="sec" id="faq">
+  <section class="sec" id="faq" data-page="plain">
     <div class="wrap">
-      <SectionLabel text="Frequently asked questions" />
- <h3 class="font-mono text-mono-label font-semibold uppercase text-text-secondary mb-3 fade-in">Disclaimer</h3>
- <p class="italic text-small text-text-secondary mb-8 fade-in" set:html={faqDisclaimer} />
+ <h2 class="pq-label mb-3 fade-in">Disclaimer</h2>
+ <p class="font-body text-small text-text-secondary measure mb-8 fade-in" set:html={faqDisclaimer} />
       <!-- Every answer in one 68ch column; the exposure figure and its text in the column to the right,
            in view as you scroll, from 1024px. Below that, it sits after the post-quantum and AI group. -->
       <div class="mb-2 fade-in"><button type="button" class="pq-btn quiet" data-faq-all aria-expanded="false" aria-controls="faq-list">Expand all</button></div>
@@ -72,8 +71,6 @@ const faqSchema = {
       </div>
     </div>
   </section>
-
-  <hr />
 
   <style>
     /* One reading column of 68ch for every answer. The figure: after the first group below 1024px;

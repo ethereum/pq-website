@@ -1,59 +1,50 @@
 ---
+// Videos, set as the roadmap is: the featured talk, then the playlists as cards (the three from the
+// resource links, plus the Cambridge workshop recordings).
 import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
-import SectionHeader from '../components/pqai/SectionHeader.astro';
-import ResourceItem from '../components/ResourceItem.astro';
+import SectionBar from '../components/SectionBar.astro';
+import LinkCards from '../components/pqai/LinkCards.astro';
 import { resources } from '../data/resources';
 import { RECORDINGS_URL } from '../config/cambridge';
 
-// The three playlists from the resource links, plus the Cambridge workshop recordings.
-const playlists = resources.filter((r) => r.description === 'YouTube playlist');
+const playlists = [...resources.filter((r) => r.description === 'YouTube playlist'), { label: 'Cambridge workshop recordings', href: RECORDINGS_URL }]
+  .map((r) => ({ title: r.label, meta: 'YouTube', href: r.href }));
+const sections = [
+  { id: 'featured', label: 'Featured' },
+  { id: 'playlists', label: 'Playlists' },
+];
 ---
 
 <MissionLayout
   title="Videos | Mission PQAI | pq.ethereum.org"
   description="Post-quantum Ethereum videos: Ethereum's Post-Quantum Future, playlists of the working calls, and the Cambridge workshop recordings."
   activeNav="videos"
-  sections={[
-    { id: 'featured', label: 'Featured' },
-    { id: 'playlists', label: 'Playlists' },
-  ]}
+  rail={false}
 >
-  <PageHeader page="videos" compact />
+  <PageHeader page="videos" />
 
-  <!-- FEATURED -->
-  <section class="sec" id="featured" aria-labelledby="h-featured">
+  <SectionBar sections={sections} wide />
+
+  <section class="sec" id="featured" aria-labelledby="h-featured" data-page="plain">
     <div class="wrap">
-      <SectionHeader label="Featured" title="Ethereum's Post-Quantum Future" id="h-featured" />
-      <div class="fade-in">
-        <div class="relative w-full" style="padding-bottom: 56.25%; height: 0; overflow: hidden;">
-          <iframe
-            src="https://supercut.ai/embed/ef-protocol-coordination/XZyF8sVFoTzGBxTpmc8EDi"
-            title="Ethereum's Post-Quantum Future"
-            allow="autoplay; fullscreen"
-            allowfullscreen
-            class="absolute top-0 left-0 w-full h-full border-0 rounded"
-            loading="lazy"
-          ></iframe>
-        </div>
+      <h2 id="h-featured" class="font-serif text-h2 text-balance sp-head fade-in">Ethereum's Post-Quantum Future</h2>
+      <div class="pq-video fade-in">
+        <iframe
+          src="https://supercut.ai/embed/ef-protocol-coordination/XZyF8sVFoTzGBxTpmc8EDi"
+          title="Ethereum's Post-Quantum Future"
+          allow="autoplay; fullscreen"
+          allowfullscreen
+          loading="lazy"
+        ></iframe>
       </div>
     </div>
   </section>
 
-  <hr />
-
-  <!-- PLAYLISTS -->
   <section class="sec" id="playlists" aria-labelledby="h-playlists">
     <div class="wrap">
-      <SectionHeader label="Playlists" title="Working calls and workshops" id="h-playlists" />
-      <div class="fade-in">
-        {playlists.map((r) => (
-          <ResourceItem label={r.label} href={r.href} description={r.description} />
-        ))}
-        <ResourceItem label="Cambridge workshop recordings" href={RECORDINGS_URL} description="YouTube playlist" />
-      </div>
+      <h2 id="h-playlists" class="font-serif text-h2 text-balance sp-head fade-in">Playlists</h2>
+      <LinkCards cards={playlists} />
     </div>
   </section>
-
-  <hr />
 </MissionLayout>
