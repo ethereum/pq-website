@@ -90,7 +90,7 @@ export function gatesFigure(gates: GateIn[], ends: EndIn[]): Figure {
     size: 'L',
     unit: 1,
     readout: {},
-    focus: 'arch-g1',
+    focus: 'arch-g2',
     title: 'What has to be proven: nine gates on two tracks',
     desc: `A plan is drawn on the floor. Rails leave one station and split into tracks that pass through nine gantries, one per gate. They rejoin at two platforms: ${ends.map((e) => e.title).join(' and ')}. Each dependency is a rail branch on the floor. Selecting a gate lights its gantry. It then draws the rails back to the station through every gate it depends on, one segment at a time. Playing it walks through the gates in order.`,
     parts: [

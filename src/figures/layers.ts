@@ -22,7 +22,7 @@ export const layerAccounts: Figure = {
   name: 'layer-accounts',
   unit: 1,
   focus: 'old',
-  title: 'Accounts: same account, new signature',
+  title: 'Execution: same account, new signature',
   desc: 'An account is drawn as a cabinet with drawers and a slot on top, where its Elliptic Curve Digital Signature Algorithm (ECDSA) signature sheet stands. A frame-shaped carrier on the floor brings a larger post-quantum sheet. Playing it brings the carrier up. The new sheet rises over the cabinet and drops into the slot beside the old one. Then the old sheet lifts out, and the carrier returns empty. The account stays the same throughout.',
   parts: [
     { id: 'account', faces: cabinet(0, 0, 0, CW, CD, CH, 3, true), label: 'The account: it stays' },

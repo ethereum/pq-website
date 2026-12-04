@@ -352,6 +352,8 @@ const moving = defineCollection({
     what: z.string(),
     detail: z.string(),
     status: z.string().optional(),
+    /** More than one state for a layer, each in its own box (Data: unscaled and scaled). */
+    states: z.array(z.object({ text: z.string(), tone: z.enum(['solid', 'outline', 'dashed']) })).optional(),
     tone: z.enum(['solid', 'outline', 'dashed']),
     ref: z.string(),
   }),

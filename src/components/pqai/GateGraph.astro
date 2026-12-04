@@ -18,13 +18,13 @@ const nodes: Node[] = [
 const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
 const down = (id: string) => nodes.filter((n) => n.deps.includes(id)).map((n) => n.id);
 const name = (id: string) => (byId[id].end ? byId[id].title : `G${byId[id].n} ${byId[id].title}`);
-const TRACK: Record<string, string> = { consensus: 'Consensus', accounts: 'Accounts', data: 'Data', shared: 'Scope' };
+const TRACK: Record<string, string> = { consensus: 'Consensus', accounts: 'Execution', data: 'Data', shared: 'Scope' };
 
 // Column = longest dependency chain; row = order within the column.
 const depth: Record<string, number> = {};
 const level = (id: string): number => (depth[id] ??= byId[id].deps.length ? 1 + Math.max(...byId[id].deps.map(level)) : 1);
 nodes.forEach((n) => level(n.id));
-const POS: Record<string, [number, number]> = { g1: [1, 2], g6: [1, 4], g3: [2, 1], g4: [2, 3], g2: [2, 5], g5: [3, 2], g9: [3, 4], g7: [3, 5], ready: [4, 3], g8: [4, 5], scaled: [5, 4] };
+const POS: Record<string, [number, number]> = { g1: [1, 2], g6: [1, 5], g2: [2, 1], g5: [2, 3], g7: [2, 5], g3: [3, 1], g8: [3, 5], g4: [4, 2], g9: [4, 4], ready: [5, 2], scaled: [5, 4] };
 const rowsUsed: Record<number, number> = {};
 const pos = (id: string): [number, number] => POS[id] ?? [depth[id], (rowsUsed[depth[id]] = (rowsUsed[depth[id]] ?? 0) + 1)];
 const graph = Object.fromEntries(nodes.map((n) => [n.id, { deps: n.deps }]));
@@ -75,7 +75,7 @@ const h4 = 'pq-label mb-2';
               <div>
                 <h4 class={h4}>Leads to</h4>
                 <p class="font-body text-small">
-                  {unl.length ? unl.map((d, j) => <>{j > 0 && <br />}<a href={`#gate-${d}`} data-goto={d} class="gp-link link-draw pq-focus">{name(d)}</a></>) : 'Nothing. This is an end state.'}
+                  {unl.length ? unl.map((d, j) => <>{j > 0 && <br />}<a href={`#gate-${d}`} data-goto={d} class="gp-link link-draw pq-focus">{name(d)}</a></>) : 'Nothing. This is the end state.'}
                 </p>
               </div>
             </div>
@@ -99,8 +99,12 @@ const h4 = 'pq-label mb-2';
      covers (--room, set by the script), so the last column can be panned clear of it. */
   .dag-pan { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter); }
   .dag-pan::-webkit-scrollbar { display: none; }
-  /* More of the drawing to the right: its right edge fades out over 64px. */
-  .dag-pan.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); }
+  /* More of the drawing to a side: that edge fades out over 64px. --fl and --fr are the left and
+     right fades' widths. */
+  .dag-pan { --fl: 0px; --fr: 0px; }
+  .dag-pan.more-left { --fl: 64px; }
+  .dag-pan.more-right { --fr: 64px; }
+  .dag-pan:is(.more-left, .more-right) { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
   .dag-pan.can-pan { cursor: grab; }
   .dag-pan.is-panning { cursor: grabbing; user-select: none; }
   .dag-room { box-sizing: border-box; width: calc(100% + var(--room, 0px)); min-width: calc(1040px + var(--room, 0px)); padding-right: var(--room, 0px); }
@@ -221,8 +225,9 @@ const h4 = 'pq-label mb-2';
       pan.classList.toggle('can-pan', pan.scrollWidth > pan.clientWidth + 1);
       more();
     }
-    // While there is more of the drawing to the right, its right edge fades out.
+    // While there is more of the drawing to a side (to the left once it has been panned), that edge fades out.
     function more() {
+      pan.classList.toggle('more-left', pan.scrollLeft > 1);
       pan.classList.toggle('more-right', pan.scrollLeft + pan.clientWidth < pan.scrollWidth - 1);
     }
     pan.addEventListener('scroll', more, { passive: true });

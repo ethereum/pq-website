@@ -12,7 +12,7 @@ const floors = [
   { id: 'code', name: 'Code', obj: (x: number, z: number) => rackUnit(x, D - 2, z, 2.2, 1.6, 0.6), what: 'hardened and formally verified' },
   { id: 'data', name: 'Data', obj: (x: number, z: number) => tileGrid(x, D - 1.8, z, 3, 2, 0.7, 0.25), what: 'KZG replaced by hash-based commitments' },
   { id: 'consensus', name: 'Consensus', obj: (x: number, z: number) => [...tileGrid(x, D - 2, z, 2, 2, 0.8, 0.15), ...box(x + 0.15, D - 1.85, z + 0.15, 0.5, 0.5, 0.35)], what: 'BLS replaced by hash-based signatures' },
-  { id: 'accounts', name: 'Accounts', obj: (x: number, z: number) => cabinet(x, D - 1.8, z, 1.8, 1.4, 1.2, 2, true), what: 'ECDSA replaced by a post-quantum scheme' },
+  { id: 'accounts', name: 'Execution', obj: (x: number, z: number) => cabinet(x, D - 1.8, z, 1.8, 1.4, 1.2, 2, true), what: 'ECDSA replaced by a post-quantum scheme' },
 ];
 const OX = W - 2.8; // each object stands near its floor's open front corner, so it shows below the floor above
 const AWAY = 5; // how far an object slides to leave, or to arrive

@@ -46,6 +46,6 @@
     "id": "contribute",
     "order": 6,
     "question": "How can I follow the work or contribute?",
-    "answer": "The gates section lists what must be proven next and links each item to its specification, call or repository. The breakout calls are public, including the next transaction-signature call, with agendas on ethereum/pm."
+    "answer": "<a href=\"/roadmap/#gates\">What has to be proven</a> lists what must be shown next and links each item to its specification, call or repository. The breakout calls are public, including the next transaction-signature call, with agendas on ethereum/pm."
   }
 ]

@@ -26,10 +26,10 @@ export async function buildStands() {
   const { R, claims } = await pqai();
   const claimLabel = (id: string) => claims.find((c) => c.id === id)?.data.label;
   return standsFigure([
-    { id: 'eip8141', name: 'Accounts' },
+    { id: 'eip8141', name: 'Execution' },
     { id: 'eip8483', name: 'Consensus' },
     { id: 'eip8479', name: 'Data' },
     // EthLib's core primitives are formally specified, but the work is still expanding: in progress.
-    { id: 'ethlib', name: 'Code', status: 'In progress', kind: 'scaffold' as const },
+    { id: 'ethlib', name: 'All layers', status: 'In progress', kind: 'scaffold' as const },
   ].map((l) => ({ ...l, claim: R[l.id].claim, status: l.status ?? R[l.id].status, claimLabel: claimLabel(R[l.id].claim) })));
 }
