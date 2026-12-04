@@ -2,7 +2,7 @@
 // The homepage timeline: milestones only, on one line with two scales joined at today.
 //   So far (left, about 55%): from the first milestone to today, to scale.
 //   Ahead (right, about 45%): the dated milestones still to come, then a dotted undated stretch with the
-//   target (Dec 2028) on it, ending at the EF's internal deadline (Dec 2029).
+//   target (Dec 2027) on it, ending at the EF's internal deadline (Dec 2029).
 // The milestones are the dates.json entries with a `hero` field. Calls (ACDE, ACDC, PQTS) and client
 // deadlines are not on it: they are on /roadmap/ ("What is scheduled next") and /events/.
 // "Today" is placed in the browser on load (the build's date is the fallback), and the "So far" points
@@ -36,7 +36,7 @@ const A0 = SPLIT + 4.5;
 const A1 = 70;
 const xAhead = (i: number) => (ahead.length > 1 ? A0 + (i * (A1 - A0)) / (ahead.length - 1) : A0);
 const UNDATED = [(ahead.length ? xAhead(ahead.length - 1) : A0) + 12, 97];
-// Points on the undated stretch (the Dec 2028 target), evenly between its middle and its end.
+// Points on the undated stretch (the Dec 2027 target), evenly between its middle and its end.
 const xOn = (i: number) => 91 + (i * 4) / Math.max(1, onUndated.length);
 const todayLabel = `Today, ${fmtDate(today)}`;
 
