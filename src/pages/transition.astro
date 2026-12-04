@@ -55,6 +55,9 @@ const changes = (await ordered('locks')).map((l) => {
 });
 // The dated line under the Execution layer's original text.
 const ACCOUNT_UPDATE = 'Since this was written, the account signature scheme has been under active comparison. All Core Devs Execution (ACDE) call #249 discussed both hash-based leanSPHINCS and the lattice-based scheme ML-DSA (Module-Lattice-Based Digital Signature Algorithm).';
+// A layer whose summary card gives its status in place of its next upgrade: Data is ready, unscaled,
+// once the Execution Layer is, and its scaled form has no fork.
+const STATUS: Record<string, string[] | undefined> = { kzg: ['Unscaled: proposed for Hegotá', 'Scaled: no fork assigned'] };
 // The forks the paths run through, in order.
 const FORKS = ['H*', 'I*', 'J*'];
 // One name per layer, used in the four changes, the cards and "Where the work stands".
@@ -109,8 +112,10 @@ const sections = [
               <h3 class="font-serif"><a href={`#layer4-${c.id}`} class="link-draw pq-focus no-underline">{NAMES[c.id]}</a></h3>
               <p class="font-body text-small text-text-secondary">{PLAN_ALONE[c.id]}</p>
               <div class="tr-plan-next">
-                <span class="pq-label">{c.path ? 'Next upgrade' : 'Continuous'}</span>
-                <span class:list={['font-mono text-mono-data', { 'text-text-secondary': !c.path }]}>{c.path ? c.path[0].replace('(H*)', '(Hegotá)') : 'Not tied to any fork'}</span>
+                <span class="pq-label">{STATUS[c.id] ? 'Status' : c.path ? 'Next upgrade' : 'Continuous'}</span>
+                {STATUS[c.id]
+                  ? STATUS[c.id]!.map((line) => <span class="font-mono text-mono-data">{line}</span>)
+                  : <span class:list={['font-mono text-mono-data', { 'text-text-secondary': !c.path }]}>{c.path ? c.path[0].replace('(H*)', '(Hegotá)') : 'Not tied to any fork'}</span>}
               </div>
             </div>
           </li>
@@ -161,7 +166,7 @@ const sections = [
   </section>
 
   <!-- WHY NOW: the overview's text, after the layers. -->
-  <section class="sec" id="why" aria-labelledby="h-why">
+  <section class="surface-inverse band-invert sec-band" data-surface="inverse" id="why" aria-labelledby="h-why">
     <div class="wrap grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6">
       <h2 id="h-why" class="col-span-12 lg:col-span-4 font-serif text-h2 text-balance fade-in">Why now</h2>
       <div class="col-span-12 lg:col-span-8 fade-in">
@@ -226,7 +231,7 @@ const sections = [
     <div class="wrap fade-in">
       <h2 id="h-next" class="font-serif text-h2 mb-8">Find what this means for you</h2>
       <div class="tr-cta">
-        <a href="/for-you/" class="pq-btn lg accent">What can I do?</a>
+        <a href="/for-you/" class="pq-btn lg accent">What to do</a>
         <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
         <a href="/faq/" class="pq-btn lg">Explore FAQ</a>
       </div>
@@ -255,6 +260,10 @@ const sections = [
   #main-content:has(> #layers) + hr { display: none; }
   /* From 1024px too, links to a section land below the nav and the section bar. */
   @media (min-width: 1024px) { #main-content:has(> #layers) [id] { scroll-margin-top: 112px; } }
+  /* Why now: an inverted band close to a full screen tall (the screen less the nav and the section
+     bar), its text centred in that height. A link to it lands the band right under the bar. */
+  #main-content #why { display: flex; align-items: center; min-height: calc(100svh - var(--head-h) - 46px); scroll-margin-top: calc(var(--head-h) + 46px); }
+  #why > .wrap { width: 100%; }
 
   /* The Overview. The first paragraph is shown and
      the rest opens under it: the rest's height runs from nothing to its own (a grid row from 0fr to
@@ -353,6 +362,8 @@ const sections = [
   .tr-plan-more { display: none; }
   /* Its arrow points down, to the card below: the right arrow, turned. */
   .tr-plan-down { flex: none; transform: rotate(90deg); }
+  /* Below 640px, where nothing hovers, the label is always shown in the card's top right corner. */
+  @media (max-width: 639px) { .tr-plan-more { display: inline-flex; align-items: center; gap: 4px; position: absolute; top: 16px; right: 20px; color: var(--text-secondary); } }
   @media (min-width: 1024px) {
     .tr-plan-more { display: inline-flex; align-items: center; gap: 4px; position: absolute; top: 20px; right: 24px; color: var(--text); opacity: 0; transition: opacity 150ms ease-out; }
     .tr-plans-a li:has(h3 a:focus-visible) .tr-plan-more { opacity: 1; }
