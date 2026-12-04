@@ -56,7 +56,7 @@
     "when": "23 Nov 2026",
     "state": "Done",
     "claim": "target",
-    "text": "PQAI #0: at Devcon, Justin Drake put forward December 2027 as a target, with 2029 still the EF's internal deadline.",
+    "text": "PQAI #0: at Devcon, Justin Drake put forward December 2028 as a target. The target is now December 2027.",
     "ref": "pqai0",
     "hero": {
       "date": "2026-11-23",
@@ -133,28 +133,13 @@
     "when": "Dec 2027",
     "state": "Target",
     "claim": "target",
-    "text": "The target Justin Drake put forward at Devcon.",
-    "key": "Target (Devcon)",
+    "text": "The new target, a year earlier than the December 2028 put forward at Devcon.",
+    "key": "Target",
     "ref": "pqai0",
     "hero": {
       "date": "2027-12-01",
       "when": "Dec 2027",
-      "label": "Target (Devcon)"
-    }
-  },
-  {
-    "id": "date-6",
-    "order": 12,
-    "when": "Dec 2029",
-    "state": "Deadline",
-    "claim": "target",
-    "text": "The EF's internal deadline. The 7 September priorities set December 2029 for quantum resistance across execution, consensus and data.",
-    "key": "EF internal deadline",
-    "ref": "pqai0",
-    "hero": {
-      "date": "2029-12-01",
-      "when": "Dec 2029",
-      "label": "EF internal deadline"
+      "label": "Target"
     }
   }
 ]

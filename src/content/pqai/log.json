@@ -49,7 +49,7 @@
   {
     "id": "log-05",
     "order": 5,
-    "what": "2029 is the EF's internal deadline; timeline review planned for January",
+    "what": "Timeline review planned for January",
     "source": "EF blog, Protocol priorities (7 Sep) and PQAI #0",
     "checked": "2026-11-25",
     "state": "confirmed",
@@ -107,7 +107,7 @@
   {
     "id": "log-11",
     "order": 11,
-    "what": "December 2027 put forward as a target; 2029 the EF's internal deadline",
+    "what": "December 2028 put forward as a target at Devcon (the target is now December 2027)",
     "source": "EF blog, PQAI #0 (23 Nov)",
     "checked": "2026-11-25",
     "state": "new",

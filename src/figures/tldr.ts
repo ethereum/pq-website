@@ -100,18 +100,16 @@ export function standsFigure(layers: LayerStatus[]): Figure {
 }
 
 // The target: a milestone ruler drawn flat on the floor, in isometric, from September 2026 (when the
-// 2029 target was published) to December 2029. One tick per month, a longer one per year. Posts stand on
-// it at the published dates only: September 2026, the January 2027 timeline review, the December 2027
-// target put forward at Devcon (the tallest, carrying the Ethereum mark) and the EF's December 2029
-// internal deadline (PQAI #0). A marker in front of the ruler plays once, from September 2026 to where
+// 2029 target was published) to December 2027. One tick per month, a longer one per year. Posts stand on
+// it at the published dates only: September 2026, the January 2027 timeline review and the December 2027
+// target (the tallest, carrying the Ethereum mark). A marker in front of the ruler plays once, from September 2026 to where
 // the work stood at the last research check. No words in the drawing; the readout names the two dates.
 const MONTH = 0.22; // world units per month on the ruler
 const monthsFrom = (y: number, m: number) => (y - 2026) * 12 + (m - 9);
 export const TARGET_DATES = [
   { id: 'm0', label: 'Sep 2026: the 2029 target published', y: 2026, m: 9, h: 0.45 },
   { id: 'm1', label: 'Jan 2027: the timeline review', y: 2027, m: 1, h: 0.7 },
-  { id: 'm2', label: 'Dec 2027: the target put forward at Devcon', y: 2027, m: 12, h: 1.7 },
-  { id: 'm3', label: "Dec 2029: the EF's internal deadline", y: 2029, m: 12, h: 1.1 },
+  { id: 'm2', label: 'Dec 2027: the target', y: 2027, m: 12, h: 1.7 },
 ];
 const xOf = (y: number, m: number) => monthsFrom(y, m) * MONTH;
 // "Now" is the date the research was last checked (research.json), not the build date, so the marker
@@ -119,26 +117,26 @@ const xOf = (y: number, m: number) => monthsFrom(y, m) * MONTH;
 const [CHECKED] = research as { checked: string }[];
 const [cy, cm, cd] = CHECKED.checked.split('-').map(Number);
 const NOW_X = (monthsFrom(cy, cm) + (cd - 1) / 30) * MONTH;
-const END = xOf(2029, 12);
+const END = xOf(2027, 12);
 const RD = 0.8, RT = 0.12; // the ruler's depth (along y) and thickness
-const monthTicks = Array.from({ length: monthsFrom(2029, 12) + 1 }, (_, i) => {
+const monthTicks = Array.from({ length: monthsFrom(2027, 12) + 1 }, (_, i) => {
   const x = i * MONTH;
   const year = (i + 8) % 12 === 0; // January
   return line([x, RD - (year ? 0.45 : 0.2), RT], [x, RD, RT]);
 }).join('');
 const post = (x: number, h: number) => box(x - 0.09, RD / 2 - 0.09, RT, 0.18, 0.18, h);
 const MK = 0.36; // the marker's size
-const TARGET_READOUT = 'Target Dec 2027 (Devcon) · EF deadline Dec 2029';
+const TARGET_READOUT = 'Target Dec 2027';
 export const tldrTarget: Figure = {
   name: 'tldr-target',
   size: 'S',
   unit: 1,
   focus: 'm2',
   title: 'Milestones to the target',
-  desc: `A ruler lies flat on the floor from September 2026 to December 2029, with a tick for every month and a longer tick for every year. Posts stand on it at the published dates only: September 2026, when the 2029 target was published; January 2027, the timeline review; December 2027, the target Justin Drake put forward at Devcon, the tallest post, carrying the Ethereum mark; and December 2029, the EF's internal deadline. A marker in front of the ruler moves once from September 2026 to where the work stood at the last research check, ${CHECKED.checked}.`,
+  desc: `A ruler lies flat on the floor from September 2026 to December 2027, with a tick for every month and a longer tick for every year. Posts stand on it at the published dates only: September 2026, when the 2029 target was published; January 2027, the timeline review; and December 2027, the target, the tallest post, carrying the Ethereum mark. A marker in front of the ruler moves once from September 2026 to where the work stood at the last research check, ${CHECKED.checked}.`,
   readout: {},
   parts: [
-    { id: 'ruler', faces: [...box(-0.3, 0, 0, END + 0.6, RD, RT), { k: 'detail', d: monthTicks }], label: 'One tick per month, Sep 2026 to Dec 2029' },
+    { id: 'ruler', faces: [...box(-0.3, 0, 0, END + 0.6, RD, RT), { k: 'detail', d: monthTicks }], label: 'One tick per month, Sep 2026 to Dec 2027' },
     ...TARGET_DATES.map((d): Part => ({
       id: d.id,
       faces: [...post(xOf(d.y, d.m), d.h), ...(d.id === 'm2' ? [ethMark(xOf(d.y, d.m), RD / 2, RT + d.h + 0.12, 0.9)] : [])],
