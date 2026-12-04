@@ -88,6 +88,8 @@ const resources = defineCollection({
     evidence: optionalUrl,
     next: z.string(),
     caveat: z.string(),
+    /** A correction or change made after the source was published, shown as its own section in the brief. */
+    update: z.string().optional(),
     /** The explainer on /learn/ that shows how this works, if there is one. */
     learn: z.string().optional(),
   }),
@@ -252,7 +254,7 @@ const events = defineCollection({
   }),
 });
 
-/** The dates we know. Dec 2028 is the target put forward at Devcon and Dec 2029 the EF's internal
+/** The dates we know. Dec 2027 is the target put forward at Devcon and Dec 2029 the EF's internal
  *  deadline (PQAI #0); the homepage timeline ends on them. */
 const dates = defineCollection({
   loader: file(`${PQAI}/dates.json`),
@@ -356,7 +358,7 @@ const moving = defineCollection({
   }),
 });
 
-/** The target block on /roadmap/: the Dec 2028 target, the 2029 deadline and the timeline review. Each
+/** The target block on /roadmap/: the Dec 2027 target, the 2029 deadline and the timeline review. Each
  *  fact carries its source briefs. */
 const target = defineCollection({
   loader: file(`${PQAI}/target.json`),

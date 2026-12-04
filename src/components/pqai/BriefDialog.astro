@@ -32,6 +32,7 @@ const briefs = Object.fromEntries(
         summary: d.summary,
         detail: d.detail,
         caveat: d.caveat,
+        update: d.update ?? '',
         next: d.next,
         url: d.url,
         discussion: d.discussion,
@@ -63,7 +64,7 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
   type Brief = {
     id: string; title: string; short: string; kind: string; layerName: string; claim: string; claimLabel: string;
     status: string; document: string; dateLabel: string; author: string; detail: string; summary: string;
-    caveat: string; next: string; links: [string, string][]; where: string[]; learn: string;
+    caveat: string; update: string; next: string; links: [string, string][]; where: string[]; learn: string;
   };
 
   const data = JSON.parse(document.getElementById('pqai-briefs')?.textContent || '{}');
@@ -96,6 +97,7 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
  <div><dt class="${label} mb-1">Dated</dt><dd class="font-body-serif text-small">${esc(r.dateLabel)}</dd></div>
       </dl>
  <p class="font-body-serif text-body mb-6">${esc(r.detail || r.summary)}</p>
+      ${r.update ? `<div class="border border-line p-4 mb-3"><h3 class="${label} mb-2">Update</h3><p class="font-body-serif text-small">${esc(r.update)}</p></div>` : ''}
  <div class="border border-line p-4 mb-3"><h3 class="${label} mb-2">Caveat</h3><p class="font-body-serif text-small">${esc(r.caveat)}</p></div>
  <div class="border border-line p-4 mb-6"><h3 class="${label} mb-2">What would move it forward</h3><p class="font-body-serif text-small">${esc(r.next)}</p></div>
       ${r.author ? `<p class="${label} mb-4 normal-case tracking-[0.05em]">By ${esc(r.author)}</p>` : ''}

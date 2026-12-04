@@ -20,7 +20,7 @@ const exportObj = {
   claims: claims.map((c) => ({ id: c.id, label: c.data.label, desc: c.data.desc })),
   resources: resources.map(({ id, data: d }) => ({
     id, kind: d.kind, layer: d.layer, title: d.title, status: d.status, document: d.document, claim: d.claim, date: d.date,
-    author: d.author, summary: d.summary, detail: d.detail, caveat: d.caveat, next: d.next,
+    author: d.author, summary: d.summary, detail: d.detail, ...(d.update ? { update: d.update } : {}), caveat: d.caveat, next: d.next,
     links: { source: d.url, discussion: d.discussion, evidence: d.evidence },
   })),
   chronology: chronology.map((c) => ({ date: c.data.date, label: c.data.label, claim: c.data.claim, title: c.data.title, text: c.data.text, refs: c.data.refs, ...(c.data.future ? { future: true } : {}) })),
