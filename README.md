@@ -34,7 +34,7 @@ src/
 ├── assets/svg/          # Animated SVG illustration components
 │   ├── OrbitalHero      # Hero orbital animation (CSS keyframes)
 │   ├── LockIllustration  # Scroll-driven lock closing animation (JS)
-│   ├── TimelineSvg      # Roadmap timeline (CSS + SMIL)
+│   ├── TimelineSvg      # Fork sequence timeline on /roadmap/ (CSS + SMIL)
 │   └── MeshNetwork      # Traveling node scanner (JS interval)
 ├── components/          # Reusable Astro components
 │   ├── BaseHead         # <head> meta, OG, fonts, structured data
@@ -49,7 +49,6 @@ src/
 │   ├── FaqCategory      # FAQ category heading
 │   ├── LayerItem        # Protocol layer block
 │   ├── ResourceItem     # Resource link row
-│   ├── RoadmapTable     # Fork table (reads the `forks` collection)
 │   ├── BlogPostCard     # Blog listing card
 │   ├── Redirect         # Stub for a moved page (keeps the #fragment)
 │   └── pqai/            # Mission PQAI components: page header, hero timeline, why-now band,
@@ -72,7 +71,7 @@ src/
 │   ├── for-you.astro    # What it means for each kind of reader (14 personas in 6 groups)
 │   ├── learn/           # Explainers: [...index].astro and [slug].astro, built only with EXPLAINERS_ENABLED
 │   ├── transition.astro # Overview, protocol layers, what it will cost, lane map
-│   ├── roadmap.astro    # December 2029 target, upcoming dates, fork sequence, what has to be proven
+│   ├── roadmap.astro    # December 2027 target, upcoming dates, fork sequence, what has to be proven
 │   ├── updates.astro    # Official announcements (EF blog feed), record since 7 Sep 2026, trade-offs
 │   ├── events.astro     # Cambridge workshop, calls and talks
 │   ├── videos.astro     # Featured video, playlists, Cambridge recordings
@@ -99,8 +98,8 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 
 ### Fonts
 
-- **Playfair Display**: headings
-- **Source Serif 4**: body text
+- **Playfair Display**: headings, bold (700)
+- **Instrument Sans**: body text
 - **IBM Plex Mono**: labels, nav, code
 
 ## Theme system
@@ -117,7 +116,7 @@ All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by T
 | `/` | Home | Verdict hero with three dated facts, "Do I need to do anything?" (the holder answer and the six reader groups), "Where each layer stands", the "Why now" band, "We've done this before", the three latest entries, a closing action |
 | `/for-you/` | For you (the solid button in the top bar) | A picker of six groups (filterable by urgency: Act now, Prepare, Watch), a sticky bar of group names, then one collapsible row per role: what changes, what to do now, how it works and what to read. `/for-you/#<role>` opens a role |
 | `/transition/` | Learn / What is changing | Overview, protocol layers (execution, consensus, data, code) with brief chips, what it will cost, lane map |
-| `/roadmap/` | Progress / Roadmap | December 2029 target band, upcoming dates, fork sequence (table), what has to be proven (G1 to G9) |
+| `/roadmap/` | Progress / Roadmap | December 2027 target, upcoming dates, fork sequence, what has to be proven (G1 to G9) |
 | `/updates/` | Progress / Updates | Official announcements (the PQAI series on the EF blog, read from its feed), record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
 | `/events/` | Progress / Events | Cambridge workshop, then calls and talks (upcoming before past) |
 | `/videos/` | Resources / Videos | Featured video, three playlists, Cambridge workshop recordings |
@@ -142,7 +141,7 @@ claim id doesn't exist.
 - **Record, dates, events:** `chronology.json`, `dates.json`, `events.json`.
 - **Homepage timeline:** drawn from the same files at build time. A record entry with a `key` label is
   marked and labeled under "So far"; dated events (with their `short` label) sit under "Ahead" until
-  they pass. The December 2029 target is the `Target` row in `dates.json`.
+  they pass. The December 2027 target is the `Target` row in `dates.json`.
 - **For you roles:** `personas.json`. Each role has an `urgency` (act, prepare, watch), brief ids (an
   unknown id fails the build) and optional explainer links. Drawings are in `src/lib/role-glyphs.ts`.
 - **Official announcements:** read from the EF blog feed at build time (`src/lib/announcements.ts`).

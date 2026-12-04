@@ -1,25 +1,83 @@
 ---
-// Dates from the dates collection: done rows solid, scheduled rows dashed.
-// `show` picks the upcoming (roadmap) or past (updates) rows.
+// Dates from the dates collection, one to a row: when it is and its state on the left (the state
+// under the date, free to wrap), what it is in the middle, its source on the right. Stacked below
+// 768px. `show` picks the upcoming (roadmap) or past (updates) rows. A date that has passed with no
+// outcome on record steps back (its text in the secondary color), so the eye lands on what is ahead.
+// `sortable` puts two buttons over the list: "Next up" (the default: what is still ahead, the next
+// one first, then the dates that have passed) and "Oldest".
 import ClaimMark from './ClaimMark.astro';
 import BriefChip from './BriefChip.astro';
 import WhenState from './WhenState.astro';
 import { ordered, BUILD_NOW } from '../../lib/pqai';
-import { nextIndex, timeAttrs } from '../../lib/event-time';
-interface Props { show?: 'all' | 'upcoming' | 'past' }
-const { show = 'all' } = Astro.props;
+import { nextIndex, timeAttrs, timeState } from '../../lib/event-time';
+interface Props { show?: 'all' | 'upcoming' | 'past'; sortable?: boolean }
+const { show = 'all', sortable = false } = Astro.props;
 const dates = (await ordered('dates')).filter((d) => show === 'all' || (show === 'past') === (d.data.state === 'Done'));
 // Upcoming: the earliest dated item still to come is "Next"; a passed one shows its outcome or
 // "Time passed; outcome not yet confirmed" (recomputed in the browser on load).
 const nx = show === 'past' ? -1 : nextIndex(dates.map((d) => d.data), BUILD_NOW);
+// Each row with its place in date order (data-i). A sortable list is built in "Next up" order.
+const rows = dates.map((d, i) => ({ d, i, now: timeState(d.data, BUILD_NOW) }));
+const shown = sortable ? [...rows.filter((r) => r.now === 'upcoming'), ...rows.filter((r) => r.now !== 'upcoming')] : rows;
+const SORTS = [['next', 'Next up'], ['oldest', 'Oldest']];
 ---
-<ol class="list-none border-t-2 border-text" data-when-group="next">
-  {dates.map((d, i) => (
-    <li {...timeAttrs(d.data, d.data.state)} class:list={['grid gap-x-6 gap-y-2 py-4 border-b border-line items-baseline md:grid-cols-[160px_120px_minmax(0,1fr)_auto] fade-in', { 'border-dashed': d.data.state !== 'Done' }]}>
- <b class="font-mono text-mono-label font-medium uppercase">{d.data.when}</b>
-      <span class="pq-claim"><ClaimMark claim={d.data.claim} /><WhenState item={d.data} base={d.data.state} next={i === nx} /></span>
- <p class="font-body text-body">{d.data.text}</p>
-      <span><BriefChip id={d.data.ref} /></span>
+{sortable && (
+  <div class="dl-sort fade-in" role="group" aria-label="Sort the dates" data-date-sort>
+    {SORTS.map(([id, label]) => <button type="button" class="pq-btn quiet" data-sort={id} aria-pressed={id === 'next' ? 'true' : 'false'}>{label}</button>)}
+  </div>
+)}
+<ol class="dl list-none" data-when-group="next">
+  {shown.map(({ d, i, now }) => (
+    <li {...timeAttrs(d.data, d.data.state)} data-when-now={now} data-i={i} class="dl-row fade-in">
+      <div class="dl-when">
+        <b class="font-mono text-mono-data font-medium">{d.data.when}</b>
+        <span class="pq-claim dl-state"><ClaimMark claim={d.data.claim} /><WhenState item={d.data} base={d.data.state} next={i === nx} /></span>
+      </div>
+      <p class="dl-text font-body text-body">{d.data.text}</p>
+      <span class="dl-ref"><BriefChip id={d.data.ref} /></span>
     </li>
   ))}
 </ol>
+
+<script>
+  // The sort buttons over a list of dates. "Next up" puts what is still ahead first, in date order,
+  // then the dates that have passed; it is applied again once the browser has worked out each date's
+  // state against the reader's clock (when:applied).
+  document.querySelectorAll<HTMLElement>('[data-date-sort]').forEach((bar) => {
+    const list = bar.nextElementSibling;
+    if (!(list instanceof HTMLOListElement)) return;
+    const rows = [...list.children].filter((r): r is HTMLElement => r instanceof HTMLElement).sort((a, b) => Number(a.dataset.i) - Number(b.dataset.i));
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-sort]')];
+    let mode = 'next';
+    const apply = () => {
+      const ahead = (r: HTMLElement) => (r.dataset.whenNow ?? 'upcoming') === 'upcoming';
+      const order = mode === 'oldest' ? rows : [...rows.filter(ahead), ...rows.filter((r) => !ahead(r))];
+      order.forEach((r) => list.appendChild(r));
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === mode)));
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => { mode = b.dataset.sort!; apply(); }));
+    document.addEventListener('when:applied', apply);
+    apply();
+  });
+</script>
+
+<style>
+  /* The sort buttons, at the list's right from 640px; each keeps a 44px-tall target. */
+  .dl-sort { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .dl-sort .pq-btn { min-height: 44px; }
+  @media (min-width: 640px) { .dl-sort { justify-content: flex-end; } .dl-sort .pq-btn { min-height: 0; } }
+  @media (min-width: 640px) and (pointer: coarse) { .dl-sort .pq-btn { min-height: 44px; } }
+  .dl { border-top: 1px solid var(--text); }
+  .dl-row { display: grid; gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  /* Below 768px the date and its state share a line, and wrap where they do not fit. */
+  .dl-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; min-width: 0; }
+  /* The state wraps under itself, its mark on its first line. */
+  .dl-state { align-items: flex-start; white-space: normal; min-width: 0; }
+  .dl-state :global(.claim-mark) { flex: none; margin-top: calc((var(--fs-mono-label) * var(--lh-mono-label) - 12px) / 2); }
+  .dl-text { margin: 0; }
+  .dl-row[data-when-now='passed'] .dl-text { color: var(--text-secondary); }
+  @media (min-width: 768px) {
+    .dl-row { grid-template-columns: 208px minmax(0, 1fr) auto; column-gap: 32px; align-items: start; padding: 20px 0; }
+    .dl-when { display: grid; gap: 6px; padding-top: calc((var(--fs-body) * var(--lh-body) - var(--fs-mono-data) * var(--lh-mono-data)) / 2); }
+  }
+</style>

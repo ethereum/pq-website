@@ -1,0 +1,36 @@
+---
+// The fork sequence on /roadmap/ below 640px (from 640px the page shows the timeline drawing, and
+// this is left for screen readers): the forks in order down the page, each under a grey rule, with an
+// arrow in its bottom right corner pointing down to the next, and with its name in Playfair, its milestones one to a line,
+// and the layers it touches.
+import { ordered } from '../../lib/pqai';
+import { icon } from '../../lib/icons';
+const forks = (await ordered('forks')).map((f) => f.data);
+// The forks' names where they have one, as on /transition/.
+const NAMES: Record<string, string> = { 'H*': 'Hegotá' };
+---
+<ol class="fk list-none fade-in">
+  {forks.map((f, i) => (
+    <li>
+      <h3 class="fk-name font-serif">{NAMES[f.fork] ?? f.fork}</h3>
+      <ul class="fk-steps list-none font-mono text-mono-data">
+        {f.milestone.split(', ').map((m) => <li>{m}</li>)}
+      </ul>
+      <p class="fk-layer pq-label"><span class="sr-only">Layer: </span>{f.layer}</p>
+      {i < forks.length - 1 && <Fragment set:html={icon('arrow-right', { size: 20, class: 'fk-next' })} />}
+    </li>
+  ))}
+</ol>
+
+<style>
+  /* The forks down the page, a grey rule over each. In the bottom right corner of every fork but the
+     last, an arrow points down to the next (the right arrow, turned). */
+  .fk { display: grid; }
+  .fk > li { position: relative; display: grid; gap: 12px; align-content: start; padding: 20px 36px 20px 0; border-top: 1px solid var(--line); min-width: 0; }
+  .fk > li:first-child { border-top: 0; padding-top: 0; }
+  .fk > li:last-child { padding-bottom: 0; }
+  .fk :global(.fk-next) { position: absolute; right: 0; bottom: 20px; transform: rotate(90deg); color: var(--text); }
+  .fk-name { font-size: var(--fs-h3); line-height: 1.15; }
+  .fk-steps { display: grid; gap: 4px; }
+  .fk-layer { margin: 0; }
+</style>
