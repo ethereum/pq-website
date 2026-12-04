@@ -5,7 +5,7 @@
 interface Props { sections: { id: string; label: string }[]; wide?: boolean }
 const { sections, wide = false } = Astro.props;
 ---
-<nav class:list={['sec-bar sticky z-[90] bg-bg border-b border-line', !wide && 'lg:hidden']} aria-label="On this page">
+<nav class:list={['sec-bar surface-swap sticky z-[90] bg-bg border-b border-line', !wide && 'lg:hidden']} aria-label="On this page">
   <div class="wrap">
     <ul class="sec-bar-list list-none flex gap-6 overflow-x-auto">
       {sections.map((s) => (
@@ -38,7 +38,7 @@ const { sections, wide = false } = Astro.props;
 <script>
   // Underline the section under a line just below the bar (no scroll listener). The bar starts
   // scrolled fully left, and follows the current link only when that link is out of view.
-  import { watchLine, onLand } from '../lib/onpage';
+  import { watchLine, onLand, inverseBands } from '../lib/onpage';
   document.documentElement.classList.add('has-secbar');
   const list = document.querySelector<HTMLElement>('.sec-bar-list');
   const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-secbar]')].map((a) => [a.dataset.secbar!, a]));
@@ -65,9 +65,15 @@ const { sections, wide = false } = Astro.props;
   // just below where they land, so a section reached by a link is the current one.
   const line = () => Math.max(140, (targets[0] ? parseFloat(getComputedStyle(targets[0]).scrollMarginTop) || 0 : 0) + 8);
   const w = watchLine({ y: line, targets, onChange: (hits) => { if (hits.length) set(hits[hits.length - 1].id); } });
+  // Over an inverted band the bar takes the band's colors, as the header does: while a line through
+  // the bar's middle, where it sticks under the header, is inside one.
+  const bar = document.querySelector<HTMLElement>('.sec-bar');
+  const bands = inverseBands();
+  const inv = bar && bands.length ? watchLine({ y: () => (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight / 2, targets: bands, onChange: (hits) => bar.classList.toggle('surface-inverse', hits.length > 0) }) : null;
   if (list) list.scrollLeft = 0;
   onLand(() => {
     w.now();
+    inv?.now();
     if (targets[0] && targets[0].getBoundingClientRect().top > line()) set(null, false);
   });
 </script>
