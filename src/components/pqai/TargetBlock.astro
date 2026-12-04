@@ -1,23 +1,46 @@
 ---
-// The target block on /roadmap/: the Dec 2027 target put forward at Devcon, the EF's 2029 internal
-// deadline and the timeline review (PQAI #0). Each fact carries its source chips.
+// The target block on /roadmap/: the Dec 2027 target and the timeline review (PQAI #0), set as the homepage's hero facts are: a label, the
+// date in Playfair, the text, then its source chips. Side by side from 768px; stacked, with a rule
+// between, below. Each date is its dates.json entry's (the one with a `hero` field), as on the homepage.
 import BriefChip from './BriefChip.astro';
-import { ordered } from '../../lib/pqai';
-interface Props { years: string[] }
-const { years } = Astro.props;
-const facts = await ordered('target');
+import { ordered, fmtDate } from '../../lib/pqai';
+const dates = await ordered('dates');
+const monthYear = (iso: string) => fmtDate(iso, 'long').replace(/^\d+ /, '');
+// Each fact's entry in dates.json: the Target and the timeline review.
+const DATE_OF: Record<string, (d: (typeof dates)[number]) => boolean> = {
+  target: (d) => d.data.state === 'Target',
+  review: (d) => d.id === 'date-5',
+};
+const facts = (await ordered('target')).map((f) => {
+  const iso = dates.find((d) => DATE_OF[f.id]?.(d))?.data.hero?.date;
+  if (!iso) throw new Error(`dates.json: no entry with a \`hero\` date for the target fact "${f.id}"`);
+  const date = monthYear(iso);
+  // The text does not open by repeating the date set above it.
+  const text = f.data.text.startsWith(`${date}. `) ? f.data.text.slice(date.length + 2) : f.data.text;
+  return { ...f.data, date, text };
+});
 ---
-<div class="grid grid-cols-12 gap-x-8 gap-y-8 border-t border-line pt-6 fade-in">
- <div class="col-span-12 md:col-span-5 font-serif text-display" aria-hidden="true">
-    {years.map((y, i) => <div class:list={{ 'text-text-secondary': i > 0 }}>{y}</div>)}
-  </div>
-  <dl class="col-span-12 md:col-span-7 grid gap-5">
-    {facts.map((f) => (
-      <div>
- <dt class="font-mono text-mono-label font-medium uppercase text-text-secondary mb-1">{f.data.term}</dt>
- <dd class="font-body text-body">{f.data.text}</dd>
-        {f.data.refs.length > 0 && <dd class="mt-2 flex flex-wrap gap-3">{f.data.refs.map((id) => <BriefChip id={id} />)}</dd>}
-      </div>
-    ))}
-  </dl>
-</div>
+<dl class="tgt-facts fade-in">
+  {facts.map((f) => (
+    <div>
+      <dt class="pq-label">{f.term}</dt>
+      <dd class="tgt-fact font-serif">{f.date}</dd>
+      <dd class="font-body text-small text-text-secondary">{f.text}</dd>
+      {f.refs.length > 0 && <dd class="tgt-refs">{f.refs.map((id) => <BriefChip id={id} />)}</dd>}
+    </div>
+  ))}
+</dl>
+
+<style>
+  .tgt-facts { display: grid; border-top: 1px solid var(--text); }
+  .tgt-facts > div { display: grid; gap: 4px; align-content: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .tgt-facts > div:last-child { border-bottom: 0; padding-bottom: 0; }
+  .tgt-facts dd { margin: 0; }
+  /* The date: midway between the h3 and h2 tokens, as the homepage's facts are. */
+  .tgt-fact { font-size: calc((var(--fs-h2) + var(--fs-h3)) / 2); line-height: 1.2; }
+  .tgt-refs { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
+  @media (min-width: 768px) {
+    .tgt-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+    .tgt-facts > div { gap: 6px; padding: 24px 0 0; border-bottom: 0; }
+  }
+</style>

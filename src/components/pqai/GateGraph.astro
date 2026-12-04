@@ -1,6 +1,11 @@
 ---
 // Nine gates and two outcomes. Edges are computed from `deps` and drawn after layout.
-// Under 900px the graph becomes a list. /roadmap/#gate-<id> selects a gate on load.
+// The graph keeps its shape at every width and can be panned sideways (by touch, by trackpad, or by
+// dragging with a mouse) where it is wider than its space: on a phone, and under the open panel.
+// Nothing is selected until a gate is pressed; its details then open in a panel that is not a modal
+// (no backdrop, and the page stays in use): down the right of the screen from 1280px, over the
+// graph; a sheet along the bottom below that. Pressing anywhere outside the panel closes it.
+// /roadmap/#gate-<id> selects a gate on load.
 import BriefChip from './BriefChip.astro';
 import { pqai } from '../../lib/pqai';
 
@@ -23,17 +28,18 @@ const POS: Record<string, [number, number]> = { g1: [1, 2], g6: [1, 4], g3: [2, 
 const rowsUsed: Record<number, number> = {};
 const pos = (id: string): [number, number] => POS[id] ?? [depth[id], (rowsUsed[depth[id]] = (rowsUsed[depth[id]] ?? 0) + 1)];
 const graph = Object.fromEntries(nodes.map((n) => [n.id, { deps: n.deps }]));
-const h4 = 'font-mono text-mono-label font-medium uppercase text-text-secondary mb-2';
+const h4 = 'pq-label mb-2';
 ---
 
 <div class="gate-graph" data-graph={JSON.stringify(graph)}>
+  <div class="dag-pan"><div class="dag-room">
   <div class="dag" role="list" aria-label="Gates">
     <svg class="edges" aria-hidden="true"></svg>
     {nodes.map((n) => {
       const [c, r] = pos(n.id);
       return (
         <div role="listitem" class="gate-li" style={`grid-column:${c};grid-row:${r}`}>
-          <button type="button" class:list={['gate pq-focus', { end: n.end }]} id={`gate-${n.id}`} data-gate={n.id} aria-pressed="false" aria-controls="gatePanel">
+          <button type="button" class:list={['gate pq-focus', { end: n.end }]} id={`gate-${n.id}`} data-gate={n.id} aria-expanded="false" aria-controls="gatePanel">
             <span class="n">{n.end ? 'Outcome' : `G${n.n}`}{!n.end && <em>{TRACK[n.track!]}</em>}</span>
             <span class="t">{n.title}</span>
           </button>
@@ -41,76 +47,118 @@ const h4 = 'font-mono text-mono-label font-medium uppercase text-text-secondary 
       );
     })}
   </div>
+  </div></div>
 
-  <div id="gatePanel" class="sp-group border-t-2 border-text pt-6" aria-live="polite">
-    {nodes.map((n, i) => {
-      const deps = n.deps;
-      const unl = down(n.id);
-      return (
-        <div class="gpanel" data-panel={n.id} hidden={i !== 0}>
-          <div>
- <div class="font-serif text-h1">{n.end ? 'Outcome' : `G${n.n}`}</div>
- <h3 class="font-body text-lead font-semibold mt-3">{n.title}</h3>
-          </div>
-          <div>
-            <h4 class={h4}>{n.end ? 'What it means' : 'What must be shown'}</h4>
- <p class="font-body text-body">{n.body}</p>
-          </div>
-          <div class="grid gap-5">
-            <div>
-              <h4 class={h4}>Depends on</h4>
- <p class="font-body text-small">
-                {deps.length ? deps.map((d, j) => <>{j > 0 && <br />}<a href={`#gate-${d}`} data-goto={d}>{name(d)}</a></>) : 'Nothing upstream, so this can start now.'}
-              </p>
+  <aside id="gatePanel" class="gsheet" aria-label="Gate details">
+    <button type="button" class="gsheet-x font-mono text-mono-label font-medium uppercase" data-gate-close>Close</button>
+    <div aria-live="polite">
+      {nodes.map((n) => {
+        const deps = n.deps;
+        const unl = down(n.id);
+        return (
+          <div class="gpanel" data-panel={n.id} hidden>
+            <div class="gp-id">
+              <p class="gpanel-n pq-label">{n.end ? 'Outcome' : <><b>G{n.n}</b>{TRACK[n.track!]}</>}</p>
+              <h3 class="font-serif text-h3 mt-2">{n.title}</h3>
             </div>
-            <div>
-              <h4 class={h4}>Leads to</h4>
- <p class="font-body text-small">
-                {unl.length ? unl.map((d, j) => <>{j > 0 && <br />}<a href={`#gate-${d}`} data-goto={d}>{name(d)}</a></>) : 'Nothing. This is an end state.'}
-              </p>
+            <div class="gp-main">
+              <div>
+                <h4 class={h4}>{n.end ? 'What it means' : 'What must be shown'}</h4>
+                <p class="font-body text-small">{n.body}</p>
+              </div>
+              <div>
+                <h4 class={h4}>Depends on</h4>
+                <p class="font-body text-small">
+                  {deps.length ? deps.map((d, j) => <>{j > 0 && <br />}<a href={`#gate-${d}`} data-goto={d} class="gp-link link-draw pq-focus">{name(d)}</a></>) : 'Nothing upstream, so this can start now.'}
+                </p>
+              </div>
+              <div>
+                <h4 class={h4}>Leads to</h4>
+                <p class="font-body text-small">
+                  {unl.length ? unl.map((d, j) => <>{j > 0 && <br />}<a href={`#gate-${d}`} data-goto={d} class="gp-link link-draw pq-focus">{name(d)}</a></>) : 'Nothing. This is an end state.'}
+                </p>
+              </div>
             </div>
             {n.refs.length > 0 && (
-              <div>
-                <h4 class={h4}>Work to watch</h4>
+              <div class="gp-watch">
+                <h4 class="pq-label">Work to watch</h4>
                 <div class="flex flex-wrap gap-1.5">{n.refs.map((id) => <BriefChip id={id} />)}</div>
               </div>
             )}
           </div>
-        </div>
-      );
-    })}
-  </div>
+        );
+      })}
+    </div>
+  </aside>
 </div>
 
 <style>
+  /* The graph in its pan area: never narrower than 1040px, so on a narrow screen it runs past the
+     right edge (the pan area reaches both edges of the screen, past the page gutters) and is panned
+     sideways. With the panel open on the right, the area gains as much room at its end as the panel
+     covers (--room, set by the script), so the last column can be panned clear of it. */
+  .dag-pan { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter); }
+  .dag-pan::-webkit-scrollbar { display: none; }
+  /* More of the drawing to the right: its right edge fades out over 64px. */
+  .dag-pan.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); }
+  .dag-pan.can-pan { cursor: grab; }
+  .dag-pan.is-panning { cursor: grabbing; user-select: none; }
+  .dag-room { box-sizing: border-box; width: calc(100% + var(--room, 0px)); min-width: calc(1040px + var(--room, 0px)); padding-right: var(--room, 0px); }
   .dag { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px clamp(24px, 4vw, 56px); }
   .edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
   .edges :global(path) { fill: none; stroke: var(--line); stroke-width: 1; transition: stroke 0.2s, stroke-width 0.2s; }
   .edges :global(path.on) { stroke: var(--text); stroke-width: 1.5; }
-  /* The list role sits on the wrappers; each gate stays a native button with aria-pressed. */
+  /* The list role sits on the wrappers; each gate stays a native button, which opens the panel. */
   .gate-li { position: relative; z-index: 1; display: grid; }
-  .gate { position: relative; z-index: 1; width: 100%; height: 100%; display: grid; gap: 6px; text-align: left; padding: 12px 14px 14px; border: 1px solid var(--text); background: var(--bg); color: var(--text); cursor: pointer; transition: border-color 0.2s, color 0.2s; }
-  .gate .n { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 600; letter-spacing: var(--ls-mono-label); }
-  .gate .n em { font-style: normal; font-weight: 500; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); }
+  .gate { position: relative; z-index: 1; width: 100%; height: 100%; display: grid; gap: 6px; align-content: start; text-align: left; padding: 12px 14px 14px; border: 1px solid var(--text); background: var(--bg); color: var(--text); cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+  .gate .n { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 600; letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
+  .gate .n em { font-style: normal; font-weight: 500; color: var(--text-secondary); }
   .gate .t { font-family: 'Instrument Sans', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); }
   .gate.end { border-style: dashed; }
-  .gate.end .t { font-family: 'Playfair Display', Georgia, serif; }
+  .gate.end .t { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; }
   .gate.end .n { color: var(--text-secondary); }
   /* Unrelated gates while one is selected: the box dims (a --line outline), the text stays readable
      (--text-secondary, at least 4.5:1 on --bg in both themes). */
   .dag.focus .gate:not(.up, .down, .picked) { border-color: var(--line); color: var(--text-secondary); }
-  /* Dark: the gate you selected. Double outline: what it needs first. Shaded: what it unlocks. */
+  /* Filled: the gate you selected. Shaded: what it leads to. What has to come before it keeps its
+     border and text at full strength, and the lines that feed into the selected gate are lit. */
   .gate.picked { background: var(--text); color: var(--bg); }
   .gate.picked .n em { color: var(--bg); }
-  .gate.up:not(.picked) { border-style: double; border-width: 4px; padding: 9px 11px 11px; }
   .gate.down:not(.picked) { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px), var(--bg); }
-  .gpanel { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); }
-  .gpanel[hidden] { display: none; }
-  @media (max-width: 899px) {
-    .dag { display: flex; flex-direction: column; gap: 8px; }
-    .edges { display: none; }
-    .gpanel { grid-template-columns: 1fr; }
+
+  /* The details of the selected gate, fixed beside the page: a sheet along the bottom of the screen,
+     at most 70% of its height and scrolling inside itself; from 1280px a panel down the right, under
+     the nav and the section bar. It slides in over 300ms with a strong ease-out and out over 200ms.
+     Closed, it is out of reach of the keyboard and of screen readers (visibility). */
+  .gsheet {
+    position: fixed; z-index: 80; left: 0; right: 0; bottom: 0; max-height: 70vh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 20px var(--gutter, 20px) calc(24px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line);
+    visibility: hidden; transform: translateY(100%); transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 200ms;
   }
+  .gsheet.is-open { visibility: visible; transform: none; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+  /* "Close", at the sheet's top right, in a 44px target: text, in the secondary color until it is under the pointer. */
+  .gsheet-x { position: absolute; top: 8px; right: var(--gutter, 20px); min-height: 44px; padding: 0; background: none; border: 0; color: var(--text-secondary); cursor: pointer; transition: color 150ms ease-out; }
+  .gsheet-x:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; color: var(--text); }
+  @media (hover: hover) and (pointer: fine) { .gsheet-x:hover { color: var(--text); } }
+  .gpanel { display: grid; gap: 20px; }
+  .gpanel[hidden] { display: none; }
+  .gp-id { padding-right: 72px; }
+  .gpanel-n { display: flex; gap: 10px; }
+  .gpanel-n b { font-weight: 600; color: var(--text); }
+  .gp-main { display: grid; gap: 20px; min-width: 0; }
+  /* A gate named in the panel is a link that selects it: in the accent, its underline drawn under the pointer. */
+  .gp-link { color: var(--accent); }
+  .gp-watch { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+  /* A wide sheet (720px to 1279px): what must be shown, what it depends on and what it leads to in one row, and the work to watch in a row. */
+  @media (min-width: 720px) and (max-width: 1279px) {
+    .gp-main { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
+    .gp-watch { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+  }
+  @media (min-width: 1280px) {
+    .gsheet { top: calc(var(--head-h) + 46px); left: auto; width: 360px; max-height: none; padding: 24px 24px 32px; border-top: 0; border-left: 1px solid var(--line); transform: translateX(100%); }
+    .gsheet-x { top: 12px; right: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .gsheet, .gsheet.is-open, .gsheet-x { transition: none; } }
 </style>
 
 <script>
@@ -119,6 +167,8 @@ const h4 = 'font-mono text-mono-label font-medium uppercase text-text-secondary 
     const graph: Record<string, { deps: string[] }> = JSON.parse(root.dataset.graph || '{}');
     const dag = root.querySelector<HTMLElement>('.dag')!;
     const svg = root.querySelector<SVGSVGElement>('.edges')!;
+    const pan = root.querySelector<HTMLElement>('.dag-pan')!;
+    const panel = root.querySelector<HTMLElement>('#gatePanel')!;
     const gates = [...root.querySelectorAll<HTMLButtonElement>('.gate')];
     const down = (id: string) => Object.keys(graph).filter((k) => graph[k].deps.includes(id));
     const up = (id: string) => graph[id]?.deps ?? [];
@@ -128,10 +178,11 @@ const h4 = 'font-mono text-mono-label font-medium uppercase text-text-secondary 
       while (stack.length) for (const n of fn(stack.pop()!)) if (!out.has(n)) { out.add(n); stack.push(n); }
       return out;
     };
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const side = matchMedia('(min-width: 1280px)');
     let picked = '';
 
     function drawEdges() {
-      if (getComputedStyle(svg).display === 'none') return;
       const box = dag.getBoundingClientRect();
       let p = '';
       for (const [id, n] of Object.entries(graph)) {
@@ -145,74 +196,148 @@ const h4 = 'font-mono text-mono-label font-medium uppercase text-text-secondary 
         }
       }
       svg.innerHTML = p;
-      if (picked) highlight(picked);
+      highlight();
     }
 
-    function highlight(id: string) {
-      const u = closure(id, up); u.add(id);
-      const dn = closure(id, down); dn.add(id);
+    function highlight() {
+      const dn = picked ? closure(picked, down) : new Set<string>();
+      const u = picked ? closure(picked, up) : new Set<string>();
+      if (picked) { dn.add(picked); u.add(picked); }
       svg.querySelectorAll<SVGPathElement>('path').forEach((p) => {
         const [a, b] = p.dataset.e!.split('>');
-        p.classList.toggle('on', (u.has(a) && u.has(b)) || (dn.has(a) && dn.has(b)));
+        p.classList.toggle('on', (dn.has(a) && dn.has(b)) || (u.has(a) && u.has(b)));
       });
+    }
+
+    // Room to pan. With the panel open on the right (from 1280px) the pan area gains as much room at
+    // its end as the panel covers; the selected gate is then panned clear of the panel if it sits
+    // under it. Below 1280px the sheet lies over the foot of the screen, and the page is scrolled
+    // just enough to keep the selected gate above it.
+    const smooth = (): ScrollBehavior => (calm.matches ? 'instant' : 'smooth');
+    function room() {
+      const edge = document.documentElement.clientWidth - panel.offsetWidth;
+      const covered = picked && side.matches ? Math.max(0, pan.getBoundingClientRect().right - edge) : 0;
+      pan.style.setProperty('--room', `${covered}px`);
+      pan.classList.toggle('can-pan', pan.scrollWidth > pan.clientWidth + 1);
+      more();
+    }
+    // While there is more of the drawing to the right, its right edge fades out.
+    function more() {
+      pan.classList.toggle('more-right', pan.scrollLeft + pan.clientWidth < pan.scrollWidth - 1);
+    }
+    pan.addEventListener('scroll', more, { passive: true });
+    function clear() {
+      const btn = document.getElementById(`gate-${picked}`);
+      if (!btn) return;
+      const r = btn.getBoundingClientRect(), box = pan.getBoundingClientRect();
+      const right = (side.matches ? document.documentElement.clientWidth - panel.offsetWidth : box.right) - 24;
+      if (r.right > right) pan.scrollBy({ left: r.right - right, behavior: smooth() });
+      else if (r.left < box.left + 16) pan.scrollBy({ left: r.left - box.left - 16, behavior: smooth() });
+      if (side.matches) return;
+      const over = r.bottom - (window.innerHeight - panel.offsetHeight - 16);
+      if (over > 0) window.scrollBy({ top: over, behavior: smooth() });
     }
 
     function select(id: string) {
       if (!graph[id]) return;
       picked = id;
-      const u = closure(id, up);
       const dn = closure(id, down);
+      const u = closure(id, up);
       dag.classList.add('focus');
       gates.forEach((g) => {
         const k = g.dataset.gate!;
         g.classList.toggle('picked', k === id);
-        g.classList.toggle('up', u.has(k));
         g.classList.toggle('down', dn.has(k));
-        g.setAttribute('aria-pressed', String(k === id));
+        g.classList.toggle('up', u.has(k));
+        g.setAttribute('aria-expanded', String(k === id));
       });
-      root!.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== id));
-      highlight(id);
+      panel.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== id));
+      panel.classList.add('is-open');
+      panel.scrollTop = 0;
+      room();
+      highlight();
+      clear();
     }
 
-    // The gates figure above the graph follows every selection a reader makes, and can select too.
-    const announce = (id: string) => document.dispatchEvent(new CustomEvent('gates:selected', { detail: id }));
-    document.addEventListener('gates:select', (e) => {
-      const id = (e as CustomEvent<string>).detail;
-      if (!graph[id]) return;
-      select(id);
-      announce(id);
-      history.replaceState(null, '', `#gate-${id}`);
-    });
+    // Closing returns the graph to its resting state, with nothing selected.
+    function close(refocus = false) {
+      if (!picked) return;
+      const btn = document.getElementById(`gate-${picked}`);
+      picked = '';
+      dag.classList.remove('focus');
+      gates.forEach((g) => { g.classList.remove('picked', 'down', 'up'); g.setAttribute('aria-expanded', 'false'); });
+      panel.classList.remove('is-open');
+      room();
+      highlight();
+      if (/^#gate-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+      if (refocus) btn?.focus();
+    }
+
+    const go = (id: string) => { select(id); history.replaceState(null, '', `#gate-${id}`); };
+    // A gate opens its details; pressed again, it closes them.
     dag.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLElement>('[data-gate]');
-      if (b) { select(b.dataset.gate!); announce(b.dataset.gate!); history.replaceState(null, '', `#gate-${b.dataset.gate}`); }
+      if (!b) return;
+      if (b.dataset.gate === picked) close(); else go(b.dataset.gate!);
     });
-    root.addEventListener('click', (e) => {
-      const a = (e.target as Element).closest<HTMLElement>('[data-goto]');
+    panel.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      if (t.closest('[data-gate-close]')) { close(true); return; }
+      const a = t.closest<HTMLElement>('[data-goto]');
       if (!a) return;
       e.preventDefault();
-      select(a.dataset.goto!);
-      announce(a.dataset.goto!);
-      history.replaceState(null, '', `#gate-${a.dataset.goto}`);
-      document.getElementById(`gate-${a.dataset.goto}`)?.focus();
+      go(a.dataset.goto!);
     });
+    // Dragging with a mouse pans the graph; a drag is not a press, so the click that ends one is dropped.
+    let drag: { x: number; left: number; moved: boolean } | null = null;
+    pan.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || !pan.classList.contains('can-pan')) return;
+      drag = { x: e.clientX, left: pan.scrollLeft, moved: false };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 5) return;
+      drag.moved = true;
+      pan.classList.add('is-panning');
+      pan.scrollLeft = drag.left - dx;
+    });
+    let dropClick = false;
+    window.addEventListener('pointerup', () => {
+      dropClick = !!drag?.moved;
+      drag = null;
+      pan.classList.remove('is-panning');
+      if (dropClick) setTimeout(() => (dropClick = false), 0);
+    });
+    pan.addEventListener('click', (e) => { if (dropClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+    // A press anywhere outside the panel closes it: not on a gate (which selects or closes for
+    // itself), and not in a dialog opened from the panel (a brief).
+    document.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      if (!picked || dropClick || panel.contains(t) || t.closest('[data-gate], dialog, #pqToast')) return;
+      close();
+    });
+    // Escape closes the panel, unless a dialog (a brief) is open over it.
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && picked && !document.querySelector('dialog[open]')) close(panel.contains(document.activeElement) || dag.contains(document.activeElement));
+    });
+    // The panel goes when the gates have left the screen.
+    let seen = false;
+    new IntersectionObserver(([en]) => { if (en.isIntersecting) seen = true; else if (seen) close(); }).observe(dag);
 
-    function fromHash(scroll: boolean) {
+    function fromHash() {
       const m = location.hash.match(/^#gate-([\w-]+)$/);
-      if (m && graph[m[1]]) {
-        select(m[1]);
-        announce(m[1]);
-        if (scroll) requestAnimationFrame(() => document.getElementById(`gate-${m[1]}`)?.scrollIntoView({ block: 'center' }));
-        return true;
-      }
-      return false;
+      if (!m || !graph[m[1]]) return;
+      select(m[1]);
+      requestAnimationFrame(() => document.getElementById(`gate-${m[1]}`)?.scrollIntoView({ block: 'center' }));
     }
-    window.addEventListener('hashchange', () => fromHash(true));
-    if (!fromHash(true)) select(gates[0]?.dataset.gate ?? 'g1');
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
 
     let t: number | undefined;
-    window.addEventListener('resize', () => { window.clearTimeout(t); t = window.setTimeout(drawEdges, 120); });
+    window.addEventListener('resize', () => { window.clearTimeout(t); t = window.setTimeout(() => { room(); drawEdges(); }, 120); });
     new ResizeObserver(() => drawEdges()).observe(dag);
+    room();
     drawEdges();
   }
 </script>
