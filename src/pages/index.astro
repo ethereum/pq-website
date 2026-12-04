@@ -25,16 +25,15 @@ const { chronology, C } = await pqai();
 const g = heroLock.shape;
 const fieldShape = `--g-w: ${g.halfWidth.toFixed(4)}; --g-up: ${g.upper.toFixed(4)}; --g-down: ${g.lower.toFixed(4)}; --g-mid: ${g.corners.toFixed(4)}`;
 
-// The hero's three facts. The target, the deadline and the next milestone are the dates.json entries
-// with a `hero` field: the Target, the Deadline, and the first of the others still ahead of the build.
+// The hero's three facts. The target and the next milestone are the dates.json entries
+// with a `hero` field: the Target, and the first of the others still ahead of the build.
 const monthYear = (iso: string) => fmtDate(iso, 'long').replace(/^\d+ /, '');
 const heroDates = (await ordered('dates'))
   .filter((d) => d.data.hero)
   .map((d) => ({ ...d.data.hero!, state: d.data.state }))
   .sort((a, b) => a.date.localeCompare(b.date));
 const targetDate = heroDates.find((d) => d.state === 'Target');
-const deadlineDate = heroDates.find((d) => d.state === 'Deadline');
-if (!targetDate || !deadlineDate) throw new Error('dates.json: the hero needs a Target and a Deadline entry with a `hero` field');
+if (!targetDate) throw new Error('dates.json: the hero needs a Target entry with a `hero` field');
 const nextDate = heroDates.find((d) => d.state !== 'Target' && d.state !== 'Deadline' && d.date > BUILD_TODAY);
 
 // What still has to be proven: the line under the layer board, from the tldr collection.
@@ -182,7 +181,7 @@ const definedTermSetSchema = {
       <div class="hero-copy">
         <h1 class="hero-title font-serif"><span class="hero-w" style="--i:0">Ethereum</span> <span class="hero-w" style="--i:1">is</span> <span class="hero-w" style="--i:2">safe</span> <br class="hero-br-4" /><span class="hero-w" style="--i:3">from</span> <span class="hero-w" style="--i:4">AI</span> <span class="hero-w" style="--i:5">&amp;</span> <span class="hero-w" style="--i:6">quantum</span> <br class="hero-br-4" /><span class="hero-w" style="--i:7">computers</span> <span class="hero-w" style="--i:8">today</span></h1>
         <div class="hero-sub">
-          <p class="hero-plan font-serif text-h3"><span class="hero-l">It's upgrading its cryptography</span> <br class="hero-plan-br" /><span class="hero-l">to stay that way.</span></p>
+          <p class="hero-plan font-body text-h3"><span class="hero-l">It's upgrading its cryptography</span> <br class="hero-plan-br" /><span class="hero-l">to stay that way.</span></p>
           <div class="cta-row">
             <a href="/for-you/" class="pq-btn lg accent">What can I do?</a>
             <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
@@ -438,7 +437,7 @@ const definedTermSetSchema = {
     @media (min-width: 480px) { .cta-row { gap: 16px; } .cta-row .pq-btn { flex: none; } }
     /* The headline: one sentence at the hero token, balanced over its lines. */
     .hero-title { font-size: var(--fs-hero); line-height: var(--lh-hero); letter-spacing: -0.02em; text-wrap: balance; margin-bottom: 32px; }
-    .hero-plan { max-width: 30em; text-wrap: balance; margin-bottom: 40px; }
+    .hero-plan { max-width: 30em; font-size: 24px; text-wrap: balance; margin-bottom: 40px; }
     @media (min-width: 768px) { .hero-title { margin-bottom: 40px; } .hero-plan { margin-bottom: 48px; } }
     /* On a phone: the plan line at the lead size (20px). */
     @media (max-width: 639px) { .hero-plan { font-size: var(--fs-lead); } }
@@ -503,7 +502,7 @@ const definedTermSetSchema = {
          longer first line, 15.12em wide, so the lines now have room to spare), 28px at most. It
          breaks after "cryptography". */
       .hero-sub { container-type: inline-size; }
-      .hero-plan { max-width: none; font-size: clamp(16px, calc(100cqw / 15.3), 28px); white-space: nowrap; margin-bottom: 20px; }
+      .hero-plan { max-width: none; font-size: clamp(16px, calc(100cqw / 15.3), 24px); white-space: nowrap; margin-bottom: 20px; }
       /* The headline on three lines: "Ethereum is safe", "from AI & quantum", "computers today". */
       .hero-br-4, .hero-plan-br { display: inline; }
       .hero-title { white-space: nowrap; }

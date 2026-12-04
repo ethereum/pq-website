@@ -1,6 +1,6 @@
 [
   { "id": "transition", "label": "What is changing", "title": "The transition", "statement": "Why Ethereum is replacing the cryptography that keeps it honest, what changes in each layer, and where each piece of work stands.", "illustration": "key", "iso": "protocol" },
-  { "id": "roadmap", "label": "Roadmap", "title": "The roadmap", "statement": "A target put forward at Devcon, the EF's internal deadline, a short list of dates still ahead, and nine things that have to be proven before Ethereum gets there.", "illustration": "proof", "iso": "hdr-roadmap" },
+  { "id": "roadmap", "label": "Roadmap", "title": "The roadmap", "statement": "A target of December 2027, a short list of dates still ahead, and nine things that have to be proven before Ethereum gets there.", "illustration": "proof", "iso": "hdr-roadmap" },
   { "id": "updates", "label": "Updates", "title": "Updates", "statement": "A curated record of decisions, sessions and positions since September 2026, each marked by the kind of claim it is.", "illustration": "merge", "iso": "hdr-updates" },
   { "id": "for-you", "label": "What to do", "title": "What can I do?", "statement": "What to do now, what the transition changes for you and where to read more.", "illustration": "key", "iso": "groups" },
   { "id": "events", "label": "Events", "title": "Events and calls", "statement": "Where the post-quantum work is discussed in person and in public calls, with what is coming up first.", "illustration": "merge", "iso": "hdr-events" },

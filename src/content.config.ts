@@ -254,8 +254,7 @@ const events = defineCollection({
   }),
 });
 
-/** The dates we know. Dec 2027 is the target put forward at Devcon and Dec 2029 the EF's internal
- *  deadline (PQAI #0); the homepage timeline ends on them. */
+/** The dates we know. Dec 2027 is the target; the homepage timeline ends on it. */
 const dates = defineCollection({
   loader: file(`${PQAI}/dates.json`),
   schema: z.object({
@@ -358,7 +357,7 @@ const moving = defineCollection({
   }),
 });
 
-/** The target block on /roadmap/: the Dec 2027 target, the 2029 deadline and the timeline review. Each
+/** The target block on /roadmap/: the Dec 2027 target and the timeline review. Each
  *  fact carries its source briefs. */
 const target = defineCollection({
   loader: file(`${PQAI}/target.json`),
