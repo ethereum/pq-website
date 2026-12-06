@@ -310,7 +310,7 @@ const sections = [
   .tr-plans-a .tr-plan-fig .iso-svg .f-sil { stroke-width: 0.75; }
   .tr-plans-a .tr-plan-fig .iso-svg :is(.f-grid, .f-groove, .f-detail, .rail) { stroke-width: 0.4; }
   .tr-plans-a .tr-plan-fig .iso-svg .f-shackle { stroke-width: 1.25; }
-  .tr-ext { display: inline-block; vertical-align: -2px; margin-left: 6px; color: var(--accent); }
+  .tr-ext { display: inline-block; vertical-align: -2px; margin-left: 6px; color: var(--link); }
   /* External arrows are one size with one gap. Below 1024px the cost drawing stands above the text;
      its readout and button are centred under it at every width. */
   /* The lanes carry their layers' names, which are longer: a wider first column from 900px. */
@@ -375,9 +375,9 @@ const sections = [
   /* a layer with no fork: "Continuous" set as a fork's name, and "Not tied to any fork"
      under it as a step, in grey. */
   #layers .lyr-nofork { display: grid; gap: 2px; color: var(--text); }
-  #layers .lyr-nofork-a { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: var(--fs-lead); line-height: 1.3; }
+  #layers .lyr-nofork-a { font-family: 'Figtree', system-ui, sans-serif; font-weight: 900; letter-spacing: -0.045em; color: var(--display); font-size: var(--fs-lead); line-height: 1.3; }
   #layers .lyr-nofork-sep { display: none; }
-  #layers .lyr-nofork-b { font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: var(--fs-mono-data); line-height: var(--lh-mono-data); color: var(--text-secondary); }
+  #layers .lyr-nofork-b { font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-data); line-height: var(--lh-mono-data); color: var(--text-secondary); }
   #layers .lyr-nofork-b::first-letter { text-transform: uppercase; }
   /* "Where the work stands". The lanes' names at the lead size. From 900px every column
      after the lane's starts at a dashed line, as "Still to prove" does, with its heading and its
@@ -439,7 +439,7 @@ const sections = [
     #layers .tr-layers-head > div { grid-column: 1 / -1; grid-row: 1; margin-left: calc((100% - 80px) * 5 / 12 + 56px); }
   }
   /* The line under the summary cards: its link in the accent. */
-  .tr-legend a { position: relative; color: var(--accent); }
+  .tr-legend a { position: relative; color: var(--link); }
   .tr-legend { margin-top: 24px; max-width: 68ch; }
 
   /* The sizes table: the scheme and what it is, its size, and that size against ECDSA's. Numbers are
@@ -447,7 +447,7 @@ const sections = [
   .tr-sizes { margin-top: var(--sp-group); max-width: 68ch; }
   .tr-sizes table { width: 100%; border-collapse: collapse; }
   .tr-sizes caption { text-align: left; padding-bottom: 12px; }
-  .tr-sizes thead th { padding: 0 0 8px; border-bottom: 1px solid var(--text); font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); line-height: var(--lh-mono-label); text-transform: uppercase; color: var(--text-secondary); text-align: left; white-space: nowrap; }
+  .tr-sizes thead th { padding: 0 0 8px; border-bottom: 1px solid var(--text); font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 400; letter-spacing: var(--ls-mono-label); line-height: var(--lh-mono-label); text-transform: uppercase; color: var(--text-secondary); text-align: left; white-space: nowrap; }
   .tr-sizes tbody :is(th, td) { padding: 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 400; text-align: left; }
   .tr-sizes :is(th, td).num { text-align: right; padding-left: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .tr-sizes-detail { display: block; margin-top: 2px; }

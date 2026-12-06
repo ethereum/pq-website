@@ -101,20 +101,20 @@ const ariaLabel = [
 <style>
   /* The line sits at 50% of a fixed-height band; label rows: a1/b1 next to the line, a2/b2 further out. */
   .tl { --line: 168px; --row: 56px; position: relative; height: 320px; margin-top: 24px; text-align: left; }
-  .tl-head { position: absolute; top: 0; font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); }
+  .tl-head { position: absolute; top: 0; font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); }
   .tl-seg { position: absolute; top: var(--line); }
   .tl-seg.past { height: 2px; margin-top: -1px; background: var(--text); transform-origin: left; animation: tl-grow 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
   .tl-seg.near { height: 1px; background: repeating-linear-gradient(90deg, var(--text) 0 6px, transparent 6px 11px); animation: tl-fade 0.4s 0.8s both; }
   .tl-seg.undated { height: 1px; background: repeating-linear-gradient(90deg, var(--text) 0 1.5px, transparent 1.5px 6px); animation: tl-fade 0.4s 1s both; }
   .tl-today { position: absolute; top: calc(var(--line) - 18px); height: 36px; border-left: 1px solid var(--text); animation: tl-fade 0.3s 0.8s both; }
-  .tl-break { position: absolute; top: var(--line); transform: translate(-50%, -52%); padding: 0 3px; background: var(--bg); font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-data); letter-spacing: -0.1em; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+  .tl-break { position: absolute; top: var(--line); transform: translate(-50%, -52%); padding: 0 3px; background: var(--bg); font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-data); letter-spacing: -0.1em; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
   .tl-mk { position: absolute; top: var(--line); transform: translate(-50%, -50%); display: grid; place-items: center; width: 16px; height: 16px; background: var(--bg); animation: tl-pop 0.35s 0.6s both; }
   .tl-mk :global(svg) { width: 12px; height: 12px; }
   .tl-mk.eth { width: 18px; height: 30px; transform: translate(-100%, -50%); }
   .tl-mk.eth svg { width: 18px; height: 30px; }
   .tl-pin { position: absolute; border-left: 1px solid var(--text-secondary); opacity: 0.6; top: calc(var(--line) - 22px); height: 14px; }
-  .tl-lab { position: absolute; white-space: nowrap; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-secondary); }
-  .tl-lab b { display: block; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text); margin-bottom: 1px; }
+  .tl-lab { position: absolute; white-space: nowrap; font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-secondary); }
+  .tl-lab b { display: block; font-family: 'Cutive Mono', 'Courier New', monospace; font-weight: 400; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text); margin-bottom: 1px; }
   .tl-lab.al-start { transform: translateX(-6px); }
   .tl-lab.al-end { transform: translateX(-100%); text-align: right; }
   .tl-lab.a1 { bottom: calc(100% - var(--line) + 24px); }
@@ -122,9 +122,9 @@ const ariaLabel = [
   .tl-lab.b1 { top: calc(var(--line) + 24px); }
   .tl-lab.b2 { top: calc(var(--line) + 24px + var(--row)); }
   .tl-list { display: none; }
-  .tl-list-h { font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); margin: 0 0 8px; }
+  .tl-list-h { font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); margin: 0 0 8px; }
   .tl-list ul { list-style: none; display: grid; gap: 8px; margin: 0 0 20px; }
-  .tl-list li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-secondary); }
+  .tl-list li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-secondary); }
   .tl-list li b { color: var(--text); font-weight: 600; }
   .tl-list :global(svg) { width: 12px; height: 12px; margin-top: 5px; }
   .tl-list .eth-sm { width: 12px; height: 19px; margin-top: 2px; }

@@ -28,6 +28,6 @@ export const urgencyMark = (u: Urgency) =>
     u === 'act'
       ? '<rect x="0.5" y="0.5" width="9" height="9" fill="currentColor" stroke="currentColor"/>'
       : u === 'prepare'
-        ? '<rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor"/><rect x="0.5" y="5" width="9" height="4.5" fill="currentColor"/>'
+        ? '<rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor"/><rect class="urg-half" x="0.5" y="5" width="9" height="4.5" fill="currentColor"/>'
         : '<rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor"/>'
   }</svg>`;

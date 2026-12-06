@@ -51,7 +51,7 @@ const readout = fig => {
   let el = fig.querySelector('.readout');
   if (!el) {
     el = document.createElement('p'); el.className = 'readout'; el.setAttribute('aria-live', 'polite');
-    el.style.cssText = "margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;color:var(--text-secondary);font-variant-numeric:tabular-nums";
+    el.style.cssText = "margin:8px 0 0;font-family:'Cutive Mono', 'Courier New', monospace;font-size:12px;letter-spacing:.04em;color:var(--text-secondary);font-variant-numeric:tabular-nums";
     fig.querySelector('.ex-stage').appendChild(el);
   }
   return el;
@@ -342,7 +342,7 @@ const readout = fig => {
   ];
   const host = $('#isa-cards');
   host.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(min(17rem,100%),1fr));gap:12px';
-  host.innerHTML = cards.map(([h, s, t]) => `<div style="border:1px solid var(--line);padding:12px 14px;font-family:'Instrument Sans', system-ui, sans-serif;font-size:15px;line-height:1.5;color:var(--text-secondary)"><p style="margin:0 0 .35rem;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--text)">${h}</p>${s}<div>${t}</div></div>`).join('');
+  host.innerHTML = cards.map(([h, s, t]) => `<div style="border:1px solid var(--line);padding:12px 14px;font-family:'Figtree', system-ui, sans-serif;font-size:15px;line-height:1.5;color:var(--text-secondary)"><p style="margin:0 0 .35rem;font-family:'Cutive Mono', 'Courier New', monospace;font-size:13px;font-weight:400;color:var(--text)">${h}</p>${s}<div>${t}</div></div>`).join('');
 })();
 /* ===== Figure 10: a function call ===== */
 (() => {

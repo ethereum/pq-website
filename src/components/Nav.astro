@@ -82,7 +82,7 @@ const forYou = activeNav === FOR_YOU.id;
      (html.is-scrolled, set by the script) it is filled, with its rule. It is also filled while the
      mobile menu is open, and it keeps its inverted surface over an inverted band. */
   html:not(.is-scrolled, .nav-locked) .site-head:not(.surface-inverse) { background-color: transparent; border-bottom-color: transparent; }
-  .nav-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; background: none; border: 0; cursor: pointer; color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; position: relative; }
+  .nav-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; background: none; border: 0; cursor: pointer; color: var(--text); font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 400; letter-spacing: var(--ls-mono-label); text-transform: uppercase; position: relative; }
   a.nav-btn { text-decoration: none; }
   /* The link to the current page (or, for Resources, to its section) is underlined. */
   .nav-btn.current::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -11px; height: 2px; background: var(--text); }
@@ -92,15 +92,15 @@ const forYou = activeNav === FOR_YOU.id;
   .nav-row .nav-ic { width: 20px; height: 20px; margin-top: calc((var(--fs-small) * var(--lh-small) - 20px) / 2); }
   .nav-row-text { display: grid; gap: 2px; min-width: 0; }
   /* A row's name at 16px (the small token) and its description at 14px. */
-  .nav-row-name { font-family: 'Instrument Sans', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); }
-  .nav-row-desc { font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+  .nav-row-name { font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); }
+  .nav-row-desc { font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
   .nav-here { width: 8px; height: 8px; background: currentColor; align-self: center; }
   /* In the mobile sheet. Hover or focus inverts a row, icon included. */
   .nav-row:hover, .nav-row:focus-visible { background: var(--text); color: var(--bg); outline: none; }
   .nav-row:hover .nav-row-desc, .nav-row:focus-visible .nav-row-desc { color: var(--bg); }
-  .nav-foryou { align-items: center; padding: 7px 14px; background: var(--accent); color: var(--bg); border: 1px solid var(--accent); font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 600; letter-spacing: var(--ls-mono-label); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+  .nav-foryou { align-items: center; padding: 7px 14px; background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 400; letter-spacing: var(--ls-mono-label); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
   .nav-foryou-block { display: flex; justify-content: center; padding: 12px 14px; }
-  .nav-menu-btn { min-height: 44px; padding: 6px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--text); cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
+  .nav-menu-btn { min-height: 44px; padding: 6px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--text); cursor: pointer; font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 400; letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
   /* The button's two words share one cell and move the way the menu does. Opening, everything goes
      down: "Menu" leaves downwards and "Close" comes down from above. Closing, everything goes back
      up: "Close" leaves upwards and "Menu" comes up from below. 200ms. */
