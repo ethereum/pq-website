@@ -184,7 +184,7 @@ const definedTermSetSchema = {
           <p class="hero-plan font-body text-h3"><span class="hero-l">It's upgrading its cryptography</span> <br class="hero-plan-br" /><span class="hero-l">to stay that way.</span></p>
           <div class="cta-row">
             <a href="/for-you/" class="pq-btn lg accent">What to do</a>
-            <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
+            <a href="/roadmap/" class="pq-btn lg accent-2">View roadmap</a>
           </div>
         </div>
       </div>
@@ -213,11 +213,12 @@ const definedTermSetSchema = {
     <p class="hero-source font-mono text-mono-data text-text-secondary">
       <span>Source</span> <BriefChip id="pqai0" /> <span>Last updated {LAST_UPDATED_DISPLAY}</span>
     </p>
+    <div class="accent-bar hero-bar" aria-hidden="true"></div>
   </section>
 
   <!-- THE NAME: a section of its own between the hero and the first question. -->
   <section class="name-band wrap" aria-label="What PQAI stands for">
-    <p class="hero-name font-serif italic font-normal" data-fit><span data-scramble>PQAI: <br class="sm:hidden" />post-quantum <br class="sm:hidden" />and post-AI</span></p>
+    <p class="hero-name font-mono uppercase" data-fit><span data-scramble>PQAI: <br class="sm:hidden" />post-quantum <br class="sm:hidden" />and post-AI</span></p>
   </section>
 
 
@@ -295,7 +296,7 @@ const definedTermSetSchema = {
       <h2 id="h-next" class="font-serif text-h2 mb-8">Find what this means for you</h2>
       <div class="cta-row">
         <a href="/for-you/" class="pq-btn lg accent">What to do</a>
-        <a href="/updates/" class="pq-btn lg">Follow the updates</a>
+        <a href="/updates/" class="pq-btn lg accent-2">Follow the updates</a>
         <a href="/events/" class="pq-btn lg">Join a public call</a>
       </div>
     </div>
@@ -436,18 +437,18 @@ const definedTermSetSchema = {
     .cta-row .pq-btn { flex: 1 1 100%; justify-content: center; }
     @media (min-width: 480px) { .cta-row { gap: 16px; } .cta-row .pq-btn { flex: none; } }
     /* The headline: one sentence at the hero token, balanced over its lines. */
-    .hero-title { font-size: var(--fs-hero); line-height: var(--lh-hero); letter-spacing: -0.02em; text-wrap: balance; margin-bottom: 32px; }
+    .hero-title { font-size: var(--fs-hero); line-height: var(--lh-hero); letter-spacing: -0.045em; text-wrap: balance; margin-bottom: 32px; }
     .hero-plan { max-width: 30em; font-size: 24px; text-wrap: balance; margin-bottom: 40px; }
     @media (min-width: 768px) { .hero-title { margin-bottom: 40px; } .hero-plan { margin-bottom: 48px; } }
     /* On a phone: the plan line at the lead size (20px). */
     @media (max-width: 639px) { .hero-plan { font-size: var(--fs-lead); } }
     /* On a phone: 24px between the headline, the plan line and the buttons. */
     @media (max-width: 639px) { .hero-title, .hero-plan { margin-bottom: 24px; } }
-    /* Three facts under a 1px rule in the text color: a label, the fact in Playfair,
+    /* Three facts under a 1px rule in the text color: a label, the fact in Figtree,
        one line of detail. In a row from 768px; stacked, with a rule between, below. */
     .hero-facts { display: grid; border-top: 1px solid var(--text); }
     /* The fact itself: midway between the h3 and h2 tokens. */
-    .hero-fact { font-size: calc((var(--fs-h2) + var(--fs-h3)) / 2); line-height: 1.2; }
+    .hero-fact { font-size: calc((var(--fs-h2) + var(--fs-h3)) / 2); line-height: 1.04; }
     /* Below 768px the facts stack, each left-aligned: label, fact, detail, with a rule between. */
     .hero-facts > div { display: grid; gap: 4px; align-content: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
     .hero-facts > div:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -492,7 +493,15 @@ const definedTermSetSchema = {
       .hero-art { --hl-h: inherit; }
       .hero-copy { position: static; }
       .hero-title, .hero-sub { position: absolute; z-index: 2; width: 50%; margin: 0; }
-      .hero-title { left: 0; height: calc(var(--ga) * var(--g-up) * (1 - var(--from-top))); top: calc(50% + var(--ga) * (var(--g-mid) - var(--g-up) * (1 - var(--from-top)))); font-size: clamp(32px, 3.1vw, 46px); line-height: 1.1; text-wrap: wrap; }
+      .hero-title { left: 0; height: calc(var(--ga) * var(--g-up) * (1 - var(--from-top))); top: calc(50% + var(--ga) * (var(--g-mid) - var(--g-up) * (1 - var(--from-top)))); font-size: min(clamp(42px, 4vw, 60px), var(--hero-fit)); line-height: 1.04; text-wrap: wrap; }
+      /* The headline is set on three fixed lines (nowrap), so the float's shape cannot wrap it: it has
+         to be small enough that its longest line ("from AI & quantum", about 8.15em, the second line)
+         stays 28px clear of the field's upper left edge. That edge runs in by --g-w / --g-up of the
+         drop, and the headline starts 0.4 of the way down the field's upper half; solved for the size,
+         the room is (half the hero's width - 28px - 0.112 x --ga) / 9.4. The hero is a size container
+         from 1024px so the half width is 50cqw. Figtree Black is wider than Playfair, so this cap,
+         not the 42px floor, sets the size below about 1400px wide. */
+      .hero-head { container-type: inline-size; --hero-fit: calc((50cqw - 28px - var(--ga) * 0.1121) / 9.4); }
       .hero-title::before { content: ''; float: right; width: calc(var(--ga) * var(--g-w)); height: 100%; shape-outside: polygon(calc(100% * (1 - var(--from-top))) 0, 100% 0, 100% 100%, 0 100%); shape-margin: 28px; }
       /* The plan line and buttons share one left edge: where the field's edge is at their top, and
          28px clear of it. They start 30% of the way down the field's lower half (--from-mid), where
@@ -512,25 +521,27 @@ const definedTermSetSchema = {
       .hero-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
       .hero-facts > div { gap: 6px; padding: 24px 0 0; border-bottom: 0; }
     }
-    /* The programme's name, in a section of its own: Playfair italic at 10%, sized so it spans the
+    /* The programme's name, in a section of its own: Cutive Mono capitals (the label face, 400, upright) at 10%, sized so it spans the
        content's full width (an estimate here; the footer's fit script makes it exact). */
     /* Equal space above and below: the hero's 40px of bottom padding is matched under the name, so
        both sides come to 40px plus one section space. */
     .name-band { padding-top: var(--sp-section); padding-bottom: 40px; }
     .hero-name { margin: 0 auto; max-width: none; text-align: center; container-type: inline-size; white-space: nowrap; line-height: 1.15; overflow-x: clip; color: var(--text); opacity: 0.1; }
-    .hero-name span { display: inline-block; font-size: 7cqw; }
+    .hero-name span { display: inline-block; font-size: 5.4cqw; font-weight: 400; font-style: normal; }
     /* Below 640px the name runs over three lines, left-aligned, so it stays large: the fit script
        sizes it to the widest line. */
-    @media (max-width: 639px) { .hero-name { text-align: left; line-height: 1.05; } .hero-name span { font-size: 17cqw; } }
+    @media (max-width: 639px) { .hero-name { text-align: left; line-height: 1.05; } .hero-name span { font-size: 12.5cqw; } }
     /* The scam warning: body text, set off by a rule in the text color. */
     .holder-warn { margin-top: 16px; padding-left: 16px; border-left: 2px solid var(--text-secondary); }
     .still-open { margin-top: var(--sp-group); }
-    .still-open a { color: var(--accent); }
+    .still-open a { color: var(--link); }
     /* "No blocks stopped" sits under the drawing, not at the column's edge. */
     #before :global(.iso-readout) { width: min(100%, var(--fw)); text-align: center; }
-    /* The closing line, under the Merge paragraph in the same column: Playfair at the h3 token, set
+    /* The closing line, under the Merge paragraph in the same column: Figtree at the h3 token, set
        apart from the paragraph by the group space, and never broken mid-sentence across the two. */
     .closing-line { margin-top: var(--sp-group); max-width: none; font-size: var(--fs-h3); line-height: var(--lh-h3); }
+    /* The two-segment accent bar, 16px under the source line. */
+    .hero-bar { margin-top: 16px; }
     /* One sentence to a line; where the column is too narrow for that, each sentence balances on its own. */
     .closing-line span { display: block; text-wrap: balance; }
   </style>

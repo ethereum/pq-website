@@ -39,7 +39,7 @@ const { sections } = Astro.props;
   .side-line:hover { opacity: 0.4; width: 20px; }
   .side-line[aria-current='true'] { width: 32px; height: 2px; opacity: 0.6; }
   .side-line:focus-visible { opacity: 1; outline: 2px solid var(--text); outline-offset: 5px; }
-  .side-rail-label { position: fixed; left: 64px; top: 50%; z-index: 99; transform: translateY(-50%); font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; line-height: var(--lh-mono-label); white-space: nowrap; color: var(--text); pointer-events: none; overflow: hidden; transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+  .side-rail-label { position: fixed; left: 64px; top: 50%; z-index: 99; transform: translateY(-50%); font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 400; letter-spacing: var(--ls-mono-label); text-transform: uppercase; line-height: var(--lh-mono-label); white-space: nowrap; color: var(--text); pointer-events: none; overflow: hidden; transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
   .side-rail-label .side-indicator-text { opacity: 0.6; }
   .side-rail[data-fit] .side-rail-label { max-width: var(--label-max, 120px); }
   .side-rail[data-fit] .side-indicator-text { overflow: hidden; text-overflow: ellipsis; }

@@ -43,7 +43,8 @@ const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.
 
 <style>
   .wtd-mark { display: inline-flex; flex: none; transform: translateY(1px); color: var(--text); }
-  .urg-act, .wtd-mark.urg-act { color: var(--accent); }
+  .urg-act { color: var(--link); }
+  .wtd-mark.urg-act, .urg-act :global(.urg-mark) { color: var(--accent); }
   .wtd-card :global(.wtd-go) { flex: none; color: var(--text-secondary); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.12s linear; }
   .wtd-card:focus-visible :global(.wtd-go) { color: var(--text); transform: translateX(3px); }
   /* Hover only where there is a pointer that hovers: a tap leaves nothing stuck. */

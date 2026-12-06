@@ -49,11 +49,11 @@ const states = (f: Figure) => [
 <style>
   .dev-row { display: flex; gap: 32px; overflow-x: auto; padding-bottom: 12px; }
   .dev-cell { flex: none; }
-  .dev-label { font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); max-width: calc(var(--w) * 2 + 16px); margin: 0 0 6px; }
+  .dev-label { font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); max-width: calc(var(--w) * 2 + 16px); margin: 0 0 6px; }
   .dev-pair { display: flex; flex-wrap: wrap; gap: 16px; }
   /* Real size, or the screen's width when that is narrower (light above dark there). */
   .dev-pair > div { width: min(var(--w), calc(100vw - 72px)); padding: 12px; box-sizing: content-box; background: var(--bg); color: var(--text); }
   /* The site's own token values, scoped, so both themes show at once. */
-  .dev-light { --bg: #EDEBE4; --text: #1a1a1a; --text-secondary: #666666; --line: #c8c5bc; --dot: #d0cdc6; }
-  .dev-dark { --bg: #111111; --text: #e8e4dc; --text-secondary: #9a9590; --line: #2a2825; --dot: #1e1c1a; }
+  .dev-light { --bg: #EAF0E6; --text: #0B1F17; --text-secondary: #4F6358; --line: #C9D4C4; --dot: #DCE5D8; }
+  .dev-dark { --bg: #1F4A39; --text: #F7F1DF; --text-secondary: #C9D6CB; --line: #3F6B59; --dot: #1A4031; }
 </style>

@@ -17,6 +17,7 @@ const { class: cls = '' } = Astro.props;
   .urg-key-item { display: inline-flex; align-items: baseline; gap: 10px; }
   .urg-key-tag { display: inline-flex; align-items: baseline; gap: 6px; flex: none; white-space: nowrap; color: var(--text); }
   .urg-key-tag :global(.urg-mark) { align-self: center; }
-  .urg-key-tag.urg-act { color: var(--accent); }
+  .urg-key-tag.urg-act { color: var(--link); }
+  .urg-key-tag.urg-act :global(.urg-mark) { color: var(--accent); }
   @media (min-width: 1024px) { .urg-key { flex-direction: row; flex-wrap: wrap; gap: 4px 28px; } }
 </style>

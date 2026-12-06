@@ -115,11 +115,11 @@ const h4 = 'pq-label mb-2';
   /* The list role sits on the wrappers; each gate stays a native button, which opens the panel. */
   .gate-li { position: relative; z-index: 1; display: grid; }
   .gate { position: relative; z-index: 1; width: 100%; height: 100%; display: grid; gap: 6px; align-content: start; text-align: left; padding: 12px 14px 14px; border: 1px solid var(--text); background: var(--bg); color: var(--text); cursor: pointer; transition: border-color 0.2s, color 0.2s; }
-  .gate .n { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-mono-label); font-weight: 600; letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
-  .gate .n em { font-style: normal; font-weight: 500; color: var(--text-secondary); }
-  .gate .t { font-family: 'Instrument Sans', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); }
+  .gate .n { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 400; letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
+  .gate .n em { font-style: normal; font-weight: 400; color: var(--text-secondary); }
+  .gate .t { font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); }
   .gate.end { border-style: dashed; }
-  .gate.end .t { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; }
+  .gate.end .t { font-family: 'Figtree', system-ui, sans-serif; font-weight: 900; letter-spacing: -0.045em; color: var(--display); }
   .gate.end .n { color: var(--text-secondary); }
   /* Unrelated gates while one is selected: the box dims (a --line outline), the text stays readable
      (--text-secondary, at least 4.5:1 on --bg in both themes). */
@@ -151,7 +151,7 @@ const h4 = 'pq-label mb-2';
   .gpanel-n b { font-weight: 600; color: var(--text); }
   .gp-main { display: grid; gap: 20px; min-width: 0; }
   /* A gate named in the panel is a link that selects it: in the accent, its underline drawn under the pointer. */
-  .gp-link { color: var(--accent); }
+  .gp-link { color: var(--link); }
   .gp-watch { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
   /* A wide sheet (720px to 1279px): what must be shown, what it depends on and what it leads to in one row, and the work to watch in a row. */
   @media (min-width: 720px) and (max-width: 1279px) {
