@@ -8,7 +8,6 @@ import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionBar from '../components/SectionBar.astro';
 import LaneMap from '../components/pqai/LaneMap.astro';
 import ClaimKey from '../components/pqai/ClaimKey.astro';
-import EndNote from '../components/pqai/EndNote.astro';
 import { pqai, ordered, fmtDate } from '../lib/pqai';
 import { icon } from '../lib/icons';
 import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, AFFECTS, NO_FORK } from '../data/transition';
@@ -162,7 +161,6 @@ const sections = [
           />
         ))}
       </div>
-      <EndNote>No quantum computer known today can break any of these, and the work aims to get ahead of one. Post-quantum (PQ) risk and AI risk are related but distinct. "Post-AI" names a resilience goal. It does not certify that any system is safe from every future capability.</EndNote>
     </div>
   </section>
 
@@ -223,7 +221,6 @@ const sections = [
       <div class="tr-key3"><ClaimKey exclude={['checkpoint', 'reference']} bare /></div>
       <!-- Each lane has its layer's name. -->
       <div class="fade-in"><LaneMap compact splitRefs stacked names={LANE_NAMES} prefix="row4" early="Early work" plainProve /></div>
-      <EndNote>A fork stage on record does not mean the change has activated. Considered and proposed Ethereum Improvement Proposals (EIPs) can still be declined, and scheduled ones can still change. Where the Hegotá meta-EIP and newer call records disagree, the brief shows both.</EndNote>
     </div>
   </section>
 

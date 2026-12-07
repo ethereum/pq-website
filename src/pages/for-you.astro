@@ -12,7 +12,6 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionBar from '../components/SectionBar.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
-import EndNote from '../components/pqai/EndNote.astro';
 import ExposureBlock from '../components/ExposureBlock.astro';
 import { ordered, pqai } from '../lib/pqai';
 import { groupIcon, groupSprite, type GroupId } from '../lib/group-icons';
@@ -151,7 +150,6 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
         </div>
       </section>
     ))}
-    <EndNote class="fy-note">Statuses are as of 23 Nov 2026 and follow the briefs, which carry their sources. A proposal or a scheduled change can still move. There is no reason to move funds today.</EndNote>
     </div>
   </div>
 
@@ -326,8 +324,6 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   }
   @media (min-width: 1024px) { .role-link { top: 56px; right: 24px; } }
 
-  /* The note under the roles never ends on a single word. */
-  #roles .fy-note { text-wrap: pretty; }
 
   /* The closing buttons: side by side from 480px; below, each a full row. */
   .fy-cta { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
