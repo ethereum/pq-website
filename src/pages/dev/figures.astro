@@ -23,7 +23,7 @@ const states = (f: Figure) => [
 <MissionLayout title="Figures (review) | pq.ethereum.org" description="Review page for the site’s figures." activeNav="" noindex>
   <div class="wrap py-16">
  <h1 class="font-serif text-h1 mb-2">Figures</h1>
- <p class="font-mono text-mono-label uppercase text-text-secondary mb-12">{figs.length} figures. Each state frozen; light and dark side by side. Not linked; noindex.</p>
+ <p class="font-mono text-mono-label uppercase text-text-secondary mb-12">{figs.length} figures. Each state frozen. Not linked; noindex.</p>
     {figs.map((f) => {
       const w = WIDTH[(f as Figure & { size?: keyof typeof WIDTH }).size ?? 'M'];
       return (
@@ -34,8 +34,7 @@ const states = (f: Figure) => [
               <div class="dev-cell" style={`--w: ${w}px`}>
                 <p class="dev-label">{s.label}</p>
                 <div class="dev-pair">
-                  <div class="dev-light"><IsoFigure figure={f} frozen={s.key} /></div>
-                  <div class="dev-dark"><IsoFigure figure={f} frozen={s.key} /></div>
+                  <div><IsoFigure figure={f} frozen={s.key} /></div>
                 </div>
               </div>
             ))}
@@ -49,11 +48,8 @@ const states = (f: Figure) => [
 <style>
   .dev-row { display: flex; gap: 32px; overflow-x: auto; padding-bottom: 12px; }
   .dev-cell { flex: none; }
-  .dev-label { font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); max-width: calc(var(--w) * 2 + 16px); margin: 0 0 6px; }
+  .dev-label { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); max-width: var(--w); margin: 0 0 6px; }
   .dev-pair { display: flex; flex-wrap: wrap; gap: 16px; }
-  /* Real size, or the screen's width when that is narrower (light above dark there). */
+  /* Real size, or the screen's width when that is narrower. */
   .dev-pair > div { width: min(var(--w), calc(100vw - 72px)); padding: 12px; box-sizing: content-box; background: var(--bg); color: var(--text); }
-  /* The site's own token values, scoped, so both themes show at once. */
-  .dev-light { --bg: #EAF0E6; --text: #0B1F17; --text-secondary: #4F6358; --line: #C9D4C4; --dot: #DCE5D8; }
-  .dev-dark { --bg: #1F4A39; --text: #F7F1DF; --text-secondary: #C9D6CB; --line: #3F6B59; --dot: #1A4031; }
 </style>

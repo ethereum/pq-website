@@ -60,6 +60,8 @@ const readMore = (p: (typeof personas)[number]) => {
   return { main, chips: chips.slice(0, 3), more: { links: restLinks, chips: chips.slice(3) } };
 };
 const mark = urgencyMark;
+// The in-page menu: each group under its heading on the page.
+const sections = groups.map((g) => ({ id: g.id, label: g.title }));
 const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-right', { size: 16, class: 'fy-go' });
 ---
 
@@ -67,12 +69,12 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   title="What to do | Mission PQAI | pq.ethereum.org"
   description="What Ethereum's post-quantum and AI-era transition means for ETH holders, app and wallet developers, node operators, stakers, client teams, rollups, custodians, researchers and auditors."
   activeNav="for-you"
-  rail={false}
+  sections={sections}
 >
   <PageHeader page="for-you" />
 
   <!-- The groups, as a bar under the header's rule; it stays under the nav from there on. -->
-  <SectionBar sections={groups.map((g) => ({ id: g.id, label: g.id === 'keys' ? 'Hold keys' : g.short }))} wide />
+  <SectionBar sections={sections} />
 
   <Fragment set:html={groupSprite()} />
 
@@ -185,8 +187,9 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   /* A small button with a 44px-tall target. */
   .fy-hit { position: relative; flex: none; }
   .fy-hit::after { content: ''; position: absolute; inset: -7px 0; }
-  /* Links to a group or a role land below the nav and the section bar, at every width. */
+  /* Links to a group or a role land below the nav and, below 1024px, the section bar. */
   html #roles [id] { scroll-margin-top: 120px; }
+  @media (min-width: 1024px) { html #roles [id] { scroll-margin-top: 72px; } }
 
   /* A group: its title at the h2 token, with its drawing at the opposite end, then
      its roles as cards: one column, two from 640px, three from 1024px. The title's key words are in
@@ -213,9 +216,8 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   }
   @media (prefers-reduced-motion: reduce) { .fy-group-head .group-il { transition: none; } }
   /* The words around the key ones: fainter than the secondary color, and still 3:1 or better on
-     --bg at this size (3.4:1 in the dark theme, 3.3:1 in the light one). */
+     --bg at this size (3.4:1). */
   .fy-group-title { font-size: var(--fs-h2); line-height: var(--lh-h2); color: color-mix(in srgb, var(--text) 40%, var(--bg)); }
-  [data-theme='light'] .fy-group-title { color: color-mix(in srgb, var(--text) 50%, var(--bg)); }
   .fy-group-title b { font-weight: inherit; color: var(--text); }
   /* A line under a group's title: the holder's answer and the scam warning, under "I use Ethereum". */
   .fy-group-sub { margin: 12px 0 0; max-width: none; color: var(--text); }
@@ -240,7 +242,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   }
   .role:not([open]) > .role-sum { height: 100%; }
   .role-urg { grid-area: urg; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; min-height: 20px; }
-  .role-urg.urg-act { color: var(--link); }
+  .role-urg.urg-act { color: var(--accent); }
   .role-urg.urg-act :global(.urg-mark) { color: var(--accent); }
   .role-name { grid-area: name; margin-top: 16px; font-size: var(--fs-lead); line-height: 1.3; }
   .role-who { grid-area: who; margin: 6px 0 0; }

@@ -104,7 +104,5 @@
     still.addEventListener('change', run);
     let rt = 0;
     addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => { layout(); kick(); }, 100); });
-    // The theme toggle changes the colour: paint again.
-    new MutationObserver(kick).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   });
 </script>

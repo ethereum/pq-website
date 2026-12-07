@@ -31,7 +31,7 @@ const columns: { title: string; links: Link[] }[] = [
     <div class="grid md:grid-cols-3 gap-x-8 gap-y-8">
       {NAV_GROUPS.map((g) => (
         <div>
- <h4 class="font-mono text-mono-label uppercase text-label mb-4">{g.label}</h4>
+ <h4 class="font-mono text-mono-label uppercase text-text-secondary mb-4">{g.label}</h4>
           <ul class="list-none grid">
             {g.items.map((it) => (
  <li><a href={it.href} class="inline-block py-2 font-body text-body no-underline" target={it.external ? '_blank' : undefined} rel={it.external ? 'noopener' : undefined}><span class="link-draw">{it.label}</span>{it.external && <span aria-hidden="true"> &nearr;</span>}</a></li>
@@ -44,7 +44,7 @@ const columns: { title: string; links: Link[] }[] = [
   <div class="grid md:grid-cols-2 gap-x-8 gap-y-14 mb-10">
     {columns.map((col) => (
       <div>
- <h4 class="font-mono text-mono-label uppercase text-label mb-5">{col.title}</h4>
+ <h4 class="font-mono text-mono-label uppercase text-text-secondary mb-5">{col.title}</h4>
         <ul class="list-none grid gap-5">
           {col.links.map((l) => (
             <li>
@@ -71,12 +71,10 @@ const columns: { title: string; links: Link[] }[] = [
        The CSS size is an estimate from the container's width; the script below fits it exactly once
        the font has loaded, and again when the footer's width changes. -->
   <p class="foot-mark font-serif mt-16" data-fit><span>Mission PQAI</span></p>
-  <div class="accent-bar foot-bar" aria-hidden="true"></div>
 </footer>
 
 <style>
   .foot-mark { container-type: inline-size; max-width: none; white-space: nowrap; line-height: 1.04; overflow-x: clip; }
-  .foot-bar { margin-top: 8px; margin-bottom: 16px; }
   .foot-mark span { display: inline-block; font-size: 17cqw; }
 </style>
 

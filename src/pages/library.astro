@@ -18,7 +18,7 @@ const checked = fmtDate(research.checked, 'long');
 const sections = [
   { id: 'index', label: 'Briefs' },
   { id: 'resources', label: 'Repositories and papers' },
-  { id: 'sources', label: 'Sources' },
+  { id: 'sources', label: 'Sources last verified' },
 ];
 ---
 
@@ -26,7 +26,7 @@ const sections = [
   title="Library | Mission PQAI | pq.ethereum.org"
   description={`Post-quantum Ethereum library: open-source repositories, papers, and a searchable index of ${briefs.length} dated briefs.`}
   activeNav="library"
-  rail={false}
+  sections={sections}
 >
   <script is:inline slot="head">
     // Events and calls moved to their own page.
@@ -35,7 +35,7 @@ const sections = [
 
   <PageHeader page="library" />
 
-  <SectionBar sections={sections} wide />
+  <SectionBar sections={sections} />
 
   <!-- BRIEFS: the searchable index -->
   <section class="sec" id="index" aria-labelledby="h-index">
@@ -84,6 +84,4 @@ const sections = [
   #main-content:has(> #sources) { --sp-section: clamp(64px, 7vw, 96px); }
   @media (max-width: 639px) { #main-content:has(> #sources) { --sp-head: 40px; --fs-body: 16px; } }
   #main-content:has(> #sources) + hr { display: none; }
-  /* From 1024px too, links to a section land below the nav and the section bar. */
-  @media (min-width: 1024px) { #main-content:has(> #sources) [id] { scroll-margin-top: 112px; } }
 </style>

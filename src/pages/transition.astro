@@ -89,12 +89,12 @@ const sections = [
   title="The transition | Mission PQAI | pq.ethereum.org"
   description="Why Ethereum is moving to post-quantum cryptography and hardening its code for the AI era, the four things that change, and where each piece of work stands."
   activeNav="transition"
-  rail={false}
+  sections={sections}
 >
   <PageHeader page="transition" />
 
   <!-- The sections, as a bar under the header's rule; it stays under the nav from there on. -->
-  <SectionBar sections={sections} wide />
+  <SectionBar sections={sections} />
 
   <!-- THE FOUR CHANGES: one row per layer, the same five parts in each. Five columns from 1024px
        under a row of labels; stacked below, each part under its own label. -->
@@ -258,11 +258,10 @@ const sections = [
   #main-content:has(> #layers) { --sp-section: clamp(64px, 7vw, 96px); }
   @media (max-width: 639px) { #main-content:has(> #layers) { --sp-head: 40px; --fs-body: 16px; } }
   #main-content:has(> #layers) + hr { display: none; }
-  /* From 1024px too, links to a section land below the nav and the section bar. */
-  @media (min-width: 1024px) { #main-content:has(> #layers) [id] { scroll-margin-top: 112px; } }
-  /* Why now: an inverted band close to a full screen tall (the screen less the nav and the section
-     bar), its text centred in that height. A link to it lands the band right under the bar. */
-  #main-content #why { display: flex; align-items: center; min-height: calc(100svh - var(--head-h) - 46px); scroll-margin-top: calc(var(--head-h) + 46px); }
+  /* Why now: an inverted band at least 640px tall, its text centred in that height. A link to it
+     lands the band right under the nav (and, below 1024px, the section bar). */
+  #main-content #why { display: flex; align-items: center; min-height: 640px; scroll-margin-top: calc(var(--head-h) + 46px); }
+  @media (min-width: 1024px) { #main-content #why { scroll-margin-top: var(--head-h); } }
   #why > .wrap { width: 100%; }
 
   /* The Overview. The first paragraph is shown and
@@ -310,7 +309,7 @@ const sections = [
   .tr-plans-a .tr-plan-fig .iso-svg .f-sil { stroke-width: 0.75; }
   .tr-plans-a .tr-plan-fig .iso-svg :is(.f-grid, .f-groove, .f-detail, .rail) { stroke-width: 0.4; }
   .tr-plans-a .tr-plan-fig .iso-svg .f-shackle { stroke-width: 1.25; }
-  .tr-ext { display: inline-block; vertical-align: -2px; margin-left: 6px; color: var(--link); }
+  .tr-ext { display: inline-block; vertical-align: -2px; margin-left: 6px; color: var(--accent); }
   /* External arrows are one size with one gap. Below 1024px the cost drawing stands above the text;
      its readout and button are centred under it at every width. */
   /* The lanes carry their layers' names, which are longer: a wider first column from 900px. */
@@ -375,9 +374,9 @@ const sections = [
   /* a layer with no fork: "Continuous" set as a fork's name, and "Not tied to any fork"
      under it as a step, in grey. */
   #layers .lyr-nofork { display: grid; gap: 2px; color: var(--text); }
-  #layers .lyr-nofork-a { font-family: 'Figtree', system-ui, sans-serif; font-weight: 900; letter-spacing: -0.045em; color: var(--display); font-size: var(--fs-lead); line-height: 1.3; }
+  #layers .lyr-nofork-a { font-family: 'Figtree', system-ui, sans-serif; font-weight: 900; letter-spacing: -0.025em; font-size: var(--fs-lead); line-height: 1.3; }
   #layers .lyr-nofork-sep { display: none; }
-  #layers .lyr-nofork-b { font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-data); line-height: var(--lh-mono-data); color: var(--text-secondary); }
+  #layers .lyr-nofork-b { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-data); line-height: var(--lh-mono-data); color: var(--text-secondary); }
   #layers .lyr-nofork-b::first-letter { text-transform: uppercase; }
   /* "Where the work stands". The lanes' names at the lead size. From 900px every column
      after the lane's starts at a dashed line, as "Still to prove" does, with its heading and its
@@ -401,21 +400,13 @@ const sections = [
     #cost .beside-fig { position: static; grid-column: 8 / -1; max-width: 380px; justify-self: end; margin-top: 8px; }
   }
   @media (max-width: 1023px) { #cost .beside-fig { max-width: 380px; } }
-  /* The Live mark in green, as light as the accent (oklch lightness 0.73 on the dark
-     theme, 0.52 on the light one), in the key and on every live piece of work. */
-  :root { --live: #0A7E39; }
-  :root[data-theme='dark'] { --live: #5CBF75; }
+  /* The Live mark in green (oklch lightness 0.73), in the key and on every live piece of work. */
+  :root { --live: #5CBF75; }
   #map [data-claim='live'] :is(.claim-mark, svg) { color: var(--live); }
   /* The key sits on its own, with no rules above or below it; the lanes' details follow
      the map after a group's space. */
   #map .tr-key3 ul { border: 0; padding: 0; }
   .tr-key3 { margin-bottom: 32px; }
-
-  /* Figures that stay in view sit below the section bar as well as the nav, and leave room for it. */
-  @media (min-width: 1024px) and (min-height: 600px) {
-    #main-content:has(> #layers) :is(.beside-fig, .stick) { top: calc(var(--head-h) + 46px + 24px); }
-    #main-content:has(> #layers) :is(.beside-fig, .stick) .iso-box { width: min(100%, var(--fw), calc((100vh - var(--head-h) - 46px - 56px - var(--fx, 0px)) * var(--ar, 1))); }
-  }
 
   /* From 1024px the Overview's text starts where the roadmap starts in a layer card (the
      card's 24px padding, five of its twelve columns and the 32px gap), under the same wrap. */
@@ -439,7 +430,7 @@ const sections = [
     #layers .tr-layers-head > div { grid-column: 1 / -1; grid-row: 1; margin-left: calc((100% - 80px) * 5 / 12 + 56px); }
   }
   /* The line under the summary cards: its link in the accent. */
-  .tr-legend a { position: relative; color: var(--link); }
+  .tr-legend a { position: relative; color: var(--accent); }
   .tr-legend { margin-top: 24px; max-width: 68ch; }
 
   /* The sizes table: the scheme and what it is, its size, and that size against ECDSA's. Numbers are
@@ -447,7 +438,7 @@ const sections = [
   .tr-sizes { margin-top: var(--sp-group); max-width: 68ch; }
   .tr-sizes table { width: 100%; border-collapse: collapse; }
   .tr-sizes caption { text-align: left; padding-bottom: 12px; }
-  .tr-sizes thead th { padding: 0 0 8px; border-bottom: 1px solid var(--text); font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 400; letter-spacing: var(--ls-mono-label); line-height: var(--lh-mono-label); text-transform: uppercase; color: var(--text-secondary); text-align: left; white-space: nowrap; }
+  .tr-sizes thead th { padding: 0 0 8px; border-bottom: 1px solid var(--text); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); line-height: var(--lh-mono-label); text-transform: uppercase; color: var(--text-secondary); text-align: left; white-space: nowrap; }
   .tr-sizes tbody :is(th, td) { padding: 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 400; text-align: left; }
   .tr-sizes :is(th, td).num { text-align: right; padding-left: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .tr-sizes-detail { display: block; margin-top: 2px; }

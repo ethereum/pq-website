@@ -40,7 +40,6 @@ src/
 │   ├── BaseHead         # <head> meta, OG, fonts, structured data
 │   ├── Nav              # Top bar: What is changing, Roadmap, Resources and the "What to do" button,
 │   │                    # and a full-screen sheet below 1024px; pages in src/config/site.ts
-│   ├── ThemeToggle      # Dark/light theme toggle
 │   ├── SideNav          # Fixed left section indicators (desktop)
 │   ├── Footer           # Sitemap (every page, in three columns), then external links
 │   ├── SectionLabel     # Mono uppercase section label
@@ -86,28 +85,22 @@ src/
 
 ## Design tokens
 
-All colors are CSS variables on `:root` / `[data-theme="dark"]`, referenced by Tailwind config:
+All colors are CSS variables on `:root`, referenced by Tailwind config. One style: there is no light
+theme and no theme switch.
 
-| Token | Light | Dark |
-|-------|-------|------|
-| `--bg` | `#EDEBE4` | `#111111` |
-| `--text` | `#1a1a1a` | `#e8e4dc` |
-| `--text-secondary` | `#666666` | `#9a9590` |
-| `--line` | `#c8c5bc` | `#2a2825` |
-| `--dot` | `#d0cdc6` | `#1e1c1a` |
+| Token | Value |
+|-------|-------|
+| `--bg` | `#171717` |
+| `--text` | `#e8e4dc` |
+| `--text-secondary` | `#9a9590` |
+| `--line` | `#302e2b` |
+| `--dot` | `#232120` |
+| `--accent` | `#FF4A1C` |
 
 ### Fonts
 
-- **Playfair Display**: headings, bold (700)
-- **Instrument Sans**: body text
-- **IBM Plex Mono**: labels, nav, code
-
-## Theme system
-
-- Attribute-based: `data-theme="dark|light"` on `<html>`
-- Default: dark
-- Inline `<script>` in `<head>` reads `localStorage('pq-theme')` before paint (no FOUC)
-- Toggle persists to localStorage
+- **Figtree**: headings (900) and body text
+- **JetBrains Mono**: labels, nav, code
 
 ## Pages
 

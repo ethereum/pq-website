@@ -32,17 +32,13 @@ const graphSchema = schemaItems.length > 0
 ---
 
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <BaseHead title={title} description={description} image={image} type={type} publishedDate={publishedDate} noindex={noindex} />
     {graphSchema && <script type="application/ld+json" set:html={graphSchema} />}
     <script is:inline>
       (function() {
         document.documentElement.classList.add('js');
-        try {
-          const saved = localStorage.getItem('pq-theme');
-          if (saved) document.documentElement.setAttribute('data-theme', saved);
-        } catch (e) {}
       })();
     </script>
     <slot name="head" />

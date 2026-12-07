@@ -42,79 +42,41 @@ import Footer from '../components/Footer.astro';
     <section class="py-16 border-b border-line" id="colors">
       <SectionLabel text="01 — Colors" />
 
- <p class="font-body text-small mb-10">All colors are defined as CSS custom properties on <code class="font-mono text-mono-data bg-dot px-1.5 py-0.5">:root</code> and <code class="font-mono text-mono-data bg-dot px-1.5 py-0.5">[data-theme="dark"]</code>. Tailwind references these variables, so theme changes propagate automatically with zero class swapping.</p>
+ <p class="font-body text-small mb-10">All colors are defined as CSS custom properties on <code class="font-mono text-mono-data bg-dot px-1.5 py-0.5">:root</code> and referenced by Tailwind. One style: there is no light theme and no theme switch. Inverted bands swap <code class="font-mono text-mono-data bg-dot px-1.5 py-0.5">--bg</code> and <code class="font-mono text-mono-data bg-dot px-1.5 py-0.5">--text</code> through the <code class="font-mono text-mono-data bg-dot px-1.5 py-0.5">.surface-inverse</code> class.</p>
 
       <div class="mb-12">
- <p class="font-mono text-mono-label font-semibold uppercase text-text-secondary mb-6">Light Mode</p>
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
           <div>
-            <div class="w-full aspect-square border border-line" style="background: #EAF0E6;"></div>
+            <div class="w-full aspect-square border border-line" style="background: #171717;"></div>
  <p class="font-mono text-mono-label mt-2">--bg</p>
- <p class="font-mono text-mono-label text-text-secondary">#EAF0E6</p>
+ <p class="font-mono text-mono-label text-text-secondary">#171717</p>
           </div>
           <div>
-            <div class="w-full aspect-square border border-line" style="background: #0B1F17;"></div>
+            <div class="w-full aspect-square border border-line" style="background: #e8e4dc;"></div>
  <p class="font-mono text-mono-label mt-2">--text</p>
- <p class="font-mono text-mono-label text-text-secondary">#0B1F17</p>
+ <p class="font-mono text-mono-label text-text-secondary">#e8e4dc</p>
           </div>
           <div>
-            <div class="w-full aspect-square border border-line" style="background: #4F6358;"></div>
+            <div class="w-full aspect-square border border-line" style="background: #9a9590;"></div>
  <p class="font-mono text-mono-label mt-2">--text-secondary</p>
- <p class="font-mono text-mono-label text-text-secondary">#4F6358</p>
+ <p class="font-mono text-mono-label text-text-secondary">#9a9590</p>
           </div>
           <div>
-            <div class="w-full aspect-square border border-line" style="background: #C9D4C4;"></div>
+            <div class="w-full aspect-square border border-line" style="background: #302e2b;"></div>
  <p class="font-mono text-mono-label mt-2">--line</p>
- <p class="font-mono text-mono-label text-text-secondary">#C9D4C4</p>
+ <p class="font-mono text-mono-label text-text-secondary">#302e2b</p>
           </div>
           <div>
-            <div class="w-full aspect-square border border-line" style="background: #DCE5D8;"></div>
+            <div class="w-full aspect-square border border-line" style="background: #232120;"></div>
  <p class="font-mono text-mono-label mt-2">--dot</p>
- <p class="font-mono text-mono-label text-text-secondary">#DCE5D8</p>
+ <p class="font-mono text-mono-label text-text-secondary">#232120</p>
+          </div>
+          <div>
+            <div class="w-full aspect-square border border-line" style="background: #FF4A1C;"></div>
+ <p class="font-mono text-mono-label mt-2">--accent</p>
+ <p class="font-mono text-mono-label text-text-secondary">#FF4A1C</p>
           </div>
         </div>
-      </div>
-
-      <div class="mb-12">
- <p class="font-mono text-mono-label font-semibold uppercase text-text-secondary mb-6">Dark Mode</p>
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <div>
-            <div class="w-full aspect-square border border-line" style="background: #1F4A39;"></div>
- <p class="font-mono text-mono-label mt-2">--bg</p>
- <p class="font-mono text-mono-label text-text-secondary">#1F4A39</p>
-          </div>
-          <div>
-            <div class="w-full aspect-square border border-line" style="background: #F7F1DF;"></div>
- <p class="font-mono text-mono-label mt-2">--text</p>
- <p class="font-mono text-mono-label text-text-secondary">#F7F1DF</p>
-          </div>
-          <div>
-            <div class="w-full aspect-square border border-line" style="background: #C9D6CB;"></div>
- <p class="font-mono text-mono-label mt-2">--text-secondary</p>
- <p class="font-mono text-mono-label text-text-secondary">#C9D6CB</p>
-          </div>
-          <div>
-            <div class="w-full aspect-square border border-line" style="background: #3F6B59;"></div>
- <p class="font-mono text-mono-label mt-2">--line</p>
- <p class="font-mono text-mono-label text-text-secondary">#3F6B59</p>
-          </div>
-          <div>
-            <div class="w-full aspect-square border border-line" style="background: #1A4031;"></div>
- <p class="font-mono text-mono-label mt-2">--dot</p>
- <p class="font-mono text-mono-label text-text-secondary">#1A4031</p>
-          </div>
-        </div>
-      </div>
-
-      <div>
- <p class="font-mono text-mono-label font-semibold uppercase text-text-secondary mb-4">Theme System</p>
- <ul class="font-body text-small text-text-secondary space-y-2">
- <li>Attribute: <code class="font-mono text-mono-data bg-dot px-1.5 py-0.5">data-theme="dark|light"</code> on <code class="font-mono text-mono-data bg-dot px-1.5 py-0.5">&lt;html&gt;</code></li>
-          <li>Default: dark</li>
- <li>Persists to <code class="font-mono text-mono-data bg-dot px-1.5 py-0.5">localStorage('pq-theme')</code></li>
- <li>Inline script in <code class="font-mono text-mono-data bg-dot px-1.5 py-0.5">&lt;head&gt;</code> prevents flash of unstyled content</li>
-          <li>Selection color inverts: text on bg</li>
-        </ul>
       </div>
     </section>
 
@@ -129,7 +91,7 @@ import Footer from '../components/Footer.astro';
 
         <div class="border-b border-line pb-10 mb-10">
  <p class="font-serif text-h1 mb-2">Figtree</p>
- <p class="font-mono text-mono-label text-text-secondary mb-4">font-serif · weight 900 · letter-spacing -0.045em · Headings, hero, page titles</p>
+ <p class="font-mono text-mono-label text-text-secondary mb-4">font-serif · weight 900 · letter-spacing -0.025em · Headings, hero, page titles</p>
  <p class="font-serif text-h3">The quick brown fox jumps over the lazy dog</p>
  <p class="font-serif text-h3 italic">The quick brown fox jumps over the lazy dog</p>
         </div>
@@ -141,7 +103,7 @@ import Footer from '../components/Footer.astro';
         </div>
 
         <div>
- <p class="font-mono text-mono-data font-medium mb-2">Cutive Mono</p>
+ <p class="font-mono text-mono-data font-medium mb-2">JetBrains Mono</p>
  <p class="font-mono text-mono-label text-text-secondary mb-4">font-mono · Labels, nav, metadata, code, buttons, table headers</p>
  <p class="font-mono text-mono-data tracking-[0.05em]">The quick brown fox jumps over the lazy dog</p>
  <p class="font-mono text-mono-data tracking-[0.05em] italic">The quick brown fox jumps over the lazy dog</p>
@@ -153,7 +115,7 @@ import Footer from '../components/Footer.astro';
         <div class="space-y-8">
           <div class="border-b border-line pb-6">
  <p class="font-serif text-hero">Hero</p>
- <p class="font-mono text-mono-label text-text-secondary mt-2">30px to 88px · Figtree · weight 900 · line-height 1.04 · letter-spacing -0.045em</p>
+ <p class="font-mono text-mono-label text-text-secondary mt-2">30px to 88px · Figtree · weight 900 · line-height 1.04 · letter-spacing -0.025em</p>
           </div>
           <div class="border-b border-line pb-6">
  <p class="font-serif text-h1">Page Title</p>
@@ -173,15 +135,15 @@ import Footer from '../components/Footer.astro';
           </div>
           <div class="border-b border-line pb-6">
  <p class="font-mono text-mono-label font-semibold uppercase">Layer / Track Label</p>
- <p class="font-mono text-mono-label text-text-secondary mt-2">12px · Cutive Mono · weight 400 · letter-spacing 0.1em · uppercase</p>
+ <p class="font-mono text-mono-label text-text-secondary mt-2">12px · JetBrains Mono · weight 400 · letter-spacing 0.1em · uppercase</p>
           </div>
           <div class="border-b border-line pb-6">
  <p class="font-mono text-mono-label font-medium uppercase text-text-secondary">Section Label</p>
- <p class="font-mono text-mono-label text-text-secondary mt-2">12px · Cutive Mono · weight 400 · letter-spacing 0.1em · uppercase · color: text-secondary</p>
+ <p class="font-mono text-mono-label text-text-secondary mt-2">12px · JetBrains Mono · weight 400 · letter-spacing 0.1em · uppercase · color: text-secondary</p>
           </div>
           <div>
  <p class="font-mono text-mono-label font-medium uppercase text-text-secondary">Tag / Side Nav Label</p>
- <p class="font-mono text-mono-label text-text-secondary mt-2">12px · Cutive Mono · weight 400 · letter-spacing 0.1em · uppercase</p>
+ <p class="font-mono text-mono-label text-text-secondary mt-2">12px · JetBrains Mono · weight 400 · letter-spacing 0.1em · uppercase</p>
           </div>
         </div>
       </div>

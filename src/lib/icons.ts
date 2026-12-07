@@ -13,16 +13,14 @@ import link from '@carbon/icons/svg/32/link.svg?raw';
 import list from '@carbon/icons/svg/32/list.svg?raw';
 import locked from '@carbon/icons/svg/32/locked.svg?raw';
 import map from '@carbon/icons/svg/32/map.svg?raw';
-import moon from '@carbon/icons/svg/32/moon.svg?raw';
 import roadmap from '@carbon/icons/svg/32/roadmap.svg?raw';
 import search from '@carbon/icons/svg/32/search.svg?raw';
-import sun from '@carbon/icons/svg/32/sun.svg?raw';
 import table from '@carbon/icons/svg/32/table.svg?raw';
 import video from '@carbon/icons/svg/32/video.svg?raw';
 
 const ICONS = {
-  'arrow-right': arrowRight, 'arrow-up-right': arrowUpRight, book, calendar, 'chevron-down': chevronDown, cube, help, link, list, locked, map, moon, roadmap,
-  search, sun, table, video,
+  'arrow-right': arrowRight, 'arrow-up-right': arrowUpRight, book, calendar, 'chevron-down': chevronDown, cube, help, link, list, locked, map, roadmap,
+  search, table, video,
 } as const;
 export type IconName = keyof typeof ICONS;
 

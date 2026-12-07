@@ -5,15 +5,13 @@
 /* Headings and titles: Figtree Black (900) wherever the display face is used (the font-serif class),
    tight-tracked. In the base layer, so a weight utility on an element still wins. Figtree has no
    italic file here, so display text is never slanted (no faux italic). */
-@layer base { .font-serif { font-weight: 900; letter-spacing: -0.045em; font-style: normal; font-synthesis: none; } }
+@layer base { .font-serif { font-weight: 900; letter-spacing: -0.025em; font-style: normal; font-synthesis: none; } }
 
 /* Self-hosted fonts (latin subset, SIL Open Font Licence) so pages render offline. Figtree: one
-   variable file, 300 to 900, for display and body. Cutive Mono: one weight (400), for labels. */
+   variable file, 300 to 900, for display and body. JetBrains Mono: one variable file, 100 to 800,
+   for labels and the nav (500), buttons (600) and data (400). */
 @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 300 900; font-display: swap; src: url('/fonts/figtree-var.woff2') format('woff2'); }
-@font-face { font-family: 'Cutive Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/cutive-mono-400.woff2') format('woff2'); }
-/* Cutive Mono has one weight: whatever weight a mono label asks for, it is drawn at 400 and never
-   synthesised bold. Unlayered, so it wins over Tailwind's font-medium / font-semibold. */
-.font-mono { font-weight: 400; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 800; font-display: swap; src: url('/fonts/jetbrains-mono-var.woff2') format('woff2'); }
 :root { font-synthesis-weight: none; }
 
 /* Type scale (docs/content-style.md, "Type"). Fluid sizes run linearly from 390px to 1440px wide.
@@ -36,42 +34,16 @@
   .text-mono-label { text-transform: uppercase; }
 }
 
+/* One style: near-black paper, warm white text, and one accent (a bright red-orange) kept for the
+   most urgent status, a page's primary action and text links. 5.3:1 on --bg as text; the primary
+   button's label is white on it. */
 :root {
-  /* "65 Deep forest" (an idea on top of #29): no pure black; the darkest colour is #0B1F17.
-     --accent is the primary action and the most urgent status; --accent-2 the secondary action and
-     the "Prepare" status; --on-accent / --on-accent-2 the text on them. --display colours display
-     type, --link text links at text size, --label the mono labels. */
-  --bg: #EAF0E6;
-  --text: #0B1F17;
-  --text-secondary: #4F6358;
-  --line: #C9D4C4;
-  --dot: #DCE5D8;
-  --accent: #1F4A39;
-  --on-accent: #EAF0E6;
-  --accent-2: #EEC15A;
-  --on-accent-2: #0B1F17;
-  --display: #1F4A39;
-  --link: #1F4A39;
-  --label: #4F6358;
-  /* The "Prepare" mark's half fill: the second accent where it reads against the page. */
-  --mark-prepare: var(--accent-2);
-}
-
-[data-theme="dark"] {
-  --bg: #1F4A39;
-  --text: #F7F1DF;
-  --text-secondary: #C9D6CB;
-  --line: #3F6B59;
-  --dot: #1A4031;
-  --accent: #EEC15A;
-  --on-accent: #0B1F17;
-  --accent-2: #0B1F17;
-  --on-accent-2: #F7F1DF;
-  --display: #EEC15A;
-  --link: #F5D27A;
-  --label: #C9D6CB;
-  /* --accent-2 is close to the page here, so the "Prepare" mark keeps its half fill in --text. */
-  --mark-prepare: var(--text);
+  --bg: #171717;
+  --text: #e8e4dc;
+  --text-secondary: #9a9590;
+  --line: #302e2b;
+  --dot: #232120;
+  --accent: #FF4A1C;
 }
 
 html {
@@ -168,20 +140,11 @@ hr {
   transform: rotate(45deg);
 }
 
-/* Theme toggle icon visibility */
-[data-theme="dark"] .icon-sun { display: block; }
-[data-theme="dark"] .icon-moon { display: none; }
-[data-theme="light"] .icon-sun { display: none; }
-[data-theme="light"] .icon-moon { display: block; }
-html:not([data-theme]) .icon-sun { display: none; }
-html:not([data-theme]) .icon-moon { display: block; }
-
 /* Blog prose styles */
 .prose h1, .prose h2, .prose h3 {
   font-family: 'Figtree', system-ui, sans-serif;
   font-weight: 900;
-  letter-spacing: -0.045em;
-  color: var(--display);
+  letter-spacing: -0.025em;
 }
 .prose h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); margin-top: 48px; margin-bottom: 16px; }
 .prose h3 { font-size: var(--fs-h3); line-height: var(--lh-h3); margin-top: 40px; margin-bottom: 12px; }
@@ -197,7 +160,7 @@ html:not([data-theme]) .icon-moon { display: block; }
   margin: 32px 0;
 }
 .prose code {
-  font-family: 'Cutive Mono', 'Courier New', monospace;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
   font-size: var(--fs-mono-data);
   background: var(--dot);
   padding: 2px 6px;
@@ -232,12 +195,12 @@ html:not([data-theme]) .icon-moon { display: block; }
 
 /* Mono uppercase label, as used for section labels and table headers */
 .pq-label {
-  font-family: 'Cutive Mono', 'Courier New', monospace;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
   font-size: var(--fs-mono-label);
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: var(--ls-mono-label);
   text-transform: uppercase;
-  color: var(--label);
+  color: var(--text-secondary);
 }
 
 /* Claim tag: mark + mono label */
@@ -245,9 +208,9 @@ html:not([data-theme]) .icon-moon { display: block; }
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
-  font-family: 'Cutive Mono', 'Courier New', monospace;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
   font-size: var(--fs-mono-label);
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: var(--ls-mono-label);
   text-transform: uppercase;
   color: var(--text-secondary);
@@ -264,9 +227,9 @@ html:not([data-theme]) .icon-moon { display: block; }
   background: var(--bg);
   color: var(--text);
   padding: 4px 9px;
-  font-family: 'Cutive Mono', 'Courier New', monospace;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
   font-size: var(--fs-mono-label);
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   line-height: var(--lh-mono-label);
@@ -291,9 +254,9 @@ html:not([data-theme]) .icon-moon { display: block; }
   background: var(--bg);
   color: var(--text);
   padding: 6px 12px;
-  font-family: 'Cutive Mono', 'Courier New', monospace;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
   font-size: var(--fs-mono-label);
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: var(--ls-mono-label);
   text-transform: uppercase;
   line-height: var(--lh-mono-label);
@@ -304,9 +267,7 @@ html:not([data-theme]) .icon-moon { display: block; }
 .pq-btn:hover { opacity: 0.8; }
 .pq-btn[aria-pressed='true'],
 .pq-btn.solid { background: var(--text); color: var(--bg); }
-.pq-btn.accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-/* The secondary action (the hero's and the closing row's second button): solid in the second accent. */
-.pq-btn.accent-2 { background: var(--accent-2); border-color: var(--accent-2); color: var(--on-accent-2); }
+.pq-btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
 .pq-btn.quiet { border-color: var(--line); }
 .pq-btn.quiet:hover { border-color: var(--text); opacity: 1; }
 
@@ -405,38 +366,17 @@ html:not([data-theme]) .icon-moon { display: block; }
 /* Anchors clear the sticky nav (56px) */
 main [id] { scroll-margin-top: 72px; }
 
-/* The inverse surface: a deeper forest band in the light theme, a lighter one in the dark theme.
-   One shared class: inverted bands carry it (with data-surface="inverse"), and the header and the
-   side rail take it while they sit over such a band, so their colors always come from tokens. */
+/* The inverse surface: --bg and --text swapped, a warm white band with near-black text; the accent
+   deepens there to keep 4.5:1 as text. One shared class: inverted bands carry it (with
+   data-surface="inverse"), and the header and the side rail take it while they sit over such a band,
+   so their colors always come from tokens. */
 .surface-inverse {
-  --bg: #1F4A39;
-  --text: #F7F1DF;
-  --text-secondary: #C9D6CB;
-  --line: #3F6B59;
-  --dot: #1A4031;
-  --accent: #EEC15A;
-  --on-accent: #0B1F17;
-  --accent-2: #0B1F17;
-  --on-accent-2: #F7F1DF;
-  --display: #EEC15A;
-  --link: #F5D27A;
-  --label: var(--text-secondary);
-  --mark-prepare: var(--text);
-}
-[data-theme="dark"] .surface-inverse {
-  --bg: #336A55;
-  --text: #F7F1DF;
-  --text-secondary: #DCE5D6;
-  --line: #5A8C78;
-  --dot: #2C5F4B;
-  --accent: #EEC15A;
-  --on-accent: #0B1F17;
-  --accent-2: #0B1F17;
-  --on-accent-2: #F7F1DF;
-  --display: #EEC15A;
-  --link: #F5D27A;
-  --label: var(--text-secondary);
-  --mark-prepare: var(--text);
+  --bg: #e8e4dc;
+  --text: #111111;
+  --text-secondary: #666666;
+  --line: #c8c5bc;
+  --dot: #d0cdc6;
+  --accent: #BF2F08;
 }
 /* Inverted band: background in the text colour, text in the background colour. */
 .band-invert {
@@ -445,7 +385,7 @@ main [id] { scroll-margin-top: 72px; }
 }
 /* The header and the rail fade between surfaces over 150ms; at once on load, on hash jumps, on
    back/forward navigation and under reduced motion. */
-.surface-swap, .surface-swap > a, .surface-swap :is(.nav-btn, .nav-foryou, .nav-menu-btn, #themeToggle) { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
+.surface-swap, .surface-swap > a, .surface-swap :is(.nav-btn, .nav-foryou, .nav-menu-btn) { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
 /* The header's buttons keep their scale transition beside the surface swap. */
 .surface-swap :is(.nav-foryou, .nav-menu-btn) { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 150ms ease-out; }
 html.surface-instant .surface-swap, html.surface-instant .surface-swap * { transition: none !important; }
@@ -470,10 +410,10 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 :is(.pq-btn, .nav-foryou, .nav-menu-btn):active { transform: scale(0.97); }
 @media (prefers-reduced-motion: reduce) { :is(.pq-btn, .nav-foryou, .nav-menu-btn) { transition: none; } }
 /* The primary (accent) button, the header's included: a lighter accent under the pointer, a darker
-   one when pressed. Mixed from --accent where it is used, so it follows the theme and the inverted band. */
+   one when pressed. Mixed from --accent where it is used, so it follows the inverted band. */
 :is(.pq-btn.accent, .nav-foryou) { transition: transform 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; }
 :is(.pq-btn.accent, .nav-foryou):hover { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, white); border-color: color-mix(in srgb, var(--accent) 80%, white); }
-:is(.pq-btn.accent, .nav-foryou):active { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, #0B1F17); border-color: color-mix(in srgb, var(--accent) 80%, #0B1F17); }
+:is(.pq-btn.accent, .nav-foryou):active { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, black); border-color: color-mix(in srgb, var(--accent) 80%, black); }
 
 /* A text link's underline: none at rest; on hover or keyboard focus a 1px line in the text's own
    color draws in from the left (a background, so it can animate). The class goes on the text itself:
@@ -495,7 +435,7 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
   text-decoration: none;
 }
 /* In the accent, on paper and on the inverted band alike. */
-.pq-link, .band-invert .pq-link { color: var(--link); }
+.pq-link, .band-invert .pq-link { color: var(--accent); }
 .pq-link.body { font-size: var(--fs-body); line-height: var(--lh-body); }
 .pq-link:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
@@ -510,7 +450,7 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 .pq-disclosure > summary::-webkit-details-marker { display: none; }
 .pq-disclosure > summary::before {
   content: '+';
-  font-family: 'Cutive Mono', 'Courier New', monospace;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
   font-size: 16px;
   line-height: 1;
   transition: transform 0.2s ease;
@@ -532,10 +472,6 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 :is(.picker-group, .wtd-card):is(:hover, :focus-within) { --gi-fill: var(--text); --gi-lift: 1; }
 @media (prefers-reduced-motion: reduce) { :is(.picker-group, .wtd-card):is(:hover, :focus-within) { --gi-lift: 0; } }
 .urg-mark { width: 10px; height: 10px; flex: none; display: inline-block; }
-/* "Prepare": an outline in the text colour, its lower half filled with --mark-prepare (the second
-   accent in the light theme; --text in the dark theme, where the second accent is near the page). */
-.urg-mark .urg-half { fill: var(--mark-prepare); }
-
 /* A dated list (the roadmap's dates, the events and calls): one item to a row under a rule in the
    text color. When it is and its state on the left (the state under the date, free to wrap), what it
    is in the middle, its sources on the right. Stacked below 768px, where the date and its state share
@@ -546,31 +482,25 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 .dl-state { align-items: flex-start; white-space: normal; min-width: 0; }
 .dl-state .claim-mark { flex: none; margin-top: calc((var(--fs-mono-label) * var(--lh-mono-label) - 12px) / 2); }
 .dl-text { margin: 0; }
+/* The date: the day and month large in the display face; a word before it ("About") and the year
+   small, in the mono face. */
+.dl-date { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-weight: inherit; }
+.dl-date-main { font-size: var(--fs-h3); line-height: var(--lh-h3); }
+.dl-date-sub { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-data); font-weight: 500; line-height: var(--lh-mono-data); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .dl-row[data-when-now='passed'] .dl-text { color: var(--text-secondary); }
 .dl-ref { display: flex; flex-wrap: wrap; gap: 6px; }
 @media (min-width: 768px) {
   .dl-row { grid-template-columns: 208px minmax(0, 1fr) auto; column-gap: 32px; align-items: start; padding: 20px 0; }
-  .dl-when { display: grid; gap: 6px; padding-top: calc((var(--fs-body) * var(--lh-body) - var(--fs-mono-data) * var(--lh-mono-data)) / 2); }
+  .dl-when { display: grid; gap: 8px; }
   .dl-ref { justify-content: flex-end; max-width: 320px; }
 }
 
 /* Pages set as the homepage is (their first section carries data-page="plain"): a section space of
    96px at most, and on a phone 16px body copy and a heading closer to its content. No rule above the
-   footer: space alone. From 1024px, links to a section land below the nav and the section bar. */
+   footer: space alone. */
 #main-content:has(> [data-page='plain']) { --sp-section: clamp(64px, 7vw, 96px); }
 @media (max-width: 639px) { #main-content:has(> [data-page='plain']) { --sp-head: 40px; --fs-body: 16px; } }
 #main-content:has(> [data-page='plain']) + hr { display: none; }
-@media (min-width: 1024px) { #main-content:has(> [data-page='plain']) [id] { scroll-margin-top: 112px; } }
 /* A video at 16:9, no wider than 960px. */
 .pq-video { position: relative; max-width: 960px; aspect-ratio: 16 / 9; }
 .pq-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-
-
-/* "65 Deep forest": display type in its own colour, everywhere the display face is used. */
-.font-serif { color: var(--display); }
-/* A two-segment bar, 7px high, right-aligned: the second accent, then the accent, each a quarter of
-   the content width. Under the hero's source line and under the footer wordmark. */
-.accent-bar { display: flex; justify-content: flex-end; height: 7px; max-width: none; }
-.accent-bar::before, .accent-bar::after { content: ''; width: 25%; height: 100%; }
-.accent-bar::before { background: var(--accent-2); }
-.accent-bar::after { background: var(--accent); }

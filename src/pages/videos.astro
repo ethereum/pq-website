@@ -11,7 +11,7 @@ import { RECORDINGS_URL } from '../config/cambridge';
 const playlists = [...resources.filter((r) => r.description === 'YouTube playlist'), { label: 'Cambridge workshop recordings', href: RECORDINGS_URL }]
   .map((r) => ({ title: r.label, meta: 'YouTube', href: r.href }));
 const sections = [
-  { id: 'featured', label: 'Featured' },
+  { id: 'featured', label: "Ethereum's Post-Quantum Future" },
   { id: 'playlists', label: 'Playlists' },
 ];
 ---
@@ -20,11 +20,11 @@ const sections = [
   title="Videos | Mission PQAI | pq.ethereum.org"
   description="Post-quantum Ethereum videos: Ethereum's Post-Quantum Future, playlists of the working calls, and the Cambridge workshop recordings."
   activeNav="videos"
-  rail={false}
+  sections={sections}
 >
   <PageHeader page="videos" />
 
-  <SectionBar sections={sections} wide />
+  <SectionBar sections={sections} />
 
   <section class="sec" id="featured" aria-labelledby="h-featured" data-page="plain">
     <div class="wrap">

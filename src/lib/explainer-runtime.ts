@@ -17,7 +17,7 @@ const TOKENS = {
   fg: 'text', 'fg-2': 'text-secondary', muted: 'text-secondary', bg: 'bg', 'bg-2': 'bg', 'bg-3': 'bg',
   rule: 'line', grid: 'line', focus: 'text', dot: 'dot', line: 'line', text: 'text', 'text-secondary': 'text-secondary',
 };
-const FONTS = { sans: "'Cutive Mono', 'Courier New', monospace", mono: "'Cutive Mono', 'Courier New', monospace", serif: "'Figtree', system-ui, sans-serif" };
+const FONTS = { sans: "'JetBrains Mono', 'Courier New', monospace", mono: "'JetBrains Mono', 'Courier New', monospace", serif: "'Figtree', system-ui, sans-serif" };
 const tok = name => FONTS[name] ?? css(TOKENS[name] ?? 'text');
 
 /** Treatment per meaning, e.g. { orange: { dash: [6, 4], fill: 'dots' }, green: { fill: 'inverted' } }. */
@@ -49,11 +49,9 @@ function dotPattern(ctx) {
 }
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-// Every figure registers a redraw so a theme switch repaints canvases with the new tokens.
+// Every figure registers a redraw, so a change of inks repaints the canvases.
 const redrawers = new Set();
 const redrawAll = () => redrawers.forEach(f => f());
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll);
-new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 // Hi-DPI canvas that tracks its CSS width; height = width * data-aspect
 // (data-aspect-narrow below 560px, so a figure stays large on a phone).
