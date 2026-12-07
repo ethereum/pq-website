@@ -221,6 +221,9 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   .fy-group-title b { font-weight: inherit; color: var(--text); }
   /* A line under a group's title: the holder's answer and the scam warning, under "I use Ethereum". */
   .fy-group-sub { margin: 12px 0 0; max-width: none; color: var(--text); }
+  /* The cards change places and sizes under the script's control: the browser does not also adjust
+     the scroll position to follow them. */
+  #roles { overflow-anchor: none; }
   .role-grid { display: grid; gap: 12px; }
   /* A group's only card takes the full row, closed as well as open. */
   .role-grid > .role:only-child { grid-column: 1 / -1; }
@@ -334,7 +337,9 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
     settle();
     bulkUntil = performance.now() + 500;
     roles.forEach((x) => (x.open = x === d));
-    arrangeAll();
+    // With every other card shut, the cards go back to their first order before this one takes its row.
+    grids.forEach((g) => g.append(...first.get(g)!));
+    place(d);
   };
   // Open a role from the URL (#wallets) and scroll to it. On arrival a group (#build) is scrolled to
   // as well, not left to the browser's one native jump: the layout can still grow above it after
@@ -396,43 +401,40 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
     take(rolesBox.closest('main')?.nextElementSibling ?? null);
     return out;
   };
-  // An open card takes the row it sat in: whole rows of closed cards in their own order, and each
-  // open card ahead of the closed cards that shared its row, which then follow it and fill up with
-  // the cards after them. The cards are put in that order in the document itself, so the Tab order
-  // is the order on screen. One card is left where it is and the others are moved around it: the
-  // card just chosen (or the one with the focus), since moving a card drops its focus and cuts its
-  // transitions short.
+  // A card opens in place: it takes the row it is sitting in, as the cards are on screen now, and the
+  // closed cards that were ahead of it in that row follow it. Nothing else changes places, and a card
+  // that shuts stays where it is. The cards are put in that order in the document itself, so the Tab
+  // order is the order on screen. The opened card is left where it is and the others are moved
+  // around it, since moving a card drops its focus and cuts its transitions short.
   const grids = [...document.querySelectorAll<HTMLElement>('.role-grid')];
   const first = new Map(grids.map((g) => [g, [...g.children] as HTMLDetailsElement[]]));
-  function arrange(grid: HTMLElement, keep?: HTMLElement) {
+  function place(d: HTMLDetailsElement) {
+    const grid = d.parentElement as HTMLElement;
     const n = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
-    const out: HTMLElement[] = [];
+    // The closed cards ahead of it in its row: those since the last open card or the last full row.
     let row: HTMLElement[] = [];
-    for (const c of first.get(grid)!) {
-      if (c.open) { out.push(c); continue; }
+    for (const c of [...grid.children] as HTMLDetailsElement[]) {
+      if (c === d) break;
+      if (c.open) { row = []; continue; }
       row.push(c);
-      if (row.length === n) { out.push(...row); row = []; }
+      if (row.length === n) row = [];
     }
-    out.push(...row);
-    const held = keep ?? out.find((c) => c.contains(document.activeElement)) ?? out[0];
-    const at = out.indexOf(held);
-    let ref = held;
-    for (let k = at - 1; k >= 0; k--) { if (ref.previousElementSibling !== out[k]) ref.before(out[k]); ref = out[k]; }
-    ref = held;
-    for (let k = at + 1; k < out.length; k++) { if (ref.nextElementSibling !== out[k]) ref.after(out[k]); ref = out[k]; }
+    if (row.length) d.after(...row);
   }
-  function arrangeAll() { grids.forEach((g) => arrange(g)); }
   let at = 0;
-  addEventListener('resize', () => { clearTimeout(at); at = window.setTimeout(() => { settle(); arrangeAll(); }, 100); });
+  addEventListener('resize', () => { clearTimeout(at); at = window.setTimeout(settle, 100); });
 
   type Box = { x: number; y: number; w: number; h: number };
   const box = (e: Element): Box => { const r = e.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; };
   const move = (dx: number, dy: number) => `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
 
-  // An opened card that is out of view is brought back under the header and the bar, once it has opened.
+  // Once a card has opened, the page glides just far enough to show it: down to its top if that is
+  // under the header (and the bar), or up until its bottom edge is in view, never taking its top out
+  // of view. A card already in view leaves the page where it is.
   const reveal = (d: HTMLElement) => {
-    const top = d.getBoundingClientRect().top, head = (parseFloat(getComputedStyle(secbar).top) || 0) + secbar.offsetHeight + 16;
-    if (top < head || top > innerHeight * 0.6) window.scrollTo({ top: top + scrollY - head - 8, behavior: 'smooth' });
+    const r = d.getBoundingClientRect(), head = (parseFloat(getComputedStyle(secbar).top) || 0) + secbar.offsetHeight + 24;
+    const by = r.top < head ? r.top - head : Math.min(r.top - head, Math.max(0, r.bottom - (innerHeight - 24)));
+    if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: still.matches ? 'instant' : 'smooth' });
   };
 
   function choose(d: HTMLDetailsElement) {
@@ -462,7 +464,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
     const body = d.querySelector<HTMLElement>('.role-body')!;
     if (still.matches || !('animate' in d)) {
       d.open = opening;
-      arrange(grid, d);
+      if (opening) place(d);
       if (opening && 'animate' in body) running.push(body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' }));
       return;
     }
@@ -471,13 +473,14 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
     const i = cards.indexOf(d);
     const snap = () => ({ cards: cards.map(box), grid: box(grid) });
     const size = (b: Box | null) => { d.style.width = b ? `${b.w}px` : ''; d.style.height = b ? `${b.h}px` : ''; };
-    const set = (open: boolean) => { d.open = open; arrange(grid, d); };
+    const set = (open: boolean) => { d.open = open; };
 
     // `a`: the card and its group before; `b`: after. `ref`: the layout that is on screen while the
     // move plays (the open arrangement), with the card held at its closed size: where everything is
     // when the move starts (opening) or ends (closing).
     const a = snap();
     set(opening);
+    if (opening) place(d);
     const b = snap();
     set(true);
     const shut = opening ? a : b, wide = opening ? b : a;
