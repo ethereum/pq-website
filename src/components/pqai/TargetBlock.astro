@@ -1,7 +1,8 @@
 ---
-// The target block on /roadmap/: the Dec 2027 target and the timeline review (PQAI #0), set as the homepage's hero facts are: a label, the
-// date in Figtree, the text, then its source chips. Side by side from 768px; stacked, with a rule
-// between, below. Each date is its dates.json entry's (the one with a `hero` field), as on the homepage.
+// The target block on /roadmap/ (PQAI #0), led by its dates. The Dec 2027 target is the section's
+// headline: the date at the display size and its text under it. The timeline review sits beside it
+// from 1024px, on a card as tall as the target: its label with the source chips (the one brief both
+// facts come from) opposite, in its top right corner, then its date and its text. Stacked below 1024px. Each date is its dates.json entry's (the one with a `hero` field), as on the homepage.
 import BriefChip from './BriefChip.astro';
 import { ordered, fmtDate } from '../../lib/pqai';
 const dates = await ordered('dates');
@@ -20,27 +21,37 @@ const facts = (await ordered('target')).map((f) => {
   return { ...f.data, date, text };
 });
 ---
-<dl class="tgt-facts fade-in">
-  {facts.map((f) => (
-    <div>
-      <dt class="pq-label">{f.term}</dt>
-      <dd class="tgt-fact font-serif">{f.date}</dd>
-      <dd class="font-body text-small text-text-secondary">{f.text}</dd>
-      {f.refs.length > 0 && <dd class="tgt-refs">{f.refs.map((id) => <BriefChip id={id} />)}</dd>}
+<dl class="tgt fade-in">
+  {facts.map((f, i) => (
+    <div class={i === 0 ? 'tgt-main' : 'tgt-side'}>
+      <dt class:list={['pq-label', { 'sr-only': i === 0 }]}>{f.term}</dt>
+      <dd class="tgt-date font-serif">{f.date}</dd>
+      <dd class:list={['tgt-text font-body', i === 0 ? 'text-lead' : 'text-small text-text-secondary']}>{f.text}</dd>
+      {i > 0 && f.refs.length > 0 && <dd class="tgt-refs">{f.refs.map((id) => <BriefChip id={id} />)}</dd>}
     </div>
   ))}
 </dl>
 
 <style>
-  .tgt-facts { display: grid; border-top: 1px solid var(--text); }
-  .tgt-facts > div { display: grid; gap: 4px; align-content: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .tgt-facts > div:last-child { border-bottom: 0; padding-bottom: 0; }
-  .tgt-facts dd { margin: 0; }
-  /* The date: midway between the h3 and h2 tokens, as the homepage's facts are. */
-  .tgt-fact { font-size: calc((var(--fs-h2) + var(--fs-h3)) / 2); line-height: 1.2; }
-  .tgt-refs { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
-  @media (min-width: 768px) {
-    .tgt-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
-    .tgt-facts > div { gap: 6px; padding: 24px 0 0; border-bottom: 0; }
+  .tgt { display: grid; gap: 32px; }
+  .tgt dd { margin: 0; }
+  .tgt > div { display: flex; flex-direction: column; min-width: 0; }
+  /* The target: its date at the display size, the section's headline. */
+  .tgt-main .tgt-date { font-size: var(--fs-display); line-height: var(--lh-display); text-wrap: balance; }
+  .tgt-main .tgt-text { margin-top: 20px; max-width: 34ch; text-wrap: pretty; }
+  /* The review: a card, its date midway between the h3 and h2 tokens. */
+  .tgt-side { --bg: var(--card); position: relative; padding: 20px 20px 24px; background: var(--bg); border: 1px solid var(--line); }
+  .tgt-side .tgt-date { margin-top: 8px; font-size: calc((var(--fs-h2) + var(--fs-h3)) / 2); line-height: 1.2; }
+  .tgt-side .tgt-text { margin-top: 6px; }
+  /* The chips in the card's top right corner, on the label's line. */
+  .tgt-refs { position: absolute; top: 14px; right: 20px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  /* From 1024px: the target in the left seven columns, the review's card in the right five, the
+     two as tall as each other: the target's date at the card's top edge and the last line of its
+     text at the card's bottom edge. */
+  @media (min-width: 1024px) {
+    .tgt { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 32px; align-items: stretch; }
+    .tgt-main { grid-column: 1 / span 7; justify-content: space-between; }
+    .tgt-side { grid-column: 8 / -1; padding: 24px 24px 28px; }
+    .tgt-refs { top: 18px; right: 24px; }
   }
 </style>

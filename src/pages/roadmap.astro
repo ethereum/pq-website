@@ -32,11 +32,12 @@ const sections = [
   <!-- The sections, as a bar under the header's rule; it stays under the nav from there on. -->
   <SectionBar sections={sections} />
 
-  <!-- TARGET: two dated facts, set as the homepage's hero facts are, then the fork sequence under
-       them: the forks across the row, each under a line that points on to the next. -->
+  <!-- TARGET: the section's heading is for screen readers; the target's date is its headline, with the timeline
+       review on a card beside it. Then the fork sequence under them: the forks across the row, each
+       under a line that points on to the next. -->
   <section class="sec" id="target" aria-labelledby="h-target">
     <div class="wrap">
-      <h2 id="h-target" class="font-serif text-h2 text-balance sp-head fade-in">The target</h2>
+      <h2 id="h-target" class="sr-only">The target</h2>
       <TargetBlock />
       <div class="rm-forks" id="roadmap" role="group" aria-labelledby="h-forks">
         <!-- The link to the full roadmap: opposite the label from 640px, under the forks below. -->
@@ -74,7 +75,7 @@ const sections = [
         <h2 id="h-gates" class="font-serif text-h2 text-balance mb-6">What has to be proven</h2>
         <p class="font-body text-body">Nothing on the critical path has a date, only dependencies. Select a gate for more details.</p>
       </div>
-      <div class="fade-in"><GateGraph /></div>
+      <div class="fade-in" data-lit><GateGraph /></div>
       <EndNote id="gates-caveat" class="not-italic">Editorial synthesis from the cited sources, not an official activation sequence.</EndNote>
     </div>
   </section>
@@ -94,6 +95,28 @@ const sections = [
   </section>
 </MissionLayout>
 
+<script>
+  // The brighter dots behind the gate graph: where the graph is in its section, with 88px above it
+  // and 40px below, and where a row of the page's dot grid (24px, from 12px) falls there. Measured again
+  // whenever the page's height changes.
+  const gates = document.getElementById('gates');
+  const graph = gates?.querySelector<HTMLElement>('[data-lit]');
+  if (gates && graph) {
+    const ABOVE = 88, BELOW = 40;
+    const set = () => {
+      const s = gates.getBoundingClientRect(), g = graph.getBoundingClientRect();
+      const top = g.top - s.top - ABOVE;
+      gates.style.setProperty('--lit-top', `${top.toFixed(2)}px`);
+      gates.style.setProperty('--lit-h', `${(g.height + ABOVE + BELOW).toFixed(2)}px`);
+      gates.style.setProperty('--dots-y', `${(12 - ((s.top + scrollY + top) % 24)).toFixed(2)}px`);
+    };
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(document.body);
+    ro.observe(graph);
+  }
+</script>
+
 <style is:global>
   /* The homepage's spacing on this page: a section space of 96px at most, and on a phone 16px body
      copy and a heading closer to its content. No rule above the footer: space alone. */
@@ -112,7 +135,21 @@ const sections = [
     .fork-tl svg .tl-dim { opacity: 1 !important; }
     .fork-tl svg * { animation: none !important; }
   }
-  .rm-forks { margin-top: var(--sp-group); }
+  .rm-forks { margin-top: var(--sp-figure); }
+
+  /* What has to be proven: the page's dot grid much brighter behind the gate graph alone, across the
+     screen's full width, from 88px above the graph to 40px below it and fading out over the first
+     and last 72px. The heading and its text stay on the page's own dots. The script measures where
+     the graph is in the section (--lit-top, --lit-h) and where a row of the page's dots falls there
+     (--dots-y), so the bright dots sit on the dots already there. Until it has run, nothing is lit. */
+  #gates { position: relative; isolation: isolate; }
+  #gates::before {
+    content: ''; position: absolute; left: 0; right: 0; top: var(--lit-top, 0px); height: var(--lit-h, 0px); z-index: -1; pointer-events: none;
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--text) 34%, var(--bg)) 1px, transparent 1px);
+    background-size: 24px 24px; background-position: 12px var(--dots-y, 12px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 72px, #000 calc(100% - 72px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 72px, #000 calc(100% - 72px), transparent);
+  }
   .rm-forks-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; margin-bottom: 12px; }
   .rm-forks-foot { margin-top: 24px; }
   .pq-link .rm-go { flex: none; margin-left: 6px; }
