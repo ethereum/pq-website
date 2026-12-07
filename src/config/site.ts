@@ -6,6 +6,10 @@ import { icon, type IconName } from '../lib/icons';
 export const LAST_UPDATED = '2026-11-25';
 export const LAST_UPDATED_DISPLAY = '25 Nov 2026';
 
+/** The site's second version: a small countdown to the target, fixed at the bottom right of every page
+ *  (src/components/pqai/Countdown.astro). `false` is the first version, without it. */
+export const SHOW_COUNTDOWN = true;
+
 /** One page in the navigation: what the reader gets there, and its icon (a Carbon icon, by name). */
 export type NavItem = { id: string; label: string; desc: string; href: string; icon: IconName; external?: boolean };
 export type NavGroup = { id: 'main' | 'resources' | 'more'; label: string; items: NavItem[] };
