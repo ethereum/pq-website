@@ -1,0 +1,87 @@
+---
+// The countdown (the site's second version; SHOW_COUNTDOWN in src/config/site.ts turns it on): a
+// small panel fixed at the bottom right of every page, counting down to the target in days, hours,
+// minutes and seconds, with what is happening next under it on hover. It sits in the right gutter, 40px from
+// the content where the gutter is wide enough to hold it, and 16px from the screen's edge where it
+// is not. On the homepage it shows once the hero has scrolled out of view; elsewhere, at once.
+// Under the pointer it grows to show what is up next, as a link.
+import { ordered, BUILD_TODAY } from '../../lib/pqai';
+
+/** The moment counted down to: 15 December 2027, 00:00 UTC. */
+const TARGET = '2027-12-15T00:00:00Z';
+// What is happening next: the first dates.json entry with a `hero` field still ahead of the build,
+// the Target and the Deadline left out (as the homepage's third fact).
+const next = (await ordered('dates'))
+  .filter((d) => d.data.hero && d.data.state !== 'Target' && d.data.state !== 'Deadline')
+  .map((d) => d.data.hero!)
+  .sort((a, b) => a.date.localeCompare(b.date))
+  .find((h) => h.date > BUILD_TODAY);
+const UNITS = [['d', 'Days'], ['h', 'Hrs'], ['m', 'Min'], ['s', 'Sec']] as const;
+---
+<aside class="cd" data-countdown={TARGET} aria-label="Countdown to the target, 15 December 2027">
+  <div class="cd-t">
+    {UNITS.map(([u, name]) => <span class="cd-u"><b class="font-serif" data-cd={u}>--</b><span>{name}</span></span>)}
+  </div>
+  {next && (
+    <div class="cd-next">
+      <div class="cd-next-in">
+        <p class="cd-k cd-next-k">Up next</p>
+        <a href="/roadmap/#dates" class="pq-link cd-what"><span>{next.label}, {next.when}</span></a>
+      </div>
+    </div>
+  )}
+</aside>
+
+<style>
+  .cd {
+    --bg: var(--card);
+    position: fixed; z-index: 90; bottom: 16px;
+    right: max(16px, calc(max(var(--gutter), (100vw - var(--wrap)) / 2) - 184px - 40px));
+    width: 184px; padding: 12px 14px 12px; background: var(--bg); border: 1px solid var(--line); color: var(--text);
+    opacity: 0; visibility: hidden; transform: translateY(8px);
+    transition: opacity 200ms ease-out, transform 200ms ease-out, visibility 0s linear 200ms;
+  }
+  .cd[data-show] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  /* While the gate details are open on /roadmap/ (a panel down the right, or a sheet along the
+     bottom), it steps out of their way. */
+  :global(html:has(#gatePanel.is-open)) .cd { opacity: 0; visibility: hidden; transform: translateY(8px); transition-delay: 0s, 0s, 200ms; }
+  .cd p { margin: 0; max-width: none; }
+  .cd-k { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.1em; line-height: 1.4; text-transform: uppercase; color: var(--text-secondary); }
+  .cd-t { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; }
+  .cd-u { display: grid; gap: 2px; }
+  .cd-u b { font-size: 20px; font-weight: 900; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .cd-u span { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 9px; font-weight: 500; letter-spacing: 0.1em; line-height: 1.3; text-transform: uppercase; color: var(--text-secondary); }
+  /* What is up next: closed at rest. Under the pointer, or with the keyboard's focus on its link, the
+     panel grows by its height, over 150ms with an ease-out, and shows it: the label "Up next" over a link, in the accent, to
+     what is scheduled next on /roadmap/. */
+  .cd-next { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 150ms ease-out; }
+  .cd-next-in { min-height: 0; overflow: hidden; opacity: 0; transition: opacity 150ms ease-out; }
+  .cd:is(:hover, :focus-within) .cd-next { grid-template-rows: 1fr; }
+  .cd:is(:hover, :focus-within) .cd-next-in { opacity: 1; }
+  .cd-next-k { margin-top: 10px !important; padding-top: 10px; border-top: 1px solid var(--line); }
+  .cd-what { min-height: 0; margin-top: 3px; font-size: 13px; line-height: 1.35; }
+  @media (prefers-reduced-motion: reduce) { .cd, .cd-next, .cd-next-in { transition: none; } .cd { transform: none; } }
+  @media print { .cd { display: none; } }
+</style>
+
+<script>
+  const cd = document.querySelector<HTMLElement>('[data-countdown]');
+  if (cd) {
+    const end = Date.parse(cd.dataset.countdown!);
+    const out = Object.fromEntries([...cd.querySelectorAll<HTMLElement>('[data-cd]')].map((el) => [el.dataset.cd!, el]));
+    const two = (n: number) => String(n).padStart(2, '0');
+    const tick = () => {
+      const left = Math.max(0, Math.floor((end - Date.now()) / 1000));
+      out.d.textContent = String(Math.floor(left / 86400));
+      out.h.textContent = two(Math.floor(left / 3600) % 24);
+      out.m.textContent = two(Math.floor(left / 60) % 60);
+      out.s.textContent = two(left % 60);
+    };
+    tick();
+    setInterval(tick, 1000);
+    // On the homepage it waits until the hero has scrolled out of view; elsewhere it shows at once.
+    const hero = document.querySelector('#main-content > .hero');
+    if (hero) new IntersectionObserver(([e]) => cd.toggleAttribute('data-show', !e.isIntersecting)).observe(hero);
+    else cd.setAttribute('data-show', '');
+  }
+</script>
