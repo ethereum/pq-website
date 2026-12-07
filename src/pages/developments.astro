@@ -1,18 +1,88 @@
 ---
-// Developments: the engineering work, item by item. A placeholder for now, so the top bar's link
-// lands somewhere; the page itself (Binji's proposal: a Plain English / Technical switch and one
-// row per workstream) is built once it is approved.
+// Developments: the engineering work, one row per workstream, in two views. Plain English (the default):
+// the area, a plain title and sentence, links out, and the stage of the work. Technical: the board that
+// was on the homepage (what each layer replaces, the proposal, its status and its brief). Both come
+// from src/content/pqai/moving.json; a switch shows one or the other.
 import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
+import LayerBoard from '../components/pqai/LayerBoard.astro';
+import { ordered } from '../lib/pqai';
+const rows = await ordered('moving');
+const stillOpen = (await ordered('tldr')).find((t) => t.id === 'next')!.data;
 ---
 <MissionLayout
   title="Developments | Mission PQAI | pq.ethereum.org"
-  description="Follow Ethereum's progress towards post-quantum and post-AI security, without needing to read every research paper."
+  description="Follow Ethereum's progress towards post-quantum and post-AI security, without needing to read every research paper: accounts, consensus, data and formal verification, in plain English or technical detail."
   activeNav="developments"
-  noindex
 >
   <PageHeader page="developments" />
-  <section class="wrap py-12 md:py-16">
-    <p class="font-body text-body measure">This page is being built. Until then, the latest work is in <a href="/updates/">Updates</a> and <a href="/roadmap/">the plan</a>.</p>
+
+  <section class="sec" id="work" aria-labelledby="h-work">
+    <div class="wrap">
+      <h2 id="h-work" class="sr-only">The work, by area</h2>
+      <!-- The switch on the left; on the right, what is showing. -->
+      <div class="dev-bar fade-in">
+        <div class="flex gap-2" role="group" aria-label="Explanations">
+          <button type="button" class="pq-btn quiet" data-view="plain" aria-pressed="true" aria-controls="view-plain view-tech">Plain English</button>
+          <button type="button" class="pq-btn quiet" data-view="tech" aria-pressed="false" aria-controls="view-plain view-tech">Technical</button>
+        </div>
+        <p class="font-body text-small text-text-secondary" id="dev-showing" aria-live="polite">Showing plain-English explanations of the latest developments.</p>
+      </div>
+
+      <div id="view-plain">
+        <ol class="list-none border-t border-text">
+          {rows.map((m) => (
+            <li class="dev-row border-b border-line fade-in" data-row={m.id}>
+              <div>
+                <p class="pq-label">{m.data.plain.area}</p>
+                <h3 class="font-serif text-h3 mt-2 mb-2">{m.data.plain.title}</h3>
+                <p class="font-body text-body">{m.data.plain.text}</p>
+                <p class="dev-links font-body text-body mt-3">
+                  {m.data.plain.links.map((l, i) => (
+                    <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={l.href} target="_blank" rel="noopener">{l.label}<span aria-hidden="true"> &nearr;</span><span class="sr-only"> (opens in a new tab)</span></a></>
+                  ))}
+                </p>
+              </div>
+              <p class="dev-stage"><span class="sr-only">Stage: </span>{m.data.plain.stage}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div id="view-tech" hidden><LayerBoard /></div>
+
+      <p class="font-body text-body mt-10 fade-in"><a href={stillOpen.href} class="dev-next">{stillOpen.linkLabel}</a> on The plan: {stillOpen.statement.charAt(0).toLowerCase() + stillOpen.statement.slice(1)}</p>
+    </div>
   </section>
+
+  <script>
+    // The switch: one view at a time, and the line beside it says which.
+    const plain = document.getElementById('view-plain');
+    const tech = document.getElementById('view-tech');
+    const showing = document.getElementById('dev-showing');
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('button[data-view]')];
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      const isTech = b.dataset.view === 'tech';
+      buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      if (plain) plain.hidden = isTech;
+      if (tech) {
+        tech.hidden = !isTech;
+        // The board fades in on scroll; shown later, it is shown at once.
+        tech.querySelectorAll('.fade-in').forEach((el) => el.classList.add('visible'));
+      }
+      if (showing) showing.textContent = isTech ? 'Showing the technical detail: what each layer replaces, the proposal and its status.' : 'Showing plain-English explanations of the latest developments.';
+    }));
+  </script>
+
+  <style>
+    .dev-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
+    .dev-bar p { margin: 0; }
+    /* A row: the text, and the stage opposite it from 640px (under it below). */
+    .dev-row { display: grid; gap: 12px; padding: 28px 0; }
+    @media (min-width: 640px) { .dev-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; align-items: start; } }
+    .dev-row .font-body { max-width: 42em; }
+    .dev-stage { justify-self: start; margin: 0; border: 1px solid var(--text); padding: 4px 9px; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); line-height: var(--lh-mono-label); text-transform: uppercase; white-space: nowrap; }
+    .dev-links a, .dev-next { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .dev-links a:hover, .dev-next:hover { text-decoration-thickness: 2px; }
+  </style>
 </MissionLayout>

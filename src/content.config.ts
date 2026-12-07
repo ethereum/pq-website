@@ -356,6 +356,15 @@ const moving = defineCollection({
     states: z.array(z.object({ text: z.string(), tone: z.enum(['solid', 'outline', 'dashed']) })).optional(),
     tone: z.enum(['solid', 'outline', 'dashed']),
     ref: z.string(),
+    /** The row in plain English, for /developments/: the area, a plain title and sentence, the stage
+     *  of the work, and links out. */
+    plain: z.object({
+      area: z.string(),
+      title: z.string(),
+      text: z.string(),
+      stage: z.enum(['Research', 'Implementation']),
+      links: z.array(z.object({ label: z.string(), href: z.string().url() })),
+    }),
   }),
 });
 
