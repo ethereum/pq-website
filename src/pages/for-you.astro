@@ -378,7 +378,6 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   const MS = 400;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const rolesBox = document.getElementById('roles')!;
-  const secbar = document.querySelector<HTMLElement>('.sec-bar')!;
   let running: Animation[] = [];
   // What each running animation moves, and how it looks with the card closed (`off`) and open (`on`).
   let recs: { el: Element; off: Keyframe; on: Keyframe }[] = [];
@@ -435,15 +434,6 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   type Box = { x: number; y: number; w: number; h: number };
   const box = (e: Element): Box => { const r = e.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; };
   const move = (dx: number, dy: number) => `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
-
-  // Once a card has opened, the page glides just far enough to show it: down to its top if that is
-  // under the header (and the bar), or up until its bottom edge is in view, never taking its top out
-  // of view. A card already in view leaves the page where it is.
-  const reveal = (d: HTMLElement) => {
-    const r = d.getBoundingClientRect(), head = (parseFloat(getComputedStyle(secbar).top) || 0) + secbar.offsetHeight + 24;
-    const by = r.top < head ? r.top - head : Math.min(r.top - head, Math.max(0, r.bottom - (innerHeight - 24)));
-    if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: still.matches ? 'instant' : 'smooth' });
-  };
 
   function choose(d: HTMLDetailsElement) {
     // The same card again, mid-move: turn the move around. Everything sets off afresh from where it
@@ -534,9 +524,8 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
       const mine = running;
       Promise.all(mine.map((x) => x.finished)).then(() => {
         if (running !== mine) return;
-        const open = state.opening;
+        // The page is left where the reader has it: an opened card is never scrolled to.
         settle();
-        if (open) reveal(d);
       }, () => {});
     };
     const state = (cur = { d, opening, at: performance.now(), finish });
