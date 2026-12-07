@@ -17,7 +17,7 @@ export const CLAIM_MARKS: Record<string, string> = {
 };
 
 export function claimSvg(claim: string, cls = 'claim-mark') {
-  return `<svg class="${cls}" viewBox="0 0 20 20" aria-hidden="true" focusable="false">${CLAIM_MARKS[claim] ?? ''}</svg>`;
+  return `<svg class="${cls}" data-claim="${claim}" viewBox="0 0 20 20" aria-hidden="true" focusable="false">${CLAIM_MARKS[claim] ?? ''}</svg>`;
 }
 
 /** Layer illustrations, 64 x 64, drawn as thin lines in currentColor. */
