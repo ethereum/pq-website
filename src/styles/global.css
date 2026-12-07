@@ -46,6 +46,8 @@
   --accent: #FF4A1C;
   /* The fill of the closing banner and of cards: a step lighter than the page. */
   --card: #1c1c1c;
+  /* The Live claim mark, wherever it is drawn (oklch lightness 0.73). */
+  --live: #5CBF75;
 }
 
 html {
@@ -194,6 +196,9 @@ hr {
   vertical-align: -0.12em;
   overflow: visible;
 }
+
+/* The Live mark is green everywhere: on a tag, a chip, a row, the lane map and the brief dialog. */
+:root svg[data-claim='live'] { color: var(--live); }
 
 /* Mono uppercase label, as used for section labels and table headers */
 .pq-label {
@@ -380,6 +385,7 @@ main [id] { scroll-margin-top: 72px; }
   --dot: #d0cdc6;
   --accent: #BF2F08;
   --card: #f2efe9;
+  --live: #2E8B4A;
 }
 /* Inverted band: background in the text colour, text in the background colour. */
 .band-invert {

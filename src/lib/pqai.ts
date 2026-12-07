@@ -35,16 +35,19 @@ async function load() {
 
   /** Where a brief is cited across the site, for the brief dialog. */
   function where(id: string) {
-    const out: string[] = [];
-    chronology.forEach((c) => c.data.refs.includes(id) && out.push(`Record, ${c.data.label}`));
-    gates.forEach((g) => g.data.refs.includes(id) && out.push(`G${g.data.n} ${g.data.title}`));
-    map.forEach((m) => m.data.spec.includes(id) && out.push(`${L[m.data.lane].name} lane, specification`));
+    // Each place by its name and its address: an entry on /updates/, a gate on /roadmap/, a lane on
+    // /transition/ (the lane map's headings there have the ids row4-<lane>).
+    const out = new Map<string, { label: string; href?: string }>();
+    const add = (label: string, href?: string) => out.has(label) || out.set(label, { label, href });
+    chronology.forEach((c) => c.data.refs.includes(id) && add(`Record, ${c.data.label}`, `/updates/#${c.id}`));
+    gates.forEach((g) => g.data.refs.includes(id) && add(`G${g.data.n} ${g.data.title}`, `/roadmap/#gate-${g.id}`));
+    map.forEach((m) => m.data.spec.includes(id) && add(`${L[m.data.lane].name} lane, specification`, `/transition/#row4-${m.data.lane}`));
     map.forEach((m) =>
       (['live', 'scope', 'draft', 'proto', 'declined'] as const).forEach(
-        (k) => m.data[k].includes(id) && out.push(`${L[m.data.lane].name} lane`),
+        (k) => m.data[k].includes(id) && add(`${L[m.data.lane].name} lane`, `/transition/#row4-${m.data.lane}`),
       ),
     );
-    return [...new Set(out)];
+    return [...out.values()];
   }
 
   return { research: research.data, claims, layers, resources, chronology, map, gates, ends, R, C, L, G, where };

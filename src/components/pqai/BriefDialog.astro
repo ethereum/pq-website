@@ -2,6 +2,7 @@
 // The brief dialog. Every [data-brief] element on the page opens it; #brief-<id> opens it on load.
 import { pqai, fmtDate } from '../../lib/pqai';
 import { EXPLAINERS_ENABLED } from '../../config/explainers';
+import { icon } from '../../lib/icons';
 
 const { resources, C, L, research, where } = await pqai();
 
@@ -46,7 +47,8 @@ const briefs = Object.fromEntries(
   }),
 );
 
-const payload = { checked: research.checked, checkedLabel: fmtDate(research.checked), briefs };
+// The arrows are drawn here, so the page's script does not carry the icon set.
+const payload = { checked: research.checked, checkedLabel: fmtDate(research.checked), briefs, out: icon('arrow-up-right', { size: 16, class: 'bd-go' }), go: icon('arrow-right', { size: 16, class: 'bd-go' }) };
 ---
 
 <script type="application/json" id="pqai-briefs" set:html={JSON.stringify(payload)} />
@@ -64,7 +66,7 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
   type Brief = {
     id: string; title: string; short: string; kind: string; layerName: string; claim: string; claimLabel: string;
     status: string; document: string; dateLabel: string; author: string; detail: string; summary: string;
-    caveat: string; update: string; next: string; links: [string, string][]; where: string[]; learn: string;
+    caveat: string; update: string; next: string; links: [string, string][]; where: { label: string; href?: string }[]; learn: string;
   };
 
   const data = JSON.parse(document.getElementById('pqai-briefs')?.textContent || '{}');
@@ -74,7 +76,7 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
   let lastFocus: Element | null = null;
 
   const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-  const mark = (claim: string) => `<svg class="claim-mark" viewBox="0 0 20 20" aria-hidden="true">${CLAIM_MARKS[claim] ?? ''}</svg>`;
+  const mark = (claim: string) => `<svg class="claim-mark" data-claim="${esc(claim)}" viewBox="0 0 20 20" aria-hidden="true">${CLAIM_MARKS[claim] ?? ''}</svg>`;
  const label = 'font-mono text-mono-label font-medium uppercase text-text-secondary';
 
   function setSaveButton(btn: HTMLElement, id: string) {
@@ -100,10 +102,12 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
       ${r.update ? `<div class="border border-line p-4 mb-3"><h3 class="${label} mb-2">Update</h3><p class="font-body text-small">${esc(r.update)}</p></div>` : ''}
  ${r.caveat ? `<div class="border border-line p-4 mb-3"><h3 class="${label} mb-2">Caveat</h3><p class="font-body text-small">${esc(r.caveat)}</p></div>` : ''}
  <div class="border border-line p-4 mb-6"><h3 class="${label} mb-2">What would move it forward</h3><p class="font-body text-small">${esc(r.next)}</p></div>
-      ${r.author ? `<p class="${label} mb-4 normal-case tracking-[0.05em]">By ${esc(r.author)}</p>` : ''}
+      <div class="bd-by mb-4">
+        ${r.author ? `<p class="${label} normal-case tracking-[0.05em]">By ${esc(r.author)}</p>` : ''}
+        <div class="bd-links flex flex-wrap gap-x-6">${r.links.map(([t, u]) => `<a class="pq-link" href="${esc(u)}" target="_blank" rel="noopener"><span>${esc(t)}</span>${data.out}</a>`).join('')}</div>
+      </div>
       ${r.learn ? `<p class="mb-4"><a class="pq-btn" href="${esc(r.learn)}">How it works &rarr;</a></p>` : ''}
- <div class="flex flex-wrap gap-x-6 gap-y-2 mb-4">${r.links.map(([t, u]) => `<a class="font-mono text-mono-label uppercase underline underline-offset-4" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} &nearr;</a>`).join('')}</div>
- ${r.where.length ? `<p class="font-body text-small italic text-text-secondary">Appears in: ${esc(r.where.join('; '))}</p>` : ''}`;
+      ${r.where.length ? `<h3 class="${label} mb-2">Appears in</h3><ul class="bd-where list-none font-body text-small text-text-secondary">${r.where.map((w) => `<li>${w.href ? `<a class="pq-link" href="${esc(w.href)}" data-where><span>${esc(w.label)}</span>${data.go}</a>` : esc(w.label)}</li>`).join('')}</ul>` : ''}`;
     const save = body.querySelector<HTMLElement>('[data-save]')!;
     setSaveButton(save, r.id);
     save.setAttribute('aria-label', `Save ${r.short}`);
@@ -139,7 +143,8 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
 
   dialog?.addEventListener('click', (e) => {
     const t = e.target as Element;
-    if (t === dialog || t.closest('[data-close]')) dialog.close();
+    // A link to a place the brief appears in closes the dialog on its way there.
+    if (t === dialog || t.closest('[data-close], a[data-where]')) dialog.close();
   });
   dialog?.addEventListener('close', () => {
     if (location.hash.startsWith('#brief-')) history.replaceState(null, '', location.pathname + location.search);
@@ -169,3 +174,15 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
   window.addEventListener('hashchange', fromHash);
   fromHash();
 </script>
+
+<style is:global>
+  /* The author and the source links: stacked, and from 768px opposite each other on one line where
+     they all fit on it. Where they do not, the links stay together on one line under the author. */
+  .bd-by { display: grid; gap: 4px; }
+  @media (min-width: 768px) { .bd-by { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; } .bd-links { flex: none; flex-wrap: nowrap; } }
+  #briefDialog .bd-go { flex: none; margin-left: 6px; }
+  /* Where the brief appears: the places in a row, wrapping to a new line, each a link only as tall
+     as its line. */
+  .bd-where { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+  .bd-where .pq-link { min-height: 0; }
+</style>

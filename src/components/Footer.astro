@@ -2,6 +2,7 @@
 // Footer: the sitemap (every page, in three equal columns; names only), then the external links, each with
 // a one-line explanation.
 import { NAV_GROUPS, LAST_UPDATED_DISPLAY } from '../config/site';
+import { icon } from '../lib/icons';
 interface Link { label: string; href: string; what: string }
 
 const columns: { title: string; links: Link[] }[] = [
@@ -48,7 +49,7 @@ const columns: { title: string; links: Link[] }[] = [
           {col.links.map((l) => (
             <li>
               <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
- <a href={l.href} target="_blank" rel="noopener" class="inline-block py-3 -my-3 font-mono text-mono-data text-text no-underline"><span class="link-draw">{l.label}</span></a>
+ <a href={l.href} target="_blank" rel="noopener" class="pq-link foot-out"><span>{l.label}</span><Fragment set:html={icon('arrow-up-right', { size: 16, class: 'foot-go' })} /></a>
               </div>
  <p class="font-body text-small text-text-secondary mt-1">{l.what}</p>
             </li>
@@ -70,6 +71,9 @@ const columns: { title: string; links: Link[] }[] = [
 <style>
   .foot-mark { container-type: inline-size; max-width: none; white-space: nowrap; line-height: 1.04; overflow-x: clip; }
   .foot-mark span { display: inline-block; font-size: 17cqw; }
+  /* An external link: the site's text link, its 44px target kept without adding to the line's height. */
+  .foot-out { margin-block: -10px; }
+  .foot-out :global(.foot-go) { flex: none; margin-left: 6px; }
 </style>
 
 <script>
