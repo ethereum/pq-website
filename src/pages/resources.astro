@@ -2,15 +2,14 @@
 // Resources on one page: what matters most
 // from /events/, /library/ and /videos/, which stay as they are and are linked from here. Events: the
 // calls still to come. Documents: the official announcements, then the repositories and papers.
-// Videos: the featured talk and the playlists. Community: explainers written outside the team.
+// Videos: the playlists. Community: explainers written outside the team.
 // Labels and links only, as on the homepage.
 import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionBar from '../components/SectionBar.astro';
 import EventList from '../components/pqai/EventList.astro';
 import LinkCards from '../components/pqai/LinkCards.astro';
-import { resources, resourceCards } from '../data/resources';
-import { RECORDINGS_URL } from '../config/cambridge';
+import { resourceCards, playlistCards } from '../data/resources';
 import { ordered, pqai, fmtDate, BUILD_NOW } from '../lib/pqai';
 import { timeState } from '../lib/event-time';
 import { announcements } from '../lib/announcements';
@@ -22,8 +21,7 @@ const upcoming = events.filter((e) => e.data.state !== 'Held' && timeState(e.dat
 const posts = await announcements();
 const { resources: briefs } = await pqai();
 // The playlists as cards: the three from the resource links, then the Cambridge workshop recordings.
-const playlists = [...resources.filter((r) => r.description === 'YouTube playlist'), { label: 'Cambridge workshop recordings', href: RECORDINGS_URL }]
-  .map((r) => ({ title: r.label, meta: 'YouTube', href: r.href }));
+const playlists = playlistCards();
 // Community: in-depth technical explainers, each with a sentence on what it is and its author.
 // Hidden for now: the two links open for Ethereum Foundation accounts only.
 const SHOW_COMMUNITY = false;
@@ -95,20 +93,10 @@ const sections = [
     </div>
   </section>
 
-  <!-- VIDEOS: the featured talk, then the playlists -->
+  <!-- VIDEOS: the playlists -->
   <section class="sec" id="videos" aria-labelledby="h-videos">
     <div class="wrap">
       <h2 id="h-videos" class="font-serif text-h2 text-balance sp-head fade-in">Videos</h2>
-      <h3 class="pq-label mb-4 fade-in">Featured</h3>
-      <div class="pq-video fade-in">
-        <iframe
-          src="https://supercut.ai/embed/ef-protocol-coordination/XZyF8sVFoTzGBxTpmc8EDi"
-          title="Ethereum's Post-Quantum Future"
-          allow="autoplay; fullscreen"
-          allowfullscreen
-          loading="lazy"
-        ></iframe>
-      </div>
       <div class="rs-group">
         <h3 class="pq-label mb-4 fade-in">Playlists</h3>
         <LinkCards cards={playlists} />
@@ -134,7 +122,7 @@ const sections = [
   @media (max-width: 639px) { #main-content:has(> #docs) { --sp-head: 40px; --fs-body: 16px; } }
   #main-content:has(> #docs) + hr { display: none; }
   /* A labelled list within a section; the second and later ones a group space below the one before. */
-  .rs-group + .rs-group, .pq-video + .rs-group { margin-top: var(--sp-group); }
+  .rs-group + .rs-group { margin-top: var(--sp-group); }
   /* The links on to the full pages, under a section's lists. */
   .rs-more { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 24px; }
   .pq-link .rs-go { flex: none; margin-left: 6px; }

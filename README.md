@@ -73,7 +73,7 @@ src/
 │   ├── roadmap.astro    # December 2027 target, upcoming dates, fork sequence, what has to be proven
 │   ├── updates.astro    # Official announcements (EF blog feed), record since 7 Sep 2026, trade-offs
 │   ├── events.astro     # Cambridge workshop, calls and talks
-│   ├── videos.astro     # Featured video, playlists, Cambridge recordings
+│   ├── videos.astro     # Playlists, Cambridge recordings
 │   ├── library.astro    # Brief index, repositories and papers, sources last verified
 │   ├── record.astro     # Redirects to /updates/
 │   ├── resources.astro  # Events, documents and videos on one page
@@ -112,7 +112,7 @@ theme and no theme switch.
 | `/roadmap/` | Progress / Roadmap | December 2027 target, upcoming dates, fork sequence, what has to be proven (G1 to G9) |
 | `/updates/` | Progress / Updates | Official announcements (the PQAI series on the EF blog, read from its feed), record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
 | `/events/` | Progress / Events | Cambridge workshop, then calls and talks (upcoming before past) |
-| `/videos/` | Resources / Videos | Featured video, three playlists, Cambridge workshop recordings |
+| `/videos/` | Resources / Videos | Three playlists, Cambridge workshop recordings |
 | `/learn/` | Learn / Explainers | Explainers: one row per explainer with its figure, what you need first and reading time. `/learn/frame-transactions/` and `/learn/leanvm/` are drafts under review (noindex). Built only with `EXPLAINERS_ENABLED=true`; until then `/learn/*` redirects to `/transition/` |
 | `/library/` | Resources / Library | Resource links, brief index, ways to get involved by role, sources last verified (collapsed) |
 | `/faq/` | Learn / FAQ | Disclaimer, six PQAI answers, the fourteen original answers |

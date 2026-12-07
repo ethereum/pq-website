@@ -513,6 +513,3 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 #main-content:has(> [data-page='plain']) { --sp-section: clamp(64px, 7vw, 96px); }
 @media (max-width: 639px) { #main-content:has(> [data-page='plain']) { --sp-head: 40px; --fs-body: 16px; } }
 #main-content:has(> [data-page='plain']) + hr { display: none; }
-/* A video at 16:9, no wider than 960px. */
-.pq-video { position: relative; max-width: 960px; aspect-ratio: 16 / 9; }
-.pq-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
