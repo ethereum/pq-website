@@ -1,26 +1,25 @@
 ---
 // Footer: the sitemap (every page, in three equal columns; names only), then the external links, each with
-// a one-line explanation and how technical it is.
+// a one-line explanation.
 import { NAV_GROUPS, LAST_UPDATED_DISPLAY } from '../config/site';
-type Level = 'Technical' | 'Specialist';
-interface Link { label: string; href: string; what: string; level: Level }
+interface Link { label: string; href: string; what: string }
 
 const columns: { title: string; links: Link[] }[] = [
   {
     title: 'Repositories and papers',
     links: [
-      { label: 'EthLib', href: 'https://github.com/ethereum/EthLib', what: "Ethereum's consensus, execution and cryptographic primitives, formally specified in Lean 4.", level: 'Specialist' },
-      { label: 'leanVM', href: 'https://github.com/leanEthereum/leanVM', what: 'The minimal zkVM for aggregating post-quantum signatures.', level: 'Specialist' },
-      { label: 'IACR paper', href: 'https://eprint.iacr.org/2025/055.pdf', what: 'The research paper on hash-based multi-signatures for post-quantum Ethereum.', level: 'Specialist' },
+      { label: 'EthLib', href: 'https://github.com/ethereum/EthLib', what: "Ethereum's consensus, execution and cryptographic primitives, formally specified in Lean 4." },
+      { label: 'leanVM', href: 'https://github.com/leanEthereum/leanVM', what: 'The minimal zkVM for aggregating post-quantum signatures.' },
+      { label: 'IACR paper', href: 'https://eprint.iacr.org/2025/055.pdf', what: 'The research paper on hash-based multi-signatures for post-quantum Ethereum.' },
     ],
   },
   {
     title: 'Ecosystem',
     links: [
-      { label: 'strawmap.org', href: 'https://strawmap.org', what: "EF Protocol's living roadmap for Ethereum's base layer.", level: 'Technical' },
-      { label: 'leanEthereum GitHub', href: 'https://github.com/leanEthereum', what: 'All the lean Ethereum specs, prototypes and research code in one place.', level: 'Technical' },
-      { label: 'ethresear.ch', href: 'https://ethresear.ch', what: 'The forum where Ethereum researchers post and debate proposals.', level: 'Technical' },
-      { label: 'Forkcast', href: 'https://forkcast.org', what: "Summaries and agendas for Ethereum's core dev calls.", level: 'Technical' },
+      { label: 'strawmap.org', href: 'https://strawmap.org', what: "EF Protocol's living roadmap for Ethereum's base layer." },
+      { label: 'leanEthereum GitHub', href: 'https://github.com/leanEthereum', what: 'All the lean Ethereum specs, prototypes and research code in one place.' },
+      { label: 'ethresear.ch', href: 'https://ethresear.ch', what: 'The forum where Ethereum researchers post and debate proposals.' },
+      { label: 'Forkcast', href: 'https://forkcast.org', what: "Summaries and agendas for Ethereum's core dev calls." },
     ],
   },
 ];
@@ -50,7 +49,6 @@ const columns: { title: string; links: Link[] }[] = [
             <li>
               <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
  <a href={l.href} target="_blank" rel="noopener" class="inline-block py-3 -my-3 font-mono text-mono-data text-text no-underline"><span class="link-draw">{l.label}</span></a>
- <span class="font-mono text-mono-label uppercase text-text-secondary border border-line px-1.5 py-px">{l.level}</span>
               </div>
  <p class="font-body text-small text-text-secondary mt-1">{l.what}</p>
             </li>
@@ -59,12 +57,8 @@ const columns: { title: string; links: Link[] }[] = [
       </div>
     ))}
   </div>
-  <!-- The last line: the level key (from 768px), and when the site was last updated. -->
- <div class="flex flex-wrap justify-between items-end gap-x-8 gap-y-3 font-mono text-mono-label uppercase text-text-secondary">
-    <ul class="list-none hidden md:grid gap-2">
-      <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="border border-line px-1.5 py-px">Technical</span><span>Assumes some protocol background</span></li>
-      <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="border border-line px-1.5 py-px">Specialist</span><span>Source code or cryptography research</span></li>
-    </ul>
+  <!-- The last line: when the site was last updated. -->
+ <div class="font-mono text-mono-label uppercase text-text-secondary">
     <p class="whitespace-nowrap">Last updated: {LAST_UPDATED_DISPLAY}</p>
   </div>
   <!-- The name, as a sign-off: Figtree, upright, sized so the two words span the content's full width.
