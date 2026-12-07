@@ -44,6 +44,8 @@
   --line: #302e2b;
   --dot: #232120;
   --accent: #FF4A1C;
+  /* The fill of the closing banner and of cards: a step lighter than the page. */
+  --card: #1c1c1c;
 }
 
 html {
@@ -377,6 +379,7 @@ main [id] { scroll-margin-top: 72px; }
   --line: #c8c5bc;
   --dot: #d0cdc6;
   --accent: #BF2F08;
+  --card: #f2efe9;
 }
 /* Inverted band: background in the text colour, text in the background colour. */
 .band-invert {
@@ -401,6 +404,15 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
   background-size: 24px 24px;
   background-position: 12px 12px;
 }
+
+/* A page's closing call to action, as a banner: a card in a 1px rule (the dot grid stops at its
+   edge), its heading and its row of buttons centred. */
+/* The banner is filled with --card. It is set as its --bg, so the buttons inside it, which sit on a
+   --bg surface of their own, take the banner's fill too. */
+.cta-banner { --bg: var(--card); }
+.cta-banner { border: 1px solid var(--line); background: var(--bg); padding: clamp(40px, 7vw, 88px) clamp(20px, 4vw, 48px); text-align: center; }
+.cta-banner > h2 { text-wrap: balance; }
+.cta-banner > div { justify-content: center; }
 
 /* Larger outlined/solid button for page calls to action */
 .pq-btn.lg { padding: 12px 20px; }
