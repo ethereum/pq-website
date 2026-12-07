@@ -109,7 +109,7 @@ const sections = [
             <span class="tr-plan-more font-mono text-mono-label font-medium uppercase" aria-hidden="true">Learn more<Fragment set:html={icon('arrow-right', { size: 16, class: 'tr-plan-down' })} /></span>
             <div class="lyr-fig tr-plan-fig" data-fine="0.6" aria-hidden="true"><IsoFigure name={FIGURE[c.id as keyof typeof FIGURE]} still size="S" anchor="start" /></div>
             <div class="tr-plan-text">
-              <h3 class="font-serif"><a href={`#layer4-${c.id}`} class="link-draw pq-focus no-underline">{NAMES[c.id]}</a></h3>
+              <h3 class="font-serif"><a href={`#layer4-${c.id}`} class="pq-focus no-underline">{NAMES[c.id]}</a></h3>
               <p class="font-body text-small text-text-secondary">{PLAN_ALONE[c.id]}</p>
               <div class="tr-plan-next">
                 <span class="pq-label">{STATUS[c.id] ? 'Status' : c.path ? 'Next upgrade' : 'Continuous'}</span>
@@ -351,11 +351,12 @@ const sections = [
   /* 4px less room above the drawing than the cards had: 16px, and 20px from 1024px. */
   .tr-plans-a li { padding-top: 16px; }
   @media (min-width: 1024px) { .tr-plans-a li { padding-top: 20px; } }
-  .tr-plans-a li { position: relative; transition: transform 150ms ease-out, border-color 150ms ease-out; }
+  .tr-plans-a li { position: relative; transition: transform 150ms ease-out, border-color 150ms ease-out, background-color 150ms ease-out; }
   .tr-plans-a h3 a::after { content: ''; position: absolute; inset: -1px; }
   .tr-plans-a h3 a:focus-visible { outline: none; }
   .tr-plans-a li:has(h3 a:focus-visible) { z-index: 1; border-color: var(--text); outline: 2px solid var(--text); outline-offset: 3px; transform: scale(1.03); }
-  @media (hover: hover) and (pointer: fine) { .tr-plans-a li:hover { z-index: 1; border-color: var(--text); transform: scale(1.03); } }
+  /* Under the pointer the card's fill goes a step lighter, as the other cards'. */
+  @media (hover: hover) and (pointer: fine) { .tr-plans-a li:hover { --bg: color-mix(in srgb, var(--text) 4%, var(--card)); z-index: 1; border-color: var(--text); transform: scale(1.03); } }
   .tr-plans-a li:has(h3 a:active) { transform: scale(0.97); }
   @media (prefers-reduced-motion: reduce) { .tr-plans-a li, .tr-plan-more { transition: none; } }
   /* "Learn more", the layer cards' label, in the card's top right corner: from 1024px, under the

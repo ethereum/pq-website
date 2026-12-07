@@ -427,6 +427,11 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 :is(.pq-btn.accent, .nav-foryou):hover { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, white); border-color: color-mix(in srgb, var(--accent) 80%, white); }
 :is(.pq-btn.accent, .nav-foryou):active { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, black); border-color: color-mix(in srgb, var(--accent) 80%, black); }
 
+/* The secondary (outlined) button: a 10% fill of its text colour under the pointer, at full opacity. */
+.pq-btn:not(.accent, .solid, .quiet, [aria-pressed='true']) { transition: transform 150ms ease-out, background-color 150ms ease-out; }
+.pq-btn:not(.accent, .solid, .quiet, [aria-pressed='true']):hover { opacity: 1; background: color-mix(in srgb, var(--text) 10%, var(--bg)); }
+@media (prefers-reduced-motion: reduce) { .pq-btn:not(.accent, .solid, .quiet, [aria-pressed='true']) { transition: none; } }
+
 /* A text link's underline: none at rest; on hover or keyboard focus a 1px line in the text's own
    color draws in from the left (a background, so it can animate). The class goes on the text itself:
    the link, or a span inside a link that is larger than its text. */
