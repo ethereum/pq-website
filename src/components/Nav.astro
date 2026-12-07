@@ -1,11 +1,10 @@
 ---
 // The top bar. Desktop: the logo (Home), three links (What is changing, Roadmap, Resources), the solid
-// "What to do" button and the theme toggle.
-// Below 1024px: the logo, a "Menu" button that opens a full-screen sheet with everything at once,
-// and the theme toggle. The pages come from src/config/site.ts.
+// "What to do" button.
+// Below 1024px: the logo and a "Menu" button that opens a full-screen sheet with everything at once.
+// The pages come from src/config/site.ts.
 // Over an inverted band ([data-surface="inverse"]) the header takes that band's colors through the
 // shared .surface-inverse class, except while the mobile sheet is open.
-import ThemeToggle from './ThemeToggle.astro';
 import { NAV_LINKS, RESOURCES_PAGE, RESOURCES_IDS, NAV_ALIAS, FOR_YOU, navIcon } from '../config/site';
 
 interface Props {
@@ -35,9 +34,7 @@ const forYou = activeNav === FOR_YOU.id;
 
   <div class="flex items-center gap-3 ml-auto lg:ml-0">
     <a href={FOR_YOU.href} class="nav-foryou hidden lg:inline-flex" aria-current={forYou ? 'page' : undefined}>{FOR_YOU.cta}</a>
-    <!-- From 1024px: the theme switch. Below: the menu button in its place, at the bar's right edge;
-         the theme switch moves into the menu. -->
-    <div class="hidden lg:block"><ThemeToggle /></div>
+    <!-- Below 1024px: the menu button, at the bar's right edge. -->
     <button type="button" class="nav-menu-btn lg:hidden" id="mobileToggle" aria-expanded="false" aria-controls="navSheet" aria-label="Menu">
       <span class="nav-menu-lbl when-closed" aria-hidden="true">Menu</span>
       <span class="nav-menu-lbl when-open" aria-hidden="true">Close</span>
@@ -70,10 +67,6 @@ const forYou = activeNav === FOR_YOU.id;
         </li>
       </ul>
     </section>
-    <section class="mt-8" aria-labelledby="sheet-theme">
- <h2 id="sheet-theme" class="font-mono text-mono-label uppercase text-text-secondary mb-2">Theme</h2>
-      <ThemeToggle variant="row" />
-    </section>
   </div>
 </div>
 
@@ -82,7 +75,7 @@ const forYou = activeNav === FOR_YOU.id;
      (html.is-scrolled, set by the script) it is filled, with its rule. It is also filled while the
      mobile menu is open, and it keeps its inverted surface over an inverted band. */
   html:not(.is-scrolled, .nav-locked) .site-head:not(.surface-inverse) { background-color: transparent; border-bottom-color: transparent; }
-  .nav-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; background: none; border: 0; cursor: pointer; color: var(--text); font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 400; letter-spacing: var(--ls-mono-label); text-transform: uppercase; position: relative; }
+  .nav-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; background: none; border: 0; cursor: pointer; color: var(--text); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; position: relative; }
   a.nav-btn { text-decoration: none; }
   /* The link to the current page (or, for Resources, to its section) is underlined. */
   .nav-btn.current::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -11px; height: 2px; background: var(--text); }
@@ -98,9 +91,9 @@ const forYou = activeNav === FOR_YOU.id;
   /* In the mobile sheet. Hover or focus inverts a row, icon included. */
   .nav-row:hover, .nav-row:focus-visible { background: var(--text); color: var(--bg); outline: none; }
   .nav-row:hover .nav-row-desc, .nav-row:focus-visible .nav-row-desc { color: var(--bg); }
-  .nav-foryou { align-items: center; padding: 7px 14px; background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 400; letter-spacing: var(--ls-mono-label); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+  .nav-foryou { align-items: center; padding: 7px 14px; background: var(--accent); color: #fff; border: 1px solid var(--accent); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 600; letter-spacing: var(--ls-mono-label); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
   .nav-foryou-block { display: flex; justify-content: center; padding: 12px 14px; }
-  .nav-menu-btn { min-height: 44px; padding: 6px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--text); cursor: pointer; font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 400; letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
+  .nav-menu-btn { min-height: 44px; padding: 6px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--text); cursor: pointer; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
   /* The button's two words share one cell and move the way the menu does. Opening, everything goes
      down: "Menu" leaves downwards and "Close" comes down from above. Closing, everything goes back
      up: "Close" leaves upwards and "Menu" comes up from below. 200ms. */
@@ -121,7 +114,7 @@ const forYou = activeNav === FOR_YOU.id;
   .nav-sheet[data-state='closing'] { animation: nav-sheet-out 200ms ease-in 50ms forwards; pointer-events: none; }
   @keyframes nav-sheet-in { from { transform: translateY(-100%); } }
   @keyframes nav-sheet-out { to { transform: translateY(-100%); } }
-  /* The sheet's items (the button, each heading, each row, the theme switch) cascade in as it opens:
+  /* The sheet's items (the button, each heading, each row) cascade in as it opens:
      each fades in and settles 8px down into place over 200ms, 20ms after the one before it. --i is
      the item's place in the order, set by the script. */
   .nav-sheet[data-state='open'] .nav-sheet-item { animation: nav-sheet-item-in 200ms ease-out backwards; animation-delay: calc(60ms + var(--i, 0) * 20ms); }

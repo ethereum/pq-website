@@ -45,11 +45,11 @@ const sections = [
   title="Resources | Mission PQAI | pq.ethereum.org"
   description="Post-quantum Ethereum resources on one page: the public calls coming up, the official announcements, repositories and papers, and the recordings."
   activeNav="resources"
-  rail={false}
+  sections={sections}
 >
   <PageHeader page="resources" />
 
-  <SectionBar sections={sections} wide />
+  <SectionBar sections={sections} />
 
   <!-- EVENTS: the calls still to come -->
   <section class="sec" id="events" aria-labelledby="h-events">
@@ -133,8 +133,6 @@ const sections = [
   #main-content:has(> #docs) { --sp-section: clamp(64px, 7vw, 96px); }
   @media (max-width: 639px) { #main-content:has(> #docs) { --sp-head: 40px; --fs-body: 16px; } }
   #main-content:has(> #docs) + hr { display: none; }
-  /* From 1024px too, links to a section land below the nav and the section bar. */
-  @media (min-width: 1024px) { #main-content:has(> #docs) [id] { scroll-margin-top: 112px; } }
   /* A labelled list within a section; the second and later ones a group space below the one before. */
   .rs-group + .rs-group, .pq-video + .rs-group { margin-top: var(--sp-group); }
   /* The links on to the full pages, under a section's lists. */

@@ -18,7 +18,7 @@ const readout = fig => {
   let el = fig.querySelector('.readout');
   if (!el) {
     el = document.createElement('p'); el.className = 'readout'; el.setAttribute('aria-live', 'polite');
-    el.style.cssText = "margin:8px 0 0;font-family:'Cutive Mono', 'Courier New', monospace;font-size:12px;letter-spacing:.04em;color:var(--text-secondary);font-variant-numeric:tabular-nums";
+    el.style.cssText = "margin:8px 0 0;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:12px;letter-spacing:.04em;color:var(--text-secondary);font-variant-numeric:tabular-nums";
     fig.querySelector('.ex-stage').appendChild(el);
   }
   return el;

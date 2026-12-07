@@ -17,9 +17,9 @@ const posts = await announcements();
 const past = chronology.filter((c) => !c.data.future);
 const late = past.filter((c) => c.data.date >= '2026-11-03').length;
 const sections = [
-  ...(posts.length ? [{ id: 'posts', label: 'Announcements' }] : []),
+  ...(posts.length ? [{ id: 'posts', label: 'Official announcements' }] : []),
   { id: 'record', label: 'The record' },
-  { id: 'debate', label: 'Trade-offs' },
+  { id: 'debate', label: 'Trade-offs being worked through' },
 ];
 ---
 
@@ -27,13 +27,13 @@ const sections = [
   title="Updates | Mission PQAI | pq.ethereum.org"
   description="Official PQAI announcements from the Ethereum Foundation blog, what has happened in post-quantum Ethereum since 7 September 2026, entry by entry, and the trade-offs being worked through."
   activeNav="updates"
-  rail={false}
+  sections={sections}
 >
   <PageHeader page="updates">
     {!posts.length && <p class="font-body text-body text-text-secondary mt-5 measure">The first PQAI post will appear on the <a href="https://blog.ethereum.org" target="_blank" rel="noopener" class="underline underline-offset-4">Ethereum Foundation blog</a>, and this page will list it.</p>}
   </PageHeader>
 
-  <SectionBar sections={sections} wide />
+  <SectionBar sections={sections} />
 
   <!-- Official announcements: shown once the first post exists; until then, a note under the page lead. -->
   {posts.length > 0 && (

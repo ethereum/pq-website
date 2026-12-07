@@ -184,7 +184,7 @@ const definedTermSetSchema = {
           <p class="hero-plan font-body text-h3"><span class="hero-l">It's upgrading its cryptography</span> <br class="hero-plan-br" /><span class="hero-l">to stay that way.</span></p>
           <div class="cta-row">
             <a href="/for-you/" class="pq-btn lg accent">What to do</a>
-            <a href="/roadmap/" class="pq-btn lg accent-2">View roadmap</a>
+            <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
           </div>
         </div>
       </div>
@@ -213,7 +213,6 @@ const definedTermSetSchema = {
     <p class="hero-source font-mono text-mono-data text-text-secondary">
       <span>Source</span> <BriefChip id="pqai0" /> <span>Last updated {LAST_UPDATED_DISPLAY}</span>
     </p>
-    <div class="accent-bar hero-bar" aria-hidden="true"></div>
   </section>
 
   <!-- THE NAME: a section of its own between the hero and the first question. -->
@@ -296,7 +295,7 @@ const definedTermSetSchema = {
       <h2 id="h-next" class="font-serif text-h2 mb-8">Find what this means for you</h2>
       <div class="cta-row">
         <a href="/for-you/" class="pq-btn lg accent">What to do</a>
-        <a href="/updates/" class="pq-btn lg accent-2">Follow the updates</a>
+        <a href="/updates/" class="pq-btn lg">Follow the updates</a>
         <a href="/events/" class="pq-btn lg">Join a public call</a>
       </div>
     </div>
@@ -437,7 +436,7 @@ const definedTermSetSchema = {
     .cta-row .pq-btn { flex: 1 1 100%; justify-content: center; }
     @media (min-width: 480px) { .cta-row { gap: 16px; } .cta-row .pq-btn { flex: none; } }
     /* The headline: one sentence at the hero token, balanced over its lines. */
-    .hero-title { font-size: var(--fs-hero); line-height: var(--lh-hero); letter-spacing: -0.045em; text-wrap: balance; margin-bottom: 32px; }
+    .hero-title { font-size: var(--fs-hero); line-height: var(--lh-hero); letter-spacing: -0.025em; text-wrap: balance; margin-bottom: 32px; }
     .hero-plan { max-width: 30em; font-size: 24px; text-wrap: balance; margin-bottom: 40px; }
     @media (min-width: 768px) { .hero-title { margin-bottom: 40px; } .hero-plan { margin-bottom: 48px; } }
     /* On a phone: the plan line at the lead size (20px). */
@@ -521,7 +520,7 @@ const definedTermSetSchema = {
       .hero-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
       .hero-facts > div { gap: 6px; padding: 24px 0 0; border-bottom: 0; }
     }
-    /* The programme's name, in a section of its own: Cutive Mono capitals (the label face, 400, upright) at 10%, sized so it spans the
+    /* The programme's name, in a section of its own: JetBrains Mono capitals (the label face, 400, upright) at 10%, sized so it spans the
        content's full width (an estimate here; the footer's fit script makes it exact). */
     /* Equal space above and below: the hero's 40px of bottom padding is matched under the name, so
        both sides come to 40px plus one section space. */
@@ -534,14 +533,12 @@ const definedTermSetSchema = {
     /* The scam warning: body text, set off by a rule in the text color. */
     .holder-warn { margin-top: 16px; padding-left: 16px; border-left: 2px solid var(--text-secondary); }
     .still-open { margin-top: var(--sp-group); }
-    .still-open a { color: var(--link); }
+    .still-open a { color: var(--accent); }
     /* "No blocks stopped" sits under the drawing, not at the column's edge. */
     #before :global(.iso-readout) { width: min(100%, var(--fw)); text-align: center; }
     /* The closing line, under the Merge paragraph in the same column: Figtree at the h3 token, set
        apart from the paragraph by the group space, and never broken mid-sentence across the two. */
     .closing-line { margin-top: var(--sp-group); max-width: none; font-size: var(--fs-h3); line-height: var(--lh-h3); }
-    /* The two-segment accent bar, 16px under the source line. */
-    .hero-bar { margin-top: 16px; }
     /* One sentence to a line; where the column is too narrow for that, each sentence balances on its own. */
     .closing-line span { display: block; text-wrap: balance; }
   </style>

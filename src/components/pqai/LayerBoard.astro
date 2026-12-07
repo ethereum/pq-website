@@ -33,14 +33,14 @@ for (const m of rows) if (!R[m.data.ref]) throw new Error(`moving.json: unknown 
   .board-row { display: grid; gap: 12px; padding: 24px 0 12px; }
   /* The state, always in words. How far along it is shows in the box: solid (in a fork's scope),
      outlined (proposed or under way), dashed (a draft). */
-  .board-state { display: inline-block; border: 1px solid var(--text); background: var(--bg); padding: 4px 9px; font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 400; letter-spacing: var(--ls-mono-label); line-height: var(--lh-mono-label); text-transform: uppercase; }
+  .board-state { display: inline-block; border: 1px solid var(--text); background: var(--bg); padding: 4px 9px; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); line-height: var(--lh-mono-label); text-transform: uppercase; }
   /* A layer with more than one state: the boxes stacked, 8px apart. */
   .board-states { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   .board-state.is-solid { background: var(--text); color: var(--bg); }
   .board-state.is-dashed { border-style: dashed; }
   @media (min-width: 1024px) {
     .board-head, .board-row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr); column-gap: 32px; }
-    .board-head { padding-bottom: 12px; font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 400; letter-spacing: var(--ls-mono-label); line-height: var(--lh-mono-label); text-transform: uppercase; color: var(--label); }
+    .board-head { padding-bottom: 12px; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); line-height: var(--lh-mono-label); text-transform: uppercase; color: var(--text-secondary); }
     .board-row { align-items: start; padding: 28px 0 16px; }
     .board-row > p { padding-top: 4px; }
   }

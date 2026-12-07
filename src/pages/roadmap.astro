@@ -15,8 +15,8 @@ import { icon } from '../lib/icons';
 // section with no label above it, space alone separates the sections (no rules, no band), the
 // sections are in the section bar at every width (no side rail), and the page closes on its next steps.
 const sections = [
-  { id: 'target', label: 'Target' },
-  { id: 'dates', label: 'Upcoming dates' },
+  { id: 'target', label: 'The target' },
+  { id: 'dates', label: 'What is scheduled next' },
   { id: 'gates', label: 'What has to be proven' },
 ];
 ---
@@ -25,12 +25,12 @@ const sections = [
   title="Roadmap | Mission PQAI | pq.ethereum.org"
   description="The December 2027 target and the post-quantum fork sequence, the dates still ahead, and the nine things that have to be proven."
   activeNav="roadmap"
-  rail={false}
+  sections={sections}
 >
   <PageHeader page="roadmap" />
 
   <!-- The sections, as a bar under the header's rule; it stays under the nav from there on. -->
-  <SectionBar sections={sections} wide />
+  <SectionBar sections={sections} />
 
   <!-- TARGET: two dated facts, set as the homepage's hero facts are, then the fork sequence under
        them: the forks across the row, each under a line that points on to the next. -->
@@ -98,8 +98,6 @@ const sections = [
   #main-content:has(> #gates) { --sp-section: clamp(64px, 7vw, 96px); }
   @media (max-width: 639px) { #main-content:has(> #gates) { --sp-head: 40px; --fs-body: 16px; } }
   #main-content:has(> #gates) + hr { display: none; }
-  /* From 1024px too, links to a section land below the nav and the section bar. */
-  @media (min-width: 1024px) { #main-content:has(> #gates) [id] { scroll-margin-top: 112px; } }
   /* A section's heading with its text beside it from 1024px: the text is aligned to the bottom, its
      last line on the heading's last baseline (on their bottom edges where that is not supported). */
   @media (min-width: 1024px) { .rm-head { align-items: end; align-items: last baseline; } }

@@ -28,7 +28,7 @@ const { title, description, activeNav, sections = [], structuredData, noindex = 
 <BaseLayout title={title} description={description} structuredData={structuredData} noindex={noindex}>
   <slot name="head" slot="head" />
   <Nav activeNav={activeNav} />
-  {rail && sections.length >= 3 && <SideNav sections={sections} />}
+  {rail && sections.length >= 2 && <SideNav sections={sections} />}
   {sectionBar && sections.length >= 2 && <SectionBar sections={sections} />}
 
   <main id="main-content">

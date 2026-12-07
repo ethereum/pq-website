@@ -8,6 +8,7 @@
 import ClaimMark from './ClaimMark.astro';
 import BriefChip from './BriefChip.astro';
 import WhenState from './WhenState.astro';
+import DlDate from './DlDate.astro';
 import { ordered, BUILD_NOW } from '../../lib/pqai';
 import { nextIndex, timeAttrs, timeState } from '../../lib/event-time';
 interface Props { show?: 'all' | 'upcoming' | 'past'; sortable?: boolean }
@@ -30,7 +31,7 @@ const SORTS = [['next', 'Next up'], ['oldest', 'Oldest']];
   {shown.map(({ d, i, now }) => (
     <li {...timeAttrs(d.data, d.data.state)} data-when-now={now} data-i={i} class="dl-row fade-in">
       <div class="dl-when">
-        <b class="font-mono text-mono-data font-medium">{d.data.when}</b>
+        <DlDate when={d.data.when} />
         <span class="pq-claim dl-state"><ClaimMark claim={d.data.claim} /><WhenState item={d.data} base={d.data.state} next={i === nx} /></span>
       </div>
       <p class="dl-text font-body text-body">{d.data.text}</p>

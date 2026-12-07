@@ -1,0 +1,8 @@
+---
+// A dated list's date (.dl-date, in global.css): the day and month large in Figtree, with a word
+// before them ("About") and the year small beside them. A date with no year ("Weekly") is all large.
+interface Props { when: string }
+const m = Astro.props.when.match(/^(About )?(.*?)(?: (\d{4}))?$/)!;
+const [, pre, main, year] = m;
+---
+<b class="dl-date">{pre && <span class="dl-date-sub">{pre.trim()}</span>}<span class="dl-date-main font-serif">{main}</span>{year && <span class="dl-date-sub">{year}</span>}</b>

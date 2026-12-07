@@ -244,7 +244,7 @@ const ext = !!learn && /^https?:/.test(learn.href);
   .lyr-id { grid-area: id; min-width: 0; }
   .lyr-name { font-size: var(--fs-lead); line-height: 1.3; }
   /* What is in use today: a small outlined tag under the name. */
-  .lyr-term { display: inline-block; margin-top: 8px; padding: 2px 7px; border: 1px solid var(--line); font-family: 'Cutive Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 400; letter-spacing: var(--ls-mono-label); line-height: var(--lh-mono-label); text-transform: uppercase; color: var(--text-secondary); }
+  .lyr-term { display: inline-block; margin-top: 8px; padding: 2px 7px; border: 1px solid var(--line); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); line-height: var(--lh-mono-label); text-transform: uppercase; color: var(--text-secondary); }
   .lyr-road { grid-area: road; min-width: 0; }
   .lyr-road > .pq-label { margin-bottom: 10px; }
   /* The fork path: the three forks side by side, in the same places on every card. A fork this
@@ -283,7 +283,7 @@ const ext = !!learn && /^https?:/.test(learn.href);
   .lyr-foot { display: grid; gap: 12px; margin-top: 24px; }
   .lyr-foot p { margin: 0 !important; max-width: none; }
   .lyr-affects .pq-label { margin-right: 8px; }
-  .lyr-foot a { position: relative; color: var(--link); }
+  .lyr-foot a { position: relative; color: var(--accent); }
   .lyr-foot a::after { content: ''; position: absolute; inset: -8px 0; }
   .lyr-foot a:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
   .lyr-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
@@ -316,10 +316,10 @@ const ext = !!learn && /^https?:/.test(learn.href);
   .lyr-more li + li { margin-top: 4px; }
   /* In a row (under "Read more" in the later designs) the links share a line, with no margin above the second. */
   .lyr-aff .lyr-more li + li { margin-top: 0; }
-  .lyr :global(.lyr-go) { display: inline-block; vertical-align: -2px; margin-left: 6px; color: var(--link); }
+  .lyr :global(.lyr-go) { display: inline-block; vertical-align: -2px; margin-left: 6px; color: var(--accent); }
   .lyr-aff { margin-top: 24px; padding-top: 10px; border-top: 1px solid var(--line); }
   .lyr-aff ul { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; }
-  :is(.lyr-more, .lyr-aff) a { position: relative; color: var(--link); }
+  :is(.lyr-more, .lyr-aff) a { position: relative; color: var(--accent); }
   :is(.lyr-more, .lyr-aff) a::after { content: ''; position: absolute; inset: -8px 0; }
   :is(.lyr-more, .lyr-aff) a:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
   @media (min-width: 768px) { .lyr-top.solo .lyr-side { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } }
