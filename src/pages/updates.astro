@@ -1,96 +1,62 @@
 ---
 import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
-import SectionBar from '../components/SectionBar.astro';
 import ClaimKey from '../components/pqai/ClaimKey.astro';
 import DensityStrip from '../components/pqai/DensityStrip.astro';
-import ChronoList from '../components/pqai/ChronoList.astro';
-import Positions from '../components/pqai/Positions.astro';
-import Settle from '../components/pqai/Settle.astro';
-import { pqai, fmtDate } from '../lib/pqai';
+import NewsList from '../components/pqai/NewsList.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
-import { announcements } from '../lib/announcements';
-
+import { pqai } from '../lib/pqai';
+import { news, NEWS_CATEGORIES } from '../lib/news';
 const { chronology } = await pqai();
-// The PQAI series is published on the EF blog. Read from its feed at build time (src/lib/announcements.ts).
-const posts = await announcements();
+// One list: the record's entries that have happened and the PQAI posts on the EF blog (src/lib/news.ts).
+const items = await news();
 const past = chronology.filter((c) => !c.data.future);
 const late = past.filter((c) => c.data.date >= '2026-11-03').length;
-const sections = [
-  ...(posts.length ? [{ id: 'posts', label: 'Official announcements' }] : []),
-  { id: 'record', label: 'The record' },
-  { id: 'debate', label: 'Trade-offs being worked through' },
-];
 ---
 
 <MissionLayout
   title="Updates | Mission PQAI | pq.ethereum.org"
-  description="Official PQAI announcements from the Ethereum Foundation blog, what has happened in post-quantum Ethereum since 7 September 2026, entry by entry, and the trade-offs being worked through."
+  description="Curated news, research and ecosystem developments on Ethereum's work to remain secure in the age of AI and quantum computing: official PQAI announcements, decisions, research and working sessions since 7 September 2026."
   activeNav="updates"
-  sections={sections}
 >
-  <PageHeader page="updates">
-    {!posts.length && <p class="font-body text-body text-text-secondary mt-5 measure">The first PQAI post will appear on the <a href="https://blog.ethereum.org" target="_blank" rel="noopener" class="underline underline-offset-4">Ethereum Foundation blog</a>, and this page will list it.</p>}
-  </PageHeader>
+  <script is:inline slot="head">
+    // The trade-offs moved to The plan; the announcements are now in the one list.
+    (function () {
+      var h = location.hash;
+      if (h === '#debate') location.replace('/roadmap/#debate');
+      else if (h === '#posts') history.replaceState(null, '', '#record');
+    })();
+  </script>
 
-  <SectionBar sections={sections} />
+  <PageHeader page="updates" />
 
-  <!-- Official announcements: shown once the first post exists; until then, a note under the page lead. -->
-  {posts.length > 0 && (
-  <section class="sec" id="posts" aria-labelledby="h-posts" data-page="plain">
-    <div class="wrap">
-      <h2 id="h-posts" class="font-serif text-h2 text-balance sp-head fade-in">Official announcements</h2>
-      <ol class="list-none border-t border-text">
-        {posts.map((p) => (
-          <li class="border-b border-line fade-in">
-            <a href={p.url} target="_blank" rel="noopener" class="grid grid-cols-[72px_minmax(0,1fr)] md:grid-cols-[120px_minmax(0,1fr)_auto] gap-x-4 gap-y-1 items-baseline py-4 no-underline group">
-              <span class="font-mono text-mono-label font-medium uppercase">{p.n !== null ? `#${p.n}` : 'PQAI'}</span>
-              <span class="font-body text-body font-medium group-hover:underline underline-offset-4"><span data-work-title>{p.title}</span><span aria-hidden="true"> &nearr;</span></span>
-              <span class="font-mono text-mono-label uppercase text-text-secondary col-start-2 md:col-start-auto">{fmtDate(p.date)}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-      <p class="font-body text-small text-text-secondary mt-6 measure fade-in">The series name comes from pqai, a term coined by Ethlabs. <BriefChip id="pqai0" /> <BriefChip id="pqai27" /></p>
-    </div>
-  </section>
-  )}
-
-  <!-- THE RECORD -->
+  <!-- THE LIST: every update in one list, newest first, with buttons to show one category. -->
   <section class="sec" id="record" aria-labelledby="h-record" data-page="plain">
     <div class="wrap">
-      <div class="sp-head fade-in">
-        <h2 id="h-record" class="font-serif text-h2 text-balance mb-6">The record</h2>
-        <p class="font-body text-body measure">From a published target, through Cambridge and Devcon, to a crowded November. A mark on each entry shows what kind of claim it is.</p>
-      </div>
-
+      <h2 id="h-record" class="sr-only">All updates</h2>
       <details class="pq-disclosure mb-8 fade-in">
         <summary class="font-mono text-mono-label font-medium uppercase">How to read this</summary>
         <div class="mt-4"><ClaimKey /></div>
       </details>
       <DensityStrip caption={`Drawn to scale. ${late} of the ${past.length} entries so far fall on or after Devcon, 3 November.`} />
-      <!-- Newest first by default; the button flips the list in place. -->
-      <div class="flex justify-end mb-3 fade-in"><button type="button" class="pq-btn quiet" id="recordOrder" aria-pressed="false" aria-controls="record-list">Show oldest first</button></div>
-      <div id="record-list"><ChronoList entries={[...chronology].reverse()} anchors /></div>
-    </div>
-  </section>
-
-  <!-- TRADE-OFFS -->
-  <section class="sec" id="debate" aria-labelledby="h-debate">
-    <div class="wrap">
-      <div class="sp-head fade-in">
-        <h2 id="h-debate" class="font-serif text-h2 text-balance mb-6">Trade-offs being worked through</h2>
-        <p class="font-body text-body measure">People working on the transition agree on the goal and are working through the sequencing and the risks. The five attributed views below appear in the order they were published.</p>
+      <!-- The category buttons on the left; on the right, the button that flips the list in place. -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3 fade-in">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Show">
+          <button type="button" class="pq-btn quiet" data-cat="all" aria-pressed="true">All updates</button>
+          {NEWS_CATEGORIES.map((c) => <button type="button" class="pq-btn quiet" data-cat={c.id} aria-pressed="false">{c.label}</button>)}
+        </div>
+        <button type="button" class="pq-btn quiet" id="recordOrder" aria-pressed="false" aria-controls="record-list">Show oldest first</button>
       </div>
-      <Positions />
-      <Settle title="What would settle parts of it" />
+      <div id="record-list"><NewsList items={items} /></div>
+      <p class="font-body text-small text-text-secondary mt-6 measure fade-in">The series name comes from pqai, a term coined by Ethlabs. <BriefChip id="pqai0" /> <BriefChip id="pqai27" /></p>
     </div>
   </section>
 
   <script>
-    // The record: newest first. "Show oldest first" is a toggle button (aria-pressed) that reverses it.
+    const list = document.querySelector<HTMLOListElement>('#record-list > ol');
+
+    // Newest first. "Show oldest first" is a toggle button (aria-pressed) that reverses the list.
     const btn = document.getElementById('recordOrder');
-    const list = document.querySelector('#record-list > ol');
     btn?.addEventListener('click', () => {
       if (!list) return;
       [...list.children].reverse().forEach((li) => list.appendChild(li));
@@ -98,5 +64,26 @@ const sections = [
       btn.setAttribute('aria-pressed', String(oldest));
       list.setAttribute('data-order', oldest ? 'oldest' : 'newest');
     });
+
+    // The category buttons: one pressed at a time; the rows of other categories are hidden.
+    const cats = [...document.querySelectorAll<HTMLButtonElement>('button[data-cat]')];
+    cats.forEach((b) => b.addEventListener('click', () => {
+      const cat = b.dataset.cat!;
+      cats.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      list?.querySelectorAll<HTMLElement>('li[data-cat]').forEach((li) => { li.hidden = cat !== 'all' && li.dataset.cat !== cat; });
+    }));
+
+    // Share: the item's own address on this page, through the device's share sheet where there is
+    // one, otherwise copied; the button says "Link copied" for two seconds.
+    document.querySelectorAll<HTMLButtonElement>('[data-share]').forEach((b) => b.addEventListener('click', async () => {
+      const url = `${location.origin}/updates/#${b.dataset.share}`;
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try { await navigator.share({ title: b.dataset.title, url }); } catch { /* closed */ }
+        return;
+      }
+      try { await navigator.clipboard.writeText(url); } catch { location.hash = b.dataset.share!; return; }
+      b.textContent = 'Link copied';
+      setTimeout(() => { b.textContent = 'Share'; }, 2000);
+    }));
   </script>
 </MissionLayout>

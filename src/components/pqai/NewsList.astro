@@ -1,0 +1,57 @@
+---
+// The list on /updates/: one row per item, newest first. The date on the left; the category (with the
+// record's mark for the kind of claim, explained under "How to read this"), the title, who it is by and
+// where it was published, what happened, and "Read more" and "Share"; the item's briefs and calls on
+// the right. Each row carries its category for the filter buttons (see /updates/).
+import ClaimMark from './ClaimMark.astro';
+import BriefChip from './BriefChip.astro';
+import LinkChip from './LinkChip.astro';
+import { fmtDate } from '../../lib/pqai';
+import { NEWS_CATEGORIES, type NewsItem } from '../../lib/news';
+interface Props { items: NewsItem[] }
+const { items } = Astro.props;
+const one = Object.fromEntries(NEWS_CATEGORIES.map((c) => [c.id, c.one]));
+---
+<ol class="list-none border-t-2 border-text">
+  {items.map((it) => (
+    <li id={it.id} data-cat={it.category} class="news-row grid gap-x-10 gap-y-3 py-6 border-b border-line md:grid-cols-[120px_minmax(0,1fr)_minmax(0,220px)] scroll-mt-24 fade-in">
+      <div class="font-mono text-mono-label font-medium uppercase"><time datetime={it.date}>{fmtDate(it.date)}</time></div>
+      <div>
+        <span class="pq-claim" data-claim={it.entry?.data.claim}>{it.entry && <ClaimMark claim={it.entry.data.claim} />}{one[it.category]}</span>
+        <h3 class="font-body text-lead font-semibold mt-2 mb-1">{it.title}</h3>
+        {(it.by || it.source) && (
+          <p class="font-body text-small text-text-secondary mb-2">
+            {it.by && <span>By {it.by}</span>}
+            {it.by && it.source && <span aria-hidden="true"> · </span>}
+            {it.source && <span>Source: <a href={it.url} target="_blank" rel="noopener">{it.source}</a></span>}
+          </p>
+        )}
+        {it.text && <p class="font-body text-body text-text-secondary">{it.text}</p>}
+        <p class="news-actions font-body text-small mt-3">
+          {it.url && <a href={it.url} target="_blank" rel="noopener">Read more<span aria-hidden="true"> &nearr;</span><span class="sr-only"> (opens in a new tab)</span></a>}
+          {it.url && <span aria-hidden="true" class="text-text-secondary"> · </span>}
+          <button type="button" class="news-share" data-share={it.id} data-title={it.title}>Share</button>
+        </p>
+      </div>
+      {it.entry && (
+        <div class="flex flex-wrap gap-1.5 content-start">
+          {it.entry.data.refs.map((id) => <BriefChip id={id} />)}
+          {it.entry.data.calls.map((k) => (
+            <>
+              <LinkChip href={k.forkcast} label={`${k.label} on Forkcast`} />
+              <LinkChip href={k.agenda} label={`${k.label} agenda`} />
+            </>
+          ))}
+        </div>
+      )}
+    </li>
+  ))}
+</ol>
+<style>
+  /* The source and Read more are underlined links; the chips keep their own look. */
+  .news-row p a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .news-row p a:hover { text-decoration-thickness: 2px; }
+  /* Share looks like the link beside it: underlined text, no button chrome. */
+  .news-share { background: none; border: 0; padding: 0; font: inherit; color: var(--text); cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .news-share:hover { text-decoration-thickness: 2px; }
+</style>

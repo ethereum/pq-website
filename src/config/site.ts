@@ -18,7 +18,7 @@ export type NavGroup = { id: 'main' | 'resources' | 'more'; label: string; items
  *  "The plan" is /roadmap/; /transition/ also counts as The plan (NAV_ALIAS). */
 export const NAV_LINKS: NavItem[] = [
   { id: 'roadmap', label: 'The plan', desc: 'The 2027 target and what has to be proven', href: '/roadmap/', icon: 'roadmap' },
-  { id: 'updates', label: 'News', desc: 'Official announcements and the record of decisions', href: '/updates/', icon: 'list' },
+  { id: 'updates', label: 'Updates', desc: 'Announcements, research and ecosystem news', href: '/updates/', icon: 'list' },
   { id: 'developments', label: 'Developments', desc: 'The engineering work, in plain English or technical detail', href: '/developments/', icon: 'table' },
 ];
 

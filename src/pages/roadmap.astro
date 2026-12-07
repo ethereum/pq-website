@@ -9,6 +9,8 @@ import GateGraph from '../components/pqai/GateGraph.astro';
 import ForkTrack from '../components/pqai/ForkTrack.astro';
 import TimelineSvg from '../assets/svg/TimelineSvg.astro';
 import EndNote from '../components/pqai/EndNote.astro';
+import Positions from '../components/pqai/Positions.astro';
+import Settle from '../components/pqai/Settle.astro';
 import { icon } from '../lib/icons';
 
 
@@ -19,6 +21,7 @@ const sections = [
   { id: 'target', label: 'The target' },
   { id: 'dates', label: 'What is scheduled next' },
   { id: 'gates', label: 'What has to be proven' },
+  { id: 'debate', label: 'Trade-offs' },
 ];
 ---
 
@@ -78,6 +81,19 @@ const sections = [
       </div>
       <div class="fade-in" data-lit><GateGraph /></div>
       <EndNote id="gates-caveat" class="not-italic">Editorial synthesis from the cited sources, not an official activation sequence.</EndNote>
+    </div>
+  </section>
+
+  <!-- TRADE-OFFS: the attributed views on sequencing and risk, and what would settle parts of it
+       (moved here from /updates/). -->
+  <section class="sec" id="debate" aria-labelledby="h-debate">
+    <div class="wrap">
+      <div class="sp-head fade-in">
+        <h2 id="h-debate" class="font-serif text-h2 text-balance mb-6">Trade-offs being worked through</h2>
+        <p class="font-body text-body measure">People working on the transition agree on the goal and are working through the sequencing and the risks. The five attributed views below appear in the order they were published.</p>
+      </div>
+      <Positions />
+      <Settle title="What would settle parts of it" />
     </div>
   </section>
 
