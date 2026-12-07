@@ -243,7 +243,10 @@ const definedTermSetSchema = {
     <div class="wrap">
       <h2 id="h-status" class="font-serif text-h2 sp-head fade-in">Where each layer stands</h2>
       <LayerBoard />
-      <p class="still-open font-body text-body fade-in"><a href={stillOpen.href} class="link-draw pq-focus">{openLead}</a>{openRest}</p>
+      <div class="still-row fade-in">
+        <a href="/transition/" class="pq-btn lg">What is changing</a>
+        <p class="still-open font-body text-body"><a href={stillOpen.href} class="link-draw pq-focus">{openLead}</a>{openRest}</p>
+      </div>
     </div>
   </section>
 
@@ -443,10 +446,10 @@ const definedTermSetSchema = {
     .hero-title { font-size: var(--fs-hero); line-height: var(--lh-hero); letter-spacing: -0.025em; text-wrap: balance; margin-bottom: 32px; }
     .hero-plan { max-width: 30em; font-size: 24px; text-wrap: balance; margin-bottom: 40px; }
     @media (min-width: 768px) { .hero-title { margin-bottom: 40px; } .hero-plan { margin-bottom: 48px; } }
-    /* On a phone: the plan line at the lead size (20px). */
-    @media (max-width: 639px) { .hero-plan { font-size: var(--fs-lead); } }
-    /* On a phone: 24px between the headline, the plan line and the buttons. */
-    @media (max-width: 639px) { .hero-title, .hero-plan { margin-bottom: 24px; } }
+    /* On a phone: the plan line at 22px. */
+    @media (max-width: 639px) { .hero-plan { font-size: 22px; line-height: 1.3; } }
+    /* On a phone: 12px between the headline and the plan line, 24px between it and the buttons. */
+    @media (max-width: 639px) { .hero-title { margin-bottom: 12px; } .hero-plan { margin-bottom: 24px; } }
     /* Three facts under a 1px rule in the text color: a label, the fact in Figtree,
        one line of detail. In a row from 768px; stacked, with a rule between, below. */
     .hero-facts { display: grid; border-top: 1px solid var(--text); }
@@ -464,6 +467,8 @@ const definedTermSetSchema = {
     .hero-copy { position: relative; z-index: 2; width: 100%; }
     .hero-art { display: block; width: 100%; --hl-h: 440px; }
     .hero-art :global(.hl-box) { transform: scale(1.1); }
+    /* On a phone it is shown 25% larger than its box. */
+    @media (max-width: 639px) { .hero-art :global(.hl-box) { transform: scale(1.25); } }
     /* The line breaks in the headline and the plan line are used from 1024px only. */
     .hero-br-4, .hero-plan-br { display: none; }
     /* From 1024px: the drawing in the middle of the first screen and the text set against the
@@ -536,7 +541,11 @@ const definedTermSetSchema = {
     @media (max-width: 639px) { .hero-name { text-align: left; line-height: 1.05; } .hero-name span { font-size: 12.5cqw; } }
     /* The scam warning: body text, set off by a rule in the text color. */
     .holder-warn { margin-top: 16px; padding-left: 16px; border-left: 2px solid var(--text-secondary); }
-    .still-open { margin-top: var(--sp-group); }
+    /* Under the layer board: a button to /transition/ and, opposite it, what still has to be proven;
+       below 768px the line sits under the button. */
+    .still-row { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; margin-top: var(--sp-group); }
+    @media (min-width: 768px) { .still-row { flex-direction: row; align-items: center; justify-content: space-between; gap: 32px; } .still-open { text-align: right; } }
+    .still-open { margin: 0; }
     .still-open a { color: var(--accent); }
     /* "No blocks stopped" sits under the drawing, not at the column's edge. */
     #before :global(.iso-readout) { width: min(100%, var(--fw)); text-align: center; }
