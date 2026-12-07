@@ -110,7 +110,8 @@ const h4 = 'pq-label mb-2';
   .dag-room { box-sizing: border-box; width: calc(100% + var(--room, 0px)); min-width: calc(1040px + var(--room, 0px)); padding-right: var(--room, 0px); }
   .dag { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px clamp(24px, 4vw, 56px); }
   .edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .edges :global(path) { fill: none; stroke: var(--line); stroke-width: 1; transition: stroke 0.2s, stroke-width 0.2s; }
+  /* The lines between gates: a touch brighter than --line, so they hold against the dots behind. */
+  .edges :global(path) { fill: none; stroke: color-mix(in srgb, var(--text) 26%, var(--bg)); stroke-width: 1; transition: stroke 0.2s, stroke-width 0.2s; }
   .edges :global(path.on) { stroke: var(--text); stroke-width: 1.5; }
   /* The list role sits on the wrappers; each gate stays a native button, which opens the panel. */
   .gate-li { position: relative; z-index: 1; display: grid; }
