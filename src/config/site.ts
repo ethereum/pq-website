@@ -14,11 +14,16 @@ export const SHOW_COUNTDOWN = true;
 export type NavItem = { id: string; label: string; desc: string; href: string; icon: IconName; external?: boolean };
 export type NavGroup = { id: 'main' | 'resources' | 'more'; label: string; items: NavItem[] };
 
-/** The top bar's two links, after the logo (which is Home) and before Resources and the "What to do" button. */
+/** The top bar's three links, after the logo (which is Home) and before Resources and the "What to do" button.
+ *  "The plan" is /roadmap/; /transition/ also counts as The plan (NAV_ALIAS). */
 export const NAV_LINKS: NavItem[] = [
-  { id: 'transition', label: 'What is changing', desc: 'Why the cryptography has to change, layer by layer', href: '/transition/', icon: 'locked' },
-  { id: 'roadmap', label: 'Roadmap', desc: 'The 2027 target and what has to be proven', href: '/roadmap/', icon: 'roadmap' },
+  { id: 'roadmap', label: 'The plan', desc: 'The 2027 target and what has to be proven', href: '/roadmap/', icon: 'roadmap' },
+  { id: 'updates', label: 'News', desc: 'Official announcements and the record of decisions', href: '/updates/', icon: 'list' },
+  { id: 'developments', label: 'Developments', desc: 'The engineering work, in plain English or technical detail', href: '/developments/', icon: 'table' },
 ];
+
+/** What is changing: out of the top bar, counted as The plan, still in the footer's sitemap. */
+const TRANSITION: NavItem = { id: 'transition', label: 'What is changing', desc: 'Why the cryptography has to change, layer by layer', href: '/transition/', icon: 'locked' };
 
 /** Resources: one page (/resources/) in the top bar. Its three fuller pages are in the footer. */
 export const RESOURCES_PAGE = { id: 'resources', label: 'Resources', href: '/resources/' };
@@ -30,7 +35,6 @@ export const RESOURCES_MENU: NavItem[] = [
 
 /** Pages kept out of the top bar: in the footer's sitemap and the llms files only. */
 const NAV_MORE: NavItem[] = [
-  { id: 'updates', label: 'Updates', desc: 'Official announcements and the record of decisions', href: '/updates/', icon: 'list' },
   { id: 'faq', label: 'FAQ', desc: 'Plain answers on quantum risk and AI-era security', href: '/faq/', icon: 'help' },
   ...(EXPLAINERS_ENABLED ? [{ id: 'learn', label: 'Explainers', desc: 'How each piece works, with interactive figures', href: '/learn/', icon: 'cube' as const }] : []),
   { id: 'strawmap', label: 'EF Protocol Roadmap', desc: 'The full Ethereum roadmap at strawmap.org', href: 'https://strawmap.org', external: true, icon: 'map' },
@@ -41,7 +45,7 @@ export const FOR_YOU = { id: 'for-you', label: 'What to do', cta: 'What to do', 
 
 /** Every page, in three groups: the footer's sitemap and the llms files. */
 export const NAV_GROUPS: NavGroup[] = [
-  { id: 'main', label: 'Mission', items: [...NAV_LINKS, { id: FOR_YOU.id, label: FOR_YOU.label, desc: 'What to do now, by who you are', href: FOR_YOU.href, icon: 'help' }] },
+  { id: 'main', label: 'Mission', items: [NAV_LINKS[0], TRANSITION, ...NAV_LINKS.slice(1), { id: FOR_YOU.id, label: FOR_YOU.label, desc: 'What to do now, by who you are', href: FOR_YOU.href, icon: 'help' }] },
   { id: 'resources', label: 'Resources', items: [{ id: RESOURCES_PAGE.id, label: 'All resources', desc: 'Events, documents and videos on one page', href: RESOURCES_PAGE.href, icon: 'book' }, ...RESOURCES_MENU] },
   { id: 'more', label: 'More', items: NAV_MORE },
 ];
@@ -49,8 +53,8 @@ export const NAV_GROUPS: NavGroup[] = [
 /** Pages that count as Resources in the top bar: its own page, its three pages, and /cambridge/ (Events). */
 export const RESOURCES_IDS = [RESOURCES_PAGE.id, ...RESOURCES_MENU.map((it) => it.id), 'cambridge'];
 
-/** Pages that count as a row: /cambridge/ is Events. */
-export const NAV_ALIAS: Record<string, string> = { cambridge: 'events' };
+/** Pages that count as a row: /cambridge/ is Events, /transition/ is The plan. */
+export const NAV_ALIAS: Record<string, string> = { cambridge: 'events', transition: 'roadmap' };
 
 /** A menu row's icon as inline SVG: a Carbon icon at 20px (1.25px lines), currentColor. */
 export const navIcon = (name: IconName, cls = 'nav-ic') => icon(name, { size: 20, class: cls });
