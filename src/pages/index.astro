@@ -1,15 +1,8 @@
 ---
 import MissionLayout from '../layouts/MissionLayout.astro';
-import LayerBoard from '../components/pqai/LayerBoard.astro';
-import WhatToDo from '../components/pqai/WhatToDo.astro';
-import WhyNow from '../components/pqai/WhyNow.astro';
-import IsoFigure from '../components/iso/IsoFigure.astro';
-import BriefChip from '../components/pqai/BriefChip.astro';
 import HeroLock from '../components/pqai/HeroLock.astro';
-import HashField from '../components/pqai/HashField.astro';
-import { pqai, ordered, fmtDate, BUILD_TODAY } from '../lib/pqai';
 import { heroLock } from '../figures/hero-lock';
-import { LAST_UPDATED, LAST_UPDATED_DISPLAY } from '../config/site';
+import { LAST_UPDATED } from '../config/site';
 
 const SITE_URL = 'https://pq.ethereum.org';
 // Freshness signals — bump dateModified (and the visible "Last updated" line
@@ -19,36 +12,10 @@ const dateModified = LAST_UPDATED;
 
 const pageDescription = "Mission PQAI: the Ethereum Foundation's Post-Quantum team is futureproofing Ethereum for the post-quantum and AI era. It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.";
 
-const { chronology, C } = await pqai();
-
 // The hero's text is laid out along the edges of the drawing's force field: its shape,
 // as fractions of the drawing's height.
 const g = heroLock.shape;
 const fieldShape = `--g-w: ${g.halfWidth.toFixed(4)}; --g-up: ${g.upper.toFixed(4)}; --g-down: ${g.lower.toFixed(4)}; --g-mid: ${g.corners.toFixed(4)}`;
-
-// The hero's three facts. The target and the next milestone are the dates.json entries
-// with a `hero` field: the Target, and the first of the others still ahead of the build.
-const monthYear = (iso: string) => fmtDate(iso, 'long').replace(/^\d+ /, '');
-const heroDates = (await ordered('dates'))
-  .filter((d) => d.data.hero)
-  .map((d) => ({ ...d.data.hero!, state: d.data.state }))
-  .sort((a, b) => a.date.localeCompare(b.date));
-const targetDate = heroDates.find((d) => d.state === 'Target');
-if (!targetDate) throw new Error('dates.json: the hero needs a Target entry with a `hero` field');
-const nextDate = heroDates.find((d) => d.state !== 'Target' && d.state !== 'Deadline' && d.date > BUILD_TODAY);
-
-// What still has to be proven: the line under the layer board, from the tldr collection.
-const stillOpen = (await ordered('tldr')).find((t) => t.id === 'next')!.data;
-// Its opening clause (up to the first comma) is the link to the gates.
-const cut = stillOpen.statement.indexOf(',');
-const openLead = cut === -1 ? stillOpen.statement : stillOpen.statement.slice(0, cut);
-const openRest = cut === -1 ? '' : stillOpen.statement.slice(cut);
-
-// The latest three entries in the record, newest first: decisions, working sessions, positions and
-// targets that have happened (scheduled entries and references are left to /updates/). Each shows its
-// date with the year, its kind in words and its title; nothing new is written here.
-const MARKED = ['decision', 'session', 'position', 'target'];
-const latest = chronology.filter((c) => !c.data.future && MARKED.includes(c.data.claim)).slice(-3).reverse();
 
 // Entities this page is about, grounded in Wikidata for AI/answer-engine confidence.
 const aboutEntities = [
@@ -164,246 +131,40 @@ const definedTermSetSchema = {
     // of sections that were merged to the section that took them in.
     (function () {
       var h = location.hash;
-      var here = { '#deeper': '#what-to-do', '#tldr': '#status', '#moving': '#status', '#why-now': '#why' };
-      if (here[h]) { history.replaceState(null, '', here[h]); return; }
-      var map = { '#overview': '/transition/', '#layers': '/transition/', '#roadmap': '/roadmap/', '#resources': '/library/', '#faq': '/faq/' };
+      // The homepage is now the hero alone: its old sections are on the pages that hold them in full.
+      var map = { '#overview': '/transition/', '#layers': '/transition/#layers', '#status': '/transition/#layers', '#tldr': '/transition/#layers', '#moving': '/transition/#layers', '#why': '/transition/#why', '#why-now': '/transition/#why', '#roadmap': '/roadmap/', '#resources': '/library/', '#faq': '/faq/', '#what-to-do': '/for-you/', '#deeper': '/for-you/', '#holding-eth': '/for-you/', '#next': '/for-you/', '#latest': '/updates/' };
       if (map[h]) location.replace(map[h]);
       else if (h.indexOf('#brief-') === 0) location.replace('/library/' + h);
       else if (h.indexOf('#gate-') === 0) location.replace('/roadmap/' + h);
     })();
   </script>
 
-  <!-- HERO: the verdict, one screen tall. The padlock drawing in the middle of the first screen, one
-       sentence of status as the headline to its upper left, and one line on the plan and two buttons
-       to its lower right, each set along the field's edge. Below 1024px the drawing comes first and
-       the text and buttons follow it. Three dated facts and their source follow below the first screen. -->
+  <!-- HERO: the whole homepage. The padlock drawing in the middle of the first screen, the headline
+       to its upper left and the opening paragraph to its lower right, each set along the field's edge.
+       Below 1024px the drawing comes first and the text follows it. The rest of the text, with the
+       links to the plan, the news, the developments and what builders can do, follows below the
+       first screen. -->
   <section class="hero wrap" id="start">
     <div class="hero-head" data-hero-world style={fieldShape}>
       <div class="hero-copy">
-        <h1 class="hero-title font-serif"><span class="hero-w" style="--i:0">Ethereum</span> <span class="hero-w" style="--i:1">is</span> <span class="hero-w" style="--i:2">safe</span> <br class="hero-br-4" /><span class="hero-w" style="--i:3">from</span> <span class="hero-w" style="--i:4">AI</span> <span class="hero-w" style="--i:5">&amp;</span> <span class="hero-w" style="--i:6">quantum</span> <br class="hero-br-4" /><span class="hero-w" style="--i:7">computers</span> <span class="hero-w" style="--i:8">today</span></h1>
+        <h1 class="hero-title font-serif"><span class="hero-w" style="--i:0">Future-proofing</span> <br class="hero-br-4" /><span class="hero-w" style="--i:1">Ethereum.</span></h1>
         <div class="hero-sub">
-          <p class="hero-plan font-body text-h3"><span class="hero-l">It's upgrading its cryptography</span> <br class="hero-plan-br" /><span class="hero-l">to stay that way.</span></p>
-          <div class="cta-row">
-            <a href="/for-you/" class="pq-btn lg accent">What to do</a>
-            <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
-          </div>
+          <p class="hero-plan font-body">Advances in artificial intelligence and quantum computing are changing the security assumptions that underpin our digital world.</p>
         </div>
       </div>
       <div class="hero-art"><HeroLock /></div>
     </div>
 
-    <dl class="hero-facts">
-      <div>
-        <dt class="pq-label">Today</dt>
-        <dd class="hero-fact font-serif">Safe</dd>
-        <dd class="font-body text-small text-text-secondary">No quantum computer known today can break Ethereum's signatures.</dd>
-      </div>
-      <div>
-        <dt class="pq-label">Target</dt>
-        <dd class="hero-fact font-serif">{monthYear(targetDate.date)}</dd>
-        <dd class="font-body text-small text-text-secondary">An ambitious target, and an achievable one.</dd>
-      </div>
-      {nextDate && (
-        <div>
-          <dt class="pq-label">Next milestone</dt>
-          <dd class="hero-fact font-serif">{monthYear(nextDate.date)}</dd>
-          <dd class="font-body text-small text-text-secondary">{nextDate.label}.</dd>
-        </div>
-      )}
-    </dl>
-    <p class="hero-source font-mono text-mono-data text-text-secondary">
-      <span>Source</span> <BriefChip id="pqai0" /> <span>Last updated {LAST_UPDATED_DISPLAY}</span>
-    </p>
-  </section>
-
-  <!-- THE NAME: a section of its own between the hero and the first question. -->
-  <section class="name-band wrap" aria-label="What PQAI stands for">
-    <p class="hero-name font-mono uppercase" data-fit><span data-scramble>PQAI: <br class="sm:hidden" />post-quantum <br class="sm:hidden" />and post-AI</span></p>
-  </section>
-
-
-  <!-- DO I NEED TO DO ANYTHING? The holder answer and the scam warning first, at full weight, then
-       the six reader groups. -->
-  <section class="sec" id="what-to-do" aria-labelledby="h-what-to-do">
-    <div class="wrap">
-      <div class="grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 lg:items-end sp-head">
-        <h2 id="h-what-to-do" class="col-span-12 lg:col-span-5 font-serif text-h2 fade-in">Do I need to do anything?</h2>
-        <div class="col-span-12 lg:col-span-7 fade-in" id="holding-eth">
-          <p class="font-serif text-h3">Holding ETH? There's nothing to do today.</p>
-          <p class="holder-warn font-body text-body text-text-secondary">Ignore anyone asking you to “migrate” or “register” your wallet keys.</p>
-        </div>
-      </div>
-      <WhatToDo />
+    <div class="hero-more font-body fade-in">
+      <p>Ethereum has been preparing for this for years. That work is now accelerating.</p>
+      <p>You can <a href="/roadmap/">understand the plan</a>, <a href="/updates/">follow the latest news</a>, or <a href="/developments/">track the engineering developments</a> as they happen.</p>
+      <p>If you're a researcher or engineer, you can also <a href="/for-you/#build">help build what comes next</a>.</p>
     </div>
   </section>
-
-
-  <!-- WHERE EACH LAYER STANDS (takes in "At a glance" and "What is already moving") -->
-  <section class="sec" id="status" aria-labelledby="h-status">
-    <div class="wrap">
-      <h2 id="h-status" class="font-serif text-h2 sp-head fade-in">Where each layer stands</h2>
-      <LayerBoard />
-      <div class="still-row fade-in">
-        <a href="/transition/" class="pq-btn lg">What is changing</a>
-        <p class="still-open font-body text-body"><a href={stillOpen.href} class="link-draw pq-focus">{openLead}</a>{openRest}</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- WHY NOW: three reasons on the inverted band -->
-  <WhyNow />
-
-  <!-- WE'VE DONE THIS BEFORE: why it will work, straight after why now -->
-  <section class="sec" id="before" aria-labelledby="h-before">
-    <div class="wrap grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-12 items-start fade-in">
-      <div class="col-span-12 md:col-span-5 lg:col-span-7">
-        <h2 id="h-before" class="font-serif text-h2 mb-6">We've done this before</h2>
-        <div class="font-body text-body">
-          <p>On 15 September 2022, Ethereum replaced its consensus engine while the chain stayed live, with no downtime and no lost funds. The same open process, with many independent teams working in public, is now upgrading Ethereum's cryptography.</p>
-        </div>
-        <p class="closing-line font-serif"><span>The Merge changed Ethereum's engine mid-flight.</span> <span>This time, we'll change the locks.</span></p>
-      </div>
-      <div class="col-span-12 md:col-span-7 lg:col-span-5 stick">
-        <IsoFigure name="inflight" />
-      </div>
-    </div>
-  </section>
-
-
-  <!-- LATEST: three dated entries, each with its kind in words -->
-  <section class="sec" id="latest" aria-labelledby="h-latest">
-    <div class="wrap grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-8">
-      <h2 id="h-latest" class="col-span-12 lg:col-span-4 font-serif text-h2 fade-in">Latest</h2>
-      <div class="col-span-12 lg:col-span-8">
-        <ol class="list-none sm:border-t border-text">
-          {latest.map((c) => (
-            <li class="border-b border-line fade-in">
-              <a href={`/updates/#${c.id}`} class="latest-item grid md:grid-cols-[104px_156px_minmax(0,1fr)] gap-x-6 gap-y-1 items-baseline py-4 no-underline group pq-focus">
-                <span class="flex flex-wrap gap-x-4 md:contents">
-                  <span class="font-mono text-mono-data">{fmtDate(c.data.date)}</span>
-                  <span class="font-mono text-mono-label font-medium uppercase text-text-secondary">{C[c.data.claim].label}</span>
-                </span>
-                <span class="font-body text-body font-semibold"><span class="link-draw">{c.data.title}</span></span>
-              </a>
-            </li>
-          ))}
-        </ol>
-        <p class="mt-2 fade-in"><a href="/updates/" class="pq-link body"><span>See all updates</span></a></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- CLOSING ACTION: the routing button again, and the ways to follow the work. -->
-  <section class="sec" id="next" aria-labelledby="h-next">
-    <div class="wrap fade-in">
-      <div class="cta-banner">
-        <HashField fill />
-        <h2 id="h-next" class="font-serif text-h2 mb-8">Find what this means for you</h2>
-        <div class="cta-row">
-          <a href="/for-you/" class="pq-btn lg accent">What to do</a>
-          <a href="/transition/" class="pq-btn lg">What is changing</a>
-          <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <script>
-    // The programme's name is deciphered by scrolling. Every letter and
-    // digit is a slot of its own, as wide as its final character, so nothing shifts as it changes.
-    // Progress runs from 0, when the name's top edge is 15% of the way up the screen, to 1, when its
-    // middle reaches the middle of the screen. Until then each slot not yet settled shows another
-    // character: a letter of the same case, a digit or a symbol, but only ever one that fits its
-    // slot (no wider than it, and not much narrower), so letters never run into each other. A new
-    // one every few px of scroll; the
-    // slots settle from left to right as progress passes them, and by 1 the name reads true.
-    // Scrolling back up scrambles it again. Spaces and punctuation never change. Screen readers
-    // get the name as written (the slots are hidden from them). Not under reduced motion.
-    const word = document.querySelector<HTMLElement>('[data-scramble]');
-    if (word && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', LOWER = 'abcdefghijklmnopqrstuvwxyz';
-      const EXTRA = '0123456789#%&$@?+=*/<>{}[]!~^';
-      const FROM = 0.85; // progress starts when the name's top is this far down the screen
-      const START = 0.12; // nothing settles before this much progress
-      const STEP_PX = 14; // a new character every this many px of scroll
-      const said = document.createElement('span');
-      said.className = 'sr-only';
-      said.textContent = word.textContent;
-      word.before(said);
-      word.setAttribute('aria-hidden', 'true');
-      // One slot per letter or digit, its width fixed (in em, so it follows the fitted size) to its own character's.
-      const slots: { el: HTMLElement; to: string; pool: string }[] = [];
-      const kinds: string[] = [];
-      for (const node of [...word.childNodes]) {
-        if (node.nodeType !== Node.TEXT_NODE) continue;
-        const frag = document.createDocumentFragment();
-        for (const ch of node.textContent ?? '') {
-          const kind = /[A-Z]/.test(ch) ? UPPER : /[a-z]/.test(ch) ? LOWER : /[0-9]/.test(ch) ? '' : null;
-          if (kind === null) { frag.append(ch); continue; }
-          const el = document.createElement('span');
-          el.textContent = ch;
-          el.className = 'scramble-slot';
-          frag.append(el);
-          slots.push({ el, to: ch, pool: ch });
-          kinds.push(kind + EXTRA);
-        }
-        node.replaceWith(frag);
-      }
-      // Measured once the fonts are in (and with each slot showing its own character), then the name
-      // is fitted to its line again, as the footer's fit script does, since slots do not kern.
-      const measure = () => {
-        slots.forEach((sl) => { sl.el.style.width = ''; sl.el.textContent = sl.to; });
-        const size = parseFloat(getComputedStyle(word).fontSize) || 1;
-        const widths = slots.map((sl) => sl.el.getBoundingClientRect().width / size);
-        // Every candidate's own width, measured in the name's font; a slot's pool is the candidates
-        // of its kind that are between 60% and 100% of its width (its own character always is).
-        const probe = document.createElement('span');
-        probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
-        word.append(probe);
-        const wide = new Map<string, number>();
-        for (const ch of new Set(UPPER + LOWER + EXTRA)) { probe.textContent = ch; wide.set(ch, probe.getBoundingClientRect().width / size); }
-        probe.remove();
-        slots.forEach((sl, i) => {
-          sl.pool = [...kinds[i]].filter((ch) => { const w = wide.get(ch) ?? 9; return w <= widths[i] * 1.01 && w >= widths[i] * 0.6; }).join('') || sl.to;
-          sl.el.style.width = `${widths[i].toFixed(4)}em`;
-        });
-        word.classList.add('is-slotted');
-        const box = word.parentElement!.clientWidth, w = word.getBoundingClientRect().width;
-        if (box && w) word.style.fontSize = `${Math.floor(size * (box / w) * 0.995 * 10) / 10}px`;
-        update();
-      };
-      // A fixed pick for a slot at a scroll step: the same place always shows the same scramble.
-      const pick = (i: number, step: number, pool: string) => pool[Math.abs(Math.imul(i * 7919 + step * 104729 + 13, 2654435761) >> 8) % pool.length];
-      let queued = false, near = false;
-      const update = () => {
-        queued = false;
-        const r = word.getBoundingClientRect(), vh = window.innerHeight;
-        const from = vh * FROM, to = vh / 2 - r.height / 2; // where the name's top is at 0 and at 1
-        const p = Math.min(1, Math.max(0, (from - r.top) / (from - to)));
-        const step = Math.floor(window.scrollY / STEP_PX);
-        slots.forEach((sl, i) => {
-          const settled = p >= START + (1 - START) * ((i + 1) / slots.length);
-          const ch = settled ? sl.to : pick(i, step, sl.pool);
-          if (sl.el.textContent !== ch) sl.el.textContent = ch;
-        });
-      };
-      const ask = () => { if (near && !queued) { queued = true; requestAnimationFrame(update); } };
-      new IntersectionObserver((entries) => { near = entries.some((e) => e.isIntersecting); ask(); }, { rootMargin: '200px 0px' }).observe(word);
-      window.addEventListener('scroll', ask, { passive: true });
-      window.addEventListener('resize', ask);
-      measure();
-      document.fonts?.ready.then(measure);
-    }
-  </script>
 
   <style is:global>
-    /* The homepage only: a tighter section space than the long pages, 96px at most, above and below
-       each section. */
+    /* The homepage only: a tighter section space than the long pages, 96px at most. */
     #main-content:has(> .hero) { --sp-section: clamp(64px, 7vw, 96px); }
-    /* On a phone, a section's heading sits closer to its content. */
-    @media (max-width: 639px) { #main-content:has(> .hero) { --sp-head: 40px; } }
-    /* On a phone, body copy on the homepage is 16px. */
-    @media (max-width: 639px) { #main-content:has(> .hero) { --fs-body: 16px; } }
     /* No rules between sections on the homepage, the one above the footer included: space alone. */
     #main-content:has(> .hero) + hr { display: none; }
     /* The hero drawing's ripples may pass the screen's edge: they are cut there, and never widen the page. */
@@ -411,24 +172,13 @@ const definedTermSetSchema = {
     /* The header is clear at the top of a page (see Nav), and here the hero runs up behind it, so the
        drawing and its stars show through. */
     #main-content > .hero { margin-top: calc(-1 * var(--head-h)); }
-    /* The programme's name, once the script has split it into slots: each is as wide as its own
-       character, with whatever it is showing centred in it. */
-    .hero-name .is-slotted .scramble-slot { display: inline-block; font-size: inherit; text-align: center; overflow: visible; white-space: nowrap; }
-    /* The plan line and buttons wait for the upgrade. While the hero
-       drawing is in its first stage they are held back, clear; the rule lifts when the padlock starts
-       to grow. */
-    .hero-head:has(.hero-lock[data-stage='0']) .hero-sub :is(.hero-l, .pq-btn) { opacity: 0; }
-    /* The plan line's lines come out of the same blur as the headline's words; the buttons do not. */
-    .hero-sub .hero-l { display: inline-block; --fall-blur: 6px; }
-    /* When it lifts they come down into place one after another: the plan line's first line, its
-       second 0.12s later, then the buttons, 0.1s apart (--fall-after is each one's wait). (`translate`, not `transform`, so a button's own hover scale is left alone; and
-       the animation holds nothing once it has ended, so their hover styles are left alone too.) */
-    .hero-head:not(:has(.hero-lock[data-stage='0'])) .hero-sub :is(.hero-l, .pq-btn) { animation: hero-fall 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--fall-after, 0s) backwards; }
-    .hero-sub .hero-l:last-child { --fall-after: 0.12s; }
-    .hero-sub .pq-btn:nth-child(1) { --fall-after: 0.26s; }
-    .hero-sub .pq-btn:nth-child(2) { --fall-after: 0.36s; }
-    @keyframes hero-fall { from { opacity: 0; translate: 0 -24px; filter: blur(var(--fall-blur, 0px)); } }
-    @media (prefers-reduced-motion: reduce) { .hero-sub :is(.hero-l, .pq-btn) { animation: none !important; } }
+    /* The opening paragraph waits for the upgrade. While the hero drawing is in its first stage it is
+       held back, clear; the rule lifts when the padlock starts to grow, and it comes down into place
+       out of the same blur as the headline's words. */
+    .hero-head:has(.hero-lock[data-stage='0']) .hero-plan { opacity: 0; }
+    .hero-head:not(:has(.hero-lock[data-stage='0'])) .hero-plan { animation: hero-fall 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    @keyframes hero-fall { from { opacity: 0; translate: 0 -24px; filter: blur(6px); } }
+    @media (prefers-reduced-motion: reduce) { .hero-plan { animation: none !important; } }
   </style>
 
   <style>
@@ -437,31 +187,20 @@ const definedTermSetSchema = {
        drawn across the whole of .hero-head (see HeroLock), under the text. */
     .hero { display: flex; flex-direction: column; padding-bottom: 40px; }
     .hero-head { position: relative; flex: none; display: grid; align-items: center; justify-content: center; gap: 40px; min-height: 100svh; padding: calc(24px + var(--head-h)) 0 48px; }
-    /* Calls to action: side by side at their own width from 480px; below, each takes a full row of
-       its own, easy to hit with a thumb. */
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
-    .cta-row .pq-btn { flex: 1 1 100%; justify-content: center; }
-    @media (min-width: 480px) { .cta-row { gap: 16px; } .cta-row .pq-btn { flex: none; } }
     /* The headline: one sentence at the hero token, balanced over its lines. */
     .hero-title { font-size: var(--fs-hero); line-height: var(--lh-hero); letter-spacing: -0.025em; text-wrap: balance; margin-bottom: 32px; }
-    .hero-plan { max-width: 30em; font-size: 24px; text-wrap: balance; margin-bottom: 40px; }
-    @media (min-width: 768px) { .hero-title { margin-bottom: 40px; } .hero-plan { margin-bottom: 48px; } }
-    /* On a phone: the plan line at 22px. */
-    @media (max-width: 639px) { .hero-plan { font-size: 22px; line-height: 1.3; } }
-    /* On a phone: 12px between the headline and the plan line, 24px between it and the buttons. */
-    @media (max-width: 639px) { .hero-title { margin-bottom: 12px; } .hero-plan { margin-bottom: 24px; } }
-    /* Three facts under a 1px rule in the text color: a label, the fact in Figtree,
-       one line of detail. In a row from 768px; stacked, with a rule between, below. */
-    .hero-facts { display: grid; border-top: 1px solid var(--text); }
-    /* The fact itself: midway between the h3 and h2 tokens. */
-    .hero-fact { font-size: calc((var(--fs-h2) + var(--fs-h3)) / 2); line-height: 1.04; }
-    /* Below 768px the facts stack, each left-aligned: label, fact, detail, with a rule between. */
-    .hero-facts > div { display: grid; gap: 4px; align-content: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
-    .hero-facts > div:last-child { border-bottom: 0; padding-bottom: 0; }
-    .hero-facts dd { margin: 0; }
-    .hero-facts dd + dd { max-width: 34ch; }
-    /* On a phone each fact is its label and the fact alone: the line of detail is left out. */
-    @media (max-width: 639px) { .hero-facts dd + dd { display: none; } }
+    /* The opening paragraph, next to the drawing: at 24px, balanced over its lines. */
+    .hero-plan { max-width: 30em; font-size: 24px; line-height: 1.35; text-wrap: balance; margin: 0; }
+    @media (min-width: 768px) { .hero-title { margin-bottom: 40px; } }
+    /* On a phone: the paragraph at 20px, 12px under the headline. */
+    @media (max-width: 639px) { .hero-plan { font-size: 20px; } .hero-title { margin-bottom: 12px; } }
+    /* The rest of the text, below the first screen: three paragraphs at the h3 size, in a readable
+       measure, the links underlined. */
+    .hero-more { max-width: 34em; font-size: var(--fs-h3); line-height: 1.4; padding: 16px 0 var(--sp-section); }
+    .hero-more p + p { margin-top: 0.9em; }
+    .hero-more a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    .hero-more a:hover { text-decoration-thickness: 2px; }
+    @media (max-width: 639px) { .hero-more { font-size: 20px; } }
     /* The drawing is sized by its height (--hl-h), and shown 10% larger than its box: it grows into
        the space around it, and the layout stays as it is. */
     .hero-copy { position: relative; z-index: 2; width: 100%; }
@@ -470,7 +209,7 @@ const definedTermSetSchema = {
     /* On a phone it is shown 25% larger than its box. */
     @media (max-width: 639px) { .hero-art :global(.hl-box) { transform: scale(1.25); } }
     /* The line breaks in the headline and the plan line are used from 1024px only. */
-    .hero-br-4, .hero-plan-br { display: none; }
+    .hero-br-4 { display: none; }
     /* From 1024px: the drawing in the middle of the first screen and the text set against the
        field's edges. --g-w, --g-up, --g-down and --g-mid (on .hero-head) are the field's
        half width, the heights of its upper and lower halves and how far its side corners sit below
@@ -515,44 +254,12 @@ const definedTermSetSchema = {
          28px clear of it. They start 30% of the way down the field's lower half (--from-mid), where
          it has narrowed, so the block tucks in under the field's lower right edge and has more width. */
       .hero-sub { left: calc(50% + var(--ga) * var(--g-w) * (1 - var(--from-mid)) + 28px); right: 0; width: auto; top: calc(50% + var(--ga) * (var(--g-mid) + var(--g-down) * var(--from-mid))); }
-      /* The plan line on two lines, never three: sized from its block's width (15.3 was set for a
-         longer first line, 15.12em wide, so the lines now have room to spare), 28px at most. It
-         breaks after "cryptography". */
+      /* The paragraph wraps in its block, 18px to 24px with the block's width. */
       .hero-sub { container-type: inline-size; }
-      .hero-plan { max-width: none; font-size: clamp(16px, calc(100cqw / 15.3), 24px); white-space: nowrap; margin-bottom: 20px; }
-      /* The headline on three lines: "Ethereum is safe", "from AI & quantum", "computers today". */
-      .hero-br-4, .hero-plan-br { display: inline; }
+      .hero-plan { max-width: 22em; font-size: clamp(18px, calc(100cqw / 18), 24px); }
+      /* The headline on two lines: "Future-proofing", "Ethereum." */
+      .hero-br-4 { display: inline; }
       .hero-title { white-space: nowrap; }
     }
-    .hero-source { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; max-width: none; }
-    @media (min-width: 768px) {
-      .hero-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
-      .hero-facts > div { gap: 6px; padding: 24px 0 0; border-bottom: 0; }
-    }
-    /* The programme's name, in a section of its own: JetBrains Mono capitals (the label face, 400, upright) at 10%, sized so it spans the
-       content's full width (an estimate here; the footer's fit script makes it exact). */
-    /* Equal space above and below: the hero's 40px of bottom padding is matched under the name, so
-       both sides come to 40px plus one section space. */
-    .name-band { padding-top: var(--sp-section); padding-bottom: 40px; }
-    .hero-name { margin: 0 auto; max-width: none; text-align: center; container-type: inline-size; white-space: nowrap; line-height: 1.15; overflow-x: clip; color: var(--text); opacity: 0.1; }
-    .hero-name span { display: inline-block; font-size: 5.4cqw; font-weight: 400; font-style: normal; }
-    /* Below 640px the name runs over three lines, left-aligned, so it stays large: the fit script
-       sizes it to the widest line. */
-    @media (max-width: 639px) { .hero-name { text-align: left; line-height: 1.05; } .hero-name span { font-size: 12.5cqw; } }
-    /* The scam warning: body text, set off by a rule in the text color. */
-    .holder-warn { margin-top: 16px; padding-left: 16px; border-left: 2px solid var(--text-secondary); }
-    /* Under the layer board: a button to /transition/ and, opposite it, what still has to be proven;
-       below 768px the line sits under the button. */
-    .still-row { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; margin-top: var(--sp-group); }
-    @media (min-width: 768px) { .still-row { flex-direction: row; align-items: center; justify-content: space-between; gap: 32px; } .still-open { text-align: right; } }
-    .still-open { margin: 0; }
-    .still-open a { color: var(--accent); }
-    /* "No blocks stopped" sits under the drawing, not at the column's edge. */
-    #before :global(.iso-readout) { width: min(100%, var(--fw)); text-align: center; }
-    /* The closing line, under the Merge paragraph in the same column: Figtree at the h3 token, set
-       apart from the paragraph by the group space, and never broken mid-sentence across the two. */
-    .closing-line { margin-top: var(--sp-group); max-width: none; font-size: var(--fs-h3); line-height: var(--lh-h3); }
-    /* One sentence to a line; where the column is too narrow for that, each sentence balances on its own. */
-    .closing-line span { display: block; text-wrap: balance; }
   </style>
 </MissionLayout>
