@@ -1,47 +1,23 @@
 ---
-// Videos, set as the roadmap is: the featured talk, then the playlists as cards (the three from the
-// resource links, plus the Cambridge workshop recordings).
+// Videos, set as the roadmap is: the playlists as cards (the three from the resource links, plus
+// the Cambridge workshop recordings).
 import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
-import SectionBar from '../components/SectionBar.astro';
 import LinkCards from '../components/pqai/LinkCards.astro';
-import { resources } from '../data/resources';
-import { RECORDINGS_URL } from '../config/cambridge';
+import { playlistCards } from '../data/resources';
 
-const playlists = [...resources.filter((r) => r.description === 'YouTube playlist'), { label: 'Cambridge workshop recordings', href: RECORDINGS_URL }]
-  .map((r) => ({ title: r.label, meta: 'YouTube', href: r.href }));
-const sections = [
-  { id: 'featured', label: "Ethereum's Post-Quantum Future" },
-  { id: 'playlists', label: 'Playlists' },
-];
+const playlists = playlistCards();
 ---
 
 <MissionLayout
   title="Videos | Mission PQAI | pq.ethereum.org"
-  description="Post-quantum Ethereum videos: Ethereum's Post-Quantum Future, playlists of the working calls, and the Cambridge workshop recordings."
+  description="Post-quantum Ethereum videos: playlists of the working calls and the Cambridge workshop recordings."
   activeNav="videos"
-  sections={sections}
+  rail={false}
 >
   <PageHeader page="videos" />
 
-  <SectionBar sections={sections} />
-
-  <section class="sec" id="featured" aria-labelledby="h-featured" data-page="plain">
-    <div class="wrap">
-      <h2 id="h-featured" class="font-serif text-h2 text-balance sp-head fade-in">Ethereum's Post-Quantum Future</h2>
-      <div class="pq-video fade-in">
-        <iframe
-          src="https://supercut.ai/embed/ef-protocol-coordination/XZyF8sVFoTzGBxTpmc8EDi"
-          title="Ethereum's Post-Quantum Future"
-          allow="autoplay; fullscreen"
-          allowfullscreen
-          loading="lazy"
-        ></iframe>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="playlists" aria-labelledby="h-playlists">
+  <section class="sec" id="playlists" aria-labelledby="h-playlists" data-page="plain">
     <div class="wrap">
       <h2 id="h-playlists" class="font-serif text-h2 text-balance sp-head fade-in">Playlists</h2>
       <LinkCards cards={playlists} />

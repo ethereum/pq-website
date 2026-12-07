@@ -1,3 +1,4 @@
+import { RECORDINGS_URL } from '../config/cambridge';
 export const resources = [
   { label: 'leanEthereum GitHub org', href: 'https://github.com/leanEthereum', description: 'github.com/leanEthereum' },
   { label: 'leanVM', href: 'https://github.com/leanEthereum/leanVM', description: 'The minimal zkVM for aggregating post-quantum signatures.' },
@@ -24,3 +25,15 @@ export const resourceCards = () =>
       meta: new URL(r.href).hostname.replace(/^www\./, ''),
       href: r.href,
     }));
+
+/** The playlists as cards: the three in the list above, then the Cambridge workshop recordings. Each
+ *  shows the thumbnail of its first video (public/thumbs/, 640 x 360, saved from YouTube). */
+const THUMB: Record<string, string> = {
+  'PQ transaction signatures': '/thumbs/pq-transaction-signatures.jpg',
+  'PQ interop': '/thumbs/pq-interop.jpg',
+  'lean Ethereum': '/thumbs/lean-ethereum.jpg',
+  'Cambridge workshop recordings': '/thumbs/cambridge-workshop.jpg',
+};
+export const playlistCards = () =>
+  [...resources.filter((r) => r.description === 'YouTube playlist'), { label: 'Cambridge workshop recordings', href: RECORDINGS_URL }]
+    .map((r) => ({ title: r.label, meta: 'YouTube', href: r.href, image: THUMB[r.label] }));
