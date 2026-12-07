@@ -4,7 +4,7 @@
 // drawing with its status opposite (the most urgent among its roles, in words), its name with an
 // arrow that moves on hover, and its roles, each with
 // its own status mark, the most urgent first. A key under the grid says what the three statuses mean. "Act now" takes the
-// accent. 1px --line rules between cards, as in the /for-you/ picker: 3 columns from 1024px, 2 from
+// accent. Each card stands alone in a 1px --line rule, 12px apart across and 16px down: 3 columns from 1024px, 2 from
 // 640px, 1 below. Data only from personas.json and src/lib/reader-groups.ts.
 import { ordered } from '../../lib/pqai';
 import { groupIcon, groupSprite, type GroupId } from '../../lib/group-icons';
@@ -18,17 +18,17 @@ const rank = (u: string) => URGENCIES.indexOf(u as (typeof URGENCIES)[number]);
 const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.group === g.id).sort((a, b) => rank(a.data.urgency) - rank(b.data.urgency)) })).filter((g) => g.people.length);
 ---
 <Fragment set:html={groupSprite()} />
-<ul class="wtd grid gap-px bg-line border border-line sm:grid-cols-2 lg:grid-cols-3 list-none fade-in" role="list">
+<ul class="wtd grid gap-x-3 gap-y-4 sm:grid-cols-2 lg:grid-cols-3 list-none fade-in" role="list">
   {groups.map((g) => {
     const top = mostUrgent(g.people.map((p) => p.data.urgency));
     return (
-      <li class="bg-bg flex">
+      <li class="bg-bg border border-line flex">
         <a href={`/for-you/#${g.id}`} class="wtd-card flex flex-col w-full p-4 sm:px-5 sm:pb-5 no-underline" data-group={g.id}>
           <span class="flex items-start justify-between gap-3">
             <Fragment set:html={groupIcon(g.id as GroupId)} />
             <span class:list={['pt-1 font-mono text-mono-label font-medium uppercase inline-flex items-center gap-1.5 whitespace-nowrap', `urg-${top}`]} data-card-status={top}><Fragment set:html={urgencyMark(top)} />{URGENCY[top].label}</span>
           </span>
-          <h3 class="mt-4 font-serif text-h3 flex items-center gap-2.5"><span class="link-draw">{g.short}</span><Fragment set:html={icon('arrow-right', { size: 16, class: 'wtd-go' })} /></h3>
+          <h3 class="mt-4 font-serif text-h3 flex items-center gap-2.5"><span>{g.short}</span><Fragment set:html={icon('arrow-right', { size: 16, class: 'wtd-go' })} /></h3>
           <ul class="mt-4 list-none grid gap-1">
             {g.people.map((p) => (
  <li class="flex items-baseline gap-2 font-body text-small text-text-secondary" data-role-status={p.data.urgency}><span class:list={['wtd-mark', `urg-${p.data.urgency}`]}><Fragment set:html={urgencyMark(p.data.urgency)} /></span><span>{p.data.name}<span class="sr-only"> ({URGENCY[p.data.urgency].label})</span></span></li>
@@ -44,6 +44,11 @@ const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.
 <style>
   /* Each card is filled with --card (set as its --bg). */
   .wtd > li { --bg: var(--card); }
+  .wtd > li { transition: background-color 0.15s ease, border-color 0.15s ease; }
+  /* A hovered card's fill goes a step lighter and its border takes the text colour, as the layer
+     cards' on /transition/. */
+  @media (hover: hover) and (pointer: fine) { .wtd > li:hover { --bg: color-mix(in srgb, var(--text) 4%, var(--card)); border-color: var(--text); } }
+  @media (prefers-reduced-motion: reduce) { .wtd > li { transition: none; } }
   .wtd-mark { display: inline-flex; flex: none; transform: translateY(1px); color: var(--text); }
   .urg-act { color: var(--accent); }
   .wtd-mark.urg-act, .urg-act :global(.urg-mark) { color: var(--accent); }
