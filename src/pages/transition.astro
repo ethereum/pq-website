@@ -1,4 +1,5 @@
 ---
+import HashField from '../components/pqai/HashField.astro';
 import MissionLayout from '../layouts/MissionLayout.astro';
 import LayerCard from '../components/LayerCard.astro';
 import SizesTable from '../components/SizesTable.astro';
@@ -230,11 +231,11 @@ const sections = [
   <section class="sec" id="next" aria-labelledby="h-next">
     <div class="wrap fade-in">
       <div class="cta-banner">
+        <HashField fill />
         <h2 id="h-next" class="font-serif text-h2 mb-8">Find what this means for you</h2>
         <div class="tr-cta">
           <a href="/for-you/" class="pq-btn lg accent">What to do</a>
           <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
-          <a href="/faq/" class="pq-btn lg">Explore FAQ</a>
         </div>
       </div>
     </div>

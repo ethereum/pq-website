@@ -411,12 +411,13 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
   background-position: 12px 12px;
 }
 
-/* A page's closing call to action, as a banner: a card in a 1px rule (the dot grid stops at its
-   edge), its heading and its row of buttons centred. */
-/* The banner is filled with --card. It is set as its --bg, so the buttons inside it, which sit on a
-   --bg surface of their own, take the banner's fill too. */
-.cta-banner { --bg: var(--card); }
-.cta-banner { border: 1px solid var(--line); background: var(--bg); padding: clamp(40px, 7vw, 88px) clamp(20px, 4vw, 48px); text-align: center; }
+/* A page's closing call to action, as a banner: its heading and its row of buttons centred on the
+   page itself, with no fill and no border, over a field of hash bits (<HashField fill />, the
+   banner's first child). The bits come in from the left and the right edges at full strength and
+   fade out towards the middle: the middle 20%, around the heading and the buttons, is clear of them. */
+.cta-banner { position: relative; overflow: hidden; padding: clamp(40px, 7vw, 88px) clamp(20px, 4vw, 48px); text-align: center; }
+.cta-banner > :is(h2, div) { position: relative; z-index: 1; }
+.cta-banner > .hash-field { --fade: linear-gradient(to right, #000 0%, transparent 40%, transparent 60%, #000 100%); -webkit-mask-image: var(--fade); mask-image: var(--fade); }
 .cta-banner > h2 { text-wrap: balance; }
 .cta-banner > div { justify-content: center; }
 

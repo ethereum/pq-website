@@ -8,9 +8,11 @@ import book from '@carbon/icons/svg/32/book.svg?raw';
 import calendar from '@carbon/icons/svg/32/calendar.svg?raw';
 import chevronDown from '@carbon/icons/svg/32/chevron--down.svg?raw';
 import cube from '@carbon/icons/svg/32/cube.svg?raw';
+import email from '@carbon/icons/svg/32/email.svg?raw';
 import help from '@carbon/icons/svg/32/help.svg?raw';
 import link from '@carbon/icons/svg/32/link.svg?raw';
 import list from '@carbon/icons/svg/32/list.svg?raw';
+import github from '@carbon/icons/svg/32/logo--github.svg?raw';
 import locked from '@carbon/icons/svg/32/locked.svg?raw';
 import map from '@carbon/icons/svg/32/map.svg?raw';
 import roadmap from '@carbon/icons/svg/32/roadmap.svg?raw';
@@ -19,7 +21,7 @@ import table from '@carbon/icons/svg/32/table.svg?raw';
 import video from '@carbon/icons/svg/32/video.svg?raw';
 
 const ICONS = {
-  'arrow-right': arrowRight, 'arrow-up-right': arrowUpRight, book, calendar, 'chevron-down': chevronDown, cube, help, link, list, locked, map, roadmap,
+  'arrow-right': arrowRight, 'arrow-up-right': arrowUpRight, book, calendar, 'chevron-down': chevronDown, cube, email, github, help, link, list, locked, map, roadmap,
   search, table, video,
 } as const;
 export type IconName = keyof typeof ICONS;
