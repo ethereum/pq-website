@@ -105,7 +105,7 @@ Accounts that have never revealed a public key are not directly exposed. Ethereu
 ### Implementation & Timeline
 
 **What is the expected timeline for a post-quantum transition?**
-L1 protocol upgrades could be completed by 2029, with full execution-layer migration taking additional years beyond that. The transition unfolds across three phases: (1) readiness and infrastructure, (2) gradual adoption, and (3) protocol-level consolidation. Detailed milestones: https://strawmap.org
+No single fixed date. In its [December 2, 2026 statement](https://x.com/ethereumfndn/status/2128199550837948711), the Ethereum Foundation said it aims to help Ethereum reach post-quantum security before the end of 2027, without compromising security, liveness, or decentralization. That is a goal, not a confirmed fork date or a deadline for wallets and applications to finish migrating. The transition unfolds across three phases: (1) readiness and infrastructure, (2) gradual adoption, and (3) protocol-level consolidation. Detailed milestones: https://strawmap.org
 
 **What are the main technical constraints limiting PQ deployment onchain?**
 Larger signatures increase bandwidth/storage. Verification is more computationally intensive. BLS's native aggregation has no post-quantum equivalent. Current work focuses on aggregation, proof-based compression, and specialized precompiles.

@@ -63,7 +63,7 @@ export const faqCategories: FaqCategory[] = [
     questions: [
       {
         question: 'What is the expected timeline for a post-quantum transition?',
-        answer: 'No single fixed date. Based on our team\'s current assessment, L1 protocol upgrades could be completed by 2029, with full execution-layer migration taking additional years beyond that. The transition unfolds across three phases: (1) readiness and infrastructure, (2) gradual adoption, and (3) protocol-level consolidation. For detailed milestone placement, see <a href="https://strawmap.org" target="_blank">strawmap.org</a>.',
+        answer: 'No single fixed date. In its <a href="https://x.com/ethereumfndn/status/2128199550837948711" target="_blank" rel="noopener noreferrer">December 2, 2026 statement</a>, the Ethereum Foundation said it aims to help Ethereum reach post-quantum security before the end of 2027, without compromising security, liveness, or decentralization. That is a goal, not a confirmed fork date or a deadline for wallets and applications to finish migrating. The transition unfolds across three phases: (1) readiness and infrastructure, (2) gradual adoption, and (3) protocol-level consolidation. For detailed milestone placement, see <a href="https://strawmap.org" target="_blank">strawmap.org</a>.',
       },
       {
         question: 'What are the main technical constraints limiting PQ deployment onchain?',
