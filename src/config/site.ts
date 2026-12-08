@@ -14,10 +14,11 @@ export const SHOW_COUNTDOWN = true;
 export type NavItem = { id: string; label: string; desc: string; href: string; icon: IconName; external?: boolean };
 export type NavGroup = { id: 'main' | 'resources' | 'more'; label: string; items: NavItem[] };
 
-/** The top bar's two links, after the logo (which is Home) and before Resources and the "What to do" button. */
+/** The top bar's three links, after the logo (which is Home) and before Resources and the "What to do" button. */
 export const NAV_LINKS: NavItem[] = [
-  { id: 'transition', label: 'What is changing', desc: 'Why the cryptography has to change, layer by layer', href: '/transition/', icon: 'locked' },
-  { id: 'roadmap', label: 'Roadmap', desc: 'The 2027 target and what has to be proven', href: '/roadmap/', icon: 'roadmap' },
+  { id: 'roadmap', label: 'The plan', desc: 'The 2027 target and what has to be done', href: '/roadmap/', icon: 'roadmap' },
+  { id: 'updates', label: 'Updates', desc: 'Announcements and the record of decisions', href: '/updates/', icon: 'list' },
+  { id: 'transition', label: 'Transition', desc: 'Why the cryptography has to change, layer by layer', href: '/transition/', icon: 'locked' },
 ];
 
 /** Resources: one page (/resources/) in the top bar. Its three fuller pages are in the footer. */
@@ -30,7 +31,6 @@ export const RESOURCES_MENU: NavItem[] = [
 
 /** Pages kept out of the top bar: in the footer's sitemap and the llms files only. */
 const NAV_MORE: NavItem[] = [
-  { id: 'updates', label: 'Updates', desc: 'Official announcements and the record of decisions', href: '/updates/', icon: 'list' },
   { id: 'faq', label: 'FAQ', desc: 'Plain answers on quantum risk and AI-era security', href: '/faq/', icon: 'help' },
   ...(EXPLAINERS_ENABLED ? [{ id: 'learn', label: 'Explainers', desc: 'How each piece works, with interactive figures', href: '/learn/', icon: 'cube' as const }] : []),
   { id: 'strawmap', label: 'EF Protocol Roadmap', desc: 'The full Ethereum roadmap at strawmap.org', href: 'https://strawmap.org', external: true, icon: 'map' },
