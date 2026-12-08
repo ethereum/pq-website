@@ -99,6 +99,14 @@ function keyhole(l: Lock, size = 3.5): string {
 
 const coreShackle = shackle(CORE);
 
+/** The padlock as a solid, for the runtime that turns it to face the pointer (HeroLock.astro):
+ *  its sizes, and the keyhole's two pieces as world points on the body's front face. */
+const solid = (() => {
+  const size = 3.5, y = CORE.d / 2, uu = size / 417, z0 = (CORE.h - size) / 2;
+  const on = (pts: Pt[]) => pts.map(([a, b]) => [r2((a - 128) * uu), r2(y), r2(z0 + (417 - b) * uu)] as V3);
+  return { ...CORE, key: [on(ETH.upper), on(ETH.lower)] };
+})();
+
 // ---- The field ------------------------------------------------------------------------------------
 // The Ethereum mark in its condensed form: the lower piece closed up against the upper one, with no
 // gap. That is an octahedron seen from this same camera, whose middle square has its corners at
@@ -212,5 +220,5 @@ export const heroLock = {
   viewBox: vb.map(r2).join(' '),
   vb, k, width: WIDTH, ratio: Math.round((vb[2] / vb[3]) * 10000) / 10000,
   coreBody: body(CORE), keyhole: keyhole(CORE), coreShackle: coreShackle.faces,
-  field, curves, shape, targets, lockHulls, grow0: GROW0,
+  field, curves, shape, targets, lockHulls, grow0: GROW0, solid,
 };
