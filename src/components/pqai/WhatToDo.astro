@@ -2,15 +2,14 @@
 // Homepage "Do I need to do anything?": the six reader groups from /for-you/, in the same order and
 // with the same names, icons and roles. Each card is one link to its group on /for-you/: the group's
 // drawing with its status opposite (the most urgent among its roles, in words), its name with an
-// arrow that moves on hover, and its roles, each with
-// its own status mark, the most urgent first. A key under the grid says what the three statuses mean. "Act now" takes the
-// accent. Each card stands alone in a 1px --line rule, 12px apart across and 16px down: 3 columns from 1024px, 2 from
-// 640px, 1 below. Data only from personas.json and src/lib/reader-groups.ts.
+// arrow that moves on hover, one sentence on who the group is, and its roles, each with
+// its own status mark, the most urgent first. Each status has
+// its own color: red (act now), orange (prepare), the text color (follow). Each card stands alone in a 1px --line rule, 12px
+// apart across and 16px down: 3 columns from 1024px, 2 from 640px, 1 below. Data only from personas.json and src/lib/reader-groups.ts.
 import { ordered } from '../../lib/pqai';
 import { groupIcon, groupSprite, type GroupId } from '../../lib/group-icons';
 import { icon } from '../../lib/icons';
 import { GROUPS, URGENCY, URGENCIES, mostUrgent, urgencyMark } from '../../lib/reader-groups';
-import UrgencyKey from './UrgencyKey.astro';
 
 const personas = await ordered('personas');
 // Within a group, the most urgent roles first: act now, prepare, watch (then the order in personas.json).
@@ -29,6 +28,7 @@ const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.
             <span class:list={['pt-1 font-mono text-mono-label font-medium uppercase inline-flex items-center gap-1.5 whitespace-nowrap', `urg-${top}`]} data-card-status={top}><Fragment set:html={urgencyMark(top)} />{URGENCY[top].label}</span>
           </span>
           <h3 class="mt-4 font-serif text-h3 flex items-center gap-2.5"><span>{g.short}</span><Fragment set:html={icon('arrow-right', { size: 16, class: 'wtd-go' })} /></h3>
+          <p class="wtd-desc mt-2 font-body text-small">{g.desc}</p>
           <ul class="mt-4 list-none grid gap-1">
             {g.people.map((p) => (
  <li class="flex items-baseline gap-2 font-body text-small text-text-secondary" data-role-status={p.data.urgency}><span class:list={['wtd-mark', `urg-${p.data.urgency}`]}><Fragment set:html={urgencyMark(p.data.urgency)} /></span><span>{p.data.name}<span class="sr-only"> ({URGENCY[p.data.urgency].label})</span></span></li>
@@ -39,7 +39,6 @@ const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.
     );
   })}
 </ul>
-<UrgencyKey class="mt-8 fade-in" />
 
 <style>
   /* Each card is filled with --card (set as its --bg). */
@@ -50,8 +49,11 @@ const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.
   @media (hover: hover) and (pointer: fine) { .wtd > li:hover { --bg: color-mix(in srgb, var(--text) 4%, var(--card)); border-color: var(--text); } }
   @media (prefers-reduced-motion: reduce) { .wtd > li { transition: none; } }
   .wtd-mark { display: inline-flex; flex: none; transform: translateY(1px); color: var(--text); }
-  .urg-act { color: var(--accent); }
-  .wtd-mark.urg-act, .urg-act :global(.urg-mark) { color: var(--accent); }
+  .wtd-desc { max-width: 44ch; margin-bottom: 0; color: var(--text); }
+  /* The statuses' colors, on a card's own status and on each role's mark. */
+  .urg-act, .wtd-mark.urg-act { color: var(--urg-act); }
+  .urg-prepare, .wtd-mark.urg-prepare { color: var(--urg-prepare); }
+  .urg-watch, .wtd-mark.urg-watch { color: var(--urg-watch); }
   .wtd-card :global(.wtd-go) { flex: none; color: var(--text-secondary); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.12s linear; }
   .wtd-card:focus-visible :global(.wtd-go) { color: var(--text); transform: translateX(3px); }
   /* Hover only where there is a pointer that hovers: a tap leaves nothing stuck. */
