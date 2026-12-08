@@ -1,7 +1,7 @@
 ---
 import MissionLayout from '../layouts/MissionLayout.astro';
 import WhatToDo from '../components/pqai/WhatToDo.astro';
-import ChainBand from '../components/pqai/ChainBand.astro';
+import MergeGlyph from '../components/pqai/MergeGlyph.astro';
 import HeroLock from '../components/pqai/HeroLock.astro';
 import HashField from '../components/pqai/HashField.astro';
 import { pqai, ordered, fmtDate, BUILD_TODAY } from '../lib/pqai';
@@ -206,16 +206,16 @@ const definedTermSetSchema = {
   </section>
 
 
-  <!-- WE'VE DONE THIS BEFORE: why it will work. The heading and the paragraph, then the chain across
-       the full width of the screen, then the closing line. -->
+  <!-- WE'VE DONE THIS BEFORE: why it will work. The heading and the paragraph on the left, the
+       Ethereum mark changing over time on the right (below them on a phone), then the closing line. -->
   <section class="sec" id="before" aria-labelledby="h-before">
-    <div class="wrap grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 fade-in">
-      <h2 id="h-before" class="col-span-12 lg:col-span-5 font-serif text-h2">We've done this before</h2>
-      <div class="col-span-12 lg:col-span-7 font-body text-body">
-        <p>On 15 September 2022, Ethereum replaced its consensus engine while the chain stayed live, with no downtime and no lost funds. The same open process, with many independent teams working in public, is now upgrading Ethereum's cryptography.</p>
+    <div class="wrap grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-8 items-center">
+      <div class="col-span-12 lg:col-span-5 fade-in">
+        <h2 id="h-before" class="font-serif text-h2">We've done this before</h2>
+        <p class="font-body text-body mt-6">On 15 September 2022, Ethereum replaced its consensus engine while the chain stayed live, with no downtime and no lost funds. The same open process, with many independent teams working in public, is now upgrading Ethereum's cryptography.</p>
       </div>
+      <div class="col-span-12 lg:col-span-7 fade-in"><MergeGlyph /></div>
     </div>
-    <div class="wrap before-band fade-in"><ChainBand /></div>
     <div class="wrap fade-in">
       <p class="closing-line font-serif"><span><i>The Merge changed</i> <i>Ethereum's engine</i> mid-flight.</span> <span><i>This time, we'll</i> <i>change the locks.</i></span></p>
     </div>
@@ -363,7 +363,6 @@ const definedTermSetSchema = {
     /* The scam warning: body text, set off by a rule in the text color. */
     .holder-warn { margin-top: 16px; padding-left: 16px; border-left: 2px solid var(--text-secondary); }
     /* The chain runs the full width of the screen, the group space under the paragraph. */
-    .before-band { margin-top: var(--sp-group); }
     /* The closing line, under the chain: a pull-out, centred, at the h2 token, one sentence to a
        line (each balances on its own where the screen is too narrow for that). */
     .closing-line { margin: var(--sp-figure) auto 0; max-width: none; text-align: center; font-size: var(--fs-h2); line-height: 1.2; letter-spacing: -0.015em; }

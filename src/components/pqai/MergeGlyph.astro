@@ -1,0 +1,256 @@
+---
+// Homepage "We've done this before": the Ethereum mark, changing over time, drawn as the hero is (the
+// isometric kit's camera, line art on the page's black, faces hatched or dotted by the light from the
+// top left, inner edges 1px and the outline 1.5px). The mark is a solid: two square pyramids, the
+// upper one point up and the lower one point down, turning slowly on the spot. It tells the story
+// in three steps, over and over:
+//   Two chains  the two pieces stand apart, the upper one dark (the execution layer, the black bear)
+//               and the lower one light (the consensus layer, the white bear);
+//   The Merge   they close on each other and lock into one mark, with a flash: 15 Sep 2022;
+//   Post-quantum  the mark fills with hash bits in grey squares, as the hero's field does, its edges
+//               take the accent and it sends out echoes of its outline: the H1 2027 target.
+// Then the pieces part again and it starts over. The three steps are buttons under the drawing: a
+// press goes to that step. A drag turns the mark; a click on it goes to the next step. Under reduced
+// motion it stands still, on whichever step is chosen (the last, to begin with).
+const STEPS = [
+  { id: 'two', label: 'Two chains', date: 'Until Sep 2022' },
+  { id: 'merge', label: 'The Merge', date: '15 Sep 2022' },
+  { id: 'pq', label: 'PQAI', date: 'Target H1 2027' },
+];
+---
+<figure class="merge-glyph" data-merge-glyph>
+  <div class="mg-stage">
+    <canvas role="img" aria-label="The Ethereum mark drawn as a solid. First its two pieces stand apart, a dark one above and a light one below: two chains. They close on each other and lock into one mark, the Merge of 15 September 2022. Then the mark fills with hash bits and its edges turn pink-purple: the post-quantum upgrade targeted for H1 2027."></canvas>
+  </div>
+  <figcaption>
+    <ol class="mg-steps">
+      {STEPS.map((s, i) => (
+        <li><button type="button" class:list={['mg-step', `mg-step-${s.id}`]} data-step={i} aria-pressed={i === 2 ? 'true' : 'false'}><span class="pq-label">{s.label}</span><span class="font-serif">{s.date}</span></button></li>
+      ))}
+    </ol>
+  </figcaption>
+</figure>
+
+<style>
+  .merge-glyph { margin: 0; }
+  .mg-stage { position: relative; width: 100%; height: clamp(320px, 36vw, 500px); }
+  .mg-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+  .merge-glyph.is-dragging canvas { cursor: grabbing; }
+  /* The three steps: a row of labels under the drawing, each with a rule above it that fills while it is on. */
+  .mg-steps { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .mg-step { all: unset; box-sizing: border-box; display: grid; gap: 4px; width: 100%; padding-top: 12px; border-top: 1px solid var(--line); cursor: pointer; color: var(--text-secondary); font-size: 16px; line-height: 1.2; transition: color 0.3s, border-color 0.3s; }
+  .mg-step .pq-label { color: inherit; }
+  .mg-step[aria-pressed='true'] { color: var(--text); border-top-color: var(--text); }
+  .mg-step-pq[aria-pressed='true'] { border-top-color: var(--accent); }
+  .mg-step-pq[aria-pressed='true'] .pq-label { color: var(--accent); }
+  .mg-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  @media (min-width: 768px) { .mg-step { font-size: 20px; } }
+</style>
+
+<script>
+  type V = [number, number, number];
+  type P = [number, number];
+  const fig = document.querySelector<HTMLElement>('[data-merge-glyph]');
+  const canvas = fig?.querySelector('canvas');
+  const ctx = canvas?.getContext('2d');
+  if (fig && canvas && ctx) {
+    const steps = [...fig.querySelectorAll<HTMLButtonElement>('.mg-step')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const C = Math.cos(Math.PI / 6), SN = 0.5;
+    const E: V = [C / 1.5, C / 1.5, (2 * C * SN) / 1.5]; // towards the viewer
+    const INK = '#060606';
+    // The mark's proportions, in units of the middle square's half diagonal: the upper piece's height,
+    // the lower one's, and how far apart the two stand as two chains.
+    const R = 1, HU = 1.62, HL = 1.38, GAP = 0.75;
+    // The loop, in ms: two chains, closing, one mark, filling, post-quantum, parting.
+    const T = { two: 3200, close: 1100, one: 2600, fill: 1200, pq: 4200, part: 1100 };
+    const LOOP = T.two + T.close + T.one + T.fill + T.pq + T.part;
+    const STARTS = [0, T.two, T.two + T.close + T.one]; // where each step's button goes to
+    const TURN = 0.16; // radians a second
+
+    let W = 0, H = 0, dpr = 1, U = 60;
+    let text = '#e8e4dc', dim = '#9a9590', bg = '#171717', accent = '#D587EA';
+    let hatch: CanvasPattern | null = null, dotted: CanvasPattern | null = null;
+    const bit = (a: number, b: number, c: number) => (Math.imul(a * 7919 + b * 104729 + c * 1299709 + 13, 2654435761) >>> 15) & 1;
+    const pattern = (w: number, paint: (c: CanvasRenderingContext2D) => void) => {
+      const t = document.createElement('canvas'); t.width = t.height = Math.round(w * dpr);
+      const c = t.getContext('2d')!; c.scale(dpr, dpr); paint(c);
+      const p = ctx.createPattern(t, 'repeat')!; p.setTransform(new DOMMatrix().scale(1 / dpr)); return p;
+    };
+    const layout = () => {
+      const r = canvas.getBoundingClientRect();
+      W = r.width; H = r.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      // The mark, apart, is about 1.5 + GAP + 1.4 units tall on the screen, and 2 * R * C wide (at most 2R).
+      U = Math.min(H / (HU + HL + 2 * GAP + 0.9), W / 3.2);
+      const cs = getComputedStyle(fig), v = (n: string, d: string) => cs.getPropertyValue(n).trim() || d;
+      text = v('--text', text); dim = v('--text-secondary', dim); bg = v('--bg', bg); accent = v('--accent', accent);
+      hatch = pattern(4, (c) => { c.fillStyle = dim; c.globalAlpha = 0.75; c.fillRect(0.5, 0, 0.5, 4); });
+      dotted = pattern(4.5, (c) => { c.fillStyle = dim; c.beginPath(); c.arc(2.25, 2.25, 0.6, 0, Math.PI * 2); c.fill(); });
+    };
+
+    const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+    // Two colours mixed, whatever form the page gives them in: the canvas reads each one back as #rrggbb.
+    const rgb = (c: string) => { ctx.fillStyle = '#000'; ctx.fillStyle = c; const h = String(ctx.fillStyle); const n = parseInt(h.slice(1, 7), 16); return h[0] === '#' ? [n >> 16, (n >> 8) & 255, n & 255] : null; };
+    const mix = (a: string, b: string, t: number) => {
+      const x = rgb(a), y = rgb(b);
+      return x && y ? `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})` : t < 0.5 ? a : b;
+    };
+    // Where the loop is at a moment: how far apart the pieces are (1 apart, 0 one), how far into
+    // post-quantum (0 to 1), the flash of the Merge, and which step is on.
+    const state = (t: number) => {
+      let apart = 1, pq = 0, flash = 0, step = 0;
+      let x = t;
+      if ((x -= T.two) < 0) return { apart, pq, flash, step };
+      if (x < T.close) return { apart: 1 - ease(x / T.close), pq, flash, step: x > T.close * 0.6 ? 1 : 0 };
+      x -= T.close; apart = 0; step = 1; flash = Math.max(0, 1 - x / 700);
+      if (x < T.one) return { apart, pq, flash, step };
+      x -= T.one; flash = 0; step = 2;
+      if (x < T.fill) return { apart, pq: ease(x / T.fill), flash, step };
+      x -= T.fill; pq = 1;
+      if (x < T.pq) return { apart, pq, flash, step };
+      x -= T.pq;
+      const k = ease(x / T.part);
+      return { apart: k, pq: 1 - k, flash, step: k > 0.5 ? 0 : 2 };
+    };
+
+    let yaw = 0.35, spin = 0, dragging: { x: number; moved: number } | null = null, clock = 0, last = 0;
+
+    const draw = (now: number) => {
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now;
+      if (!still.matches && !dragging) { clock = (clock + dt * 1000) % LOOP; yaw += (TURN + spin) * dt; spin *= Math.exp(-2.5 * dt); }
+      const s = still.matches ? stillState() : state(clock);
+      for (const [i, b] of steps.entries()) { const on = i === s.step ? 'true' : 'false'; if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2 + U * 0.1;
+      const gap = GAP * s.apart;
+      const pr = ([x, y, z]: V): P => [cx + (x - y) * C * U, cy + ((x + y) * SN - z) * U];
+      // The middle square, turned. The upper piece's corners sit `gap` above the middle, the lower one's below.
+      const sq = (z: number): V[] => [0, 1, 2, 3].map((k) => { const a = yaw + (k * Math.PI) / 2; return [R * Math.cos(a), R * Math.sin(a), z]; });
+      const zu = gap + (HL - HU) * 0.25, zl = -gap + (HL - HU) * 0.25; // keep the whole mark centred
+      const up = sq(zu), lo = sq(zl);
+      const top: V = [0, 0, zu + HU], bottom: V = [0, 0, zl - HL];
+      const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const dot = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const poly = (pts: V[]) => { const q = pts.map(pr); ctx.beginPath(); ctx.moveTo(...q[0]); for (const p of q.slice(1)) ctx.lineTo(...p); ctx.closePath(); };
+
+      const edge = mix(text, accent, s.pq);
+      // The pieces' own tones while they are two chains: the upper one dark, the lower one light.
+      const tone = (upper: boolean) => (s.apart > 0.001 ? (upper ? [INK, 0.9 * s.apart] : [text, 0.12 * s.apart]) : null) as [string, number] | null;
+
+      // One face: the page, a tone, the texture its light gives it (hatched facing left, dotted
+      // facing right), and its edges.
+      const face = (pts: V[], upper: boolean | null) => {
+        const n = cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]));
+        if (dot(n, E) <= 1e-6) return false;
+        poly(pts); ctx.fillStyle = bg; ctx.fill();
+        const t = upper === null ? null : tone(upper);
+        if (t) { ctx.fillStyle = t[0]; ctx.globalAlpha = t[1]; ctx.fill(); ctx.globalAlpha = 1; }
+        const facing = (n[0] - n[1]) * C; // its leaning on the screen: left or right
+        if (upper !== null) { ctx.globalAlpha = 1 - 0.55 * s.pq; ctx.fillStyle = (facing < 0 ? hatch : dotted) ?? dim; ctx.fill(); ctx.globalAlpha = 1; }
+        edges.push(pts);
+        return true;
+      };
+      const edges: V[][] = [];
+      // Back to front: the lower piece (its top, seen from above while the pieces are apart, then its
+      // sides), then the upper piece over it.
+      const lowerFaces = [0, 1, 2, 3].map((k) => [lo[(k + 1) % 4], lo[k], bottom]);
+      const upperFaces = [0, 1, 2, 3].map((k) => [up[k], up[(k + 1) % 4], top]);
+      if (gap > 0.001) face([...lo], null);
+      for (const f of lowerFaces) face(f, false);
+      for (const f of upperFaces) face(f, true);
+
+      // The outline: each piece's silhouette at 1.5px (one outline once they are one).
+      const hull = (pts: P[]) => {
+        const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const cr = (o: P, a: P, b: P) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+        const half = (l: P[]) => { const h: P[] = []; for (const q of l) { while (h.length >= 2 && cr(h[h.length - 2], h[h.length - 1], q) <= 1e-9) h.pop(); h.push(q); } return h.slice(0, -1); };
+        return [...half(p), ...half([...p].reverse())];
+      };
+      const outline = (pts: P[], grow = 1) => { const h = hull(pts); ctx.beginPath(); h.forEach(([x, y], i) => { const X = cx + (x - cx) * grow, Y = cy + (y - cy) * grow; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }); ctx.closePath(); };
+      const all = [...up, top, ...lo, bottom].map(pr);
+      const pieces = gap > 0.02 ? [[...up, top].map(pr), [...lo, bottom].map(pr)] : [all];
+
+      // Post-quantum: hash bits in grey squares over the mark, rehashed on a beat, rising from the foot as it fills.
+      if (s.pq > 0) {
+        ctx.save(); outline(all); ctx.clip();
+        const CELL = 3, STEP = 6, epoch = Math.floor(now / 2400);
+        const ys = Math.min(...all.map((p) => p[1])), ye = Math.max(...all.map((p) => p[1])), xs = Math.min(...all.map((p) => p[0])), xe = Math.max(...all.map((p) => p[0]));
+        const line = ye - (ye - ys) * Math.min(1, s.pq * 1.15); // the bits rise from the foot as it fills
+        ctx.fillStyle = dim;
+        for (let y = ys; y < ye; y += STEP) {
+          if (y < line) continue;
+          for (let x = xs; x < xe; x += STEP) {
+            const gx = Math.round(x / STEP), gy = Math.round(y / STEP);
+            if (!bit(gx, gy, epoch + ((gx >> 4) & 3))) continue;
+            ctx.globalAlpha = 0.5 * s.pq;
+            ctx.fillRect(Math.round(x), Math.round(y), CELL, CELL);
+          }
+        }
+        ctx.restore(); ctx.globalAlpha = 1;
+      }
+      // The edges, over the bits: 1px inside, 1.5px round each piece.
+      ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.lineJoin = 'round';
+      for (const f of edges) { poly(f); ctx.stroke(); }
+      for (const p of pieces) { outline(p); ctx.strokeStyle = edge; ctx.lineWidth = 1.5; ctx.stroke(); }
+
+      // The Merge's flash: a glow, and the new outline spreading out and fading.
+      if (s.flash > 0) {
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, U * 2.6);
+        g.addColorStop(0, text); g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g; ctx.globalAlpha = 0.28 * s.flash; ctx.fillRect(0, 0, W, H);
+        outline(all, 1 + (1 - s.flash) * 0.25); ctx.strokeStyle = text; ctx.lineWidth = 1.5; ctx.globalAlpha = s.flash; ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      // Post-quantum: every 2.4s two echoes of the outline leave it, in the accent.
+      if (s.pq > 0.5 && !still.matches) {
+        const ph = (now % 2400) / 2400;
+        for (let i = 0; i < 2; i++) {
+          const q = ph - i * 0.12;
+          if (q < 0 || q > 0.6) continue;
+          const k = q / 0.6;
+          outline(all, 1.04 + k * 0.32); ctx.strokeStyle = accent; ctx.lineWidth = 1; ctx.globalAlpha = (1 - k) * 0.7 * s.pq; ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+    };
+
+    // Under reduced motion: the step chosen, standing still.
+    let chosen = 2;
+    const stillState = () => [{ apart: 1, pq: 0, flash: 0, step: 0 }, { apart: 0, pq: 0, flash: 0, step: 1 }, { apart: 0, pq: 1, flash: 0, step: 2 }][chosen];
+
+    let visible = false, raf = 0;
+    const tick = (now: number) => { draw(now); raf = visible && !still.matches ? requestAnimationFrame(tick) : 0; };
+    const run = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const go = (i: number) => { chosen = i; clock = STARTS[i] + (i === 0 ? 0 : i === 1 ? T.close * 0.62 : T.fill * 0.5); if (still.matches) draw(performance.now()); else run(); };
+    steps.forEach((b, i) => b.addEventListener('click', () => go(i)));
+
+    // A drag turns the mark (and lets it spin on when let go); a click without a drag goes to the next step.
+    const xOf = (e: PointerEvent) => e.clientX;
+    canvas.addEventListener('pointerdown', (e) => { dragging = { x: xOf(e), moved: 0 }; canvas.setPointerCapture(e.pointerId); fig.classList.add('is-dragging'); });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = xOf(e) - dragging.x; dragging.x = xOf(e); dragging.moved += Math.abs(dx);
+      yaw += dx * 0.012; spin = Math.max(-6, Math.min(6, dx * 0.6));
+      if (still.matches) draw(performance.now());
+    });
+    const release = () => {
+      if (!dragging) return;
+      const click = dragging.moved < 4;
+      dragging = null; fig.classList.remove('is-dragging');
+      if (click) { const cur = still.matches ? chosen : state(clock).step; go((cur + 1) % 3); }
+    };
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
+
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { last = 0; run(); } }).observe(canvas);
+    new ResizeObserver(() => { layout(); if (!raf) draw(performance.now()); }).observe(canvas);
+    still.addEventListener('change', () => { if (visible) run(); });
+    layout();
+    draw(performance.now());
+  }
+</script>
