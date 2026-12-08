@@ -651,10 +651,38 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
     // The pointer. Over the hero, the stars near it move aside. A click presses the padlock and, once
     // the field is up, sends out a shockwave: echoes from the field, every threat thrown back.
     if (animated) {
-      const box = fig.querySelector<HTMLElement>('.hl-box')!;
       world.addEventListener('pointermove', (e) => { mouse = [e.clientX, e.clientY - world.getBoundingClientRect().top]; });
       world.addEventListener('pointerleave', () => { mouse = [-9999, -9999]; });
-      box.addEventListener('click', () => {
+      // A soft sci-fi shot, made on the spot (no file): a quick falling zap over a puff of noise, quiet.
+      let audio: AudioContext | null = null;
+      const zap = () => {
+        try {
+          audio ??= new AudioContext();
+          const ac = audio, t = ac.currentTime, out = ac.createGain();
+          out.gain.value = 0.07;
+          out.connect(ac.destination);
+          const tone = ac.createOscillator(), toneGain = ac.createGain(), lp = ac.createBiquadFilter();
+          tone.type = 'sawtooth';
+          tone.frequency.setValueAtTime(1500, t);
+          tone.frequency.exponentialRampToValueAtTime(110, t + 0.32);
+          lp.type = 'lowpass'; lp.frequency.setValueAtTime(4200, t); lp.frequency.exponentialRampToValueAtTime(500, t + 0.32);
+          toneGain.gain.setValueAtTime(0.0001, t);
+          toneGain.gain.exponentialRampToValueAtTime(1, t + 0.01);
+          toneGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+          tone.connect(lp).connect(toneGain).connect(out);
+          tone.start(t); tone.stop(t + 0.36);
+          const len = Math.floor(ac.sampleRate * 0.25), buf = ac.createBuffer(1, len, ac.sampleRate), ch = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
+          const noise = ac.createBufferSource(), bp = ac.createBiquadFilter(), noiseGain = ac.createGain();
+          noise.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.8; noiseGain.gain.value = 0.35;
+          noise.connect(bp).connect(noiseGain).connect(out);
+          noise.start(t);
+        } catch { /* no sound, no matter */ }
+      };
+      // A press anywhere on the hero fires, not only on the padlock: anywhere but a link, a button or a field.
+      world.addEventListener('click', (e) => {
+        if ((e.target as Element).closest('a, button, input, select, textarea, label, summary')) return;
+        if (stage() === '2') zap();
         fig.querySelector('.hl-press')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.95)', offset: 0.25 }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
         if (stage() !== '2') return;
         const far = SHOCK_REACH;
