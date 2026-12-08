@@ -1,8 +1,9 @@
 ---
 // Homepage "We've done this before": the chain that never stops, told with the Merge's own mascots.
 // Drawn in the isometric kit's camera (30 degrees, no perspective, light from the top left): each
-// block is a cube seen corner on, its face on the front (the side facing down-left), its right side
-// dotted and its top plain, with a 1.5px outline. The chain runs along the floor's diagonal, which
+// block is a cube seen corner on, drawn as the hero's padlock is: line art on the page's black, the
+// front (the side facing down-left) hatched with fine upright lines and carrying the face, the right
+// side dotted, the top plain, inner edges 1px and the outline 1.5px. It sits in the page's column. The chain runs along the floor's diagonal, which
 // is level on the screen, so the cubes move from left to right across the full width of the screen
 // at a steady pace, through two seams that stand still (upright planes across the track, seen
 // edge on as lines). Each block carries a small face drawn in square cells:
@@ -13,8 +14,8 @@
 //     panda, and from here there is one row;
 //   the post-quantum switch (the H1 2027 target), a dashed line in the accent, still ahead: each
 //     panda crosses it and comes out in the accent's pink-purple, its face shimmering like hash bits.
-// Behind the rows: before the Merge the band is split, dark above and light below; between the
-// seams the two run into each other, dark at the top to light at the foot; past the switch is a field of hash bits, as in the hero. A panda
+// Behind the rows there is only the page, and past the switch a field of hash bits in grey squares,
+// as in the hero. A panda
 // comes out of a flash at the Merge, and its edge pulses as it crosses the switch. The row moves at
 // 36px a second, and 60 from 1024px.
 // A block is cut at the second seam as it passes: the part that has crossed is already in the new
@@ -34,10 +35,10 @@ const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand furth
 </div>
 
 <style>
-  .chain-band { --s1: var(--s1n); --s2: var(--s2n); position: relative; width: 100%; height: clamp(220px, 28vw, 360px); border-block: 1px solid var(--line); background: var(--bg); overflow: hidden; }
+  .chain-band { --s1: var(--s1n); --s2: var(--s2n); position: relative; width: 100%; height: clamp(220px, 26vw, 340px); overflow: hidden; }
   @media (min-width: 640px) { .chain-band { --s1: var(--s1w); --s2: var(--s2w); } }
   /* The row fades out at both ends of the screen. */
-  .chain-band canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
+  .chain-band canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
   /* The labels: the Merge's at the top, to the right of its seam; the switch's at the foot, to the
      left of its seam, right-aligned. */
   .chain-label { position: absolute; display: grid; gap: 2px; margin: 0; max-width: none; font-size: 18px; line-height: 1.2; white-space: nowrap; }
@@ -81,18 +82,34 @@ const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand furth
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       // A cube's side: its height on screen (2A) is about a third of the band's.
-      A = Math.round(Math.min(46, Math.max(20, H * 0.15)));
-      pitch = Math.round(2 * A * C * 1.6);
+      A = Math.round(Math.min(54, Math.max(22, H * 0.17)));
+      pitch = Math.round(2 * A * C * 1.45);
       const cs = getComputedStyle(band), v = (n: string, d: string) => cs.getPropertyValue(n).trim() || d;
       text = v('--text', text); dim = v('--text-secondary', dim); bg = v('--bg', bg); accent = v('--accent', accent);
+      textures();
     };
 
     // What each part of the face is drawn in, by kind.
+    // Black is the page itself, solid, so it reads against the hatching; white is the text colour.
     const ink = (kind: Kind, ch: string) => {
-      if (kind === 'black') return ch === 'p' ? text : ch === 'N' ? dim : INK;
-      if (kind === 'white') return ch === 'p' || ch === 'N' ? INK : text;
+      if (kind === 'black') return ch === 'p' ? text : ch === 'N' ? dim : bg;
+      if (kind === 'white') return ch === 'p' || ch === 'N' ? bg : text;
       const light = kind === 'quantum' ? accent : text;
-      return ch === 'H' || ch === 'p' ? light : INK;
+      return ch === 'H' || ch === 'p' ? light : bg;
+    };
+
+    // The kit's textures, as canvas patterns: fine upright lines (the front) and a grid of dots (the
+    // right side), both in the secondary colour, as on the padlock.
+    let hatch: CanvasPattern | null = null, dotted: CanvasPattern | null = null, dottedQ: CanvasPattern | null = null;
+    const pattern = (w: number, paint: (c: CanvasRenderingContext2D) => void) => {
+      const t = document.createElement('canvas'); t.width = t.height = Math.round(w * dpr);
+      const c = t.getContext('2d')!; c.scale(dpr, dpr); paint(c);
+      const p = ctx.createPattern(t, 'repeat')!; p.setTransform(new DOMMatrix().scale(1 / dpr)); return p;
+    };
+    const textures = () => {
+      hatch = pattern(4, (c) => { c.fillStyle = dim; c.globalAlpha = 0.75; c.fillRect(0.5, 0, 0.5, 4); });
+      const dots = (col: string) => (c: CanvasRenderingContext2D) => { c.fillStyle = col; c.beginPath(); c.arc(2.25, 2.25, 0.6, 0, Math.PI * 2); c.fill(); };
+      dotted = pattern(4.5, dots(dim)); dottedQ = pattern(4.5, dots(accent));
     };
 
     const poly = (pts: P[]) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); };
@@ -103,8 +120,7 @@ const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand furth
     const cube = (ax: number, ay: number, n: number, kind: Kind, epoch: number, lift = 0) => {
       const h = A / 2;
       const at = (x: number, y: number, z: number): P => [ax + (x - y) * C, ay + (x + y) * SN - z - lift];
-      const edge = kind === 'quantum' ? accent : kind === 'panda' ? text : dim; // the bears' edges are grey
-      const tint = kind === 'quantum' ? accent : text;
+      const edge = kind === 'quantum' ? accent : text;
       if (lift > 0.5) {
         // Its shadow on the floor, while it is lifted.
         poly([[ax, ay - A * SN], [ax + A * C, ay], [ax, ay + A * SN], [ax - A * C, ay]]);
@@ -113,19 +129,11 @@ const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand furth
       const front: P[] = [at(-h, h, 0), at(h, h, 0), at(h, h, A), at(-h, h, A)];
       const right: P[] = [at(h, -h, 0), at(h, h, 0), at(h, h, A), at(h, -h, A)];
       const top: P[] = [at(-h, -h, A), at(h, -h, A), at(h, h, A), at(-h, h, A)];
-      // The top: the page, lightly tinted.
-      poly(top); ctx.fillStyle = bg; ctx.fill(); ctx.globalAlpha = 0.1; ctx.fillStyle = tint; ctx.fill(); ctx.globalAlpha = 1;
-      // The right side: the page, with a grid of dots in the face's colour.
-      poly(right); ctx.fillStyle = bg; ctx.fill(); ctx.globalAlpha = 0.06; ctx.fillStyle = tint; ctx.fill();
-      ctx.globalAlpha = 0.55; ctx.fillStyle = kind === 'quantum' ? accent : dim;
-      const dots = Math.max(3, Math.round(A / 6)), r = Math.max(0.8, A / 40);
-      for (let i = 1; i < dots; i++) for (let j = 1; j < dots; j++) {
-        const [x, y] = at(h, -h + (A * i) / dots, (A * j) / dots);
-        ctx.fillRect(x - r / 2, y - r / 2, r, r);
-      }
-      ctx.globalAlpha = 1;
-      // The front: the tile, then the face, its cells skewed with the side.
-      poly(front); ctx.fillStyle = bg; ctx.fill(); ctx.globalAlpha = 0.2; ctx.fillStyle = tint; ctx.fill(); ctx.globalAlpha = 1;
+      // The top: the page. The right side: the page, dotted. The front: the page, hatched; then the
+      // face, its cells skewed with the side.
+      poly(top); ctx.fillStyle = bg; ctx.fill();
+      poly(right); ctx.fill(); ctx.fillStyle = (kind === 'quantum' ? dottedQ : dotted) ?? dim; ctx.fill();
+      poly(front); ctx.fillStyle = bg; ctx.fill(); ctx.fillStyle = hatch ?? dim; ctx.fill();
       const c = A / 13, ox = (A - FW * c) / 2, oy = (A - FH * c) / 2;
       for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) {
         const ch = FACE[j][i];
@@ -213,40 +221,25 @@ const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand furth
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
 
-      // Behind the rows. Before the Merge: dark above, light below.
-      ctx.fillStyle = INK; ctx.globalAlpha = 0.55; ctx.fillRect(0, 0, x1, H / 2);
-      ctx.fillStyle = text; ctx.globalAlpha = 0.05; ctx.fillRect(0, H / 2, x1, H / 2);
-      // Between the seams the two are one: one tone running from the dark into the light, top to bottom.
-      const dk = ctx.createLinearGradient(0, 0, 0, H);
-      dk.addColorStop(0, INK); dk.addColorStop(1, 'transparent');
-      ctx.fillStyle = dk; ctx.globalAlpha = 0.55; ctx.fillRect(x1, 0, x2 - x1, H);
-      const lt = ctx.createLinearGradient(0, 0, 0, H);
-      lt.addColorStop(0, 'transparent'); lt.addColorStop(1, text);
-      ctx.fillStyle = lt; ctx.globalAlpha = 0.05; ctx.fillRect(x1, 0, x2 - x1, H);
-      // The floor: faint lines along both of its diagonals, as in the kit's drawings.
-      ctx.strokeStyle = text; ctx.lineWidth = 1; ctx.globalAlpha = 0.05;
-      ctx.beginPath();
-      const step = A * 2, k = Math.tan(Math.PI / 6);
-      for (let x = -H / k; x < W + H / k; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x + H / k, H); ctx.moveTo(x, H); ctx.lineTo(x + H / k, 0); }
-      ctx.stroke(); ctx.globalAlpha = 1;
-      // Past the switch: a field of hash bits, in blocks of 16 columns, each hashed again in its turn.
-      const CELL = 4, STEP = 10;
-      ctx.fillStyle = accent;
+      // Past the switch: a field of hash bits in grey squares, as in the hero, in blocks of 16
+      // columns, each hashed again in its turn.
+      const CELL = 3, STEP = 6;
+      ctx.fillStyle = dim;
       for (let gx = 0; x2 + 14 + gx * STEP < W; gx++) {
         const e = Math.floor(epoch + (gx >> 4) * 0.37);
         const fade = Math.min(1, (gx * STEP) / 160);
         for (let gy = 0; gy * STEP + 6 < H; gy++) {
           if (!bit(gx, gy, e)) continue;
-          ctx.globalAlpha = 0.14 * fade;
+          ctx.globalAlpha = 0.45 * fade;
           ctx.fillRect(Math.round(x2 + 14 + gx * STEP), 6 + gy * STEP, CELL, CELL);
         }
       }
       ctx.globalAlpha = 1;
 
       const g1 = still.matches ? 0 : beat(x1, travelled), g2 = still.matches ? 0 : beat(x2, travelled);
-      link(0, x1, dim, 0.7, -1, x1, floor); link(0, x1, text, 0.7, 1, x1, floor);
-      link(x1, x2, text, 1, 0, x1, floor); link(x2, W, accent, 1, 0, x1, floor);
-      seam(x1, text, false, g1, floor);
+      link(0, x1, dim, 0.8, -1, x1, floor); link(0, x1, dim, 0.8, 1, x1, floor);
+      link(x1, x2, dim, 1, 0, x1, floor); link(x2, W, accent, 0.8, 0, x1, floor);
+      seam(x1, dim, false, g1, floor);
       seam(x2, accent, true, g2, floor);
 
       const shift = ((travelled % pitch) + pitch) % pitch, first = Math.floor(travelled / pitch);
@@ -271,7 +264,7 @@ const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand furth
           if (made > 0) {
             const glow = ctx.createRadialGradient(xc, cy, 0, xc, cy, A * 2.4);
             glow.addColorStop(0, text); glow.addColorStop(1, 'transparent');
-            ctx.fillStyle = glow; ctx.globalAlpha = 0.35 * made;
+            ctx.fillStyle = glow; ctx.globalAlpha = 0.2 * made;
             ctx.fillRect(xc - A * 2.4, cy - A * 2.4, A * 4.8, A * 4.8);
             ctx.globalAlpha = 1;
           }
