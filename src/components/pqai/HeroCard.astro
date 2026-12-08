@@ -1,0 +1,41 @@
+---
+// The card in a tall page header: a mono label, a name, a date as a calendar leaf in the card's top
+// right corner, and one link that the whole card is the target of. On the plan it is "Next up"; on
+// the updates, the latest announcement.
+import { icon } from '../../lib/icons';
+interface Props { label: string; name: string; leafTop: string; leafBottom: string; href: string; link: string; external?: boolean; class?: string }
+const { label, name, leafTop, leafBottom, href, link, external = false, class: cls } = Astro.props;
+---
+<div class:list={['hc', cls]}>
+  <p class="pq-label">{label}</p>
+  <p class="hc-name font-serif">{name}</p>
+  <p class="hc-cal"><span class="hc-cal-m font-mono">{leafTop}</span> <span class="hc-cal-y font-serif">{leafBottom}</span></p>
+  <p class="hc-foot"><a href={href} class="pq-link" target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}><span>{link}</span><Fragment set:html={icon(external ? 'arrow-up-right' : 'arrow-right', { size: 16, class: 'hc-go' })} /></a></p>
+</div>
+
+<style>
+  .hc { --bg: var(--card); position: relative; padding: 14px 16px; background: var(--bg); border: 1px solid var(--line); transition: transform 150ms ease-out, background-color 150ms ease-out; }
+  .hc p { margin: 0; max-width: none; }
+  /* Under the pointer: its fill a step lighter and the card a little larger; smaller when pressed. */
+  @media (hover: hover) and (pointer: fine) { .hc:hover { --bg: color-mix(in srgb, var(--text) 4%, var(--card)); transform: scale(1.02); } }
+  .hc:active { transform: scale(0.98); }
+  @media (prefers-reduced-motion: reduce) { .hc { transition: none; } .hc:is(:hover, :active) { transform: none; } }
+  /* The name: on one line from 768px. The label keeps clear of the leaf, and from 768px the name does. */
+  .hc .hc-name { margin-top: 8px; font-size: var(--fs-h3); line-height: 1.2; }
+  @media (min-width: 768px) { .hc-name { white-space: nowrap; } }
+  .hc > .pq-label { padding-right: 76px; }
+  @media (min-width: 768px) { .hc-name { padding-right: 76px; } }
+  /* Below 768px the name runs to the card's far edge: only where it is level with the leaf's foot
+     (its first line) does it stop short, round a small float in the corner. */
+  @media (max-width: 767px) { .hc-name::before { content: ''; float: right; width: 52px; height: 14px; } }
+  /* The date as a calendar leaf in the card's very top right corner: mono on a lighter band, then
+     the year under it. */
+  .hc .hc-cal { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; align-items: center; min-width: 56px; text-align: center; }
+  .hc-cal-m { padding: 4px 8px 3px; align-self: stretch; background: color-mix(in srgb, var(--text) 14%, var(--bg)); font-size: 13px; font-weight: 500; letter-spacing: var(--ls-mono-label); line-height: 1.25; text-transform: uppercase; white-space: nowrap; }
+  .hc-cal-y { padding: 5px 8px 6px; font-size: 16px; line-height: 1; }
+  /* The link is only as tall as its text, and the whole card is its target. */
+  .hc .hc-foot { margin-top: 6px; }
+  .hc-foot :global(.pq-link) { min-height: 0; }
+  .hc-foot :global(.pq-link)::after { content: ''; position: absolute; inset: 0; }
+  .hc-foot :global(.hc-go) { flex: none; margin-left: 8px; }
+</style>
