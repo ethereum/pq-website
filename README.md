@@ -95,7 +95,7 @@ theme and no theme switch.
 | `--text-secondary` | `#9a9590` |
 | `--line` | `#302e2b` |
 | `--dot` | `#232120` |
-| `--accent` | `#FF4A1C` |
+| `--accent` | `#D587EA` |
 
 ### Fonts
 
