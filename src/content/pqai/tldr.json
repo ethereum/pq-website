@@ -21,8 +21,8 @@
     "id": "target",
     "order": 2,
     "heading": "The target",
-    "statement": "December 2027 is the target.",
-    "text": "PQAI #0 reports that Justin Drake put forward December 2028 at Devcon, and that a timeline review is planned for January 2027. The new target is a year earlier. No fork has a date.",
+    "statement": "H1 2027 is the target.",
+    "text": "PQAI #0 reports that Justin Drake put forward December 2028 at Devcon, and that a timeline review is planned for January 2027. The new target is earlier. No fork has a date.",
     "linkLabel": "The roadmap",
     "href": "/roadmap/",
     "ref": "pqai0"
@@ -33,7 +33,7 @@
     "heading": "What comes next",
     "statement": "Nine things still need proof, starting with what the network can carry.",
     "text": "Each one is open work in public calls, specifications and repositories.",
-    "linkLabel": "What has to be proven",
+    "linkLabel": "What has to be done",
     "href": "/roadmap/#gates"
   }
 ]
