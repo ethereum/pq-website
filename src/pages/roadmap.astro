@@ -143,7 +143,9 @@ const sections = [
      and last 72px. The heading and its text stay on the page's own dots. The script measures where
      the graph is in the section (--lit-top, --lit-h) and where a row of the page's dots falls there
      (--dots-y), so the bright dots sit on the dots already there. Until it has run, nothing is lit. */
-  #gates { position: relative; isolation: isolate; }
+  /* The section is its own stacking context (for the dots, behind its content); it sits above the
+     sections after it, so the gate details (fixed, inside it) are over whatever scrolls under them. */
+  #gates { position: relative; isolation: isolate; z-index: 2; }
   #gates::before {
     content: ''; position: absolute; left: 0; right: 0; top: var(--lit-top, 0px); height: var(--lit-h, 0px); z-index: -1; pointer-events: none;
     background-image: radial-gradient(circle, color-mix(in srgb, var(--text) 34%, var(--bg)) 1px, transparent 1px);
