@@ -18,11 +18,12 @@ import map from '@carbon/icons/svg/32/map.svg?raw';
 import roadmap from '@carbon/icons/svg/32/roadmap.svg?raw';
 import search from '@carbon/icons/svg/32/search.svg?raw';
 import table from '@carbon/icons/svg/32/table.svg?raw';
+import task from '@carbon/icons/svg/32/task.svg?raw';
 import video from '@carbon/icons/svg/32/video.svg?raw';
 
 const ICONS = {
   'arrow-right': arrowRight, 'arrow-up-right': arrowUpRight, book, calendar, 'chevron-down': chevronDown, cube, email, github, help, link, list, locked, map, roadmap,
-  search, table, video,
+  search, table, task, video,
 } as const;
 export type IconName = keyof typeof ICONS;
 
