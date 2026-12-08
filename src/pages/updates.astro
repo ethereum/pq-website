@@ -1,102 +1,67 @@
 ---
 import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
-import SectionBar from '../components/SectionBar.astro';
-import ClaimKey from '../components/pqai/ClaimKey.astro';
-import DensityStrip from '../components/pqai/DensityStrip.astro';
-import ChronoList from '../components/pqai/ChronoList.astro';
-import Positions from '../components/pqai/Positions.astro';
-import Settle from '../components/pqai/Settle.astro';
+import HeroCard from '../components/pqai/HeroCard.astro';
+import UpdatesFeed from '../components/pqai/UpdatesFeed.astro';
+import HashField from '../components/pqai/HashField.astro';
 import { pqai, fmtDate } from '../lib/pqai';
-import BriefChip from '../components/pqai/BriefChip.astro';
 import { announcements } from '../lib/announcements';
+import { feedPosts } from '../lib/feeds';
 
 const { chronology } = await pqai();
 // The PQAI series is published on the EF blog. Read from its feed at build time (src/lib/announcements.ts).
-const posts = await announcements();
-const past = chronology.filter((c) => !c.data.future);
-const late = past.filter((c) => c.data.date >= '2026-11-03').length;
-const sections = [
-  ...(posts.length ? [{ id: 'posts', label: 'Announcements' }] : []),
-  { id: 'record', label: 'The record' },
-  { id: 'debate', label: 'Trade-offs being worked through' },
-];
+// The header's card is the latest post: its name is the record's own title for it where there is one
+// ("PQAI #1: Keccak-256 as the one hash"), the post's own title otherwise, and the card links out to the post.
+const [latest] = await announcements();
+const latestName = latest
+  ? (latest.n !== null && chronology.find((c) => c.data.title.startsWith(`PQAI #${latest.n}:`))?.data.title) || latest.title
+  : 'PQAI';
+const [day, month, year] = latest ? fmtDate(latest.date).split(' ') : [];
 ---
 
 <MissionLayout
   title="Updates | Mission PQAI | pq.ethereum.org"
-  description="Official PQAI announcements from the Ethereum Foundation blog, what has happened in post-quantum Ethereum since 7 September 2026, entry by entry, and the trade-offs being worked through."
+  description="What has happened in post-quantum Ethereum since 7 September 2026, entry by entry: announcements, research and ecosystem decisions."
   activeNav="updates"
-  sections={sections}
 >
-  <PageHeader page="updates">
-    {!posts.length && <p class="font-body text-body text-text-secondary mt-5 measure">The first PQAI post will appear on the <a href="https://blog.ethereum.org" target="_blank" rel="noopener" class="underline underline-offset-4">Ethereum Foundation blog</a>, and this page will list it.</p>}
+  <!-- The header, tall, as on the plan: the title and the statement, then the latest announcement on a card. -->
+  <PageHeader page="updates" tall>
+    {!latest && <p class="font-body text-body text-text-secondary mt-5 measure">The first PQAI post will appear on the <a href="https://blog.ethereum.org" target="_blank" rel="noopener" class="underline underline-offset-4">Ethereum Foundation blog</a>, and this page will list it.</p>}
+    {latest && <HeroCard slot="wide" class="up-latest" label="Latest announcement" name={latestName} leafTop={`${day} ${month}`} leafBottom={year} href={latest.url} link="Read the post" external />}
   </PageHeader>
 
-  <SectionBar sections={sections} />
-
-  <!-- Official announcements: shown once the first post exists; until then, a note under the page lead. -->
-  {posts.length > 0 && (
-  <section class="sec" id="posts" aria-labelledby="h-posts" data-page="plain">
-    <div class="wrap">
-      <h2 id="h-posts" class="font-serif text-h2 text-balance sp-head fade-in">Announcements</h2>
-      <ol class="list-none border-t border-text">
-        {posts.map((p) => (
-          <li class="border-b border-line fade-in">
-            <a href={p.url} target="_blank" rel="noopener" class="grid grid-cols-[40px_minmax(0,1fr)] md:grid-cols-[120px_minmax(0,1fr)_auto] gap-x-3 md:gap-x-4 gap-y-1 items-baseline py-4 no-underline group">
-              <span class="font-mono text-mono-label font-medium uppercase">{p.n !== null ? `#${p.n}` : 'PQAI'}</span>
-              <span class="font-body text-body font-medium group-hover:underline underline-offset-4"><span data-work-title>{p.title}</span><span aria-hidden="true"> &nearr;</span></span>
-              <span class="font-mono text-mono-label uppercase text-text-secondary col-start-2 md:col-start-auto">{fmtDate(p.date)}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-      <p class="font-body text-small text-text-secondary mt-6 measure fade-in">The series name comes from pqai, a term coined by Ethlabs. <BriefChip id="pqai0" /> <BriefChip id="pqai27" /></p>
-    </div>
-  </section>
-  )}
-
-  <!-- THE RECORD -->
+  <!-- THE RECORD: straight under the header, as a feed with its filters and pages. -->
   <section class="sec" id="record" aria-labelledby="h-record" data-page="plain">
     <div class="wrap">
-      <div class="sp-head fade-in">
-        <h2 id="h-record" class="font-serif text-h2 text-balance mb-6">The record</h2>
-        <p class="font-body text-body measure">From a published target, through Cambridge and Devcon, to a crowded November. A mark on each entry shows what kind of claim it is.</p>
-      </div>
-
-      <details class="pq-disclosure mb-8 fade-in">
-        <summary class="font-mono text-mono-label font-medium uppercase">How to read this</summary>
-        <div class="mt-4"><ClaimKey /></div>
-      </details>
-      <DensityStrip caption={`Drawn to scale. ${late} of the ${past.length} entries so far fall on or after Devcon, 3 November.`} />
-      <!-- Newest first by default; the button flips the list in place. -->
-      <div class="flex justify-end mb-3 fade-in"><button type="button" class="pq-btn quiet" id="recordOrder" aria-pressed="false" aria-controls="record-list">Show oldest first</button></div>
-      <div id="record-list"><ChronoList entries={[...chronology].reverse()} anchors /></div>
+      <h2 id="h-record" class="sr-only">All updates</h2>
+      <UpdatesFeed entries={[...chronology].reverse()} posts={await feedPosts()} />
     </div>
   </section>
 
-  <!-- TRADE-OFFS -->
-  <section class="sec" id="debate" aria-labelledby="h-debate">
-    <div class="wrap">
-      <div class="sp-head fade-in">
-        <h2 id="h-debate" class="font-serif text-h2 text-balance mb-6">Trade-offs being worked through</h2>
-        <p class="font-body text-body measure">People working on the transition agree on the goal and are working through the sequencing and the risks. The five attributed views below appear in the order they were published.</p>
+  <!-- CLOSING ACTION: as the other pages close. -->
+  <section class="sec" id="next" aria-labelledby="h-next">
+    <div class="wrap fade-in">
+      <div class="cta-banner">
+        <HashField fill />
+        <h2 id="h-next" class="font-serif text-h2 mb-8">Find what this means for you</h2>
+        <div class="up-cta">
+          <a href="/for-you/" class="pq-btn lg accent">What to do</a>
+          <a href="/roadmap/" class="pq-btn lg">The plan</a>
+          <a href="/transition/" class="pq-btn lg">Transition</a>
+        </div>
       </div>
-      <Positions />
-      <Settle title="What would settle parts of it" />
     </div>
   </section>
 
-  <script>
-    // The record: newest first. "Show oldest first" is a toggle button (aria-pressed) that reverses it.
-    const btn = document.getElementById('recordOrder');
-    const list = document.querySelector('#record-list > ol');
-    btn?.addEventListener('click', () => {
-      if (!list) return;
-      [...list.children].reverse().forEach((li) => list.appendChild(li));
-      const oldest = btn.getAttribute('aria-pressed') !== 'true';
-      btn.setAttribute('aria-pressed', String(oldest));
-      list.setAttribute('data-order', oldest ? 'oldest' : 'newest');
-    });
-  </script>
+  <style is:global>
+    /* The latest announcement's card in the header: as wide as its content, under the statement. */
+    .up-latest { width: fit-content; max-width: 100%; margin-top: 40px; }
+    @media (min-width: 768px) { .up-latest { margin-top: 56px; } }
+    /* The feed starts close under the header. */
+    #record { padding-top: clamp(40px, 5vw, 64px); }
+    /* The closing buttons: side by side from 480px; below, each a full row. */
+    .up-cta { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+    .up-cta .pq-btn { flex: 1 1 100%; justify-content: center; }
+    @media (min-width: 480px) { .up-cta { gap: 16px; } .up-cta .pq-btn { flex: none; } }
+  </style>
 </MissionLayout>
