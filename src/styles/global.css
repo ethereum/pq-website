@@ -451,6 +451,9 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 .cta-banner > .hash-field { --fade: linear-gradient(to right, #000 0%, transparent 40%, transparent 60%, #000 100%); -webkit-mask-image: var(--fade); mask-image: var(--fade); }
 .cta-banner > h2 { text-wrap: balance; }
 .cta-banner > div { justify-content: center; }
+/* On a phone the banner runs to both edges of the screen, past the page gutters, and is half as tall
+   again; its heading and buttons keep their width. */
+@media (max-width: 639px) { .cta-banner { margin-inline: calc(-1 * var(--gutter)); padding: 112px calc(var(--gutter) + 20px); } }
 
 /* Larger outlined/solid button for page calls to action */
 .pq-btn.lg { padding: 12px 20px; }
