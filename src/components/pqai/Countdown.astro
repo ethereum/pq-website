@@ -1,10 +1,12 @@
 ---
 // The countdown (the site's second version; SHOW_COUNTDOWN in src/config/site.ts turns it on): a
 // small panel fixed at the bottom right of every page, counting down to the target in days, hours,
-// minutes and seconds, with what is happening next under it on hover. It sits in the right gutter, 40px from
+// minutes and seconds, with its title ("Deadline") over it and the next milestone under it while it
+// is open (under the pointer, or tapped on a touch screen). It sits in the right gutter, 40px from
 // the content where the gutter is wide enough to hold it, and 16px from the screen's edge where it
 // is not. On the homepage it shows once the hero has scrolled out of view; elsewhere, at once.
-// Under the pointer it grows to show what is up next, as a link.
+// Under the pointer it grows to show its title and the next milestone, as a link; on a touch screen
+// a tap opens it and a tap anywhere else closes it.
 import { ordered, BUILD_TODAY } from '../../lib/pqai';
 
 /** The moment counted down to: 15 December 2027, 00:00 UTC. */
@@ -19,13 +21,14 @@ const next = (await ordered('dates'))
 const UNITS = [['d', 'Days'], ['h', 'Hrs'], ['m', 'Min'], ['s', 'Sec']] as const;
 ---
 <aside class="cd" data-countdown={TARGET} aria-label="Countdown to the target, 15 December 2027">
+  <div class="cd-fold cd-title"><div class="cd-fold-in"><p class="cd-k">Deadline</p></div></div>
   <div class="cd-t">
     {UNITS.map(([u, name]) => <span class="cd-u"><b class="font-serif" data-cd={u}>--</b><span>{name}</span></span>)}
   </div>
   {next && (
-    <div class="cd-next">
-      <div class="cd-next-in">
-        <p class="cd-k cd-next-k">Up next</p>
+    <div class="cd-fold cd-next">
+      <div class="cd-fold-in">
+        <p class="cd-k cd-next-k">Next milestone</p>
         <a href="/roadmap/#dates" class="pq-link cd-what"><span>{next.label}, {next.when}</span></a>
       </div>
     </div>
@@ -48,19 +51,26 @@ const UNITS = [['d', 'Days'], ['h', 'Hrs'], ['m', 'Min'], ['s', 'Sec']] as const
   .cd p { margin: 0; max-width: none; }
   .cd-k { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.1em; line-height: 1.4; text-transform: uppercase; color: var(--text-secondary); }
   .cd-t { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; }
-  .cd-u { display: grid; gap: 2px; }
+  /* Each unit's name is centred under its digits. */
+  .cd-u { display: grid; gap: 2px; justify-items: center; text-align: center; }
   .cd-u b { font-size: 20px; font-weight: 900; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
   .cd-u span { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 9px; font-weight: 500; letter-spacing: 0.1em; line-height: 1.3; text-transform: uppercase; color: var(--text-secondary); }
-  /* What is up next: closed at rest. Under the pointer, or with the keyboard's focus on its link, the
-     panel grows by its height, over 150ms with an ease-out, and shows it: the label "Up next" over a link, in the accent, to
-     what is scheduled next on /roadmap/. */
-  .cd-next { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 150ms ease-out; }
-  .cd-next-in { min-height: 0; overflow: hidden; opacity: 0; transition: opacity 150ms ease-out; }
-  .cd:is(:hover, :focus-within) .cd-next { grid-template-rows: 1fr; }
-  .cd:is(:hover, :focus-within) .cd-next-in { opacity: 1; }
-  .cd-next-k { margin-top: 10px !important; padding-top: 10px; border-top: 1px solid var(--line); }
-  .cd-what { min-height: 0; margin-top: 3px; font-size: 13px; line-height: 1.35; }
-  @media (prefers-reduced-motion: reduce) { .cd, .cd-next, .cd-next-in { transition: none; } .cd { transform: none; } }
+  /* The title over the digits and the next milestone under them: closed at rest. Open (under the
+     pointer, with the keyboard's focus on its link, or tapped: [data-open], set by the script), the
+     panel grows by their heights, over 150ms with an ease-out, and shows them: "Deadline" above, and
+     the label "Next milestone" over a link, in the accent, to what is scheduled next on /roadmap/. */
+  .cd-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 150ms ease-out; }
+  .cd-fold-in { min-height: 0; overflow: hidden; opacity: 0; transition: opacity 150ms ease-out; }
+  .cd:is(:focus-within, [data-open]) .cd-fold { grid-template-rows: 1fr; }
+  .cd:is(:focus-within, [data-open]) .cd-fold-in { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    .cd:hover .cd-fold { grid-template-rows: 1fr; }
+    .cd:hover .cd-fold-in { opacity: 1; }
+  }
+  .cd-title .cd-k { padding-bottom: 8px; text-align: center; }
+  .cd-next-k { margin-top: 10px !important; padding-top: 10px; border-top: 1px solid var(--line); text-align: center; }
+  .cd-what { display: flex; justify-content: center; text-align: center; min-height: 0; margin-top: 3px; font-size: 13px; line-height: 1.35; }
+  @media (prefers-reduced-motion: reduce) { .cd, .cd-fold, .cd-fold-in { transition: none; } .cd { transform: none; } }
   @media print { .cd { display: none; } }
 </style>
 
@@ -83,5 +93,10 @@ const UNITS = [['d', 'Days'], ['h', 'Hrs'], ['m', 'Min'], ['s', 'Sec']] as const
     const hero = document.querySelector('#main-content > .hero');
     if (hero) new IntersectionObserver(([e]) => cd.toggleAttribute('data-show', !e.isIntersecting)).observe(hero);
     else cd.setAttribute('data-show', '');
+    // On a touch screen a tap opens it (its title and the next milestone); a tap anywhere else closes it.
+    document.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      cd.toggleAttribute('data-open', cd.contains(e.target as Node));
+    });
   }
 </script>
