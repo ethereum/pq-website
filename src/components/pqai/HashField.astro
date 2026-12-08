@@ -4,8 +4,9 @@
 // grid, on or off, in blocks of 16 by 16: a block is 256 bits, one Keccak-256 digest. Every 4.8s
 // each block is hashed again, spreading from the right edge, and the bits that flipped flash:
 // timed to the swell, as the field reaches its brightest.
-// The fade to the left is in the bits themselves: the further left, the fewer are on. From 1024px
-// only (below, the header's text runs the full width). Decoration: hidden from screen readers,
+// The fade to the left is in the bits themselves: the further left, the fewer are on. Half the
+// header's width from 1024px; 44% from 640px and 36% on a phone, where the header's text is set
+// narrower to make room. Decoration: hidden from screen readers,
 // still under reduced motion.
 // `fill`: the field covers the whole of its (positioned) parent at every width, with the bits as
 // dense on the left as on the right, and each rehash runs in from both side edges towards the
@@ -16,10 +17,9 @@ const { fill = false } = Astro.props;
 <canvas class:list={['hash-field', { 'hash-field-fill': fill }]} data-even={fill ? '' : undefined} aria-hidden="true"></canvas>
 
 <style>
-  .hash-field { display: none; }
-  @media (min-width: 1024px) {
-    .hash-field { display: block; position: absolute; top: 0; right: 0; width: 50%; height: 100%; pointer-events: none; color: var(--text); animation: hash-field-swell 2.4s ease-in-out infinite alternate; }
-  }
+  .hash-field { display: block; position: absolute; top: 0; right: 0; width: 36%; height: 100%; pointer-events: none; color: var(--text); animation: hash-field-swell 2.4s ease-in-out infinite alternate; }
+  @media (min-width: 640px) { .hash-field { width: 44%; } }
+  @media (min-width: 1024px) { .hash-field { width: 50%; } }
   .hash-field.hash-field-fill { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--text); animation: hash-field-swell 2.4s ease-in-out infinite alternate; }
   /* The bits swell and fade, as the homepage's do. */
   @keyframes hash-field-swell { from { opacity: 0.4; } to { opacity: 1; } }
