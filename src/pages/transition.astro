@@ -363,7 +363,14 @@ const sections = [
   /* Its arrow points down, to the card below: the right arrow, turned. */
   .tr-plan-down { flex: none; transform: rotate(90deg); }
   /* Below 640px, where nothing hovers, the label is always shown in the card's top right corner. */
-  @media (max-width: 639px) { .tr-plan-more { display: inline-flex; align-items: center; gap: 4px; position: absolute; top: 16px; right: 20px; color: var(--text-secondary); } }
+  @media (max-width: 639px) { .tr-plan-more { display: inline-flex; align-items: center; gap: 4px; position: absolute; top: 16px; right: 16px; color: var(--text-secondary); } }
+  /* On a phone the summary cards have 16px of padding at the top and the sides and 20px at the foot,
+     and the layer cards 16px all round. */
+  @media (max-width: 639px) {
+    .tr-plans li { padding: 16px 16px 20px; }
+    #layers .lyr-sum { padding: 16px; }
+    #layers .lyr-inner { margin-inline: 16px; }
+  }
   @media (min-width: 1024px) {
     .tr-plan-more { display: inline-flex; align-items: center; gap: 4px; position: absolute; top: 20px; right: 24px; color: var(--text); opacity: 0; transition: opacity 150ms ease-out; }
     .tr-plans-a li:has(h3 a:focus-visible) .tr-plan-more { opacity: 1; }
@@ -383,6 +390,8 @@ const sections = [
      after the lane's starts at a dashed line, as "Still to prove" does, with its heading and its
      marks 14px in from it. A mark stands on the first line of a brief that runs to two. */
   #map .ln h3 { font-size: var(--fs-lead); line-height: 1.3; }
+  /* Stacked (below 900px), a lane's name is a step larger: it heads its own block. */
+  @media (max-width: 899px) { #map .ln h3 { font-size: var(--fs-h3); line-height: var(--lh-h3); } }
   #map .node { align-items: flex-start; }
   #map .node :is(.claim-mark, svg) { flex: none; margin-top: calc((var(--fs-mono-data) * var(--lh-mono-data) - 11px) / 2); }
   @media (min-width: 900px) {
