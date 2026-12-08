@@ -1,5 +1,5 @@
 ---
-// The target block on /roadmap/ (PQAI #0), led by its dates. The Dec 2027 target is the section's
+// The target block on /roadmap/ (PQAI #0), led by its dates. The H1 2027 target is the section's
 // headline: the date at the display size and its text under it. The timeline review sits beside it
 // from 1024px, on a card: the label "Next up" with its date as a calendar leaf
 // in its top right corner, then its name and a link to the updates (the whole card is the link's target). Stacked below 1024px. Each date is its dates.json entry's (the one with a `hero` field), as on the homepage.
@@ -13,9 +13,11 @@ const DATE_OF: Record<string, (d: (typeof dates)[number]) => boolean> = {
   review: (d) => d.id === 'date-5',
 };
 const facts = (await ordered('target')).map((f) => {
-  const iso = dates.find((d) => DATE_OF[f.id]?.(d))?.data.hero?.date;
+  const hero = dates.find((d) => DATE_OF[f.id]?.(d))?.data.hero;
+  const iso = hero?.date;
   if (!iso) throw new Error(`dates.json: no entry with a \`hero\` date for the target fact "${f.id}"`);
-  const date = monthYear(iso);
+  // The target is a half-year, not a month: it is shown as written ("H1 2027").
+  const date = f.id === 'target' ? hero!.when : monthYear(iso);
   // The text does not open by repeating the date set above it.
   const text = f.data.text.startsWith(`${date}. `) ? f.data.text.slice(date.length + 2) : f.data.text;
   return { ...f.data, date, text };

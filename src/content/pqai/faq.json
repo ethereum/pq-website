@@ -15,7 +15,7 @@
     "id": "target-date",
     "order": 2,
     "question": "Is there a target date?",
-    "answer": "The target is December 2027. At Devcon, Justin Drake put forward December 2028, and the new target is a year earlier. A timeline review is planned for January 2027. PQAI #0, on the EF blog, reports the Devcon target and the review. Earlier, the EF Protocol priorities of 7 September 2026 set December 2029 for quantum resistance across execution, consensus and data. No fork on the roadmap has a date.",
+    "answer": "The target is H1 2027. At Devcon, Justin Drake put forward December 2028, and the new target is earlier. A timeline review is planned for January 2027. PQAI #0, on the EF blog, reports the Devcon target and the review. Earlier, the EF Protocol priorities of 7 September 2026 set December 2029 for quantum resistance across execution, consensus and data. No fork on the roadmap has a date.",
     "refs": [
       "pqai0",
       "priorities"
@@ -46,6 +46,6 @@
     "id": "contribute",
     "order": 6,
     "question": "How can I follow the work or contribute?",
-    "answer": "<a href=\"/roadmap/#gates\">What has to be proven</a> lists what must be shown next and links each item to its specification, call or repository. The breakout calls are public, including the next transaction-signature call, with agendas on ethereum/pm."
+    "answer": "<a href=\"/roadmap/#gates\">What has to be done</a> lists what must be shown next and links each item to its specification, call or repository. The breakout calls are public, including the next transaction-signature call, with agendas on ethereum/pm."
   }
 ]

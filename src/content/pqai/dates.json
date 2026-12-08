@@ -56,7 +56,7 @@
     "when": "23 Nov 2026",
     "state": "Done",
     "claim": "target",
-    "text": "PQAI #0: at Devcon, Justin Drake put forward December 2028 as a target. The target is now December 2027.",
+    "text": "PQAI #0: at Devcon, Justin Drake put forward December 2028 as a target. The target is now H1 2027.",
     "ref": "pqai0",
     "hero": {
       "date": "2026-11-23",
@@ -121,15 +121,15 @@
   {
     "id": "date-12",
     "order": 10,
-    "when": "Dec 2027",
+    "when": "H1 2027",
     "state": "Target",
     "claim": "target",
-    "text": "The new target, a year earlier than the December 2028 put forward at Devcon.",
+    "text": "The new target, earlier than the December 2028 put forward at Devcon.",
     "key": "Target",
     "ref": "pqai0",
     "hero": {
-      "date": "2027-12-01",
-      "when": "Dec 2027",
+      "date": "2027-06-30",
+      "when": "H1 2027",
       "label": "Target"
     }
   }

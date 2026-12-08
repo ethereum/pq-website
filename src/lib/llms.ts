@@ -21,11 +21,11 @@ async function pageSummaries() {
   const faqCount = (await ordered('faq')).length + faqCategories.reduce((n, c) => n + c.questions.length, 0);
   const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four'];
   return {
-    transition: 'Why the cryptography has to change, layer by layer: overview, the four things that change (accounts, validators, data, code), what it will cost, and where the work stands',
+    transition: 'Why the cryptography has to change, layer by layer: overview, the four things that change (accounts, validators, data, code), and where the work stands',
     learn: 'How each piece works, with interactive figures. Drafts under review: EIP-8141 Frame transactions (https://pq.ethereum.org/learn/frame-transactions/) and leanVM, a proof system built from zero (https://pq.ethereum.org/learn/leanvm/). An explainer on hash-based signatures is coming.',
     faq: `Plain answers on quantum risk and AI-era security, ${words[faqCount] ?? faqCount} in all`,
-    roadmap: "The December 2027 target, upcoming dates, the fork sequence, and what has to be proven (gates G1 to G9)",
-    updates: 'Official announcements, listed from the Ethereum Foundation blog, and the record of decisions since 7 September 2026, with the trade-offs being worked through',
+    roadmap: "The H1 2027 target, upcoming dates, the fork sequence, and what has to be done (gates G1 to G9)",
+    updates: 'Official announcements, listed from the Ethereum Foundation blog, and the record of decisions since 7 September 2026',
     events: 'Public calls and workshops, including Cambridge (archive: https://pq.ethereum.org/cambridge/, 10–12 October 2026)',
     library: `Specifications, repositories and papers, searchable: a filterable index of ${Object.keys(R).length} briefs, ways to get involved by role, and the sources last verified`,
   } as Record<string, string>;
@@ -35,7 +35,7 @@ async function pages() {
   const sum = await pageSummaries();
   const abs = (h: string) => (h.startsWith('http') ? h : `${SITE}${h}`);
   const out = [
-    `- [Home](${SITE}/): Mission PQAI in brief: Ethereum is safe today and the target is December 2027, whether you need to do anything, where each layer stands, why now, we've done this before, latest decisions`,
+    `- [Home](${SITE}/): Mission PQAI in brief: Ethereum is safe today and the target is H1 2027, whether you need to do anything, where each layer stands, why now, we've done this before, latest decisions`,
     `- [${FOR_YOU.label}](${SITE}${FOR_YOU.href}): What the transition means for ETH holders, app and wallet developers, rollups, tooling providers, node operators, stakers, staking pools, client developers, DAOs, custodians, researchers, auditors and the public`,
   ];
   for (const g of NAV_GROUPS) {

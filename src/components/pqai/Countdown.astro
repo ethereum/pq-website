@@ -1,7 +1,7 @@
 ---
 // The countdown (the site's second version; SHOW_COUNTDOWN in src/config/site.ts turns it on): a
 // small panel fixed at the bottom right of every page, counting down to the target in days, hours,
-// minutes and seconds, with its title ("Deadline") over it and the next milestone under it while it
+// minutes and seconds, with its title ("Target: H1 2027") over it and the next milestone under it while it
 // is open (under the pointer, or tapped on a touch screen). It sits in the right gutter, 40px from
 // the content where the gutter is wide enough to hold it, and 16px from the screen's edge where it
 // is not. On the homepage it shows once the hero has scrolled out of view; elsewhere, at once.
@@ -9,8 +9,8 @@
 // a tap opens it and a tap anywhere else closes it.
 import { ordered, BUILD_TODAY } from '../../lib/pqai';
 
-/** The moment counted down to: 15 December 2027, 00:00 UTC. */
-const TARGET = '2027-12-15T00:00:00Z';
+/** The moment counted down to: the end of H1 2027 (30 June 2027, 00:00 UTC). */
+const TARGET = '2027-06-30T00:00:00Z';
 // What is happening next: the first dates.json entry with a `hero` field still ahead of the build,
 // the Target and the Deadline left out (as the homepage's third fact).
 const next = (await ordered('dates'))
@@ -20,8 +20,8 @@ const next = (await ordered('dates'))
   .find((h) => h.date > BUILD_TODAY);
 const UNITS = [['d', 'Days'], ['h', 'Hrs'], ['m', 'Min'], ['s', 'Sec']] as const;
 ---
-<aside class="cd" data-countdown={TARGET} aria-label="Countdown to the target, 15 December 2027">
-  <div class="cd-fold cd-title"><div class="cd-fold-in"><p class="cd-k">Deadline</p></div></div>
+<aside class="cd" data-countdown={TARGET} aria-label="Countdown to the target, H1 2027">
+  <div class="cd-fold cd-title"><div class="cd-fold-in"><p class="cd-k">Target: H1 2027</p></div></div>
   <div class="cd-t">
     {UNITS.map(([u, name]) => <span class="cd-u"><b class="font-serif" data-cd={u}>--</b><span>{name}</span></span>)}
   </div>
@@ -57,7 +57,7 @@ const UNITS = [['d', 'Days'], ['h', 'Hrs'], ['m', 'Min'], ['s', 'Sec']] as const
   .cd-u span { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 9px; font-weight: 500; letter-spacing: 0.1em; line-height: 1.3; text-transform: uppercase; color: var(--text-secondary); }
   /* The title over the digits and the next milestone under them: closed at rest. Open (under the
      pointer, with the keyboard's focus on its link, or tapped: [data-open], set by the script), the
-     panel grows by their heights, over 150ms with an ease-out, and shows them: "Deadline" above, and
+     panel grows by their heights, over 150ms with an ease-out, and shows them: the title above, and
      the label "Next milestone" over a link, in the accent, to what is scheduled next on /roadmap/. */
   .cd-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 150ms ease-out; }
   .cd-fold-in { min-height: 0; overflow: hidden; opacity: 0; transition: opacity 150ms ease-out; }

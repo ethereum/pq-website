@@ -70,7 +70,7 @@ src/
 │   ├── for-you.astro    # What it means for each kind of reader (14 personas in 6 groups)
 │   ├── learn/           # Explainers: [...index].astro and [slug].astro, built only with EXPLAINERS_ENABLED
 │   ├── transition.astro # Overview, protocol layers, what it will cost, lane map
-│   ├── roadmap.astro    # December 2027 target, upcoming dates, fork sequence, what has to be proven
+│   ├── roadmap.astro    # H1 2027 target, upcoming dates, fork sequence, what has to be done
 │   ├── updates.astro    # Official announcements (EF blog feed), record since 7 Sep 2026, trade-offs
 │   ├── events.astro     # Cambridge workshop, calls and talks
 │   ├── videos.astro     # Playlists, Cambridge recordings
@@ -109,7 +109,7 @@ theme and no theme switch.
 | `/` | Home | Verdict hero with three dated facts, "Do I need to do anything?" (the holder answer and the six reader groups), "Where each layer stands", the "Why now" band, "We've done this before", the three latest entries, a closing action |
 | `/for-you/` | For you (the solid button in the top bar) | A picker of six groups (filterable by urgency: Act now, Prepare, Watch), a sticky bar of group names, then one collapsible row per role: what changes, what to do now, how it works and what to read. `/for-you/#<role>` opens a role |
 | `/transition/` | Learn / What is changing | Overview, protocol layers (execution, consensus, data, code) with brief chips, what it will cost, lane map |
-| `/roadmap/` | Progress / Roadmap | December 2027 target, upcoming dates, fork sequence, what has to be proven (G1 to G9) |
+| `/roadmap/` | Progress / Roadmap | H1 2027 target, upcoming dates, fork sequence, what has to be done (G1 to G9) |
 | `/updates/` | Progress / Updates | Official announcements (the PQAI series on the EF blog, read from its feed), record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
 | `/events/` | Progress / Events | Cambridge workshop, then calls and talks (upcoming before past) |
 | `/videos/` | Resources / Videos | Three playlists, Cambridge workshop recordings |
@@ -134,7 +134,7 @@ claim id doesn't exist.
 - **Record, dates, events:** `chronology.json`, `dates.json`, `events.json`.
 - **Homepage timeline:** drawn from the same files at build time. A record entry with a `key` label is
   marked and labeled under "So far"; dated events (with their `short` label) sit under "Ahead" until
-  they pass. The December 2027 target is the `Target` row in `dates.json`.
+  they pass. The H1 2027 target is the `Target` row in `dates.json`.
 - **For you roles:** `personas.json`. Each role has an `urgency` (act, prepare, watch), brief ids (an
   unknown id fails the build) and optional explainer links. Drawings are in `src/lib/role-glyphs.ts`.
 - **Official announcements:** read from the EF blog feed at build time (`src/lib/announcements.ts`).
