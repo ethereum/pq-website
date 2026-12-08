@@ -34,7 +34,11 @@ function hullPts(pts: Pt[]): Pt[] {
 type Lock = { w: number; d: number; h: number; r0: number; r1: number; t: number; legs: number };
 // Body w (x) by d (y) by h (z), centred on the origin, standing on the floor. The shackle is an arch
 // in the x-z plane: inner radius r0, outer r1, t deep (y), its legs `legs` tall above the body.
-const CORE: Lock = { w: 7.84, d: 3.8, h: 6.3, r0: 1.85, r1: 2.86, t: 1, legs: 1.8 };
+/** The padlock's size inside the field: 1 is its first drawing. */
+const SCALE = 0.8;
+const CORE: Lock = Object.fromEntries(Object.entries({ w: 7.84, d: 3.8, h: 6.3, r0: 1.85, r1: 2.86, t: 1, legs: 1.8 }).map(([k, v]) => [k, v * SCALE])) as Lock;
+/** The keyhole's height. */
+const KEY = 3.5 * SCALE;
 /** The padlock's size at the start, against its full size. */
 const GROW0 = 0.84;
 
@@ -91,7 +95,7 @@ const ETH = {
 };
 
 /** The keyhole: the Ethereum mark on the body's front face, `size` tall, as two closed shapes. */
-function keyhole(l: Lock, size = 3.5): string {
+function keyhole(l: Lock, size = KEY): string {
   const y = l.d / 2, u = size / 417, z0 = (l.h - size) / 2;
   const on = (pts: Pt[]) => P(pts.map(([a, b]) => [(a - 128) * u, y, z0 + (417 - b) * u] as V3), true);
   return on(ETH.upper) + on(ETH.lower);
@@ -102,7 +106,7 @@ const coreShackle = shackle(CORE);
 /** The padlock as a solid, for the runtime that turns it to face the pointer (HeroLock.astro):
  *  its sizes, and the keyhole's two pieces as world points on the body's front face. */
 const solid = (() => {
-  const size = 3.5, y = CORE.d / 2, uu = size / 417, z0 = (CORE.h - size) / 2;
+  const size = KEY, y = CORE.d / 2, uu = size / 417, z0 = (CORE.h - size) / 2;
   const on = (pts: Pt[]) => pts.map(([a, b]) => [r2((a - 128) * uu), r2(y), r2(z0 + (417 - b) * uu)] as V3);
   return { ...CORE, key: [on(ETH.upper), on(ETH.lower)] };
 })();
@@ -113,7 +117,7 @@ const solid = (() => {
 // (+-FA, +-FA, Z0). `u` scales the mark so its width is that square's on screen, and its near corner
 // (128, 284) lands on the square's near corner. Z0 is chosen so the padlock's middle sits at the
 // middle of the whole shape: the padlock is inside both halves, clear of every face.
-const FA = 5.5, Z0 = 2.62;
+const FA = 5.5, Z0 = 2.62 - (1 - SCALE) * (6.3 + 1.8 + 2.86) / 2; // with the padlock smaller, its middle is lower: the field follows it
 const u = (2 * Math.sqrt(3) * FA) / 244;
 const GAP = 26; // the gap between the two pieces in the full mark, closed here
 const mark = (pts: Pt[]): Pt[] => pts.map(([a, b]) => [(a - 128) * u, FA - Z0 + (b - 284) * u]);
