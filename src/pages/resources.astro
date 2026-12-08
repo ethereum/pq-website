@@ -68,11 +68,11 @@ const sections = [
       <h2 id="h-docs" class="font-serif text-h2 text-balance sp-head fade-in">Documents</h2>
       {posts.length > 0 && (
         <div class="rs-group">
-          <h3 class="pq-label mb-4 fade-in">Official announcements</h3>
+          <h3 class="pq-label mb-4 fade-in">Announcements</h3>
           <ol class="list-none border-t-2 border-text">
             {posts.map((p) => (
               <li class="border-b border-line fade-in">
-                <a href={p.url} target="_blank" rel="noopener" class="grid grid-cols-[72px_minmax(0,1fr)] md:grid-cols-[120px_minmax(0,1fr)_auto] gap-x-4 gap-y-1 items-baseline py-4 no-underline group">
+                <a href={p.url} target="_blank" rel="noopener" class="grid grid-cols-[40px_minmax(0,1fr)] md:grid-cols-[120px_minmax(0,1fr)_auto] gap-x-3 md:gap-x-4 gap-y-1 items-baseline py-4 no-underline group">
                   <span class="font-mono text-mono-label font-medium uppercase">{p.n !== null ? `#${p.n}` : 'PQAI'}</span>
                   <span class="font-body text-body font-semibold group-hover:underline underline-offset-4">{p.title}<span aria-hidden="true"> &nearr;</span></span>
                   <span class="font-mono text-mono-label uppercase text-text-secondary col-start-2 md:col-start-auto">{fmtDate(p.date)}</span>
