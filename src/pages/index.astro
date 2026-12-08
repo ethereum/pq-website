@@ -544,6 +544,8 @@ const definedTermSetSchema = {
     /* Under the layer board: a button to /transition/ and, opposite it, what still has to be proven;
        below 768px the line sits under the button. */
     .still-row { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; margin-top: var(--sp-group); }
+    /* On a phone the button takes the full width. */
+    @media (max-width: 639px) { .still-row .pq-btn { align-self: stretch; justify-content: center; } }
     @media (min-width: 768px) { .still-row { flex-direction: row; align-items: center; justify-content: space-between; gap: 32px; } .still-open { text-align: right; } }
     .still-open { margin: 0; }
     .still-open a { color: var(--accent); }
@@ -554,5 +556,7 @@ const definedTermSetSchema = {
     .closing-line { margin-top: var(--sp-group); max-width: none; font-size: var(--fs-h3); line-height: var(--lh-h3); }
     /* One sentence to a line; where the column is too narrow for that, each sentence balances on its own. */
     .closing-line span { display: block; text-wrap: balance; }
+    /* On a phone the second sentence stays on one line: the line is sized to fit it. */
+    @media (max-width: 639px) { .closing-line { font-size: min(var(--fs-h3), 5.9vw); } .closing-line span:last-child { white-space: nowrap; } }
   </style>
 </MissionLayout>

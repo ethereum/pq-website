@@ -38,6 +38,14 @@ for (const m of rows) if (!R[m.data.ref]) throw new Error(`moving.json: unknown 
   .board-states { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   .board-state.is-solid { background: var(--text); color: var(--bg); }
   .board-state.is-dashed { border-style: dashed; }
+  /* Stacked (below 1024px): the layer, what changes there and its state read as one group; the text
+     stands further from the state, and the link further from the text. Below 640px, where there is
+     no rule over the list, the first row starts right under the section's heading. */
+  @media (max-width: 1023px) {
+    .board-states { margin-bottom: 8px; }
+    .board-row .pq-link { margin-top: 8px; }
+  }
+  @media (max-width: 639px) { .board-row:first-child { padding-top: 0; } }
   @media (min-width: 1024px) {
     .board-head, .board-row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr); column-gap: 32px; }
     .board-head { padding-bottom: 12px; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); line-height: var(--lh-mono-label); text-transform: uppercase; color: var(--text-secondary); }
