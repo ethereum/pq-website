@@ -35,7 +35,7 @@ type Lock = { w: number; d: number; h: number; r0: number; r1: number; t: number
 // Body w (x) by d (y) by h (z), centred on the origin, standing on the floor. The shackle is an arch
 // in the x-z plane: inner radius r0, outer r1, t deep (y), its legs `legs` tall above the body.
 /** The padlock's size inside the field: 1 is its first drawing. */
-const SCALE = 0.8;
+const SCALE = 0.65;
 const CORE: Lock = Object.fromEntries(Object.entries({ w: 7.84, d: 3.8, h: 6.3, r0: 1.85, r1: 2.86, t: 1, legs: 1.8 }).map(([k, v]) => [k, v * SCALE])) as Lock;
 /** The keyhole's height. */
 const KEY = 3.5 * SCALE;
