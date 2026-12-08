@@ -1,0 +1,236 @@
+---
+// Homepage "We've done this before": the chain that never stops, told with the Merge's own mascots.
+// Blocks move from left to right across the full width of the screen at a steady pace, through two
+// seams that stand still. Each block carries a small face drawn in square cells:
+//   before the Merge there are two rows, as there were two chains: black bears above (the
+//     execution layer) and white bears below (the consensus layer). The rows close on each other
+//     as they near the first seam;
+//   the Merge (15 Sep 2022), a solid line where the rows meet: each pair of bears becomes one
+//     panda, and from here there is one row;
+//   the post-quantum switch (the H1 2027 target), a dashed line in the accent, still ahead: each
+//     panda crosses it and comes out in the accent's pink-purple, its face shimmering like hash bits.
+// Behind the rows: before the Merge the band is split, dark above and light below; between the
+// seams the two run into each other, dark at the top to light at the foot; past the switch is a field of hash bits, as in the hero. A panda
+// comes out of a flash at the Merge, and its edge pulses as it crosses the switch. The row moves at
+// 36px a second, and 60 from 1024px.
+// A block is cut at the second seam as it passes: the part that has crossed is already in the new
+// style. Each seam brightens as a block's centre crosses it, a beat that never misses. The pace
+// never changes. Everything is drawn on one canvas; the two labels are HTML over it. It runs only
+// while on screen, and stands still under reduced motion.
+const SEAM_1 = 0.32, SEAM_2 = 0.68; // where the seams stand, as fractions of the width
+const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand further apart
+---
+<div class="chain-band" data-chain-band data-seams={`${SEAM_1},${SEAM_2}`} data-seams-narrow={`${NARROW_1},${NARROW_2}`} style={`--s1w: ${SEAM_1 * 100}%; --s2w: ${SEAM_2 * 100}%; --s1n: ${NARROW_1 * 100}%; --s2n: ${NARROW_2 * 100}%`}>
+  <canvas role="img" aria-label="Two rows of linked blocks move steadily from left to right: black bears above and white bears below. The rows close on each other and meet at a line, the Merge on 15 September 2022, where each pair of bears becomes one panda, and the single row does not slow. At a second line, the post-quantum switch targeted for H1 2027, each panda turns pink-purple, and the row does not slow."></canvas>
+  <p class="chain-label chain-label-1" aria-hidden="true"><span class="pq-label">The Merge</span><span class="font-serif">15 Sep 2022</span></p>
+  <p class="chain-label chain-label-2" aria-hidden="true"><span class="pq-label">PQAI</span><span class="font-serif">Target H1 2027</span></p>
+</div>
+
+<style>
+  .chain-band { --s1: var(--s1n); --s2: var(--s2n); position: relative; width: 100%; height: clamp(220px, 28vw, 360px); border-block: 1px solid var(--line); background: var(--bg); overflow: hidden; }
+  @media (min-width: 640px) { .chain-band { --s1: var(--s1w); --s2: var(--s2w); } }
+  /* The row fades out at both ends of the screen. */
+  .chain-band canvas { display: block; width: 100%; height: 100%; mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
+  /* The labels: the Merge's at the top, to the right of its seam; the switch's at the foot, to the
+     left of its seam, right-aligned. */
+  .chain-label { position: absolute; display: grid; gap: 2px; margin: 0; max-width: none; font-size: 18px; line-height: 1.2; white-space: nowrap; }
+  .chain-label-1 { top: 16px; left: calc(var(--s1) + 12px); }
+  .chain-label-2 { bottom: 16px; right: calc(100% - var(--s2) + 12px); justify-items: end; text-align: right; }
+  .chain-label-2 .pq-label { color: var(--accent); }
+  @media (min-width: 768px) { .chain-label { font-size: 22px; } .chain-label-1 { top: 24px; left: calc(var(--s1) + 16px); } .chain-label-2 { bottom: 24px; right: calc(100% - var(--s2) + 16px); } }
+</style>
+
+<script>
+  const band = document.querySelector<HTMLElement>('[data-chain-band]');
+  const canvas = band?.querySelector('canvas');
+  const ctx = canvas?.getContext('2d');
+  if (band && canvas && ctx) {
+    const WIDE = band.dataset.seams!.split(',').map(Number), NARROW = band.dataset.seamsNarrow!.split(',').map(Number);
+    let [F1, F2] = WIDE;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let SPEED = 36; // px a second: 36 below 1024px, 60 from there
+    const REHASH_MS = 2400; // a quantum panda's face, and the field behind it, shimmer this often
+    const INK = '#060606'; // the bears' black: darker than the page
+    // A face, 11 cells by 9: E ear, H head, P eye patch, p eye, N nose.
+    const FACE = ['.EE.....EE.', 'EEHHHHHHHEE', '.HHHHHHHHH.', 'HHHHHHHHHHH', 'HHPPHHHPPHH', 'HHPpHHHpPHH', 'HHHHHNHHHHH', '.HHHHHHHHH.', '..HHHHHHH..'];
+    const FW = 11, FH = 9;
+    type Kind = 'black' | 'white' | 'panda' | 'quantum';
+    let W = 0, H = 0, dpr = 1, S = 60, pitch = 90;
+    let text = '#e8e4dc', dim = '#9a9590', bg = '#171717', accent = '#D587EA';
+
+    // A fixed bit for a place and a moment: the same input always gives the same bit.
+    const bit = (a: number, b: number, c: number) => (Math.imul(a * 7919 + b * 104729 + c * 1299709 + 13, 2654435761) >>> 15) & 1;
+
+    const layout = () => {
+      const r = band.getBoundingClientRect();
+      W = r.width; H = r.height;
+      [F1, F2] = W < 640 ? NARROW : WIDE;
+      SPEED = W >= 1024 ? 60 : 36;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      S = Math.round(Math.min(78, Math.max(36, H * 0.26)));
+      pitch = Math.round(S * 1.6);
+      const cs = getComputedStyle(band), v = (n: string, d: string) => cs.getPropertyValue(n).trim() || d;
+      text = v('--text', text); dim = v('--text-secondary', dim); bg = v('--bg', bg); accent = v('--accent', accent);
+    };
+
+    // What each part of the face is drawn in, by kind.
+    const ink = (kind: Kind, ch: string) => {
+      if (kind === 'black') return ch === 'p' ? text : ch === 'N' ? dim : INK;
+      if (kind === 'white') return ch === 'p' || ch === 'N' ? INK : text;
+      const light = kind === 'quantum' ? accent : text;
+      return ch === 'H' || ch === 'p' ? light : INK;
+    };
+
+    // One block: a tile a step lighter than the page (tinted with the accent for a quantum panda),
+    // so black and white both show on it, a 1px edge, and the face.
+    const block = (x: number, y: number, n: number, kind: Kind, epoch: number) => {
+      const edge = kind === 'quantum' ? accent : kind === 'panda' ? text : dim; // the bears' edges are grey
+      ctx.fillStyle = bg; ctx.fillRect(x, y, S, S);
+      ctx.globalAlpha = 0.2; ctx.fillStyle = kind === 'quantum' ? accent : text; ctx.fillRect(x, y, S, S);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = edge; ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 0.5, y + 0.5, S - 1, S - 1);
+      const c = Math.max(2, Math.floor(S / 13)), ox = Math.round(x + (S - FW * c) / 2), oy = Math.round(y + (S - FH * c) / 2);
+      for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) {
+        const ch = FACE[j][i];
+        if (ch === '.') continue;
+        ctx.fillStyle = ink(kind, ch);
+        // A quantum panda's face shimmers: about half its cells dip, and which ones changes.
+        ctx.globalAlpha = kind === 'quantum' && ch === 'H' && bit(n, j * FW + i, epoch) ? 0.72 : 1;
+        ctx.fillRect(ox + i * c, oy + j * c, c, c);
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    // How far each of the two rows stands from the middle at x: a fixed distance well before the
+    // Merge, easing to nothing at the seam.
+    const apart = (x: number, x1: number) => {
+      const t = Math.min(1, Math.max(0, (x1 - x) / (pitch * 2.4)));
+      return S * 0.74 * t * t * (3 - 2 * t);
+    };
+
+    // The chain's line in one stretch: along each of the two rows before the Merge, along the one after.
+    const link = (from: number, to: number, color: string, alpha: number, side: number, x1: number) => {
+      ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = from; x <= to; x += 6) { const y = H / 2 + side * apart(x, x1) + 0.5; if (x === from) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+      ctx.lineTo(to, H / 2 + side * apart(to, x1) + 0.5);
+      ctx.stroke(); ctx.globalAlpha = 1;
+    };
+
+    // How close a block's centre is to a seam, 1 at the seam and 0 a block's width away.
+    const beat = (x: number, travelled: number) => {
+      const d = (((x - S / 2 - travelled) % pitch) + pitch) % pitch;
+      return Math.max(0, 1 - Math.min(d, pitch - d) / (S * 0.6));
+    };
+
+    const seam = (x: number, color: string, dashed: boolean, glow: number) => {
+      const g = ctx.createLinearGradient(x - 36, 0, x + 36, 0);
+      g.addColorStop(0, 'transparent'); g.addColorStop(0.5, color); g.addColorStop(1, 'transparent');
+      ctx.globalAlpha = 0.05 + 0.2 * glow;
+      ctx.fillStyle = g; ctx.fillRect(x - 36, 0, 72, H);
+      ctx.globalAlpha = 0.55 + 0.45 * glow;
+      ctx.strokeStyle = color; ctx.lineWidth = 1 + glow;
+      ctx.setLineDash(dashed ? [5, 5] : []);
+      ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, H); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+    };
+
+    const draw = (now: number) => {
+      const travelled = still.matches ? 0 : (now / 1000) * SPEED;
+      const x1 = Math.round(W * F1), x2 = Math.round(W * F2), mid = Math.round(H / 2 - S / 2);
+      const epoch = now / REHASH_MS;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      // Behind the rows. Before the Merge: dark above, light below.
+      ctx.fillStyle = INK; ctx.globalAlpha = 0.55; ctx.fillRect(0, 0, x1, H / 2);
+      ctx.fillStyle = text; ctx.globalAlpha = 0.05; ctx.fillRect(0, H / 2, x1, H / 2);
+      // Between the seams the two are one: the same dark and light, no longer two halves but one
+      // tone running from the one into the other, top to bottom.
+      const dk = ctx.createLinearGradient(0, 0, 0, H);
+      dk.addColorStop(0, INK); dk.addColorStop(1, 'transparent');
+      ctx.fillStyle = dk; ctx.globalAlpha = 0.55; ctx.fillRect(x1, 0, x2 - x1, H);
+      const lt = ctx.createLinearGradient(0, 0, 0, H);
+      lt.addColorStop(0, 'transparent'); lt.addColorStop(1, text);
+      ctx.fillStyle = lt; ctx.globalAlpha = 0.05; ctx.fillRect(x1, 0, x2 - x1, H);
+      // Past the switch: a field of hash bits, in blocks of 16 columns, each hashed again in its turn.
+      const CELL = 4, STEP = 10;
+      ctx.fillStyle = accent;
+      for (let gx = 0; x2 + 14 + gx * STEP < W; gx++) {
+        const e = Math.floor(epoch + (gx >> 4) * 0.37);
+        const fade = Math.min(1, (gx * STEP) / 160);
+        for (let gy = 0; gy * STEP + 6 < H; gy++) {
+          if (!bit(gx, gy, e)) continue;
+          ctx.globalAlpha = 0.14 * fade;
+          ctx.fillRect(Math.round(x2 + 14 + gx * STEP), 6 + gy * STEP, CELL, CELL);
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      const g1 = still.matches ? 0 : beat(x1, travelled), g2 = still.matches ? 0 : beat(x2, travelled);
+      link(0, x1, dim, 0.7, -1, x1); link(0, x1, text, 0.7, 1, x1);
+      link(x1, x2, text, 1, 0, x1); link(x2, W, accent, 1, 0, x1);
+
+      const shift = travelled % pitch, first = Math.floor(travelled / pitch);
+      for (let i = -1; i * pitch < W + pitch; i++) {
+        const n = i - first; // the block's own number: it keeps it as it moves
+        const x = Math.round(i * pitch + shift), xc = x + S / 2;
+        const e = Math.floor(epoch + (n & 7) * 0.31);
+        if (xc < x1) {
+          // Two bears, closing on each other; the white one in front where they overlap.
+          const off = Math.round(apart(xc, x1));
+          block(x, mid - off, n, 'black', e);
+          block(x, mid + off, n, 'white', e);
+        } else {
+          // One panda. Just made (its centre is under 0.7s past the Merge), it comes out of a flash:
+          // a soft glow behind it, the block itself white and clearing, and its outline spreading
+          // and fading.
+          const made = still.matches ? 0 : Math.max(0, 1 - (xc - x1) / (SPEED * 0.7));
+          if (made > 0) {
+            const glow = ctx.createRadialGradient(xc, H / 2, 0, xc, H / 2, S * 1.5);
+            glow.addColorStop(0, text); glow.addColorStop(1, 'transparent');
+            ctx.fillStyle = glow; ctx.globalAlpha = 0.35 * made;
+            ctx.fillRect(xc - S * 1.5, H / 2 - S * 1.5, S * 3, S * 3);
+            ctx.globalAlpha = 1;
+          }
+          // At the second seam it is cut: the part that has crossed is already quantum.
+          if (x < x2) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, x2, H); ctx.clip(); block(x, mid, n, 'panda', e); ctx.restore(); }
+          if (x + S > x2) { ctx.save(); ctx.beginPath(); ctx.rect(x2, 0, W - x2, H); ctx.clip(); block(x, mid, n, 'quantum', e); ctx.restore(); }
+          if (made > 0) {
+            ctx.fillStyle = text; ctx.globalAlpha = 0.9 * made * made; ctx.fillRect(x, mid, S, S);
+            const grow = (1 - made) * S * 0.3;
+            ctx.strokeStyle = text; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.8 * made;
+            ctx.strokeRect(x - grow + 0.5, mid - grow + 0.5, S + grow * 2 - 1, S + grow * 2 - 1);
+            ctx.globalAlpha = 1;
+          }
+          // Entering the post-quantum stretch (its centre under 0.9s past the switch), its edge
+          // pulses: a bright outline with a glow, and a second one that spreads from it and fades.
+          const past = xc - x2;
+          if (!still.matches && past >= 0 && past < SPEED * 0.9) {
+            const p = past / (SPEED * 0.9), grow = p * S * 0.28;
+            ctx.save();
+            ctx.strokeStyle = accent; ctx.shadowColor = accent; ctx.shadowBlur = 18 * (1 - p);
+            ctx.globalAlpha = 1 - p; ctx.lineWidth = 3;
+            ctx.strokeRect(x + 0.5, mid + 0.5, S - 1, S - 1);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x - grow + 0.5, mid - grow + 0.5, S + grow * 2 - 1, S + grow * 2 - 1);
+            ctx.restore();
+          }
+        }
+      }
+      seam(x1, text, false, g1);
+      seam(x2, accent, true, g2);
+    };
+
+    let visible = false, raf = 0;
+    const tick = (now: number) => { draw(now); raf = visible && !still.matches ? requestAnimationFrame(tick) : 0; };
+    const run = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) run(); }).observe(band);
+    new ResizeObserver(() => { layout(); if (!raf) draw(performance.now()); }).observe(band);
+    still.addEventListener('change', () => { if (visible) run(); });
+    layout();
+    draw(performance.now());
+  }
+</script>

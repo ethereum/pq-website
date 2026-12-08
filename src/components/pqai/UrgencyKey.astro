@@ -1,7 +1,6 @@
 ---
-// The key to the three statuses (Act now, Prepare, Follow), on /for-you/ and under the homepage's
-// "Do I need to do anything?": each status set as it is on a card (its mark and its name in mono
-// capitals, "Act now" in the accent), then what it means. Stacked below 1024px, in a row from there.
+// The key to the three statuses (Act now, Prepare, Follow), on /for-you/: each status set as it is on a card (its mark and its name in mono
+// capitals, in its own color: red, orange, the text color), then what it means. Stacked below 1024px, in a row from there.
 import { URGENCY, URGENCIES, urgencyMark } from '../../lib/reader-groups';
 interface Props { class?: string }
 const { class: cls = '' } = Astro.props;
@@ -17,7 +16,8 @@ const { class: cls = '' } = Astro.props;
   .urg-key-item { display: inline-flex; align-items: baseline; gap: 10px; }
   .urg-key-tag { display: inline-flex; align-items: baseline; gap: 6px; flex: none; white-space: nowrap; color: var(--text); }
   .urg-key-tag :global(.urg-mark) { align-self: center; }
-  .urg-key-tag.urg-act { color: var(--accent); }
-  .urg-key-tag.urg-act :global(.urg-mark) { color: var(--accent); }
+  .urg-key-tag.urg-act, .urg-key-tag.urg-act :global(.urg-mark) { color: var(--urg-act); }
+  .urg-key-tag.urg-prepare { color: var(--urg-prepare); }
+  .urg-key-tag.urg-watch { color: var(--urg-watch); }
   @media (min-width: 1024px) { .urg-key { flex-direction: row; flex-wrap: wrap; gap: 4px 28px; } }
 </style>

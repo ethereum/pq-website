@@ -133,7 +133,8 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
   /* Echoes of the outline. Three stand ready for a click's shockwave; a threat that strikes the
      field gets two of its own (.hl-echo-hit), added and animated by the script. */
   .hl-field :is(.hl-echo, .hl-echo-hit) { opacity: 0; transform-origin: 0 var(--hl-cy); }
-  .hl-field .hl-echo-hit { pointer-events: none; }
+  /* An impact's echoes are in the accent. */
+  .hl-field .hl-echo-hit { pointer-events: none; stroke: var(--accent); }
   /* The keyhole's light, once the field is up: it swells and fades, 2.4s each way, without a rest. */
   .hero-lock:not([data-stage='0'], [data-stage='1']) .hl-key { animation: hl-glow-key 2.4s ease-in-out infinite alternate; }
   @keyframes hl-glow-key { from { opacity: 0.45; } to { opacity: 1; } }
@@ -577,7 +578,9 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         }
         return true;
       });
+      // The ring (or square) an impact leaves: in the accent.
       ctx.lineWidth = 1;
+      ctx.strokeStyle = getComputedStyle(fig).getPropertyValue('--accent').trim() || colour;
       rings = rings.filter((r) => {
         const v = (now - r.t) / RING_MS;
         if (v >= 1) return false;
@@ -588,6 +591,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         ctx.stroke();
         return true;
       });
+      ctx.strokeStyle = colour;
 
       // The settlers, until the padlock has grown into their ring.
       const grow = LAYER_AT;
