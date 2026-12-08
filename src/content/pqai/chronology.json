@@ -1,6 +1,7 @@
 [
   {
     "id": "rec-00",
+    "category": "announcements",
     "order": 0,
     "date": "2026-09-07",
     "label": "7 Sep",
@@ -14,6 +15,7 @@
   },
   {
     "id": "rec-01",
+    "category": "ecosystem",
     "order": 1,
     "date": "2026-10-01",
     "label": "1 Oct",
@@ -27,6 +29,7 @@
   },
   {
     "id": "rec-02",
+    "category": "ecosystem",
     "order": 2,
     "date": "2026-10-08",
     "label": "8 Oct",
@@ -41,6 +44,7 @@
   },
   {
     "id": "rec-03",
+    "category": "research",
     "order": 3,
     "date": "2026-10-10",
     "label": "10–12 Oct",
@@ -55,6 +59,7 @@
   },
   {
     "id": "rec-04",
+    "category": "ecosystem",
     "order": 4,
     "date": "2026-11-03",
     "label": "3 Nov",
@@ -68,6 +73,7 @@
   },
   {
     "id": "rec-05",
+    "category": "ecosystem",
     "order": 5,
     "date": "2026-11-09",
     "label": "9 Nov",
@@ -80,6 +86,7 @@
   },
   {
     "id": "rec-06",
+    "category": "research",
     "order": 6,
     "date": "2026-11-11",
     "label": "11 Nov",
@@ -99,6 +106,7 @@
   },
   {
     "id": "rec-07",
+    "category": "ecosystem",
     "order": 7,
     "date": "2026-11-12",
     "label": "12 Nov",
@@ -115,6 +123,7 @@
   },
   {
     "id": "rec-08",
+    "category": "ecosystem",
     "order": 8,
     "date": "2026-11-15",
     "label": "15 Nov",
@@ -127,6 +136,7 @@
   },
   {
     "id": "rec-09",
+    "category": "research",
     "order": 9,
     "date": "2026-11-17",
     "label": "17 Nov",
@@ -147,6 +157,7 @@
   },
   {
     "id": "rec-10",
+    "category": "ecosystem",
     "order": 10,
     "date": "2026-11-18",
     "label": "17–18 Nov",
@@ -160,6 +171,7 @@
   },
   {
     "id": "rec-11",
+    "category": "research",
     "order": 11,
     "date": "2026-11-18",
     "label": "18 Nov",
@@ -179,6 +191,7 @@
   },
   {
     "id": "rec-12",
+    "category": "ecosystem",
     "order": 12,
     "date": "2026-11-19",
     "label": "19 Nov",
@@ -192,19 +205,21 @@
   },
   {
     "id": "rec-15",
+    "category": "announcements",
     "order": 13,
     "date": "2026-11-23",
     "label": "23 Nov",
     "claim": "target",
     "title": "PQAI #0: a target",
     "key": "PQAI #0",
-    "text": "December 2028 put forward as a target. PQAI #0 on the EF blog reports that Justin Drake put forward the target at Devcon, and that a timeline review is planned for January. The target is now December 2027.",
+    "text": "December 2028 put forward as a target. PQAI #0 on the EF blog reports that Justin Drake put forward the target at Devcon, and that a timeline review is planned for January. The target is now H1 2027.",
     "refs": [
       "pqai0"
     ]
   },
   {
     "id": "rec-16",
+    "category": "announcements",
     "order": 14,
     "date": "2026-11-24",
     "label": "24 Nov",
@@ -218,6 +233,7 @@
   },
   {
     "id": "rec-13",
+    "category": "research",
     "order": 15,
     "date": "2026-11-25",
     "label": "25 Nov 2026",
@@ -232,6 +248,7 @@
   },
   {
     "id": "rec-14",
+    "category": "announcements",
     "order": 16,
     "date": "2027-01-15",
     "label": "Jan 2027",

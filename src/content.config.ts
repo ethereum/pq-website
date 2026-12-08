@@ -103,6 +103,8 @@ const chronology = defineCollection({
     date: isoDate,
     label: z.string(),
     claim: claimId,
+    /** Which of the feed's filters on /updates/ the entry is under. */
+    category: z.enum(['research', 'announcements', 'ecosystem']),
     title: z.string(),
     /** Short label: the entry is drawn and labeled on the homepage timeline. Others are unlabeled ticks. */
     key: z.string().optional(),
@@ -254,7 +256,7 @@ const events = defineCollection({
   }),
 });
 
-/** The dates we know. Dec 2027 is the target; the homepage timeline ends on it. */
+/** The dates we know. H1 2027 is the target; the homepage timeline ends on it. */
 const dates = defineCollection({
   loader: file(`${PQAI}/dates.json`),
   schema: z.object({
@@ -359,7 +361,7 @@ const moving = defineCollection({
   }),
 });
 
-/** The target block on /roadmap/: the Dec 2027 target and the timeline review. Each
+/** The target block on /roadmap/: the H1 2027 target and the timeline review. Each
  *  fact carries its source briefs. */
 const target = defineCollection({
   loader: file(`${PQAI}/target.json`),
