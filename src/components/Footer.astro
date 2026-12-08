@@ -1,100 +1,77 @@
 ---
-// Footer: the sitemap (every page, in three equal columns; names only), then the external links, each with
-// a one-line explanation.
+// Footer: on the left the name, one line on the mission and a row of link icons (placeholders for
+// now); on the right the sitemap (every page, in three columns; names only). Under a rule, when the
+// site was last updated. The footer is filled with the page's background color (no dot pattern),
+// with a picture of a night sky behind it and no rule above it: the rule the layouts put before it is hidden.
 import { NAV_GROUPS, LAST_UPDATED_DISPLAY, SHOW_COUNTDOWN } from '../config/site';
 import { icon } from '../lib/icons';
-interface Link { label: string; href: string; what: string }
 
-const columns: { title: string; links: Link[] }[] = [
-  {
-    title: 'Repositories and papers',
-    links: [
-      { label: 'EthLib', href: 'https://github.com/ethereum/EthLib', what: "Ethereum's consensus, execution and cryptographic primitives, formally specified in Lean 4." },
-      { label: 'leanVM', href: 'https://github.com/leanEthereum/leanVM', what: 'The minimal zkVM for aggregating post-quantum signatures.' },
-      { label: 'IACR paper', href: 'https://eprint.iacr.org/2025/055.pdf', what: 'The research paper on hash-based multi-signatures for post-quantum Ethereum.' },
-    ],
-  },
-  {
-    title: 'Ecosystem',
-    links: [
-      { label: 'strawmap.org', href: 'https://strawmap.org', what: "EF Protocol's living roadmap for Ethereum's base layer." },
-      { label: 'leanEthereum GitHub', href: 'https://github.com/leanEthereum', what: 'All the lean Ethereum specs, prototypes and research code in one place.' },
-      { label: 'ethresear.ch', href: 'https://ethresear.ch', what: 'The forum where Ethereum researchers post and debate proposals.' },
-      { label: 'Forkcast', href: 'https://forkcast.org', what: "Summaries and agendas for Ethereum's core dev calls." },
-    ],
-  },
-];
+// Placeholders: the real profiles and their icons are still to come.
+const social = ['Link 1', 'Link 2', 'Link 3', 'Link 4'];
 ---
 
 <!-- Below 768px: 14px copy, with less room between the links and between the groups; and, where the
-     countdown is shown, room under the name so it can be scrolled clear of it. -->
-<footer class:list={['wrap pt-20 max-md:pt-12 pb-2', SHOW_COUNTDOWN && 'max-md:pb-24']}>
-  <nav aria-label="Sitemap" class="mb-14 pb-12 max-md:mb-8 max-md:pb-8 border-b border-line">
-    <div class="grid md:grid-cols-3 gap-x-8 gap-y-8 max-md:gap-y-6">
+     countdown is shown, room under the last line so it can be scrolled clear of it. -->
+<footer class="foot">
+<div class:list={['wrap pt-12 max-md:pt-8 pb-10', SHOW_COUNTDOWN && 'max-md:pb-24']}>
+  <div class="foot-top pb-12 max-md:pb-8 border-b border-line">
+    <div class="foot-brand">
+      <a href="/" class="font-serif text-h3 no-underline text-text whitespace-nowrap">Mission PQAI27</a>
+      <p class="font-body text-small text-text-secondary mt-4 max-md:mt-3">Futureproofing Ethereum for the post-quantum and AI era.</p>
+      <ul class="foot-social list-none flex gap-2 mt-8 max-md:mt-6" role="list">
+        {social.map((name) => (
+          <li><a href="#" class="foot-ic pq-focus" aria-label={name}><Fragment set:html={icon('link', { size: 24 })} /></a></li>
+        ))}
+      </ul>
+    </div>
+    <nav aria-label="Sitemap" class="foot-cols">
       {NAV_GROUPS.map((g) => (
         <div>
- <h4 class="font-mono text-mono-label uppercase text-text-secondary mb-4 max-md:mb-2">{g.label}</h4>
+          <h4 class="font-body text-body max-md:text-[16px] font-medium mb-3 max-md:mb-2">{g.label}</h4>
           <ul class="list-none grid">
             {g.items.map((it) => (
- <li><a href={it.href} class="inline-block py-2 max-md:py-1.5 font-body text-body max-md:text-[14px] max-md:leading-5 no-underline" target={it.external ? '_blank' : undefined} rel={it.external ? 'noopener' : undefined}><span class="link-draw">{it.label}</span>{it.external && <span aria-hidden="true"> &nearr;</span>}</a></li>
+              <li><a href={it.href} class="inline-block py-2 max-md:py-1.5 font-body text-small max-md:text-[14px] max-md:leading-5 text-text-secondary no-underline" target={it.external ? '_blank' : undefined} rel={it.external ? 'noopener' : undefined}><span class="link-draw">{it.label}</span>{it.external && <span aria-hidden="true"> &nearr;</span>}</a></li>
             ))}
           </ul>
         </div>
       ))}
-    </div>
-  </nav>
-  <div class="grid md:grid-cols-2 gap-x-8 gap-y-14 max-md:gap-y-8 mb-10 max-md:mb-8">
-    {columns.map((col) => (
-      <div>
- <h4 class="font-mono text-mono-label uppercase text-text-secondary mb-5 max-md:mb-3">{col.title}</h4>
-        <ul class="list-none grid gap-5 max-md:gap-3">
-          {col.links.map((l) => (
-            <li>
-              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
- <a href={l.href} target="_blank" rel="noopener" class="pq-link foot-out max-md:text-[14px] max-md:leading-5"><span>{l.label}</span><Fragment set:html={icon('arrow-up-right', { size: 16, class: 'foot-go' })} /></a>
-              </div>
- <p class="font-body text-small max-md:text-[14px] max-md:leading-5 text-text-secondary mt-1">{l.what}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ))}
+    </nav>
   </div>
   <!-- The last line: when the site was last updated. -->
- <div class="font-mono text-mono-label uppercase text-text-secondary">
+  <div class="font-mono text-mono-label uppercase text-text-secondary mt-6">
     <p class="whitespace-nowrap">Last updated: {LAST_UPDATED_DISPLAY}</p>
   </div>
-  <!-- The name, as a sign-off: Figtree, upright, sized so the two words span the content's full width.
-       The CSS size is an estimate from the container's width; the script below fits it exactly once
-       the font has loaded, and again when the footer's width changes. -->
-  <p class="foot-mark font-serif mt-16 max-md:mt-10" data-fit><span>Mission PQAI</span></p>
+</div>
 </footer>
 
 <style>
-  .foot-mark { container-type: inline-size; max-width: none; white-space: nowrap; line-height: 1.04; overflow-x: clip; }
-  .foot-mark span { display: inline-block; font-size: 17cqw; }
-  /* An external link: the site's text link, its 44px target kept without adding to the line's height. */
-  .foot-out { margin-block: -10px; }
-  .foot-out :global(.foot-go) { flex: none; margin-left: 6px; }
+  /* Stacked below 1024px: the name, line and icons, then the three columns (side by side from 640px).
+     From 1024px the columns sit at the right edge, each as wide as its longest link. */
+  .foot-top { display: grid; gap: 40px; }
+  /* Behind the footer, a night sky over mountains (public/footer-sky.jpg, pixel art, so scaled
+     without smoothing), under a veil of the page's color that is solid at the top and thins
+     to nothing in the empty stretch at the foot, so the text stays readable and the picture shows there in full. */
+  /* Under the last line the footer runs on, empty, for the picture: 180px, growing with the screen to 440px. */
+  .foot { position: relative; isolation: isolate; padding-bottom: clamp(180px, 30vw, 440px); background: var(--bg); }
+  .foot::before { content: ''; position: absolute; inset: 0; z-index: -2; background: url('/footer-sky.jpg') center bottom / cover no-repeat; image-rendering: pixelated; }
+  /* Below 768px the picture is cut to its right-hand side, where the moon is. */
+  @media (max-width: 767px) { .foot::before { background-position: 88% bottom; } }
+  .foot::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 95%, transparent), color-mix(in srgb, var(--bg) 80%, transparent) 20%, color-mix(in srgb, var(--bg) 40%, transparent) 43%, transparent 65%); }
+  /* Over the picture the quieter text (the line, the links, when it was last updated) is white at
+     75%, and the rule over the last line white at 30%, where the page has greys. */
+  .foot > div { --text-secondary: rgb(255 255 255 / 0.75); --line: rgb(255 255 255 / 0.3); }
+  :global(hr:has(+ .foot)) { display: none; }
+  /* The line under the name: 16px, on one line where there is room, and balanced where there is not. */
+  .foot-brand p { max-width: none; margin-bottom: 0; text-wrap: balance; }
+  @media (min-width: 480px) { .foot-brand p { white-space: nowrap; } }
+  .foot-cols { display: grid; gap: 24px 32px; }
+  @media (min-width: 640px) { .foot-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) {
+    .foot-top { grid-template-columns: minmax(0, 1fr) auto; gap: 64px; align-items: start; }
+    .foot-cols { grid-template-columns: repeat(3, auto); gap: 72px; }
+  }
+  /* A link icon: 24px in a 44px target, pulled left so the first icon lines up with the name. */
+  .foot-social { margin-left: -10px; }
+  .foot-ic { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--text); }
+  @media (hover: hover) and (pointer: fine) { .foot-ic:hover { color: var(--accent); } }
 </style>
-
-<script>
-  // Fit a line of display text to its container ([data-fit], here and the homepage hero's name):
-  // scale the font size by the ratio of the line's width to the text's.
-  document.querySelectorAll<HTMLElement>('[data-fit]').forEach((mark) => {
-    const word = mark.querySelector<HTMLElement>('span');
-    if (!word) return;
-    const fit = () => {
-      const box = mark.clientWidth;
-      const w = word.getBoundingClientRect().width;
-      if (!box || !w) return;
-      const size = parseFloat(getComputedStyle(word).fontSize);
-      // A hair under the full width, so the letters' overhang stays inside the line.
-      const next = Math.floor(size * (box / w) * 0.995 * 10) / 10;
-      if (Math.abs(next - size) > 0.2) word.style.fontSize = `${next}px`;
-    };
-    fit();
-    document.fonts?.ready.then(fit);
-    new ResizeObserver(fit).observe(mark);
-  });
-</script>
