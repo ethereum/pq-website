@@ -17,7 +17,7 @@ const posts = await announcements();
 const past = chronology.filter((c) => !c.data.future);
 const late = past.filter((c) => c.data.date >= '2026-11-03').length;
 const sections = [
-  ...(posts.length ? [{ id: 'posts', label: 'Official announcements' }] : []),
+  ...(posts.length ? [{ id: 'posts', label: 'Announcements' }] : []),
   { id: 'record', label: 'The record' },
   { id: 'debate', label: 'Trade-offs being worked through' },
 ];
@@ -39,11 +39,11 @@ const sections = [
   {posts.length > 0 && (
   <section class="sec" id="posts" aria-labelledby="h-posts" data-page="plain">
     <div class="wrap">
-      <h2 id="h-posts" class="font-serif text-h2 text-balance sp-head fade-in">Official announcements</h2>
+      <h2 id="h-posts" class="font-serif text-h2 text-balance sp-head fade-in">Announcements</h2>
       <ol class="list-none border-t border-text">
         {posts.map((p) => (
           <li class="border-b border-line fade-in">
-            <a href={p.url} target="_blank" rel="noopener" class="grid grid-cols-[72px_minmax(0,1fr)] md:grid-cols-[120px_minmax(0,1fr)_auto] gap-x-4 gap-y-1 items-baseline py-4 no-underline group">
+            <a href={p.url} target="_blank" rel="noopener" class="grid grid-cols-[40px_minmax(0,1fr)] md:grid-cols-[120px_minmax(0,1fr)_auto] gap-x-3 md:gap-x-4 gap-y-1 items-baseline py-4 no-underline group">
               <span class="font-mono text-mono-label font-medium uppercase">{p.n !== null ? `#${p.n}` : 'PQAI'}</span>
               <span class="font-body text-body font-medium group-hover:underline underline-offset-4"><span data-work-title>{p.title}</span><span aria-hidden="true"> &nearr;</span></span>
               <span class="font-mono text-mono-label uppercase text-text-secondary col-start-2 md:col-start-auto">{fmtDate(p.date)}</span>
