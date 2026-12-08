@@ -11,12 +11,13 @@ import { explainerLink } from '../../config/explainers';
 // and the layer under it. `built` (version 4) leaves out sessions and positions, so the last stage holds
 // prototypes and specifications alone. `names` gives a lane another name (its layer's, so the page
 // uses one name per layer); such a lane shows what guards it under the name, and no layer. `prefix` starts each lane's id.
-// `early` names the last stage's column; `plainProve` heads the gates "Still to prove", without "undated".
+// `early` names the last stage's column; `plainProve` heads the gates "To be done", without "undated".
+// Everything in scope or drafted has one mark, a filled square; only the early work keeps a mark per kind.
 interface Props { compact?: boolean; splitRefs?: boolean; stacked?: boolean; built?: boolean; names?: Record<string, string>; prefix?: string; early?: string; plainProve?: boolean }
 const { compact = false, splitRefs = false, stacked = false, built = false, names, prefix = 'lane', early, plainProve = false } = Astro.props;
 const { map, R, L, G } = await pqai();
+// What is live is left out: the columns are what is in scope for Hegotá, what is drafted and the early work.
 const cols = [
-  ['live', 'Live'],
   ['scope', 'In Hegotá scope'],
   ['draft', 'Drafted'],
   ['proto', early ?? (built ? 'Prototyped, specified' : 'Prototyped, researched, argued')],
@@ -35,7 +36,7 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
 <div class:list={['lane-map', { compact }]} role="list">
   <div class="hd" aria-hidden="true">Lane</div>
   {cols.map(([, n]) => <div class="hd" aria-hidden="true">{n}</div>)}
-  <div class="hd" aria-hidden="true">Still to prove{!plainProve && <> <span class="opacity-70">(undated)</span></>}</div>
+  <div class="hd" aria-hidden="true">To be done{!plainProve && <> <span class="opacity-70">(undated)</span></>}</div>
 
   {map.map((m) => {
     const d = m.data;
@@ -66,12 +67,12 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
           <div class:list={['cell', { none: d[k].filter(keep).length === 0 }]}>
             <span class="lbl">{n}</span>
             {d[k].filter(keep).map((id) => (
-              <a class="node pq-focus" href={`/library/#brief-${id}`} data-brief={id} data-claim={R[id].claim}><ClaimMark claim={R[id].claim} /><span>{R[id].short}</span></a>
+              <a class="node pq-focus" href={`/library/#brief-${id}`} data-brief={id} data-claim={R[id].claim}><ClaimMark claim={k === 'proto' ? R[id].claim : 'decision'} /><span>{R[id].short}</span></a>
             ))}
           </div>
         ))}
         <div class="cell gates">
-          <span class="lbl">{plainProve ? 'Still to prove' : 'Still to prove, undated'}</span>
+          <span class="lbl">{plainProve ? 'To be done' : 'To be done, undated'}</span>
           {d.fork && (
             <svg class="forkviz" viewBox="0 0 270 120" role="img" aria-label={`Consensus fork: ${d.fork.open.join(' and ')} remain open and meet at gate 1. ${d.fork.dead} was abandoned on ${dayOf(d.fork.dead_when)}.`}>
               <g fill="none" stroke="currentColor">
@@ -100,9 +101,9 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
 </div>
 
 <style>
-  .lane-map { display: grid; grid-template-columns: minmax(170px, 1.2fr) repeat(4, minmax(0, 1fr)) minmax(0, 1.35fr); border-top: 2px solid var(--text); }
+  .lane-map { display: grid; grid-template-columns: minmax(170px, 1.2fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.35fr); border-top: 2px solid var(--text); }
   /* Compact: the lane's cell holds its name alone, so it is narrower. */
-  .lane-map.compact { grid-template-columns: minmax(150px, 0.9fr) repeat(4, minmax(0, 1fr)) minmax(0, 1.35fr); }
+  .lane-map.compact { grid-template-columns: minmax(150px, 0.9fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.35fr); }
   .hd { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); }
   .lane { display: contents; }
   .lane > * { border-bottom: 1px solid var(--line); padding: 18px 14px 20px 0; }

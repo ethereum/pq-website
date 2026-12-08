@@ -52,19 +52,28 @@ interface Props {
   noRoadLabel?: boolean;
   /** Names to show for forks that have one (H* is Hegotá). */
   forkNames?: Record<string, string>;
+  /** With `inside`: the closed card shows the layer's small drawing over its name (`icon`) and one
+   *  sentence under the name (`summary`). */
+  icon?: boolean;
+  summary?: string;
 }
-const { id, label, term, figure, description, update, facts, forks, steps, noFork, affects, lane, rich = false, inside = false, motion = false, fine = false, paired = false, lean = false, noRoadLabel = false, forkNames = {} } = Astro.props;
+const { id, label, term, figure, description, update, facts, forks, steps, noFork, affects, lane, rich = false, inside = false, motion = false, fine = false, paired = false, lean = false, noRoadLabel = false, forkNames = {}, icon: withIcon = false, summary } = Astro.props;
+// The `body` slot, when a page passes one, is everything the open card holds.
+// (A slot that was passed nothing still counts as present, so look at what it renders.)
+const hasBody = Astro.slots.has('body') && (await Astro.slots.render('body')).trim() !== '';
 // A slot that was passed nothing still counts as present: look at what it renders.
 const hasDeclined = Astro.slots.has('declined') && (await Astro.slots.render('declined')).trim() !== '';
 const learn = Astro.props.learn && explainerLink(Astro.props.learn);
 const ext = !!learn && /^https?:/.test(learn.href);
 ---
-<details class:list={['lyr', { 'lyr-rich': rich, 'lyr-in': inside, 'lyr-motion': motion, 'lyr-fine': fine, 'lyr-paired': paired, 'lyr-lean': lean, 'lyr-nolabel': noRoadLabel, 'lyr-solo': paired && !description }]} id={id} data-layer-card>
+<details class:list={['lyr', { 'lyr-rich': rich, 'lyr-in': inside, 'lyr-motion': motion, 'lyr-fine': fine, 'lyr-paired': paired, 'lyr-lean': lean, 'lyr-nolabel': noRoadLabel, 'lyr-solo': paired && !description && !hasBody }]} id={id} data-layer-card>
   <summary class="lyr-sum">
     {!inside && <div class="lyr-fig" aria-hidden="true"><IsoFigure name={figure} still size="S" /></div>}
     <div class="lyr-id">
+      {withIcon && <div class="lyr-fig lyr-ico" data-fine="0.6" aria-hidden="true"><IsoFigure name={figure} still size="S" anchor="start" /></div>}
       <h3 class="lyr-name font-serif">{label}</h3>
       <p class="lyr-term"><span class="sr-only">In use today: </span>{term}</p>
+      {summary && <p class="lyr-desc font-body text-small text-text-secondary">{summary}</p>}
     </div>
     <div class="lyr-road">
       <p class:list={['pq-label', { 'sr-only': noRoadLabel }]}>Roadmap</p>
@@ -87,12 +96,21 @@ const ext = !!learn && /^https?:/.test(learn.href);
     <span class="lyr-ctl" aria-hidden="true"><span class="lyr-ctl-label font-mono text-mono-label font-medium uppercase"><span class="o">Expand</span><span class="c">Close</span></span><Fragment set:html={icon('chevron-down', { size: 20, class: 'lyr-chev' })} /></span>
   </summary>
   <div class="lyr-body">
-    {inside ? (
+    {hasBody ? (
+      <div class="lyr-inner"><slot name="body" /></div>
+    ) : inside ? (
       <div class="lyr-inner">
         <div class="lyr-first">
           <div class="lyr-text">
             {description && <p class="font-body text-body" set:html={description} />}
             {update && <p class="font-body text-small text-text-secondary">{update}</p>}
+            {/* With `paired`, who it affects sits under the text, beside the drawing. */}
+            {paired && description && (
+              <div class="lyr-aff">
+                <h4 class="pq-label">Affects</h4>
+                <ul class="list-none font-body text-small">{affects.map((a) => <li><a href={a.href} class="link-draw">{a.label}</a></li>)}</ul>
+              </div>
+            )}
             {!description && (
               <dl class="lyr-facts">
                 {facts.map((f) => (
@@ -108,7 +126,7 @@ const ext = !!learn && /^https?:/.test(learn.href);
             ? <div class="lyr-live"><IsoFigure name={figure} hover={false} paced readout={fine} autoplay={!lean} playButton={lean} /></div>
             : <div class="lyr-fig lyr-art" data-fine="0.8" aria-hidden="true"><IsoFigure name={figure} still size="S" /></div>}
         </div>
-        {description && (
+        {description && facts.length > 0 && (
           <dl class="lyr-facts">
             {facts.map((f) => (
               <div>
@@ -120,10 +138,12 @@ const ext = !!learn && /^https?:/.test(learn.href);
         )}
         {paired ? (
           <div class="lyr-pair">
+        {!description && (
         <div class="lyr-aff">
           <h4 class="pq-label">Affects</h4>
           <ul class="list-none font-body text-small">{affects.map((a) => <li><a href={a.href} class="link-draw">{a.label}</a></li>)}</ul>
         </div>
+        )}
         {(learn || lane) && (
           <div class="lyr-aff">
             <h4 class="pq-label">Read more</h4>
@@ -383,6 +403,11 @@ const ext = !!learn && /^https?:/.test(learn.href);
   .lyr-pair { display: flex; flex-wrap: wrap; column-gap: 72px; }
   .lyr-pair .lyr-aff ul { column-gap: 24px; }
   .lyr-paired .lyr-live { max-width: none; }
+  /* Under 768px the drawing sits between the text and who it affects. */
+  @media (max-width: 767px) {
+    .lyr-paired .lyr-first > .lyr-text { display: contents; }
+    .lyr-paired .lyr-first .lyr-aff { order: 1; margin-top: 0; }
+  }
   .lyr-paired .lyr-live :global(.iso-box) { width: min(100%, 340px, var(--fw), calc(240px * var(--ar, 1))); }
   @media (min-width: 768px) {
     .lyr-solo .lyr-inner { display: grid; grid-template-columns: minmax(0, 1fr) 200px; column-gap: 48px; align-items: start; }

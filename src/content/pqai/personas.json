@@ -172,7 +172,7 @@
     "links": [
       {
         "label": "Trade-offs being worked through",
-        "href": "/updates/#debate"
+        "href": "/roadmap/#debate"
       }
     ],
     "briefs": [
@@ -234,7 +234,7 @@
     "links": [
       {
         "label": "Trade-offs being worked through",
-        "href": "/updates/#debate"
+        "href": "/roadmap/#debate"
       }
     ],
     "briefs": [
@@ -270,7 +270,7 @@
     ],
     "links": [
       {
-        "label": "What has to be proven",
+        "label": "What has to be done",
         "href": "/roadmap/#gates"
       },
       {
@@ -328,7 +328,7 @@
     "actions": [
       "Map which of your keys are exposed and long-lived.",
       "Check where custody systems encrypt sensitive data with algorithms a quantum computer could break.",
-      "Plan around the December 2027 target, with a timeline review planned for January 2027, not a fork date."
+      "Plan around the H1 2027 target, with a timeline review planned for January 2027, not a fork date."
     ],
     "learn": [],
     "links": [
@@ -426,10 +426,10 @@
     "urgency": "watch",
     "name": "Journalists, policymakers and the curious",
     "who": "You want to understand what is happening and explain it.",
-    "changes": "The target is December 2027, and a timeline review is planned for January 2027. No fork has a date. Ethereum's long-dormant exposure is about 0.1% of supply (an EF estimate), against roughly 5% for Bitcoin.",
+    "changes": "The target is H1 2027, and a timeline review is planned for January 2027. No fork has a date. Ethereum's long-dormant exposure is about 0.1% of supply (an EF estimate), against roughly 5% for Bitcoin.",
     "actions": [
       "Start with the summary at the top of the homepage, then the FAQ.",
-      "Describe December 2027 as a target, not a fork date.",
+      "Describe H1 2027 as a target, not a fork date.",
       "Check the Updates page for what has actually been decided."
     ],
     "learn": [],

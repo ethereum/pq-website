@@ -3,8 +3,8 @@ import HashField from '../components/pqai/HashField.astro';
 // "What to do" (/for-you/): what the transition means for each kind of reader, grouped by how they meet Ethereum.
 // Content is in src/content/pqai/personas.json. Every claim there comes from the FAQ, the briefs
 // or the transition page; this page adds no new facts.
-// Layout: the page header, the section bar (the groups), the key to the three
-// statuses (it scrolls away with the page), then the groups, each a
+// Layout: the page header, tall, with the holder's answer on a purple banner in it ("I use
+// Ethereum": what to do, shown in full); the section bar (the other groups); then the groups, each a
 // heading with its drawing opposite and one card per role, the most urgent first. A card is a <details>: closed, it shows the role's status, name and
 // "for you if" line; open, it grows to the full row with a border in the text color, and shows what
 // to do, what changes and where to read more. The group at the middle of the screen has its drawing lit. No side rail; the groups are in the section bar, at every width, which starts under the header.
@@ -12,12 +12,11 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionBar from '../components/SectionBar.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
-import ExposureBlock from '../components/ExposureBlock.astro';
 import { ordered, pqai } from '../lib/pqai';
 import { groupIcon, groupSprite, type GroupId } from '../lib/group-icons';
 import { icon } from '../lib/icons';
 import { GROUPS, URGENCY, URGENCIES, urgencyMark } from '../lib/reader-groups';
-import UrgencyKey from '../components/pqai/UrgencyKey.astro';
+import { linkEips } from '../lib/eip-links';
 import { explainerLink } from '../config/explainers';
 
 const personas = await ordered('personas');
@@ -29,7 +28,9 @@ for (const p of personas) {
 // Within a group, the most urgent roles first, as on the homepage: act now, prepare, watch (then the
 // order in personas.json).
 const rank = (u: string) => URGENCIES.indexOf(u as (typeof URGENCIES)[number]);
-const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.group === g.id).sort((a, b) => rank(a.data.urgency) - rank(b.data.urgency)) }))
+// "I use Ethereum" (one role, the holder) is the banner in the header, not a group of cards.
+const holder = personas.find((p) => p.id === 'holders')!;
+const groups = GROUPS.filter((g) => g.id !== 'use').map((g) => ({ ...g, people: personas.filter((p) => p.data.group === g.id).sort((a, b) => rank(a.data.urgency) - rank(b.data.urgency)) }))
   .filter((g) => g.people.length);
 
 const external = (href: string) => /^https?:/.test(href);
@@ -71,29 +72,47 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   activeNav="for-you"
   sections={sections}
 >
-  <PageHeader page="for-you" />
+  <!-- The header, tall, as on the plan. In it, the holder's answer on a dark purple banner:
+       the group's name, the answer and the warning, then what to do, shown in full. Links to #use and
+       #holders land here. -->
+  <PageHeader page="for-you" tall>
+    <section slot="wide" class="fy-use" id="use" data-group-section="use" aria-labelledby="h-use">
+      <div class="fy-use-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="fy-use-top">
+        <h2 id="h-use" class="fy-use-title font-serif">I <b>use</b> Ethereum</h2>
+        <div class="fy-use-say">
+          <p class="fy-use-answer font-serif">Holding ETH? There's nothing to do today.</p>
+          <p class="fy-use-warn font-body text-small">Ignore anyone asking you to “migrate” or “register” your wallet keys.</p>
+        </div>
+      </div>
+      <h3 class="fy-use-do font-serif">What to do now</h3>
+      <ul class="fy-use-actions font-body text-small" id={holder.id} data-group-section={holder.id}>
+        {holder.data.actions.map((a, i) => {
+          const [first, rest] = i === 0 ? split(a) : ['', a];
+          return <li>{first && <><b>{first}</b>{' '}</>}<Fragment set:html={linkEips(rest)} /></li>;
+        })}
+      </ul>
+    </section>
+  </PageHeader>
 
   <!-- The groups, as a bar under the header's rule; it stays under the nav from there on. -->
   <SectionBar sections={sections} />
 
   <Fragment set:html={groupSprite()} />
 
-  <!-- ROLES: the key to the statuses, then the groups. -->
+  <!-- ROLES: the groups. -->
   <div id="roles">
     <div class="wrap">
-    <UrgencyKey class="fy-key" />
     {groups.map((g) => (
       <section class="role-group" id={g.id} aria-labelledby={`h-${g.id}`} data-group-section={g.id}>
         <div class="fy-group-head">
           <div class="min-w-0">
             <h2 id={`h-${g.id}`} class="fy-group-title font-serif">{g.title.split(g.key)[0]}<b>{g.key}</b>{g.title.split(g.key)[1]}</h2>
-            {g.id === 'use' && <p class="fy-group-sub font-body text-body">Holding ETH? Nothing to do today. Ignore requests to “migrate” or “register” your keys.</p>}
           </div>
           <Fragment set:html={groupIcon(g.id as GroupId)} />
         </div>
         <div class="role-grid">
           {g.people.map((p) => {
-            const [lead] = split(p.data.changes);
             const rm = readMore(p);
             const moreCount = rm.more.links.length + rm.more.chips.length;
             return (
@@ -107,18 +126,17 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
                 <button type="button" class="role-link fy-tert fy-hit font-mono text-mono-label font-medium uppercase" data-copy-link={p.id}><Fragment set:html={icon('link', { size: 16 })} />Copy link</button>
                 <div class="role-body">
                   <div class="role-do">
-                    <h4 class="font-body text-body font-semibold">What to do now</h4>
+                    <div class="fy-use-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+                    <Fragment set:html={icon('task', { size: 40, class: 'role-do-ic' })} />
+                    <h4 class="font-serif">What to do now</h4>
                     <ul class="role-actions font-body text-body">
-                      {p.data.actions.map((a) => <li>{a}</li>)}
+                      {p.data.actions.map((a) => <li set:html={linkEips(a)} />)}
                     </ul>
-                    <div class="role-tools">
-                      <button type="button" class="pq-btn quiet" data-copy-list={p.id} data-name={p.data.name} data-actions={JSON.stringify(p.data.actions)}>Copy as checklist</button>
-                    </div>
                   </div>
                   <div class="role-more">
                     <div class="role-why font-body text-body">
                       <h4 class="font-body text-body font-semibold">What changes</h4>
-                      {p.id === 'holders' ? <><p>{lead}</p><ExposureBlock class="mt-6" /></> : <p>{p.data.changes}</p>}
+                      <p set:html={linkEips(p.data.changes)} />
                     </div>
                     <div class="role-src">
                       <h4 class="font-body text-body font-semibold">Read more</h4>
@@ -184,10 +202,58 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   @media (max-width: 639px) { #main-content:has(> #roles) { --sp-head: 40px; --fs-body: 16px; } }
   #main-content:has(> #roles) + hr { display: none; }
 
-  /* The key to the three statuses and what each means, under the section bar: one to a line, and in
-     one row from 1024px. It scrolls away with the page. */
-  .fy-key { padding-top: 24px; }
-  @media (min-width: 1024px) { .fy-key { padding-top: 32px; } }
+  /* The banner in the header: the holder's answer on one very dark purple (the range's darkest, mixed toward black).
+     Its text is the lightest purples, whatever the page's own colors. The question and the answer
+     side by side from 768px, then what to do under a rule. */
+  .fy-use {
+    --text: var(--purple-50); --text-secondary: var(--purple-200); --line: color-mix(in srgb, var(--purple-200) 30%, transparent);
+    position: relative; margin-top: 40px; padding: 20px; color: var(--text); scroll-margin-top: 96px;
+    outline: 1px solid color-mix(in srgb, white 10%, transparent);
+    background: color-mix(in srgb, var(--purple-950) 50%, black);
+  }
+  /* Behind its text (and behind what to do now in each card, .role-do), soft discs of the range's two darkest purples drift slowly over that color,
+     each round a path of its own, and blend into it at their edges. Still under reduced motion. */
+  .fy-use-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0.25; }
+  .fy-use-bg i { position: absolute; width: 55%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 55%, transparent) 45%, transparent); animation: fy-drift var(--t) ease-in-out infinite; will-change: transform; }
+  .fy-use-bg i:nth-child(1) { --c: var(--purple-950); --t: 26s; top: -60%; left: -10%; --x1: 0.4; --y1: 0.25; --x2: -0.2; --y2: 0.4; --x3: 0.45; --y3: -0.1; --x4: -0.3; --y4: -0.2; }
+  .fy-use-bg i:nth-child(2) { --c: var(--purple-900); --t: 32s; top: -10%; left: 45%; width: 44%; opacity: 0.6; --x1: -0.45; --y1: -0.3; --x2: 0.2; --y2: -0.4; --x3: -0.3; --y3: 0.2; --x4: 0.3; --y4: 0.3; }
+  .fy-use-bg i:nth-child(3) { --c: var(--purple-950); --t: 38s; top: 10%; left: 20%; width: 48%; --x1: 0.35; --y1: -0.35; --x2: -0.4; --y2: -0.15; --x3: 0.25; --y3: 0.3; --x4: -0.25; --y4: 0.2; }
+  @keyframes fy-drift {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(calc(100% * var(--x1)), calc(100% * var(--y1))); }
+    40% { transform: translate(calc(100% * var(--x2)), calc(100% * var(--y2))); }
+    60% { transform: translate(calc(100% * var(--x3)), calc(100% * var(--y3))); }
+    80% { transform: translate(calc(100% * var(--x4)), calc(100% * var(--y4))); }
+  }
+  @media (prefers-reduced-motion: reduce) { .fy-use-bg i { animation: none; } }
+  :is(.fy-use, .role-do) > :not(.fy-use-bg) { position: relative; }
+  .fy-use p { margin: 0; max-width: none; }
+  .fy-use-top { display: grid; gap: 20px; }
+  /* As the groups' headings below: the key word in the text color and the words around it fainter. */
+  .fy-use-title { font-size: var(--fs-h2); line-height: var(--lh-h2); color: color-mix(in srgb, var(--text) 45%, transparent); }
+  .fy-use-title b { font-weight: inherit; color: var(--text); }
+  .fy-use-answer { font-size: var(--fs-lead); line-height: 1.3; }
+  .fy-use .fy-use-warn { margin-top: 10px; padding-left: 12px; border-left: 1px solid var(--line); color: var(--text-secondary); }
+  .fy-use-do { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); font-size: var(--fs-lead); line-height: 1.3; }
+  .fy-use-actions { list-style: disc; margin-top: 12px; padding-left: 1.2rem; }
+  .fy-use-actions li { margin-bottom: 0.5rem; padding-left: 0.2rem; }
+  .fy-use-actions li:last-child { margin-bottom: 0; }
+  .fy-use-actions li::marker { color: var(--text-secondary); }
+  @media (min-width: 768px) {
+    .fy-use { margin-top: 56px; padding: 32px; }
+    .fy-use-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; align-items: start; }
+    .fy-use-do { margin-top: 32px; padding-top: 28px; }
+  }
+  @media (min-width: 1024px) {
+    .fy-use-say { padding-top: 6px; }
+    /* What to do: its three points side by side. */
+    .fy-use-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; }
+    .fy-use-actions li { margin-bottom: 0; }
+  }
+  /* An EIP named in the text: a link to its page on Forkcast, in the accent, with the site's
+     underline drawn under it on hover and focus (.link-draw). */
+  .eip-link { color: var(--accent); }
+  .eip-link:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   /* The tertiary button, a card's "Copy link": text with an icon, no border, in the secondary color
      until it is under the pointer. */
   .fy-tert { display: inline-flex; align-items: center; gap: 6px; padding: 7px 0; background: none; border: 0; color: var(--text-secondary); cursor: pointer; white-space: nowrap; transition: color 150ms ease-out; }
@@ -208,8 +274,8 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   .role-group { margin-top: var(--sp-head); }
   /* From 1024px the groups are 96px apart (this page only, for now). */
   @media (min-width: 1024px) { .role-group { margin-top: 96px; } }
-  .role-group:first-of-type { margin-top: 32px; }
-  @media (min-width: 1024px) { .role-group:first-of-type { margin-top: 40px; } }
+  .role-group:first-of-type { margin-top: 48px; }
+  @media (min-width: 1024px) { .role-group:first-of-type { margin-top: 64px; } }
   /* On this page the drawing's fill, lift and size all change on one clock: 150ms, ease-out. */
   .fy-group-head { --gi-fill: var(--text-secondary); --gi-lift: 0; --gi-ms: 150ms; --gi-ease: ease-out; }
   .role-group.is-lit .fy-group-head { --gi-fill: var(--text); --gi-lift: 1; }
@@ -229,8 +295,6 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
      --bg at this size (3.4:1). */
   .fy-group-title { font-size: var(--fs-h2); line-height: var(--lh-h2); color: color-mix(in srgb, var(--text) 40%, var(--bg)); }
   .fy-group-title b { font-weight: inherit; color: var(--text); }
-  /* A line under a group's title: the holder's answer and the scam warning, under "I use Ethereum". */
-  .fy-group-sub { margin: 12px 0 0; max-width: none; color: var(--text); }
   /* The cards change places and sizes under the script's control: the browser does not also adjust
      the scroll position to follow them. */
   #roles { overflow-anchor: none; }
@@ -255,8 +319,9 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   }
   .role:not([open]) > .role-sum { height: 100%; }
   .role-urg { grid-area: urg; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; min-height: 20px; }
-  .role-urg.urg-act { color: var(--accent); }
-  .role-urg.urg-act :global(.urg-mark) { color: var(--accent); }
+  .role-urg.urg-act { color: var(--urg-act); }
+  .role-urg.urg-prepare { color: var(--urg-prepare); }
+  .role-urg.urg-watch { color: var(--urg-watch); }
   .role-name { grid-area: name; margin-top: 16px; font-size: var(--fs-lead); line-height: 1.3; }
   .role-who { grid-area: who; margin: 6px 0 0; }
   /* The control: a chevron pointing down, and up when the card is open. From 1024px "Expand" shows
@@ -284,7 +349,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   @media (prefers-reduced-motion: reduce) { .role::after, .role-ctl, .role-ctl-label, .role-chev { transition: none; } }
 
   /* Open: the card takes the full row and a border in the text color, and under a rule it shows what
-     to do, what changes and where to read more (side by side from 1024px). It opens in the row it
+     to do (in its box, across the card), then what changes and where to read more (side by side from 1024px). It opens in the row it
      sat in: the script places the cards so (the closed cards that shared its row follow it), and
      animates the card's real width and height, so its heading wraps as it goes and the cards and
      the page around it follow. */
@@ -297,19 +362,27 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   .role-actions li { margin-bottom: 0.35rem; padding-left: 0.2rem; }
   .role-actions li:last-child { margin-bottom: 0; }
   .role-actions li::marker { color: var(--text-secondary); }
+  /* What to do now comes first and stands out: a box of its own, filled with a dark purple of the
+     range, with its heading a size up and its text in the lightest purples. */
+  .role-do { position: relative; outline: 1px solid color-mix(in srgb, white 10%, transparent); --bg: color-mix(in srgb, var(--purple-950) 60%, black); --text: var(--purple-50); --text-secondary: var(--purple-200); padding: 20px; background: var(--bg); color: var(--text); }
+  .role-body .role-do h4 { margin-bottom: 12px; font-size: var(--fs-lead); line-height: 1.3; }
+  /* A task icon above the box's heading. */
+  .role-do-ic { display: block; margin-bottom: 16px; color: var(--text-secondary); }
+  @media (min-width: 1024px) { .role-do { padding: 24px; } }
   .role-src { margin-top: 32px; }
   .role-links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   /* The main link keeps its 44px target; the margin takes back the height that adds. */
   .role-links .pq-link { margin: -7px 0; }
-  .role-chips, .role-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .role-tools { margin-top: 24px; }
-  .role-tools .pq-btn { min-height: 44px; }
+  .role-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .more-links[open] > summary { display: none; }
   .pq-link .fy-go { flex: none; margin-left: 8px; }
   .pq-btn .fy-go { flex: none; width: 14px; height: 14px; }
   @media (min-width: 1024px) {
     .role-sum { padding: 20px 24px 24px; }
-    .role-body { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; margin: 0 24px; padding: 28px 0 28px; }
+    .role-body { margin: 0 24px; padding: 28px 0 28px; }
+    /* Under what to do, across the card: what changes, with where to read more beside it. */
+    .role-more { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 48px; align-items: start; }
+    .role-more .role-src { margin-top: 0; }
   }
 
   /* "Copy link", in an open card: opposite the role's name and "for you if" line from 640px, which
@@ -567,7 +640,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   fromHash();
   addEventListener('hashchange', fromHash);
 
-  // Copy link / copy as checklist. Clipboard first; otherwise show the text, selected, to copy by hand.
+  // Copy link. Clipboard first; otherwise show the text, selected, to copy by hand.
   const link = (id: string) => `${location.origin}${location.pathname}#${id}`;
   function fallback(btn: HTMLElement, text: string) {
     const foot = btn.parentElement!;
@@ -595,11 +668,5 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   }
   document.querySelectorAll<HTMLElement>('[data-copy-link]').forEach((b) =>
     b.addEventListener('click', () => copy(b, link(b.dataset.copyLink!), 'Link copied')),
-  );
-  document.querySelectorAll<HTMLElement>('[data-copy-list]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const actions: string[] = JSON.parse(b.dataset.actions!);
-      copy(b, [`## ${b.dataset.name}`, '', ...actions.map((a) => `- [ ] ${a}`), '', link(b.dataset.copyList!)].join('\n'), 'Checklist copied');
-    }),
   );
 </script>

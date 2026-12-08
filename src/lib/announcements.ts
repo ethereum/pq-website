@@ -17,6 +17,8 @@ export type Announcement = {
   /** YYYY-MM-DD */
   date: string;
   url: string;
+  /** The post's own opening lines, as the feed gives them, cut back to whole sentences. May be empty. */
+  summary: string;
   /** Title and summary, lowercased, for matching an explainer's `announce` keywords. */
   text: string;
 };
@@ -30,26 +32,37 @@ const unwrap = (s = '') => s.replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, '$1')
 const decode = (s: string) =>
   s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const tag = (xml: string, name: string) => decode(unwrap(xml.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`))?.[1]));
+/** The feed's description is the post's opening, cut off mid-sentence with "...": keep its whole sentences. */
+export const excerpt = (s: string) => {
+  const t = s.replace(/\s+/g, ' ').replace(/^\*+|\*+$/g, '').trim();
+  if (!/(\.\.\.|…)$/.test(t)) return t;
+  const body = t.replace(/(\.\.\.|…)$/, '').trim();
+  const end = Math.max(body.lastIndexOf('. '), body.lastIndexOf('? '), body.lastIndexOf('! '));
+  return end > 0 ? body.slice(0, end + 1) : `${body}…`;
+};
 const iso = (d: string) => {
   const t = new Date(d);
   return Number.isNaN(t.getTime()) ? '' : t.toISOString().slice(0, 10);
 };
 
-async function fromFeed(): Promise<Announcement[]> {
-  if (process.env.PQAI_FEED === 'off') throw new Error('PQAI_FEED=off');
-  const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(10_000) });
+/** A feed's items: title, categories, address, date (YYYY-MM-DD) and description, as written. */
+export async function rssItems(url: string) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const xml = await res.text();
   const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
   if (!items.length) throw new Error('no items in feed');
-  return items
-    .map((it) => {
-      const title = tag(it, 'title');
-      const categories = [...it.matchAll(/<category>([\s\S]*?)<\/category>/g)].map((c) => decode(unwrap(c[1])));
-      return { title, categories, url: tag(it, 'link'), date: iso(tag(it, 'pubDate')), summary: tag(it, 'description') };
-    })
+  return items.map((it) => {
+    const categories = [...it.matchAll(/<category>([\s\S]*?)<\/category>/g)].map((c) => decode(unwrap(c[1])));
+    return { title: tag(it, 'title'), categories, url: tag(it, 'link'), date: iso(tag(it, 'pubDate')), summary: tag(it, 'description') };
+  });
+}
+
+async function fromFeed(): Promise<Announcement[]> {
+  if (process.env.PQAI_FEED === 'off') throw new Error('PQAI_FEED=off');
+  return (await rssItems(FEED_URL))
     .filter((p) => p.title && p.url && p.date && isPqai(p.title, p.categories))
-    .map((p) => ({ n: number(p.title), title: p.title, date: p.date, url: p.url, text: `${p.title} ${p.summary}`.toLowerCase() }));
+    .map((p) => ({ n: number(p.title), title: p.title, date: p.date, url: p.url, summary: excerpt(p.summary), text: `${p.title} ${p.summary}`.toLowerCase() }));
 }
 
 async function load(): Promise<Announcement[]> {
@@ -58,6 +71,7 @@ async function load(): Promise<Announcement[]> {
     title: p.title,
     date: p.date,
     url: p.url,
+    summary: p.summary ?? '',
     text: `${p.title} ${p.summary ?? ''}`.toLowerCase(),
   }));
   let feed: Announcement[] = [];

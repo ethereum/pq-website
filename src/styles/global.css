@@ -70,6 +70,10 @@
   --card: #1c1c1c;
   /* The Live claim mark, wherever it is drawn (oklch lightness 0.73). */
   --live: #5CBF75;
+  /* The three statuses of a reader group or role: act now (red), prepare (orange), follow (the text color). */
+  --urg-act: #FF6B5E;
+  --urg-prepare: #FFA24A;
+  --urg-watch: var(--text);
 }
 
 html {
@@ -417,6 +421,9 @@ main [id] { scroll-margin-top: 72px; }
   --on-accent: #ffffff;
   --card: #f2efe9;
   --live: #2E8B4A;
+  --urg-act: #C62B1E;
+  --urg-prepare: #B35600;
+  --urg-watch: var(--text);
 }
 /* Inverted band: background in the text colour, text in the background colour. */
 .band-invert {

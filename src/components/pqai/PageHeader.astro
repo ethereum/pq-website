@@ -9,15 +9,19 @@ import { getEntry } from 'astro:content';
 import HashField from './HashField.astro';
 // `compact` (utility pages: /library/, /events/, /faq/, /videos/): about 40% less vertical padding.
 // Content pages keep the full header.
-interface Props { page: string; compact?: boolean }
+// `tall` (the plan): about twice the header's height, with the title at the display size and room
+// for something more than text, which goes in the `wide` slot, across the header's full width under
+// the title and the statement.
+interface Props { page: string; compact?: boolean; tall?: boolean }
 const entry = await getEntry('headers', Astro.props.page);
 if (!entry) throw new Error(`No header for page "${Astro.props.page}" in src/content/pqai/headers.json`);
 const { title, statement } = entry.data;
 const compact = Astro.props.compact ?? false;
+const tall = Astro.props.tall ?? false;
 ---
-<header class="page-hero relative overflow-hidden" data-hide-side>
+<header class:list={['page-hero relative overflow-hidden', { 'page-hero-tall': tall }]} data-hide-side>
   <HashField />
-  <div class:list={['wrap relative', compact ? 'pt-7 md:pt-10 lg:pt-12 pb-7 md:pb-10 lg:pb-12' : 'pt-12 md:pt-16 lg:pt-20 pb-12 md:pb-16 lg:pb-20']}>
+  <div class:list={['wrap relative', tall ? 'pt-16 md:pt-24 lg:pt-32 pb-16 md:pb-24 lg:pb-32' : compact ? 'pt-7 md:pt-10 lg:pt-12 pb-7 md:pb-10 lg:pb-12' : 'pt-12 md:pt-16 lg:pt-20 pb-12 md:pb-16 lg:pb-20']}>
     <div class="grid grid-cols-12 gap-x-8 gap-y-8 fade-in">
       <div class="page-hero-col col-span-12 lg:col-span-7 min-w-0">
         <h1 class="page-hero-title font-serif leading-[0.98] tracking-[-0.02em] mb-6">{title}</h1>
@@ -25,6 +29,7 @@ const compact = Astro.props.compact ?? false;
         <slot />
       </div>
     </div>
+    <slot name="wide" />
   </div>
 </header>
 <hr />
@@ -32,6 +37,8 @@ const compact = Astro.props.compact ?? false;
 <style>
   /* A step down from the homepage hero title. */
   .page-hero-title { font-size: var(--fs-h1); }
+  /* The tall header: the title at the display size. */
+  .page-hero-tall .page-hero-title { font-size: var(--fs-display); }
   /* From 1024px the statement is set narrower, so it ends before the hash bits begin (the screen's middle). */
   @media (min-width: 1024px) { .page-hero-text { max-width: 44ch; } }
   /* Below 1024px the bits are behind the header's right edge (36% of its width on a phone, 44% from
