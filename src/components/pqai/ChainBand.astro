@@ -1,7 +1,11 @@
 ---
 // Homepage "We've done this before": the chain that never stops, told with the Merge's own mascots.
-// Blocks move from left to right across the full width of the screen at a steady pace, through two
-// seams that stand still. Each block carries a small face drawn in square cells:
+// Drawn in the isometric kit's camera (30 degrees, no perspective, light from the top left): each
+// block is a cube seen corner on, its face on the front (the side facing down-left), its right side
+// dotted and its top plain, with a 1.5px outline. The chain runs along the floor's diagonal, which
+// is level on the screen, so the cubes move from left to right across the full width of the screen
+// at a steady pace, through two seams that stand still (upright planes across the track, seen
+// edge on as lines). Each block carries a small face drawn in square cells:
 //   before the Merge there are two rows, as there were two chains: black bears above (the
 //     execution layer) and white bears below (the consensus layer). The rows close on each other
 //     as they near the first seam;
@@ -17,11 +21,14 @@
 // style. Each seam brightens as a block's centre crosses it, a beat that never misses. The pace
 // never changes. Everything is drawn on one canvas; the two labels are HTML over it. It runs only
 // while on screen, and stands still under reduced motion.
+// It answers the pointer: the cubes near it rise off the floor, leaving their shadow, and settle
+// back as it moves on; a drag pulls the chain along (or back), and on release it glides and then
+// takes up its pace again. On a touch screen, a drag does the same.
 const SEAM_1 = 0.32, SEAM_2 = 0.68; // where the seams stand, as fractions of the width
 const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand further apart
 ---
 <div class="chain-band" data-chain-band data-seams={`${SEAM_1},${SEAM_2}`} data-seams-narrow={`${NARROW_1},${NARROW_2}`} style={`--s1w: ${SEAM_1 * 100}%; --s2w: ${SEAM_2 * 100}%; --s1n: ${NARROW_1 * 100}%; --s2n: ${NARROW_2 * 100}%`}>
-  <canvas role="img" aria-label="Two rows of linked blocks move steadily from left to right: black bears above and white bears below. The rows close on each other and meet at a line, the Merge on 15 September 2022, where each pair of bears becomes one panda, and the single row does not slow. At a second line, the post-quantum switch targeted for H1 2027, each panda turns pink-purple, and the row does not slow."></canvas>
+  <canvas role="img" aria-label="Two rows of linked cubes, drawn in isometric 3D, move steadily from left to right: black bears above and white bears below. The rows close on each other and meet at a line, the Merge on 15 September 2022, where each pair of bears becomes one panda, and the single row does not slow. At a second line, the post-quantum switch targeted for H1 2027, each panda turns pink-purple, and the row does not slow."></canvas>
   <p class="chain-label chain-label-1" aria-hidden="true"><span class="pq-label">The Merge</span><span class="font-serif">15 Sep 2022</span></p>
   <p class="chain-label chain-label-2" aria-hidden="true"><span class="pq-label">PQAI</span><span class="font-serif">Target H1 2027</span></p>
 </div>
@@ -30,13 +37,15 @@ const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand furth
   .chain-band { --s1: var(--s1n); --s2: var(--s2n); position: relative; width: 100%; height: clamp(220px, 28vw, 360px); border-block: 1px solid var(--line); background: var(--bg); overflow: hidden; }
   @media (min-width: 640px) { .chain-band { --s1: var(--s1w); --s2: var(--s2w); } }
   /* The row fades out at both ends of the screen. */
-  .chain-band canvas { display: block; width: 100%; height: 100%; mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
+  .chain-band canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
   /* The labels: the Merge's at the top, to the right of its seam; the switch's at the foot, to the
      left of its seam, right-aligned. */
   .chain-label { position: absolute; display: grid; gap: 2px; margin: 0; max-width: none; font-size: 18px; line-height: 1.2; white-space: nowrap; }
   .chain-label-1 { top: 16px; left: calc(var(--s1) + 12px); }
   .chain-label-2 { bottom: 16px; right: calc(100% - var(--s2) + 12px); justify-items: end; text-align: right; }
   .chain-label-2 .pq-label { color: var(--accent); }
+  .chain-band.is-dragging canvas { cursor: grabbing; }
+  .chain-label { pointer-events: none; }
   @media (min-width: 768px) { .chain-label { font-size: 22px; } .chain-label-1 { top: 24px; left: calc(var(--s1) + 16px); } .chain-label-2 { bottom: 24px; right: calc(100% - var(--s2) + 16px); } }
 </style>
 
@@ -55,7 +64,10 @@ const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand furth
     const FACE = ['.EE.....EE.', 'EEHHHHHHHEE', '.HHHHHHHHH.', 'HHHHHHHHHHH', 'HHPPHHHPPHH', 'HHPpHHHpPHH', 'HHHHHNHHHHH', '.HHHHHHHHH.', '..HHHHHHH..'];
     const FW = 11, FH = 9;
     type Kind = 'black' | 'white' | 'panda' | 'quantum';
-    let W = 0, H = 0, dpr = 1, S = 60, pitch = 90;
+    type P = [number, number];
+    // The kit's camera: world x runs down-right, y down-left, z up.
+    const C = Math.cos(Math.PI / 6), SN = 0.5;
+    let W = 0, H = 0, dpr = 1, A = 30, pitch = 90;
     let text = '#e8e4dc', dim = '#9a9590', bg = '#171717', accent = '#D587EA';
 
     // A fixed bit for a place and a moment: the same input always gives the same bit.
@@ -68,8 +80,9 @@ const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand furth
       SPEED = W >= 1024 ? 60 : 36;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-      S = Math.round(Math.min(78, Math.max(36, H * 0.26)));
-      pitch = Math.round(S * 1.6);
+      // A cube's side: its height on screen (2A) is about a third of the band's.
+      A = Math.round(Math.min(46, Math.max(20, H * 0.15)));
+      pitch = Math.round(2 * A * C * 1.6);
       const cs = getComputedStyle(band), v = (n: string, d: string) => cs.getPropertyValue(n).trim() || d;
       text = v('--text', text); dim = v('--text-secondary', dim); bg = v('--bg', bg); accent = v('--accent', accent);
     };
@@ -82,50 +95,91 @@ const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand furth
       return ch === 'H' || ch === 'p' ? light : INK;
     };
 
-    // One block: a tile a step lighter than the page (tinted with the accent for a quantum panda),
-    // so black and white both show on it, a 1px edge, and the face.
-    const block = (x: number, y: number, n: number, kind: Kind, epoch: number) => {
+    const poly = (pts: P[]) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); };
+
+    // One block: a cube whose bottom face is centred on (ax, ay) on the screen, `lift` px off the floor.
+    // Its front (facing down-left) carries the face on a tile a step lighter than the page (tinted
+    // with the accent for a quantum panda); its right side is dotted, its top plain.
+    const cube = (ax: number, ay: number, n: number, kind: Kind, epoch: number, lift = 0) => {
+      const h = A / 2;
+      const at = (x: number, y: number, z: number): P => [ax + (x - y) * C, ay + (x + y) * SN - z - lift];
       const edge = kind === 'quantum' ? accent : kind === 'panda' ? text : dim; // the bears' edges are grey
-      ctx.fillStyle = bg; ctx.fillRect(x, y, S, S);
-      ctx.globalAlpha = 0.2; ctx.fillStyle = kind === 'quantum' ? accent : text; ctx.fillRect(x, y, S, S);
+      const tint = kind === 'quantum' ? accent : text;
+      if (lift > 0.5) {
+        // Its shadow on the floor, while it is lifted.
+        poly([[ax, ay - A * SN], [ax + A * C, ay], [ax, ay + A * SN], [ax - A * C, ay]]);
+        ctx.fillStyle = INK; ctx.globalAlpha = Math.min(0.5, lift / A); ctx.fill(); ctx.globalAlpha = 1;
+      }
+      const front: P[] = [at(-h, h, 0), at(h, h, 0), at(h, h, A), at(-h, h, A)];
+      const right: P[] = [at(h, -h, 0), at(h, h, 0), at(h, h, A), at(h, -h, A)];
+      const top: P[] = [at(-h, -h, A), at(h, -h, A), at(h, h, A), at(-h, h, A)];
+      // The top: the page, lightly tinted.
+      poly(top); ctx.fillStyle = bg; ctx.fill(); ctx.globalAlpha = 0.1; ctx.fillStyle = tint; ctx.fill(); ctx.globalAlpha = 1;
+      // The right side: the page, with a grid of dots in the face's colour.
+      poly(right); ctx.fillStyle = bg; ctx.fill(); ctx.globalAlpha = 0.06; ctx.fillStyle = tint; ctx.fill();
+      ctx.globalAlpha = 0.55; ctx.fillStyle = kind === 'quantum' ? accent : dim;
+      const dots = Math.max(3, Math.round(A / 6)), r = Math.max(0.8, A / 40);
+      for (let i = 1; i < dots; i++) for (let j = 1; j < dots; j++) {
+        const [x, y] = at(h, -h + (A * i) / dots, (A * j) / dots);
+        ctx.fillRect(x - r / 2, y - r / 2, r, r);
+      }
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = edge; ctx.lineWidth = 1.5;
-      ctx.strokeRect(x + 0.5, y + 0.5, S - 1, S - 1);
-      const c = Math.max(2, Math.floor(S / 13)), ox = Math.round(x + (S - FW * c) / 2), oy = Math.round(y + (S - FH * c) / 2);
+      // The front: the tile, then the face, its cells skewed with the side.
+      poly(front); ctx.fillStyle = bg; ctx.fill(); ctx.globalAlpha = 0.2; ctx.fillStyle = tint; ctx.fill(); ctx.globalAlpha = 1;
+      const c = A / 13, ox = (A - FW * c) / 2, oy = (A - FH * c) / 2;
       for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) {
         const ch = FACE[j][i];
         if (ch === '.') continue;
         ctx.fillStyle = ink(kind, ch);
         // A quantum panda's face shimmers: about half its cells dip, and which ones changes.
         ctx.globalAlpha = kind === 'quantum' && ch === 'H' && bit(n, j * FW + i, epoch) ? 0.72 : 1;
-        ctx.fillRect(ox + i * c, oy + j * c, c, c);
+        const u = -h + ox + i * c, v = A - oy - j * c; // across the front, and down it
+        // A hair over a cell, so no seams show between cells.
+        poly([at(u, h, v), at(u + c + 0.15, h, v), at(u + c + 0.15, h, v - c - 0.15), at(u, h, v - c - 0.15)]);
+        ctx.fill();
       }
       ctx.globalAlpha = 1;
+      // The edges: 1px inside, 1.5px round the outside.
+      ctx.strokeStyle = edge; ctx.lineJoin = 'round';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); const m = at(h, h, A); ctx.moveTo(...at(-h, h, A)); ctx.lineTo(...m); ctx.lineTo(...at(h, -h, A)); ctx.moveTo(...m); ctx.lineTo(...at(h, h, 0)); ctx.stroke();
+      ctx.lineWidth = 1.5;
+      poly([at(-h, h, 0), at(h, h, 0), at(h, -h, 0), at(h, -h, A), at(-h, -h, A), at(-h, h, A)]); ctx.stroke();
+    };
+    // The outline of a cube (for the flash and the pulse), and its top and foot on the screen.
+    const outline = (ax: number, ay: number, grow = 0) => {
+      const h = A / 2 + grow, z0 = -grow, z1 = A + grow;
+      const at = (x: number, y: number, z: number): P => [ax + (x - y) * C, ay + (x + y) * SN - z];
+      poly([at(-h, h, z0), at(h, h, z0), at(h, -h, z0), at(h, -h, z1), at(-h, -h, z1), at(-h, h, z1)]);
     };
 
     // How far each of the two rows stands from the middle at x: a fixed distance well before the
-    // Merge, easing to nothing at the seam.
+    // Merge, easing to nothing at the seam. The rows stand one behind the other on the floor, so the
+    // black row is further back (higher on the screen) and the white one in front.
     const apart = (x: number, x1: number) => {
       const t = Math.min(1, Math.max(0, (x1 - x) / (pitch * 2.4)));
-      return S * 0.74 * t * t * (3 - 2 * t);
+      return A * 1.15 * t * t * (3 - 2 * t);
     };
 
-    // The chain's line in one stretch: along each of the two rows before the Merge, along the one after.
-    const link = (from: number, to: number, color: string, alpha: number, side: number, x1: number) => {
+    // The chain's line in one stretch, on the floor under the cubes: along each of the two rows
+    // before the Merge, along the one after.
+    const link = (from: number, to: number, color: string, alpha: number, side: number, x1: number, floor: number) => {
       ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.lineWidth = 1;
       ctx.beginPath();
-      for (let x = from; x <= to; x += 6) { const y = H / 2 + side * apart(x, x1) + 0.5; if (x === from) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
-      ctx.lineTo(to, H / 2 + side * apart(to, x1) + 0.5);
+      for (let x = from; x <= to; x += 6) { const y = floor + side * apart(x, x1) + 0.5; if (x === from) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+      ctx.lineTo(to, floor + side * apart(to, x1) + 0.5);
       ctx.stroke(); ctx.globalAlpha = 1;
     };
 
     // How close a block's centre is to a seam, 1 at the seam and 0 a block's width away.
     const beat = (x: number, travelled: number) => {
-      const d = (((x - S / 2 - travelled) % pitch) + pitch) % pitch;
-      return Math.max(0, 1 - Math.min(d, pitch - d) / (S * 0.6));
+      const d = (((x - travelled) % pitch) + pitch) % pitch;
+      return Math.max(0, 1 - Math.min(d, pitch - d) / (A * C * 1.2));
     };
 
-    const seam = (x: number, color: string, dashed: boolean, glow: number) => {
+    // A seam: an upright plane across the track, seen edge on, with its foot on the floor drawn as a
+    // short line along the floor's other diagonal.
+    const seam = (x: number, color: string, dashed: boolean, glow: number, floor: number) => {
       const g = ctx.createLinearGradient(x - 36, 0, x + 36, 0);
       g.addColorStop(0, 'transparent'); g.addColorStop(0.5, color); g.addColorStop(1, 'transparent');
       ctx.globalAlpha = 0.05 + 0.2 * glow;
@@ -134,12 +188,27 @@ const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand furth
       ctx.strokeStyle = color; ctx.lineWidth = 1 + glow;
       ctx.setLineDash(dashed ? [5, 5] : []);
       ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, H); ctx.stroke();
-      ctx.setLineDash([]); ctx.globalAlpha = 1;
+      ctx.setLineDash([]);
+      // Its foot: a rhombus on the floor where the track goes through.
+      const r = A * 0.9;
+      ctx.lineWidth = 1; ctx.globalAlpha = 0.35 + 0.4 * glow;
+      poly([[x, floor - r * SN * 2], [x + r * C, floor - r * SN], [x, floor], [x - r * C, floor - r * SN]]);
+      ctx.translate(0, r * SN); ctx.stroke(); ctx.translate(0, -r * SN);
+      ctx.globalAlpha = 1;
     };
 
+    // The pointer and the drag. `pull` is how far the chain has been pulled along, on top of its pace;
+    // `fling` its speed when let go, which fades.
+    let pointer: number | null = null, dragging: { x: number; at: number; v: number } | null = null, pull = 0, fling = 0, lastNow = 0;
+    const lifts = new Map<number, number>();
+
     const draw = (now: number) => {
-      const travelled = still.matches ? 0 : (now / 1000) * SPEED;
-      const x1 = Math.round(W * F1), x2 = Math.round(W * F2), mid = Math.round(H / 2 - S / 2);
+      const dt = Math.min(0.05, lastNow ? (now - lastNow) / 1000 : 0); lastNow = now;
+      if (!dragging && Math.abs(fling) > 1) { pull += fling * dt; fling *= Math.exp(-3 * dt); } else if (!dragging) fling = 0;
+      const travelled = still.matches ? 0 : (now / 1000) * SPEED + pull;
+      const x1 = Math.round(W * F1), x2 = Math.round(W * F2);
+      // The track's line on the screen: the cubes' middles sit on the band's middle.
+      const floor = Math.round(H / 2 + A / 2);
       const epoch = now / REHASH_MS;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
@@ -147,14 +216,19 @@ const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand furth
       // Behind the rows. Before the Merge: dark above, light below.
       ctx.fillStyle = INK; ctx.globalAlpha = 0.55; ctx.fillRect(0, 0, x1, H / 2);
       ctx.fillStyle = text; ctx.globalAlpha = 0.05; ctx.fillRect(0, H / 2, x1, H / 2);
-      // Between the seams the two are one: the same dark and light, no longer two halves but one
-      // tone running from the one into the other, top to bottom.
+      // Between the seams the two are one: one tone running from the dark into the light, top to bottom.
       const dk = ctx.createLinearGradient(0, 0, 0, H);
       dk.addColorStop(0, INK); dk.addColorStop(1, 'transparent');
       ctx.fillStyle = dk; ctx.globalAlpha = 0.55; ctx.fillRect(x1, 0, x2 - x1, H);
       const lt = ctx.createLinearGradient(0, 0, 0, H);
       lt.addColorStop(0, 'transparent'); lt.addColorStop(1, text);
       ctx.fillStyle = lt; ctx.globalAlpha = 0.05; ctx.fillRect(x1, 0, x2 - x1, H);
+      // The floor: faint lines along both of its diagonals, as in the kit's drawings.
+      ctx.strokeStyle = text; ctx.lineWidth = 1; ctx.globalAlpha = 0.05;
+      ctx.beginPath();
+      const step = A * 2, k = Math.tan(Math.PI / 6);
+      for (let x = -H / k; x < W + H / k; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x + H / k, H); ctx.moveTo(x, H); ctx.lineTo(x + H / k, 0); }
+      ctx.stroke(); ctx.globalAlpha = 1;
       // Past the switch: a field of hash bits, in blocks of 16 columns, each hashed again in its turn.
       const CELL = 4, STEP = 10;
       ctx.fillStyle = accent;
@@ -170,58 +244,62 @@ const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand furth
       ctx.globalAlpha = 1;
 
       const g1 = still.matches ? 0 : beat(x1, travelled), g2 = still.matches ? 0 : beat(x2, travelled);
-      link(0, x1, dim, 0.7, -1, x1); link(0, x1, text, 0.7, 1, x1);
-      link(x1, x2, text, 1, 0, x1); link(x2, W, accent, 1, 0, x1);
+      link(0, x1, dim, 0.7, -1, x1, floor); link(0, x1, text, 0.7, 1, x1, floor);
+      link(x1, x2, text, 1, 0, x1, floor); link(x2, W, accent, 1, 0, x1, floor);
+      seam(x1, text, false, g1, floor);
+      seam(x2, accent, true, g2, floor);
 
-      const shift = travelled % pitch, first = Math.floor(travelled / pitch);
+      const shift = ((travelled % pitch) + pitch) % pitch, first = Math.floor(travelled / pitch);
+      const seen = new Set<number>();
       for (let i = -1; i * pitch < W + pitch; i++) {
         const n = i - first; // the block's own number: it keeps it as it moves
-        const x = Math.round(i * pitch + shift), xc = x + S / 2;
+        const xc = Math.round(i * pitch + shift);
         const e = Math.floor(epoch + (n & 7) * 0.31);
+        // Near the pointer it rises, up to two thirds of its height, and eases back.
+        const want = pointer === null || dragging || still.matches ? 0 : Math.max(0, 1 - Math.abs(xc - pointer) / (pitch * 1.3)) ** 2 * A * 0.7;
+        const lift = (lifts.get(n) ?? 0) + (want - (lifts.get(n) ?? 0)) * Math.min(1, dt * 9);
+        lifts.set(n, lift); seen.add(n);
         if (xc < x1) {
-          // Two bears, closing on each other; the white one in front where they overlap.
-          const off = Math.round(apart(xc, x1));
-          block(x, mid - off, n, 'black', e);
-          block(x, mid + off, n, 'white', e);
+          // Two bears, closing on each other: the black one behind, the white one in front.
+          const off = apart(xc, x1);
+          cube(xc, floor - off, n, 'black', e, lift);
+          cube(xc, floor + off, n, 'white', e, lift);
         } else {
-          // One panda. Just made (its centre is under 0.7s past the Merge), it comes out of a flash:
-          // a soft glow behind it, the block itself white and clearing, and its outline spreading
-          // and fading.
+          // One panda. Just made (its centre is under 0.7s past the Merge), it comes out of a flash.
           const made = still.matches ? 0 : Math.max(0, 1 - (xc - x1) / (SPEED * 0.7));
+          const cy = floor - A * 0.5 - lift;
           if (made > 0) {
-            const glow = ctx.createRadialGradient(xc, H / 2, 0, xc, H / 2, S * 1.5);
+            const glow = ctx.createRadialGradient(xc, cy, 0, xc, cy, A * 2.4);
             glow.addColorStop(0, text); glow.addColorStop(1, 'transparent');
             ctx.fillStyle = glow; ctx.globalAlpha = 0.35 * made;
-            ctx.fillRect(xc - S * 1.5, H / 2 - S * 1.5, S * 3, S * 3);
+            ctx.fillRect(xc - A * 2.4, cy - A * 2.4, A * 4.8, A * 4.8);
             ctx.globalAlpha = 1;
           }
           // At the second seam it is cut: the part that has crossed is already quantum.
-          if (x < x2) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, x2, H); ctx.clip(); block(x, mid, n, 'panda', e); ctx.restore(); }
-          if (x + S > x2) { ctx.save(); ctx.beginPath(); ctx.rect(x2, 0, W - x2, H); ctx.clip(); block(x, mid, n, 'quantum', e); ctx.restore(); }
+          const half = A * C + 2;
+          if (xc - half < x2) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, x2, H); ctx.clip(); cube(xc, floor, n, 'panda', e, lift); ctx.restore(); }
+          if (xc + half > x2) { ctx.save(); ctx.beginPath(); ctx.rect(x2, 0, W - x2, H); ctx.clip(); cube(xc, floor, n, 'quantum', e, lift); ctx.restore(); }
           if (made > 0) {
-            ctx.fillStyle = text; ctx.globalAlpha = 0.9 * made * made; ctx.fillRect(x, mid, S, S);
-            const grow = (1 - made) * S * 0.3;
-            ctx.strokeStyle = text; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.8 * made;
-            ctx.strokeRect(x - grow + 0.5, mid - grow + 0.5, S + grow * 2 - 1, S + grow * 2 - 1);
+            outline(xc, floor - lift); ctx.fillStyle = text; ctx.globalAlpha = 0.9 * made * made; ctx.fill();
+            outline(xc, floor - lift, (1 - made) * A * 0.3); ctx.strokeStyle = text; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.8 * made; ctx.stroke();
             ctx.globalAlpha = 1;
           }
-          // Entering the post-quantum stretch (its centre under 0.9s past the switch), its edge
-          // pulses: a bright outline with a glow, and a second one that spreads from it and fades.
+          // Entering the post-quantum stretch, its edge pulses: a bright outline with a glow, and a
+          // second one that spreads from it and fades.
           const past = xc - x2;
           if (!still.matches && past >= 0 && past < SPEED * 0.9) {
-            const p = past / (SPEED * 0.9), grow = p * S * 0.28;
+            const p = past / (SPEED * 0.9);
             ctx.save();
             ctx.strokeStyle = accent; ctx.shadowColor = accent; ctx.shadowBlur = 18 * (1 - p);
             ctx.globalAlpha = 1 - p; ctx.lineWidth = 3;
-            ctx.strokeRect(x + 0.5, mid + 0.5, S - 1, S - 1);
+            outline(xc, floor - lift); ctx.stroke();
             ctx.lineWidth = 2;
-            ctx.strokeRect(x - grow + 0.5, mid - grow + 0.5, S + grow * 2 - 1, S + grow * 2 - 1);
+            outline(xc, floor - lift, p * A * 0.28); ctx.stroke();
             ctx.restore();
           }
         }
       }
-      seam(x1, text, false, g1);
-      seam(x2, accent, true, g2);
+      for (const n of lifts.keys()) if (!seen.has(n)) lifts.delete(n);
     };
 
     let visible = false, raf = 0;
@@ -230,6 +308,33 @@ const NARROW_1 = 0.2, NARROW_2 = 0.8; // and below 640px, where they stand furth
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) run(); }).observe(band);
     new ResizeObserver(() => { layout(); if (!raf) draw(performance.now()); }).observe(band);
     still.addEventListener('change', () => { if (visible) run(); });
+
+    // The pointer: where it is along the band, and a drag that pulls the chain.
+    const xOf = (e: PointerEvent) => e.clientX - band.getBoundingClientRect().left;
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'touch') pointer = xOf(e);
+      if (!dragging) return;
+      const x = xOf(e), now = performance.now(), dx = x - dragging.x;
+      pull += dx;
+      dragging.v = dragging.v * 0.6 + (dx / Math.max(1, now - dragging.at)) * 1000 * 0.4;
+      dragging.x = x; dragging.at = now;
+    });
+    canvas.addEventListener('pointerleave', () => { pointer = null; });
+    canvas.addEventListener('pointerdown', (e) => {
+      if (still.matches) return;
+      dragging = { x: xOf(e), at: performance.now(), v: 0 };
+      canvas.setPointerCapture(e.pointerId);
+      band.classList.add('is-dragging');
+    });
+    const release = () => {
+      if (!dragging) return;
+      fling = Math.max(-2400, Math.min(2400, dragging.v));
+      dragging = null;
+      band.classList.remove('is-dragging');
+    };
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
+
     layout();
     draw(performance.now());
   }
