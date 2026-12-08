@@ -1,4 +1,4 @@
-// /roadmap/, "What has to be proven" (round 7 redraw): a plan on the floor. Rails leave one station,
+// /roadmap/, "What has to be done" (round 7 redraw): a plan on the floor. Rails leave one station,
 // split into tracks, and rejoin at two platforms, Readiness and Full capacity. Each gate is a gantry over
 // the rails; dependencies are rail branches on the floor, never lines in the air. Built from gates.json
 // and ends.json at build time. Selecting a gate (here or in the graph below) lights its gantry and draws
@@ -91,7 +91,7 @@ export function gatesFigure(gates: GateIn[], ends: EndIn[]): Figure {
     unit: 1,
     readout: {},
     focus: 'arch-g2',
-    title: 'What has to be proven: nine gates on two tracks',
+    title: 'What has to be done: nine gates on two tracks',
     desc: `A plan is drawn on the floor. Rails leave one station and split into tracks that pass through nine gantries, one per gate. They rejoin at two platforms: ${ends.map((e) => e.title).join(' and ')}. Each dependency is a rail branch on the floor. Selecting a gate lights its gantry. It then draws the rails back to the station through every gate it depends on, one segment at a time. Playing it walks through the gates in order.`,
     parts: [
       { id: 'rails', faces: [{ k: 'detail', cls: 'rail', d: edges.map((e) => railsOn(route(e))).join('') } as Face] },
