@@ -165,7 +165,7 @@ const definedTermSetSchema = {
         <h1 class="hero-title font-serif"><span class="hero-w" style="--i:0">Ethereum</span> <span class="hero-w" style="--i:1">is</span> <span class="hero-w" style="--i:2">safe</span> <br class="hero-br-4" /><span class="hero-w" style="--i:3">from</span> <span class="hero-w" style="--i:4">AI</span> <span class="hero-w" style="--i:5">&amp;</span> <span class="hero-w" style="--i:6">quantum</span> <br class="hero-br-4" /><span class="hero-w" style="--i:7">computers</span> <span class="hero-w" style="--i:8">today</span></h1>
         <div class="hero-sub">
           <p class="hero-lead hero-l font-body">But advances in artificial intelligence and quantum computing are changing the security assumptions that underpin our digital world.</p>
-          <p class="hero-more hero-l font-body text-text-secondary">Ethereum has been preparing for this moment for years. That work is now accelerating.</p>
+          <p class="hero-more hero-l font-body text-text-secondary">Ethereum has been preparing for this moment for years. <span class="hero-more-2">That work is now accelerating.</span></p>
           <div class="cta-row">
             <a href="/for-you/" class="pq-btn lg accent">What to do</a>
             <a href="/roadmap/" class="pq-btn lg">The plan</a>
@@ -326,6 +326,8 @@ const definedTermSetSchema = {
     .hero-w { display: inline-block; animation: hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 62.5ms); }
     @keyframes hero-rise { from { opacity: 0; transform: translateY(0.5em); filter: blur(6px); } }
     @media (prefers-reduced-motion: reduce) { .hero-w { animation: none; } }
+    /* The second sentence of the hero's last paragraph starts a line of its own. */
+    .hero-more-2 { display: block; }
     /* The two callouts: a mono label, the fact in Figtree and, for the milestone, its date. */
     .hero-notes { position: relative; z-index: 2; margin: 0; }
     .hero-note { display: grid; gap: 2px; align-content: start; }
