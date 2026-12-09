@@ -9,7 +9,7 @@
     "check": "astro check",
     "lint": "astro check",
     "lint:copy": "node scripts/lint-copy.mjs",
-    "test:edge": "node --test netlify/lib/negotiate.test.ts"
+    "test:edge": "node --test netlify/lib/negotiate.test.ts netlify/lib/matomo-ai.test.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",
