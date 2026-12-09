@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<!--
+  listmonk campaign template for the Mission PQAI update emails. Install it in listmonk (Campaigns >
+  Templates > New, type "Campaign"), use it as the archive template too, and set its id as
+  NEWSLETTER_TEMPLATE_ID. The issue's body (scripts/newsletter/render.ts) goes in the white card,
+  where listmonk's "content" template tag is. (No template tags in this comment: listmonk would run them.)
+
+  No tracking pixel and no redirected (tracked) links: release.ts refuses to send with a template
+  that has either.
+-->
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <title>{{ .Campaign.Subject }}</title>
+  <style>
+    body { margin: 0; padding: 0; background: #f4f2ee; }
+    a { color: #8F31A6; }
+    @media (max-width: 620px) { .pq-card { padding: 24px 20px !important; } }
+  </style>
+</head>
+<body style="margin:0;padding:0;background:#f4f2ee;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;background:#f4f2ee;">
+    <tr>
+      <td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;max-width:600px;">
+          <tr>
+            <td style="padding:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:24px;color:#171717;">
+              <a href="https://pq.ethereum.org/" style="color:#171717;text-decoration:none;">Mission PQAI27</a>
+            </td>
+          </tr>
+          <tr>
+            <td class="pq-card" style="padding:36px 40px;background:#ffffff;border:1px solid #e4e0da;">
+              {{ template "content" . }}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:20px 4px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#5f5a55;">
+              You are getting this because you signed up for updates at pq.ethereum.org. Sent every two
+              weeks with &#10084;&#65039; from the Ethereum Foundation.<br />
+              <a href="{{ UnsubscribeURL }}" style="color:#5f5a55;">Unsubscribe</a>
+              &nbsp;&middot;&nbsp;
+              <a href="{{ MessageURL }}" style="color:#5f5a55;">View in a browser</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

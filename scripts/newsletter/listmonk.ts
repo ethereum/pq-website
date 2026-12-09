@@ -1,0 +1,74 @@
+// A small client for the listmonk API calls the release makes, with an API user's token
+// (Settings > Users in listmonk). Only what release.ts needs.
+
+export type Campaign = {
+  id: number;
+  status: 'draft' | 'scheduled' | 'running' | 'paused' | 'finished' | 'cancelled';
+  created_at: string;
+  name: string;
+  body?: string;
+};
+
+export class Listmonk {
+  readonly base: string;
+  readonly #auth: string;
+
+  constructor(base: string, user: string, token: string) {
+    this.base = base.replace(/\/+$/, '');
+    this.#auth = `token ${user}:${token}`;
+  }
+
+  async #call<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const res = await fetch(`${this.base}${path}`, {
+      method,
+      headers: { Authorization: this.#auth, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(30_000),
+    });
+    const text = await res.text();
+    let json: { data?: T; message?: string } = {};
+    try {
+      json = text ? JSON.parse(text) : {};
+    } catch {
+      // Not JSON (a proxy's error page): reported below with the status.
+    }
+    if (!res.ok) throw new Error(`listmonk ${method} ${path}: HTTP ${res.status}${json.message ? `: ${json.message}` : ''}`);
+    return json.data as T;
+  }
+
+  /** Every campaign with the tag, newest first, with their bodies. */
+  async campaigns(tag: string): Promise<Campaign[]> {
+    const out: Campaign[] = [];
+    for (let page = 1; ; page++) {
+      const q = new URLSearchParams({ tag, page: String(page), per_page: '100', order_by: 'created_at', order: 'desc' });
+      const d = await this.#call<{ results: Campaign[] | null; total: number }>('GET', `/api/campaigns?${q}`);
+      out.push(...(d.results ?? []));
+      if (!d.results?.length || out.length >= d.total) return out;
+    }
+  }
+
+  template(id: number) {
+    return this.#call<{ id: number; name: string; body: string }>('GET', `/api/templates/${id}`);
+  }
+
+  list(id: number) {
+    return this.#call<{ id: number; name: string; subscriber_count: number; subscriber_statuses?: Record<string, number> }>('GET', `/api/lists/${id}`);
+  }
+
+  createCampaign(c: Record<string, unknown>) {
+    return this.#call<{ id: number; status: string }>('POST', '/api/campaigns', c);
+  }
+
+  archive(id: number, a: { archive: boolean; archive_template_id: number; archive_meta: Record<string, unknown>; archive_slug: string }) {
+    return this.#call<unknown>('PUT', `/api/campaigns/${id}/archive`, a);
+  }
+
+  /** Sends the campaign to these addresses now. They must be subscribers in listmonk. */
+  test(id: number, c: Record<string, unknown>, emails: string[]) {
+    return this.#call<boolean>('POST', `/api/campaigns/${id}/test`, { ...c, subscribers: emails });
+  }
+
+  status(id: number, status: 'scheduled' | 'running') {
+    return this.#call<unknown>('PUT', `/api/campaigns/${id}/status`, { status });
+  }
+}

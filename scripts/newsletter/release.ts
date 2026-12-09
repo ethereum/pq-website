@@ -1,0 +1,202 @@
+// Builds the next update email and hands it to listmonk to send. Run by
+// .github/workflows/newsletter.yml once a week; it sends at most one issue every NEWSLETTER_EVERY_DAYS
+// (14), and only when there is something new. No one needs to approve it: every entry has already been
+// reviewed on its way into the site, and the copy around the entries is fixed.
+//
+//   node scripts/newsletter/release.ts [--dry-run] [--force] [--from <url|dir>] [--out <dir>] [--today YYYY-MM-DD]
+//
+// --dry-run  build the issue and write it to --out (default newsletter-out/); change nothing in
+//            listmonk. Without listmonk credentials it treats every entry as unsent.
+// --force    ignore the 14-day spacing (the entries already sent are still left out).
+// --from     where to read /api/updates.json and /api/progress.json: the live site (default
+//            SITE_URL, else https://pq.ethereum.org) or a local build (dist).
+//
+// What it does, in order:
+// 1. Reads the entries and the progress from the site, as deployed, so an email never carries an
+//    entry that is not on the site.
+// 2. Reads the earlier issues from listmonk (campaigns tagged pqai-updates). Stops if the last one was
+//    made less than 13 days ago, unless it was cancelled. An entry linked from an issue that was sent,
+//    is sending or is scheduled is never sent again.
+// 3. Picks the entries that have taken place, are not in an earlier issue and are at most
+//    NEWSLETTER_LOOKBACK_DAYS (42) old. Stops if there are none.
+// 4. Checks the campaign template has no tracking (no TrackView, no TrackLink) and has an unsubscribe
+//    link. Stops if not.
+// 5. Creates the campaign, publishes it to listmonk's public archive, sends a test copy to
+//    NEWSLETTER_REVIEWERS, and schedules it NEWSLETTER_HOLD_HOURS (12) from now. Until then anyone with
+//    listmonk access can stop it: unschedule it (its entries go in the next issue) or delete it (the
+//    next weekly run makes it again). With a hold of 0 it is sent straight away.
+//
+// Settings (environment):
+//   LISTMONK_URL             https://listmonk.ethereum.org
+//   LISTMONK_API_USER        the API user's name                      (secret in CI)
+//   LISTMONK_API_TOKEN       its token                                (secret in CI)
+//   NEWSLETTER_LIST_ID       the list's numeric id
+//   NEWSLETTER_TEMPLATE_ID   the id of campaign-template.html once installed in listmonk
+//   NEWSLETTER_FROM          optional: "Name <address>"; listmonk's default otherwise
+//   NEWSLETTER_REVIEWERS     optional: comma-separated addresses for the test copy (must be listmonk subscribers; secret in CI)
+//   NEWSLETTER_HOLD_HOURS    12
+//   NEWSLETTER_EVERY_DAYS    14
+//   NEWSLETTER_LOOKBACK_DAYS 42
+import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { render, pick, idsIn, preview, type Entry, type Progress, type Issue } from './render.ts';
+import { Listmonk, type Campaign } from './listmonk.ts';
+
+const TAG = 'pqai-updates';
+/** listmonk's tracking tags: {{ TrackView }} (the pixel), {{ TrackLink "…" }} and the url@TrackLink shorthand. */
+const TRACKING = /\{\{-?\s*Track(View|Link)\b|@TrackLink\b/;
+const HERE = fileURLToPath(new URL('.', import.meta.url));
+
+const { values: args } = parseArgs({
+  options: {
+    'dry-run': { type: 'boolean', default: false },
+    force: { type: 'boolean', default: false },
+    from: { type: 'string' },
+    out: { type: 'string', default: 'newsletter-out' },
+    today: { type: 'string' },
+  },
+});
+
+const env = process.env;
+const num = (name: string, fallback?: number) => {
+  const v = env[name]?.trim();
+  if (!v) {
+    if (fallback === undefined) throw new Error(`${name} is not set`);
+    return fallback;
+  }
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0) throw new Error(`${name} must be a number (got "${v}")`);
+  return n;
+};
+const log = (s: string) => console.log(`[newsletter] ${s}`);
+/** A line in the run's summary on GitHub, where there is one. */
+const summary = async (lines: string[]) => {
+  if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
+};
+const stop = async (why: string) => {
+  log(why);
+  await summary([`**No issue:** ${why}`]);
+};
+
+async function readJson<T>(from: string, path: string): Promise<T> {
+  if (/^https?:\/\//.test(from)) {
+    const url = new URL(path, from);
+    const res = await fetch(url, { signal: AbortSignal.timeout(30_000), headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    return (await res.json()) as T;
+  }
+  return JSON.parse(await readFile(join(resolve(from), path), 'utf8')) as T;
+}
+
+async function main() {
+  const dry = args['dry-run'];
+  const today = args.today ?? new Date().toISOString().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) throw new Error('--today must be YYYY-MM-DD');
+  const from = args.from ?? env.SITE_URL ?? 'https://pq.ethereum.org';
+  const everyDays = num('NEWSLETTER_EVERY_DAYS', 14);
+  const lookbackDays = num('NEWSLETTER_LOOKBACK_DAYS', 42);
+  const holdHours = num('NEWSLETTER_HOLD_HOURS', 12);
+
+  // 1. The site's data, as deployed.
+  const updates = await readJson<{ url: string; entries: Entry[] }>(from, 'api/updates.json');
+  const progress = await readJson<Progress>(from, 'api/progress.json');
+  log(`read ${updates.entries.length} entries from ${from}`);
+
+  // 2. Earlier issues.
+  const user = env.LISTMONK_API_USER?.trim();
+  const token = env.LISTMONK_API_TOKEN?.trim();
+  const lm = user && token ? new Listmonk(env.LISTMONK_URL || 'https://listmonk.ethereum.org', user, token) : undefined;
+  if (!lm && !dry) throw new Error('LISTMONK_API_USER and LISTMONK_API_TOKEN are needed (or use --dry-run)');
+  const past: Campaign[] = lm ? await lm.campaigns(TAG) : [];
+  const live = past.filter((c) => c.status !== 'cancelled');
+  const sent = new Set(live.filter((c) => ['scheduled', 'running', 'paused', 'finished'].includes(c.status)).flatMap((c) => idsIn(c.body ?? '')));
+  log(`${past.length} earlier issue(s); ${sent.size} entries already sent`);
+
+  const last = live[0];
+  if (last && !args.force) {
+    const now = args.today ? Date.parse(`${today}T12:00:00Z`) : Date.now();
+    const days = (now - Date.parse(last.created_at)) / 86_400_000;
+    if (days < everyDays - 1) return stop(`the last issue ("${last.name}", ${last.status}) was made ${days.toFixed(1)} days ago; the next is due after ${everyDays - 1}.`);
+  }
+
+  // 3. What is new.
+  const entries = pick(updates.entries, { today, sent, lookbackDays });
+  if (!entries.length) return stop(`nothing new on /updates/ since the last issue (looked back ${lookbackDays} days).`);
+
+  const issue: Issue = { date: today, entries, progress, updatesUrl: updates.url };
+  const r = render(issue);
+  const template = await readFile(join(HERE, 'campaign-template.html'), 'utf8');
+  const out = resolve(args.out);
+  await mkdir(out, { recursive: true });
+  await writeFile(join(out, 'body.html'), r.html);
+  await writeFile(join(out, 'body.txt'), r.text);
+  await writeFile(join(out, 'preview.html'), preview(template, r));
+  log(`"${r.subject}": ${entries.length} entries (${entries.map((e) => e.id).join(', ')}); written to ${out}`);
+
+  if (dry) {
+    await summary([`**Dry run:** ${r.subject}`, '', ...entries.map((e) => `- ${e.date} ${e.title}`)]);
+    return;
+  }
+
+  // 4. The template: no tracking, and an unsubscribe link.
+  const templateId = num('NEWSLETTER_TEMPLATE_ID');
+  const listId = num('NEWSLETTER_LIST_ID');
+  const tpl = await lm!.template(templateId);
+  if (TRACKING.test(tpl.body)) throw new Error(`template ${templateId} ("${tpl.name}") tracks readers (TrackView or TrackLink); use campaign-template.html`);
+  if (!/UnsubscribeURL/.test(tpl.body)) throw new Error(`template ${templateId} ("${tpl.name}") has no unsubscribe link`);
+  if (TRACKING.test(r.html + r.text)) throw new Error('the issue body contains a tracking tag');
+
+  // 5. Create, archive, test, schedule.
+  const sendAt = new Date(Date.now() + holdHours * 3_600_000);
+  sendAt.setUTCSeconds(0, 0);
+  const campaign: Record<string, unknown> = {
+    name: `Mission PQAI updates, ${today}`,
+    subject: r.subject,
+    lists: [listId],
+    type: 'regular',
+    content_type: 'html',
+    messenger: 'email',
+    body: r.html,
+    altbody: `${r.text}\n\nUnsubscribe: {{ UnsubscribeURL }}\n`,
+    template_id: templateId,
+    tags: [TAG],
+    ...(env.NEWSLETTER_FROM?.trim() ? { from_email: env.NEWSLETTER_FROM.trim() } : {}),
+    ...(holdHours > 0 ? { send_at: sendAt.toISOString().replace(/\.\d{3}Z$/, 'Z') } : {}),
+  };
+  const created = await lm!.createCampaign(campaign);
+  const admin = `${lm!.base}/admin/campaigns/${created.id}`;
+  log(`created campaign ${created.id}: ${admin}`);
+  await lm!.archive(created.id, { archive: true, archive_template_id: templateId, archive_meta: {}, archive_slug: `pqai-updates-${today}` });
+
+  const reviewers = (env.NEWSLETTER_REVIEWERS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (reviewers.length) {
+    try {
+      await lm!.test(created.id, campaign, reviewers);
+      log(`test copy sent to ${reviewers.length} reviewer(s)`);
+    } catch (err) {
+      // A failed test copy does not hold the issue back; the run's summary says so.
+      log(`test copy not sent: ${(err as Error).message}`);
+    }
+  }
+
+  await lm!.status(created.id, holdHours > 0 ? 'scheduled' : 'running');
+  const list = await lm!.list(listId).catch(() => undefined);
+  const when = holdHours > 0 ? `scheduled for ${sendAt.toISOString().slice(0, 16).replace('T', ' ')} UTC` : 'sending now';
+  log(`${when}${list ? `; ${list.subscriber_count} subscribers on "${list.name}"` : ''}`);
+  await summary([
+    `**${r.subject}**: ${when}`,
+    '',
+    `Campaign: ${admin}`,
+    ...(list ? [`Subscribers on the list: ${list.subscriber_count}${list.subscriber_statuses ? ` (${Object.entries(list.subscriber_statuses).map(([k, v]) => `${v} ${k}`).join(', ')})` : ''}`] : []),
+    '',
+    ...entries.map((e) => `- ${e.date} ${e.title}`),
+  ]);
+}
+
+main().catch(async (err) => {
+  console.error(`[newsletter] ${(err as Error).message}`);
+  await summary([`**Failed:** ${(err as Error).message}`]);
+  process.exit(1);
+});

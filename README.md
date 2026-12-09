@@ -141,6 +141,9 @@ claim id doesn't exist.
   `posts.json` is the fallback used when the feed can't be read: list published posts only, each with
   a `title`, `date` (YYYY-MM-DD) and `url`; the build fails on a malformed entry. Set `PQAI_FEED=off` to build without the network.
 - **Gates:** `gates.json` and `ends.json`. Graph edges are computed from `deps`.
+- **Progress bar:** `progress.json`: how much of the bar on `/roadmap/` is filled (`fill`, 0 to 1, set
+  by hand and never shown as a number) and which `dates.json` entry is the next milestone (`next`). The
+  update emails draw the same bar.
 - **Research check date:** `research.json`. It stays as is until someone rechecks the research.
 - **"Last updated":** `src/config/site.ts`. Bump it on material content edits only.
 - **Original FAQ answers:** these stay in `src/data/faq.ts`, unchanged.
@@ -198,6 +201,36 @@ and `/updates/` lists and links each post from the blog's feed (`https://blog.et
 read at build time. The site never reprints a post. When a post changes a fact (a date, a target, a
 decision), the matching copy on this site is updated in the same week and cites the post. Netlify
 rebuilds on every deploy, so trigger a deploy when a new post goes out.
+
+## Update emails
+
+Readers can sign up for an email every two weeks with the new entries from `/updates/` and where the
+plan stands. Sending is automatic: nobody writes or approves an issue. Every entry has already been
+reviewed on its way into `chronology.json` (or comes from the EF blog or Ethlabs feeds, as on
+`/updates/`), and the copy around the entries is fixed.
+
+- **Mailing list:** [listmonk](https://listmonk.app) (FLOSS, self-hosted by the EF at
+  `listmonk.ethereum.org`), with double opt-in. The site holds no listmonk credentials.
+- **Sign-up:** `src/components/pqai/Subscribe.astro`, in the footer and on `/updates/`. It posts
+  straight to listmonk's subscription form, then listmonk sends the reader to `/subscribed/`. Hidden
+  until `NEWSLETTER_LIST_UUID` is set in Netlify; see `src/config/newsletter.ts` for the other settings.
+- **Data:** `/api/updates.json` (every row of `/updates/`) and `/api/progress.json` (the `/roadmap/`
+  bar), built with the site. An entry reaches subscribers only once it is live.
+- **Release:** `.github/workflows/newsletter.yml` runs `scripts/newsletter/release.ts` every Tuesday. It
+  sends at most one issue every 14 days, and none when nothing is new. It creates the campaign in
+  listmonk, sends a test copy to the reviewers and schedules the send 12 hours later. To stop an issue
+  during the hold, unschedule it in listmonk (its entries go in the next issue) or delete it (the next
+  weekly run makes it again).
+- **Privacy:** no tracking pixel and no redirected links; the release refuses a template that has
+  either. Links to this site carry Matomo campaign parameters (`mtm_campaign=pqai-updates`), so visits
+  from an email are counted with the site's other visits, cookieless. listmonk reports the list's size.
+- **Template:** `scripts/newsletter/campaign-template.html`, installed in listmonk once.
+- **Preview:** `/dev/newsletter/` shows the email built from the current data. Or build one locally:
+
+```bash
+npm run build
+node scripts/newsletter/release.ts --dry-run --from dist   # writes newsletter-out/preview.html
+```
 
 ## Blog
 
