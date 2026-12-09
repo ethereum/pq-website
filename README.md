@@ -1,6 +1,6 @@
 # pq.ethereum.org
 
-Mission PQAI: Futureproof Ethereum. The website of the Ethereum Foundation's Post-Quantum team (formerly "Post-Quantum Ethereum"), covering post-quantum and AI-era Ethereum. Built with Astro and Tailwind CSS, and deployed on Netlify.
+PQAI27: Futureproof Ethereum. The website of the Ethereum Foundation's Post-Quantum team (formerly "Post-Quantum Ethereum"), covering post-quantum and AI-era Ethereum. Built with Astro and Tailwind CSS, and deployed on Netlify.
 
 **Live:** https://pq-website-designs.netlify.app
 
@@ -50,13 +50,13 @@ src/
 │   ├── ResourceItem     # Resource link row
 │   ├── BlogPostCard     # Blog listing card
 │   ├── Redirect         # Stub for a moved page (keeps the #fragment)
-│   └── pqai/            # Mission PQAI components: page header, hero timeline, why-now band,
+│   └── pqai/            # PQAI27 components: page header, hero timeline, why-now band,
 │                        # record, lane map, gates, dates, brief index and brief dialog (vanilla TS islands)
 ├── config/
 │   ├── site.ts          # "Last updated" date; NAV_GROUPS (menus, rows, descriptions, icons), FOR_YOU
 │   └── cambridge.ts     # Cambridge workshop settings
 ├── content/blog/        # Markdown blog posts (6 posts, currently hidden)
-├── content/pqai/        # Mission PQAI content as JSON collections (schemas in content.config.ts)
+├── content/pqai/        # PQAI27 content as JSON collections (schemas in content.config.ts)
 ├── content/explainers/  # Explainers in MDX (long ones split into _<slug>/ partials)
 ├── data/                # Static typed data (the 14 original FAQ answers, resource links, nav)
 ├── lib/                 # pqai.ts (collection loader), glyphs.ts (claim marks), saved.ts (saved briefs)
@@ -124,7 +124,7 @@ these pages, as do `/#brief-<id>` and `/#gate-<id>`. `/record/` 301s to `/update
 
 Deep links: `/library/#brief-<id>` opens a brief; `/roadmap/#gate-<id>` selects a gate.
 
-## Editing Mission PQAI content
+## Editing PQAI27 content
 
 All new content is JSON in `src/content/pqai/`, validated by the zod schemas in
 `src/content.config.ts`. Edit the data, not the components. The build fails if a brief, gate or
