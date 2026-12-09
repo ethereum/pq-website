@@ -3,7 +3,8 @@
 // built with the site; nothing here is live.
 import { faqCategories } from '../data/faq';
 import { LAST_UPDATED } from '../config/site';
-import { ordered, pqai, isoFromWhen } from './pqai';
+import { ordered, pqai, BUILD_NOW } from './pqai';
+import { timeState } from './event-time';
 import { faqSlug } from './faq-slug';
 import { plain } from './page-md';
 import { SITE } from './seo';
@@ -29,10 +30,36 @@ export async function briefsExport() {
   };
 }
 
+/** The dates in a `when` label: "25 Nov 2026", "10–12 Oct 2026", "About 27 Nov 2026". Undated labels
+ *  ("Weekly", "Tue, Wed, Fri") give nulls. */
+const MONTHS = 'JanFebMarAprMayJunJulAugSepOctNovDec';
+function whenDates(when: string) {
+  const m = when.match(/(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))? (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{4})/);
+  if (!m) return { date: null, end: null, approximate: false };
+  const iso = (d: string) => `${m[4]}-${String(MONTHS.indexOf(m[3]) / 3 + 1).padStart(2, '0')}-${d.padStart(2, '0')}`;
+  return { date: iso(m[1]), end: m[2] ? iso(m[2]) : null, approximate: /^about\b/i.test(when) };
+}
+
+/** `source_state` is the state as recorded; `status` is the state at build time, as the pages show it:
+ *  upcoming, held (with an outcome on record) or passed (time passed, outcome not yet confirmed). */
+const timed = (d: { when: string; state: string; start?: string; outcome?: { label: string; url: string } }) => {
+  const w = whenDates(d.when);
+  return {
+    when: d.when,
+    ...(d.start ? { start: d.start } : {}),
+    date: w.date,
+    ...(w.end ? { end: w.end } : {}),
+    ...(w.approximate ? { approximate: true } : {}),
+    source_state: d.state,
+    status: d.state === 'Held' || d.state === 'Done' ? 'held' : timeState(d, BUILD_NOW),
+  };
+};
+
 const envelope = (name: string, page: string, data: Record<string, unknown>) => ({
   publication: 'Mission PQAI, pq.ethereum.org',
   feed: `${SITE}/api/${name}.json`,
   page: `${SITE}${page}`,
+  built_at: new Date(BUILD_NOW).toISOString(),
   last_updated: LAST_UPDATED,
   note: 'Dated snapshot, built with the site. Not a live monitor.',
   ...data,
@@ -46,7 +73,7 @@ export const FEEDS = {
     const dates = await ordered('dates');
     return envelope('dates', '/roadmap/', {
       target: target.map((t) => ({ id: t.id, term: t.data.term, text: t.data.text, refs: t.data.refs })),
-      dates: dates.map((d) => ({ when: d.data.when, date: d.data.start ?? isoFromWhen(d.data.when), state: d.data.state, claim: d.data.claim, text: d.data.text, ref: d.data.ref, ...(d.data.outcome ? { outcome: d.data.outcome } : {}) })),
+      dates: dates.map((d) => ({ ...timed(d.data), claim: d.data.claim, text: d.data.text, ref: d.data.ref, ...(d.data.outcome ? { outcome: d.data.outcome } : {}) })),
     });
   },
   gates: async () => {
@@ -61,7 +88,7 @@ export const FEEDS = {
     const events = await ordered('events');
     return envelope('events', '/events/', {
       calendar: `${SITE}/events.ics`,
-      events: events.map((e) => ({ id: e.id, title: e.data.title, when: e.data.when, start: e.data.start ?? isoFromWhen(e.data.when), state: e.data.state, text: e.data.text, url: e.data.url, ...(e.data.forkcast ? { forkcast: e.data.forkcast } : {}), ref: e.data.ref, ...(e.data.outcome ? { outcome: e.data.outcome } : {}) })),
+      events: events.map((e) => ({ id: e.id, title: e.data.title, ...timed(e.data), text: e.data.text, url: e.data.url, ...(e.data.forkcast ? { forkcast: e.data.forkcast } : {}), ref: e.data.ref, ...(e.data.outcome ? { outcome: e.data.outcome } : {}) })),
     });
   },
   faq: async () => {

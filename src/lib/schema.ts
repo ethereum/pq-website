@@ -6,10 +6,13 @@ import { SITE } from './seo';
 
 const ORGANIZER = { '@id': `${SITE}/#organization` };
 
+/** A start with a time of day. A bare date marks an approximate date or a deadline, not a call. */
+export const hasTime = (start?: string) => !!start && /T\d{2}:\d{2}/.test(start);
+
 /** One Event per call with a start time. Calls are held online; their page is the location. */
 export function callSchema(events: PqEvent[]) {
   return events
-    .filter((e) => e.data.start)
+    .filter((e) => hasTime(e.data.start))
     .map((e) => {
       const d = e.data;
       const page = d.forkcast ?? d.url;

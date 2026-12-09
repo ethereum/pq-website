@@ -11,7 +11,7 @@ import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
 import { LAST_UPDATED_DISPLAY } from '../config/site';
 import { ordered, pqai, fmtDate, BUILD_NOW, BUILD_TODAY } from './pqai';
-import { timeState } from './event-time';
+import { timeState, stateLabel } from './event-time';
 import { announcements } from './announcements';
 import { faqSlug } from './faq-slug';
 import { PAGES, SITE, type PageId } from './seo';
@@ -24,11 +24,13 @@ export const plain = (html: string) =>
     .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
 const abs = (h: string) => (/^https?:/.test(h) ? h : `${SITE}${h}`);
-const briefUrl = (id: string) => `${SITE}/library/#brief-${id}`;
+/** A brief cited in Markdown links its primary source: the brief itself is in /library.md, and its
+ *  place on /library/ opens only with the page's script. */
+const briefUrl = (id: string, R: Record<string, { url: string }>) => R[id].url;
 
 async function briefLinks(ids: string[]) {
   const { R } = await pqai();
-  return ids.filter((id) => R[id]).map((id) => `[${R[id].title}](${briefUrl(id)})`).join(', ');
+  return ids.filter((id) => R[id]).map((id) => `[${R[id].title}](${briefUrl(id, R)})`).join(', ');
 }
 
 /** The heading, the page's one-line statement and where it lives. */
@@ -60,7 +62,9 @@ async function eventLines(which: 'upcoming' | 'past') {
     .filter((e) => (which === 'past' ? gone(e) : !gone(e)))
     .map((e) => {
       const links = [e.data.forkcast && `[Forkcast](${e.data.forkcast})`, `[Agenda or page](${e.data.url})`, e.data.outcome && `[${e.data.outcome.label}](${e.data.outcome.url})`].filter(Boolean).join(', ');
-      return `- **${e.data.title}** (${e.data.when}, ${e.data.state}). ${e.data.text} ${links}`;
+      // The state as the page shows it at build time: Held, or the time passed with no outcome on record.
+      const state = e.data.state === 'Held' ? 'Held' : stateLabel(e.data, e.data.state, BUILD_NOW, false);
+      return `- **${e.data.title}** (${e.data.when}, ${state}). ${e.data.text} ${links}`;
     })
     .join('\n');
 }
@@ -142,11 +146,13 @@ async function roadmap() {
     out.push('', `### G${d.n}. ${d.title}`, '', d.show, '', `- Track: ${d.track}`, `- Depends on: ${d.deps.length ? d.deps.map((x) => `G${x.slice(1)}`).join(', ') : 'nothing'}`, `- Sources: ${await briefLinks(d.refs)}`, `- Link: ${SITE}/roadmap/#gate-${g.id}`);
   }
   if (ends.length) out.push('', '### Where the gates lead', '', ...ends.map((e) => `- **${e.data.title}:** ${e.data.text} (after ${e.data.deps.map((x) => `G${x.slice(1)}`).join(' and ')})`));
-  const upcoming = dates.filter((d) => d.data.state !== 'Done');
-  out.push('', '## What is scheduled next', '', table(['When', 'State', 'What'], upcoming.map((d) => [d.data.when, d.data.state, d.data.text])));
+  // As the page lists them: what is still ahead first, then the dates that have passed (DateList).
+  const ahead = dates.filter((d) => d.data.state !== 'Done');
+  const rows = [...ahead.filter((d) => timeState(d.data, BUILD_NOW) === 'upcoming'), ...ahead.filter((d) => timeState(d.data, BUILD_NOW) !== 'upcoming')];
+  out.push('', '## What is scheduled next', '', table(['When', 'State', 'What'], rows.map((d) => [d.data.when, stateLabel(d.data, d.data.state, BUILD_NOW, false), d.data.text])));
   out.push('', '## Fork sequence', '', 'Post-quantum milestones on the EF Protocol roadmap (https://strawmap.org). No fork has a date.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
   out.push('', '## Trade-offs being worked through', '');
-  for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${p.data.when} 2026): ${p.data.text} Source: [${R[p.data.ref]?.title ?? p.data.ref}](${briefUrl(p.data.ref)})`);
+  for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${p.data.when} 2026): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);
   out.push('', '### What would settle parts of it', '', ...settle.map((s) => `- ${s.data.text} (G${s.data.gate.slice(1)})`));
   return out.join('\n');
 }
@@ -223,7 +229,7 @@ async function library() {
     out.push('', `### ${d.title}`, '', `- Kind: ${d.kind}`, `- Lane: ${L[d.layer].name}`, `- Claim: ${C[d.claim].label}`, `- Status: ${d.status}`, `- Document: ${d.document}`, `- Date: ${fmtDate(d.date)}`, `- Author: ${d.author}`, `- Source: ${d.url}`);
     if (d.discussion) out.push(`- Discussion: ${d.discussion}`);
     if (d.evidence && d.evidence !== d.url) out.push(`- Status evidence: ${d.evidence}`);
-    out.push(`- Link: ${briefUrl(r.id)}`, '', d.summary, '', d.detail);
+    out.push('', d.summary, '', d.detail);
     if (d.update) out.push('', `Update: ${d.update}`);
     if (d.caveat) out.push('', `Caveat: ${d.caveat}`);
     if (d.next) out.push('', `Next: ${d.next}`);
