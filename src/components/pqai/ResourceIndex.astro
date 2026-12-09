@@ -81,7 +81,7 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
         <li class="brief-row grid gap-x-5 gap-y-2 py-5 border-b border-line" data-id={r.id} data-kind={d.kind} data-layer={d.layer} data-claim={d.claim} data-date={d.date} data-title={d.title} data-real={REAL.indexOf(d.claim)} data-search={hay}>
           <span class="pt-1.5"><ClaimMark claim={d.claim} /></span>
           <div class="min-w-0">
- <a href={`#brief-${r.id}`} data-brief={r.id} class="pq-focus font-body text-body font-semibold no-underline hover:underline">{d.title}</a>
+ <a href={`/briefs/${r.id}/`} data-brief={r.id} class="pq-focus font-body text-body font-semibold no-underline hover:underline">{d.title}</a>
  <p class="font-body text-small text-text-secondary mt-1">{d.summary}</p>
           </div>
  <div class="font-body text-small">{d.status}<span class="block font-mono text-mono-label uppercase text-text-secondary mt-1">{C[d.claim].label}</span></div>
