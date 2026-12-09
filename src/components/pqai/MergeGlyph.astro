@@ -11,8 +11,12 @@
 //                Chain (the right one, light) ran beside proof-of-work mainnet (the left one, dark),
 //                the black bear and the white bear;
 //   The Merge    they slide together and become one mark, with a flash: 15 Sep 2022;
-//   Post-quantum and AI proof  the mark fills with hash bits in grey squares, as the hero's field
+//   Post-quantum and AI proof  the mark fills with hash bits in light purple squares, as the hero's field
 //                does, its edges take the accent and it sends out echoes of its outline: 2027.
+// A dashed track runs up the drawing through the middle of each mark: two tracks, side by side, in
+// proof of work. As the Merge nears, the place ahead where the two bend into one comes down the
+// drawing to the marks, and the marks ride the bend in: one track from then on, in the accent,
+// softly, for post-quantum.
 // Then it parts into two again and starts over. Behind the mark, quietly, is the page headers' field
 // of bits (HashField: cells on a 4px grid, in blocks of 16 by 16), lit only near the mark. Worked
 // back from the last step: post-quantum is the field itself, half its bits on, hashed again on the
@@ -86,7 +90,7 @@ const STEPS = [
     const HALF = 2 * C; // half the logo's width on the screen, in a
     const APART = HALF * 2.35; // how far each of the two stands from the middle, side by side
     // The loop, in ms: side by side, closing, one mark, filling, post-quantum, parting.
-    const T = { two: 800,close: 750,one: 1600,fill: 1200, pq: 3500, part: 1000 };
+    const T = { two: 800,close: 750,one: 2100,fill: 1200, pq: 3500, part: 1000 };
     const LOOP = T.two + T.close + T.one + T.fill + T.pq + T.part;
     const STARTS = [0, T.two + T.close * 0.75, T.two + T.close + T.one + T.fill * 0.5];
     // Where each step begins on the loop's clock: proof of work half-way through the parting (so it
@@ -163,7 +167,7 @@ const STEPS = [
     };
 
     const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
-    // The two marks' travel, closing and parting alike: they leave fast and settle (ease-out).
+    // The two marks' parting (and the filling): fast at first, then settling (ease-out).
     const easeOut = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3));
     // Two colours mixed, whatever form the page gives them in: the canvas reads each one back as #rrggbb.
     const rgb = (c: string) => { ctx.fillStyle = '#000'; ctx.fillStyle = c; const h = String(ctx.fillStyle); const n = parseInt(h.slice(1, 7), 16); return h[0] === '#' ? [n >> 16, (n >> 8) & 255, n & 255] : null; };
@@ -172,21 +176,27 @@ const STEPS = [
       return x && y ? `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})` : t < 0.5 ? a : b;
     };
     // Where the loop is at a moment: how far apart the two marks are (1 apart, 0 one), how far into
-    // post-quantum (0 to 1), the flash of the Merge, and which step is on.
+    // post-quantum (0 to 1), the flash of the Merge, and which step is on. And for the tracks: how
+    // far off the bend is, in its own heights (`lead`: above 0 it is still ahead of the two, 0 as
+    // they ride it, below 0 it is behind the one, and at -GONE out of sight below, so the one track
+    // is straight). The bend comes down at one steady speed the whole way, its own height every
+    // T.close, and the marks close as it carries them: nothing hurries at the Merge. And whether there is no bend at all (`straight`: as the marks part, each track goes
+    // with its mark).
+    const GONE = 1.2;
     const state = (t: number) => {
       let x = t;
       const step = stepAt(t);
-      if ((x -= T.two) < 0) return { apart: 1, pq: 0, flash: 0, step };
-      if (x < T.close) return { apart: 1 - easeOut(x / T.close), pq: 0, flash: 0, step };
+      if ((x -= T.two) < 0) return { apart: 1, pq: 0, flash: 0, step, lead: (T.two - t) / T.close, straight: false };
+      if (x < T.close) return { apart: (1 + Math.cos(Math.PI * (x / T.close))) / 2, pq: 0, flash: 0, step, lead: 0, straight: false };
       x -= T.close;
-      if (x < T.one) return { apart: 0, pq: 0, flash: Math.max(0, 1 - x / 700), step };
+      if (x < T.one) return { apart: 0, pq: 0, flash: Math.max(0, 1 - x / 700), step, lead: -Math.min(GONE, x / T.close), straight: false };
       x -= T.one;
-      if (x < T.fill) return { apart: 0, pq: easeOut(x / T.fill), flash: 0, step };
+      if (x < T.fill) return { apart: 0, pq: easeOut(x / T.fill), flash: 0, step, lead: -GONE, straight: false };
       x -= T.fill;
-      if (x < T.pq) return { apart: 0, pq: 1, flash: 0, step };
+      if (x < T.pq) return { apart: 0, pq: 1, flash: 0, step, lead: -GONE, straight: false };
       x -= T.pq;
       const k = easeOut(x / T.part);
-      return { apart: k, pq: 1 - k, flash: 0, step };
+      return { apart: k, pq: 1 - k, flash: 0, step, lead: 0, straight: true };
     };
 
     let yaw = 0, spin = 0, dragging: { x: number; moved: number } | null = null, clock = 0, last = 0;
@@ -261,7 +271,7 @@ const STEPS = [
       }
 
       const one = marks[marks.length - 1].m;
-      // Post-quantum: hash bits in grey squares over a set of faces, rehashed on a beat, rising
+      // Post-quantum: hash bits in light purple squares over a set of faces, rehashed on a beat, rising
       // from the mark's foot as it fills.
       const all = one.pieces.flat();
       const ys = Math.min(...all.map((p) => p[1])), ye = Math.max(...all.map((p) => p[1]));
@@ -274,7 +284,8 @@ const STEPS = [
         const CELL = 3, STEP = 6, epoch = Math.floor(now / 2400);
         const y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1])), x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0]));
         const line = ye - (ye - ys) * Math.min(1, s.pq * 1.15);
-        ctx.fillStyle = dim; ctx.globalAlpha = 0.5 * s.pq;
+        // A lighter tone of the accent, so the bits stand off the grey field behind the mark.
+        ctx.fillStyle = mix(accent, text, 0.35); ctx.globalAlpha = 0.55 * s.pq;
         for (let y = Math.floor(y0 / STEP) * STEP; y < y1; y += STEP) {
           if (y < line) continue;
           for (let x = Math.floor(x0 / STEP) * STEP; x < x1; x += STEP) {
@@ -329,6 +340,8 @@ const STEPS = [
           for (const f of faces) {
             path(f.pts); ctx.fillStyle = bg; ctx.fill();
             if (tone) { ctx.fillStyle = tone[0]; ctx.globalAlpha = tone[1]; ctx.fill(); ctx.globalAlpha = 1; }
+            // Post-quantum: the faces take a slight tint of the accent.
+            if (s.pq > 0) { ctx.fillStyle = accent; ctx.globalAlpha = 0.1 * s.pq; ctx.fill(); ctx.globalAlpha = 1; }
             ctx.globalAlpha = 1 - 0.55 * s.pq; ctx.fillStyle = (f.left ? hatch : dotted) ?? dim; ctx.fill(); ctx.globalAlpha = 1;
           }
           // Below the crease the upper piece is a shade lighter, as in the logo.
@@ -393,11 +406,60 @@ const STEPS = [
         }
         ctx.globalAlpha = 1;
       }
+
+      // The two marks are faint while they stand apart (a quarter of their strength), fade in as
+      // they travel and are whole as they meet (and fade back as they part). Everything drawn so
+      // far is kept by that much. Under reduced motion they are whole, standing apart.
+      const show = still.matches ? 1 : 1 - 0.75 * s.apart;
+      if (show < 1) {
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.fillStyle = `rgba(0,0,0,${show})`; ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      // The tracks: a dashed line up the drawing through the middle of each mark, put down last
+      // but under everything (and not behind the marks themselves), so the marks' faintness while
+      // apart does not take it too. Above the marks the two bend into one, over TRACK_L of
+      // height; the bend is out of sight above while the two stand apart, comes down to them as
+      // the Merge nears, and they ride it in. The dashes run down the track, as if the marks were
+      // travelling up it, always at the same pace. The track stays for post-quantum, and takes the accent, softly, as the mark fills.
+      const trackA = 0.55 - 0.1 * s.pq;
+      if (trackA > 0.004 && scratch.width) {
+        const TRACK_L = HS * 0.6;
+        // Where on the bend the marks are (1 at its foot, 0 where the tracks have met), and the height at which they meet.
+        const u0 = Math.acos(1 - 2 * Math.min(1, Math.max(0, s.apart))) / Math.PI, meet = cy - TRACK_L * (u0 + s.lead);
+        const out = (y: number) => { if (s.straight) return off; const u = (y - meet) / TRACK_L; return APART * U * (u <= 0 ? 0 : u >= 1 ? 1 : (1 - Math.cos(Math.PI * u)) / 2); };
+        sctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.globalCompositeOperation = 'source-over';
+        sctx.clearRect(0, 0, W, H);
+        // The dashes are set out by height, not along the line, and come down at one steady
+        // pace whatever the track's shape is doing: the same before, through and after the bend.
+        const DASH = 6, EVERY = 13, phase = still.matches ? 0 : (now * 0.03) % EVERY;
+        sctx.strokeStyle = mix(dim, accent, s.pq); sctx.lineWidth = 1.5;
+        for (const side of out(0) > 0.01 || out(H) > 0.01 ? [-1, 1] : [1]) {
+          sctx.beginPath();
+          for (let ya = phase - EVERY; ya < H; ya += EVERY) {
+            sctx.moveTo(cx + side * out(ya), ya);
+            for (let y = ya + 2; y <= ya + DASH; y += 2) sctx.lineTo(cx + side * out(y), y);
+          }
+          sctx.stroke();
+        }
+        // It fades out towards the stage's top and bottom.
+        const y0 = (H - HS) / 2, g = sctx.createLinearGradient(0, y0, 0, H - y0);
+        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.2, 'rgba(0,0,0,1)'); g.addColorStop(0.8, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        sctx.globalCompositeOperation = 'destination-in'; sctx.fillStyle = g; sctx.fillRect(0, 0, W, H);
+        // Not behind the marks: they are see-through while faint.
+        sctx.globalCompositeOperation = 'destination-out'; sctx.fillStyle = '#000';
+        for (const { m } of marks) for (const pc of m.pieces) { sctx.beginPath(); for (const q of pc) sctx.lineTo(...q); sctx.closePath(); sctx.fill(); }
+        sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.globalCompositeOperation = 'source-over';
+        ctx.globalCompositeOperation = 'destination-over'; ctx.globalAlpha = trackA;
+        ctx.drawImage(scratch, 0, 0, W, H);
+        ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      }
     };
 
     // Under reduced motion: the step chosen, standing still.
     let chosen = 2;
-    const stillState = () => [{ apart: 1, pq: 0, flash: 0, step: 0 }, { apart: 0, pq: 0, flash: 0, step: 1 }, { apart: 0, pq: 1, flash: 0, step: 2 }][chosen];
+    const stillState = () => [{ apart: 1, pq: 0, flash: 0, step: 0, lead: 1, straight: true }, { apart: 0, pq: 0, flash: 0, step: 1, lead: 0, straight: true }, { apart: 0, pq: 1, flash: 0, step: 2, lead: 0, straight: true }][chosen];
 
     let visible = false, raf = 0;
     const tick = (now: number) => { draw(now); raf = (visible && !still.matches) || Math.abs(yaw) > 1e-3 ? requestAnimationFrame(tick) : 0; };
@@ -410,7 +472,7 @@ const STEPS = [
     canvas.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       const dx = e.clientX - dragging.x; dragging.x = e.clientX; dragging.moved += Math.abs(dx);
-      yaw = Math.max(-1.2, Math.min(1.2, yaw + dx * 0.01)); spin = dx * 0.5;
+      yaw = Math.max(-1.2, Math.min(1.2, yaw - dx * 0.01)); spin = -dx * 0.5;
       run();
     });
     const release = () => {
