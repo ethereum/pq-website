@@ -185,7 +185,8 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
     <div class="wrap fade-in">
       <div class="cta-banner">
         <HashField fill />
-        <h2 id="h-next" class="font-serif text-h2 mb-8">Got a question or want to contribute?</h2>
+        <h2 id="h-next" class="font-serif text-h2 mb-4">Ask a question or join the work</h2>
+        <p class="fy-cta-body font-body text-body">If you're a researcher or engineer, you can also help build what comes next.</p>
         <div class="fy-cta">
           <a href="#" class="pq-btn lg accent"><Fragment set:html={icon('email', { size: 16 })} />Get in touch</a>
           <a href="https://github.com/ethereum/pq-website/issues/new" target="_blank" rel="noopener" class="pq-btn lg"><Fragment set:html={icon('github', { size: 16 })} />Submit an issue</a>
@@ -229,9 +230,9 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   :is(.fy-use, .role-do) > :not(.fy-use-bg) { position: relative; }
   .fy-use p { margin: 0; max-width: none; }
   .fy-use-top { display: grid; gap: 20px; }
-  /* As the groups' headings below: the key word in the text color and the words around it fainter. */
-  .fy-use-title { font-size: var(--fs-h2); line-height: var(--lh-h2); color: color-mix(in srgb, var(--text) 45%, transparent); }
-  .fy-use-title b { font-weight: inherit; color: var(--text); }
+  /* As the groups' headings below: all in the text color at the regular weight, the key word in the display weight. */
+  .fy-use-title { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 400; }
+  .fy-use-title b { font-weight: 900; }
   .fy-use-answer { font-size: var(--fs-lead); line-height: 1.3; }
   .fy-use .fy-use-warn { margin-top: 10px; padding-left: 12px; border-left: 1px solid var(--line); color: var(--text-secondary); }
   .fy-use-do { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); font-size: var(--fs-lead); line-height: 1.3; }
@@ -291,10 +292,13 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
     .role-group.is-lit .fy-group-head .group-il { transform: scale(1.25); }
   }
   @media (prefers-reduced-motion: reduce) { .fy-group-head .group-il { transition: none; } }
-  /* The words around the key ones: fainter than the secondary color, and still 3:1 or better on
-     --bg at this size (3.4:1). */
-  .fy-group-title { font-size: var(--fs-h2); line-height: var(--lh-h2); color: color-mix(in srgb, var(--text) 40%, var(--bg)); }
-  .fy-group-title b { font-weight: inherit; color: var(--text); }
+  /* All in the text color: the words around the key ones at the regular weight, the key ones in
+     the display weight (so no word reads as a rule or a divider). */
+  .fy-group-title { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 400; }
+  .fy-group-title b { font-weight: 900; }
+  /* The closing banner's line of text: over the hash bits as the heading is, in a narrow centred
+     column that keeps to the banner's clear middle. */
+  .fy-cta-body { position: relative; z-index: 1; max-width: 40ch; margin: 0 auto 32px; text-wrap: balance; }
   /* The cards change places and sizes under the script's control: the browser does not also adjust
      the scroll position to follow them. */
   #roles { overflow-anchor: none; }

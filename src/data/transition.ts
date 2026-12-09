@@ -11,7 +11,7 @@ export const OVERVIEW: (string | { ai: true })[] = [
 ];
 export const OVERVIEW_NOTE = "This page outlines the post-quantum work underway across the Ethereum protocol, maintained by the Post-Quantum team within the Ethereum Foundation's Protocol cluster.";
 
-export const LAYERS_INTRO = 'Post-quantum considerations touch every layer of the Ethereum protocol. The transition is not a single event — it is a coordinated, multi-layer migration that will unfold over years.';
+export const LAYERS_INTRO = 'Post-quantum work touches every layer of Ethereum. It will land across several upgrades, not in one event.';
 
 /** The three original layers. Fork letters in `roadmap` follow strawmap.org (20 Nov 2026), at the PQ team's request. */
 export const LAYERS = {
