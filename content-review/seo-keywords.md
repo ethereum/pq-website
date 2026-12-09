@@ -11,8 +11,9 @@ the H1 and body suggestions on `pqai-seo-copy` (suggestions only, for review).
 ## What the data says
 
 1. **Demand for Ethereum and quantum is small and young.** No single "Ethereum + quantum" query passes
-   100 searches a month in the US. The whole cluster below adds up to roughly 900 US / 1,600 global a
-   month, most of it from 2026 ("... roadmap 2026", "... status 2026").
+   100 searches a month in the US on its 12-month average. The 40 top queries matching "ethereum
+   quantum" or "eth quantum" add up to about 960 US searches a month (after removing three unrelated
+   rows), many of them phrased with 2026 ("... roadmap 2026", "... status 2026").
 2. **Searchers say "quantum resistance" and "quantum resistant",** not "post-quantum" or "quantum safe":
    - "eth quantum resistance" 90, "ethereum quantum resistance" 70 (28 last month, rising), "is
      ethereum quantum resistant" 50 (20 last month);
@@ -25,9 +26,12 @@ the H1 and body suggestions on `pqai-seo-copy` (suggestions only, for review).
 3. **"Ethereum Foundation quantum computing research"** jumped to 142 searches last month (12-month
    average 40). People are looking for the EF's work by name, so the home description names the
    Ethereum Foundation.
-4. **Bitcoin gets about 10 times the quantum searches Ethereum does:** "quantum computing threat to
-   bitcoin" 350, "will quantum computing break bitcoin" 250 (KD 0), "bitcoin quantum" 350. Generic
-   crypto terms are in between: "quantum crypto" 450, "quantum computing crypto" 150 (KD 42), "quantum
+4. **Bitcoin and generic crypto get about 6 times the quantum searches Ethereum does.** The 40 top
+   queries matching "quantum crypto", "quantum bitcoin" or "quantum blockchain" add up to about 6,200
+   US searches a month after removing unrelated rows (a token, a spam term), against about 960 for
+   Ethereum. Single Bitcoin queries reach 350 ("quantum computing threat to bitcoin", "bitcoin
+   quantum"), against 90 for the best Ethereum one; "will quantum computing break bitcoin" has 250 at
+   KD 0. Generic crypto terms: "quantum crypto" 450, "quantum computing crypto" 150 (KD 42), "quantum
    resistant blockchain" 100 (KD 0), "post-quantum cryptography blockchain" 90. A plain, factual FAQ
    answer on how Ethereum's plan differs from Bitcoin's is the most direct way to reach that audience
    (suggestion only; no comparison claims without a source).
@@ -44,9 +48,10 @@ the H1 and body suggestions on `pqai-seo-copy` (suggestions only, for review).
    smart contract security" 0, "formal verification ethereum" 0 ("formal verification smart contracts"
    30, "ai smart contract audit" 50). Keep "Mission PQAI" as the brand suffix and AI in the copy, but
    lead titles with the quantum terms.
-8. **Where pq.ethereum.org stands:** Ahrefs shows no US organic rankings for the subdomain and 1 AI
-   citation across all tracked AI platforms (ChatGPT, AI Overviews, AI Mode, Gemini, Perplexity,
-   Copilot: 0 each). The site starts from zero.
+8. **Where pq.ethereum.org stands:** Ahrefs shows no US organic rankings for the subdomain. Its AI
+   responses count gives 1 citation in total across all platforms it tracks, and 0 on each of the six
+   it breaks out (ChatGPT, AI Overviews, AI Mode, Gemini, Perplexity, Copilot), so the one citation is
+   on a platform outside those six. The site starts from close to zero.
 
 ## Who ranks today
 
@@ -57,11 +62,12 @@ the H1 and body suggestions on `pqai-seo-copy` (suggestions only, for review).
 | quantum computing crypto (150, KD 42) | Yes, cites IBM, Palo Alto, UMD | Deloitte, Reddit, Coinbase Learn, CoinGecko, YouTube |
 | will quantum computing break bitcoin (250, KD 0) | Yes | Deloitte, Reddit, Quora, Yahoo Finance, River |
 | q-day (70 US / 1,100 global, KD 31) | Yes | Palo Alto, QuSecure, Wikipedia "Quantum threat", AT&T, isitqday.com (DR 23) |
-| ethereum quantum resistance, is ethereum quantum resistant, eip-8141 | Not tracked | Too little volume for a tracked SERP |
+| ethereum quantum resistance, is ethereum quantum resistant, eip-8141 | No snapshot | Ahrefs returned no tracked SERP for these |
 
-Every tracked SERP in the cluster shows an AI Overview, so being cited matters as much as ranking.
-Low-DR sites (strawmap.org, leanroadmap.org, isitqday.com, coinweb.com) rank on page one, so a
-subdomain of ethereum.org with focused pages can compete.
+All five SERPs pulled here show an AI Overview, so being cited matters as much as ranking. Positions
+and citations describe Ahrefs' saved US snapshots of 8 Dec 2026. Low-DR sites (strawmap.org,
+leanroadmap.org, isitqday.com, coinweb.com) rank on page one, which suggests that focused pages on a
+subdomain of ethereum.org can compete; it does not guarantee it.
 
 ## Keyword map by page
 

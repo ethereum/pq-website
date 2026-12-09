@@ -137,7 +137,7 @@ ${RESOURCES.map(([l, u]) => `- ${l.split(',')[0]}: ${u}`).join('\n')}
 
 ## Machine-readable
 
-- Every page has a Markdown twin (listed above), also served at the page's own address to requests that send \`Accept: text/markdown\`.
+- Each page listed above with a Markdown link has a Markdown twin, also served at the page's own address to requests that send \`Accept: text/markdown\`.
 - JSON feeds: ${SITE}/api/briefs.json (every brief, the record, the gates), ${SITE}/api/dates.json, ${SITE}/api/gates.json, ${SITE}/api/events.json, ${SITE}/api/faq.json
 - Calendar of public calls: ${SITE}/events.ics
 

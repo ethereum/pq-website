@@ -27,5 +27,5 @@ current text, the suggested text and the reason.
 - **Suggested title:** "Post-quantum research workshop, Cambridge 2026 | Mission PQAI"
 - **Reason:** The other pages now end with "| Mission PQAI" and no "| pq.ethereum.org" suffix (content-review/seo-keywords.md). Sentence case, as the headings rule asks.
 - **Current description (212 characters):** "Agenda for the 2nd Annual Post-Quantum Research Workshop in Cambridge, UK, 10 to 12 October 2026: three days of talks and workshops on hash-based signatures, SNARKs, formal verification and post-quantum Ethereum."
-- **Suggested description (158 characters):** "Agenda and recordings of the 2nd Annual Post-Quantum Research Workshop, Cambridge, UK, 10–12 October 2026: hash-based signatures, SNARKs, formal verification."
-- **Reason:** Search results cut descriptions at about 160 characters, so the current one loses its end. The workshop is over and the page now links the recordings, which the suggestion says. Date range in the style the guide asks for.
+- **Suggested description:** "Agenda and recordings of the 2nd Annual Post-Quantum Research Workshop, Cambridge, UK, 10–12 October 2026: hash-based signatures, proofs, formal verification."
+- **Reason:** Search results often shorten long descriptions to fit the screen, so the shorter one keeps the agenda and recordings in view. The workshop is over and the page now links the recordings, which the suggestion says. Date range in the style the guide asks for; "proofs" in place of the unexplained acronym SNARKs.
