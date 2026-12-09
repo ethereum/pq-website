@@ -38,7 +38,7 @@ async function head(id: PageId, h1: string) {
   const p = PAGES[id];
   const header = (await ordered('headers')).find((h) => h.id === id);
   return [
-    `# ${h1}`,
+    `# ${header?.data.title ?? h1}`,
     '',
     `> ${header?.data.statement ?? p.description}`,
     '',
