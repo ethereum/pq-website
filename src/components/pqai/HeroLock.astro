@@ -174,7 +174,9 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
 
 <script>
   // Everything that flies, on one canvas:
-  //   specks   small dots that drift across the whole screen the whole time, slowly;
+  //   specks   small dots that drift across the whole screen the whole time, slowly. They are far
+  //            off: as the page is scrolled they move up the screen slower than the page does
+  //            (the small faint ones slowest), so what comes next slides up over them;
   //   threats  come in from beyond the edges, aimed at the padlock, in two kinds. A quantum threat is
   //            an atom: a dot with two orbits crossed around it, turning as it flies, with no tail.
   //            An AI threat is a machine: a squad of three to six small squares flying dead
@@ -218,7 +220,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
     const LAYER_AT = 1780;
     const SHIELD_AFTER = 200; // the field starts to rise this long after, close behind the padlock
     const DOTS_OUT = [150, 600]; // the ring's dots fade as the padlock reaches them: from and to, after it starts
-    const LATER = [900, 1900]; // once the field is up: the wait between threats
+    const LATER = [1950, 4050]; // once the field is up: the wait between threats
     const RING_MS = 520, FADE_MS = 750;
     const PULSE_AT = 1850 + 0.12 * 4800; // from the field coming up to its first pulse (the echoes' delay, and where they leave in their cycle)
 
@@ -484,11 +486,15 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       // The shockwave's front crosses the stars as far as the field's half height, times STAR_REACH.
       const fieldPx = toPx(scene.field[0]);
       const wave = (now - shock) / SHOCK_MS, reach = ((Math.max(...fieldPx.filter((_, i) => i % 2)) - Math.min(...fieldPx.filter((_, i) => i % 2))) / 2) * STAR_REACH;
+      // The stars lag the page as it scrolls: each is drawn lower by a share of the scroll, from
+      // 40% for the smallest (the furthest off) to 15% for the largest. One pushed past the
+      // canvas's foot comes back in at its top, which by then is above the screen.
+      const scrolled = Math.max(0, window.scrollY);
       for (const s of specks) {
         s.x = (s.x + s.vx * dt + W) % W; s.y = (s.y + s.vy * dt + H) % H;
         // Drawn aside from its place: away from the pointer when that is near, and outwards as a
         // shockwave's front passes it.
-        let px = s.x, py = s.y;
+        let px = s.x, py = (s.y + scrolled * (0.4 - 0.25 * Math.min(1, (s.r - 0.5) / 1.5))) % H;
         const md = Math.hypot(px - mouse[0], py - mouse[1]);
         if (md < NEAR && md > 0) { const g = (1 - md / NEAR) ** 2 * 26; px += ((px - mouse[0]) / md) * g; py += ((py - mouse[1]) / md) * g; }
         if (wave > 0 && wave < 1) {
@@ -680,8 +686,11 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         }
       });
     }
-    // Run while the drawing is on screen.
-    new IntersectionObserver((entries) => { visible = entries.some((e) => e.isIntersecting); run(); }, { threshold: 0.05 }).observe(svg);
+    // Run while the drawing is on screen, or any of the stars' canvas (it runs on below the
+    // drawing, and the stars lag the scroll there too).
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => { for (const e of entries) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); } visible = seen.size > 0; run(); });
+    io.observe(svg); io.observe(canvas);
     document.addEventListener('visibilitychange', run);
     const ro = new ResizeObserver(() => { if (visible) { layout(); if (!animated) still(); } });
     ro.observe(world); ro.observe(svg); if (below) ro.observe(below);
