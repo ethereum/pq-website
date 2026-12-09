@@ -17,7 +17,7 @@ import EndNote from '../components/pqai/EndNote.astro';
 const sections = [
   { id: 'gates', label: 'What has to be done' },
   { id: 'dates', label: 'What is scheduled next' },
-  { id: 'debate', label: 'Trade-offs' },
+  { id: 'debate', label: 'Open debates' },
 ];
 ---
 
@@ -42,7 +42,7 @@ const sections = [
       <!-- The heading with its text under it. -->
       <div class="sp-head fade-in">
         <h2 id="h-gates" class="font-serif text-h2 text-balance mb-6">What has to be done</h2>
-        <p class="font-body text-body">Nothing on the critical path has a date, only dependencies. Select a gate for more details.</p>
+        <p class="font-body text-body">Each gate is something Ethereum has to prove. None has a date yet, only dependencies. Select a gate for details.</p>
       </div>
       <div class="fade-in" data-lit><GateGraph /></div>
       <EndNote id="gates-caveat" class="not-italic">Editorial synthesis from the cited sources, not an official activation sequence.</EndNote>
@@ -63,8 +63,8 @@ const sections = [
   <section class="sec" id="debate" aria-labelledby="h-debate">
     <div class="wrap">
       <div class="sp-head fade-in">
-        <h2 id="h-debate" class="font-serif text-h2 text-balance mb-6">Trade-offs being worked through</h2>
-        <p class="font-body text-body measure">People working on the transition agree on the goal and are working through the sequencing and the risks. The five attributed views below appear in the order they were published.</p>
+        <h2 id="h-debate" class="font-serif text-h2 text-balance mb-6">Open debates</h2>
+        <p class="font-body text-body measure">Everyone agrees on the goal. The debate is about order and risk. Five published views, oldest first.</p>
       </div>
       <Positions />
       <Settle title="What would settle parts of it" />
@@ -76,7 +76,7 @@ const sections = [
     <div class="wrap fade-in">
       <div class="cta-banner">
         <HashField fill />
-        <h2 id="h-next" class="font-serif text-h2 mb-8">Find what this means for you</h2>
+        <h2 id="h-next" class="font-serif text-h2 mb-8">Find your next step</h2>
         <div class="rm-cta">
           <a href="/for-you/" class="pq-btn lg accent">What to do</a>
           <a href="/updates/" class="pq-btn lg">Updates</a>
