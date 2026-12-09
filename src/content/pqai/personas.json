@@ -270,10 +270,6 @@
     ],
     "links": [
       {
-        "label": "What has to be done",
-        "href": "/roadmap/#gates"
-      },
-      {
         "label": "EthLib",
         "href": "https://github.com/ethereum/EthLib"
       }

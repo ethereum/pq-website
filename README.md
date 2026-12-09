@@ -122,7 +122,7 @@ Old homepage anchors (`/#overview`, `/#layers`, `/#roadmap`, `/#resources`, `/#f
 these pages, as do `/#brief-<id>` and `/#gate-<id>`. `/record/` 301s to `/updates/`
 (netlify.toml), keeping the fragment.
 
-Deep links: `/library/#brief-<id>` opens a brief; `/roadmap/#gate-<id>` selects a gate.
+Deep links: `/library/#brief-<id>` opens a brief. (`/roadmap/#gate-<id>` selected a gate; the gates are off the plan page while they are reworked.)
 
 ## Editing PQAI27 content
 
