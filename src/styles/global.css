@@ -70,10 +70,11 @@
   --card: #1c1c1c;
   /* The Live claim mark, wherever it is drawn (oklch lightness 0.73). */
   --live: #5CBF75;
-  /* The three statuses of a reader group or role: act now (red), prepare (orange), follow (the text color). */
-  --urg-act: #FF6B5E;
-  --urg-prepare: #FFA24A;
-  --urg-watch: var(--text);
+  /* The three statuses of a reader group or role, from the purple scale: act now at full saturation,
+     prepare a step lighter, follow nearly grey. */
+  --urg-act: #D58BE8;
+  --urg-prepare: #C1A2CB;
+  --urg-watch: #B8B1BA;
 }
 
 html {
