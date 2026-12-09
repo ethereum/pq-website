@@ -361,6 +361,14 @@ const moving = defineCollection({
   }),
 });
 
+/** Progress towards the target, shown as the bar on /roadmap/ and in the update emails. `fill` is set
+ *  by hand (0 to 1) and is never shown as a number. `next` is the id of the dated item (dates.json)
+ *  shown as the next milestone; it needs a `hero` field. */
+const progress = defineCollection({
+  loader: file(`${PQAI}/progress.json`),
+  schema: z.object({ fill: z.number().min(0).max(1), next: z.string() }),
+});
+
 /** The target block on /roadmap/: the H1 2027 target and the timeline review. Each
  *  fact carries its source briefs. */
 const target = defineCollection({
@@ -384,5 +392,5 @@ const faq = defineCollection({
 export const collections = {
   blog, explainers,
   research, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
-  locks, threats, tldr, target, settle, faq, headers, why, moving, personas,
+  locks, threats, tldr, target, progress, settle, faq, headers, why, moving, personas,
 };

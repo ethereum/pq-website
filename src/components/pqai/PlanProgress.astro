@@ -1,31 +1,25 @@
 ---
 // The plan page's hero: progress towards the target as one bar. Above the bar, at its start, the
 // "Next up" card (the timeline review, with its date as a calendar leaf; the whole card links to the
-// updates) and, at its end, the target. The bar is filled a little way from the left. On it, in
+// updates) and, at its end, the target. The bar is filled a little way from the left (progress.json). On it, in
 // order, the three forks still to come: each on a small filled card under the bar (its name and the layers it
 // touches), centred on its place, with a short dashed grey line over its middle that stops short of the bar. Under the pointer, or on focus, a fork shows what is proposed for it
 // (its milestones, from the forks collection). No fork has a date: the forks are evenly spaced, in
 // order, and their places say nothing about when.
 // Below 768px the bar stands upright down the left edge and everything is stacked beside it: the
 // card, then each fork with what is proposed for it always shown, then the target.
-import { ordered } from '../../lib/pqai';
+import { progress } from '../../lib/progress';
 import HeroCard from './HeroCard.astro';
 
-/** How much of the bar is filled: set by hand, a little. */
-const PROGRESS = 0.14;
 /** Where the forks stand along the bar, in order. */
 const STOPS = [0.25, 0.575, 0.9];
-// The forks' names where they have one, as on /transition/.
-const NAMES: Record<string, string> = { 'H*': 'Hegotá' };
 
-const forks = (await ordered('forks')).map((f) => f.data);
-const dates = await ordered('dates');
-const review = dates.find((d) => d.id === 'date-5')?.data.hero;
-const target = dates.find((d) => d.data.state === 'Target')?.data.hero;
-if (!review || !target) throw new Error('dates.json: the plan hero needs the timeline review (date-5) and the Target, each with a `hero` field');
+// How much is filled, the forks, the next milestone and the target: src/content/pqai/progress.json
+// and the collections it points at (src/lib/progress.ts). The update emails use the same values.
+const { fill, forks, next: review, target } = await progress();
 const [month, year] = review.when.split(' ');
 ---
-<div class="pp fade-in" style={`--p: ${PROGRESS * 100}%`}>
+<div class="pp fade-in" style={`--p: ${fill * 100}%`}>
   <HeroCard class="pp-next" label="Next milestone" name={review.label} leafTop={month} leafBottom={year} href="/updates/" link="See all updates" />
   <p class="pp-target"><span class="pq-label">Target</span><span class="pp-target-v font-serif">{target.when}</span></p>
   <div class="pp-track" role="img" aria-label="Progress towards the target: a little of the way"><div class="pp-fill"></div></div>
@@ -33,14 +27,14 @@ const [month, year] = review.when.split(' ');
     {forks.map((f, i) => (
       <li class="pp-fork" style={`--x: ${STOPS[i] * 100}%`}>
         <button type="button" class="pp-btn" aria-describedby={`pp-pop-${i}`}>
-          <span class="pp-fork-name font-serif">{NAMES[f.fork] ?? f.fork}</span>
+          <span class="pp-fork-name font-serif">{f.name}</span>
           <span class="pq-label">{f.layer}</span>
           <span class="pp-tbd pq-label">Date TBD</span>
         </button>
         <div class="pp-pop" id={`pp-pop-${i}`} role="tooltip">
           <p class="pq-label">Proposed</p>
           <ul class="list-none font-mono text-mono-data">
-            {f.milestone.split(', ').map((m) => <li>{m}</li>)}
+            {f.milestones.map((m) => <li>{m}</li>)}
           </ul>
         </div>
       </li>
