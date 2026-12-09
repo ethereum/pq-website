@@ -195,6 +195,9 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
   const ctx = canvas?.getContext('2d');
   if (fig && canvas && svg && ctx) {
     const world = fig.closest<HTMLElement>('[data-hero-world]') ?? fig;
+    // Where the world names one (data-hero-world-to, a selector), the stars' canvas runs on below
+    // the world to that element's foot. The threats and the rest still keep to the world itself.
+    const below = world.dataset.heroWorldTo ? document.querySelector<HTMLElement>(world.dataset.heroWorldTo) : null;
     const scene: { targets: number[]; vb: number[]; lock: number[][]; field: number[][]; cy: number; grow0: number } = JSON.parse(fig.dataset.scene!);
     const all = fig.querySelector<SVGGElement>('.hl-all')!;
     const box = fig.querySelector<HTMLElement>('.hl-box')!;
@@ -363,7 +366,8 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       const wr = world.getBoundingClientRect();
       canvas.style.left = `${-wr.left}px`;
       canvas.style.width = `${document.documentElement.clientWidth}px`;
-      W = document.documentElement.clientWidth; H = wr.height;
+      W = document.documentElement.clientWidth; H = below ? Math.max(wr.height, below.getBoundingClientRect().bottom - wr.top) : wr.height;
+      canvas.style.height = `${H}px`;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       // The drawing's own mapping from its units to the screen (it accounts for how the viewBox is
@@ -680,7 +684,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
     new IntersectionObserver((entries) => { visible = entries.some((e) => e.isIntersecting); run(); }, { threshold: 0.05 }).observe(svg);
     document.addEventListener('visibilitychange', run);
     const ro = new ResizeObserver(() => { if (visible) { layout(); if (!animated) still(); } });
-    ro.observe(world); ro.observe(svg);
+    ro.observe(world); ro.observe(svg); if (below) ro.observe(below);
     window.addEventListener('resize', () => { if (visible) { layout(); if (!animated) still(); } });
   }
 </script>

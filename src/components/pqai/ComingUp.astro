@@ -1,0 +1,73 @@
+---
+// The next four protocol calls (All Core Devs, the breakouts and the rest), soonest first, each a
+// link to its agenda, on the homepage under the progress bar. Small: a heading in the display
+// face, and under it one row of four, each the call's name, as a link, with its date and time under it. The calls are read from ethereum/pm's open agenda issues, as Forkcast reads
+// them (src/lib/upcoming-calls.ts), at build time; on load the script drops any that have finished
+// since the build and reads the issues again, so the four stay current between builds. If nothing
+// could be read, or none is left, the block is not shown.
+import { fetchUpcoming, callWhen, type UpcomingCall } from '../../lib/upcoming-calls';
+import { BUILD_NOW } from '../../lib/pqai';
+
+interface Props { label?: string }
+const { label = 'Upcoming calls' } = Astro.props;
+const SHOWN = 4;
+let calls: UpcomingCall[] = [];
+if (process.env.PQAI_FEED !== 'off') {
+  try {
+    calls = await fetchUpcoming(BUILD_NOW);
+  } catch (err) {
+    console.warn(`[pqai] ethereum/pm issues not read (${(err as Error).message}); the next calls are left to the browser`);
+  }
+}
+---
+<aside class="cu fade-in" aria-labelledby="h-coming-up" data-coming-up={JSON.stringify(calls)} data-shown={SHOWN} hidden={calls.length === 0}>
+  <h3 id="h-coming-up" class="cu-title font-serif">{label}</h3>
+  <ol class="cu-list list-none">
+    {calls.slice(0, SHOWN).map((c) => (
+      <li><a class="cu-item no-underline" href={c.href} target="_blank" rel="noopener"><span class="cu-name"><span class="link-draw">{c.name}</span><span aria-hidden="true"> &nearr;</span></span><span class="cu-when">{callWhen(c.start)}</span></a></li>
+    ))}
+  </ol>
+  <p class="cu-more"><a href="https://forkcast.org/calls/" target="_blank" rel="noopener" class="pq-link"><span>See all calls on Forkcast</span><span aria-hidden="true"> &nearr;</span></a></p>
+</aside>
+
+<!-- Global: the script rebuilds the rows, and its elements carry no scope. -->
+<style is:global>
+  .cu { display: grid; gap: 16px; margin-top: var(--sp-group); padding-top: 32px; border-top: 1px solid var(--line); }
+  .cu[hidden] { display: none; }
+  .cu-title { margin: 0 0 12px; font-size: 24px; line-height: 1.2; }
+  /* Each call is as wide as its own text; the row's spare width is shared out between them (3rem at the least). A call that does not fit goes to the next row. */
+  .cu-list { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 3rem; margin: 0; padding: 0; }
+  .cu-more { margin: 8px 0 0; max-width: none; }
+  .cu-item { display: grid; gap: 4px; color: var(--text); }
+  .cu-when { font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; line-height: 1.35; color: var(--text-secondary); }
+  .cu-name { font-family: 'Figtree', system-ui, sans-serif; font-size: 17px; line-height: 1.35; font-weight: 600; }
+  .cu-item:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+</style>
+
+<script>
+  import { fetchUpcoming, stillToCome, callWhen, type UpcomingCall } from '../../lib/upcoming-calls';
+
+  const box = document.querySelector<HTMLElement>('[data-coming-up]');
+  const list = box?.querySelector('.cu-list');
+  if (box && list) {
+    const shown = Number(box.dataset.shown) || 3;
+    const el = (tag: string, cls: string, text?: string) => { const e = document.createElement(tag); e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    const render = (calls: UpcomingCall[]) => {
+      const next = calls.slice(0, shown);
+      list.replaceChildren(...next.map((c) => {
+        const a = el('a', 'cu-item no-underline') as HTMLAnchorElement;
+        a.href = c.href; a.target = '_blank'; a.rel = 'noopener';
+        const name = el('span', 'cu-name'), arrow = el('span', '', ' ↗'); arrow.setAttribute('aria-hidden', 'true');
+        name.append(el('span', 'link-draw', c.name), arrow);
+        a.append(name, el('span', 'cu-when', callWhen(c.start)));
+        const li = document.createElement('li'); li.append(a); return li;
+      }));
+      box.hidden = next.length === 0;
+    };
+    // First what the build knew, less what has finished since; then the issues as they are now.
+    let built: UpcomingCall[] = [];
+    try { built = JSON.parse(box.dataset.comingUp ?? '[]'); } catch { /* keep the build's rows */ }
+    render(stillToCome(built, Date.now()));
+    fetchUpcoming().then(render).catch(() => { /* the build's rows stay */ });
+  }
+</script>

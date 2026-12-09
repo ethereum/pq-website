@@ -6,12 +6,7 @@
     "state": "Done",
     "claim": "target",
     "text": "EF Protocol publishes the December 2029 target, with a minimum viable contingency.",
-    "ref": "priorities",
-    "hero": {
-      "date": "2026-09-07",
-      "when": "7 Sep",
-      "label": "Target of 2029 published"
-    }
+    "ref": "priorities"
   },
   {
     "id": "date-1",
@@ -57,13 +52,7 @@
     "state": "Done",
     "claim": "target",
     "text": "PQAI #0: at Devcon, Justin Drake put forward December 2028 as a target. The target is now H1 2027.",
-    "ref": "pqai0",
-    "hero": {
-      "date": "2026-11-23",
-      "when": "23–24 Nov",
-      "label": "PQAI #0 and #1",
-      "claim": "position"
-    }
+    "ref": "pqai0"
   },
   {
     "id": "date-11",
