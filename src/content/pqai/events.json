@@ -16,7 +16,7 @@
     "state": "Held",
     "title": "Devcon 8, Mumbai: Post-Quantum Transition keynote",
     "text": "Keynote on the post-quantum transition.",
-    "url": "https://cfp.devcon.org/devcon8/talk/UCBU3V/",
+    "url": "https://archive.devcon.org/devcon8/post-quantum-transition/?tab=YouTube",
     "ref": "devcon"
   },
   {
@@ -58,7 +58,7 @@
   {
     "id": "event-6",
     "order": 5,
-    "when": "About 27 Nov 2026",
+    "when": "27 Nov 2026",
     "state": "Due",
     "title": "Client positions on Hegotá scope",
     "short": "Client positions due",
