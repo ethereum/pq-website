@@ -15,7 +15,7 @@ const SITE_URL = 'https://pq.ethereum.org';
 const datePublished = '2026-03-25'; // public launch of pq.ethereum.org
 const dateModified = LAST_UPDATED;
 
-const pageDescription = "Mission PQAI: the Ethereum Foundation's Post-Quantum team is futureproofing Ethereum for the post-quantum and AI era. It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.";
+const pageDescription = "PQAI27 is the plan to futureproof Ethereum for the post-quantum and AI era, with new cryptography and hardened code. Ethereum is safe today.";
 
 const { chronology } = await pqai();
 
@@ -40,7 +40,7 @@ const orgSchema = {
   "url": SITE_URL,
   "logo": {
     "@type": "ImageObject",
-    "url": `${SITE_URL}/og-image-v2.png`,
+    "url": `${SITE_URL}/og-pqai27.jpg`,
   },
   "parentOrganization": {
     "@type": "Organization",
@@ -48,7 +48,7 @@ const orgSchema = {
     "url": "https://ethereum.foundation",
     "sameAs": "https://www.wikidata.org/wiki/Q114736857",
   },
-  "description": "The Ethereum Foundation team behind Mission PQAI. It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.",
+  "description": "The Ethereum Foundation team behind PQAI27. It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.",
   "sameAs": [
     "https://github.com/leanEthereum",
     "https://ethresear.ch",
@@ -59,7 +59,7 @@ const webSiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
-  "name": "Mission PQAI",
+  "name": "PQAI27",
   "alternateName": "Post-Quantum Ethereum",
   "url": SITE_URL,
   "description": "Futureproofing Ethereum for the post-quantum and AI era.",
@@ -72,28 +72,28 @@ const webPageSchema = {
   "@type": "WebPage",
   "@id": `${SITE_URL}/#webpage`,
   "url": `${SITE_URL}/`,
-  "name": "Mission PQAI: Futureproof Ethereum",
+  "name": "PQAI27: Futureproof Ethereum",
   "description": pageDescription,
   "isPartOf": { "@id": `${SITE_URL}/#website` },
   "about": aboutEntities,
   "inLanguage": "en",
   "datePublished": datePublished,
   "dateModified": dateModified,
-  "primaryImageOfPage": { "@type": "ImageObject", "url": `${SITE_URL}/og-image-v2.png` },
+  "primaryImageOfPage": { "@type": "ImageObject", "url": `${SITE_URL}/og-pqai27.jpg` },
 };
 
 const techArticleSchema = {
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "@id": `${SITE_URL}/#article`,
-  "headline": "Mission PQAI: Futureproof Ethereum",
+  "headline": "PQAI27: Futureproof Ethereum",
   "description": pageDescription,
   "mainEntityOfPage": { "@id": `${SITE_URL}/#webpage` },
   "datePublished": datePublished,
   "dateModified": dateModified,
   "author": { "@id": `${SITE_URL}/#organization` },
   "publisher": { "@id": `${SITE_URL}/#organization` },
-  "image": `${SITE_URL}/og-image-v2.png`,
+  "image": `${SITE_URL}/og-pqai27.jpg`,
   "proficiencyLevel": "Expert",
   "about": aboutEntities,
   "inLanguage": "en",
@@ -104,7 +104,7 @@ const definedTermSetSchema = {
   "@context": "https://schema.org",
   "@type": "DefinedTermSet",
   "@id": `${SITE_URL}/#glossary`,
-  "name": "Mission PQAI glossary",
+  "name": "PQAI27 glossary",
   "hasDefinedTerm": [
     {
       "@type": "DefinedTerm",
@@ -129,7 +129,7 @@ const definedTermSetSchema = {
 ---
 
 <MissionLayout
-  title="Mission PQAI: Futureproof Ethereum | pq.ethereum.org"
+  title="PQAI27: Futureproof Ethereum | pq.ethereum.org"
   description={pageDescription}
   activeNav="home"
   structuredData={[webSiteSchema, orgSchema, webPageSchema, techArticleSchema, definedTermSetSchema]}
