@@ -1,33 +1,19 @@
 ---
 // The brief index. Rows are rendered here; the script only filters, sorts and pages them.
 import ClaimMark from './ClaimMark.astro';
-import { pqai, ordered, fmtDate } from '../../lib/pqai';
-import { LAST_UPDATED } from '../../config/site';
+import { pqai, fmtDate } from '../../lib/pqai';
 import { icon } from '../../lib/icons';
+import { briefsExport } from '../../lib/export';
 
-const { resources, claims, layers, chronology, gates, research, C, L } = await pqai();
-const log = await ordered('log');
+const { resources, claims, layers, research, C, L } = await pqai();
 
 const kinds = ['All', ...new Set(resources.map((r) => r.data.kind))];
 const usedClaims = claims.filter((c) => resources.some((r) => r.data.claim === c.id));
 const REAL = ['live', 'decision', 'specified', 'prototype', 'proposal', 'session', 'position', 'target', 'reference', 'declined'];
 const rows = [...resources].sort((a, b) => b.data.date.localeCompare(a.data.date) || a.data.title.localeCompare(b.data.title));
 
-const exportObj = {
-  publication: 'Mission PQAI, pq.ethereum.org',
-  last_updated: LAST_UPDATED,
-  checked: research.checked,
-  note: 'Dated snapshot, not a live monitor. Fork-stage and document status are separate fields.',
-  claims: claims.map((c) => ({ id: c.id, label: c.data.label, desc: c.data.desc })),
-  resources: resources.map(({ id, data: d }) => ({
-    id, kind: d.kind, layer: d.layer, title: d.title, status: d.status, document: d.document, claim: d.claim, date: d.date,
-    author: d.author, summary: d.summary, detail: d.detail, ...(d.update ? { update: d.update } : {}), caveat: d.caveat, next: d.next,
-    links: { source: d.url, discussion: d.discussion, evidence: d.evidence },
-  })),
-  chronology: chronology.map((c) => ({ date: c.data.date, label: c.data.label, claim: c.data.claim, title: c.data.title, text: c.data.text, refs: c.data.refs, ...(c.data.future ? { future: true } : {}) })),
-  gates: gates.map((g) => ({ id: g.id, ...g.data })),
-  recheck_log: log.map((l) => ({ claim: l.data.what, source: l.data.source, checked: l.data.checked, state: l.data.state, note: l.data.note, url: l.data.url })),
-};
+// The "Export JSON" button's data, also published as /api/briefs.json (src/lib/export.ts).
+const exportObj = await briefsExport();
 const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary';
 ---
 
