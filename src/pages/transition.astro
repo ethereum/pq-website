@@ -48,8 +48,6 @@ const changes = (await ordered('locks')).map((l) => {
     ],
   };
 });
-// The dated line under the Execution layer's original text.
-const ACCOUNT_UPDATE = 'Since this was written, the account signature scheme has been under active comparison. All Core Devs Execution (ACDE) call #249 discussed both hash-based leanSPHINCS and the lattice-based scheme ML-DSA (Module-Lattice-Based Digital Signature Algorithm).';
 // The forks the paths run through, in order.
 const FORKS = ['H*', 'I*', 'J*'];
 // One name per layer, used in the four changes, the cards and "Where the work stands".
@@ -121,7 +119,7 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
             term={c.name}
             figure={FIGURE[c.id as keyof typeof FIGURE]}
             description={ORIGINAL[c.id]?.description}
-            update={c.id === 'ecdsa' ? ACCOUNT_UPDATE : UPDATE[c.id]}
+            update={UPDATE[c.id]}
             facts={[]}
             forks={FORKS}
             steps={c.steps}
