@@ -672,10 +672,8 @@ const definedTermSetSchema = {
       80% { transform: translate(calc(100% * var(--x4)), calc(100% * var(--y4))); }
     }
     @media (prefers-reduced-motion: reduce) { .mission-bg i { animation: none; } }
-    /* The bits: quieter here than in a page header (they swell between 12% and 30%). Their box
-       runs 3.6px past the right edge: a block of bits ends that far short of its own right side
-       (a bit's gap), and here the last bits sit flush with the box's edge. */
-    .mission-bits { position: absolute; inset: 0 -3.6px 0 0; opacity: 0.3; }
+    /* The bits: quieter here than in a page header (they swell between 12% and 30%). */
+    .mission-bits { position: absolute; inset: 0; opacity: 0.3; }
     .mission-copy h2 { margin-bottom: 16px; font-size: clamp(28px, calc(22px + 1vw), 36px); line-height: 1.1; }
     .mission-copy p { margin: 0; max-width: 40em; font-size: 18px; line-height: 1.5; }
     .mission-copy p + p { margin-top: 16px !important; }

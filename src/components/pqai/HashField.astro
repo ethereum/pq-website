@@ -52,7 +52,7 @@ const { fill = false } = Astro.props;
       if (!bw) return;
       dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(bw * dpr); canvas.height = Math.round(bh * dpr);
-      // Whole blocks from the right edge leftwards; the rows centred in the height.
+      // Whole blocks from the right edge leftwards, the last column of bits flush with it; the rows centred in the height.
       const ny = Math.ceil(bh / STEP), y0 = (bh - ny * STEP) / 2;
       blocks = [];
       // In a `fill` field the columns are centred in the width instead, so the bits meet the left
@@ -61,7 +61,7 @@ const { fill = false } = Astro.props;
       if (even) {
         const nx = Math.ceil(bw / STEP), drawn = (nx - 1) * STEP + (SIDE - 1) * PITCH + CELL;
         for (let i = 0; i < nx; i++) xs.push((bw - drawn) / 2 + i * STEP - PITCH / 2);
-      } else for (let x = bw - STEP; x > -STEP; x -= STEP) xs.push(x);
+      } else for (let x = bw - (PITCH / 2 + (SIDE - 1) * PITCH + CELL); x > -STEP; x -= STEP) xs.push(x);
       for (const x of xs) for (let j = 0; j < ny; j++) {
         const b: Block = { x: x + PITCH / 2, y: y0 + j * STEP + PITCH / 2, bits: new Uint8Array(256), flipped: new Uint8Array(256), at: -1e9, due: 0 };
         digest(b);
