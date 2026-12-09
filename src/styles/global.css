@@ -449,18 +449,13 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
   background-position: 12px 12px;
 }
 
-/* A page's closing call to action, as a banner: its heading and its row of buttons centred on the
-   page itself, with no fill and no border, over a field of hash bits (<HashField fill />, the
-   banner's first child). The bits come in from the left and the right edges at full strength and
-   fade out towards the middle: the middle 20%, around the heading and the buttons, is clear of them. */
-.cta-banner { position: relative; overflow: hidden; padding: clamp(40px, 7vw, 88px) clamp(20px, 4vw, 48px); text-align: center; }
-.cta-banner > :is(h2, div) { position: relative; z-index: 1; }
-.cta-banner > .hash-field { --fade: linear-gradient(to right, #000 0%, transparent 40%, transparent 60%, #000 100%); -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+/* A page's closing call to action, as a banner: its heading and its row of buttons centred in a
+   box with the cards' fill and border.
+   TODO: a more intricate container for this banner is to come (it had a field of hash bits behind
+   it, <HashField fill />, until the decorative footer arrived). */
+.cta-banner { --bg: var(--card); padding: clamp(40px, 7vw, 88px) clamp(20px, 4vw, 48px); text-align: center; background: var(--bg); border: 1px solid var(--line); }
 .cta-banner > h2 { text-wrap: balance; }
 .cta-banner > div { justify-content: center; }
-/* On a phone the banner runs to both edges of the screen, past the page gutters, and is half as tall
-   again; its heading and buttons keep their width. */
-@media (max-width: 639px) { .cta-banner { margin-inline: calc(-1 * var(--gutter)); padding: 112px calc(var(--gutter) + 20px); } }
 
 /* Larger outlined/solid button for page calls to action */
 .pq-btn.lg { padding: 12px 20px; }

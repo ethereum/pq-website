@@ -1,5 +1,4 @@
 ---
-import HashField from '../components/pqai/HashField.astro';
 // "What to do" (/for-you/): what the transition means for each kind of reader, grouped by how they meet Ethereum.
 // Content is in src/content/pqai/personas.json. Every claim there comes from the FAQ, the briefs
 // or the transition page; this page adds no new facts.
@@ -184,9 +183,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   <section class="sec" id="next" aria-labelledby="h-next">
     <div class="wrap fade-in">
       <div class="cta-banner">
-        <HashField fill />
-        <h2 id="h-next" class="font-serif text-h2 mb-4">Ask a question or join the work</h2>
-        <p class="fy-cta-body font-body text-body">If you're a researcher or engineer, you can also help build what comes next.</p>
+        <h2 id="h-next" class="font-serif text-h2 mb-8">Ask a question or contribute</h2>
         <div class="fy-cta">
           <a href="#" class="pq-btn lg accent"><Fragment set:html={icon('email', { size: 16 })} />Get in touch</a>
           <a href="https://github.com/ethereum/pq-website/issues/new" target="_blank" rel="noopener" class="pq-btn lg"><Fragment set:html={icon('github', { size: 16 })} />Submit an issue</a>
