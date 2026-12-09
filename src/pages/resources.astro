@@ -16,11 +16,14 @@ import { timeState } from '../lib/event-time';
 import { announcements } from '../lib/announcements';
 import { icon } from '../lib/icons';
 import { latestCall } from '../lib/forkcast-calls';
+import { modified } from '../lib/seo';
 
 const events = await ordered('events');
 // Upcoming and recurring only; past events are on /events/.
 const upcoming = events.filter((e) => e.data.state !== 'Held' && timeState(e.data, BUILD_NOW) === 'upcoming');
 const posts = await announcements();
+// The page changes when a post is published, as read from the blog's feed at build time.
+const dateModified = [modified('resources'), posts[0]?.date ?? ''].sort().at(-1);
 const { resources: briefs } = await pqai();
 // The playlists as cards: those from the resource links, then the Cambridge workshop recordings.
 const playlists = playlistCards();
@@ -48,6 +51,7 @@ const sections = [
 
 <MissionLayout
   page="resources"
+  webPage={{ dateModified }}
   activeNav="resources"
   sections={sections}
 >

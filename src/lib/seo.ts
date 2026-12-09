@@ -5,6 +5,7 @@
 import targetFile from '../content/pqai/target.json';
 import resourcesFile from '../content/pqai/resources.json';
 import chronologyFile from '../content/pqai/chronology.json';
+import postsFile from '../content/pqai/posts.json';
 import { LAST_UPDATED } from '../config/site';
 
 export const SITE = 'https://pq.ethereum.org';
@@ -14,10 +15,15 @@ const BRAND = 'Mission PQAI';
 const TARGET = (targetFile as { id: string; text: string }[]).find((t) => t.id === 'target')!.text.split('.')[0];
 const BRIEFS = (resourcesFile as unknown[]).length;
 
-/** When the page last changed: LAST_UPDATED, or for /updates/ the newest entry that has happened when
- *  that is later. The sitemap's <lastmod> uses the same rule (integrations/seo.mjs). */
+/** When the page last changed: LAST_UPDATED, or for /updates/ and /resources/ the newest entry or
+ *  published PQAI post they show, when that is later. The sitemap's <lastmod> uses the same rule
+ *  (integrations/seo.mjs). Posts read from the blog's feed at build time but not yet in posts.json
+ *  are not counted. */
 const LATEST_ENTRY = (chronologyFile as { date: string; future?: boolean }[]).filter((c) => !c.future).map((c) => c.date).sort().at(-1) ?? LAST_UPDATED;
-export const modified = (id: PageId) => (id === 'updates' && LATEST_ENTRY > LAST_UPDATED ? LATEST_ENTRY : LAST_UPDATED);
+const LATEST_POST = (postsFile as { date: string }[]).map((p) => p.date).sort().at(-1) ?? LAST_UPDATED;
+const latest = (...d: string[]) => [...d].sort().at(-1)!;
+export const modified = (id: PageId) =>
+  id === 'updates' ? latest(LAST_UPDATED, LATEST_ENTRY, LATEST_POST) : id === 'resources' ? latest(LAST_UPDATED, LATEST_POST) : LAST_UPDATED;
 
 export type PageId = 'home' | 'for-you' | 'roadmap' | 'updates' | 'transition' | 'resources' | 'events' | 'library' | 'videos' | 'faq' | 'cambridge';
 
@@ -38,7 +44,7 @@ export const PAGES: Record<PageId, PageMeta> = {
     path: '/',
     name: 'Home',
     title: `Ethereum quantum resistance and AI security | ${BRAND}`,
-    description: `Ethereum is safe from quantum computers today. The Ethereum Foundation's post-quantum plan targets ${TARGET}: new signatures, hardened code and what to do now.`,
+    description: `No known quantum computer can break Ethereum's cryptography today. How the Ethereum Foundation is preparing: the ${TARGET} target, the roadmap and what to do now.`,
   },
   'for-you': {
     path: '/for-you/',
@@ -59,14 +65,14 @@ export const PAGES: Record<PageId, PageMeta> = {
     name: 'Transition',
     og: 'Layer by layer',
     title: `Ethereum's move to post-quantum cryptography | ${BRAND}`,
-    description: 'How Ethereum replaces ECDSA, BLS and KZG with post-quantum cryptography and hardens client code for the AI era, layer by layer, and where each piece stands.',
+    description: 'How Ethereum plans to replace ECDSA, BLS and KZG with post-quantum cryptography and harden its code for the AI era, layer by layer, and where the work stands.',
   },
   updates: {
     path: '/updates/',
     name: 'Updates',
     og: 'Decisions and news',
     title: `Post-quantum Ethereum updates and decisions | ${BRAND}`,
-    description: 'Every post-quantum Ethereum decision, working session and announcement since 7 September 2026, newest first, each with its date and its sources.',
+    description: 'A curated record of post-quantum Ethereum decisions, working sessions and announcements since 7 September 2026, newest first, with dates and sources.',
   },
   resources: {
     path: '/resources/',
@@ -81,7 +87,7 @@ export const PAGES: Record<PageId, PageMeta> = {
     og: 'Public calls',
     parent: 'resources',
     title: `Post-quantum Ethereum events and public calls | ${BRAND}`,
-    description: 'Upcoming post-quantum Ethereum calls (PQ-CL, PQTS, All Core Devs) and past events, including the Cambridge workshop and Devcon 8, with a calendar feed.',
+    description: 'Upcoming post-quantum Ethereum calls and past events, including the Cambridge research workshop and the Devcon 8 keynote, with a calendar feed.',
   },
   library: {
     path: '/library/',

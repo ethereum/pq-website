@@ -4,9 +4,10 @@
 //    preview or branch deploy.
 // 2. Every URL in the sitemap has its Markdown twin (/roadmap.md, src/pages/[page].md.ts) and the page
 //    links it as rel=alternate; the build fails otherwise.
-// Also exports `sitemapLastmod`, the sitemap's <lastmod> for each URL (astro.config.mjs).
+// 3. Each URL's <lastmod> in the sitemap is the page's own WebPage dateModified (src/lib/seo.ts), so
+//    the two never disagree. `sitemapLastmod` (astro.config.mjs) is the fallback for a page with none.
 import { readFileSync, existsSync, rmSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -20,15 +21,21 @@ const LATEST_ENTRY = JSON.parse(readFileSync(new URL('src/content/pqai/chronolog
   .sort()
   .at(-1);
 
-/** The sitemap's <lastmod>: LAST_UPDATED, or the latest entry on /updates/ when that is newer. */
+/** The newest published PQAI post (src/content/pqai/posts.json), listed on /updates/ and /resources/. */
+const LATEST_POST = JSON.parse(readFileSync(new URL('src/content/pqai/posts.json', root), 'utf8')).map((p) => p.date).sort().at(-1) ?? LAST_UPDATED;
+
+/** The sitemap's <lastmod>: LAST_UPDATED, or for /updates/ and /resources/ the newest entry or post
+ *  they show, when that is later. Same rule as src/lib/seo.ts. */
 export function sitemapLastmod(url) {
   const p = new URL(url).pathname;
-  return p === '/updates/' && LATEST_ENTRY > LAST_UPDATED ? LATEST_ENTRY : LAST_UPDATED;
+  const dates = [LAST_UPDATED, ...(p === '/updates/' ? [LATEST_ENTRY, LATEST_POST] : p === '/resources/' ? [LATEST_POST] : [])];
+  return dates.filter(Boolean).sort().at(-1);
 }
 
 const INTERNAL = ['design', 'dev'];
 /** Pages in the sitemap with no twin: the explainers' index, built only while EXPLAINERS_ENABLED. */
 const NO_TWIN = ['/learn/'];
+// The explainers' index is the one exception; llms.txt links a twin only for the pages that have one.
 const twin = (p) => (p === '/' ? '/index.md' : `${p.replace(/\/$/, '')}.md`);
 
 export default function seo() {
@@ -56,6 +63,14 @@ export default function seo() {
           if (!og || !existsSync(path.join(out, og))) problems.push(`${p}: OG image ${og ?? '(none)'} is missing`);
         }
         if (problems.length) throw new Error(`pq-seo: ${problems.length} problems:\n${problems.join('\n')}`);
+
+        let xml = await readFile(sitemap, 'utf8');
+        for (const p of paths) {
+          const html = await readFile(path.join(out, p, 'index.html'), 'utf8');
+          const mod = html.match(/"dateModified":"(\d{4}-\d{2}-\d{2})"/)?.[1];
+          if (mod) xml = xml.replace(new RegExp(`(<loc>https://pq\\.ethereum\\.org${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc><lastmod>)[^<]+`), `$1${mod}T00:00:00.000Z`);
+        }
+        await writeFile(sitemap, xml);
         logger.info(`${paths.length} sitemap URLs, each with its Markdown twin and OG image`);
       },
     },
