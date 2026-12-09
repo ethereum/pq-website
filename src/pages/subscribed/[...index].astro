@@ -1,0 +1,23 @@
+---
+// Where listmonk sends a reader after they sign up for the update emails (src/config/newsletter.ts),
+// once this address is among its trusted URLs. noindex, linked from nowhere, left out of the sitemap
+// (astro.config.mjs). Built only while the sign-up form is shown.
+import MissionLayout from '../../layouts/MissionLayout.astro';
+import { NEWSLETTER_ENABLED } from '../../config/newsletter';
+
+export function getStaticPaths() {
+  return NEWSLETTER_ENABLED ? [{ params: { index: undefined } }] : [];
+}
+---
+
+<MissionLayout title="Check your inbox | Mission PQAI | pq.ethereum.org" description="Confirm your email address to get the Mission PQAI updates." activeNav="updates" noindex rail={false}>
+  <section class="sec">
+    <div class="wrap">
+      <p class="pq-label mb-4">Updates by email</p>
+      <h1 class="font-serif text-h1 mb-6">Check your inbox</h1>
+      <p class="font-body text-body text-text-secondary measure mb-4">We have sent you an email with a link. Open it to confirm your address, and the next update will reach you. Nothing is sent until you confirm.</p>
+      <p class="font-body text-body text-text-secondary measure mb-10">No email after a few minutes? Look in your spam folder, or sign up again from any page.</p>
+      <a href="/updates/" class="pq-btn">See all updates</a>
+    </div>
+  </section>
+</MissionLayout>

@@ -1,10 +1,11 @@
 ---
 // Footer: on the left the name, one line on the mission and a row of link icons (placeholders for
-// now); on the right the sitemap (every page, in three columns; names only). Under a rule, when the
+// now) and the sign-up for the update emails; on the right the sitemap (every page, in three columns; names only). Under a rule, when the
 // site was last updated. The footer is filled with the page's background color (no dot pattern),
 // with a picture of a night sky behind it and no rule above it: the rule the layouts put before it is hidden.
 import { NAV_GROUPS, LAST_UPDATED_DISPLAY, SHOW_COUNTDOWN } from '../config/site';
 import { icon } from '../lib/icons';
+import Subscribe from './pqai/Subscribe.astro';
 
 // Placeholders: the real profiles and their icons are still to come.
 const social = ['Link 1', 'Link 2', 'Link 3', 'Link 4'];
@@ -23,6 +24,8 @@ const social = ['Link 1', 'Link 2', 'Link 3', 'Link 4'];
           <li><a href="#" class="foot-ic pq-focus" aria-label={name}><Fragment set:html={icon('link', { size: 24 })} /></a></li>
         ))}
       </ul>
+      <!-- Sign-up for the update emails, once the list exists (src/config/newsletter.ts). -->
+      <Subscribe id="foot" class="mt-8 max-md:mt-6" />
     </div>
     <nav aria-label="Sitemap" class="foot-cols">
       {NAV_GROUPS.map((g) => (

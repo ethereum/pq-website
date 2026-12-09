@@ -4,9 +4,11 @@ import PageHeader from '../components/pqai/PageHeader.astro';
 import HeroCard from '../components/pqai/HeroCard.astro';
 import UpdatesFeed from '../components/pqai/UpdatesFeed.astro';
 import HashField from '../components/pqai/HashField.astro';
+import Subscribe from '../components/pqai/Subscribe.astro';
 import { pqai, fmtDate } from '../lib/pqai';
 import { announcements } from '../lib/announcements';
 import { feedPosts } from '../lib/feeds';
+import { NEWSLETTER_ENABLED } from '../config/newsletter';
 
 const { chronology } = await pqai();
 // The PQAI series is published on the EF blog. Read from its feed at build time (src/lib/announcements.ts).
@@ -37,6 +39,14 @@ const [day, month, year] = latest ? fmtDate(latest.date).split(' ') : [];
       <UpdatesFeed entries={[...chronology].reverse()} posts={await feedPosts()} />
     </div>
   </section>
+
+  <!-- SIGN-UP: the same updates by email, every two weeks (src/config/newsletter.ts). Not shown until
+       the list exists. -->
+  {NEWSLETTER_ENABLED && (
+    <section class="sec" id="subscribe" aria-label="Updates by email">
+      <div class="wrap fade-in"><Subscribe id="updates" /></div>
+    </section>
+  )}
 
   <!-- CLOSING ACTION: as the other pages close. -->
   <section class="sec" id="next" aria-labelledby="h-next">
