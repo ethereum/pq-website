@@ -81,9 +81,11 @@ for (const f of pages) {
 // 2. Content collections.
 const coll = join(ROOT, 'src/content/pqai');
 for (const f of readdirSync(coll).filter((x) => x.endsWith('.json'))) check(strings(JSON.parse(readFileSync(join(coll, f), 'utf8'))), `src/content/pqai/${f}`);
-// 3. llms.txt and llms-full.txt, as built from the page sources (src/lib/llms.ts). Their protected
-//    parts are skipped like the pages.
-for (const f of ['llms.txt', 'llms-full.txt']) {
+// 3. llms.txt, llms-full.txt and the pages' Markdown twins (/roadmap.md and so on), as built from the
+//    page sources (src/lib/llms.ts, src/lib/page-md.ts). Their protected parts are skipped like the
+//    pages; the twin of an excluded page (/cambridge.md) is skipped whole.
+const twins = readdirSync(DIST).filter((f) => f.endsWith('.md') && !EXCLUDED_PAGES.includes(f.slice(0, -3)));
+for (const f of ['llms.txt', 'llms-full.txt', ...twins]) {
   const p = join(DIST, f);
   if (!existsSync(p)) continue;
   // Sections that mirror protected text (LLMS_MIRRORS) are skipped, from their heading to the next
