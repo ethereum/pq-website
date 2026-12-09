@@ -6,27 +6,26 @@
     "source": "EIP-8081, the Hegotá meta-EIP",
     "checked": "2026-12-09",
     "state": "confirmed",
-    "note": "The meta-EIP lags the calls: EIP-8483 and EIP-8497 are not listed.",
+    "note": "Unchanged since 20 October: it still lists FOCIL as scheduled after ACDE #250, and omits EIP-8483.",
     "url": "https://eips.ethereum.org/EIPS/eip-8081"
   },
   {
     "id": "log-01",
     "order": 1,
-    "what": "PQ-CL #2 has posted no notes or decisions",
-    "source": "ethereum/pm issue #2310",
+    "what": "PQ-CL #2: attestations included two slots later; unregistered validators exited at the fork",
+    "source": "Forkcast, PQ-CL #2",
     "checked": "2026-12-09",
     "state": "confirmed",
-    "url": "https://github.com/ethereum/pm/issues/2310"
+    "url": "https://forkcast.org/calls/pqcl/002/"
   },
   {
     "id": "log-02",
     "order": 2,
-    "what": "PQTS breakout #19 set for 25 Nov, 14:00 UTC",
-    "source": "ethereum/pm issue #2311",
-    "checked": "2026-11-23",
+    "what": "PQTS breakout #19 (25 Nov): leanSPHINCS into the next devnet, without aggregation",
+    "source": "Forkcast, PQTS #19",
+    "checked": "2026-12-09",
     "state": "confirmed",
-    "note": "No agenda posted at that check.",
-    "url": "https://github.com/ethereum/pm/issues/2311"
+    "url": "https://forkcast.org/calls/pqts/019/"
   },
   {
     "id": "log-03",
@@ -58,12 +57,11 @@
   {
     "id": "log-06",
     "order": 6,
-    "what": "leanVM maturity and EIP-8497",
-    "source": "Ethereal News weekly #47, a secondary digest",
+    "what": "EIP-8497: pull request closed on 23 Nov, not merged",
+    "source": "ethereum/EIPs pull request 12663",
     "checked": "2026-12-09",
-    "state": "unverified",
-    "note": "Unverified: not checked against the call recording or the pull request.",
-    "url": "https://ethereal.news/ethereal-news-weekly-47/"
+    "state": "confirmed",
+    "url": "https://github.com/ethereum/EIPs/pull/12663"
   },
   {
     "id": "log-07",
@@ -80,9 +78,9 @@
     "order": 8,
     "what": "Positions in the Hegotá and FOCIL threads",
     "source": "Ethereum Magicians threads",
-    "checked": "2026-11-18",
-    "state": "unverified",
-    "note": "Unverified since 18 Nov.",
+    "checked": "2026-12-09",
+    "state": "confirmed",
+    "note": "Read to its last post, 28 Nov.",
     "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
   },
   {
@@ -130,5 +128,51 @@
     "checked": "2026-12-09",
     "state": "new",
     "url": "https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351"
+  },
+  {
+    "id": "log-14",
+    "order": 14,
+    "checked": "2026-12-09",
+    "state": "new",
+    "what": "ACDC #192 (26 Nov): no decision on FOCIL; most client teams against keeping it",
+    "source": "Forkcast, ACDC #192",
+    "url": "https://forkcast.org/calls/acdc/192/"
+  },
+  {
+    "id": "log-15",
+    "order": 15,
+    "checked": "2026-12-09",
+    "state": "new",
+    "what": "ACDE #250 (3 Dec): FOCIL's champions withdraw it; six execution-layer clients back removal",
+    "source": "Forkcast, ACDE #250",
+    "note": "The formal decision is for ACDC #193 on 10 Dec.",
+    "url": "https://forkcast.org/calls/acde/250/"
+  },
+  {
+    "id": "log-16",
+    "order": 16,
+    "checked": "2026-12-09",
+    "state": "new",
+    "what": "The EF favors Hegotá on Mainnet in Q1 2027",
+    "source": "EF blog, PQAI #2 (8 Dec)",
+    "url": "https://blog.ethereum.org/2026/12/08/pqai-2"
+  },
+  {
+    "id": "log-17",
+    "order": 17,
+    "checked": "2026-12-09",
+    "state": "new",
+    "what": "EIP-8483 merged as a Draft EIP on 3 Dec",
+    "source": "ethereum/EIPs pull request 12609",
+    "url": "https://github.com/ethereum/EIPs/pull/12609"
+  },
+  {
+    "id": "log-18",
+    "order": 18,
+    "checked": "2026-12-09",
+    "state": "new",
+    "what": "PQ-EL #1 and PQ-CL #8 (8 Dec): SETSELFDELEGATE as candidate path, pq-devnet-2, FastPath proposed",
+    "source": "Forkcast, PQ-EL #1 and PQ-CL #8",
+    "url": "https://forkcast.org/calls/pqel/001/"
   }
 ]
