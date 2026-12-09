@@ -7,19 +7,17 @@
 // their names mean little to most readers (they are on the plan). The bar is filled as far as today, which stands half-way between the last
 // event and the next thing scheduled: no nearer to either. Nothing past today has a place in time:
 // the columns are even, in order, and say nothing about how far apart things are.
-// Under the bar, a one-line footnote, then, small, the next four calls (ComingUp).
 // Below 1024px the bar stands upright down the left edge, a row to an item, with "Today" a row of
-// its own between the last event and the next thing scheduled.
+// its own between the last event and the next thing scheduled. Under the bar, a one-line footnote.
+// It has no reveal of its own: the homepage's hero brings it in with its copy.
 import { ordered, BUILD_TODAY } from '../../lib/pqai';
-import ComingUp from './ComingUp.astro';
 
 /** Before the record begins (7 Sep 2026): the years of preparation. */
 // `href`: something that backs the item up. An item with one is a link (no arrow: its name is
 // underlined under the pointer).
 type Item = { when: string; label: string; href?: string };
 const EARLIER: Item[] = [
-  { when: 'Jul 2013', label: 'Vitalik flags the quantum threat', href: 'https://bitcoinmagazine.com/technical/bitcoin-is-not-quantum-safe-and-how-we-can-fix-1375242150' },
-  { when: 'Oct 2019', label: 'Justin presents Quantum Security', href: 'https://www.youtube.com/watch?v=DDxpGMGSGDE' },
+  { when: 'Mar 2014', label: 'Quantum-safe accounts proposed', href: 'https://blog.ethereum.org/2014/03/20/the-latest-evm-ethereum-is-a-trust-free-closure-system' },
   { when: 'Mar 2024', label: 'Quantum emergency plan', href: 'https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901' },
 ];
 /** What backs up a dated event from dates.json, by the entry's `ref`. */
@@ -45,7 +43,7 @@ if (!target) throw new Error('dates.json: the homepage progress bar needs the Ta
 const columns = done.length + next.length + 1;
 const today = (Math.max(0, done.length - 0.5) / columns) * 100;
 ---
-<div class="hp fade-in" style={`--n: ${columns}; --today: ${today}%`}>
+<div class="hp" style={`--n: ${columns}; --today: ${today}%`}>
   <div class="hp-track" aria-hidden="true"><div class="hp-fill"></div></div>
   <ol class="hp-list list-none">
     {done.map((d) => (
@@ -62,8 +60,7 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
     <li class="hp-item hp-target"><span class="hp-when">Target: {target.when}</span><span class="hp-name">{TARGET_LABEL}</span></li>
   </ol>
 </div>
-<p class="hp-note fade-in">The post-quantum threat affects everyone. Ethereum is ahead.</p>
-<ComingUp />
+<p class="hp-note">The post-quantum threat affects everyone. Ethereum is ahead.</p>
 
 <style>
   .hp { --cells: repeating-linear-gradient(var(--along), #000 0 6px, transparent 6px 8px); --along: to bottom; --rest: color-mix(in srgb, var(--text) 20%, var(--bg)); position: relative; }
@@ -113,7 +110,7 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
 
   /* From 1024px: the bar lies across the width, filled as far as today, with the bright line where
      the fill ends and "Today" over it. The items are in even columns under it, each on a dashed
-     line that stops 8px short of the bar and of the item (as the plan's forks are). The target is
+     line, 4px in from the item's edge, that stops 8px short of the bar and of the item (as the plan's forks are). The target is
      in the last column, ranged right, its line at the bar's end. */
   @media (min-width: 1024px) {
     .hp { --along: to right; padding-top: 28px; }
@@ -125,9 +122,9 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
     .hp-list { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding: 0; }
     .hp-item { padding: 32px 16px 0 0; }
     :is(.hp-item, .hp-now)::after, .hp-now::before { content: none; }
-    .hp-item::before { left: 0; top: 8px; width: 0; height: 16px; border-top: 0; border-left: 1px dashed var(--text-secondary); }
+    .hp-item::before { left: 4px; top: 8px; width: 0; height: 16px; border-top: 0; border-left: 1px dashed var(--text-secondary); }
     .hp-target { padding: 32px 0 0 16px; justify-items: end; text-align: right; }
-    .hp-target::before { left: auto; right: 0; }
+    .hp-target::before { left: auto; right: 4px; }
     .hp-now { position: absolute; left: var(--today); top: 0; padding: 0; translate: -50% 0; white-space: nowrap; }
   }
 </style>

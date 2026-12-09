@@ -1,15 +1,15 @@
 ---
 // The next four protocol calls (All Core Devs, the breakouts and the rest), soonest first, each a
-// link to its agenda, on the homepage under the progress bar. Small: a heading in the display
-// face, and under it one row of four, each the call's name, as a link, with its date and time under it. The calls are read from ethereum/pm's open agenda issues, as Forkcast reads
+// link to its agenda, on the homepage. Small: a heading in the display
+// face (none with `bare`, where the section it is in has the heading, and no rule above), and under it one row of four, each the call's name, as a link, with its date and time under it. The calls are read from ethereum/pm's open agenda issues, as Forkcast reads
 // them (src/lib/upcoming-calls.ts), at build time; on load the script drops any that have finished
 // since the build and reads the issues again, so the four stay current between builds. If nothing
 // could be read, or none is left, the block is not shown.
 import { fetchUpcoming, callWhen, type UpcomingCall } from '../../lib/upcoming-calls';
 import { BUILD_NOW } from '../../lib/pqai';
 
-interface Props { label?: string }
-const { label = 'Upcoming calls' } = Astro.props;
+interface Props { label?: string; bare?: boolean }
+const { label = 'Join an upcoming public call', bare = false } = Astro.props;
 const SHOWN = 4;
 let calls: UpcomingCall[] = [];
 if (process.env.PQAI_FEED !== 'off') {
@@ -20,19 +20,30 @@ if (process.env.PQAI_FEED !== 'off') {
   }
 }
 ---
-<aside class="cu fade-in" aria-labelledby="h-coming-up" data-coming-up={JSON.stringify(calls)} data-shown={SHOWN} hidden={calls.length === 0}>
-  <h3 id="h-coming-up" class="cu-title font-serif">{label}</h3>
+<aside class:list={['cu fade-in', { 'cu-bare': bare }]} {...(bare ? { 'aria-label': label } : { 'aria-labelledby': 'h-coming-up' })} data-coming-up={JSON.stringify(calls)} data-shown={SHOWN} hidden={calls.length === 0}>
+  {!bare && <h3 id="h-coming-up" class="cu-title font-serif">{label}</h3>}
   <ol class="cu-list list-none">
     {calls.slice(0, SHOWN).map((c) => (
       <li><a class="cu-item no-underline" href={c.href} target="_blank" rel="noopener"><span class="cu-name"><span class="link-draw">{c.name}</span><span aria-hidden="true"> &nearr;</span></span><span class="cu-when">{callWhen(c.start)}</span></a></li>
     ))}
   </ol>
-  <p class="cu-more"><a href="https://forkcast.org/calls/" target="_blank" rel="noopener" class="pq-link"><span>See all calls on Forkcast</span><span aria-hidden="true"> &nearr;</span></a></p>
+  {!bare && <p class="cu-more"><a href="https://forkcast.org/calls/" target="_blank" rel="noopener" class="pq-link"><span>See all calls on Forkcast</span><span aria-hidden="true"> &nearr;</span></a></p>}
 </aside>
 
 <!-- Global: the script rebuilds the rows, and its elements carry no scope. -->
 <style is:global>
   .cu { display: grid; gap: 16px; margin-top: var(--sp-group); padding-top: 32px; border-top: 1px solid var(--line); }
+  .cu.cu-bare { margin-top: 0; padding-top: 0; border-top: 0; }
+  /* `bare`, a section of its own: each call a card (the cards' fill and border), four across from
+     1024px, two from 640px, one to a row below, all one height, with larger text: the name at the
+     top and the date and time at the foot. */
+  .cu-bare .cu-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cu-bare .cu-list li { display: flex; max-width: none; }
+  .cu-bare .cu-item { --bg: var(--card); flex: 1; display: flex; flex-direction: column; gap: 20px; justify-content: space-between; padding: 16px; background: var(--bg); border: 1px solid var(--line); }
+  .cu-bare .cu-name { font-size: 20px; line-height: 1.25; font-weight: 700; }
+  .cu-bare .cu-when { font-size: 16px; line-height: 1.4; }
+  @media (min-width: 640px) { .cu-bare .cu-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .cu-bare .cu-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cu-bare .cu-item { padding: 20px 24px 24px; } }
   .cu[hidden] { display: none; }
   .cu-title { margin: 0 0 12px; font-size: 24px; line-height: 1.2; }
   /* Each call is as wide as its own text; the row's spare width is shared out between them (3rem at the least). A call that does not fit goes to the next row. */
