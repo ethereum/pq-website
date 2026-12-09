@@ -36,7 +36,10 @@ const tall = Astro.props.tall ?? false;
 
 <style>
   /* A step down from the homepage hero title. */
-  .page-hero-title { font-size: var(--fs-h1); }
+  .page-hero-title { font-size: var(--fs-h1); text-wrap: balance; }
+  /* From 1024px the title may run past the text column to ten of the twelve columns, so a title of a
+     few words sets on two lines; the statement keeps its narrower measure. */
+  @media (min-width: 1024px) { .page-hero-title { width: calc((100% + 32px) * 10 / 7 - 32px); } }
   /* The tall header: the title at the display size. */
   .page-hero-tall .page-hero-title { font-size: var(--fs-display); }
   /* From 1024px the statement is set narrower, so it ends before the hash bits begin (the screen's middle). */
