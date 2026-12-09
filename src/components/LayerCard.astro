@@ -46,7 +46,8 @@ interface Props {
    *  not fit); every drawing is at most 240px tall; and a card with no description (Code) has its
    *  sections under its facts, beside the drawing. */
   paired?: boolean;
-  /** Design version 3 of the review, with `paired`: the drawing waits for its "Play diagram" button. */
+  /** Design version 3 of the review, with `paired`. No longer gates the drawing's autoplay: every
+   *  staged drawing plays on its own and shows its own play/pause toggle before its stage dots. */
   lean?: boolean;
   /** With `lean`: the "Roadmap" label is for screen readers only (version 3 of the review). */
   noRoadLabel?: boolean;
@@ -123,7 +124,7 @@ const ext = !!learn && /^https?:/.test(learn.href);
             )}
           </div>
           {motion
-            ? <div class="lyr-live"><IsoFigure name={figure} hover={false} paced readout={fine} autoplay={!lean} playButton={lean} /></div>
+            ? <div class="lyr-live"><IsoFigure name={figure} hover={false} paced readout={fine} /></div>
             : <div class="lyr-fig lyr-art" data-fine="0.8" aria-hidden="true"><IsoFigure name={figure} still size="S" /></div>}
         </div>
         {description && facts.length > 0 && (
@@ -392,9 +393,9 @@ const ext = !!learn && /^https?:/.test(learn.href);
   .lyr-live :global(.iso-dots) { justify-content: center; margin-top: 4px; }
   .lyr-motion .lyr-aff, .lyr-motion .lyr-aff + .lyr-aff { margin-top: 28px; padding-top: 0; border-top: 0; }
   /* Design version 4 (.lyr-fine). Fork names at the lead size (20 to 22px). From 1024px the layer's
-     name starts at the fork rules, not level with the fork names. No stage dots under a drawing. */
+     name starts at the fork rules, not level with the fork names. Stage dots stay, centred under the
+     drawing with the readout line, so a reader can see where the animation is and jump to a stage. */
   .lyr-fine .lyr-fork { font-size: var(--fs-lead); line-height: 1.3; }
-  .lyr-fine .lyr-live :global(.iso-dots) { display: none; }
   @media (min-width: 1024px) { .lyr-in.lyr-fine .lyr-name { padding-top: 0; margin-top: -5px; } }
   /* Design version 5 (.lyr-paired). Who it affects and the links side by side, the links under it
      where the two do not fit on one row. Every drawing is at most 240px tall, so a tall one is no
