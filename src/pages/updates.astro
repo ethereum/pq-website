@@ -7,6 +7,7 @@ import HashField from '../components/pqai/HashField.astro';
 import { pqai, fmtDate } from '../lib/pqai';
 import { announcements } from '../lib/announcements';
 import { feedPosts } from '../lib/feeds';
+import { recordSchema } from '../lib/schema';
 
 const { chronology } = await pqai();
 // The PQAI series is published on the EF blog. Read from its feed at build time (src/lib/announcements.ts).
@@ -20,8 +21,8 @@ const [day, month, year] = latest ? fmtDate(latest.date).split(' ') : [];
 ---
 
 <MissionLayout
-  title="Updates | Mission PQAI | pq.ethereum.org"
-  description="What has happened in post-quantum Ethereum since 7 September 2026, entry by entry: announcements, research and ecosystem decisions."
+  page="updates"
+  structuredData={recordSchema([...chronology].reverse())}
   activeNav="updates"
 >
   <!-- The header, tall, as on the plan: the title and the statement, then the latest announcement on a card. -->

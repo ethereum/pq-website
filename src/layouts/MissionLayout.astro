@@ -7,10 +7,18 @@ import Footer from '../components/Footer.astro';
 import SideNav from '../components/SideNav.astro';
 import SectionBar from '../components/SectionBar.astro';
 import BriefDialog from '../components/pqai/BriefDialog.astro';
+import { PAGES, type PageId } from '../lib/seo';
 
 interface Props {
-  title: string;
+  /** The page's id in src/lib/seo.ts: its title, description, OG image and structured data. */
+  page?: PageId;
+  /** Only for pages not listed in src/lib/seo.ts (the explainers). */
+  title?: string;
   description?: string;
+  image?: string;
+  type?: string;
+  /** Fields added to the page's WebPage node. */
+  webPage?: Record<string, unknown>;
   activeNav: string;
   sections?: { id: string; label: string }[];
   structuredData?: object | object[];
@@ -22,10 +30,12 @@ interface Props {
   rail?: boolean;
 }
 
-const { title, description, activeNav, sections = [], structuredData, noindex = false, sectionBar = false, rail = true } = Astro.props;
+const { page, activeNav, sections = [], structuredData, webPage, noindex = false, sectionBar = false, rail = true, image, type } = Astro.props;
+const title = page ? PAGES[page].title : Astro.props.title ?? 'Mission PQAI';
+const description = page ? PAGES[page].description : Astro.props.description;
 ---
 
-<BaseLayout title={title} description={description} structuredData={structuredData} noindex={noindex}>
+<BaseLayout title={title} description={description} image={image} type={type} structuredData={structuredData} webPage={webPage} noindex={noindex}>
   <slot name="head" slot="head" />
   <Nav activeNav={activeNav} />
   {rail && sections.length >= 2 && <SideNav sections={sections} />}

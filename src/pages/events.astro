@@ -10,6 +10,7 @@ import SectionBar from '../components/SectionBar.astro';
 import EventList from '../components/pqai/EventList.astro';
 import { ordered, BUILD_NOW } from '../lib/pqai';
 import { timeState } from '../lib/event-time';
+import { callSchema } from '../lib/schema';
 
 const events = await ordered('events');
 const gone = (e: (typeof events)[number]) => e.data.state === 'Held' || timeState(e.data, BUILD_NOW) !== 'upcoming';
@@ -22,8 +23,8 @@ const sections = [
 ---
 
 <MissionLayout
-  title="Events | Mission PQAI | pq.ethereum.org"
-  description="Post-quantum Ethereum events and public calls: the Cambridge research workshop, the Devcon keynote and the recurring breakouts."
+  page="events"
+  structuredData={callSchema(upcoming)}
   activeNav="events"
   sections={sections}
 >

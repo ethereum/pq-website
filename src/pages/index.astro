@@ -5,15 +5,11 @@ import ChainBand from '../components/pqai/ChainBand.astro';
 import HeroLock from '../components/pqai/HeroLock.astro';
 import HashField from '../components/pqai/HashField.astro';
 import { pqai, ordered, fmtDate, BUILD_TODAY } from '../lib/pqai';
-import { LAST_UPDATED } from '../config/site';
 
 const SITE_URL = 'https://pq.ethereum.org';
-// Freshness signals — bump dateModified (and the visible "Last updated" line
-// below) only on material content edits, never automatically at build time.
+// The WebPage node's dateModified is LAST_UPDATED (src/config/site.ts, via src/lib/seo.ts).
 const datePublished = '2026-03-25'; // public launch of pq.ethereum.org
-const dateModified = LAST_UPDATED;
 
-const pageDescription = "Mission PQAI: the Ethereum Foundation's Post-Quantum team is futureproofing Ethereum for the post-quantum and AI era. It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.";
 
 const { chronology, C } = await pqai();
 
@@ -47,7 +43,9 @@ const orgSchema = {
   "url": SITE_URL,
   "logo": {
     "@type": "ImageObject",
-    "url": `${SITE_URL}/og-image-v2.png`,
+    "url": `${SITE_URL}/icon-512.png`,
+    "width": 512,
+    "height": 512,
   },
   "parentOrganization": {
     "@type": "Organization",
@@ -58,7 +56,6 @@ const orgSchema = {
   "description": "The Ethereum Foundation team behind Mission PQAI. It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.",
   "sameAs": [
     "https://github.com/leanEthereum",
-    "https://ethresear.ch",
   ],
 };
 
@@ -72,38 +69,6 @@ const webSiteSchema = {
   "description": "Futureproofing Ethereum for the post-quantum and AI era.",
   "inLanguage": "en",
   "publisher": { "@id": `${SITE_URL}/#organization` },
-};
-
-const webPageSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": `${SITE_URL}/#webpage`,
-  "url": `${SITE_URL}/`,
-  "name": "Mission PQAI: Futureproof Ethereum",
-  "description": pageDescription,
-  "isPartOf": { "@id": `${SITE_URL}/#website` },
-  "about": aboutEntities,
-  "inLanguage": "en",
-  "datePublished": datePublished,
-  "dateModified": dateModified,
-  "primaryImageOfPage": { "@type": "ImageObject", "url": `${SITE_URL}/og-image-v2.png` },
-};
-
-const techArticleSchema = {
-  "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "@id": `${SITE_URL}/#article`,
-  "headline": "Mission PQAI: Futureproof Ethereum",
-  "description": pageDescription,
-  "mainEntityOfPage": { "@id": `${SITE_URL}/#webpage` },
-  "datePublished": datePublished,
-  "dateModified": dateModified,
-  "author": { "@id": `${SITE_URL}/#organization` },
-  "publisher": { "@id": `${SITE_URL}/#organization` },
-  "image": `${SITE_URL}/og-image-v2.png`,
-  "proficiencyLevel": "Expert",
-  "about": aboutEntities,
-  "inLanguage": "en",
 };
 
 // Glossary of core terms — highly extractable by AI answer engines.
@@ -136,10 +101,10 @@ const definedTermSetSchema = {
 ---
 
 <MissionLayout
-  title="Mission PQAI: Futureproof Ethereum | pq.ethereum.org"
-  description={pageDescription}
+  page="home"
   activeNav="home"
-  structuredData={[webSiteSchema, orgSchema, webPageSchema, techArticleSchema, definedTermSetSchema]}
+  structuredData={[webSiteSchema, orgSchema, definedTermSetSchema]}
+  webPage={{ about: aboutEntities, datePublished }}
 >
   <script is:inline slot="head">
     // The homepage used to hold every section. Send old anchors to their new pages, and the anchors

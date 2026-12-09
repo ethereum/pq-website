@@ -1,0 +1,53 @@
+// Structured data built from the collections: the public calls on /events/ (Event), the record on
+// /updates/ (ItemList) and the playlists on /videos/ (ItemList). The WebPage and breadcrumb nodes
+// every page gets are in src/lib/seo.ts.
+import type { PqEvent, Chrono } from './pqai';
+import { SITE } from './seo';
+
+const ORGANIZER = { '@id': `${SITE}/#organization` };
+
+/** One Event per call with a start time. Calls are held online; their page is the location. */
+export function callSchema(events: PqEvent[]) {
+  return events
+    .filter((e) => e.data.start)
+    .map((e) => {
+      const d = e.data;
+      const page = d.forkcast ?? d.url;
+      return {
+        '@type': 'Event',
+        '@id': `${SITE}/events/#${e.id}`,
+        name: d.title,
+        description: d.text,
+        startDate: d.start,
+        eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+        eventStatus: 'https://schema.org/EventScheduled',
+        location: { '@type': 'VirtualLocation', url: page },
+        url: page,
+        isAccessibleForFree: true,
+        organizer: ORGANIZER,
+      };
+    });
+}
+
+/** The record as a list, newest first, each item linking to its entry on /updates/. */
+export function recordSchema(entries: Chrono[]) {
+  return {
+    '@type': 'ItemList',
+    '@id': `${SITE}/updates/#record`,
+    name: 'Post-quantum Ethereum updates',
+    itemListOrder: 'https://schema.org/ItemListOrderDescending',
+    numberOfItems: entries.length,
+    itemListElement: entries.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.data.title, url: `${SITE}/updates/#${c.id}` })),
+  };
+}
+
+/** The playlists on /videos/. */
+export function playlistSchema(cards: { title: string; href: string }[]) {
+  return {
+    '@type': 'ItemList',
+    '@id': `${SITE}/videos/#playlists`,
+    name: 'Post-quantum Ethereum playlists',
+    numberOfItems: cards.length,
+    itemListElement: cards.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.title, url: c.href })),
+  };
+}
