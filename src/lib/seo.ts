@@ -25,7 +25,7 @@ const latest = (...d: string[]) => [...d].sort().at(-1)!;
 export const modified = (id: PageId) =>
   id === 'updates' ? latest(LAST_UPDATED, LATEST_ENTRY, LATEST_POST) : id === 'resources' ? latest(LAST_UPDATED, LATEST_POST) : LAST_UPDATED;
 
-export type PageId = 'home' | 'for-you' | 'roadmap' | 'updates' | 'transition' | 'resources' | 'events' | 'library' | 'videos' | 'faq' | 'cambridge';
+export type PageId = 'home' | 'for-you' | 'roadmap' | 'updates' | 'transition' | 'resources' | 'events' | 'library' | 'videos' | 'faq' | 'glossary' | 'cambridge';
 
 export type PageMeta = {
   path: string;
@@ -111,6 +111,13 @@ export const PAGES: Record<PageId, PageMeta> = {
     og: 'Ethereum and quantum',
     title: `Ethereum and quantum computing: FAQ | ${BRAND}`,
     description: `Answers on Ethereum and quantum computing: when a quantum computer could break ECDSA, what is at risk, the ${TARGET} target and how AI changes security.`,
+  },
+  glossary: {
+    path: '/glossary/',
+    name: 'Glossary',
+    og: 'From CRQC to leanVM',
+    title: `Post-quantum cryptography glossary | ${BRAND}`,
+    description: "Plain definitions of the terms behind Ethereum's post-quantum transition: CRQC, Shor's algorithm, Q-day, ECDSA, ML-DSA, hash-based signatures, leanVM and more.",
   },
   // Protected page: its title and description are set in src/pages/cambridge.astro and repeated here
   // as written. Changes are suggested in content-review/suggestions.md.

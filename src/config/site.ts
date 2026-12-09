@@ -32,6 +32,7 @@ export const RESOURCES_MENU: NavItem[] = [
 /** Pages kept out of the top bar: in the footer's sitemap and the llms files only. */
 const NAV_MORE: NavItem[] = [
   { id: 'faq', label: 'FAQ', desc: 'Plain answers on quantum risk and AI-era security', href: '/faq/', icon: 'help' },
+  { id: 'glossary', label: 'Glossary', desc: 'The terms behind the transition, in plain sentences', href: '/glossary/', icon: 'book' },
   ...(EXPLAINERS_ENABLED ? [{ id: 'learn', label: 'Explainers', desc: 'How each piece works, with interactive figures', href: '/learn/', icon: 'cube' as const }] : []),
   { id: 'strawmap', label: 'EF Protocol Roadmap', desc: 'The full Ethereum roadmap at strawmap.org', href: 'https://strawmap.org', external: true, icon: 'map' },
 ];

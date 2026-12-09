@@ -114,6 +114,11 @@
   [headers.values]
     Vary = "Accept"
 
+[[headers]]
+  for = "/glossary/"
+  [headers.values]
+    Vary = "Accept"
+
 # The Markdown twins and the llms files are for agents; the HTML page is the one to index.
 [[headers]]
   for = "/*.md"
