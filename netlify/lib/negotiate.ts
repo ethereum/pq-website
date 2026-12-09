@@ -29,9 +29,9 @@ export function prefersMarkdown(accept: string | null): boolean {
 }
 
 /** The Markdown twin of a page's path: / -> /index.md, /roadmap/ (or /roadmap, /roadmap/index.html)
- *  -> /roadmap.md. Null for anything that is not a page. */
+ *  -> /roadmap.md, /briefs/eip8141/ -> /briefs/eip8141.md. Null for anything that is not a page. */
 export function twinPath(pathname: string): string | null {
   if (pathname === '/' || pathname === '/index.html') return '/index.md';
-  const m = pathname.match(/^\/([a-z0-9-]+)(?:\/|\/index\.html)?$/);
+  const m = pathname.match(/^\/((?:briefs\/)?[a-z0-9-]+)(?:\/|\/index\.html)?$/);
   return m ? `/${m[1]}.md` : null;
 }

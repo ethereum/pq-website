@@ -1,0 +1,128 @@
+---
+// One page per brief (/briefs/<id>/), so each can be found, linked and cited on its own. The page
+// shows what the brief dialog shows, in the same order and type: the claim, the title, the status,
+// lane and date, the text, the update and caveat, what would move it forward, the author and the
+// sources, and where the brief appears on the site. Chips across the site still open the dialog;
+// their links, and a new tab, lead here. Prototype for review (content-review/seo-briefs.md).
+import type { GetStaticPaths } from 'astro';
+import MissionLayout from '../../layouts/MissionLayout.astro';
+import ClaimMark from '../../components/pqai/ClaimMark.astro';
+import { pqai, fmtDate } from '../../lib/pqai';
+import { SITE, PAGES } from '../../lib/seo';
+import { EXPLAINERS_ENABLED } from '../../config/explainers';
+import { icon } from '../../lib/icons';
+
+export const getStaticPaths = (async () => {
+  const { resources } = await pqai();
+  return resources.map((r) => ({ params: { id: r.id } }));
+}) satisfies GetStaticPaths;
+
+const { id } = Astro.params;
+const { R, C, L, research, where } = await pqai();
+const d = R[id];
+const url = `${SITE}/briefs/${id}/`;
+const links = [
+  ['Primary source', d.url],
+  ['Discussion', d.discussion],
+  ['Status evidence', d.evidence],
+].filter(([, u], i, all) => u && all.findIndex(([, v]) => v === u) === i) as [string, string][];
+const places = where(id);
+const learn = EXPLAINERS_ENABLED ? d.learn ?? '' : '';
+
+/** The meta description: the summary, or its first sentence, within 160 characters. */
+const describe = (s: string) => {
+  if (s.length <= 160) return s;
+  const first = s.match(/^.+?[.!?](?=\s|$)/)?.[0];
+  if (first && first.length <= 160) return first;
+  return `${s.slice(0, 157).replace(/[\s,;:]+\S*$/, '')}.`;
+};
+
+const trail = [
+  ['Home', `${SITE}/`],
+  [PAGES.resources.name, `${SITE}${PAGES.resources.path}`],
+  [PAGES.library.name, `${SITE}${PAGES.library.path}`],
+  [d.short, url],
+];
+const schema = [
+  {
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: d.title,
+    description: describe(d.summary),
+    isPartOf: { '@id': `${SITE}/#website` },
+    publisher: { '@id': `${SITE}/#organization` },
+    inLanguage: 'en',
+    dateModified: research.checked,
+    isBasedOn: d.url,
+    ...(d.discussion ? { citation: d.discussion } : {}),
+    breadcrumb: { '@id': `${url}#breadcrumb` },
+    encoding: { '@type': 'MediaObject', encodingFormat: 'text/markdown', contentUrl: `${SITE}/briefs/${id}.md` },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    '@id': `${url}#breadcrumb`,
+    itemListElement: trail.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
+  },
+];
+const label = 'font-mono text-mono-label font-medium uppercase text-text-secondary';
+const out = icon('arrow-up-right', { size: 16, class: 'bd-go' });
+const go = icon('arrow-right', { size: 16, class: 'bd-go' });
+---
+
+<MissionLayout
+  title={`${d.title} | Mission PQAI`}
+  description={describe(d.summary)}
+  image="/og/library.png"
+  imageAlt="Library: Specs, code, papers. Mission PQAI, Futureproof Ethereum. pq.ethereum.org/library"
+  markdown={`/briefs/${id}.md`}
+  structuredData={schema}
+  activeNav="library"
+  rail={false}
+>
+  <article class="sec brief-page" aria-labelledby="briefPageTitle">
+    <div class="wrap">
+      <div class="brief-col">
+        <nav aria-label="Breadcrumb" class="mb-8">
+          <ol class="flex flex-wrap gap-x-2 list-none font-mono text-mono-label uppercase text-text-secondary">
+            <li><a href="/resources/" class="pq-link">Resources</a> /</li>
+            <li><a href="/library/#index" class="pq-link">Library</a> /</li>
+            <li aria-current="page">{d.short}</li>
+          </ol>
+        </nav>
+        <span class="pq-claim mb-6 inline-flex"><ClaimMark claim={d.claim} />{C[d.claim].label}</span>
+        <h1 id="briefPageTitle" class="font-serif text-h1 mb-6 text-balance">{d.title}</h1>
+        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-line py-4 mb-6">
+          <div><dt class={`${label} mb-1`}>Status, {fmtDate(research.checked)}</dt><dd class="font-body text-small">{d.status}</dd></div>
+          <div><dt class={`${label} mb-1`}>Lane and type</dt><dd class="font-body text-small">{L[d.layer].name}, {d.kind.replace(/s$/, '').toLowerCase()}{d.document && <><br /><span class="text-text-secondary">Document: {d.document}</span></>}</dd></div>
+          <div><dt class={`${label} mb-1`}>Dated</dt><dd class="font-body text-small">{fmtDate(d.date)}</dd></div>
+        </dl>
+        <p class="font-body text-lead mb-6">{d.summary}</p>
+        {d.detail && d.detail !== d.summary && <p class="font-body text-body mb-6">{d.detail}</p>}
+        {d.update && <div class="border border-line p-4 mb-3"><h2 class={`${label} mb-2`}>Update</h2><p class="font-body text-small">{d.update}</p></div>}
+        {d.caveat && <div class="border border-line p-4 mb-3"><h2 class={`${label} mb-2`}>Caveat</h2><p class="font-body text-small">{d.caveat}</p></div>}
+        <div class="border border-line p-4 mb-6"><h2 class={`${label} mb-2`}>What would move it forward</h2><p class="font-body text-small">{d.next}</p></div>
+        <div class="bd-by mb-6">
+          {d.author && <p class={`${label} normal-case tracking-[0.05em]`}>By {d.author}</p>}
+          <div class="bd-links flex flex-wrap gap-x-6">{links.map(([t, u]) => <a class="pq-link" href={u} target="_blank" rel="noopener"><span>{t}</span><Fragment set:html={out} /></a>)}</div>
+        </div>
+        {learn && <p class="mb-6"><a class="pq-btn" href={learn}>How it works &rarr;</a></p>}
+        {places.length > 0 && (
+          <>
+            <h2 class={`${label} mb-2`}>Appears in</h2>
+            <ul class="bd-where list-none font-body text-small text-text-secondary mb-8">
+              {places.map((w) => <li>{w.href ? <a class="pq-link" href={w.href}><span>{w.label}</span><Fragment set:html={go} /></a> : w.label}</li>)}
+            </ul>
+          </>
+        )}
+        <p class="font-body text-small text-text-secondary">A dated snapshot, last checked {fmtDate(research.checked)}, not a live monitor. <a href="/library/#index" class="pq-link"><span>All briefs</span><Fragment set:html={go} /></a></p>
+      </div>
+    </div>
+  </article>
+</MissionLayout>
+
+<style>
+  /* The brief reads at the dialog's width. */
+  .brief-col { max-width: 760px; }
+  .brief-page .bd-go { flex: none; margin-left: 6px; }
+</style>

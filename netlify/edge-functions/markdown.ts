@@ -37,7 +37,7 @@ export default async (request: Request, context: Context) => {
 
 export const config = {
   path: '/*',
-  excludedPath: ['/_astro/*', '/fonts/*', '/og/*', '/api/*', '/thumbs/*', '/*.md', '/*.txt', '/*.xml', '/*.json', '/*.ics', '/*.png', '/*.jpg', '/*.svg', '/*.js', '/*.webmanifest'],
+  excludedPath: ['/_astro/*', '/fonts/*', '/og/*', '/api/*', '/thumbs/*', '/*.md', '/briefs/*.md', '/*.txt', '/*.xml', '/*.json', '/*.ics', '/*.png', '/*.jpg', '/*.svg', '/*.js', '/*.webmanifest'],
   method: 'GET',
   // Media types are case-insensitive; the header matcher is not, so the pattern spells out both cases.
   header: { accept: '[Tt][Ee][Xx][Tt]/[Mm][Aa][Rr][Kk][Dd][Oo][Ww][Nn]' },

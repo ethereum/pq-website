@@ -24,13 +24,12 @@ export const plain = (html: string) =>
     .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
 const abs = (h: string) => (/^https?:/.test(h) ? h : `${SITE}${h}`);
-/** A brief cited in Markdown links its primary source: the brief itself is in /library.md, and its
- *  place on /library/ opens only with the page's script. */
-const briefUrl = (id: string, R: Record<string, { url: string }>) => R[id].url;
+/** A brief cited in Markdown links its own page. */
+const briefUrl = (id: string) => `${SITE}/briefs/${id}/`;
 
 async function briefLinks(ids: string[]) {
   const { R } = await pqai();
-  return ids.filter((id) => R[id]).map((id) => `[${R[id].title}](${briefUrl(id, R)})`).join(', ');
+  return ids.filter((id) => R[id]).map((id) => `[${R[id].title}](${briefUrl(id)})`).join(', ');
 }
 
 /** The heading, the page's one-line statement and where it lives. */
@@ -219,21 +218,37 @@ async function resources() {
   ].join('\n');
 }
 
+type Lookups = Pick<Awaited<ReturnType<typeof pqai>>, 'R' | 'C' | 'L'>;
+
+/** One brief, as on its page and in the library: its facts, then its text. */
+function briefBlock(id: string, level: '#' | '###', { R, C, L }: Lookups) {
+  const d = R[id];
+  const out = [`${level} ${d.title}`, '', `- Kind: ${d.kind}`, `- Lane: ${L[d.layer].name}`, `- Claim: ${C[d.claim].label}`, `- Status: ${d.status}`, `- Document: ${d.document}`, `- Date: ${fmtDate(d.date)}`, `- Author: ${d.author}`, `- Source: ${d.url}`];
+  if (d.discussion) out.push(`- Discussion: ${d.discussion}`);
+  if (d.evidence && d.evidence !== d.url) out.push(`- Status evidence: ${d.evidence}`);
+  out.push(`- Page: ${briefUrl(id)}`, '', d.summary);
+  if (d.detail && d.detail !== d.summary) out.push('', d.detail);
+  if (d.update) out.push('', `Update: ${d.update}`);
+  if (d.caveat) out.push('', `Caveat: ${d.caveat}`);
+  if (d.next) out.push('', `What would move it forward: ${d.next}`);
+  return out.join('\n');
+}
+
+/** A brief's own page in Markdown (/briefs/<id>.md). */
+export async function briefMarkdown(id: string) {
+  const all = await pqai();
+  const places = all.where(id);
+  const out = [briefBlock(id, '#', all), '', `Status as checked on ${fmtDate(all.research.checked)}. A dated snapshot, not a live monitor. Publisher: Ethereum Foundation, Post-Quantum team.`];
+  if (places.length) out.push('', '## Appears in', '', ...places.map((w) => (w.href ? `- [${w.label}](${abs(w.href)})` : `- ${w.label}`)));
+  return `${out.join('\n').trimEnd()}\n`;
+}
+
 async function library() {
-  const { resources: briefs, C, L, research } = await pqai();
+  const { resources: briefs, R, C, L, research } = await pqai();
   const log = await ordered('log');
   const rows = [...briefs].sort((a, b) => b.data.date.localeCompare(a.data.date) || a.data.title.localeCompare(b.data.title));
   const out = [await head('library', 'Library'), '', `## ${briefs.length} briefs`, '', `Each brief is a dated snapshot, last checked ${fmtDate(research.checked)}, not a live monitor. Fork stage and document status are separate fields. JSON: ${SITE}/api/briefs.json`];
-  for (const r of rows) {
-    const d = r.data;
-    out.push('', `### ${d.title}`, '', `- Kind: ${d.kind}`, `- Lane: ${L[d.layer].name}`, `- Claim: ${C[d.claim].label}`, `- Status: ${d.status}`, `- Document: ${d.document}`, `- Date: ${fmtDate(d.date)}`, `- Author: ${d.author}`, `- Source: ${d.url}`);
-    if (d.discussion) out.push(`- Discussion: ${d.discussion}`);
-    if (d.evidence && d.evidence !== d.url) out.push(`- Status evidence: ${d.evidence}`);
-    out.push('', d.summary, '', d.detail);
-    if (d.update) out.push('', `Update: ${d.update}`);
-    if (d.caveat) out.push('', `Caveat: ${d.caveat}`);
-    if (d.next) out.push('', `Next: ${d.next}`);
-  }
+  for (const r of rows) out.push('', briefBlock(r.id, '###', { R, C, L }));
   out.push('', '## Repositories and papers', '', ...resourceCards().map((c) => `- [${c.title}](${c.href})${c.text ? `: ${c.text}` : ''}`));
   out.push('', '## Sources last verified', '', table(['Claim', 'Source', 'Checked', 'State'], log.map((l) => [l.data.what + (l.data.note ? ` (${l.data.note})` : ''), `[${l.data.source}](${l.data.url})`, fmtDate(l.data.checked), l.data.state])));
   return out.join('\n');
