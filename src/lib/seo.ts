@@ -1,6 +1,6 @@
 // Search and sharing metadata for every indexable page, in one place: the <title>, the meta
 // description, the share image and its alt text, the breadcrumb trail, and the Markdown twin
-// (/<page>.md). Titles are the search terms people use (content-review/seo-keywords.md), in about 60
+// (/<page>.md). Titles are the search terms people use, in about 60
 // characters, with no brand suffix: the site's name is shown by the search engine on its own (see
 // SITE_NAME). Descriptions stay under 160 characters and answer first. Follow docs/content-style.md.
 import targetFile from '../content/pqai/target.json';
