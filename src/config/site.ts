@@ -16,7 +16,7 @@ export type NavGroup = { id: 'main' | 'resources' | 'more'; label: string; items
 
 /** The top bar's three links, after the logo (which is Home) and before Resources and the "What to do" button. */
 export const NAV_LINKS: NavItem[] = [
-  { id: 'roadmap', label: 'The plan', desc: 'The 2027 target and what has to be done', href: '/roadmap/', icon: 'roadmap' },
+  { id: 'roadmap', label: 'The plan', desc: 'The 2027 target and what has to be done', href: '/plan/', icon: 'roadmap' },
   { id: 'updates', label: 'Updates', desc: 'Announcements and the record of decisions', href: '/updates/', icon: 'list' },
   { id: 'transition', label: 'Transition', desc: 'Why the cryptography has to change, layer by layer', href: '/transition/', icon: 'locked' },
 ];
@@ -55,3 +55,8 @@ export const NAV_ALIAS: Record<string, string> = { cambridge: 'events' };
 
 /** A menu row's icon as inline SVG: a Carbon icon at 20px (1.25px lines), currentColor. */
 export const navIcon = (name: IconName, cls = 'nav-ic') => icon(name, { size: 20, class: cls });
+
+/** A label in title case ("The Plan", "What To Do", "All Resources"), for the footer's links and the
+ *  mobile menu's rows; the top bar keeps sentence case. Words already in capitals (FAQ, EF) stay as
+ *  they are. */
+export const titleCase = (s: string) => s.replace(/(^|\s)(\p{Ll})/gu, (_, sp, c) => sp + c.toUpperCase());

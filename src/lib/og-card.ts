@@ -1,5 +1,6 @@
-// The share image of a page (1200 by 630), drawn at build time: the page's question or subject in
-// large type on the left, one line on what it answers under it, and the site's address; on the right,
+// The share image of a page (1200 by 630), drawn at build time: the site's wordmark, small, at the top
+// left; the page's question or subject in large type on the left, one line on what it answers under it (the body face, in the text's color),
+// and the site's address; on the right,
 // the homepage hero's drawing in its finished state (src/figures/hero-lock.ts): the padlock with the
 // Ethereum mark as its keyhole, inside the Ethereum-shaped field of hash bits. The same drawing as
 // public/og-pqai27.jpg, from its vector source, so it stays sharp and the file stays small.
@@ -12,7 +13,7 @@ import { heroLock as L } from '../figures/hero-lock';
 import type { Face } from './iso';
 
 // Paths from the project root: the build runs this from a bundled chunk, so import.meta.url is not here.
-export const OG_FONTS = ['Figtree-Black.ttf', 'JetBrainsMono-Regular.ttf'].map((f) => resolve('src/assets/og', f));
+export const OG_FONTS = ['Figtree-Black.ttf', 'Figtree-Regular.ttf', 'JetBrainsMono-Regular.ttf'].map((f) => resolve('src/assets/og', f));
 const FONT = { fontFiles: OG_FONTS, loadSystemFonts: false, defaultFontFamily: 'Figtree' };
 
 // The site's dark theme (src/styles/global.css).
@@ -67,14 +68,15 @@ function fitTitle(title: string) {
 }
 
 // ---- The drawing ------------------------------------------------------------------------------------
-// The field's outline in the figure's units, and the scale that sets the drawing about as large as in
-// og-pqai27.jpg: the field a little taller than the image, its centre at x 905.
+// The field's outline in the figure's units, and the scale that sets the drawing: the field a third
+// taller than the image, so its top and foot run off it and the padlock is large, its centre at x 965,
+// right of the text.
 const hull: [number, number][] = [];
 for (let i = 0; i < L.field.hull.length; i += 2) hull.push([L.field.hull[i], L.field.hull[i + 1]]);
 const fx0 = Math.min(...hull.map((p) => p[0])), fx1 = Math.max(...hull.map((p) => p[0]));
 const fy0 = Math.min(...hull.map((p) => p[1])), fy1 = Math.max(...hull.map((p) => p[1]));
-const S = 700 / (fy1 - fy0);
-const CX = 905, CY = H / 2 + 8;
+const S = 850 / (fy1 - fy0);
+const CX = 965, CY = H / 2 + 8;
 const fcx = (fx0 + fx1) / 2, fcy = (fy0 + fy1) / 2;
 const place = `translate(${r2(CX - fcx * S)} ${r2(CY - fcy * S)}) scale(${r2(S)})`;
 /** A stroke `px` wide in the image, in the figure's units. */
@@ -133,8 +135,10 @@ function drawing() {
 const DRAWING = drawing();
 const STARS = stars();
 
-/** The small line at the top of every card: both halves of the work. */
-export const KICKER = 'POST-QUANTUM AND AI SECURITY';
+/** The site's wordmark at the top left, small: PQAI27 as in the header, the 27 in the accent. */
+const LOGO = 26;
+/** The line under the title: its size and its line height. */
+const SUB = 27, SUB_LEAD = 37;
 
 export type Card = { title: string; line: string; path: string };
 
@@ -142,21 +146,22 @@ export type Card = { title: string; line: string; path: string };
 export function cardSvg({ title, line, path }: Card) {
   const t = fitTitle(title);
   const lead = Math.round(t.size * 1.04);
-  const sub = wrap(line, 23, TEXT_W + 30, 'JetBrains Mono', 400, 0);
-  const block = t.lines.length * lead + 28 + sub.length * 33;
+  // The line: the body face (Figtree, regular) in the text's color, 27px on 37px.
+  const sub = wrap(line, SUB, TEXT_W, 'Figtree', 400, 0);
+  const block = t.lines.length * lead + 28 + sub.length * SUB_LEAD;
   // The title and the line, centred as a block a little above the middle.
   let y = Math.round((H - block) / 2 + t.size * 0.82 - 10);
   const titleText = t.lines.map((l, i) => `<tspan x="${TEXT_X}" y="${y + i * lead}">${esc(l)}</tspan>`).join('');
   y += (t.lines.length - 1) * lead + 28 + 30;
-  const subText = sub.map((l, i) => `<tspan x="${TEXT_X + 2}" y="${y + i * 33}">${esc(l)}</tspan>`).join('');
+  const subText = sub.map((l, i) => `<tspan x="${TEXT_X + 2}" y="${y + i * SUB_LEAD}">${esc(l)}</tspan>`).join('');
   const address = `PQ.ETHEREUM.ORG${path.replace(/\/$/, '').toUpperCase()}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="${BG}"/>
   ${STARS}
   ${DRAWING}
-  <text font-family="JetBrains Mono" font-size="17" fill="${MUTED}" letter-spacing="2.5"><tspan x="${TEXT_X + 2}" y="76">${esc(KICKER)}</tspan></text>
+  <text font-family="Figtree" font-weight="900" font-size="${LOGO}" fill="${TEXT}" letter-spacing="${r2(-0.025 * LOGO)}" x="${TEXT_X + 1}" y="80">PQAI<tspan fill="${ACCENT}">27</tspan></text>
   <text font-family="Figtree" font-weight="900" font-size="${t.size}" fill="${TEXT}" letter-spacing="${r2(-0.025 * t.size)}">${titleText}</text>
-  <text font-family="JetBrains Mono" font-size="23" fill="${MUTED}">${subText}</text>
+  <text font-family="Figtree" font-weight="400" font-size="${SUB}" fill="${TEXT}">${subText}</text>
   <text font-family="JetBrains Mono" font-size="17" fill="${TEXT}" letter-spacing="2.5"><tspan x="${TEXT_X + 2}" y="${H - 64}">${esc(address)}</tspan></text>
 </svg>`;
 }

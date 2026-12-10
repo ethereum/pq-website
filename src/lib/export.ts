@@ -71,7 +71,7 @@ export const FEEDS = {
   dates: async () => {
     const target = await ordered('target');
     const dates = await ordered('dates');
-    return envelope('dates', '/roadmap/', {
+    return envelope('dates', '/plan/', {
       target: target.map((t) => ({ id: t.id, term: t.data.term, text: t.data.text, refs: t.data.refs })),
       dates: dates.map((d) => ({ ...timed(d.data), claim: d.data.claim, text: d.data.text, ref: d.data.ref, ...(d.data.outcome ? { outcome: d.data.outcome } : {}) })),
     });

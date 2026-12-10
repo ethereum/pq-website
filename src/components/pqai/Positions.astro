@@ -3,7 +3,6 @@
 // with its date beside, the text, then its links.
 import BriefChip from './BriefChip.astro';
 import { pqai, ordered } from '../../lib/pqai';
-import { icon } from '../../lib/icons';
 const { R } = await pqai();
 const positions = (await ordered('positions')).sort((a, b) => parseInt(a.data.when) - parseInt(b.data.when));
 ---
@@ -17,7 +16,7 @@ const positions = (await ordered('positions')).sort((a, b) => parseInt(a.data.wh
  <p class="pos-by font-body text-body"><span><span class="text-text-secondary">by</span> {p.data.who}</span><span class="pos-when text-text-secondary">{p.data.when} 2026</span></p>
  <p class="pos-text font-body text-body text-text-secondary">{p.data.text}</p>
           <div class="mt-4 flex flex-wrap gap-4 items-center">
- <a href={r.url} target="_blank" rel="noopener" class="pq-link"><span>Read the source</span><Fragment set:html={icon('arrow-up-right', { size: 16, class: 'pos-go' })} /></a>
+ <a href={r.url} target="_blank" rel="noopener" class="pq-link"><span>Read the source</span></a>
             <BriefChip id={p.data.ref} label="Open brief" />
             {p.data.also.map((id) => <BriefChip id={id} />)}
           </div>
@@ -28,7 +27,6 @@ const positions = (await ordered('positions')).sort((a, b) => parseInt(a.data.wh
 </ol>
 
 <style>
-  .pq-link :global(.pos-go) { flex: none; margin-left: 6px; }
   /* An entry: its title, who it is by under that with its date beside, the text, then its links.
      (The site's paragraph spacing is !important, so these are too.) */
   ol li p { max-width: 65ch; }

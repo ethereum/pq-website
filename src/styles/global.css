@@ -499,6 +499,18 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 .pq-link.body { font-size: var(--fs-body); line-height: var(--lh-body); }
 .pq-link:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
+/* A standalone text link's arrow, drawn by the stylesheet so no link is without one: right for a link
+   within the site, up and right for one that opens in a new tab. It sits inside the text's span, so
+   the underline runs under the text and the arrow as one line. A .pq-link with no span (a
+   breadcrumb) has no arrow. */
+:root { --arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6z'/%3E%3C/svg%3E"); --arrow-up-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 6 10 8 22.59 8 6 24.59 7.41 26 24 9.41 24 22 26 22 26 6 10 6z'/%3E%3C/svg%3E"); }
+/* The same up-and-right arrow after other text that opens in a new tab (a title, a chip's label): an
+   empty span of this class, at the text's own size. */
+.arrow-ext { display: inline-block; flex: none; width: 0.8em; height: 0.8em; vertical-align: -0.06em; background: currentColor; -webkit-mask: var(--arrow-up-right) center / contain no-repeat; mask: var(--arrow-up-right) center / contain no-repeat; }
+.pq-link { --pq-arrow: var(--arrow-right); }
+.pq-link[target='_blank'] { --pq-arrow: var(--arrow-up-right); }
+.pq-link > span::after { content: ''; display: inline-block; width: 16px; height: 16px; margin-left: 6px; vertical-align: -0.15em; background: currentColor; -webkit-mask: var(--pq-arrow) center / contain no-repeat; mask: var(--pq-arrow) center / contain no-repeat; }
+
 /* Disclosure (details/summary) in the site's mono label style */
 .pq-disclosure > summary {
   list-style: none;

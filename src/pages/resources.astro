@@ -14,10 +14,8 @@ import { resourceCards, playlistCards } from '../data/resources';
 import { ordered, pqai, fmtDate, BUILD_NOW } from '../lib/pqai';
 import { timeState } from '../lib/event-time';
 import { announcements } from '../lib/announcements';
-import { icon } from '../lib/icons';
-import { latestCall } from '../lib/forkcast-calls';
 import { modified } from '../lib/seo';
-import { upcomingCallRows } from '../lib/call-rows';
+import { upcomingCallRows, heldCallRows } from '../lib/call-rows';
 
 const events = await ordered('events');
 // Upcoming and recurring only; past events are on /events/.
@@ -38,11 +36,13 @@ const community = [
   { label: 'Explainer', title: 'EIP-8141: Frame transactions', text: 'How EIP-8141 turns a transaction into a short list of steps, so each account decides how it proves ownership and who pays its fee, shown in animated figures.', meta: 'Thomas Coratger', href: 'https://claude.ai/artifact/1hMjEbxUbZt49jByBAWEGB?sk=NDL1fyRPQFJRK3eIVNtzGg' },
   { label: 'Explainer', title: 'leanVM: a proof system, built from zero', text: 'The whole leanVM proof system built piece by piece, from the bits of a field element to the last Merkle path, with interactive figures and worked examples.', meta: 'Thomas Coratger', href: 'https://claude.ai/artifact/6jkdbe88Q2uWg56MnbSL8M?sk=s5C4s-KOw4vCnTglCmiPYA' },
 ];
-const go = icon('arrow-right', { size: 16, class: 'rs-go' });
-// The header's card: the latest post-quantum consensus-layer breakout, on its Forkcast page (the
-// recording and the notes). Read from Forkcast's calls index at build time (src/lib/forkcast-calls.ts);
-// the call here is shown only when the index can't be read.
-const LATEST_CALL = await latestCall('pqcl', { name: 'PQ-CL Breakout #8', date: '2026-12-08', href: 'https://forkcast.org/calls/pqcl/008/' });
+// The header's card: the latest post-quantum call held, in any of the post-quantum series (PQ_SERIES,
+// src/lib/call-rows.ts), on its Forkcast page (the recording and the notes). Read from Forkcast's calls
+// index at build time; the call here is shown only when the index can't be read.
+const [latestHeld] = await heldCallRows(1);
+const LATEST_CALL = latestHeld
+  ? { name: latestHeld.data.title, date: latestHeld.date, href: latestHeld.data.url }
+  : { name: 'PQ-CL Breakout #8', date: '2026-12-08', href: 'https://forkcast.org/calls/pqcl/008/' };
 const [callDay, callMonth, callYear] = fmtDate(LATEST_CALL.date).split(' ');
 
 const sections = [
@@ -73,8 +73,8 @@ const sections = [
       <h3 class="pq-label mb-4 fade-in">Upcoming calls</h3>
       <EventList entries={nextCalls.length ? nextCalls : upcoming} next states={false} />
       <div class="rs-more fade-in">
-        <a href="/events/" class="pq-link"><span>All events</span><Fragment set:html={go} /></a>
-        <a href="/cambridge/" class="pq-link"><span>Cambridge workshop</span><Fragment set:html={go} /></a>
+        <a href="/events/" class="pq-link"><span>All events</span></a>
+        <a href="/cambridge/" class="pq-link"><span>Cambridge workshop</span></a>
       </div>
     </div>
   </section>
@@ -91,7 +91,7 @@ const sections = [
               <li class="border-b border-line fade-in">
                 <a href={p.url} target="_blank" rel="noopener" class="grid grid-cols-[40px_minmax(0,1fr)] md:grid-cols-[120px_minmax(0,1fr)_auto] gap-x-3 md:gap-x-4 gap-y-1 items-baseline py-4 no-underline group">
                   <span class="font-mono text-mono-label font-medium uppercase">{p.n !== null ? `#${p.n}` : 'PQAI'}</span>
-                  <span class="font-body text-body font-semibold"><span class="link-draw">{p.title}</span><span aria-hidden="true"> &nearr;</span></span>
+                  <span class="font-body text-body font-semibold"><span class="link-draw">{p.title}</span><span class="arrow-ext ml-[0.3em]" aria-hidden="true"></span></span>
                   <span class="font-mono text-mono-label uppercase text-text-secondary col-start-2 md:col-start-auto">{fmtDate(p.date)}</span>
                 </a>
               </li>
@@ -104,8 +104,8 @@ const sections = [
         <LinkCards cards={resourceCards()} />
       </div>
       <div class="rs-more fade-in">
-        <a href="/library/" class="pq-link"><span>Search all {briefs.length} briefs</span><Fragment set:html={go} /></a>
-        <a href="/updates/" class="pq-link"><span>All updates</span><Fragment set:html={go} /></a>
+        <a href="/library/" class="pq-link"><span>Search all {briefs.length} briefs</span></a>
+        <a href="/updates/" class="pq-link"><span>All updates</span></a>
       </div>
     </div>
   </section>
@@ -133,7 +133,7 @@ const sections = [
 </MissionLayout>
 
 <style is:global>
-  /* The homepage's spacing on this page, as on /roadmap/: a section space of 96px at most, and on a
+  /* The homepage's spacing on this page, as on /plan/: a section space of 96px at most, and on a
      phone 16px body copy and a heading closer to its content. No rule above the footer: space alone. */
   #main-content:has(> #docs) { --sp-section: clamp(64px, 7vw, 96px); }
   @media (max-width: 639px) { #main-content:has(> #docs) { --sp-head: 40px; --fs-body: 16px; } }
@@ -151,5 +151,4 @@ const sections = [
   .rs-group + .rs-group { margin-top: var(--sp-group); }
   /* The links on to the full pages, under a section's lists. */
   .rs-more { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 24px; }
-  .pq-link .rs-go { flex: none; margin-left: 6px; }
 </style>

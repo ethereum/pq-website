@@ -1,10 +1,9 @@
 ---
-// The target block on /roadmap/ (PQAI #0), led by its dates. The H1 2027 target is the section's
+// The target block on /plan/ (PQAI #0), led by its dates. The H1 2027 target is the section's
 // headline: the date at the display size and its text under it. The timeline review sits beside it
 // from 1024px, on a card: the label "Next up" with its date as a calendar leaf
 // in its top right corner, then its name and a link to the updates (the whole card is the link's target). Stacked below 1024px. Each date is its dates.json entry's (the one with a `hero` field), as on the homepage.
 import { ordered, fmtDate } from '../../lib/pqai';
-import { icon } from '../../lib/icons';
 const dates = await ordered('dates');
 const monthYear = (iso: string) => fmtDate(iso, 'long').replace(/^\d+ /, '');
 // Each fact's entry in dates.json: the Target and the timeline review.
@@ -34,7 +33,7 @@ const facts = (await ordered('target')).map((f) => {
       {i === 0 && <dd class="tgt-text font-body text-lead">{f.text}</dd>}
       {i > 0 && (
         <dd class="tgt-foot">
-          <a href="/updates/" class="pq-link"><span>See all updates</span><Fragment set:html={icon('arrow-right', { size: 16, class: 'tgt-go' })} /></a>
+          <a href="/updates/" class="pq-link"><span>See all updates</span></a>
         </dd>
       )}
     </div>
@@ -68,7 +67,6 @@ const facts = (await ordered('target')).map((f) => {
   /* The link is only as tall as its text, and the whole card is its target. */
   .tgt-foot :global(.pq-link) { min-height: 0; }
   .tgt-foot :global(.pq-link)::after { content: ''; position: absolute; inset: 0; }
-  .tgt-foot :global(.tgt-go) { flex: none; margin-left: 8px; }
   /* From 1024px: the target in the left seven columns, the review's card in the right five, at
      the target's top edge and only as tall as its own content. */
   @media (min-width: 1024px) {

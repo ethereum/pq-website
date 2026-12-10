@@ -3,4 +3,4 @@
 interface Props { href: string; label: string; title?: string }
 const { href, label, title } = Astro.props;
 ---
-<a class="pq-chip no-underline" href={href} target="_blank" rel="noopener" title={title}><span>{label}</span><span aria-hidden="true">&nearr;</span></a>
+<a class="pq-chip no-underline" href={href} target="_blank" rel="noopener" title={title}><span>{label}</span><span class="arrow-ext" aria-hidden="true"></span></a>
