@@ -31,7 +31,8 @@
 const STEPS = [
   { id: 'two', label: 'Proof of work', date: 'Until Sep 2022' },
   { id: 'merge', label: 'The Merge', date: '15 Sep 2022' },
-  { id: 'pq', label: 'Post-quantum and AI era', date: '2027 target' },
+  // `short`: the label below 640px, where the three steps are narrow.
+  { id: 'pq', label: 'Post-quantum and AI era', short: 'PQAI era', date: '2027 target' },
 ];
 ---
 <figure class="merge-glyph" data-merge-glyph>
@@ -41,7 +42,7 @@ const STEPS = [
   <figcaption>
     <ol class="mg-steps">
       {STEPS.map((s, i) => (
-        <li><button type="button" class:list={['mg-step', `mg-step-${s.id}`]} data-step={i} aria-pressed={i === 2 ? 'true' : 'false'}><span class="pq-label">{s.label}</span><span class="font-serif">{s.date}</span></button></li>
+        <li><button type="button" class:list={['mg-step', `mg-step-${s.id}`]} data-step={i} aria-pressed={i === 2 ? 'true' : 'false'}><span class="pq-label">{s.short ? <><span class="max-sm:hidden">{s.label}</span><span class="sm:hidden">{s.short}</span></> : s.label}</span><span class="font-serif">{s.date}</span></button></li>
       ))}
     </ol>
   </figcaption>
