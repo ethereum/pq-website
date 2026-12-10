@@ -93,7 +93,7 @@ async function home() {
     '',
     '### Users',
     '',
-    'For most individual holders, no migration action is needed today. There is no known practical attack arising from these developments that compromises Ethereum. Custodians, exchanges, bridge operators and organizations managing critical keys should [review their exposure and migration plans](https://x.com/drakefjustin/status/2128545577956782355) with their security teams.',
+    'For most individual holders, no migration action is needed today. There is no known practical attack arising from these developments that compromises Ethereum. Custodians, exchanges, bridge operators, organizations managing critical keys and individuals holding large amounts should [review their exposure and migration plans](https://x.com/drakefjustin/status/2128545577956782355) with their security teams.',
     '',
     '- **Your wallet:** Post-quantum smart accounts are in development. Follow your wallet provider\'s announcements about post-quantum support. Specialist setups available today carry operational risks, such as being locked out of your own account, and are not recommended for most users.',
     '- **Your keys:** Do not share private keys or seed phrases with anyone claiming to migrate or register your wallet. Nobody working on this upgrade will ask for them.',

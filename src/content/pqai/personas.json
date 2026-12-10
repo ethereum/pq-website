@@ -322,7 +322,7 @@
     "who": "You hold assets for others or plan around Ethereum's roadmap.",
     "changes": "High-value operational keys, such as exchange, bridge and custody hot wallets, come right after user accounts in priority. \"Harvest now, decrypt later\" does not threaten past transactions, but it does apply to encrypted data around custody: communications, custody infrastructure and sensitive offchain data.",
     "actions": [
-      "Custodians, exchanges, bridge operators and organizations managing critical keys should review their exposure and migration plans with their security teams.",
+      "Custodians, exchanges, bridge operators, organizations managing critical keys and individuals holding large amounts should review their exposure and migration plans with their security teams.",
       "Map which of your keys are exposed and long-lived.",
       "Check where custody systems encrypt sensitive data with algorithms a quantum computer could break.",
       "Plan around the H1 2027 target, with a timeline review planned for January 2027, not a fork date."
