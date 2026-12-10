@@ -1,4 +1,4 @@
-// "The path to a post-quantum L1" on /roadmap/: the post-quantum line of the EF Protocol strawmap
+// "The path to a post-quantum L1" on /plan/: the post-quantum line of the EF Protocol strawmap
 // (strawmap.org, revision of 27 Nov 2026), reconciled with PQAI #2 (8 Dec 2026), as a grid: a column
 // to each fork (today's devnets first, the north star last) and a row to each layer, in the
 // strawmap's order (consensus, data, execution, then offchain), with a row for wallets and users and
