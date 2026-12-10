@@ -1,0 +1,107 @@
+---
+// Shared layout for the Mission PQAI pages: nav, side section indicator, footer, fade-in,
+// FAQ accordion, plus the brief dialog that every chip on the site opens.
+import BaseLayout from './BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import SideNav from '../components/SideNav.astro';
+import SectionBar from '../components/SectionBar.astro';
+import BriefDialog from '../components/pqai/BriefDialog.astro';
+import { PAGES, type PageId } from '../lib/seo';
+
+interface Props {
+  /** The page's id in src/lib/seo.ts: its title, description, OG image and structured data. */
+  page?: PageId;
+  /** Only for pages not listed in src/lib/seo.ts (the explainers). */
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: string;
+  /** Fields added to the page's WebPage node. */
+  webPage?: Record<string, unknown>;
+  imageAlt?: string;
+  markdown?: string;
+  activeNav: string;
+  sections?: { id: string; label: string }[];
+  structuredData?: object | object[];
+  /** Keep the page out of search results (explainers in draft). */
+  noindex?: boolean;
+  /** Long pages: show the sections as a sticky bar under the nav below 1024px (the side rail above). */
+  sectionBar?: boolean;
+  /** The side rail from 1024px. Off on pages that follow the homepage and have none. */
+  rail?: boolean;
+}
+
+const { page, activeNav, sections = [], structuredData, webPage, noindex = false, sectionBar = false, rail = true, image, imageAlt, markdown, type } = Astro.props;
+const title = page ? PAGES[page].title : Astro.props.title ?? 'Post-Quantum Ethereum';
+const description = page ? PAGES[page].description : Astro.props.description;
+---
+
+<BaseLayout title={title} description={description} image={image} imageAlt={imageAlt} markdown={markdown} type={type} structuredData={structuredData} webPage={webPage} noindex={noindex}>
+  <slot name="head" slot="head" />
+  <Nav activeNav={activeNav} />
+  {rail && sections.length >= 2 && <SideNav sections={sections} />}
+  {sectionBar && sections.length >= 2 && <SectionBar sections={sections} />}
+
+  <main id="main-content">
+    <slot />
+  </main>
+
+  <hr />
+  <Footer />
+  <BriefDialog />
+
+  <script>
+    import { initFade } from '../lib/fade';
+    import { applyEventTime } from '../lib/event-time-client';
+    // Scheduled items: recompute Held / passed / Next against the reader's clock.
+    if (document.querySelector('[data-when-start]')) applyEventTime();
+    // FAQ: each question toggles its panel (aria-expanded). Opening one puts its #q- link in the
+    // address; a #q- link on load (or a hash change) opens that answer and scrolls to it. "Expand all"
+    // and "Collapse all" ([data-faq-all]) open or close every answer.
+    const setOpen = (item: Element, open: boolean) => {
+      item.classList.toggle('open', open);
+      item.querySelector('.faq-question')?.setAttribute('aria-expanded', String(open));
+    };
+    const faqItems = [...document.querySelectorAll<HTMLElement>('.faq-item')];
+    const syncAll = () => {
+      const allOpen = faqItems.length > 0 && faqItems.every((i) => i.classList.contains('open'));
+      document.querySelectorAll<HTMLButtonElement>('[data-faq-all]').forEach((b) => {
+        b.textContent = allOpen ? 'Collapse all' : 'Expand all';
+        b.setAttribute('aria-expanded', String(allOpen));
+      });
+    };
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest<HTMLElement>('.faq-item');
+        if (!item) return;
+        const open = !item.classList.contains('open');
+        setOpen(item, open);
+        if (item.id) {
+          if (open) history.replaceState(null, '', `#${item.id}`);
+          else if (location.hash === `#${item.id}`) history.replaceState(null, '', location.pathname + location.search);
+        }
+        syncAll();
+      });
+    });
+    const openFromHash = () => {
+      const h = decodeURIComponent(location.hash.slice(1));
+      if (!h.startsWith('q-')) return;
+      const item = document.getElementById(h);
+      if (!item?.classList.contains('faq-item')) return;
+      setOpen(item, true);
+      syncAll();
+      requestAnimationFrame(() => item.scrollIntoView({ block: 'start' }));
+    };
+    openFromHash();
+    addEventListener('hashchange', openFromHash);
+    document.querySelectorAll<HTMLButtonElement>('[data-faq-all]').forEach((b) => b.addEventListener('click', () => {
+      const open = !faqItems.every((i) => i.classList.contains('open'));
+      faqItems.forEach((i) => setOpen(i, open));
+      syncAll();
+    }));
+
+    // Scroll fade-in
+    initFade();
+  </script>
+</BaseLayout>

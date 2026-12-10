@@ -1,85 +1,142 @@
 ---
-const sections = [
-  { id: 'start', label: 'Start' },
-  { id: 'overview', label: 'Overview' },
-  { id: 'layers', label: 'Protocol Layers' },
-  { id: 'roadmap', label: 'Roadmap' },
-  { id: 'resources', label: 'Resources' },
-  { id: 'faq', label: 'FAQ' },
-];
+// The side rail (round 14, from production): fixed at left 24px, vertically centred, one 14 x 1px line
+// per section with 12px between them. Hover: 40% and 20px wide. The current section: 32 x 2px at
+// 60%, its name beside the rail at left 64px in the mono label style. Shown from 1024px on pages with
+// two or more sections; below 1024px the horizontal section bar takes over.
+// It lives in the left gutter. Where the gutter (to the content's left edge) is 200px or more, about
+// 1600px and up, the label shows at all times, cut with an ellipsis 16px before the content; narrower,
+// the lines show alone and the label appears on hover or keyboard focus, on a small --bg panel with a
+// 1px --line border. Over an
+// inverted band (the viewport's middle inside [data-surface="inverse"]) it takes the band's colors.
+// It shows only over the content: hidden at the top of the page, it fades in once the reader starts
+// scrolling and fades out again when the footer comes into view. Keyboard focus shows it at any point.
+interface Props {
+  /** This page's sections, in order. Each id must match an element id on the page. */
+  sections: { id: string; label: string }[];
+}
+const { sections } = Astro.props;
 ---
 
-<div class="fixed left-16 top-1/2 -translate-y-1/2 z-[99] font-mono text-mono-xs font-medium tracking-[0.12em] uppercase text-text opacity-60 whitespace-nowrap pointer-events-none h-[1.4em] overflow-hidden max-lg:hidden" id="sideIndicatorLabel">
-  <span class="side-indicator-text" id="sideLabel">Start</span>
-</div>
+<nav class="side-rail" aria-label="On this page" data-rail>
+  <ul class="side-rail-list" role="list">
+    {sections.map((s, i) => (
+      <li><a href={`#${s.id}`} class="side-line" data-section={s.id} data-label={s.label} aria-current={i === 0 ? 'true' : undefined}><span class="sr-only">{s.label}</span></a></li>
+    ))}
+  </ul>
+  <div class="side-rail-label" aria-hidden="true"><span class="side-indicator-text">{sections[0]?.label}</span></div>
+</nav>
 
-<div class="fixed left-6 top-1/2 z-[98] flex flex-col gap-3 max-lg:hidden" id="sideDots" style="transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);">
-  {sections.map((s, i) => (
-    <a href={`#${s.id}`} class:list={['block w-3.5 h-px bg-text opacity-15 transition-all cursor-pointer no-underline hover:opacity-40 hover:w-5 side-dot', { 'active opacity-60 !w-8 !h-0.5': i === 0 }]} data-section={s.id} data-index={i}></a>
-  ))}
-</div>
+<style is:global>
+  .side-rail { display: none; }
+  @media (min-width: 1024px) {
+    .side-rail { display: block; }
+    /* The rail's lines end at 56px: keep every container's content at least 16px clear of them. */
+    html:has(.side-rail) .wrap { padding-left: max(var(--gutter), calc(72px - max(0px, (100vw - var(--wrap) - 2 * var(--gutter)) / 2))); }
+  }
+  .side-rail-list { position: fixed; left: 24px; top: 50%; z-index: 98; display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; transform: translateY(calc(-50% + var(--rail-off, 0px))); transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease; }
+  .side-rail-list li { height: 2px; display: flex; align-items: center; }
+  .side-line { position: relative; display: block; width: 14px; height: 1px; background: var(--text); opacity: 0.15; transition: width 0.2s ease, height 0.2s ease, opacity 0.2s ease, background-color 0.15s ease; }
+  /* A larger target than the line itself. */
+  .side-line::after { content: ''; position: absolute; left: -8px; right: -8px; top: -6px; bottom: -6px; }
+  .side-line:hover { opacity: 0.4; width: 20px; }
+  .side-line[aria-current='true'] { width: 32px; height: 2px; opacity: 0.6; }
+  .side-line:focus-visible { opacity: 1; outline: 2px solid var(--text); outline-offset: 5px; }
+  .side-rail-label { position: fixed; left: 64px; top: 50%; z-index: 99; transform: translateY(-50%); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; line-height: var(--lh-mono-label); white-space: nowrap; color: var(--text); pointer-events: none; overflow: hidden; transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.3s ease; }
+  .side-rail-label .side-indicator-text { opacity: 0.6; }
+  .side-rail[data-fit] .side-rail-label { max-width: var(--label-max, 120px); }
+  .side-rail[data-fit] .side-indicator-text { overflow: hidden; text-overflow: ellipsis; }
+  /* Narrow gutter: the label only on hover or focus, on its own panel so it never sits over text. */
+  .side-rail:not([data-fit]) .side-rail-label { visibility: hidden; padding: 4px 8px; background: var(--bg); border: 1px solid var(--line); }
+  .side-rail:not([data-fit]):is(:hover, :focus-within) .side-rail-label { visibility: visible; }
+  /* Off at the top of the page and over the footer ([data-shown] while the reader is in the content). */
+  .side-rail:not([data-shown]):not(:focus-within) :is(.side-rail-list, .side-rail-label) { opacity: 0; pointer-events: none; }
+  html.surface-instant .side-rail * { transition: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .side-rail-list, .side-line, .side-rail-label, .side-rail-label .side-indicator-text { transition: none !important; }
+  }
+</style>
 
 <script>
-  const sectionNames: Record<string, string> = {
-    start: 'Start',
-    overview: 'Overview',
-    layers: 'Protocol Layers',
-    roadmap: 'Roadmap',
-    resources: 'Resources',
-    faq: 'FAQ'
-  };
+  import { watchLine, onLand, inverseBands } from '../lib/onpage';
+  const rail = document.querySelector<HTMLElement>('[data-rail]');
+  if (rail) {
+    const list = rail.querySelector<HTMLElement>('.side-rail-list')!;
+    const labelBox = rail.querySelector<HTMLElement>('.side-rail-label')!;
+    const label = labelBox.querySelector<HTMLElement>('.side-indicator-text')!;
+    const links = [...rail.querySelectorAll<HTMLAnchorElement>('.side-line')];
+    const sections = links.map((a) => document.getElementById(a.dataset.section!)).filter((s): s is HTMLElement => !!s);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let current = links[0]?.dataset.section ?? '';
+    let shown = links[0]?.dataset.label ?? '';
 
-  const label = document.getElementById('sideLabel');
-  const dotsWrap = document.getElementById('sideDots');
-  const dots = document.querySelectorAll('.side-dot');
-  let currentSection = 'start';
-
-  function getGroupOffset(index: number) {
-    const itemStep = 13;
-    const totalHeight = (dots.length - 1) * itemStep;
-    return totalHeight / 2 - index * itemStep;
-  }
-
-  function setActiveSection(id: string) {
-    if (id === currentSection) return;
-    const newIndex = [...dots].findIndex(d => (d as HTMLElement).dataset.section === id);
-    if (newIndex === -1) return;
-
-    if (label) {
+    // The label: the current section's name, or the name of the line under the pointer or focus.
+    let swap = 0;
+    const showLabel = (text: string) => {
+      if (text === shown) return;
+      shown = text;
+      clearTimeout(swap);
+      if (reduce.matches) { label.textContent = text; return; }
       label.classList.add('exiting');
-      setTimeout(() => {
-        label.textContent = sectionNames[id] || id;
-        label.classList.remove('exiting', 'entering');
-      }, 180);
-    }
+      swap = window.setTimeout(() => { label.textContent = text; label.classList.remove('exiting'); }, 180);
+    };
 
-    dots.forEach(d => {
-      const el = d as HTMLElement;
-      const isActive = el.dataset.section === id;
-      el.classList.toggle('active', isActive);
-      el.style.opacity = isActive ? '0.6' : '0.15';
-      el.style.width = isActive ? '32px' : '14px';
-      el.style.height = isActive ? '2px' : '1px';
+    // The group moves so the current line sits at the middle of the screen, beside its label.
+    const STEP = 14; // a 2px row and a 12px gap
+    const centre = (i: number) => list.style.setProperty('--rail-off', `${((links.length - 1) / 2 - i) * STEP}px`);
+    const setCurrent = (id: string) => {
+      const i = links.findIndex((a) => a.dataset.section === id);
+      if (i === -1) return;
+      current = id;
+      links.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      centre(i);
+      if (!rail.matches(':hover, :focus-within')) showLabel(links[i].dataset.label!);
+    };
+    centre(0);
+
+    links.forEach((a) => {
+      a.addEventListener('pointerenter', () => showLabel(a.dataset.label!));
+      a.addEventListener('focus', () => showLabel(a.dataset.label!));
+    });
+    const back = () => showLabel(links.find((a) => a.dataset.section === current)?.dataset.label ?? '');
+    rail.addEventListener('pointerleave', back);
+    rail.addEventListener('focusout', (e) => { if (!rail.contains(e.relatedTarget as Node)) back(); });
+
+    // The current section: the one under the middle of the screen; between sections, the last one.
+    const mid = () => window.innerHeight / 2;
+    const sec = watchLine({ y: mid, targets: sections, onChange: (hits) => { if (hits.length) setCurrent(hits[hits.length - 1].id); } });
+    // Over an inverted band, the rail and its label take the band's colors.
+    const bands = inverseBands();
+    const inv = watchLine({ y: mid, targets: bands, onChange: (hits) => rail.classList.toggle('surface-inverse', hits.length > 0) });
+    // Shown in the content only: past the first SHOW_AFTER px of scroll and until the footer comes into view.
+    const SHOW_AFTER = 120;
+    const footer = document.querySelector<HTMLElement>('footer');
+    const show = () => {
+      const footerIn = !!footer && footer.getBoundingClientRect().top < window.innerHeight;
+      rail.toggleAttribute('data-shown', window.scrollY > SHOW_AFTER && !footerIn);
+    };
+    let st = 0;
+    addEventListener('scroll', () => { if (!st) st = requestAnimationFrame(() => { st = 0; show(); }); }, { passive: true });
+    addEventListener('resize', show);
+    onLand(() => {
+      show();
+      sec.now();
+      inv.now();
+      // Above the first section, the first one is current.
+      if (sections[0] && sections[0].getBoundingClientRect().top > mid()) setCurrent(sections[0].id);
     });
 
-    if (dotsWrap) {
-      dotsWrap.style.transform = `translateY(calc(-50% + ${getGroupOffset(newIndex)}px))`;
-    }
-    currentSection = id;
+    // The label shows at all times where the gutter is 200px or more, cut 16px before the content;
+    // otherwise on hover or focus. Measured on load and on resize.
+    const fit = () => {
+      const wrap = document.querySelector<HTMLElement>('main .wrap');
+      if (!wrap) return;
+      const contentLeft = wrap.getBoundingClientRect().left + parseFloat(getComputedStyle(wrap).paddingLeft);
+      rail.toggleAttribute('data-fit', contentLeft >= 200);
+      rail.style.setProperty('--label-max', `${Math.floor(contentLeft - 64 - 16)}px`);
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    let rt = 0;
+    addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(fit, 100); });
   }
-
-  if (dotsWrap) {
-    dotsWrap.style.transform = `translateY(calc(-50% + ${getGroupOffset(0)}px))`;
-  }
-
-  const sections = document.querySelectorAll('section[id]');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        setActiveSection(entry.target.id);
-      }
-    });
-  }, { threshold: 0.05, rootMargin: '-40% 0px -40% 0px' });
-
-  sections.forEach(s => observer.observe(s));
 </script>

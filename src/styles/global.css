@@ -2,42 +2,92 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Self-hosted fonts (latin subset, SIL Open Font Licence) so pages render offline */
-@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/ibm-plex-mono-400.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Mono'; font-style: italic; font-weight: 400; font-display: swap; src: url('/fonts/ibm-plex-mono-400-italic.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/ibm-plex-mono-500.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/ibm-plex-mono-600.woff2') format('woff2'); }
-@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('/fonts/playfair-display-var.woff2') format('woff2'); }
-@font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400 900; font-display: swap; src: url('/fonts/playfair-display-italic-var.woff2') format('woff2'); }
-@font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 200 900; font-display: swap; src: url('/fonts/source-serif-4-var.woff2') format('woff2'); }
-@font-face { font-family: 'Source Serif 4'; font-style: italic; font-weight: 200 900; font-display: swap; src: url('/fonts/source-serif-4-italic-var.woff2') format('woff2'); }
+/* Headings and titles: Figtree Black (900) wherever the display face is used (the font-serif class),
+   tight-tracked. In the base layer, so a weight utility on an element still wins. Figtree has no
+   italic file here, so display text is never slanted (no faux italic). */
+@layer base { .font-serif { font-weight: 900; letter-spacing: -0.025em; font-style: normal; font-synthesis: none; } }
 
+/* Self-hosted fonts (latin subset, SIL Open Font Licence) so pages render offline. Figtree: one
+   variable file, 300 to 900, for display and body. JetBrains Mono: one variable file, 100 to 800,
+   for labels and the nav (500), buttons (600) and data (400). */
+@font-face { font-family: 'Figtree'; font-style: normal; font-weight: 300 900; font-display: swap; src: url('/fonts/figtree-var.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 800; font-display: swap; src: url('/fonts/jetbrains-mono-var.woff2') format('woff2'); }
+:root { font-synthesis-weight: none; }
+
+/* Type scale (docs/content-style.md, "Type"). Fluid sizes run linearly from 390px to 1440px wide.
+   Floors: no text below 12px, no serif text below 16px. Tailwind: text-display ... text-mono-label. */
 :root {
-  --bg: #EDEBE4;
-  --text: #1a1a1a;
-  --text-secondary: #666666;
-  --line: #c8c5bc;
-  --dot: #d0cdc6;
+  /* The hero headline: 9.7vw on phones, so its longest balanced line fits the content width. */
+  --fs-hero: clamp(30px, min(9.7vw, calc(22.17px + 4.5714vw)), 88px); --lh-hero: 1.04;
+  --fs-display: clamp(52px, calc(38.63px + 3.4286vw), 88px); --lh-display: 1;
+  --fs-h1: clamp(40px, calc(31.09px + 2.2857vw), 64px); --lh-h1: 1.04;
+  --fs-h2: clamp(32px, calc(26.06px + 1.5238vw), 48px); --lh-h2: 1.04;
+  --fs-h3: clamp(24px, calc(22.51px + 0.381vw), 28px); --lh-h3: 1.12;
+  --fs-lead: clamp(20px, calc(19.26px + 0.1905vw), 22px); --lh-lead: 1.5;
+  --fs-body: 18px; --lh-body: 1.65;
+  --fs-small: 16px; --lh-small: 1.5;
+  --fs-mono-data: 13px; --lh-mono-data: 1.5;
+  --fs-mono-label: 12px; --lh-mono-label: 1.5; --ls-mono-label: 0.1em;
+}
+@layer utilities {
+  .text-mono-data { font-variant-numeric: tabular-nums; }
+  .text-mono-label { text-transform: uppercase; }
 }
 
-[data-theme="dark"] {
-  --bg: #111111;
+/* One style: near-black paper, warm white text, and one accent (purple) kept for the most urgent
+   status, a page's primary action and text links.
+
+   Purple scale: OKLCH, hue 319. Three stops are pinned to exact colours: 400 = #D587EA (the accent on
+   the dark page), 500 = #BE51DA (brand), 700 = #8F31A6 (the accent on the inverted, light band).
+   Contrast: 400 is 7.69:1 on a dark base; 700 is 6.65:1 on white. Components use the roles
+   (--accent, --on-accent), never the scale directly. */
+:root {
+  --purple-50:  oklch(97.7% 0.014 319);     /* #FCF5FE */
+  --purple-100: oklch(94.6% 0.032 319);     /* #F7E7FB */
+  --purple-200: oklch(90%   0.062 319);     /* #F0D2F9 */
+  --purple-300: oklch(82.7% 0.108 319);     /* #E5B0F3 */
+  --purple-400: oklch(73.93% 0.16 318.9);   /* #D587EA  pinned */
+  --purple-500: oklch(62.99% 0.216 318.9);  /* #BE51DA  pinned */
+  --purple-600: oklch(55.8% 0.206 319);     /* #A53DBE */
+  --purple-700: oklch(50.05% 0.19 319);     /* #8F31A6  pinned */
+  --purple-800: oklch(43.8% 0.166 319);     /* #77288A */
+  --purple-900: oklch(38%   0.14 319);      /* #602170 */
+  --purple-950: oklch(29%   0.108 319);     /* #41134C */
+  /* Off-scale, saturated: small marks only. */
+  --purple-vivid: oklch(67.97% 0.224 319.3); /* #D15EED */
+  --brand: var(--purple-500);
+}
+:root {
+  --bg: #171717;
   --text: #e8e4dc;
   --text-secondary: #9a9590;
-  --line: #2a2825;
-  --dot: #1e1c1a;
+  --line: #302e2b;
+  --dot: #232120;
+  --accent: var(--purple-400);
+  /* Text on an accent fill (the primary button's label): 950 on 400 is 5.96:1. */
+  --on-accent: var(--purple-950);
+  /* The fill of the closing banner and of cards: a step lighter than the page. */
+  --card: #1c1c1c;
+  /* The Live claim mark, wherever it is drawn (oklch lightness 0.73). */
+  --live: #5CBF75;
+  /* The three statuses of a reader group or role: act now (red), prepare (orange), follow (the text color). */
+  --urg-act: #FF6B5E;
+  --urg-prepare: #FFA24A;
+  --urg-watch: var(--text);
 }
 
 html {
   scroll-behavior: smooth;
   font-size: 16px;
 }
+/* Reduced motion: links within a page jump, they do not glide. */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
   background-color: var(--bg);
   color: var(--text);
-  font-family: 'Source Serif 4', 'Georgia', serif;
-  line-height: 1.7;
+  font-family: 'Figtree', system-ui, sans-serif;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
@@ -60,19 +110,23 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
+/* No double-tap zoom delay on controls. */
+a, button, summary, input, select, textarea { touch-action: manipulation; }
+
 hr {
   border: none;
   border-top: 1px solid var(--line);
   margin: 0;
 }
 
-/* Fade-in animation (only hidden when JS is available to reveal it) */
-.js .fade-in {
+/* Fade-in. Content is visible by default; src/lib/fade.ts arms only elements below the fold, after
+   it has run, and reveals everything after 1.5 s regardless. */
+.fade-armed {
   opacity: 0;
-  transition: opacity 0.8s ease;
+  transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.fade-in.visible {
+.fade-armed.visible {
   opacity: 1;
 }
 
@@ -101,37 +155,33 @@ hr {
 .faq-answer {
   max-height: 0;
   overflow: hidden;
-  transition: max-height 0.35s ease, padding 0.35s ease;
+  /* Closed answers leave the tab order and the accessibility tree once they have folded. */
+  visibility: hidden;
+  transition: max-height 0.35s ease, padding 0.35s ease, visibility 0s linear 0.35s;
 }
 
 .faq-item.open .faq-answer {
   max-height: 1200px;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 .faq-item.open .faq-toggle {
   transform: rotate(45deg);
 }
 
-/* Theme toggle icon visibility */
-[data-theme="dark"] .icon-sun { display: block; }
-[data-theme="dark"] .icon-moon { display: none; }
-[data-theme="light"] .icon-sun { display: none; }
-[data-theme="light"] .icon-moon { display: block; }
-html:not([data-theme]) .icon-sun { display: none; }
-html:not([data-theme]) .icon-moon { display: block; }
-
 /* Blog prose styles */
 .prose h1, .prose h2, .prose h3 {
-  font-family: 'Playfair Display', 'Georgia', serif;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-family: 'Figtree', system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.025em;
 }
-.prose h2 { font-size: 28px; line-height: 1.25; margin-top: 48px; margin-bottom: 16px; }
-.prose h3 { font-size: 22px; line-height: 1.3; margin-top: 40px; margin-bottom: 12px; }
-.prose p { font-size: 17px; line-height: 1.8; margin-bottom: 24px; }
+.prose h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); margin-top: 48px; margin-bottom: 16px; }
+.prose h3 { font-size: var(--fs-h3); line-height: var(--lh-h3); margin-top: 40px; margin-bottom: 12px; }
+.prose p { font-size: var(--fs-body); line-height: var(--lh-body); margin-bottom: 24px; }
 .prose a { text-decoration: underline; }
 .prose ul, .prose ol { margin-bottom: 24px; padding-left: 24px; }
-.prose li { font-size: 17px; line-height: 1.8; margin-bottom: 8px; }
+.prose li { font-size: var(--fs-body); line-height: var(--lh-body); margin-bottom: 8px; }
 .prose blockquote {
   border-left: 2px solid var(--line);
   padding-left: 20px;
@@ -140,11 +190,11 @@ html:not([data-theme]) .icon-moon { display: block; }
   margin: 32px 0;
 }
 .prose code {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 14px;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: var(--fs-mono-data);
   background: var(--dot);
   padding: 2px 6px;
-  border-radius: 3px;
+  border-radius: 3px; font-variant-numeric: tabular-nums;
 }
 .prose pre {
   background: var(--dot);
@@ -157,3 +207,357 @@ html:not([data-theme]) .icon-moon { display: block; }
   background: none;
   padding: 0;
 }
+
+/* ---------------------------------------------------------------------------
+   Mission PQAI components. Site tokens only: no radius, no shadows, and one accent (--accent) kept
+   for the most urgent status, the primary action and text links. State is shown by solid, outlined or dashed
+   1px borders.
+   --------------------------------------------------------------------------- */
+
+.claim-mark {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  vertical-align: -0.12em;
+  overflow: visible;
+}
+
+/* The Live mark is green everywhere: on a tag, a chip, a row, the lane map and the brief dialog. */
+:root svg[data-claim='live'] { color: var(--live); }
+
+/* Mono uppercase label, as used for section labels and table headers */
+.pq-label {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: var(--fs-mono-label);
+  font-weight: 500;
+  letter-spacing: var(--ls-mono-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* Claim tag: mark + mono label */
+.pq-claim {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: var(--fs-mono-label);
+  font-weight: 500;
+  letter-spacing: var(--ls-mono-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.pq-claim .claim-mark { color: var(--text); width: 12px; height: 12px; }
+
+/* Brief chip: opens a brief */
+.pq-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  padding: 4px 9px;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: var(--fs-mono-label);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: var(--lh-mono-label);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  font-variant-numeric: tabular-nums;
+}
+.pq-chip { position: relative; }
+/* A 44px-tall hit area around the 30px chip. */
+.pq-chip::after { content: ''; position: absolute; inset: -7px 0; }
+.pq-chip .claim-mark { width: 10px; height: 10px; }
+.pq-chip:hover { border-color: var(--text); }
+
+/* Buttons: outlined on a --bg surface (so the page's dot grid stops at the button's edge), or solid
+   --text on --bg when pressed */
+.pq-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--text);
+  background: var(--bg);
+  color: var(--text);
+  padding: 6px 12px;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: var(--fs-mono-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-mono-label);
+  text-transform: uppercase;
+  line-height: var(--lh-mono-label);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pq-btn:hover { opacity: 0.8; }
+.pq-btn[aria-pressed='true'],
+.pq-btn.solid { background: var(--text); color: var(--bg); }
+.pq-btn.accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pq-btn.quiet { border-color: var(--line); }
+.pq-btn.quiet:hover { border-color: var(--text); opacity: 1; }
+
+.pq-chip:focus-visible,
+.pq-btn:focus-visible,
+.pq-focus:focus-visible,
+.pq-dialog :focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* Wide blocks (lane map, gate graph, index) */
+/* ---- One layout grid ------------------------------------------------------------------------
+   Every page, the nav, the hero, every section and the footer sit in one 1200px container with
+   20px side padding (48px from 1024px). Full-width backgrounds keep spanning the browser; their
+   content uses .wrap, or .wrap-pad when the full-width element is itself the container.
+   Inside it, a 12-column grid with one 32px gap (Tailwind grid-cols-12 gap-x-8): two-column
+   sections split 5 + 7, or 6 + 6 where the content is balanced. Reading text stops at 68ch. */
+:root { --gutter: 20px; --wrap: 1200px; }
+@media (min-width: 1024px) { :root { --gutter: 48px; } }
+.wrap { box-sizing: border-box; width: 100%; max-width: calc(var(--wrap) + 2 * var(--gutter)); margin-left: auto; margin-right: auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+.wrap-pad { padding-left: max(var(--gutter), calc((100% - var(--wrap)) / 2)); padding-right: max(var(--gutter), calc((100% - var(--wrap)) / 2)); }
+.measure, main p, footer p { max-width: 68ch; }
+
+/* ---- One spacing scale ------------------------------------------------------------------------
+   Between sections, top and bottom: --sp-section. Inverted and dot-grid bands: 24px more on both
+   sides. Section header to its content: --sp-head. Groups inside a section: --sp-group. Around a
+   figure: --sp-figure; figure to caption: --sp-caption. Between paragraphs: 1em. The hero and the
+   page headers open their pages and keep their own padding. */
+:root { --sp-section: clamp(96px, 11vw, 176px); --sp-head: 56px; --sp-group: 48px; --sp-figure: 64px; --sp-caption: 16px; }
+@media (min-width: 1024px) { :root { --sp-head: 72px; } }
+.sec { padding-top: var(--sp-section); padding-bottom: var(--sp-section); }
+.sec-band { padding-top: calc(var(--sp-section) + 24px); padding-bottom: calc(var(--sp-section) + 24px); }
+.sp-head { margin-bottom: var(--sp-head); }
+.sp-group { margin-top: var(--sp-group); }
+.sp-figure { margin-top: var(--sp-figure); margin-bottom: var(--sp-figure); }
+/* Round 15: a figure beside its text, from 1024px. The text takes columns 1 to 7 of the 12-column
+   grid, the figure 8 to 12 (at most 480px). The figure is sticky inside its own grid: it stays in view
+   while the text column scrolls and releases where the grid ends, so both leave together. If the text
+   is shorter than the figure there is no room to stick and the two simply sit side by side. No JS.
+   - `.beside`: the grid. Its children other than the figure fill the left column, in order; the
+     figure spans every row, so on narrower screens the DOM order (and the layout) stays as it was.
+   - `.beside-fig`: the figure. `--fig-dy` lowers it so its top lines up with the section heading
+     (the label above a SectionHeader title is 19px of text and a 16px gap: `.beside-label`). It
+     keeps --sp-figure below it, to whatever follows the two columns.
+   - `.stick`: the same sticky rule for a figure already in a two-column grid of its own.
+   The drawing scales down to fit the viewport less the header and 64px (`--ar` and `--fx` come from
+   IsoFigure: its aspect ratio and the height of its readout, dots or switch). Below 600px of height a
+   figure could not fit at a useful size, so nothing sticks. Below 1024px none of this applies. */
+/* The header's height: below 1024px, the 44px menu button, 4px above and below it and the 1px rule. */
+:root { --head-h: 53px; }
+@media (min-width: 1024px) {
+  :root { --head-h: 56px; }
+  .beside { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: 32px; align-items: start; }
+  .beside > * { grid-column: 1 / span 7; min-width: 0; }
+  .beside > .beside-fig { grid-column: 8 / -1; grid-row: 1 / -1; width: 100%; max-width: 480px; margin: var(--fig-dy, 0px) 0 var(--sp-figure); }
+  .beside-label { --fig-dy: 35px; }
+  /* Mirrored: the figure in columns 1 to 5, the text in 6 to 12 (the homepage's latest entries). */
+  .beside.beside-l > * { grid-column: 6 / -1; }
+  .beside.beside-l > .beside-fig { grid-column: 1 / span 5; }
+  :is(.beside-fig, .stick) { position: sticky; top: calc(var(--head-h) + 32px); align-self: start; }
+  :is(.beside-fig, .stick) .iso-box { width: min(100%, var(--fw), calc((100vh - var(--head-h) - 64px - var(--fx, 0px)) * var(--ar, 1))); }
+}
+@media (min-width: 1024px) and (max-height: 599px) {
+  :is(.beside-fig, .stick) { position: static; }
+  :is(.beside-fig, .stick) .iso-box { width: min(100%, var(--fw)); }
+}
+/* Between paragraphs: 1em, whatever margin a paragraph's own classes give it. */
+:is(.sec, .sec-band) p:has(+ p) { margin-bottom: 0 !important; }
+:is(.sec, .sec-band) p + p { margin-top: 1em !important; }
+
+/* Brief dialog */
+.pq-dialog {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--text);
+  background: var(--bg);
+  color: var(--text);
+}
+.pq-dialog::backdrop { background: color-mix(in srgb, var(--bg) 82%, transparent); }
+/* On a phone the brief is a sheet along the bottom of the screen, as the gate details are: the full
+   width, at most 80% of the screen's height, scrolling inside itself. It slides up over 300ms. */
+@media (max-width: 639px) {
+  .pq-dialog { width: 100%; max-width: 100%; max-height: 80vh; max-height: 80dvh; margin: auto 0 0; border-width: 1px 0 0; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); }
+  .pq-dialog[open] { animation: pq-sheet-in 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes pq-sheet-in { from { transform: translateY(100%); } }
+}
+@media (prefers-reduced-motion: reduce) { .pq-dialog[open] { animation: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pq-draw, .pq-draw * { animation: none !important; transition: none !important; }
+}
+
+/* The hidden attribute must win over component display classes */
+.pq-index [hidden],
+.gate-graph [hidden],
+.pq-btn[hidden],
+.pq-chip[hidden] { display: none !important; }
+
+/* Layer drawings: 1px lines at any size, like the hero orbit */
+.layer-il * { vector-effect: non-scaling-stroke; }
+
+/* Anchors clear the sticky nav (56px) */
+main [id] { scroll-margin-top: 72px; }
+
+/* The inverse surface: --bg and --text swapped, a warm white band with near-black text; the accent
+   deepens there to keep 4.5:1 as text. One shared class: inverted bands carry it (with
+   data-surface="inverse"), and the header and the side rail take it while they sit over such a band,
+   so their colors always come from tokens. */
+.surface-inverse {
+  --bg: #e8e4dc;
+  --text: #111111;
+  --text-secondary: #666666;
+  --line: #c8c5bc;
+  --dot: #d0cdc6;
+  --accent: var(--purple-700);
+  --on-accent: #ffffff;
+  --card: #f2efe9;
+  --live: #2E8B4A;
+  --urg-act: #C62B1E;
+  --urg-prepare: #B35600;
+  --urg-watch: var(--text);
+}
+/* Inverted band: background in the text colour, text in the background colour. */
+.band-invert {
+  background-color: var(--bg);
+  color: var(--text);
+}
+/* The header and the rail fade between surfaces over 150ms; at once on load, on hash jumps, on
+   back/forward navigation and under reduced motion. */
+.surface-swap, .surface-swap > a, .surface-swap :is(.nav-btn, .nav-foryou, .nav-menu-btn) { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
+/* The header's buttons keep their scale transition beside the surface swap. */
+.surface-swap :is(.nav-foryou, .nav-menu-btn) { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 150ms ease-out; }
+html.surface-instant .surface-swap, html.surface-instant .surface-swap * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .surface-swap, .surface-swap * { transition: none !important; }
+}
+.band-invert ::selection { background: var(--text); color: var(--bg); }
+.band-invert a { color: var(--text); }
+
+/* Dot grid on a band, from the dot token. One band per page at most. */
+.band-dots {
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: 12px 12px;
+}
+
+/* A page's closing call to action, as a banner: its heading and its row of buttons centred in a
+   box with the cards' fill and border.
+   TODO: a more intricate container for this banner is to come (it had a field of hash bits behind
+   it, <HashField fill />, until the decorative footer arrived). */
+.cta-banner { --bg: var(--card); padding: clamp(40px, 7vw, 88px) clamp(20px, 4vw, 48px); text-align: center; background: var(--bg); border: 1px solid var(--line); }
+.cta-banner > h2 { text-wrap: balance; }
+.cta-banner > div { justify-content: center; }
+
+/* Larger outlined/solid button for page calls to action */
+.pq-btn.lg { padding: 12px 20px; }
+/* Every button grows a little under the pointer and shrinks when pressed. */
+:is(.pq-btn, .nav-foryou, .nav-menu-btn) { transition: transform 150ms ease-out; }
+@media (hover: hover) and (pointer: fine) { :is(.pq-btn, .nav-foryou, .nav-menu-btn):hover { transform: scale(1.03); } }
+:is(.pq-btn, .nav-foryou, .nav-menu-btn):active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { :is(.pq-btn, .nav-foryou, .nav-menu-btn) { transition: none; } }
+/* The primary (accent) button, the header's included: a lighter accent under the pointer, a darker
+   one when pressed. Mixed from --accent where it is used, so it follows the inverted band. */
+:is(.pq-btn.accent, .nav-foryou) { transition: transform 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; }
+:is(.pq-btn.accent, .nav-foryou):hover { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, white); border-color: color-mix(in srgb, var(--accent) 80%, white); }
+:is(.pq-btn.accent, .nav-foryou):active { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, black); border-color: color-mix(in srgb, var(--accent) 80%, black); }
+
+/* The secondary (outlined) button: a 10% fill of its text colour under the pointer, at full opacity. */
+.pq-btn:not(.accent, .solid, .quiet, [aria-pressed='true']) { transition: transform 150ms ease-out, background-color 150ms ease-out; }
+.pq-btn:not(.accent, .solid, .quiet, [aria-pressed='true']):hover { opacity: 1; background: color-mix(in srgb, var(--text) 10%, var(--bg)); }
+@media (prefers-reduced-motion: reduce) { .pq-btn:not(.accent, .solid, .quiet, [aria-pressed='true']) { transition: none; } }
+
+/* A text link's underline: none at rest; on hover or keyboard focus a 1px line in the text's own
+   color draws in from the left (a background, so it can animate). The class goes on the text itself:
+   the link, or a span inside a link that is larger than its text. */
+.link-draw, .pq-link > span { text-decoration: none; padding-bottom: 3px; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px; transition: background-size 150ms ease-out; }
+:is(.link-draw, .pq-link > span):focus-visible, a:focus-visible :is(.link-draw, .pq-link > span) { background-size: 100% 1px; }
+@media (hover: hover) and (pointer: fine) { :is(.link-draw, .pq-link > span):hover, a:hover :is(.link-draw, .pq-link > span) { background-size: 100% 1px; } }
+@media (prefers-reduced-motion: reduce) { .link-draw, .pq-link > span { transition: none; } }
+
+/* A standalone text link: the body face at the small size, in the accent, in a 44px-tall target. Mono
+   capitals stay for labels and data. */
+.pq-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: 'Figtree', system-ui, sans-serif;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  text-decoration: none;
+}
+/* In the accent, on paper and on the inverted band alike. */
+.pq-link, .band-invert .pq-link { color: var(--accent); }
+.pq-link.body { font-size: var(--fs-body); line-height: var(--lh-body); }
+.pq-link:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+/* Disclosure (details/summary) in the site's mono label style */
+.pq-disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.pq-disclosure > summary::-webkit-details-marker { display: none; }
+.pq-disclosure > summary::before {
+  content: '+';
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+.pq-disclosure[open] > summary::before { transform: rotate(45deg); }
+.pq-disclosure-pm[open] > summary::before { content: '\2212'; transform: none; }
+.pq-disclosure-pm > summary .pm-open, .pq-disclosure-pm[open] > summary .pm-closed { display: none; }
+.pq-disclosure-pm[open] > summary .pm-open { display: inline; }
+.pq-disclosure > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+/* Reader groups (/for-you/ picker and the homepage "Do I need to do anything?" grid). Group icons: small
+   isometric objects from the sprite in src/lib/group-icons.ts, 56px (48px below 640px), flush with
+   the card text. Hover or focus within a card lights the lit part (--gi-fill, from --text-secondary to
+   --text; the lit paths fade to it over 120ms, the same on all six) and moves it 3px
+   (--gi-lift, 200ms, in the symbol); reduced motion keeps the fill change only. Urgency marks: 10px. */
+.group-il { display: block; width: 48px; height: 48px; overflow: visible; }
+@media (min-width: 640px) { .group-il { width: 56px; height: 56px; } }
+:is(.picker-group, .wtd-card) { --gi-fill: var(--text-secondary); --gi-lift: 0; }
+:is(.picker-group, .wtd-card):is(:hover, :focus-within) { --gi-fill: var(--text); --gi-lift: 1; }
+@media (prefers-reduced-motion: reduce) { :is(.picker-group, .wtd-card):is(:hover, :focus-within) { --gi-lift: 0; } }
+.urg-mark { width: 10px; height: 10px; flex: none; display: inline-block; }
+/* A dated list (the roadmap's dates, the events and calls): one item to a row under a rule in the
+   text color. When it is and its state on the left (the state under the date, free to wrap), what it
+   is in the middle, its sources on the right. Stacked below 768px, where the date and its state share
+   a line. An item whose time has passed with no outcome on record steps back. */
+.dl { border-top: 1px solid var(--text); }
+.dl-row { display: grid; gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.dl-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; min-width: 0; }
+.dl-state { align-items: flex-start; white-space: normal; min-width: 0; }
+.dl-state .claim-mark { flex: none; margin-top: calc((var(--fs-mono-label) * var(--lh-mono-label) - 12px) / 2); }
+.dl-text { margin: 0; }
+/* The date: the day and month large in the display face; a word before it ("About") and the year
+   small, in the mono face. */
+.dl-date { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-weight: inherit; }
+.dl-date-main { font-size: var(--fs-h3); line-height: var(--lh-h3); }
+.dl-date-sub { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-data); font-weight: 500; line-height: var(--lh-mono-data); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.dl-row[data-when-now='passed'] .dl-text { color: var(--text-secondary); }
+.dl-ref { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (min-width: 768px) {
+  .dl-row { grid-template-columns: 208px minmax(0, 1fr) auto; column-gap: 32px; align-items: start; padding: 20px 0; }
+  .dl-when { display: grid; gap: 8px; }
+  .dl-ref { justify-content: flex-end; max-width: 320px; }
+}
+
+/* Pages set as the homepage is (their first section carries data-page="plain"): a section space of
+   96px at most, and on a phone 16px body copy and a heading closer to its content. No rule above the
+   footer: space alone. */
+#main-content:has(> [data-page='plain']) { --sp-section: clamp(64px, 7vw, 96px); }
+@media (max-width: 639px) { #main-content:has(> [data-page='plain']) { --sp-head: 40px; --fs-body: 16px; } }
+#main-content:has(> [data-page='plain']) + hr { display: none; }

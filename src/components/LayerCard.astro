@@ -1,0 +1,475 @@
+---
+// One layer of the protocol as a card that opens in place (/transition/), after the
+// role cards on /for-you/. Closed, it takes the full row and shows the layer's small drawing, its
+// name, what is in use today, and its fork path, large. Open, it adds the original description, the
+// dated update, today, risk and plan side by side, who it affects, the links and the briefs (the
+// slot). It is a <details>, so it works without the script, which only animates it.
+import IsoFigure from './iso/IsoFigure.astro';
+import type { FigureName } from '../figures';
+import { explainerLink } from '../config/explainers';
+import { icon } from '../lib/icons';
+
+interface Props {
+  id: string;
+  label: string;
+  /** What is in use today, as a tag beside the name. */
+  term: string;
+  figure: FigureName;
+  description?: string;
+  update?: string;
+  facts: { label: string; text: string }[];
+  /** The forks, in order, and this layer's step in each (none where it has no step there). */
+  forks: string[];
+  steps?: { fork: string; label: string }[];
+  /** Shown in place of the fork path when the layer has none. Text with a comma is marked up in two
+   *  parts (before and after it), so a page can set them as a name over a note. */
+  noFork: string;
+  affects: { href: string; label: string }[];
+  learn?: { label: string; href: string };
+  lane?: { label: string; href: string };
+  /** An earlier design, no longer on the page: the drawing on the right; open, the briefs and links sit opposite the
+   *  description, and "Affects" is a heading over the roles. */
+  rich?: boolean;
+  /** Design version 2: no drawing in the closed card, whose name lines up with the forks; open, the
+   *  drawing sits to the right of the description, then today, risk and plan, who it affects, the
+   *  related briefs and the links, each under its own rule. */
+  inside?: boolean;
+  /** Design version 3, with `inside`: the open card's drawing is animated (it plays when the card
+   *  opens, with no hover states, and its readout line centred under it), the name is larger, and
+   *  who it affects, the briefs and the links have no rules between them. */
+  motion?: boolean;
+  /** Design version 4, with `motion`: fork names at the lead size, the layer's name set against the
+   *  fork rules, a readout line under every drawing (and no stage dots), and the paths not taken (the
+   *  `declined` slot) after the related briefs. */
+  fine?: boolean;
+  /** Design version 5, with `fine`: the links stand beside who it affects (under it where they do
+   *  not fit); every drawing is at most 240px tall; and a card with no description (Code) has its
+   *  sections under its facts, beside the drawing. */
+  paired?: boolean;
+  /** Design version 3 of the review, with `paired`: the drawing waits for its "Play diagram" button. */
+  lean?: boolean;
+  /** With `lean`: the "Roadmap" label is for screen readers only (version 3 of the review). */
+  noRoadLabel?: boolean;
+  /** Names to show for forks that have one (H* is Hegotá). */
+  forkNames?: Record<string, string>;
+  /** With `inside`: the closed card shows the layer's small drawing over its name (`icon`) and one
+   *  sentence under the name (`summary`). */
+  icon?: boolean;
+  summary?: string;
+}
+const { id, label, term, figure, description, update, facts, forks, steps, noFork, affects, lane, rich = false, inside = false, motion = false, fine = false, paired = false, lean = false, noRoadLabel = false, forkNames = {}, icon: withIcon = false, summary } = Astro.props;
+// The `body` slot, when a page passes one, is everything the open card holds.
+// (A slot that was passed nothing still counts as present, so look at what it renders.)
+const hasBody = Astro.slots.has('body') && (await Astro.slots.render('body')).trim() !== '';
+// A slot that was passed nothing still counts as present: look at what it renders.
+const hasDeclined = Astro.slots.has('declined') && (await Astro.slots.render('declined')).trim() !== '';
+const learn = Astro.props.learn && explainerLink(Astro.props.learn);
+const ext = !!learn && /^https?:/.test(learn.href);
+---
+<details class:list={['lyr', { 'lyr-rich': rich, 'lyr-in': inside, 'lyr-motion': motion, 'lyr-fine': fine, 'lyr-paired': paired, 'lyr-lean': lean, 'lyr-nolabel': noRoadLabel, 'lyr-solo': paired && !description && !hasBody }]} id={id} data-layer-card>
+  <summary class="lyr-sum">
+    {!inside && <div class="lyr-fig" aria-hidden="true"><IsoFigure name={figure} still size="S" /></div>}
+    <div class="lyr-id">
+      {withIcon && <div class="lyr-fig lyr-ico" data-fine="0.6" aria-hidden="true"><IsoFigure name={figure} still size="S" anchor="start" /></div>}
+      <h3 class="lyr-name font-serif">{label}</h3>
+      <p class="lyr-term"><span class="sr-only">In use today: </span>{term}</p>
+      {summary && <p class="lyr-desc font-body text-small text-text-secondary">{summary}</p>}
+    </div>
+    <div class="lyr-road">
+      <p class:list={['pq-label', { 'sr-only': noRoadLabel }]}>Roadmap</p>
+      {steps ? (
+        <ol class="lyr-track list-none">
+          {forks.map((f) => {
+            const st = steps.find((x) => x.fork === f);
+            return (
+              <li class:list={{ empty: !st }}>
+                <span class="lyr-fork font-serif">{forkNames[f] ?? f}</span>
+                <span class="lyr-step font-mono text-mono-data">{st ? st.label : <span class="sr-only">No step in this fork</span>}</span>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p class="lyr-nofork font-body text-body">{noFork.includes(', ') ? <><span class="lyr-nofork-a">{noFork.split(', ')[0]}</span><span class="lyr-nofork-sep">, </span><span class="lyr-nofork-b">{noFork.split(', ').slice(1).join(', ')}</span></> : noFork}</p>
+      )}
+    </div>
+    <span class="lyr-ctl" aria-hidden="true"><span class="lyr-ctl-label font-mono text-mono-label font-medium uppercase"><span class="o">Expand</span><span class="c">Close</span></span><Fragment set:html={icon('chevron-down', { size: 20, class: 'lyr-chev' })} /></span>
+  </summary>
+  <div class="lyr-body">
+    {hasBody ? (
+      <div class="lyr-inner"><slot name="body" /></div>
+    ) : inside ? (
+      <div class="lyr-inner">
+        <div class="lyr-first">
+          <div class="lyr-text">
+            {description && <p class="font-body text-body" set:html={description} />}
+            {update && <p class="font-body text-small text-text-secondary">{update}</p>}
+            {/* With `paired`, who it affects sits under the text, beside the drawing. */}
+            {paired && description && (
+              <div class="lyr-aff">
+                <h4 class="pq-label">Affects</h4>
+                <ul class="list-none font-body text-small">{affects.map((a) => <li><a href={a.href} class="link-draw">{a.label}</a></li>)}</ul>
+              </div>
+            )}
+            {!description && (
+              <dl class="lyr-facts">
+                {facts.map((f) => (
+                  <div>
+                    <dt class="pq-label">{f.label}</dt>
+                    <dd class="font-body text-small">{f.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+          {motion
+            ? <div class="lyr-live"><IsoFigure name={figure} hover={false} paced readout={fine} autoplay={!lean} playButton={lean} /></div>
+            : <div class="lyr-fig lyr-art" data-fine="0.8" aria-hidden="true"><IsoFigure name={figure} still size="S" /></div>}
+        </div>
+        {description && facts.length > 0 && (
+          <dl class="lyr-facts">
+            {facts.map((f) => (
+              <div>
+                <dt class="pq-label">{f.label}</dt>
+                <dd class="font-body text-small">{f.text}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {paired ? (
+          <div class="lyr-pair">
+        {!description && (
+        <div class="lyr-aff">
+          <h4 class="pq-label">Affects</h4>
+          <ul class="list-none font-body text-small">{affects.map((a) => <li><a href={a.href} class="link-draw">{a.label}</a></li>)}</ul>
+        </div>
+        )}
+        {(learn || lane) && (
+          <div class="lyr-aff">
+            <h4 class="pq-label">Read more</h4>
+            <ul class="lyr-more list-none font-body text-small">
+              {learn && <li><a href={learn.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined} class="link-draw">{learn.label}</a>{ext && <Fragment set:html={icon('arrow-up-right', { size: 16, class: 'lyr-go' })} />}</li>}
+              {lane && <li><a href={lane.href} class="link-draw">{lane.label}</a></li>}
+            </ul>
+          </div>
+        )}
+          </div>
+        ) : (
+          <div class="lyr-aff">
+          <h4 class="pq-label">Affects</h4>
+          <ul class="list-none font-body text-small">{affects.map((a) => <li><a href={a.href} class="link-draw">{a.label}</a></li>)}</ul>
+        </div>
+        )}
+        {Astro.slots.has('default') && (
+          <div class="lyr-aff">
+            <h4 class="pq-label">Related briefs</h4>
+            <div class="flex flex-wrap gap-1.5 pt-1"><slot /></div>
+          </div>
+        )}
+        {hasDeclined && (
+          <div class="lyr-aff">
+            <h4 class="pq-label">Paths not taken</h4>
+            <div class="flex flex-wrap gap-1.5 pt-1"><slot name="declined" /></div>
+          </div>
+        )}
+        {!paired && (learn || lane) && (
+          <div class="lyr-aff">
+            <h4 class="pq-label">Read more</h4>
+            <ul class="lyr-more list-none font-body text-small">
+              {learn && <li><a href={learn.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined} class="link-draw">{learn.label}</a>{ext && <Fragment set:html={icon('arrow-up-right', { size: 16, class: 'lyr-go' })} />}</li>}
+              {lane && <li><a href={lane.href} class="link-draw">{lane.label}</a></li>}
+            </ul>
+          </div>
+        )}
+      </div>
+    ) : rich ? (
+      <div class="lyr-inner">
+        <div class:list={['lyr-top', { solo: !description }]}>
+          {description && (
+            <div class="lyr-text">
+              <p class="font-body text-body" set:html={description} />
+              {update && <p class="font-body text-small text-text-secondary">{update}</p>}
+            </div>
+          )}
+          <div class="lyr-side">
+            {Astro.slots.has('default') && (
+              <div>
+                <h4 class="pq-label">Related briefs</h4>
+                <p class="lyr-hint font-body text-small text-text-secondary">The proposals and work behind this layer. Select one to open its brief.</p>
+                <div class="flex flex-wrap gap-1.5"><slot /></div>
+              </div>
+            )}
+            {(learn || lane) && (
+              <div>
+                <h4 class="pq-label">Read more</h4>
+                <ul class="lyr-more list-none font-body text-small">
+                  {learn && <li><a href={learn.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined} class="link-draw">{learn.label}</a>{ext && <Fragment set:html={icon('arrow-up-right', { size: 16, class: 'lyr-go' })} />}</li>}
+                  {lane && <li><a href={lane.href} class="link-draw">{lane.label}</a></li>}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+        <dl class="lyr-facts">
+          {facts.map((f) => (
+            <div>
+              <dt class="pq-label">{f.label}</dt>
+              <dd class="font-body text-small">{f.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <div class="lyr-aff">
+          <h4 class="pq-label">Affects</h4>
+          <ul class="list-none font-body text-small">{affects.map((a) => <li><a href={a.href} class="link-draw">{a.label}</a></li>)}</ul>
+        </div>
+      </div>
+    ) : (
+      <div class="lyr-inner">
+        {description && <p class="font-body text-body" set:html={description} />}
+        {update && <p class="font-body text-small text-text-secondary">{update}</p>}
+        <dl class="lyr-facts">
+          {facts.map((f) => (
+            <div>
+              <dt class="pq-label">{f.label}</dt>
+              <dd class="font-body text-small">{f.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <div class="lyr-foot">
+          <p class="lyr-affects font-body text-small text-text-secondary"><span class="pq-label">Affects</span> {affects.map((a, i) => <>{i > 0 && ', '}<a href={a.href} class="link-draw">{a.label}</a></>)}</p>
+          <p class="lyr-links font-body text-small">
+            {learn && <a href={learn.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined} class="link-draw">{learn.label}</a>}
+            {lane && <a href={lane.href} class="link-draw">{lane.label}</a>}
+          </p>
+          {Astro.slots.has('default') && <div class="flex flex-wrap gap-1.5"><slot /></div>}
+        </div>
+      </div>
+    )}
+  </div>
+</details>
+
+<style>
+  /* The card: a --card surface (set as its --bg, so what it holds takes that fill) with a 1px border (drawn by ::after), in the text color under the
+     pointer and while open. */
+  .lyr { --bg: var(--card); position: relative; background: var(--bg); transition: background-color 150ms ease-out; }
+  /* A closed card under the pointer: its fill a step lighter, as the other cards'. */
+  @media (hover: hover) and (pointer: fine) { .lyr:not([open]):hover { --bg: color-mix(in srgb, var(--text) 4%, var(--card)); } }
+  @media (prefers-reduced-motion: reduce) { .lyr { transition: none; } }
+  .lyr::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--line); pointer-events: none; transition: border-color 150ms ease-out; }
+  .lyr[open]:not(.is-closing)::after { border-color: var(--text); }
+  .lyr > summary { list-style: none; cursor: pointer; }
+  .lyr > summary::-webkit-details-marker { display: none; }
+  .lyr > summary:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+  /* Closed: the drawing and the name on the first row with the control opposite, the roadmap below. */
+  .lyr-sum { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; grid-template-areas: 'fig id ctl' 'road road road'; gap: 16px; align-items: center; padding: 16px 20px 20px; }
+  .lyr-fig { grid-area: fig; }
+  .lyr-fig :global(.iso-box) { width: 100%; }
+  .lyr-id { grid-area: id; min-width: 0; }
+  .lyr-name { font-size: var(--fs-lead); line-height: 1.3; }
+  /* What is in use today: a small outlined tag under the name. */
+  .lyr-term { display: inline-block; margin-top: 8px; padding: 2px 7px; border: 1px solid var(--line); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); line-height: var(--lh-mono-label); text-transform: uppercase; color: var(--text-secondary); }
+  .lyr-road { grid-area: road; min-width: 0; }
+  .lyr-road > .pq-label { margin-bottom: 10px; }
+  /* The fork path: the three forks side by side, in the same places on every card. A fork this
+     layer has a step in is under a solid rule, with its name large and the step under it; one it has
+     no step in is under a dashed rule, faint. */
+  .lyr-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 12px; }
+  .lyr-track li { display: grid; gap: 2px; align-content: start; padding-top: 8px; border-top: 2px solid var(--text); }
+  .lyr-track li.empty { border-top: 1px dashed var(--line); padding-top: 9px; }
+  .lyr-fork { font-size: var(--fs-h3); line-height: 1.15; }
+  .lyr-track li.empty .lyr-fork { color: color-mix(in srgb, var(--text) 35%, var(--bg)); }
+  .lyr-step { color: var(--text); }
+  .lyr-nofork { margin: 0; padding-top: 8px; border-top: 1px dashed var(--line); color: var(--text-secondary); max-width: none; }
+  /* The control: a chevron, down when closed and up when open, with "Expand" or "Close" beside it
+     from 1024px under the pointer or on focus. */
+  .lyr-ctl { grid-area: ctl; align-self: start; display: inline-flex; align-items: center; gap: 2px; height: 20px; color: var(--text-secondary); transition: color 150ms ease-out; }
+  .lyr-ctl-label { display: none; grid-template-areas: 'l'; justify-items: end; }
+  .lyr-ctl-label > * { grid-area: l; }
+  .lyr :global(.lyr-chev) { flex: none; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .lyr[open]:not(.is-closing) :global(.lyr-chev) { transform: rotate(180deg); }
+  .lyr[open]:not(.is-closing) .lyr-ctl, .lyr-sum:focus-visible .lyr-ctl { color: var(--text); }
+  .lyr-ctl-label .c, .lyr[open]:not(.is-closing) .lyr-ctl-label .o { visibility: hidden; }
+  .lyr[open]:not(.is-closing) .lyr-ctl-label .c { visibility: visible; }
+  @media (hover: hover) and (pointer: fine) {
+    .lyr:not([open]):hover::after { border-color: var(--text); }
+    .lyr-sum:hover .lyr-ctl { color: var(--text); }
+    .lyr-sum:hover .lyr-ctl-label { opacity: 1; }
+  }
+  /* Open: under a rule, the description, then today, risk and plan side by side from 768px, then
+     who it affects, the links and the briefs, small. The script animates .lyr-body's height. */
+  .lyr-body { overflow: clip; }
+  .lyr-inner { margin: 0 20px; padding: 24px 0; border-top: 1px solid var(--line); }
+  .lyr-facts { display: grid; gap: 16px; margin-top: 24px; }
+  .lyr-facts > div { padding-top: 10px; border-top: 1px solid var(--line); }
+  .lyr-facts dt { margin-bottom: 4px; }
+  .lyr-facts dd { margin: 0; }
+  .lyr-foot { display: grid; gap: 12px; margin-top: 24px; }
+  .lyr-foot p { margin: 0 !important; max-width: none; }
+  .lyr-affects .pq-label { margin-right: 8px; }
+  .lyr-foot a { position: relative; color: var(--accent); }
+  .lyr-foot a::after { content: ''; position: absolute; inset: -8px 0; }
+  .lyr-foot a:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  .lyr-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+  @media (min-width: 768px) { .lyr-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; } }
+  /* From 1024px: one row. The drawing, the name in four columns, the roadmap in the rest. */
+  @media (min-width: 1024px) {
+    .lyr-sum { grid-template-columns: 96px minmax(0, 4fr) minmax(0, 7fr) 88px; grid-template-areas: 'fig id road ctl'; column-gap: 32px; padding: 20px 24px 24px; }
+    .lyr-ctl { justify-self: end; }
+    .lyr-ctl-label { display: inline-grid; opacity: 0; transition: opacity 150ms ease-out; }
+    .lyr-sum:focus-visible .lyr-ctl-label { opacity: 1; }
+    .lyr-inner { margin: 0 24px; padding: 28px 0; }
+  }
+  /* At this size the drawing's lines are thinner than at full size (1.5px outlines would be a
+     sixtieth of its width): outlines 0.75px, inner edges 0.5px, detail 0.4px. The script scales its
+     textures to match. */
+  .lyr-fig :global(.iso-svg path) { stroke-width: 0.5; }
+  .lyr-fig :global(.iso-svg .f-sil) { stroke-width: 0.75; }
+  .lyr-fig :global(.iso-svg :is(.f-grid, .f-groove, .f-detail, .rail)) { stroke-width: 0.4; }
+  .lyr-fig :global(.iso-svg .f-shackle) { stroke-width: 1.25; }
+
+  /* An earlier design (.lyr-rich). Closed: the drawing on the right, before the control, so the
+     names and the roadmaps keep their left edges. */
+  .lyr-rich .lyr-sum { grid-template-columns: minmax(0, 1fr) 72px auto; grid-template-areas: 'id fig ctl' 'road road road'; }
+  /* Open: the description with the briefs and links opposite it (below it under 1024px), then
+     today, risk and plan, then "Affects" as a heading over the roles. */
+  .lyr-top { display: grid; gap: 28px; }
+  .lyr-side { display: grid; gap: 24px; align-content: start; }
+  .lyr-side h4, .lyr-aff h4 { margin-bottom: 6px; }
+  .lyr-hint { margin: 0 0 12px !important; max-width: 44ch; }
+  .lyr-more li + li { margin-top: 4px; }
+  /* In a row (under "Read more" in the later designs) the links share a line, with no margin above the second. */
+  .lyr-aff .lyr-more li + li { margin-top: 0; }
+  .lyr :global(.lyr-go) { display: inline-block; vertical-align: -2px; margin-left: 6px; color: var(--accent); }
+  .lyr-aff { margin-top: 24px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .lyr-aff ul { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; }
+  :is(.lyr-more, .lyr-aff) a { position: relative; color: var(--accent); }
+  :is(.lyr-more, .lyr-aff) a::after { content: ''; position: absolute; inset: -8px 0; }
+  :is(.lyr-more, .lyr-aff) a:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  @media (min-width: 768px) { .lyr-top.solo .lyr-side { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } }
+  @media (min-width: 1024px) {
+    .lyr-rich .lyr-sum { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) 112px 88px; grid-template-areas: 'id road fig ctl'; }
+    .lyr-top:not(.solo) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 48px; }
+  }
+  /* Design version 2 (.lyr-in). Closed, with no drawing: two rows. The first holds what is in use
+     today, the roadmap's label and the control; the second the layer's name and the forks, so the
+     name stands level with H*, I* and J*. The name's column is five of twelve, the roadmap's seven. */
+  .lyr-in .lyr-sum { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'id ctl' 'road road'; align-items: start; row-gap: 20px; }
+  .lyr-in .lyr-id { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 10px; }
+  .lyr-in .lyr-term { margin-top: 0; }
+  /* Open: the description with the drawing to its right (above it under 768px). The drawing is drawn
+     larger here, so its lines are a little heavier than in a closed card of the earlier designs. */
+  .lyr-first { display: grid; gap: 24px; }
+  .lyr-art { grid-area: auto; width: 100%; max-width: 200px; }
+  .lyr-art :global(.iso-svg path) { stroke-width: 0.75; }
+  .lyr-art :global(.iso-svg .f-sil) { stroke-width: 1; }
+  .lyr-art :global(.iso-svg :is(.f-grid, .f-groove, .f-detail, .rail)) { stroke-width: 0.5; }
+  .lyr-first .lyr-facts { margin-top: 0; }
+  .lyr-in .lyr-aff + .lyr-aff { margin-top: 20px; }
+  @media (min-width: 768px) {
+    .lyr-first { grid-template-columns: minmax(0, 1fr) 200px; column-gap: 48px; align-items: start; }
+    .lyr-art { justify-self: end; }
+  }
+  @media (min-width: 1024px) {
+    .lyr-in .lyr-sum { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto; grid-template-areas: none; column-gap: 32px; row-gap: 0; padding: 20px 24px 24px; }
+    .lyr-in .lyr-id, .lyr-in .lyr-road { display: grid; grid-template-rows: subgrid; grid-row: 1 / span 2; gap: 0; }
+    .lyr-in .lyr-id { grid-column: 1; }
+    .lyr-in .lyr-road { grid-column: 2; padding-right: 72px; }
+    .lyr-in .lyr-term { grid-row: 1; justify-self: start; align-self: start; margin-bottom: 12px; }
+    .lyr-in .lyr-name { grid-row: 2; align-self: start; padding-top: 12px; }
+    .lyr-in .lyr-road > .pq-label { align-self: center; margin-bottom: 12px; }
+    /* The control sits in the top right corner, level with the labels. */
+    .lyr-in .lyr-ctl { position: absolute; top: 22px; right: 24px; }
+    .lyr-first { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  }
+  /* Design version 3 (.lyr-motion). The name is the size of the fork names beside it. Open, the drawing
+     is the animated one, at most 340px wide and centred in its column, with its readout line and
+     stage dots centred under it; and who it affects, the briefs and the links stand apart by space
+     alone. */
+  .lyr-motion .lyr-name { font-size: var(--fs-h3); line-height: 1.15; }
+  .lyr-live { width: 100%; max-width: 340px; justify-self: center; }
+  .lyr-live :global(.iso-box) { margin-inline: auto; }
+  .lyr-live :global(.iso-readout) { text-align: center; min-height: 3em; }
+  .lyr-live :global(.iso-dots) { justify-content: center; margin-top: 4px; }
+  .lyr-motion .lyr-aff, .lyr-motion .lyr-aff + .lyr-aff { margin-top: 28px; padding-top: 0; border-top: 0; }
+  /* Design version 4 (.lyr-fine). Fork names at the lead size (20 to 22px). From 1024px the layer's
+     name starts at the fork rules, not level with the fork names. No stage dots under a drawing. */
+  .lyr-fine .lyr-fork { font-size: var(--fs-lead); line-height: 1.3; }
+  .lyr-fine .lyr-live :global(.iso-dots) { display: none; }
+  @media (min-width: 1024px) { .lyr-in.lyr-fine .lyr-name { padding-top: 0; margin-top: -5px; } }
+  /* Design version 5 (.lyr-paired). Who it affects and the links side by side, the links under it
+     where the two do not fit on one row. Every drawing is at most 240px tall, so a tall one is no
+     larger than the rest. A card with no description (.lyr-solo, Code): from 768px its sections sit
+     under its facts, in the column beside the drawing. */
+  .lyr-pair { display: flex; flex-wrap: wrap; column-gap: 72px; }
+  .lyr-pair .lyr-aff ul { column-gap: 24px; }
+  .lyr-paired .lyr-live { max-width: none; }
+  /* Under 768px the drawing sits between the text and who it affects. */
+  @media (max-width: 767px) {
+    .lyr-paired .lyr-first > .lyr-text { display: contents; }
+    .lyr-paired .lyr-first .lyr-aff { order: 1; margin-top: 0; }
+  }
+  .lyr-paired .lyr-live :global(.iso-box) { width: min(100%, 340px, var(--fw), calc(240px * var(--ar, 1))); }
+  @media (min-width: 768px) {
+    .lyr-solo .lyr-inner { display: grid; grid-template-columns: minmax(0, 1fr) 200px; column-gap: 48px; align-items: start; }
+    .lyr-solo .lyr-first { display: contents; }
+    .lyr-solo .lyr-inner > :not(.lyr-first), .lyr-solo .lyr-text { grid-column: 1; }
+    .lyr-solo .lyr-live { grid-column: 2; grid-row: 1 / span 6; }
+  }
+  @media (min-width: 1024px) { .lyr-solo .lyr-inner { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+  /* With no visible "Roadmap" label (.lyr-nolabel) the forks keep the second row, level with the name. */
+  @media (min-width: 1024px) { .lyr-in.lyr-nolabel .lyr-road > :is(.lyr-track, .lyr-nofork) { grid-row: 2; } }
+  @media (prefers-reduced-motion: reduce) { .lyr::after, .lyr-ctl, .lyr-ctl-label, .lyr :global(.lyr-chev) { transition: none; } }
+</style>
+
+<script>
+  // Opening and closing a card. The body's height runs from nothing to its full height (300ms, a
+  // strong ease-out) while what it holds fades in and settles 8px down; closing is the same in
+  // reverse and shorter (200ms). A card chosen again mid-move turns around from where it is. Under
+  // reduced motion the card opens and closes at once. A link to a card (#card-…) opens it.
+  // The small drawings: their face textures (hatch, dots) are scaled for the size they are drawn at,
+  // and finer than at full size, as their lines are.
+  const fine = (svg: SVGSVGElement) => {
+    const m = svg.getScreenCTM();
+    if (!m?.a) return;
+    svg.querySelectorAll<SVGPatternElement>('.iso-pat').forEach((p) => p.setAttribute('patternTransform', `scale(${(Number(svg.closest<HTMLElement>('.lyr-fig')?.dataset.fine ?? 0.6) / m.a).toFixed(4)})${p.dataset.rot ? ` rotate(${p.dataset.rot})` : ''}`));
+  };
+  document.querySelectorAll<SVGSVGElement>('.lyr-fig svg.iso-svg').forEach((svg) => { fine(svg); new ResizeObserver(() => fine(svg)).observe(svg); });
+
+  const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const cards = [...document.querySelectorAll<HTMLDetailsElement>('[data-layer-card]')];
+  const moving = new WeakMap<HTMLDetailsElement, { anims: Animation[]; opening: boolean }>();
+  function toggle(d: HTMLDetailsElement, want?: boolean) {
+    const body = d.querySelector<HTMLElement>('.lyr-body')!, inner = d.querySelector<HTMLElement>('.lyr-inner')!;
+    const run = moving.get(d);
+    const opening = want ?? (run ? !run.opening : !d.open);
+    if (!run && opening === d.open) return;
+    if (still.matches || !('animate' in body)) { run?.anims.forEach((a) => a.cancel()); moving.delete(d); d.classList.remove('is-closing'); d.open = opening; return; }
+    const from = run ? body.getBoundingClientRect().height : opening ? 0 : body.getBoundingClientRect().height;
+    const fade = run ? parseFloat(getComputedStyle(inner).opacity) : opening ? 0 : 1;
+    run?.anims.forEach((a) => a.cancel());
+    d.open = true;
+    d.classList.toggle('is-closing', !opening);
+    const full = inner.getBoundingClientRect().height;
+    const ms = opening ? 300 : 200;
+    const anims = [
+      body.animate([{ height: `${from}px` }, { height: `${opening ? full : 0}px` }], { duration: ms, easing: EASE }),
+      inner.animate([{ opacity: fade, transform: `translateY(${opening ? -8 : 0}px)` }, { opacity: opening ? 1 : 0, transform: 'none' }], { duration: opening ? ms : 120, easing: 'ease-out', fill: 'forwards' }),
+    ];
+    moving.set(d, { anims, opening });
+    anims[0].finished.then(() => {
+      if (moving.get(d)?.anims !== anims) return;
+      anims.forEach((a) => a.cancel());
+      moving.delete(d);
+      d.classList.remove('is-closing');
+      d.open = opening;
+    }, () => {});
+  }
+  cards.forEach((d) => d.querySelector('summary')!.addEventListener('click', (e) => { e.preventDefault(); toggle(d); }));
+  const fromHash = () => {
+    const d = cards.find((c) => c.id === decodeURIComponent(location.hash.slice(1)));
+    if (d) toggle(d, true);
+  };
+  fromHash();
+  addEventListener('hashchange', fromHash);
+</script>

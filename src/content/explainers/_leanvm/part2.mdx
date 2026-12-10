@@ -1,0 +1,433 @@
+import Section from '../../../components/explainer/Section.astro';
+import Figure from '../../../components/explainer/Figure.astro';
+import Check from '../../../components/explainer/Check.astro';
+import FurtherReading from '../../../components/explainer/FurtherReading.astro';
+
+<Section n={8} id="busproof" title="Proving that the bus balances" collapsed>
+
+Section 6 reduced correctness to “the pushed tuples and the pulled tuples are the same multiset”. The verifier cannot sort millions of tuples. This section turns the multiset question into one equality of field elements, then proves that equality with the tools of Section 7.
+
+### Step 1: a tuple becomes one number
+
+A tuple has up to 16 coordinates $t_0, \dots, t_{15}$. After the prover has committed to its tables, the verifier draws 16 random weights $\alpha_0, \dots, \alpha_{15}$ and replaces each tuple by its <dfn>fingerprint</dfn>
+
+$$
+\pi(t) \;=\; \alpha_0\, t_0 + \alpha_1\, t_1 + \dots + \alpha_{15}\, t_{15} .
+$$
+
+Two different tuples get different fingerprints except with probability $1/|\mathbb E|$: their difference is a nonzero linear polynomial in the $\alpha$'s.
+
+### Step 2: a multiset becomes one product
+
+Draw one more random $\beta$ and multiply $(\beta - \pi(t))$ over all tuples of each side. The bus balances when
+
+$$
+\prod_{t \text{ pushed}} \bigl(\beta - \pi(t)\bigr) \;=\; \prod_{t \text{ pulled}} \bigl(\beta - \pi(t)\bigr).
+$$
+
+As polynomials in $\beta$, each side is the polynomial whose roots are that side's fingerprints, with multiplicity. Equal multisets give the same polynomial, so the equality always holds. Different multisets give different polynomials of degree $N$, the number of tuples, and Lemma 1 says they agree on at most $N$ of the $|\mathbb E|$ values of $\beta$. Figure 19 shows this with three tuples over $\mathbb F_{16}$.
+
+<Figure id="fig-prod" n={19} label="Two multisets of three fingerprints in F16. For each of the 16 values of beta, the two products are compared. Equal multisets agree everywhere; changing one element leaves agreement only at the shared roots." aspect={0.5} aspectNarrow={1.2} hint="Choose an outcome">
+  <Fragment slot="controls"><button class="btn" type="button" id="prod-honest" aria-pressed="false">Equal multisets</button><button class="btn" type="button" id="prod-cheat" aria-pressed="true">Change one pulled tuple</button></Fragment>
+  The product check over $\mathbb F_{16}$, one cell per possible $\beta$. With equal multisets all 16 cells agree. Changing one fingerprint from <code>9</code> to <code>a</code> leaves agreement only where both products are zero, at the shared roots $\beta = 3$ and $\beta = 6$: 2 cells of 16. In $\mathbb E$, the bad share is at most $N / 2^{128}$.
+</Figure>
+
+### Step 3: proving a product of millions of terms (GKR)
+
+The prover announces the common value $R$ of the two products. Now it must prove “the product of these $2^{\mu}$ leaves is $R$”, where a leaf is $\beta - \pi(t)$. Arrange the leaves at the bottom of a binary tree and let each node be the product of its two children: the root is $R$. The protocol of Goldwasser, Kalai and Rothblum, <dfn>GKR</dfn>, walks the tree from the root down, one layer at a time.
+
+Write $V_i$ for layer $i$, as a column, and $\tilde V_i$ for its multilinear extension. A node is the product of its two children, $V_i(x) = V_{i-1}(0, x)\, V_{i-1}(1, x)$. So a claim about one value of $\tilde V_i$ is a sum over the layer below:
+
+$$
+\tilde V_i(r) \;=\; \sum_{x} \mathrm{eq}(r, x)\; V_{i-1}(0, x)\; V_{i-1}(1, x) .
+$$
+
+Sumcheck reduces it to the two values $\tilde V_{i-1}(0, \sigma)$ and $\tilde V_{i-1}(1, \sigma)$ at the random point $\sigma$ of its rounds. A fresh challenge $u$ merges them into one claim, $\tilde V_{i-1}(u, \sigma)$: the extension is degree 1 in its first variable, so its value at $u$ lies on the line through the two values. The claim has moved one layer down (Figure 20).
+
+<Figure id="fig-gkr" n={20} label="A product tree of eight leaves. The claim starts at the root and moves down one layer per sumcheck, ending as a claim on the leaves at a random point." aspect={0.5} aspectNarrow={1.15} hint="Play, scrub, or step with ← →">
+  GKR on a tree of 8 leaves in $\mathbb F_{16}$. Building the tree is the prover's job. Checking goes the other way: each layer costs one short sumcheck, and the walk ends with a single claim on the leaves at a random point $\zeta$. leanVM merges two layers per step (each node is the product of four grandchildren), and proves its three trees in one pass.
+</Figure>
+
+Three trees go through GKR together, sharing every challenge: the push side, the pull side, and a third one that multiplies all the counts. The verifier checks that the push and pull roots are the one announced $R$, and that the count root is nonzero. That last check is the “every count is nonzero” hypothesis of Theorem 1: a product of field elements is zero only if a factor is.
+
+### Step 4: the leaves are the tables
+
+GKR ends with a claim $\tilde V_0(\zeta) = c$ about the leaves. But the leaves were never committed; they are computed from the table columns. Each flush of each table owns a <dfn>block</dfn> of leaves, one per row, and the blocks are stacked largest first, as in Figure 21. In the running example every table has one row, so each flush is a block of a single leaf.
+
+<Figure id="fig-leaves" n={21} label="The 32 push-side leaves of the running example: a block of 8 for the memory seed, 4 for the bytecode seed, 1 for the start state, 5 for the XOR row's pushes, 5 for MUL, 3 for SET, and 6 padding ones." aspect={0.42} aspectNarrow={1.05} hint="Play, scrub, or step with ← →">
+  The push side of the running example has 26 leaves, padded with 1s to 32. The verifier evaluates the public blocks itself (the bytecode seed, the start state); for the memory seed, built from committed columns, the prover states their values and these join the claims to be proved. What is left of the claim belongs to the tables.
+</Figure>
+
+The verifier subtracts the parts it knows: the public blocks, and the padding 1s. What remains is a sum, over the rows of each table, of the leaf polynomial $\beta - \pi(t(x))$ weighted by $\mathrm{eq}$, where $t(x)$ is the tuple row $x$ flushes. That is a sum over rows of a degree-2 polynomial in the row's columns: the same shape as a zerocheck.
+
+### Padding rows
+
+A table with 5 executed rows has 8 rows; 3 are padding. An honest prover fills them with zeros and wants their leaves to be $1$, the neutral factor of a product. But the verifier cannot trust what the padding rows hold. So it <em>defines</em> the leaf of row $x$ from whatever is committed:
+
+$$
+L(x) \;=\; \underbrace{\beta - \pi(t(x))}_{\text{the row's own leaf}} \;+\; \underbrace{[\,x \ge n\,]}_{\text{padding?}}\;\underbrace{\bigl(1 - \beta + \pi(t(\mathbf 0))\bigr)}_{\text{public correction}} ,
+$$
+
+where $t(\mathbf 0)$ is the tuple that an all-zero row would flush, which the verifier can compute.
+
+On an executed row, $x < n$, the bracket is $0$ and the leaf is the usual one. On a padding row filled with zeros, the correction cancels the leaf exactly and leaves $1$. The correction is public and the indicator $[x \ge n]$ has a short formula, so the verifier computes that part itself.
+
+Now suppose a cheater writes garbage on a padding row. Its leaf becomes $1 - \pi(\Delta)$, where $\Delta = t(x) - t(\mathbf 0)$ is the difference between the garbage tuple and the honest one. The $\beta$ has cancelled. Figure 22 shows why that matters.
+
+<Figure id="fig-pad" n={22} label="Both products written as factors. Real tuples give factors beta minus a fingerprint, which contain beta. Padding leaves give factors without beta. Comparing the powers of beta shows padding cannot replace a real tuple." aspect={0.44} aspectNarrow={1.1} hint="Play, scrub, or step with ← →">
+  Each side's product, as a polynomial in $\beta$. Real tuples contribute the factors that contain $\beta$; garbage padding only contributes factors free of $\beta$. If the two sides are the same polynomial, their $\beta$-factors must match, which is exactly the statement that the real tuples balance. So padding can neither forge nor hide a tuple.
+</Figure>
+
+### Step 5: one sumcheck for all tables
+
+Two kinds of claims are now open, and they look alike: each is a sum over one table's rows of a degree-2 polynomial in its columns, weighted by $\mathrm{eq}(\zeta, \cdot)$.
+
+- the constraints of every table must sum to zero (zerocheck, Section 7);
+- the bus leaves of every table must sum to what GKR left over.
+
+leanVM even reuses GKR's point $\zeta$ as the zerocheck point, which is allowed because $\zeta$ was drawn after the columns were committed. The verifier draws one more challenge $\xi$ and adds all claims together, the $i$-th weighted by $\xi^{i}$: a false claim survives the combination with probability at most (number of claims)/$|\mathbb E|$. Then <em>one</em> sumcheck proves the sum.
+
+The tables have different heights. A sumcheck runs over one cube, so a smaller table enters only in the last rounds: here the rounds remove the <em>highest</em> variable first, and table $j$, with $2^{\tau_j}$ rows, joins when exactly its $\tau_j$ variables remain. This is the <dfn>back-loaded</dfn> sumcheck of Figure 23.
+
+<Figure id="fig-back" n={23} label="Six tables of different heights aligned on the right. Sumcheck rounds sweep from left to right; each table joins when the remaining variables match its size." aspect={0.42} aspectNarrow={1.0} hint="Play, scrub, or step with ← →">
+  One batched sumcheck over six tables with $2^{8}$, $2^{7}$, $2^{6}$, $2^{6}$, $2^{5}$ and $2^{4}$ rows (real tables have up to $2^{30}$). Each round removes one variable; a table joins when the number of remaining variables equals its own. At the end, the verifier needs one value per column, every table at the same random point, restricted to its own variables.
+</Figure>
+
+At the end the prover states the value of every column's extension at the final point, and the verifier recomputes the last round from them. Those column values are now <em>claims</em>: numbers the prover asserted about the committed data. Every remaining part of the protocol produces more such claims, collected in a <dfn>claim pool</dfn>, and the commitment of the next two sections proves the whole pool at once.
+
+One more claim joins the pool for free. The first two memory cells must hold the public input. They are rows $0$ and $1$ of the memory columns, so the verifier draws $r_m$ and adds the claim “the memory's extension at $(r_m, 0, \dots, 0)$ equals $(1 + r_m)\,\mathrm{input}_0 + r_m\,\mathrm{input}_1$”, limb by limb. The prover sends nothing for it.
+
+<b>So far.</b> The rows of millions of instructions have become a list of claims of the form “column $c$'s extension at point $p$ equals $v$”. If every claim is true, the run is correct, except with probability below $2^{-125}$.
+
+</Section>
+
+<Section n={9} id="commit" title="Committing to the tables" collapsed fig="lvm-commit">
+
+<Fragment slot="lead">
+
+Every check so far assumed the columns were fixed <em>before</em> the verifier drew its challenges. Otherwise a prover who sees $\beta$ could pick columns to fit it. So the prover first <dfn>commits</dfn>: it publishes a short fingerprint of all its data that it cannot later change, and at the end it must answer the claim pool consistently with that fingerprint.
+
+### One long vector
+
+There are dozens of columns of many heights: the two memory limbs, the finalize counts, every table's columns, the Keccak states. Committing to each separately would multiply the cost of the final proof. Instead the prover lays them end to end in one vector $q$, largest first, and pads with zeros to a power of two (Figure 24).
+
+</Fragment>
+
+<Figure id="fig-stack" n={24} label="Columns of heights 8, 8, 4, 2, 2 and 1 are placed end to end in one vector of 32, largest first, followed by zeros. Each column starts at a multiple of its own height." aspect={0.4} aspectNarrow={1.0} hint="Play, scrub, or step with ← →">
+  Stacking. Placed largest first, each column starts at a multiple of its own height, so its position is fixed by a few high bits of the index, its <dfn>selector</dfn>. A claim “column $P$ at point $z$” becomes the claim “$\tilde q$ at the point $(z, \text{selector})$”, a claim on the one stacked vector.
+</Figure>
+
+### Spreading the data out: Reed-Solomon
+
+A Merkle root over $q$ would bind every value, but it would not help the verifier check claims like “$\tilde q(z) = v$” without reading all of $q$. The fix is to commit to a <em>redundant</em> version of the data, in which any lie is visible almost everywhere.
+
+Cut $q$ into rows. Read each row of $2^\kappa$ values as the coefficients of a polynomial of degree below $2^\kappa$, and evaluate that polynomial at $2^{\kappa + \rho}$ points, $2^\rho$ times more points than coefficients. The list of values is a <dfn>Reed-Solomon codeword</dfn>, and $2^{-\rho}$ is its <dfn>rate</dfn>. Two different polynomials of degree below $2^\kappa$ agree on fewer than $2^\kappa$ points, so their codewords differ in more than $2^{\kappa+\rho} - 2^\kappa$ places: at rate $1/2$, more than half of them (Figure 25).
+
+<Figure id="fig-rs" n={25} label="A message of four symbols of F16 is encoded into eight symbols. Changing one message symbol changes at least five of the eight codeword symbols." aspect={0.42} aspectNarrow={1.0} hint="Change a message symbol">
+  <Fragment slot="controls"><span>Change message symbol:</span><button class="btn" type="button" data-rs="0">m₀</button><button class="btn" type="button" data-rs="1">m₁</button><button class="btn" type="button" data-rs="2">m₂</button><button class="btn" type="button" data-rs="3">m₃</button><button class="btn" type="button" data-rs="-1">reset</button></Fragment>
+  Rate $1/2$ over $\mathbb F_{16}$: the message $(1, 2, 3, 4)$ becomes the codeword <code>1 3 e 8 9 0 0 d</code> on the points <code>0</code> to <code>7</code>. Any change to the message changes at least 5 of the 8 symbols, so a verifier who checks a few random positions notices.
+</Figure>
+
+### The additive NTT
+
+Evaluating a polynomial with $2^\kappa$ coefficients at $2^{\kappa+\rho}$ points costs about $2^{2\kappa+\rho}$ operations done naively, far too many for $\kappa = 20$. Over the complex numbers the fast Fourier transform (FFT) does such evaluations in about $n \log n$ steps by splitting the problem in halves. Over binary fields there is a transform with the same divide-and-conquer shape, called the additive NTT. It needs two choices.
+
+- The evaluation points are a <em>subspace</em>: all XOR-combinations of $1, x, x^2, \dots$, which are the integers $0, 1, \dots, 2^{\kappa+\rho}-1$ read as bit strings.
+- The coefficients are not on $1, X, X^2, X^3, \dots$ but on the <dfn>novel basis</dfn> of Lin, Chung and Han: $1,\ \hat W_0,\ \hat W_1,\ \hat W_0 \hat W_1,\ \hat W_2,\dots$, where $\hat W_i$ is the polynomial that vanishes on the first $2^i$ points, scaled to equal $1$ at point $2^i$. In $\mathbb F_{16}$: $\hat W_0 = X$ and $\hat W_1 = X(X+1)/6$.
+
+With these choices, splitting the coefficients into even and odd indices splits the evaluation problem into two half-size problems, glued by one multiplication and two additions per pair, a <dfn>butterfly</dfn>. The constant it multiplies by is its <dfn>twiddle</dfn>. Figure 26 computes the codeword of Figure 25 in two stages of four butterflies.
+
+<Figure id="fig-ntt" n={26} label="The additive NTT: the four coefficients are copied twice into eight slots, then two stages of butterflies produce the eight evaluations." aspect={0.5} aspectNarrow={1.2} hint="Play, scrub, or step with ← →">
+  The additive NTT on $(1, 2, 3, 4)$. Start with the coefficients tiled twice. A butterfly with twiddle $t$ replaces $(u, v)$ by $(u + t v,\; u + t v + v)$. Two stages give exactly the codeword of Figure 25. In general, $\kappa$ stages of $2^{\kappa+\rho-1}$ butterflies: $\tfrac12 \kappa\, 2^{\kappa+\rho}$ multiplications.
+</Figure>
+
+### The Merkle tree over columns
+
+leanVM cuts the stacked vector into $64$ rows, which the opening calls <dfn>lanes</dfn> (not to be confused with Keccak's 64-bit lanes), encodes each lane, and stacks the 64 codewords as a matrix. A <dfn>Merkle tree</dfn> is built over the columns of that matrix: each leaf hashes one column, the 64 values at one evaluation point, and each node hashes its two children with Keccak-256. The 32-byte root is the commitment.
+
+<Figure id="fig-merkle" n={27} label="Lanes encoded as rows of a matrix; each column is hashed into a Merkle leaf; the tree ends in one root. Opening position 5 sends column 5 and three sibling hashes." aspect={0.5} aspectNarrow={1.2} hint="Play, scrub, or step with ← →">
+  Commit to columns, not rows. One opened position returns a whole column (one value of every lane) with its authentication path: the siblings needed to recompute the root. Drawn with 4 lanes and 8 positions; leanVM uses 64 lanes and up to $2^{30}$ positions.
+</Figure>
+
+Why columns? The opening of the next section combines all lanes with random coefficients and then checks the combination at random positions. A column gives the verifier every lane's value at one position, which is exactly what it needs to compute the combination there itself.
+
+</Section>
+
+<Section n={10} id="opening" title="The opening: folding with a random line" collapsed>
+
+The claim pool holds a few hundred claims of the form “$\tilde q$ at point $z_j$ equals $c_j$”. Each is an inner product: by Definition 5, $\tilde q(z) = \sum_w \mathrm{eq}(z, w)\, q(w)$, a sum of the committed values with known weights. The verifier draws $\lambda$ and merges them into one <dfn>weighted claim</dfn>
+
+$$
+\sum_{w} \underbrace{W(w)}_{\sum_j \lambda^{j}\,\mathrm{eq}(z_j, w)} \; q(w) \;=\; \sum_j \lambda^{j}\, c_j .
+$$
+
+Two things must now be proved: that the committed matrix really consists of codewords, and that the data they encode satisfies the claim. leanVM's opening, a version of the WHIR and Ligerito protocols, does both by <dfn>folding</dfn>.
+
+### One fold
+
+Split the lanes into two halves, $F$ and $G$. The verifier sends two random numbers $a, b$, and both halves are merged into one:
+
+$$
+\text{new lane} \;=\; G \;+\; (a + b\,X)\, F .
+$$
+
+Multiplying by $X$ raises the degree by one, so each fold adds one coefficient above the code's degree bound. The prover sends those few extra coefficients, and the verifier subtracts their contribution when it checks positions. Folding can be done on codewords position by position: at the evaluation point $x$, the folded value is $G(x) + (a + b\,x) F(x)$. So the verifier can compute the folded codeword at any position from one opened column, without the prover's help. Before each fold the prover also sends four numbers, inner products of the weight with the two halves, that let the verifier update the claim to the folded data (it plays the role of a sumcheck round). Six folds turn 64 lanes into one.
+
+<Figure id="fig-fold" n={28} label="Four lanes fold into two, then into one, with challenges. At a queried position the verifier recomputes the folded value from the opened column and compares it with the prover's new commitment." aspect={0.52} aspectNarrow={1.25} hint="Play, scrub, or step with ← →">
+  Folding 4 lanes in two rounds. The prover then commits to the folded lane, re-encoded on a smaller domain. At a few random positions the verifier opens a column of the old matrix, folds it itself, and checks the result against the new commitment.
+</Figure>
+
+After its folds, a <dfn>level</dfn> ends with three steps. The prover commits to the folded data, re-encoded. The verifier asks for its value at one random <dfn>out-of-domain</dfn> point, a point with coordinates in $\mathbb E$, drawn after the commitment, which pins down which polynomial the prover means when several are close to the committed word. Then the verifier opens a number of random positions of the old matrix and checks each against the new commitment; each check becomes one more claim, folded into the next level's weighted claim. Levels repeat until at most 32 values remain, which the prover sends in clear.
+
+### Why a line and not a number
+
+The original protocols fold with one random number: $G + a F$. leanVM folds with the random <em>line</em> $a + b X$. The difference decides how big the field must be.
+
+Suppose the committed rows are codewords except at a few bad positions, with errors $e_F(x)$ and $e_G(x)$. After the fold, the error at $x$ is $e_G(x) + (a + b x)\, e_F(x)$. The prover wins if that error vanishes, “repairing” the bad position. With a single number, position $x$ is repaired by exactly one $a$, namely $e_G(x)/e_F(x)$, and the prover chooses the errors so that every bad position has a different repairing $a$: with $m$ bad positions the prover wins with probability up to $m/|\mathbb E|$, and $m$ can be close to $2^{30}$.
+
+With a line, position $x$ is repaired by the pairs $(a, b)$ on the line $a + x\, b = e_G(x)/e_F(x)$. Its slope is $x$, which the prover does not choose. Two bad positions have lines of different slopes, which cross at exactly one point. So repairing <em>one</em> position is easy, but the analysis tolerates losing one; repairing <em>two</em> requires hitting a crossing, with probability at most $m^2 / |\mathbb E|^2$. Figure 29 draws the lines over $\mathbb F_{16}$.
+
+<Figure id="fig-lines" n={29} label="The 256 challenge pairs (a, b) of F16 as a grid. Each bad position x is a line of slope x. Pairs repairing one position are on one line; pairs repairing two are at crossings, much rarer." aspect={0.56} aspectNarrow={1.25} hint="Drag the slider">
+  <Fragment slot="controls"><label>bad positions <input id="lines-m" type="range" min="1" max="6" value="4" /><output for="lines-m">4</output></label></Fragment>
+  All 256 challenges $(a, b) \in \mathbb F_{16}^2$. Each bad position is a line of the challenges that repair it. A scalar fold uses only the bottom row $b = 0$, where every line has its own cell, so each cell repairs one position. A random line challenge repairs two positions only at a crossing: at most $\binom{m}{2}$ cells of 256. In $\mathbb E$, that is at most $m^2/2^{256}$, so 128-bit challenges are enough.
+</Figure>
+
+This is the change that let leanVM drop from a 192-bit to a 128-bit extension field: with the affine fold, the error of a fold round no longer grows with the number of positions: it is of order $1/|\mathbb E|$ (dominated by the list-size terms of the analysis) instead of $m/|\mathbb E|$. The precise statement is a <dfn>mutual correlated agreement</dfn> theorem: if a random fold of two words is close to a codeword, then both words were close to codewords on the same positions, up to one.
+
+### How many queries?
+
+A query catches a cheating level when it lands on a position where the old matrix and the new commitment disagree. If the agreement is a fraction $\delta$ of positions, $t$ independent queries all miss with probability $\delta^{t}$. The parameters work in the <dfn>Johnson regime</dfn>: a committed word may disagree with every codeword on up to a fraction $1 - \sqrt{\text{rate}}$ of positions, and the Johnson bound guarantees that only a short list of codewords can then explain it. At rate $1/2$ the first level needs about 218 queries; a 17-bit proof of work before each query message (Section 12) lets the count be that low. Figure 30 shows a real opening.
+
+<Figure id="fig-levels" n={30} label="An opening of 2^25 committed values at rate 1/2: five levels with 25, 19, 15, 11 and 7 variables, folds 6, 4, 4, 4, 4, and 218, 55, 32, 23, 19 queries, ending with 8 values in clear." aspect={0.42} aspectNarrow={1.1} hint="Play, scrub, or step with ← →">
+  The opening of a stacked vector of $2^{25}$ values at rate $1/2$, with the parameters of the verifier crate. Level 0 folds 6 times, the others 4. The domain shrinks more slowly than the data, so later levels have lower rates and need fewer queries. The final 3 variables, $2^3$ coefficients plus 4, travel in clear.
+</Figure>
+
+<b>So far.</b> The prover committed with one Merkle root. All claims merged into one weighted claim, which a sequence of folds, re-commitments and random queries proves. The verifier's work is a few hundred Merkle paths and a few thousand field operations.
+
+</Section>
+
+<Section n={11} id="keccak" title="Keccak: one instruction, its own proof" collapsed fig="lvm-keccak">
+
+<Fragment slot="lead">
+
+Hash-based signatures spend almost all their time in Keccak, so leanVM makes one Keccak permutation a single instruction. Its row cannot be checked by a few degree-2 constraints: the permutation is 24 rounds over 1600 bits. This section shows how the instruction lays its state out in memory, then how a separate protocol proves millions of permutations at once.
+
+### The permutation
+
+The Keccak state is 1600 bits: 25 <dfn>lanes</dfn> of 64 bits, arranged in a 5 × 5 grid. One of the 24 <dfn>rounds</dfn> does three things. It mixes bits linearly (the steps θ, ρ, π: XORs and rotations). It applies <dfn>χ</dfn>, the only nonlinear step, to each row of five bits. And it XORs a round constant into lane 0 (ι). Figure 31 shows χ on one row.
+
+</Fragment>
+
+<Figure id="fig-chi" n={31} label="The 5 by 5 lane grid; one row of five bits 1 0 1 1 0; chi computes each output bit from the bit and its two right neighbors, giving 0 0 1 0 0." aspect={0.46} aspectNarrow={1.15} hint="Play, scrub, or step with ← →">
+  χ on one row of five bits: $a'_j = b_j + (1 + b_{j+1})\, b_{j+2}$, indices mod 5. It is a polynomial of degree 2, one AND per bit. Everything else in the round is linear, so a round is a degree-2 map on 1600 bits.
+</Figure>
+
+### The instruction in memory
+
+A memory word holds 128 bits, two lanes. So the 25 lanes take thirteen cells, one limb left free. The first 17 lanes are the <dfn>rate</dfn>, where a sponge absorbs message bytes 136 at a time; the last 8 are the <dfn>capacity</dfn>. A 136-byte block is 8.5 cells, so consecutive blocks of a message start alternately on a whole cell and on a half cell. The instruction has two layouts to match, chosen by a flag, and flags that choose whether it writes back 1, 2 or all 13 output cells (a hash only needs the first two). Figure 32 shows both layouts.
+
+<Figure id="fig-kcells" n={32} label="Thirteen memory cells of two limbs each hold the 25 lanes. In the even layout cell 8 has a free high limb; in the odd layout cell 0 has a free low limb. Capacity lanes 17 to 24 are in cells 9 to 12 in both." aspect={0.36} aspectNarrow={0.95} hint="Choose a layout">
+  <Fragment slot="controls"><button class="btn" type="button" id="kc-even" aria-pressed="true">even layout</button><button class="btn" type="button" id="kc-odd" aria-pressed="false">odd layout</button></Fragment>
+  The 25 lanes in 13 cells. Rate lanes have a solid outline, capacity lanes a dotted one, and the free limb is marked “free”. Switching layouts shifts the rate lanes by half a cell, so the odd-numbered blocks of a message line up with the cells that hold them.
+</Figure>
+
+The <code>KECCAK</code> table has 92 columns: <code>pc</code>, <code>fp</code> and the twelve operands, a free-limb column, the 25 input lanes, 27 counts (13 reads, 13 writes, the bytecode), and the 25 output lanes. The output lanes are <em>virtual</em>: nothing commits them. The table sumcheck of Section 8 ends with claims on them like on any column, and those claims become the starting point of the Keccak proof.
+
+### Sixteen ANDs in one product
+
+The Keccak proof works on bits, and χ needs ANDs of bits. Field multiplication of two bits gives one AND, wasting 63 of 64 bits of work. leanVM packs the same bit of 16 different permutations into one polynomial, so that one multiplication of polynomials yields 16 ANDs. The trick is the Chinese remainder theorem. Figure 33 shows it with 2 bits.
+
+<Figure id="fig-rmfe" n={33} label="Two bits u0 u1 become the line h_u with h(0) = u0 and h(1) = u1. Multiplying h_u by h_v gives a polynomial whose values at 0 and 1 are u0 AND v0 and u1 AND v1." aspect={0.42} aspectNarrow={1.05} hint="Click a bit to flip it">
+  Packing two bits into the line $h_u(X) = u_0 + (u_0 + u_1) X$ over $\mathbb F_2$, which takes the value $u_0$ at $0$ and $u_1$ at $1$. Values multiply pointwise, so the product polynomial carries $u_0 v_0$ at $0$ and $u_1 v_1$ at $1$: two ANDs from one product. leanVM's version uses seven pairwise coprime moduli: degree 1 carries 1 bit as here, degree 3 carries 2 bits and degree 5 carries 3 bits by the same idea, and the top coefficient carries 1 more. That is $1 + 1 + 2 + 2 + 3 + 3 + 3 + 1 = 16$ bits in a polynomial of degree 23.
+</Figure>
+
+This is a <dfn>reverse multiplication-friendly embedding</dfn>: a linear map $\varphi$ from 16 bits to polynomials of degree 23, and a linear map $\psi$ back, with $\psi(\varphi(u) \cdot \varphi(v)) = u \wedge v$ for all $u, v$.
+
+### GKR through the rounds
+
+The proof is GKR again, with one layer per round instead of one per tree level. A claim at the output of round $R$, a random weighted sum of output bits over all permutations, becomes a claim at its input:
+
+1. The prover sends one polynomial $G$ of degree 46, the packed weighted χ-outputs. Reading $\psi(G)$ gives the 16 per-permutation sums, and their weighted combination must equal the claim.
+2. The verifier evaluates $G$ at a random point. A sumcheck over the packs and the 1600 positions reduces that value to three numbers: the packed input of χ at a random position, and at its two right neighbors.
+3. A random combination merges the three into one claim, and the linear steps θ, ρ, π move onto the weights: a claim at the round's input, the same shape as before.
+
+Twenty-four layers would reach the committed inputs. leanVM also commits the state after 12 rounds and runs the two halves side by side: both end at the same random point, so 12 layers prove both (Figure 34).
+
+<Figure id="fig-kgkr" n={34} label="Rounds 1 to 24 as layers. With the state after round 12 committed, the claim on the output and the claim on the middle state move down twelve layers in parallel, ending on the committed input and middle states." aspect={0.44} aspectNarrow={1.1} hint="Play, scrub, or step with ← →">
+  The Keccak GKR with the middle state committed. The claims on the output (from the table) and on the middle state (from the prover) walk down 12 rounds together. They end on the committed input and the committed middle state, and one last sumcheck checks that the first half really ends where the second half starts.
+</Figure>
+
+### From bits back to field elements: ring switching
+
+The walk ends with 64 claims, one per bit position $z$: “the bit-slice polynomial $Q_z$ takes the value $s_z$ at the point $r$”. But what is committed is the packed column $\hat Q = \sum_z Q_z\, x^z$, one element of $\mathbb K$ per 64 bits. <dfn>Ring switching</dfn> turns the 64 bit claims into one claim on $\hat Q$.
+
+The verifier draws a random map $\Phi$ that respects XOR, $\Phi(a + b) = \Phi(a) + \Phi(b)$, and checks
+
+$$
+\sum_{u} \Phi\bigl(\mathrm{eq}(r, u)\bigr)\, \hat Q(u) \;=\; \sum_{z=0}^{63} x^{z}\, \Phi(s_z) .
+$$
+
+The left side is a weighted claim on the committed column, which joins the opening of Section 10. The right side is computed from the 64 claimed values. Both sides agree when the $s_z$ are honest, because $\Phi$ passes through the sums. If some $s_z$ is wrong, the error survives a random $\Phi$ with probability at most $2/|\mathbb E|$. Squaring respects XOR in characteristic 2, so any sum of terms $c_k\, a^{2^k}$ is such a map. leanVM builds $\Phi$ from 16 challenges as two stages of eight such terms, which keeps the verifier's work to about 1,100 squarings and 600 multiplications, plus 64 of each per variable of $\hat Q$.
+
+<Figure id="fig-ring" n={35} label="Sixty-four bit columns packed into one column of K. Sixty-four claims s0 to s63 pass through the random map Phi and merge into one weighted claim on the packed column." aspect={0.4} aspectNarrow={1.0} hint="Play, scrub, or step with ← →">
+  Ring switching. The 64 bit slices are committed as one column of 64-bit words. A random $\mathbb F_2$-linear map $\Phi$ merges the 64 claims about the slices into one claim about the packed column. Drawn with 8 slices instead of 64.
+</Figure>
+
+</Section>
+
+<Section n={12} id="fs" title="No verifier in the room: Fiat-Shamir" collapsed>
+
+Every protocol so far is a conversation: the prover sends, the verifier answers with random numbers. A proof that can be posted on a blockchain cannot wait for answers. The <dfn>Fiat-Shamir</dfn> transformation replaces each random answer by a hash of everything said so far. The prover computes the challenges itself, but since a hash is unpredictable, it cannot choose them.
+
+leanVM's transcript is a <dfn>duplex sponge</dfn> over the Keccak permutation. The state is the familiar 25 lanes: lanes 0 to 15 are the rate, where data goes in and challenges come out, and lanes 16 to 24, 576 bits, are the capacity (the transcript's own split, not the 17-lane rate of Keccak-256 hashing), which nothing ever reads directly (Figure 36).
+
+<Figure id="fig-sponge" n={36} label="The sponge state of 25 lanes. The seed writes the IV and the public input; each prover scalar takes four lanes; a permutation mixes; the challenge is read from lanes 0 and 1." aspect={0.44} aspectNarrow={1.1} hint="Play, scrub, or step with ← →">
+  The transcript. It starts from the hash of the version tag and the bytecode (the IV) and the public input, so the statement is bound before any challenge. Up to four prover scalars ride one permutation, each as [limb 0, limb 1, 0, tag]. A challenge is lanes 0 and 1 of a fresh permutation's output.
+</Figure>
+
+### The cheater's new weapon, and grinding
+
+Fiat-Shamir changes the attack. An interactive cheater gets one shot per challenge. A cheater facing a hash can retry: change a message slightly, rehash, and hope the new challenge is one of the few bad ones. If a challenge is bad with probability $\varepsilon$, each hash evaluation is one more ticket at odds $\varepsilon$.
+
+So leanVM requires every challenge to be bad with probability at most $2^{-125}$, and where the natural error is larger, it adds <dfn>grinding</dfn>: before the challenge, the prover must find a nonce such that the next permutation's output has $b$ zero bits in lane 2. That costs about $2^{b}$ permutations, once for an honest prover but again for each retry of a cheater, which divides the cheater's odds per hash by $2^b$. A message with error $N / 2^{128}$ grinds $\lceil \log_2 N \rceil - 3$ bits. Figure 37 shows the budget.
+
+<Figure id="fig-budget" n={37} label="Bars on a log scale of the error of each kind of challenge before and after grinding. All end at or below 2^-125." aspect={0.5} aspectNarrow={1.25} hint="Play, scrub, or step with ← →">
+  The soundness budget, one bar per kind of challenge, on a log scale. Solid bars: the error before grinding (for the opening, the largest the parameters allow). Dashed bars: the bits of proof of work. Every message ends at or below $2^{-125}$. The bus fingerprint is shown for a tree of $2^{24}$ leaves, which grinds 21 bits.
+</Figure>
+
+The result is 125 bits of security in the random-oracle model, with no unproven conjecture about codes: the opening's analysis stays inside the proven Johnson regime. Against a quantum attacker with oracle access, the usual square-root loss gives about 62 bits.
+
+</Section>
+
+<Section n={13} id="protocol" title="The whole proof, message by message">
+
+All the pieces are now on the table. Figure 38 plays the complete protocol in the order the verifier crate checks it. Every arrow is either data from the prover, drawn solid, or a challenge, drawn dashed, which after Fiat-Shamir the prover computes from the transcript. A pair of thin arrows marks a back-and-forth exchange.
+
+<Figure id="fig-protocol" n={38} label="A message ladder between prover and verifier, from setup to acceptance." aspect={0.86} aspectNarrow={2.2} hint="Play, scrub, or step with ← →">
+  One leanVM proof. Commit, then answer three questions about the committed data (bus balance, row constraints, Keccak), then prove every answer with one opening. The sections that built each step are in brackets.
+</Figure>
+
+Read top to bottom, the ladder is the map of Figure 2 made precise. Two details of the order matter. The commitment comes first and the out-of-domain sample comes right after it, so every challenge is drawn after the data it tests is fixed. And the batching challenge $\lambda$ of the opening is drawn in the same message as the ring-switching map, after every claim of the pool is known.
+
+</Section>
+
+<Section n={14} id="ethereum" title="What leanVM proves for Ethereum" fig="lvm-swaps">
+
+<Fragment slot="lead">
+
+Section 1 started from a problem: post-quantum signatures are big, and Ethereum has many of them. Three uses replace three elliptic-curve tools.
+
+</Fragment>
+
+<div class="ex-html">
+<table>
+<thead><tr><th>today</th><th>post-quantum</th><th>size</th><th>Keccak calls to verify</th></tr></thead>
+<tbody>
+<tr><td>BLS (consensus)</td><td>leanXMSS: two layers of XMSS, a stateful hash signature</td><td>2,404 B</td><td>186</td></tr>
+<tr><td>ECDSA (transactions)</td><td>leanSPHINCS: stateless, after SPHINCS+ / FIPS 205</td><td>7,740 B</td><td>515</td></tr>
+<tr><td>KZG (blob data)</td><td>LeanDA: Reed-Solomon encoding committed by Merkle roots</td><td>128 KiB / blob</td><td>n/a</td></tr>
+</tbody>
+</table>
+</div>
+
+One <dfn>guest program</dfn>, written in the zkDSL, does all three. It checks raw signatures, checks blob encodings, and verifies child proofs of itself. Its public input is a single 32-byte hash of the statement: the version IV, a digest of the sorted leanXMSS claims (public key, message), a digest of the leanSPHINCS claims, a digest of the data-availability claim, and one deferred evaluation claim explained below.
+
+### Recursion: proofs of proofs
+
+Since the leanVM verifier is a program, leanVM can prove that it ran. A node of a tree of provers takes some raw signatures and some child proofs, verifies the children inside the VM, and publishes one proof for the union of their claims. Figure 39 shows how claims flow up.
+
+<Figure id="fig-rec" n={39} label="A tree of proofs. Leaves check raw signatures; inner nodes verify two children each and publish the union of claims; the deferred bytecode claim is passed up and checked natively only at the root." aspect={0.56} aspectNarrow={1.35} hint="Play, scrub, or step with ← →">
+  Recursive aggregation. Each node verifies its children inside leanVM and publishes the claims they support. One costly check, an evaluation of the bytecode polynomial, is never done inside the VM: each node merges its children's pending evaluations into one and passes it up, and only the final verifier computes it, natively.
+</Figure>
+
+Two mechanisms keep a node honest. <b>Coverage:</b> every claim the node publishes must be supported by a raw signature it checked or by a verified child. The guest lays out one slot per published claim, plus extra slots for duplicates and for claims it chooses not to publish. Each supporting occurrence writes a distinct counter value into its slot; memory is write-once, so no slot is used twice, and the number of writes equals the number of slots, so none is left empty. <b>Deferral:</b> verifying a child needs one evaluation of the bytecode multilinear (23 variables for the current guest), which would cost more than the rest of the verification: it is the evaluation of the program that the verifier of Section 6 performs itself when it computes the bytecode tuples. The node instead carries the claim in its statement, merges its children's claims with a short sumcheck, and leaves the last one to the native verifier at the root.
+
+### Data availability: LeanDA
+
+A blob is $2^{13}$ elements of $\mathbb E$, 128 KiB. It is encoded at rate $1/2$ into $2^{14}$ symbols, cut into 128 cells of 2 KiB, so that any 64 cells recover it. Each blob's encoded row gets a Merkle tree over its cells, the 32 row roots get a tree of their own, and the commitment is the hash of that root with the number of real blobs. The prover must show every row is a real codeword. The test uses a property of these additive codes at rate $1/2$: the code is its own dual. A vector is a codeword exactly when it is orthogonal to every codeword.
+
+<Figure id="fig-da" n={40} label="In F16 on the points 0 to 3, the codeword w = (3, 6, 9, c) and the test vector v = (1, 6, f, 8) have inner product 0. Changing one symbol of w makes the inner product 9." aspect={0.46} aspectNarrow={1.1} hint="Play, scrub, or step with ← →">
+  The membership test in miniature, over $\mathbb F_{16}$ on the points $0$ to $3$ at rate $1/2$. The row $w$ holds the values of $3 + 5X$. The test vector $v$ holds the values of $1 + \lambda X$ for the random $\lambda = 7$, itself a codeword. Their inner product is $0$. A row that is not a codeword fails for all but a few $\lambda$.
+</Figure>
+
+In the real test, $v$ is the codeword $\prod_{j} (1 + \lambda^{2^j}\, \hat W_j(X))$, whose novel-basis coefficients are the powers $1, \lambda, \lambda^2, \dots$. It is built once as a product tree and checked against all 32 rows. A matrix with an invalid row passes with probability at most $(2^{13} - 1)/|\mathbb E| < 2^{-115}$, and a 10-bit grind on $\lambda$ brings each attempt to $2^{-125}$.
+
+### Real numbers
+
+The repository's benchmark, on an M4 Max laptop with the experimental prover:
+
+<div class="ex-html">
+<table>
+<thead><tr><th>workload</th><th>machine steps</th><th>prove</th><th>proof</th><th>verify</th></tr></thead>
+<tbody>
+<tr><td>1,400 leanXMSS signatures (rate 1/4)</td><td>1,147,761</td><td>0.89 s</td><td>209 KiB</td><td>4.5 ms</td></tr>
+<tr><td>500 leanSPHINCS signatures (rate 1/2)</td><td>2,757,351</td><td>0.99 s</td><td>294 KiB</td><td>5.3 ms</td></tr>
+<tr><td>32 blobs, LeanDA (rate 1/2)</td><td>2,602,234</td><td>0.64 s</td><td>290 KiB</td><td>5.5 ms</td></tr>
+<tr><td>2-to-1 recursion</td><td>431,087</td><td>0.15 s</td><td>271 KiB</td><td>6.9 ms</td></tr>
+<tr><td>Keccak GKR alone, $2^{20}$ permutations</td><td>n/a</td><td>1.26 s</td><td>281 KiB</td><td>2.7 ms</td></tr>
+</tbody>
+</table>
+</div>
+
+### Three verifiers
+
+The verification algorithm is written three times and must agree in all three: a Rust verifier with no dependencies and no unsafe code, which is what real users run; a Python verifier written for reading; and the recursive guest, which verifies inside leanVM. The specification of the two signature schemes comes with Lean 4 proofs of their security in the random-oracle model, and the guest program's correctness is being verified formally as well. leanVM is not yet production ready.
+
+</Section>
+
+<Section n={15} id="remember" title="What to remember">
+
+A leanVM run is a bytecode and a write-once memory. Every instruction only asserts a fact about memory, and hints let the prover supply the answers that assertions then check.
+
+The run is written as unordered tables, one row per instruction. It is correct exactly when every row satisfies its constraints and a bus of pushed and pulled tuples balances; counts in the exponent make every memory read honest.
+
+Both conditions become sums over rows. A random fingerprint and a grand product turn balance into one equality, GKR walks the product tree, and one batched sumcheck checks every table at a random point.
+
+All of it ends in claims about the committed data: one stacked vector, Reed-Solomon encoded with the additive NTT and committed by a Merkle root. An opening that folds with random lines proves every claim at once, which is what lets the challenges live in a 128-bit field.
+
+Keccak gets its own GKR, sixteen permutations per field product, and ring switching returns its bit claims to the same opening. Fiat-Shamir with grinding holds every challenge to $2^{-125}$.
+
+The same machine checks post-quantum signatures, blob encodings and its own proofs, which is how one proof of a few hundred kilobytes can stand for thousands of signatures.
+
+<Check q="Why can garbage written on a padding row neither forge nor hide a tuple on the bus?">
+
+The verifier defines a padding row's leaf with a public correction, so garbage on that row gives the leaf $1 - \pi(\Delta)$, in which $\beta$ has cancelled. Each side's product is a polynomial in $\beta$, and only the real tuples contribute factors that contain $\beta$. If the two sides are the same polynomial, those factors must match: the real tuples balance (Figure 22).
+
+</Check>
+
+<Check q="Why does leanVM fold with a random line a + bX instead of a single random number?">
+
+With one number, each bad position is repaired by exactly one challenge, so with $m$ bad positions the prover wins with probability up to $m/|\mathbb E|$, and $m$ can be close to $2^{30}$. With a line, the challenges that repair position $x$ form a line of slope $x$, which the prover does not choose; repairing two positions needs a crossing, with probability at most $m^2/|\mathbb E|^2$. That is what lets the challenges live in a 128-bit field (Figure 29).
+
+</Check>
+
+<Check q="In Fiat-Shamir, what does grinding buy, and what does it cost?">
+
+A cheater facing a hash can retry, and each hash evaluation is one more ticket at odds $\varepsilon$. Grinding makes the prover find a nonce so that the next permutation's output has $b$ zero bits in lane 2. That costs about $2^b$ permutations: once for an honest prover, but again for each retry of a cheater, which divides the cheater's odds per hash by $2^b$. It brings every challenge to $2^{-125}$ (Figure 37).
+
+</Check>
+
+<Check q="A recursive node never evaluates the bytecode polynomial inside the VM. Who does, and why is that safe?">
+
+The evaluation would cost more than the rest of the verification. Each node carries the pending evaluation claim in its statement, merges its children's claims into one with a short sumcheck, and passes it up. Only the final verifier, outside the VM, computes the last one natively (Figure 39).
+
+</Check>
+
+</Section>
+
+<FurtherReading>
+
+1. The leanVM specification, <code>doc/leanvm/main.tex</code> in [leanEthereum/leanVM](https://github.com/leanEthereum/leanVM) ([PDF](https://github.com/leanEthereum/leanVM/releases/download/doc-latest/leanVM.pdf)). Sections 2 to 10 and Annexes A to D define everything on this page; Annex B holds the full soundness proof of the opening.
+2. The leanXMSS and leanSPHINCS specifications, <code>doc/lean_xmss</code> and <code>doc/lean_sphincs</code>, with their Lean 4 security proofs in <code>formal/</code>.
+3. B. Diamond, J. Posen, [Succinct Arguments over Towers of Binary Fields](https://eprint.iacr.org/2023/1784) (2023), for the lookup protocol of Section 6, and [Polylogarithmic Proofs for Multilinears over Binary Towers](https://eprint.iacr.org/2024/504) (2024), for ring switching and the additive NTT in a proof system.
+4. Irreducible, [Multi-Multiset Matching (M3)](https://www.binius.xyz/basics/binius-v0/m3/): the table-and-bus model of Sections 5 and 6.
+5. C. Lund, L. Fortnow, H. Karloff, N. Nisan, Algebraic Methods for Interactive Proof Systems (JACM 1992): sumcheck. S. Goldwasser, Y. Kalai, G. Rothblum, Delegating Computation: Interactive Proofs for Muggles (STOC 2008): GKR. J. Thaler, [Proofs, Arguments, and Zero-Knowledge](https://people.cs.georgetown.edu/jthaler/ProofsArgsAndZK.html), chapters 3 and 4, for a textbook treatment of both.
+6. M. Blum, W. Evans, P. Gemmell, S. Kannan, M. Naor, Checking the Correctness of Memories (Algorithmica 1994): the counter idea of Figure 15.
+7. G. Arnon, A. Chiesa, G. Fenzi, E. Yogev, [WHIR](https://eprint.iacr.org/2024/1586) (2024), and A. Novakovic, G. Angeris, [Ligerito](https://eprint.iacr.org/2025/1187) (2025): the opening of Section 10. A. Chiesa, G. Weissenberg, E. Yogev, K. Z. Zheng, [Affine Combiners for Reed-Solomon Proximity Gaps](https://eprint.iacr.org/2026/2863) (2026): the affine fold of Figure 29 and its correlated-agreement bound.
+8. S.-J. Lin, W.-H. Chung, Y. S. Han, Novel Polynomial Basis and its Application to Reed-Solomon Erasure Codes (FOCS 2014): the basis and transform of Figure 26.
+9. L. Soukhanov, [Hashcaster 2](https://github.com/levs57/hashcaster2): the Keccak GKR of Section 11. I. Cascudo, R. Cramer, C. Xing, C. Yuan, Amortized Complexity of Information-Theoretically Secure MPC Revisited (Crypto 2018): reverse multiplication-friendly embeddings.
+10. L. Goldberg, S. Papini, M. Riabzev, [Cairo: a Turing-complete STARK-friendly CPU architecture](https://eprint.iacr.org/2021/1063) (2021): the frame-pointer machine leanVM's instruction set descends from.
+11. L. Meng, B. Wagner, G. Kadianakis, F. Risitano, [LeanDA: Design and Benchmark](https://ethresear.ch/t/leanda-design-and-benchmark/25642), and B. Wagner, [Formally Verified Security for PQ-DAS](https://ethresear.ch/t/formally-verified-security-for-pq-das-leanda/25746) (Ethereum Research, 2026).
+12. G. Bertoni, J. Daemen, M. Peeters, G. Van Assche, [The Keccak Reference 3.0](https://keccak.team/files/Keccak-reference-3.0.pdf), and Duplexing the Sponge (SAC 2011).
+
+</FurtherReading>

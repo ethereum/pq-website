@@ -1,0 +1,104 @@
+[
+  {
+    "id": "clients",
+    "order": 0,
+    "title": "Client developers",
+    "text": "Implement the executable specs, run the test vectors, and bring bandwidth and latency numbers to the core dev calls.",
+    "role": "clients",
+    "links": [
+      {
+        "label": "EthLib",
+        "url": "https://github.com/ethereum/EthLib"
+      },
+      {
+        "label": "ACD agendas",
+        "url": "https://github.com/ethereum/pm"
+      },
+      {
+        "label": "Forkcast",
+        "url": "https://forkcast.org/calls/acdc/191/"
+      }
+    ]
+  },
+  {
+    "id": "wallets",
+    "order": 1,
+    "title": "Wallet and multisig teams",
+    "text": "Prototype account migration on frame transactions now, so users can move to post-quantum signatures without a flag day.",
+    "role": "wallets",
+    "links": [
+      {
+        "label": "EIP-8141 Frames",
+        "url": "https://eips.ethereum.org/EIPS/eip-8141"
+      },
+      {
+        "label": "Accelerate or slim the forks?",
+        "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
+      }
+    ]
+  },
+  {
+    "id": "stakers",
+    "order": 2,
+    "title": "Stakers and staking pools",
+    "text": "Follow the validator signature change, and bring what it means for your keys, operations and hardware to the discussion on Hegotá's scope.",
+    "role": "stakers",
+    "links": [
+      {
+        "label": "Accelerate or slim the forks?",
+        "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
+      }
+    ]
+  },
+  {
+    "id": "rollups",
+    "order": 3,
+    "title": "Rollup teams",
+    "text": "Map where your proofs, bridges and contracts rely on today’s cryptography, and follow the work on post-quantum proving.",
+    "role": "rollups",
+    "links": [
+      {
+        "label": "leanVM",
+        "url": "https://github.com/leanEthereum/leanVM"
+      },
+      {
+        "label": "Forkcast",
+        "url": "https://forkcast.org/calls/acdc/191/"
+      }
+    ]
+  },
+  {
+    "id": "crypto",
+    "order": 4,
+    "title": "Cryptographers",
+    "text": "Review the hash-based signature scheme and the aggregation zkVM, and publish analysis where the parameters look thin.",
+    "role": "researchers",
+    "links": [
+      {
+        "label": "leanVM",
+        "url": "https://github.com/leanEthereum/leanVM"
+      },
+      {
+        "label": "PQ research hub",
+        "url": "https://pq.ethereum.org/"
+      }
+    ]
+  },
+  {
+    "id": "verify",
+    "order": 5,
+    "title": "Auditors and formal verification engineers",
+    "text": "Prove the specs and clients correct, and report reproducible security findings.",
+    "role": "auditors",
+    "links": [
+      {
+        "label": "Verified zkEVM",
+        "url": "https://verified-zkevm.org/"
+      },
+      {
+        "label": "The triage is the product",
+        "url": "https://blog.ethereum.org/2026/07/09/triage-is-the-product"
+      }
+    ]
+  }
+]

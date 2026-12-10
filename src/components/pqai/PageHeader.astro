@@ -1,0 +1,50 @@
+---
+// Opens every page except the homepage, in the hero's layout at a smaller size: full-bleed,
+// left-aligned with the hero's gutters (20px, 48px from 1024px), the title and the statement in the
+// left seven columns. Copy comes from the `headers` collection. No label above the title. Behind the
+// right of it, out to the screen's edge: a field of hash bits (HashField), half the header's width
+// from 1024px and narrower below, where the statement is set narrower to end before the bits. The
+// header itself is full-bleed for that; its content is in the wrap.
+import { getEntry } from 'astro:content';
+import HashField from './HashField.astro';
+// `compact` (utility pages: /library/, /events/, /faq/, /videos/): about 40% less vertical padding.
+// Content pages keep the full header.
+// `tall` (the plan): about twice the header's height, with the title a step larger and room
+// for something more than text, which goes in the `wide` slot, across the header's full width under
+// the title and the statement.
+interface Props { page: string; compact?: boolean; tall?: boolean }
+const entry = await getEntry('headers', Astro.props.page);
+if (!entry) throw new Error(`No header for page "${Astro.props.page}" in src/content/pqai/headers.json`);
+const { title, statement } = entry.data;
+const compact = Astro.props.compact ?? false;
+const tall = Astro.props.tall ?? false;
+// A hyphenated word ("post-quantum") stays on one line.
+const words = title.split(' ');
+---
+<header class:list={['page-hero relative overflow-hidden', { 'page-hero-tall': tall }]} data-hide-side>
+  <HashField />
+  <div class:list={['wrap relative', tall ? 'pt-16 md:pt-24 lg:pt-32 pb-16 md:pb-24 lg:pb-32' : compact ? 'pt-7 md:pt-10 lg:pt-12 pb-7 md:pb-10 lg:pb-12' : 'pt-12 md:pt-16 lg:pt-20 pb-12 md:pb-16 lg:pb-20']}>
+    <div class="grid grid-cols-12 gap-x-8 gap-y-8 fade-in">
+      <div class="page-hero-col col-span-12 lg:col-span-7 min-w-0">
+        <h1 class="page-hero-title font-serif leading-[1.02] tracking-[-0.02em] mb-6">{words.map((w, i) => <>{i > 0 && ' '}{w.includes('-') ? <span class="whitespace-nowrap">{w}</span> : w}</>)}</h1>
+        <p class="page-hero-text font-body text-body measure">{statement}</p>
+        <slot />
+      </div>
+    </div>
+    <slot name="wide" />
+  </div>
+</header>
+<hr />
+
+<style>
+  /* Two steps down from the homepage hero title: the titles run to several words. */
+  .page-hero-title { font-size: clamp(34px, calc(27.31px + 1.7143vw), 52px); text-wrap: balance; }
+  /* The tall header: the title a step larger. */
+  .page-hero-tall .page-hero-title { font-size: var(--fs-h1); }
+  /* From 1024px the statement is set narrower, so it ends before the hash bits begin (the screen's middle). */
+  @media (min-width: 1024px) { .page-hero-text { max-width: 44ch; } }
+  /* Below 1024px the bits are behind the header's right edge (36% of its width on a phone, 44% from
+     640px): everything under the title stops short of where they thicken. */
+  @media (max-width: 1023px) { .page-hero-col > :global(:not(h1)) { max-width: 60%; } }
+  @media (max-width: 639px) { .page-hero-col > :global(:not(h1)) { max-width: 72%; } }
+</style>

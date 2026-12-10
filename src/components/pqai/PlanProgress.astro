@@ -1,0 +1,103 @@
+---
+// The plan page's hero: progress towards the target as one bar, from today on. Under the bar, in
+// a row of cards of one width, a card to each thing, each on a short dashed line over its middle: the latest thing
+// done (NOW, set here), the next milestone (the timeline review; its card links to the updates),
+// what is expected after it (AHEAD, set here) and the target, on the dark purple of the banner on
+// /for-you/. The forks are not named, as on the homepage. The bar is filled as far as today, which
+// stands half-way between the latest thing done and the next milestone, with "Today" over it.
+// The cards are in order and say nothing about how far apart things are.
+// Below 1024px the bar stands upright down the left edge, a row to a card, with "Today" a row of
+// its own after the first.
+import { ordered } from '../../lib/pqai';
+
+/** The latest thing done: where the bar starts. As on the homepage's bar (HomeProgress, RECENT). */
+const NOW = { when: 'Dec 2026', label: 'Three PQ devnets launched' };
+/** Expected after the next milestone, before the target. As on the homepage's bar (HomeProgress, AHEAD). */
+const AHEAD = [{ when: 'Q1 2027', label: 'First PQAI protocol upgrade' }];
+
+const dates = await ordered('dates');
+const review = dates.find((d) => d.id === 'date-5')?.data.hero;
+const target = dates.find((d) => d.data.state === 'Target')?.data.hero;
+if (!review || !target) throw new Error('dates.json: the plan hero needs the timeline review (date-5) and the Target, each with a `hero` field');
+/** What the target is, in words. As on the homepage's bar (HomeProgress, TARGET_LABEL). */
+const TARGET_LABEL = 'Ethereum is post-quantum';
+---
+<div class="pp fade-in">
+  <div class="pp-track" aria-hidden="true"><div class="pp-fill"></div></div>
+  <ol class="pp-list list-none">
+    <li class="pp-item pp-done">
+      <div class="pp-card"><span class="pq-label">{NOW.when}</span><span class="pp-name">{NOW.label}</span></div>
+    </li>
+    <li class="pp-now pq-label">Today</li>
+    <li class="pp-item">
+      <a class="pp-card pp-link" href="/updates/"><span class="pq-label">{review.when}</span><span class="pp-name">{review.label}</span></a>
+    </li>
+    {AHEAD.map((d) => (
+      <li class="pp-item"><div class="pp-card"><span class="pq-label">{d.when}</span><span class="pp-name">{d.label}</span></div></li>
+    ))}
+    <li class="pp-item pp-target">
+      <div class="pp-card"><span class="pq-label">Target: {target.when}</span><span class="pp-name">{TARGET_LABEL}</span></div>
+    </li>
+  </ol>
+</div>
+
+<style>
+  .pp { --gap: 12px; --along: to bottom; --cells: repeating-linear-gradient(var(--along), #000 0 6px, transparent 6px 8px); --rest: color-mix(in srgb, var(--text) 20%, var(--bg)); position: relative; margin-top: 40px; }
+  .pp p { margin: 0; max-width: none; }
+  .pp-list { display: grid; margin: 0; padding: 0 0 0 28px; }
+
+  /* A card: its date (or "Target") as a label, then its name in the display face. Filled: the
+     hash bits move behind the header. */
+  .pp-item, .pp-now { position: relative; padding: 6px 0; }
+  .pp-item { display: flex; min-width: 0; }
+  .pp-card { display: grid; gap: 6px; align-content: start; justify-items: start; min-width: 0; }
+  .pp-card { flex: 1; padding: 12px 14px 14px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+  .pp-card .pq-label { color: var(--text-secondary); }
+  .pp-name { font-family: 'Figtree', system-ui, sans-serif; font-size: 20px; line-height: 1.15; font-weight: 900; letter-spacing: -0.015em; text-wrap: balance; }
+  .pp-link:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+  .pp-link { transition: border-color 150ms ease-out; }
+  @media (hover: hover) and (pointer: fine) { .pp-link:hover { border-color: var(--text-secondary); } }
+  /* The target: the dark purple of the banner on /for-you/, its label in a light grey-purple. */
+  .pp-target .pp-card { background: color-mix(in srgb, var(--purple-950) 50%, black); border-color: color-mix(in srgb, white 10%, transparent); color: var(--purple-50); }
+  .pp-target .pq-label { color: var(--purple-200); }
+  .pp-now { padding: 10px 0; color: var(--purple-200); }
+
+  /* Below 1024px: upright. Every row carries its own stretch of the bar down the left edge (cells
+     6px and 2px apart, like the hash bits): in the accent for what is done, grey for what is not,
+     and half and half beside "Today", where the bright line stands. A short dashed line joins each
+     card to the bar. */
+  .pp-track { display: none; }
+  :is(.pp-item, .pp-now)::after { content: ''; position: absolute; left: -28px; top: 0; bottom: 0; width: 8px; background: var(--rest); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
+  .pp-done::after { background: var(--accent); }
+  .pp-now::after { background: linear-gradient(var(--along), var(--accent) 50%, var(--rest) 50%); }
+  .pp-item::before { content: ''; position: absolute; left: -15px; top: 28px; width: 9px; height: 0; border-top: 1px dashed var(--text-secondary); }
+  .pp-now::before { content: ''; position: absolute; z-index: 1; left: -32px; top: 50%; width: 16px; height: 2px; background: var(--purple-200); box-shadow: 0 0 12px 2px var(--accent); animation: pp-head 2.4s ease-in-out infinite alternate; }
+  @keyframes pp-head { from { opacity: 0.55; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .pp-now::before, .pp-fill::after { animation: none; } }
+
+  /* Still below 1024px: the target ends the bar: nothing under it, and its dashed line is beside
+     its last line, at the bar's foot. */
+  @media (max-width: 1023px) { .pp-target { padding-bottom: 0; } .pp-target::before { top: auto; bottom: 26px; } }
+
+  /* From 1024px: the bar lies across the width, filled as far as today (half-way between the first
+     two cards' lines), with the bright line where the fill ends and "Today" over it. The cards
+     are in a row under it from the left, each of one fixed width (--w: there is room for more) and
+     all one height; the target is at the far end, ranged right; each on a dashed line 8px in from its left edge, with 8px above it (to the
+     bar) and below it (to the card). */
+  @media (min-width: 1024px) {
+    .pp { --along: to right; --w: 224px; --today: calc(8px + (var(--w) + var(--gap)) / 2); margin-top: 56px; padding-top: 28px; }
+    .pp-track { display: block; position: relative; height: 16px; }
+    .pp-track::before { content: ''; position: absolute; inset: 0; background: var(--rest); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
+    .pp-fill { position: relative; width: var(--today); height: 100%; }
+    .pp-fill::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--along), var(--purple-600), var(--accent) 70%, var(--purple-300)); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
+    .pp-fill::after { content: ''; position: absolute; right: -1px; top: -5px; bottom: -5px; width: 2px; background: var(--purple-200); box-shadow: 0 0 12px 2px var(--accent); animation: pp-head 2.4s ease-in-out infinite alternate; }
+    .pp-list { display: flex; gap: var(--gap); padding: 0; }
+    .pp-item { flex: none; width: var(--w); padding: 32px 0 0; }
+    .pp-target { margin-left: auto; }
+    :is(.pp-item, .pp-now)::after, .pp-now::before { content: none; }
+    .pp-item::before { left: 8px; top: 8px; width: 0; height: 16px; border-top: 0; border-left: 1px dashed var(--text-secondary); }
+    .pp-target::before { left: auto; right: 8px; }
+    .pp-target .pp-card { justify-items: end; text-align: right; }
+    .pp-now { position: absolute; left: var(--today); top: 0; padding: 0; translate: -50% 0; white-space: nowrap; }
+  }
+</style>

@@ -1,0 +1,222 @@
+---
+// The homepage timeline: milestones only, on one line with two scales joined at today.
+//   So far (left, about 55%): from the first milestone to today, to scale.
+//   Ahead (right, about 45%): the dated milestones still to come, then a dotted undated stretch with the
+//   target (H1 2027) at its end.
+// The milestones are the dates.json entries with a `hero` field. Calls (ACDE, ACDC, PQTS) and client
+// deadlines are not on it: they are on /roadmap/ ("What is scheduled next") and /events/.
+// "Today" is placed in the browser on load (the build's date is the fallback), and the "So far" points
+// are rescaled to it. The footer's "Last updated" stays the research date.
+// Labels alternate above and below the line; a small script moves a label to another row if it would
+// touch its neighbor. Below 1024px, or when labels would still touch, the same data is a vertical list.
+import ClaimMark from './ClaimMark.astro';
+import { ordered, fmtDate, BUILD_TODAY } from '../../lib/pqai';
+import { ETH_LINE } from '../../lib/glyphs';
+
+const today = BUILD_TODAY;
+const dates = await ordered('dates');
+
+type Point = { date: string; when: string; label: string; claim: string };
+const milestones: (Point & { end: boolean })[] = dates
+  .filter((d) => d.data.hero)
+  .map((d) => ({ date: d.data.hero!.date, when: d.data.hero!.when, label: d.data.hero!.label, claim: d.data.hero!.claim ?? d.data.claim, end: d.data.state === 'Target' || d.data.state === 'Deadline' }))
+  .sort((a, b) => a.date.localeCompare(b.date));
+const ends = milestones.filter((m) => m.end);
+const past = milestones.filter((m) => !m.end && m.date <= today);
+const ahead = milestones.filter((m) => !m.end && m.date > today);
+// The end of the line: the last of the Target and Deadline dates; any earlier one sits on the undated stretch.
+const target = ends[ends.length - 1];
+const onUndated = ends.slice(0, -1);
+
+// Positions, in % of the line's width.
+const SPLIT = 55;
+const t0 = Date.parse(past[0].date);
+const xPast = (d: string) => ((Date.parse(d) - t0) / Math.max(1, Date.parse(today) - t0)) * SPLIT;
+const A0 = SPLIT + 4.5;
+const A1 = 70;
+const xAhead = (i: number) => (ahead.length > 1 ? A0 + (i * (A1 - A0)) / (ahead.length - 1) : A0);
+const UNDATED = [(ahead.length ? xAhead(ahead.length - 1) : A0) + 12, 97];
+// Points on the undated stretch (the H1 2027 target), evenly between its middle and its end.
+const xOn = (i: number) => 91 + (i * 4) / Math.max(1, onUndated.length);
+const todayLabel = `Today, ${fmtDate(today)}`;
+
+type Label = { x: number; date: string; text: string; align: 'start' | 'end'; pin: boolean; d?: string; today?: boolean };
+const labels: Label[] = [
+  ...past.map((p) => ({ x: xPast(p.date), date: p.when, text: p.label, align: 'start' as const, pin: true, d: p.date })),
+  { x: SPLIT, date: todayLabel, text: '', align: 'start', pin: false, today: true },
+  ...ahead.map((a, i) => ({ x: xAhead(i), date: a.when, text: a.label, align: 'start' as const, pin: true })),
+  ...onUndated.map((t, i) => ({ x: xOn(i), date: t.when, text: t.label, align: 'end' as const, pin: true })),
+  { x: 100, date: target.when, text: target.label, align: 'end', pin: true },
+];
+
+const ariaLabel = [
+  `Timeline of milestones. So far, to scale from ${fmtDate(past[0].date)} to today:`,
+  past.map((p) => `${p.when}, ${p.label}`).join('; ') + '.',
+  'Ahead:',
+  [...ahead, ...onUndated].map((a) => `${a.when}, ${a.label}`).join('; ') + ',',
+  `then undated forks and gates, ending at ${target.when}, ${target.label}.`,
+].join(' ');
+---
+
+<div class="tl pq-draw" role="img" aria-label={ariaLabel} data-tl data-t0={past[0].date} data-split={SPLIT}>
+  <span class="tl-head" style="left:0">So far</span>
+  <span class="tl-head" style={`left:${A0 - 1.5}%`}>Ahead</span>
+  <div class="tl-seg past" style={`left:0;width:${SPLIT}%`}></div>
+  <div class="tl-seg near" style={`left:${SPLIT + 1.8}%;width:${UNDATED[0] - SPLIT - 1.8}%`}></div>
+  <div class="tl-seg undated" style={`left:${UNDATED[0]}%;width:${UNDATED[1] - UNDATED[0]}%`}></div>
+  <span class="tl-today" style={`left:${SPLIT}%`}></span>
+  <span class="tl-break" style={`left:calc(${SPLIT}% + 10px)`} aria-hidden="true">//</span>
+  {past.map((p) => <span class="tl-mk" data-d={p.date} style={`left:${xPast(p.date)}%`}><ClaimMark claim={p.claim} /></span>)}
+  {ahead.map((a, i) => <span class="tl-mk" style={`left:${xAhead(i)}%`}><ClaimMark claim={a.claim} /></span>)}
+  {onUndated.map((t, i) => <span class="tl-mk" style={`left:${xOn(i)}%`}><ClaimMark claim={t.claim} /></span>)}
+  <span class="tl-mk eth" style="left:100%"><svg viewBox="0 0 256 417" aria-hidden="true" set:html={ETH_LINE} /></span>
+  {labels.map((l, i) => (
+    <>
+      {l.pin && <span class="tl-pin" data-pin={i} data-d={l.d} style={`left:${l.x}%`}></span>}
+      <span class:list={['tl-lab', `al-${l.align}`, i % 2 ? 'b1' : 'a1']} data-lab={i} data-x={l.x} data-d={l.d} data-align={l.align} data-milestone={l.today ? 'today' : l.date} style={`left:${l.x}%`}>
+        {l.date && <b data-today={l.today ? '' : undefined}>{l.date}</b>}{l.text}
+      </span>
+    </>
+  ))}
+</div>
+
+<div class="tl-list" aria-hidden="true">
+  <div>
+    <p class="tl-list-h">So far</p>
+    <ul>
+      {past.map((p) => <li data-milestone={p.when}><ClaimMark claim={p.claim} /><span><b>{p.when}</b> {p.label}</span></li>)}
+      <li class="now" data-milestone="today"><span class="dot"></span><span><b data-today>{todayLabel}</b></span></li>
+    </ul>
+  </div>
+  <div>
+    <p class="tl-list-h">Ahead</p>
+    <ul>
+      {ahead.map((a) => <li data-milestone={a.when}><ClaimMark claim={a.claim} /><span><b>{a.when}</b> {a.label}</span></li>)}
+      {onUndated.map((t) => <li data-milestone={t.when}><ClaimMark claim={t.claim} /><span><b>{t.when}</b> {t.label}</span></li>)}
+      <li data-milestone={target.when}><svg class="eth-sm" viewBox="0 0 256 417" aria-hidden="true" set:html={ETH_LINE} /><span><b>{target.when}</b> {target.label}</span></li>
+    </ul>
+  </div>
+</div>
+
+<style>
+  /* The line sits at 50% of a fixed-height band; label rows: a1/b1 next to the line, a2/b2 further out. */
+  .tl { --line: 168px; --row: 56px; position: relative; height: 320px; margin-top: 24px; text-align: left; }
+  .tl-head { position: absolute; top: 0; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); }
+  .tl-seg { position: absolute; top: var(--line); }
+  .tl-seg.past { height: 2px; margin-top: -1px; background: var(--text); transform-origin: left; animation: tl-grow 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+  .tl-seg.near { height: 1px; background: repeating-linear-gradient(90deg, var(--text) 0 6px, transparent 6px 11px); animation: tl-fade 0.4s 0.8s both; }
+  .tl-seg.undated { height: 1px; background: repeating-linear-gradient(90deg, var(--text) 0 1.5px, transparent 1.5px 6px); animation: tl-fade 0.4s 1s both; }
+  .tl-today { position: absolute; top: calc(var(--line) - 18px); height: 36px; border-left: 1px solid var(--text); animation: tl-fade 0.3s 0.8s both; }
+  .tl-break { position: absolute; top: var(--line); transform: translate(-50%, -52%); padding: 0 3px; background: var(--bg); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-data); letter-spacing: -0.1em; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+  .tl-mk { position: absolute; top: var(--line); transform: translate(-50%, -50%); display: grid; place-items: center; width: 16px; height: 16px; background: var(--bg); animation: tl-pop 0.35s 0.6s both; }
+  .tl-mk :global(svg) { width: 12px; height: 12px; }
+  .tl-mk.eth { width: 18px; height: 30px; transform: translate(-100%, -50%); }
+  .tl-mk.eth svg { width: 18px; height: 30px; }
+  .tl-pin { position: absolute; border-left: 1px solid var(--text-secondary); opacity: 0.6; top: calc(var(--line) - 22px); height: 14px; }
+  .tl-lab { position: absolute; white-space: nowrap; font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-secondary); }
+  .tl-lab b { display: block; font-family: 'JetBrains Mono', 'Courier New', monospace; font-weight: 500; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text); margin-bottom: 1px; }
+  .tl-lab.al-start { transform: translateX(-6px); }
+  .tl-lab.al-end { transform: translateX(-100%); text-align: right; }
+  .tl-lab.a1 { bottom: calc(100% - var(--line) + 24px); }
+  .tl-lab.a2 { bottom: calc(100% - var(--line) + 24px + var(--row)); }
+  .tl-lab.b1 { top: calc(var(--line) + 24px); }
+  .tl-lab.b2 { top: calc(var(--line) + 24px + var(--row)); }
+  .tl-list { display: none; }
+  .tl-list-h { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); margin: 0 0 8px; }
+  .tl-list ul { list-style: none; display: grid; gap: 8px; margin: 0 0 20px; }
+  .tl-list li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-secondary); }
+  .tl-list li b { color: var(--text); font-weight: 600; }
+  .tl-list :global(svg) { width: 12px; height: 12px; margin-top: 5px; }
+  .tl-list .eth-sm { width: 12px; height: 19px; margin-top: 2px; }
+  .tl-list .dot { width: 1px; height: 16px; margin: 2px 0 0 6px; border-left: 1px solid var(--text); }
+  @keyframes tl-grow { from { transform: scaleX(0); } }
+  @keyframes tl-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } }
+  @keyframes tl-fade { from { opacity: 0; } }
+  @media (max-width: 1023px) {
+    .tl { display: none; }
+    .tl-list { display: block; margin-top: 28px; }
+  }
+  /* Labels that would still touch: the list takes over at this width (the script sets .crowded). */
+  .tl.crowded { display: none; }
+  .tl.crowded + .tl-list { display: block; margin-top: 28px; }
+  @media (prefers-reduced-motion: reduce) {
+    .tl-seg, .tl-mk, .tl-today { animation: none; }
+  }
+</style>
+
+<script>
+  // Place labels so none overlap: walk them left to right and give each the first row, in the order
+  // natural side, other side, natural side further out, other side further out, whose last label ends
+  // before this one starts. Pins stretch from the line to the label.
+  // Then check every pair of label boxes. If any two still
+  // touch, or a label has no free row, the timeline gives way to the vertical list at this width
+  // (.crowded); below 1024px the list always shows.
+  const GAP = 14;
+  const hit = (a: DOMRect, b: DOMRect) => a.left < b.right + 4 && b.left < a.right + 4 && a.top < b.bottom + 2 && b.top < a.bottom + 2;
+  function place(tl: HTMLElement, list: HTMLElement | null) {
+    tl.classList.remove('crowded');
+    const W = tl.clientWidth;
+    if (!W) { list?.setAttribute('aria-hidden', 'false'); return; }
+    const labs = [...tl.querySelectorAll<HTMLElement>('[data-lab]')];
+    // Each row keeps the spans its labels take. A label taller than one row (a state line under it)
+    // also takes the outer row on its side, over the same span.
+    const spans: Record<string, [number, number][]> = { a1: [], b1: [], a2: [], b2: [] };
+    const rowH = parseFloat(getComputedStyle(tl).getPropertyValue('--row'));
+    const free = (r: string, l: number, rt: number) => spans[r].every(([s0, s1]) => rt + GAP <= s0 || s1 + GAP <= l);
+    const needs = (r: string, h: number) => (h > rowH - 6 && r.endsWith('1') ? [r, r[0] + '2'] : [r]);
+    let full = false;
+    labs.forEach((el, i) => {
+      el.classList.remove('a1', 'a2', 'b1', 'b2');
+      el.classList.add(i % 2 ? 'b1' : 'a1');
+      const w = el.offsetWidth, hgt = el.offsetHeight;
+      const x = (Number(el.dataset.x) / 100) * W;
+      const al = el.dataset.align;
+      const left = al === 'end' ? x - w : al === 'center' ? x - w / 2 : x - 6;
+      const order = i % 2 ? ['b1', 'a1', 'b2', 'a2'] : ['a1', 'b1', 'a2', 'b2'];
+      let row = order.find((r) => needs(r, hgt).every((q) => free(q, left, left + w)));
+      if (!row) { full = true; row = order[0]; }
+      needs(row, hgt).forEach((q) => spans[q].push([left, left + w]));
+      el.classList.remove('a1', 'a2', 'b1', 'b2');
+      el.classList.add(row);
+      const pin = tl.querySelector<HTMLElement>(`[data-pin="${el.dataset.lab}"]`);
+      if (pin) {
+        const line = parseFloat(getComputedStyle(tl).getPropertyValue('--line'));
+        const rowH = parseFloat(getComputedStyle(tl).getPropertyValue('--row'));
+        const reach = 22 + (row.endsWith('2') ? rowH : 0);
+        pin.style.top = row.startsWith('a') ? `${line - reach}px` : `${line + 9}px`;
+        pin.style.height = `${reach - 9}px`;
+      }
+    });
+    // Box check: rows can still touch when a label wraps to more lines than its row allows.
+    const boxes = labs.map((el) => el.getBoundingClientRect());
+    const clash = full || boxes.some((a, i) => boxes.some((b, k) => k > i && hit(a, b)));
+    tl.classList.toggle('crowded', clash);
+    list?.setAttribute('aria-hidden', String(!clash && getComputedStyle(tl).display !== 'none'));
+  }
+  // Today, from the browser's clock: the label, and the "So far" points rescaled from the first
+  // milestone to it. The build placed them for the build's date.
+  function today(tl: HTMLElement, list: HTMLElement | null) {
+    const now = Date.now();
+    const iso = new Date(now).toISOString().slice(0, 10);
+    const text = `Today, ${new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
+    [tl, list].forEach((root) => root?.querySelectorAll<HTMLElement>('[data-today]').forEach((b) => { b.textContent = text; }));
+    const t0 = Date.parse(tl.dataset.t0 ?? '');
+    const split = Number(tl.dataset.split);
+    const tNow = Date.parse(iso);
+    if (!(tNow > t0)) return;
+    tl.querySelectorAll<HTMLElement>('[data-d]').forEach((el) => {
+      const x = Math.min(split, ((Date.parse(el.dataset.d!) - t0) / (tNow - t0)) * split);
+      el.style.left = `${x}%`;
+      if (el.dataset.x) el.dataset.x = String(x);
+    });
+  }
+  document.querySelectorAll<HTMLElement>('[data-tl]').forEach((tl) => {
+    const list = tl.nextElementSibling?.classList.contains('tl-list') ? (tl.nextElementSibling as HTMLElement) : null;
+    today(tl, list);
+    const run = () => place(tl, list);
+    run();
+    document.fonts?.ready.then(run);
+    // Watch the parent: a crowded timeline is hidden, so it cannot report its own width.
+    new ResizeObserver(run).observe(tl.parentElement ?? tl);
+  });
+</script>

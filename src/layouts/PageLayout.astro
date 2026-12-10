@@ -8,26 +8,21 @@ interface Props {
   description?: string;
   activeNav?: string;
   showSideNav?: boolean;
+  noindex?: boolean;
 }
 
-const { title, description, activeNav, showSideNav = false } = Astro.props;
+const { title, description, activeNav, showSideNav = false, noindex = false } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} noindex={noindex}>
   <Nav activeNav={activeNav} />
-  <slot />
+  <main id="main-content">
+    <slot />
+  </main>
   <hr />
   <Footer />
   <script>
-    const elements = document.querySelectorAll('.fade-in');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-    elements.forEach(el => observer.observe(el));
+    import { initFade } from '../lib/fade';
+    initFade();
   </script>
 </BaseLayout>

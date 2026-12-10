@@ -1,0 +1,39 @@
+---
+// Attributed positions in the open debate, sorted by date. Each: its title, "by" and who holds it,
+// with its date beside, the text, then its links.
+import BriefChip from './BriefChip.astro';
+import { pqai, ordered } from '../../lib/pqai';
+import { icon } from '../../lib/icons';
+const { R } = await pqai();
+const positions = (await ordered('positions')).sort((a, b) => parseInt(a.data.when) - parseInt(b.data.when));
+---
+<ol class="list-none border-t border-text">
+  {positions.map((p) => {
+    const r = R[p.data.ref];
+    return (
+      <li class="py-7 border-b border-line fade-in">
+        <div>
+ <h3 class="font-serif text-h3">{p.data.head}</h3>
+ <p class="pos-by font-body text-body"><span><span class="text-text-secondary">by</span> {p.data.who}</span><span class="pos-when text-text-secondary">{p.data.when} 2026</span></p>
+ <p class="pos-text font-body text-body text-text-secondary">{p.data.text}</p>
+          <div class="mt-4 flex flex-wrap gap-4 items-center">
+ <a href={r.url} target="_blank" rel="noopener" class="pq-link"><span>Read the source</span><Fragment set:html={icon('arrow-up-right', { size: 16, class: 'pos-go' })} /></a>
+            <BriefChip id={p.data.ref} label="Open brief" />
+            {p.data.also.map((id) => <BriefChip id={id} />)}
+          </div>
+        </div>
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  .pq-link :global(.pos-go) { flex: none; margin-left: 6px; }
+  /* An entry: its title, who it is by under that with its date beside, the text, then its links.
+     (The site's paragraph spacing is !important, so these are too.) */
+  ol li p { max-width: 65ch; }
+  ol li p.pos-by { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin: 6px 0 0 !important; }
+  /* The date, in the same face, after a light grey rule. */
+  .pos-when { padding-left: 12px; border-left: 1px solid color-mix(in srgb, var(--text) 30%, transparent); line-height: 1.1; }
+  ol li p.pos-text { margin: 12px 0 0 !important; }
+</style>

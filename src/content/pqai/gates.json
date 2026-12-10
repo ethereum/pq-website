@@ -1,0 +1,136 @@
+[
+  {
+    "id": "g1",
+    "n": 1,
+    "track": "consensus",
+    "title": "Prove the network can carry it",
+    "show": "Benchmark aggregation with execution running alongside on representative hardware, then on a geographically distributed devnet.",
+    "deps": [],
+    "refs": [
+      "eip8292",
+      "leanvm",
+      "shadow",
+      "pqai0"
+    ]
+  },
+  {
+    "id": "g2",
+    "n": 2,
+    "track": "consensus",
+    "title": "Choose the consensus path",
+    "show": "Compare post-quantum (PQ) Gasper and PQ decoupled consensus on latency, bandwidth, non-finality behavior, migration complexity and validator hardware.",
+    "deps": [
+      "g1"
+    ],
+    "refs": [
+      "pqcl1",
+      "pqcl2",
+      "acdc191"
+    ]
+  },
+  {
+    "id": "g3",
+    "n": 3,
+    "track": "consensus",
+    "title": "Make registration compatible",
+    "show": "Registration contracts and schemas must match the chosen signature direction before operators register at scale. Registering does not activate anything.",
+    "deps": [
+      "g2"
+    ],
+    "refs": [
+      "eip8483",
+      "eip8450",
+      "pqai0"
+    ]
+  },
+  {
+    "id": "g4",
+    "n": 4,
+    "track": "consensus",
+    "title": "Protect the operators",
+    "show": "Home staking, remote signers, hardware wallets, stateful-key recovery, exits, withdrawals and client diversity all have to survive the switch.",
+    "deps": [
+      "g1",
+      "g3"
+    ],
+    "refs": [
+      "eip8310"
+    ]
+  },
+  {
+    "id": "g5",
+    "n": 5,
+    "track": "data",
+    "title": "Carry PQ data and signatures at scale",
+    "show": "Prototype PQ data availability and in-mempool aggregation, and measure proof generation, bandwidth and verifier cost.",
+    "deps": [
+      "g1"
+    ],
+    "refs": [
+      "eip8479",
+      "eip8288"
+    ]
+  },
+  {
+    "id": "g6",
+    "n": 6,
+    "track": "shared",
+    "title": "Decide Hegotá's scope",
+    "show": "Confirm FOCIL's removal, then quantify proof bandwidth and the hardening burden each remaining feature adds against the chosen PQ design.",
+    "deps": [],
+    "refs": [
+      "debate-focil",
+      "eip7805",
+      "eip8497",
+      "neuder",
+      "acde249",
+      "acde250",
+      "pqai0"
+    ]
+  },
+  {
+    "id": "g7",
+    "n": 7,
+    "track": "accounts",
+    "title": "Stabilize account primitives",
+    "show": "Freeze Frames, legacy-key retirement, signature verification, aggregation compatibility and mempool validation limits.",
+    "deps": [
+      "g6"
+    ],
+    "refs": [
+      "frames8",
+      "eip8141",
+      "eip8298",
+      "eip8151"
+    ]
+  },
+  {
+    "id": "g8",
+    "n": 8,
+    "track": "accounts",
+    "title": "Open the account escape route",
+    "show": "A user can move an existing account to a PQ scheme and close both transaction-level and contract-level Elliptic Curve Digital Signature Algorithm (ECDSA) paths.",
+    "deps": [
+      "g7"
+    ],
+    "refs": [
+      "eip8298",
+      "eip8151",
+      "eip7702"
+    ]
+  },
+  {
+    "id": "g9",
+    "n": 9,
+    "track": "accounts",
+    "title": "Bring everyone through",
+    "show": "Wallets, users, custodians, applications, rollups and bridges actually migrate. No protocol date guarantees this step.",
+    "deps": [
+      "g5",
+      "g8"
+    ],
+    "refs": [
+      "pqhub"
+    ]
+  }
+]

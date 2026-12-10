@@ -1,0 +1,77 @@
+---
+// Explainers index (/learn/): one row per explainer with its figure, what you need first and reading time.
+// A rest route so the page can be left out of the build: it is built only while EXPLAINERS_ENABLED
+// (src/config/explainers.ts); the explainers stay hidden until the EF blog announces them.
+import { EXPLAINERS_ENABLED } from '../../config/explainers';
+export function getStaticPaths() {
+  return EXPLAINERS_ENABLED ? [{ params: { index: undefined } }] : [];
+}
+import { getCollection } from 'astro:content';
+import MissionLayout from '../../layouts/MissionLayout.astro';
+import PageHeader from '../../components/pqai/PageHeader.astro';
+import EndNote from '../../components/pqai/EndNote.astro';
+import IsoFigure from '../../components/iso/IsoFigure.astro';
+
+const explainers = (await getCollection('explainers')).sort((a, b) => a.data.order - b.data.order);
+// Announced but not yet written. Shown as "Coming", with no link.
+const COMING = [
+  {
+    id: 'hash-based-signatures',
+    title: 'Hash-based signatures: leanPCS, SPHINCS and XMSS',
+    statement: 'How a signature can rest on nothing but a hash function, and why that survives a quantum computer.',
+    need: 'What a hash function is.',
+    figure: 'tree' as const,
+  },
+];
+---
+
+<MissionLayout
+  title="Explainers | PQAI27 | pq.ethereum.org"
+  description="Illustrated explainers on the pieces of Ethereum's post-quantum transition: frame transactions, leanVM and hash-based signatures."
+  activeNav="learn"
+>
+  <PageHeader page="learn" />
+
+  <section class="sec" aria-labelledby="h-list">
+    <div class="wrap">
+      <h2 id="h-list" class="sr-only">All explainers</h2>
+      <ol class="list-none border-t-2 border-text">
+        {explainers.map((e) => (
+          <li class="border-b border-line fade-in">
+            <a href={`/learn/${e.id}/`} class="ex-row grid gap-x-10 gap-y-4 py-8 no-underline group md:grid-cols-[200px_minmax(0,1fr)_180px] items-center">
+              <span class="ex-thumb"><IsoFigure name={e.data.figure} still /></span>
+              <span class="min-w-0">
+ <span class="block font-serif text-h3 group-hover:underline underline-offset-4">{e.data.title}</span>
+ <span class="block font-body text-body text-text-secondary mt-2">{e.data.statement}</span>
+ <span class="block font-body text-small mt-3"><span class="pq-label mr-2">You need</span>{e.data.need}</span>
+              </span>
+ <span class="font-mono text-mono-label uppercase text-text-secondary grid gap-1 md:justify-items-end">
+                <span>{e.data.minutes} min read</span>
+                <span class="border border-text text-text px-1.5 py-px justify-self-start md:justify-self-end">{e.data.status}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+        {COMING.map((c) => (
+          <li class="border-b border-line border-dashed fade-in" id={c.id}>
+            <div class="ex-row grid gap-x-10 gap-y-4 py-8 md:grid-cols-[200px_minmax(0,1fr)_180px] items-center">
+              <span class="ex-thumb"><IsoFigure name={c.figure} still /></span>
+              <span class="min-w-0">
+ <span class="block font-serif text-h3 text-text-secondary">{c.title}</span>
+ <span class="block font-body text-body text-text-secondary mt-2">{c.statement}</span>
+ <span class="block font-body text-small mt-3 text-text-secondary"><span class="pq-label mr-2">You need</span>{c.need}</span>
+              </span>
+ <span class="font-mono text-mono-label uppercase text-text-secondary md:justify-self-end">Coming</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <EndNote>Each explainer is a draft that its author is still reviewing. Until the author confirms the numbers, we show them as written.</EndNote>
+    </div>
+  </section>
+</MissionLayout>
+
+<style>
+  .ex-thumb { display: block; width: 100%; max-width: 200px; }
+  @media (max-width: 767px) { .ex-thumb { max-width: 160px; } }
+</style>

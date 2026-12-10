@@ -1,0 +1,49 @@
+# Suggested changes to protected text
+
+Protected content is not edited directly (docs/content-style.md, "Suggest only"). Each entry gives the
+current text, the suggested text and the reason.
+
+## /transition/, Overview (src/data/transition.ts)
+
+- **Current:** "But migrating a decentralized, global protocol takes years of coordination, engineering, and formal verification."
+- **Suggested:** "But migrating a decentralized, global protocol takes coordination, engineering, and formal verification."
+- **Reason:** Review feedback, 4 Dec 2026: the target is December 2027, so the site should not say the migration takes years.
+
+## /transition/, Protocol layers (src/data/transition.ts)
+
+- **Current:** "The transition is not a single event — it is a coordinated, multi-layer migration that will unfold over years."
+- **Suggested:** "The transition is not a single event. It is a coordinated, multi-layer migration that will unfold across several forks."
+- **Reason:** The same feedback. The suggested text also drops the em dash.
+
+## /faq/, "How is work prioritized between execution layer and consensus layer?" (src/data/faq.ts)
+
+- **Current:** "a minimal zkVM for aggregation (leanMultisig)"
+- **Suggested:** "a minimal zkVM for aggregation (leanVM)"
+- **Reason:** Review feedback, 4 Dec 2026: leanMultisig is outdated; the machine is leanVM.
+
+## /cambridge/, title and meta description (src/pages/cambridge.astro)
+
+- **Current title:** "Post-Quantum Research Workshop, Cambridge 2026 | pq.ethereum.org"
+- **Suggested title:** "Post-quantum research workshop, Cambridge 2026"
+- **Reason:** The other pages now carry no brand or "| pq.ethereum.org" suffix: the search engine shows the site name on its own (content-review/seo-keywords.md). Sentence case, as the headings rule asks.
+- **Current description (212 characters):** "Agenda for the 2nd Annual Post-Quantum Research Workshop in Cambridge, UK, 10 to 12 October 2026: three days of talks and workshops on hash-based signatures, SNARKs, formal verification and post-quantum Ethereum."
+- **Suggested description:** "Agenda and recordings of the 2nd Annual Post-Quantum Research Workshop, Cambridge, UK, 10–12 October 2026: hash-based signatures, proofs, formal verification."
+- **Reason:** Search results often shorten long descriptions to fit the screen, so the shorter one keeps the agenda and recordings in view. The workshop is over and the page now links the recordings, which the suggestion says. Date range in the style the guide asks for; "proofs" in place of the unexplained acronym SNARKs.
+
+## /learn/frame-transactions/ (src/content/explainers/frame-transactions.mdx), explainer draft
+
+- **Current:** "Where do signatures go? In the transaction's `signatures` list. Each entry is `[scheme, signer, msg, signature]`..." (line 150; the same list in the payload table, line 97, and Figures 3 and 4), and "plus 2,800 per ECDSA signature" in the gas sum (line 177, Figure 6).
+- **Suggested:** Follow the current EIP-8141: the payload is `[chain_id, nonce_keys, nonce, sender, frames, fees, blob_versioned_hashes]`, with no `signatures` list. A signature travels in a `PROOF` frame, which comes before all other frames, and a `VERIFY` frame checks its claim with `HASCLAIM` and calls `APPROVE`. Alice's transfer is three frames: `PROOF` (`SECP256K1_VERIFIER`), then `VERIFY`, then `SENDER`. The secp256k1 verifier costs 3,000 gas, and a proof frame is charged its full `limits.execution`. Rework the payload table, Figures 3 to 6 and the gas sums together.
+- **Reason:** Content audit, 9 Dec 2026: EIP-8141 replaced the signature list with proof frames ("Proof frames instead of a signature list"; verifiers charge "200 gas more than the signature list did"). Source: https://eips.ethereum.org/EIPS/eip-8141
+
+## /learn/leanvm/ (src/content/explainers/_leanvm/part1.mdx, part2.mdx), explainer draft: leanXMSS numbers
+
+- **Current:** "one leanXMSS signature takes 2,404 bytes, and checking it costs 186 calls of the Keccak permutation" (part1.mdx, line 9; Figure 1 and its caption are drawn from 2,404 bytes), and "leanXMSS: two layers of XMSS ... 2,404 B ... 186" (part2.mdx, line 326).
+- **Suggested:** Use the current leanXMSS draft (one tree of height 32, 1,556-byte signatures, 100 permutations to verify), or name the revision the numbers and Figure 1 come from.
+- **Reason:** Content audit, 9 Dec 2026: the leanXMSS specification draft gives "Signature: 1556 bytes" and "Verification: 100 permutations", from "a Merkle tree of height h=32". EIP-8483 still uses the older 2,404-byte proof of possession, so the two drafts differ for now. Source: https://github.com/leanEthereum/leanVM/blob/main/doc/lean_xmss/main.tex
+
+## /learn/leanvm/ (src/content/explainers/_leanvm/part1.mdx, part2.mdx), explainer draft: soundness
+
+- **Current:** "the verifier accepts with probability at most $2^{-125}$, however the prover cheats" (part1.mdx, line 33) and "The result is 125 bits of security in the random-oracle model ... Against a quantum attacker with oracle access, the usual square-root loss gives about 62 bits." (part2.mdx, line 298)
+- **Suggested:** "leanVM's formal analysis proves a classical soundness bound with Keccak-f modeled as an ideal permutation. Quantum soundness is not yet established: a 9 December 2026 analysis proves about 58 bits in a simplified two-oracle model, and about 62 bits is a ceiling, not a proof." In part 1, say the 2^-125 is the budget per challenge, with grinding.
+- **Reason:** Content audit, 9 Dec 2026: leanVM's formal/LIMITATIONS.md says "Classical adversaries only, no quantum security" and that the bounds are proved "with an ideal random permutation". Sources: https://github.com/leanEthereum/leanVM/blob/main/formal/LIMITATIONS.md, https://ethresear.ch/t/post-quantum-soundness-of-leanvm-a-58-bit-bound-in-a-two-oracle-qrom-and-what-is-still-open/26382

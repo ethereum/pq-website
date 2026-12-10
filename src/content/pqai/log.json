@@ -1,0 +1,178 @@
+[
+  {
+    "id": "log-00",
+    "order": 0,
+    "what": "Hegotá scope on the meta-EIP: FOCIL and Frames scheduled, EIP-8198 considered, EIP-8365 proposed",
+    "source": "EIP-8081, the Hegotá meta-EIP",
+    "checked": "2026-12-09",
+    "state": "confirmed",
+    "note": "Unchanged since 20 October: it still lists FOCIL as scheduled after ACDE #250, and omits EIP-8483.",
+    "url": "https://eips.ethereum.org/EIPS/eip-8081"
+  },
+  {
+    "id": "log-01",
+    "order": 1,
+    "what": "PQ-CL #2: attestations included two slots later; unregistered validators exited at the fork",
+    "source": "Forkcast, PQ-CL #2",
+    "checked": "2026-12-09",
+    "state": "confirmed",
+    "url": "https://forkcast.org/calls/pqcl/002/"
+  },
+  {
+    "id": "log-02",
+    "order": 2,
+    "what": "PQTS breakout #19 (25 Nov): leanSPHINCS into the next devnet, without aggregation",
+    "source": "Forkcast, PQTS #19",
+    "checked": "2026-12-09",
+    "state": "confirmed",
+    "url": "https://forkcast.org/calls/pqts/019/"
+  },
+  {
+    "id": "log-03",
+    "order": 3,
+    "what": "Cambridge workshop held 10–12 Oct 2026",
+    "source": "The workshop page (agenda) and an attendee's notes",
+    "checked": "2026-12-09",
+    "state": "new",
+    "url": "https://pq.ethereum.org/cambridge/"
+  },
+  {
+    "id": "log-04",
+    "order": 4,
+    "what": "Seven resource links carried over from the live site",
+    "source": "pq.ethereum.org",
+    "checked": "2026-11-19",
+    "state": "confirmed",
+    "url": "https://pq.ethereum.org/"
+  },
+  {
+    "id": "log-05",
+    "order": 5,
+    "what": "Timeline review planned for January",
+    "source": "EF blog, Protocol priorities (7 Sep) and PQAI #0",
+    "checked": "2026-12-09",
+    "state": "confirmed",
+    "url": "https://blog.ethereum.org/2026/09/07/protocol-priorities"
+  },
+  {
+    "id": "log-06",
+    "order": 6,
+    "what": "EIP-8497: pull request closed on 23 Nov, not merged",
+    "source": "ethereum/EIPs pull request 12663",
+    "checked": "2026-12-09",
+    "state": "confirmed",
+    "url": "https://github.com/ethereum/EIPs/pull/12663"
+  },
+  {
+    "id": "log-07",
+    "order": 7,
+    "what": "ACDE #249 (19 Nov): five Hegotá scope options; client teams asked for written positions",
+    "source": "Ethereum Magicians, automated call summary",
+    "checked": "2026-12-09",
+    "state": "new",
+    "note": "Decisions follow the call summary.",
+    "url": "https://ethereum-magicians.org/t/all-core-devs-execution-acde-249-november-19-2026/30071"
+  },
+  {
+    "id": "log-08",
+    "order": 8,
+    "what": "Positions in the Hegotá and FOCIL threads",
+    "source": "Ethereum Magicians threads",
+    "checked": "2026-12-09",
+    "state": "confirmed",
+    "note": "Read to its last post, 28 Nov.",
+    "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
+  },
+  {
+    "id": "log-09",
+    "order": 9,
+    "what": "Mike Neuder's position: harden first, keep options open",
+    "source": "Mike Neuder, “Initial thoughts on pqai27” (HackMD)",
+    "checked": "2026-12-09",
+    "state": "new",
+    "url": "https://hackmd.io/@mikeneuder/thoughts-on-pqai27"
+  },
+  {
+    "id": "log-10",
+    "order": 10,
+    "what": "Four attributed views, and a fifth from Ethlabs",
+    "source": "Toni Wahrstätter’s summary on X, 18 Nov",
+    "checked": "2026-12-09",
+    "state": "unverified",
+    "note": "The threads it links are unverified.",
+    "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
+  },
+  {
+    "id": "log-11",
+    "order": 11,
+    "what": "December 2028 put forward as a target at Devcon (the target is now H1 2027)",
+    "source": "EF blog, PQAI #0 (23 Nov)",
+    "checked": "2026-12-09",
+    "state": "new",
+    "url": "https://blog.ethereum.org/2026/11/23/pqai-0"
+  },
+  {
+    "id": "log-12",
+    "order": 12,
+    "what": "EF research recommends Keccak-256 as the one hash",
+    "source": "EF blog, PQAI #1 (24 Nov)",
+    "checked": "2026-12-09",
+    "state": "new",
+    "url": "https://blog.ethereum.org/2026/11/24/pqai-1"
+  },
+  {
+    "id": "log-13",
+    "order": 13,
+    "what": "Ethlabs' view: post-quantum and (plausibly) post-AI in 2027",
+    "source": "Ethereum Magicians, “pqai27”",
+    "checked": "2026-12-09",
+    "state": "new",
+    "url": "https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351"
+  },
+  {
+    "id": "log-14",
+    "order": 14,
+    "checked": "2026-12-09",
+    "state": "new",
+    "what": "ACDC #192 (26 Nov): no decision on FOCIL; most client teams against keeping it",
+    "source": "Forkcast, ACDC #192",
+    "url": "https://forkcast.org/calls/acdc/192/"
+  },
+  {
+    "id": "log-15",
+    "order": 15,
+    "checked": "2026-12-09",
+    "state": "new",
+    "what": "ACDE #250 (3 Dec): FOCIL's champions withdraw it; six execution-layer clients back removal",
+    "source": "Forkcast, ACDE #250",
+    "note": "The formal decision is for ACDC #193 on 10 Dec.",
+    "url": "https://forkcast.org/calls/acde/250/"
+  },
+  {
+    "id": "log-16",
+    "order": 16,
+    "checked": "2026-12-09",
+    "state": "new",
+    "what": "The EF favors Hegotá on Mainnet in Q1 2027",
+    "source": "EF blog, PQAI #2 (8 Dec)",
+    "url": "https://blog.ethereum.org/2026/12/08/pqai-2"
+  },
+  {
+    "id": "log-17",
+    "order": 17,
+    "checked": "2026-12-09",
+    "state": "new",
+    "what": "EIP-8483 merged as a Draft EIP on 3 Dec",
+    "source": "ethereum/EIPs pull request 12609",
+    "url": "https://github.com/ethereum/EIPs/pull/12609"
+  },
+  {
+    "id": "log-18",
+    "order": 18,
+    "checked": "2026-12-09",
+    "state": "new",
+    "what": "PQ-EL #1 and PQ-CL #8 (8 Dec): SETSELFDELEGATE as candidate path, pq-devnet-2, FastPath proposed",
+    "source": "Forkcast, PQ-EL #1 and PQ-CL #8",
+    "url": "https://forkcast.org/calls/pqel/001/"
+  }
+]

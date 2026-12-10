@@ -1,0 +1,5 @@
+name: pq-indexnow
+inputs:
+  - name: key
+    description: The IndexNow key. Public by design; the same key is served at /<key>.txt (public/).
+    required: true

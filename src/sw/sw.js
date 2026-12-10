@@ -6,12 +6,17 @@ const VERSION = '__SW_VERSION__';
 const PRECACHE_PAGES = __SW_PAGES__;
 const PRECACHE_ASSETS = __SW_ASSETS__;
 
-const PAGES_CACHE = `pq-pages-${VERSION}`;
-const STATIC_CACHE = `pq-static-${VERSION}`;
+// Bump GENERATION when the caching strategy changes. Every cache whose name is not current
+// (any older generation or build) is deleted on activate.
+const GENERATION = 'v2';
+const PAGES_CACHE = `pq-pages-${GENERATION}-${VERSION}`;
+const STATIC_CACHE = `pq-static-${GENERATION}-${VERSION}`;
 const CURRENT_CACHES = [PAGES_CACHE, STATIC_CACHE];
 
-// Pages served stale-while-revalidate, so agenda updates arrive on the next online visit.
-const SWR_PAGES = new Set(PRECACHE_PAGES);
+// HTML is network-first: online visitors always get the deployed page; the cached copy is
+// only used offline or when the network stalls.
+const OFFLINE_PAGES = new Set(PRECACHE_PAGES);
+const NETWORK_TIMEOUT_MS = 4000;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -23,13 +28,24 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((key) => key.startsWith('pq-') && !CURRENT_CACHES.includes(key)).map((key) => caches.delete(key)),
-      ))
-      .then(() => self.clients.claim()),
-  );
+  const activated = (async () => {
+    const stale = (await caches.keys()).filter((key) => key.startsWith('pq-') && !CURRENT_CACHES.includes(key));
+    await Promise.all(stale.map((key) => caches.delete(key)));
+    await self.clients.claim();
+    // Workers before v2 served pages stale-while-revalidate. Later ones are network-first,
+    // so their tabs already show the current deploy and need no reload.
+    return stale.some((key) => !/^pq-(pages|static)-v\d+-/.test(key));
+  })();
+  event.waitUntil(activated);
+  // Replacing a pre-v2 worker: the tab now open may have been served from its old cache.
+  // Reload it once from the network, so a returning visitor sees this deploy on this visit.
+  // This runs after activation completes; navigation requests wait for an activating worker,
+  // so awaiting it inside waitUntil would deadlock.
+  activated.then(async (replaced) => {
+    if (!replaced) return;
+    const windows = await self.clients.matchAll({ type: 'window' });
+    await Promise.all(windows.map((client) => client.navigate(client.url).catch(() => {})));
+  });
 });
 
 function pageKey(pathname) {
@@ -51,18 +67,25 @@ async function cacheFirst(request) {
   return response;
 }
 
-function staleWhileRevalidate(event, key) {
-  const update = caches.open(PAGES_CACHE).then((cache) =>
-    fetch(event.request).then((response) => {
-      // Only store real pages; redirects and errors would poison the offline copy.
-      if (response.ok && response.type === 'basic') cache.put(key, response.clone());
-      return response;
-    }),
-  );
-  event.waitUntil(update.catch(() => {}));
-  return caches.open(PAGES_CACHE)
-    .then((cache) => cache.match(key))
-    .then((cached) => cached || update);
+async function networkFirst(event, key) {
+  const cache = await caches.open(PAGES_CACHE);
+  const network = fetch(event.request).then((response) => {
+    // Only store real pages; redirects and errors would poison the offline copy.
+    if (response.ok && response.type === 'basic') cache.put(key, response.clone());
+    return response;
+  });
+  event.waitUntil(network.catch(() => {}));
+  const timeout = new Promise((resolve) => setTimeout(resolve, NETWORK_TIMEOUT_MS));
+  try {
+    // Network wins unless it fails or stalls past the timeout and a cached copy exists.
+    const first = await Promise.race([network, timeout.then(() => cache.match(key))]);
+    if (first) return first;
+    return await network;
+  } catch {
+    const cached = await cache.match(key);
+    if (cached) return cached;
+    throw new Error('offline and not cached');
+  }
 }
 
 self.addEventListener('fetch', (event) => {
@@ -74,7 +97,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate' || request.destination === 'document') {
     const key = pageKey(url.pathname);
-    if (SWR_PAGES.has(key)) event.respondWith(staleWhileRevalidate(event, key));
+    if (OFFLINE_PAGES.has(key)) event.respondWith(networkFirst(event, key));
     return;
   }
 

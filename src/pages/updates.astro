@@ -1,0 +1,71 @@
+---
+import MissionLayout from '../layouts/MissionLayout.astro';
+import PageHeader from '../components/pqai/PageHeader.astro';
+import HeroCard from '../components/pqai/HeroCard.astro';
+import UpdatesFeed from '../components/pqai/UpdatesFeed.astro';
+import { pqai, fmtDate } from '../lib/pqai';
+import { announcements } from '../lib/announcements';
+import { feedPosts } from '../lib/feeds';
+import { recordSchema } from '../lib/schema';
+import { updateRows } from '../lib/updates';
+import { modified } from '../lib/seo';
+
+const { chronology } = await pqai();
+// The PQAI series is published on the EF blog. Read from its feed at build time (src/lib/announcements.ts).
+// The header's card is the latest post: its name is the record's own title for it where there is one
+// ("PQAI #1: Keccak-256 as the one hash"), the post's own title otherwise, and the card links out to the post.
+const [latest] = await announcements();
+const latestName = latest
+  ? (latest.n !== null && chronology.find((c) => c.data.title.startsWith(`PQAI #${latest.n}:`))?.data.title) || latest.title
+  : 'PQAI';
+const [day, month, year] = latest ? fmtDate(latest.date).split(' ') : [];
+// The page changes when a post is published, as read from the blog's feed at build time.
+const dateModified = [modified('updates'), latest?.date ?? ''].sort().at(-1);
+---
+
+<MissionLayout
+  page="updates"
+  webPage={{ dateModified }}
+  structuredData={recordSchema((await updateRows([...chronology].reverse(), await feedPosts())).filter((r) => !r.future))}
+  activeNav="updates"
+>
+  <!-- The header, tall, as on the plan: the title and the statement, then the latest announcement on a card. -->
+  <PageHeader page="updates" tall>
+    {!latest && <p class="font-body text-body text-text-secondary mt-5 measure">The first PQAI post will appear on the <a href="https://blog.ethereum.org" target="_blank" rel="noopener" class="underline underline-offset-4">Ethereum Foundation blog</a>, and this page will list it.</p>}
+    {latest && <HeroCard slot="wide" class="up-latest" label="Latest announcement" name={latestName} leafTop={`${day} ${month}`} leafBottom={year} href={latest.url} link="Read the post" external />}
+  </PageHeader>
+
+  <!-- THE RECORD: straight under the header, as a feed with its filters and pages. -->
+  <section class="sec" id="record" aria-labelledby="h-record" data-page="plain">
+    <div class="wrap">
+      <h2 id="h-record" class="sr-only">All updates</h2>
+      <UpdatesFeed entries={[...chronology].reverse()} posts={await feedPosts()} />
+    </div>
+  </section>
+
+  <!-- CLOSING ACTION: as the other pages close. -->
+  <section class="sec" id="next" aria-labelledby="h-next">
+    <div class="wrap fade-in">
+      <div class="cta-banner">
+        <h2 id="h-next" class="font-serif text-h2 mb-8">Find your next step</h2>
+        <div class="up-cta">
+          <a href="/for-you/" class="pq-btn lg accent">What to do</a>
+          <a href="/roadmap/" class="pq-btn lg">The plan</a>
+          <a href="/transition/" class="pq-btn lg">Transition</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style is:global>
+    /* The latest announcement's card in the header: as wide as its content, under the statement. */
+    .up-latest { width: fit-content; max-width: 100%; margin-top: 40px; }
+    @media (min-width: 768px) { .up-latest { margin-top: 56px; } }
+    /* The feed starts close under the header. */
+    #record { padding-top: clamp(40px, 5vw, 64px); }
+    /* The closing buttons: side by side from 480px; below, each a full row. */
+    .up-cta { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+    .up-cta .pq-btn { flex: 1 1 100%; justify-content: center; }
+    @media (min-width: 480px) { .up-cta { gap: 16px; } .up-cta .pq-btn { flex: none; } }
+  </style>
+</MissionLayout>

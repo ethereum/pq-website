@@ -1,166 +1,210 @@
 ---
-import ThemeToggle from './ThemeToggle.astro';
-import { SHOW_CAMBRIDGE_CTA, CAMBRIDGE_PATH } from '../config/cambridge';
+// The top bar. Desktop: the logo (Home), four links (The plan, Updates, Transition, Resources), the solid
+// "What to do" button.
+// Below 1024px: the logo and a "Menu" button that opens a sheet under the header with everything at
+// once. The sheet is as tall as its rows and lies over the page, which is dimmed behind it (64%
+// black); a tap outside the sheet closes it.
+// The pages come from src/config/site.ts.
+// Over an inverted band ([data-surface="inverse"]) the header takes that band's colors through the
+// shared .surface-inverse class, except while the mobile sheet is open.
+import { NAV_LINKS, RESOURCES_PAGE, RESOURCES_IDS, NAV_ALIAS, FOR_YOU, navIcon } from '../config/site';
 
 interface Props {
   activeNav?: string;
 }
 
 const { activeNav = '' } = Astro.props;
-const onCambridge = activeNav === 'cambridge';
-// Inverted against the header: dark text colour as background, page background as text.
-const cambridgeClass = 'cambridge-cta font-mono text-label font-medium uppercase no-underline whitespace-nowrap bg-text text-bg px-3 md:px-3.5 py-[5px] border border-text hover:opacity-80 transition-opacity';
+const here = NAV_ALIAS[activeNav] ?? activeNav;
+const inResources = RESOURCES_IDS.includes(activeNav);
+const forYou = activeNav === FOR_YOU.id;
 ---
 
-<nav class="sticky top-0 z-[100] bg-bg/[0.97] backdrop-blur-md border-b border-line px-5 md:px-6 lg:px-10 h-14 flex items-center justify-between">
-  <!-- Mobile: hamburger left -->
-  <button class="md:hidden bg-transparent border-none cursor-pointer text-text p-1" id="mobileToggle" aria-label="Toggle menu">
-    <svg class="hamburger-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-      <line class="hamburger-top" x1="3" y1="6" x2="21" y2="6" />
-      <line class="hamburger-mid" x1="3" y1="12" x2="21" y2="12" />
-      <line class="hamburger-bot" x1="3" y1="18" x2="21" y2="18" />
-    </svg>
-  </button>
+<nav class="site-head surface-swap wrap-pad sticky top-0 z-[100] bg-bg border-b border-line h-[var(--head-h)] max-lg:py-1 flex items-center gap-6" aria-label="Main">
+ <a href="/" class="font-serif text-h3 no-underline text-text whitespace-nowrap" aria-current={activeNav === 'home' ? 'page' : undefined}>PQAI<span style="color: var(--accent)">27</span></a>
 
-  <!-- Logo: centred on mobile (left-aligned when the Cambridge button needs the room), left on desktop -->
-  <a href="/" class:list={['font-mono text-[11px] md:text-[13px] font-semibold tracking-[0.15em] uppercase no-underline text-text whitespace-nowrap md:order-none', SHOW_CAMBRIDGE_CTA ? 'ml-3 mr-auto md:ml-0 md:mr-0' : 'absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0']}><span class="lg:hidden">PQ Ethereum</span><span class="hidden lg:inline">Post-Quantum Ethereum</span></a>
+  <!-- Desktop: the links -->
+  <ul class="nav-menus relative hidden lg:flex list-none items-stretch self-stretch -mb-px ml-auto" role="list">
+    {NAV_LINKS.map((it) => (
+      <li class="flex items-center px-1">
+        <a href={it.href} class:list={['nav-btn', { current: here === it.id }]} aria-current={here === it.id ? 'page' : undefined}>{it.label}</a>
+      </li>
+    ))}
+    <li class="flex items-center px-1">
+      <a href={RESOURCES_PAGE.href} class:list={['nav-btn', { current: inResources }]} aria-current={activeNav === RESOURCES_PAGE.id ? 'page' : undefined}>{RESOURCES_PAGE.label}</a>
+    </li>
+  </ul>
 
-  <!-- Desktop nav + theme toggle -->
-  <div class="flex items-center gap-0">
-    <ul class="hidden md:flex gap-4 lg:gap-5 list-none nav-links relative" id="navLinks">
-      <li><a href="https://strawmap.org" target="_blank" class="nav-item font-mono text-label font-medium uppercase no-underline whitespace-nowrap opacity-70 hover:opacity-100 transition-opacity relative">Protocol Roadmap <span class="text-[1.3em] leading-none align-[-0.05em]">&nearr;</span></a></li>
-      {SHOW_CAMBRIDGE_CTA && (
-        <li class="hidden md:list-item"><a href={CAMBRIDGE_PATH} class={cambridgeClass} aria-current={onCambridge ? 'page' : undefined}><span class="hidden lg:inline">Cambridge Workshop</span><span class="lg:hidden">Cambridge</span></a></li>
-      )}
-      <li class="nav-underline" id="navUnderline" aria-hidden="true"></li>
-    </ul>
-    {SHOW_CAMBRIDGE_CTA && (
-      <a href={CAMBRIDGE_PATH} class:list={[cambridgeClass, 'md:hidden']} aria-current={onCambridge ? 'page' : undefined}>Cambridge</a>
-    )}
-    <ThemeToggle />
+  <div class="flex items-center gap-3 ml-auto lg:ml-0">
+    <a href={FOR_YOU.href} class="nav-foryou hidden lg:inline-flex" aria-current={forYou ? 'page' : undefined}>{FOR_YOU.cta}</a>
+    <!-- Below 1024px: the menu button, at the bar's right edge. -->
+    <button type="button" class="nav-menu-btn lg:hidden" id="mobileToggle" aria-expanded="false" aria-controls="navSheet" aria-label="Menu">
+      <span class="nav-menu-lbl when-closed" aria-hidden="true">Menu</span>
+      <span class="nav-menu-lbl when-open" aria-hidden="true">Close</span>
+    </button>
   </div>
 </nav>
 
-<style>
-  .nav-underline {
-    position: absolute;
-    bottom: -1px;
-    height: 2px;
-    background: var(--text);
-    transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
-    opacity: 0;
-    pointer-events: none;
-  }
+<!-- Mobile menu: everything at once, no nested taps. It opens under the header, which stays in
+     place: the same button that opened it closes it, so nothing moves. The pages as one list. -->
+<div class="nav-sheet" id="navSheet" hidden>
+  <div class="wrap pt-6 pb-4">
+    <a href={FOR_YOU.href} class="nav-foryou nav-foryou-block" aria-current={forYou ? 'page' : undefined}>{FOR_YOU.cta}</a>
+    <section class="mt-6" aria-label="Pages">
+      <ul class="list-none border-t border-line">
+        {NAV_LINKS.map((it) => (
+          <li class="border-b border-line">
+            <a href={it.href} class="nav-row" aria-current={here === it.id ? 'page' : undefined}>
+              <Fragment set:html={navIcon(it.icon)} />
+              <span class="nav-row-text"><span class="nav-row-name">{it.label}</span><span class="nav-row-desc">{it.desc}</span></span>
+              {here === it.id && <span class="nav-here" aria-hidden="true"></span>}
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href={RESOURCES_PAGE.href} class="nav-row" aria-current={activeNav === RESOURCES_PAGE.id ? 'page' : undefined}>
+            <Fragment set:html={navIcon('book')} />
+            <span class="nav-row-text"><span class="nav-row-name">{RESOURCES_PAGE.label}</span><span class="nav-row-desc">Events, documents and videos</span></span>
+            {inResources && <span class="nav-here" aria-hidden="true"></span>}
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
+</div>
+<!-- The rest of the page, dimmed while the menu is open. A tap on it closes the menu. -->
+<div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
 
-  .cambridge-cta:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 3px;
-  }
-
-  .cambridge-cta[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-  }
-
-  .nav-underline.visible {
-    opacity: 1;
-  }
-
-  /* Hamburger → X animation */
-  .hamburger-top, .hamburger-mid, .hamburger-bot {
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-    transform-origin: center;
-  }
-
-  .hamburger-open .hamburger-top {
-    transform: translateY(6px) rotate(45deg);
-  }
-
-  .hamburger-open .hamburger-mid {
-    opacity: 0;
-  }
-
-  .hamburger-open .hamburger-bot {
-    transform: translateY(-6px) rotate(-45deg);
-  }
-
-  @media (max-width: 767px) {
-    .nav-links {
-      position: absolute;
-      top: 56px;
-      left: 0;
-      right: 0;
-      background: var(--bg);
-      border-bottom: 1px solid var(--line);
-      flex-direction: column;
-      padding: 0 20px;
-      gap: 0;
-      max-height: 0;
-      overflow: hidden;
-      opacity: 0;
-      display: flex;
-      transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, padding 0.35s ease;
-    }
-    .nav-links.open {
-      max-height: 320px;
-      opacity: 1;
-      padding: 20px;
-      gap: 16px;
-    }
-    .nav-links a {
-      font-size: 14px !important;
-      letter-spacing: 0.12em !important;
-    }
-    .nav-underline {
-      display: none;
-    }
-  }
+<style is:global>
+  /* At the top of a page the header is clear, with no rule under it. Once the page is scrolled
+     (html.is-scrolled, set by the script) it is filled, with its rule. It is also filled while the
+     mobile menu is open, and it keeps its inverted surface over an inverted band. */
+  html:not(.is-scrolled, .nav-locked) .site-head:not(.surface-inverse) { background-color: transparent; border-bottom-color: transparent; }
+  .nav-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; background: none; border: 0; cursor: pointer; color: var(--text); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; position: relative; }
+  a.nav-btn { text-decoration: none; }
+  /* The link to the current page (or, for Resources, to its section) is underlined. */
+  .nav-btn.current::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -11px; height: 2px; background: var(--text); }
+  .nav-btn:focus-visible, .nav-foryou:focus-visible, .nav-menu-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .nav-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) 8px; gap: 14px; align-items: start; padding: 10px 10px; color: var(--text); text-decoration: none; }
+  /* The icon at 20px (Carbon's lines are 1.25px there), centred on the row's name (its first line), not on the name and description together. */
+  .nav-row .nav-ic { width: 20px; height: 20px; margin-top: calc((var(--fs-small) * var(--lh-small) - 20px) / 2); }
+  .nav-row-text { display: grid; gap: 2px; min-width: 0; }
+  /* A row's name at 16px (the small token) and its description at 14px. */
+  .nav-row-name { font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); }
+  .nav-row-desc { font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+  .nav-here { width: 8px; height: 8px; background: currentColor; align-self: center; }
+  /* In the mobile sheet. Hover or focus inverts a row, icon included. */
+  .nav-row:hover, .nav-row:focus-visible { background: var(--text); color: var(--bg); outline: none; }
+  .nav-row:hover .nav-row-desc, .nav-row:focus-visible .nav-row-desc { color: var(--bg); }
+  .nav-foryou { align-items: center; padding: 7px 14px; background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 600; letter-spacing: var(--ls-mono-label); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+  .nav-foryou-block { display: flex; justify-content: center; padding: 12px 14px; }
+  .nav-menu-btn { min-height: 44px; padding: 6px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--text); cursor: pointer; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
+  /* The button's two words share one cell and move the way the menu does. Opening, everything goes
+     down: "Menu" leaves downwards and "Close" comes down from above. Closing, everything goes back
+     up: "Close" leaves upwards and "Menu" comes up from below. 200ms. */
+  .nav-menu-btn { display: inline-grid; place-items: center; overflow: hidden; }
+  /* Mobile only. This rule sets display, so it has to hide the button itself from 1024px. */
+  @media (min-width: 1024px) { .nav-menu-btn { display: none; } }
+  .nav-menu-lbl { grid-area: 1 / 1; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease-out; }
+  .nav-menu-lbl.when-open { transform: translateY(-110%); opacity: 0; }
+  .nav-menu-btn[aria-expanded='true'] .when-closed { transform: translateY(110%); opacity: 0; }
+  .nav-menu-btn[aria-expanded='true'] .when-open { transform: none; opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .nav-menu-lbl { transition: none; } }
+  /* The sheet sits just under the header in the stack (the header is 100), so it slides down from
+     behind the header's bottom edge when it opens (250ms) and back up behind it when it closes (200ms). */
+  .nav-sheet { position: fixed; inset: var(--head-h) 0 auto 0; max-height: calc(100vh - var(--head-h)); max-height: calc(100dvh - var(--head-h)); z-index: 99; background: var(--bg); border-bottom: 1px solid var(--line); overflow-y: auto; overscroll-behavior: contain; }
+  .nav-sheet[hidden] { display: none; }
+  /* Behind the sheet, under the header: the rest of the page under 64% black. It fades in as the
+     sheet opens and out as it closes. */
+  .nav-scrim { position: fixed; inset: var(--head-h) 0 0 0; z-index: 98; background: rgb(0 0 0 / 0.64); }
+  .nav-sheet[hidden] + .nav-scrim { display: none; }
+  .nav-sheet[data-state='open'] + .nav-scrim { animation: nav-scrim-in 250ms ease-out; }
+  .nav-sheet[data-state='closing'] + .nav-scrim { animation: nav-scrim-out 200ms ease-in 50ms forwards; }
+  @keyframes nav-scrim-in { from { opacity: 0; } }
+  @keyframes nav-scrim-out { to { opacity: 0; } }
+  .nav-sheet[data-state='open'] { animation: nav-sheet-in 250ms cubic-bezier(0.22, 1, 0.36, 1); }
+  /* Closing, the sheet holds for 50ms first, so its items are seen starting to leave. */
+  .nav-sheet[data-state='closing'] { animation: nav-sheet-out 200ms ease-in 50ms forwards; pointer-events: none; }
+  @keyframes nav-sheet-in { from { transform: translateY(-100%); } }
+  @keyframes nav-sheet-out { to { transform: translateY(-100%); } }
+  /* The sheet's items (the button, each heading, each row) cascade in as it opens:
+     each fades in and settles 8px down into place over 200ms, 20ms after the one before it. --i is
+     the item's place in the order, set by the script. */
+  .nav-sheet[data-state='open'] .nav-sheet-item { animation: nav-sheet-item-in 200ms ease-out backwards; animation-delay: calc(60ms + var(--i, 0) * 20ms); }
+  @keyframes nav-sheet-item-in { from { opacity: 0; transform: translateY(-8px); } }
+  /* Closing, the same in reverse and faster, while the sheet slides up: each item fades out and lifts
+     8px over 100ms, 8ms after the one below it, the last item first. --n is the number of items. */
+  .nav-sheet[data-state='closing'] .nav-sheet-item { animation: nav-sheet-item-out 100ms ease-in forwards; animation-delay: calc((var(--n, 1) - 1 - var(--i, 0)) * 8ms); }
+  @keyframes nav-sheet-item-out { to { opacity: 0; transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) { .nav-sheet, .nav-sheet .nav-sheet-item, .nav-scrim { animation: none !important; } }
+  /* The lock goes on html alone. With it on body too, body becomes the header's scroll container and
+     the sticky header returns to the top of the document, out of view on a scrolled page. */
+  html.nav-locked { overflow: hidden; }
+  @media (min-width: 1024px) { .nav-sheet, .nav-scrim { display: none !important; } }
 </style>
 
 <script>
-  const toggle = document.getElementById('mobileToggle');
-  const links = document.getElementById('navLinks');
-  const underline = document.getElementById('navUnderline');
-  const navItems = document.querySelectorAll('.nav-item');
-  const hamburger = toggle?.querySelector('.hamburger-icon');
-
-  toggle?.addEventListener('click', () => {
-    links?.classList.toggle('open');
-    hamburger?.classList.toggle('hamburger-open');
-  });
-  links?.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      links?.classList.remove('open');
-      hamburger?.classList.remove('hamburger-open');
-    });
-  });
-
-  if (underline && links) {
-    function moveUnderline(el: Element) {
-      const linkRect = el.getBoundingClientRect();
-      const navRect = links!.getBoundingClientRect();
-      underline!.style.left = `${linkRect.left - navRect.left}px`;
-      underline!.style.width = `${linkRect.width}px`;
-      underline!.classList.add('visible');
-    }
-
-    const activeItem = document.querySelector('.nav-item.active');
-    if (activeItem) {
-      moveUnderline(activeItem);
-    }
-
-    navItems.forEach(item => {
-      item.addEventListener('mouseenter', () => moveUnderline(item));
-    });
-
-    links.addEventListener('mouseleave', () => {
-      const active = document.querySelector('.nav-item.active');
-      if (active) {
-        moveUnderline(active);
-      } else {
-        underline.classList.remove('visible');
-      }
-    });
+  import { watchLine, onLand, inverseBands } from '../lib/onpage';
+  // Whether the page has been scrolled at all (html.is-scrolled): the header is clear until it has.
+  const markScrolled = () => document.documentElement.classList.toggle('is-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', markScrolled, { passive: true });
+  markScrolled();
+  const head = document.querySelector<HTMLElement>('.site-head')!;
+  // The header's surface: inverse while a 1px line at its vertical centre is inside an inverted band,
+  // normal while the sheet is open.
+  let over = false;
+  const surface = () => {
+    const open = !(document.getElementById('navSheet')?.hidden ?? true);
+    head.classList.toggle('surface-inverse', over && !open);
+  };
+  const bands = inverseBands();
+  if (bands.length) {
+    const line = watchLine({ y: () => head.offsetHeight / 2, targets: bands, onChange: (hits) => { over = hits.length > 0; surface(); } });
+    onLand(() => line.now());
   }
+
+  // Mobile menu: everything at once, under the header. The header's button opens and closes it (its
+  // label swaps between Menu and Close); it slides down from under the header and back up, and is
+  // hidden once it has gone; the page behind is locked and inert while it is open;
+  // Escape closes and returns focus to the button, and so does a tap on the dimmed page outside the
+  // menu; it closes itself if the window reaches 1024px.
+  const toggle = document.getElementById('mobileToggle') as HTMLButtonElement | null;
+  const sheet = document.getElementById('navSheet');
+  const behind = [document.getElementById('main-content'), document.querySelector('footer')];
+  const SHEET_OUT_MS = 250; // the sheet's 50ms hold and its 200ms slide back up
+  // The cascade's order: the sheet's items from the top down. Set to false to start from the bottom.
+  const CASCADE_TOP_FIRST = true;
+  const sheetItems = sheet ? [...sheet.querySelectorAll<HTMLElement>('.nav-foryou-block, section > h2, section li, section > button')] : [];
+  sheet?.style.setProperty('--n', String(sheetItems.length));
+  sheetItems.forEach((el, i) => {
+    el.classList.add('nav-sheet-item');
+    el.style.setProperty('--i', String(CASCADE_TOP_FIRST ? i : sheetItems.length - 1 - i));
+  });
+  let sheetIsOpen = false;
+  let sheetTimer = 0;
+  const sheetOpen = () => sheetIsOpen;
+  const setSheet = (open: boolean) => {
+    if (!sheet || !toggle || open === sheetIsOpen) return;
+    sheetIsOpen = open;
+    clearTimeout(sheetTimer);
+    if (open) {
+      sheet.hidden = false;
+      sheet.dataset.state = 'open';
+    } else {
+      // Hidden once it has slid away (at once under reduced motion, or when the desktop layout takes over).
+      sheet.dataset.state = 'closing';
+      const instant = matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(min-width: 1024px)').matches;
+      sheetTimer = window.setTimeout(() => { sheet.hidden = true; sheet.removeAttribute('data-state'); surface(); }, instant ? 0 : SHEET_OUT_MS);
+    }
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    document.documentElement.classList.toggle('nav-locked', open);
+    behind.forEach((el) => el?.toggleAttribute('inert', open));
+    if (open) sheet.scrollTop = 0;
+    surface();
+  };
+  toggle?.addEventListener('click', () => setSheet(!sheetOpen()));
+  document.getElementById('navScrim')?.addEventListener('click', () => setSheet(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetOpen()) { setSheet(false); toggle?.focus(); } });
+  matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches && sheetOpen()) setSheet(false); });
+  sheet?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setSheet(false)));
 </script>

@@ -1,0 +1,43 @@
+---
+// A numbered explainer section. The numbering is real: each section builds on the one before.
+// `collapsed` folds the body under its heading (long explainers); the section stays linkable, and
+// opening #id, or any element inside it, unfolds it.
+// `fig` (round 15) names the section's isometric figure. From 1024px it sits in columns 8 to 12, sticky
+// beside the section's opening, which goes in the `lead` slot (prose and definition boxes). Everything
+// else in the section (the numbered figures, tables, code and formulas) follows at full width, and the
+// figure releases before it. Below 1024px the order is as before: heading, figure, opening, the rest.
+// In an unfolded section the figure's top lines up with the heading's; a folded section's heading is
+// its full-width toggle, so there the figure lines up with the first line of the opening.
+import IsoFigure from '../iso/IsoFigure.astro';
+import type { FigureName } from '../../figures';
+interface Props { n: number; id: string; title: string; collapsed?: boolean; fig?: FigureName }
+const { n, id, title, collapsed = false, fig } = Astro.props;
+---
+{collapsed ? (
+  <details class="ex-section ex-fold" id={id} data-ex-section={n}>
+    <summary>
+      <h2 class="ex-h2"><span class="ex-num">{n}</span>{title}</h2>
+      <span class="ex-fold-hint" aria-hidden="true"><span class="open-txt">Open</span><span class="close-txt">Close</span></span>
+    </summary>
+    {fig && (
+      <div class="beside ex-beside">
+        <div class="ex-iso beside-fig"><IsoFigure name={fig} /></div>
+        <div class="ex-body"><slot name="lead" /></div>
+      </div>
+    )}
+    <div class="ex-body"><slot /></div>
+  </details>
+) : (
+  <section class="ex-section" id={id} data-ex-section={n}>
+    {fig ? (
+      <div class="beside ex-beside">
+        <h2 class="ex-h2"><span class="ex-num">{n}</span>{title}</h2>
+        <div class="ex-iso beside-fig"><IsoFigure name={fig} /></div>
+        <div class="ex-body"><slot name="lead" /></div>
+      </div>
+    ) : (
+      <h2 class="ex-h2"><span class="ex-num">{n}</span>{title}</h2>
+    )}
+    <div class="ex-body"><slot /></div>
+  </section>
+)}

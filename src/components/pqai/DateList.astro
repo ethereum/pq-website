@@ -1,0 +1,69 @@
+---
+// Dates from the dates collection, one to a row: when it is on the left and what it is beside it.
+// Stacked below 768px. `show` picks the upcoming (roadmap) or past (updates) rows. A date that has passed with no
+// outcome on record steps back (its text in the secondary color), so the eye lands on what is ahead.
+// `sortable` puts two buttons over the list: "Next up" (the default: what is still ahead, the next
+// one first, then the dates that have passed) and "Oldest". They sit opposite whatever is passed in
+// the default slot (the section's heading), on its last baseline.
+import DlDate from './DlDate.astro';
+import { ordered, BUILD_NOW } from '../../lib/pqai';
+import { timeAttrs, timeState } from '../../lib/event-time';
+interface Props { show?: 'all' | 'upcoming' | 'past'; sortable?: boolean }
+const { show = 'all', sortable = false } = Astro.props;
+const dates = (await ordered('dates')).filter((d) => show === 'all' || (show === 'past') === (d.data.state === 'Done'));
+// Each row with its place in date order (data-i). A sortable list is built in "Next up" order.
+const rows = dates.map((d, i) => ({ d, i, now: timeState(d.data, BUILD_NOW) }));
+const shown = sortable ? [...rows.filter((r) => r.now === 'upcoming'), ...rows.filter((r) => r.now !== 'upcoming')] : rows;
+const SORTS = [['next', 'Next up'], ['oldest', 'Oldest']];
+---
+<div class="dl-top fade-in">
+  <slot />
+  {sortable && (
+    <div class="dl-sort" role="group" aria-label="Sort the dates" data-date-sort>
+      {SORTS.map(([id, label]) => <button type="button" class="pq-btn quiet" data-sort={id} aria-pressed={id === 'next' ? 'true' : 'false'}>{label}</button>)}
+    </div>
+  )}
+</div>
+<ol class="dl list-none" data-when-group="next">
+  {shown.map(({ d, i, now }) => (
+    <li {...timeAttrs(d.data, d.data.state)} data-when-now={now} data-i={i} class="dl-row fade-in">
+      <div class="dl-when">
+        <DlDate when={d.data.when} />
+      </div>
+      <p class="dl-text font-body text-body">{d.data.text}</p>
+    </li>
+  ))}
+</ol>
+
+<script>
+  // The sort buttons over a list of dates. "Next up" puts what is still ahead first, in date order,
+  // then the dates that have passed; it is applied again once the browser has worked out each date's
+  // state against the reader's clock (when:applied).
+  document.querySelectorAll<HTMLElement>('[data-date-sort]').forEach((bar) => {
+    const list = bar.closest('.dl-top')?.nextElementSibling;
+    if (!(list instanceof HTMLOListElement)) return;
+    const rows = [...list.children].filter((r): r is HTMLElement => r instanceof HTMLElement).sort((a, b) => Number(a.dataset.i) - Number(b.dataset.i));
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-sort]')];
+    let mode = 'next';
+    const apply = () => {
+      const ahead = (r: HTMLElement) => (r.dataset.whenNow ?? 'upcoming') === 'upcoming';
+      const order = mode === 'oldest' ? rows : [...rows.filter(ahead), ...rows.filter((r) => !ahead(r))];
+      order.forEach((r) => list.appendChild(r));
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === mode)));
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => { mode = b.dataset.sort!; apply(); }));
+    document.addEventListener('when:applied', apply);
+    apply();
+  });
+</script>
+
+<style>
+  /* Over the list: the heading and, opposite it from 640px, the sort buttons on its last baseline
+     (under it below 640px). Each button keeps a 44px-tall target on a touch screen. */
+  .dl-top { display: flex; flex-wrap: wrap; align-items: last baseline; justify-content: space-between; gap: 16px 32px; margin-bottom: 24px; }
+  .dl-sort { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+  .dl-sort .pq-btn { min-height: 44px; }
+  @media (min-width: 640px) { .dl-sort .pq-btn { min-height: 0; } }
+  @media (min-width: 640px) and (pointer: coarse) { .dl-sort .pq-btn { min-height: 44px; } }
+  /* The rows themselves are the shared dated list (.dl, in global.css). */
+</style>

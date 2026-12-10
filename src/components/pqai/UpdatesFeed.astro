@@ -1,0 +1,217 @@
+---
+// /updates/: the record as a feed, newest first. Over it, four filters (all updates, research,
+// announcements, ecosystem; buttons from 768px, a dropdown menu below) and, opposite them, a button that turns the order round. Each entry: its
+// date on the left (the day and month large, the year small beside them, as in the plan's dated
+// list) with its kind under it; beside them its title, its text and, under the text, its sources
+// as links. Ten entries to a page, with the pages numbered under the list. Each entry keeps its id
+// (#rec-…), so a link to one opens the page it is on. With no script every entry is shown.
+// A post read from a feed (`posts`: the PQAI series on the EF blog, Ethlabs' writings) that the
+// record has no entry for yet is listed too, at its date: its title, its lines from the feed, and a link to it.
+// Once the record has its own entry for the post, that entry is shown in its place.
+// The rows are built in src/lib/updates.ts, which the homepage's "Latest" reads too.
+import DlDate from './DlDate.astro';
+import type { Chrono } from '../../lib/pqai';
+import { icon } from '../../lib/icons';
+import type { FeedPost } from '../../lib/feeds';
+import { updateRows, CATS } from '../../lib/updates';
+interface Props { entries: Chrono[]; posts?: FeedPost[] }
+const { entries, posts = [] } = Astro.props;
+const PAGE_SIZE = 10;
+const FILTERS = [['all', 'All updates'], ['research', 'Research'], ['announcements', 'Announcements'], ['ecosystem', 'Ecosystem']];
+const rows = await updateRows(entries, posts);
+---
+<div class="uf fade-in" data-feed data-page-size={PAGE_SIZE}>
+  <div class="uf-bar">
+    <div class="uf-filters" role="group" aria-label="Filter the updates">
+      {FILTERS.map(([id, label]) => <button type="button" class="pq-btn quiet" data-feed-cat={id} aria-pressed={id === 'all' ? 'true' : 'false'}>{label}</button>)}
+    </div>
+    <!-- Below 768px the filters are a dropdown instead: a button with the current filter's name,
+         and a menu that opens under it. -->
+    <div class="uf-dd" data-feed-dd>
+      <button type="button" class="pq-btn quiet uf-dd-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="uf-dd-menu"><span class="sr-only">Filter: </span><span data-feed-dd-label>{FILTERS[0][1]}</span><Fragment set:html={icon('chevron-down', { size: 16, class: 'uf-dd-ic' })} /></button>
+      <div class="uf-dd-menu" id="uf-dd-menu" role="menu" aria-label="Filter the updates">
+        {FILTERS.map(([id, label]) => <button type="button" role="menuitemradio" aria-checked={id === 'all' ? 'true' : 'false'} tabindex="-1" data-feed-opt={id}>{label}</button>)}
+      </div>
+    </div>
+    <button type="button" class="pq-btn quiet" data-feed-order aria-pressed="false"><span class="max-md:hidden">Show oldest first</span><span class="md:hidden">Show oldest</span></button>
+  </div>
+  <ol class="uf-list list-none">
+    {rows.map((r) => (
+      <li id={r.id} data-cat={r.cat} class:list={['uf-row chrono-row', { 'uf-future': r.future }]}>
+        <div class="uf-date"><DlDate when={r.when} /><span class="uf-kind pq-label block">{CATS[r.cat]}</span></div>
+        <div class="uf-body">
+          <h3 class="uf-title font-serif">{r.title}</h3>
+          {r.text && <p class="uf-text font-body text-body">{r.text}</p>}
+          {r.src.length > 0 && (
+            <p class="uf-src font-body">
+              <span>{r.src.length > 1 ? 'Sources' : 'Source'}:</span>
+              {r.src.map((s) => <a href={s.href} target="_blank" rel="noopener"><span class="link-draw">{s.label}</span><span aria-hidden="true"> &nearr;</span></a>)}
+            </p>
+          )}
+        </div>
+      </li>
+    ))}
+  </ol>
+  <nav class="uf-pages" aria-label="Pages of updates" data-feed-pages hidden></nav>
+</div>
+
+<script>
+  // The feed's filters, its order and its pages. The rows are kept in the order they were built in
+  // (newest first); what is shown is worked out from the filter, the order and the page each time.
+  const feed = document.querySelector<HTMLElement>('[data-feed]');
+  const list = feed?.querySelector<HTMLOListElement>('.uf-list');
+  const nav = feed?.querySelector<HTMLElement>('[data-feed-pages]');
+  if (feed && list && nav) {
+    const SIZE = Number(feed.dataset.pageSize) || 10;
+    const rows = [...list.children] as HTMLElement[];
+    const cats = [...feed.querySelectorAll<HTMLButtonElement>('[data-feed-cat]')];
+    const orderBtn = feed.querySelector<HTMLButtonElement>('[data-feed-order]');
+    const dd = feed.querySelector<HTMLElement>('[data-feed-dd]');
+    const ddBtn = dd?.querySelector<HTMLButtonElement>('.uf-dd-btn');
+    const ddLabel = dd?.querySelector<HTMLElement>('[data-feed-dd-label]');
+    const opts = dd ? [...dd.querySelectorAll<HTMLButtonElement>('[data-feed-opt]')] : [];
+    let cat = 'all', oldest = false, page = 1;
+
+    const matching = () => (oldest ? [...rows].reverse() : rows).filter((r) => cat === 'all' || r.dataset.cat === cat);
+
+    // The page numbers: all of them up to seven; beyond that the first, the last and those around
+    // the current one, with a gap marked between.
+    const numbers = (pages: number) => {
+      if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1);
+      const near = new Set([1, pages, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pages));
+      const out: number[] = [];
+      [...near].sort((a, b) => a - b).forEach((n, i, all) => { if (i && n - all[i - 1] > 1) out.push(0); out.push(n); });
+      return out;
+    };
+    const button = (label: string, to: number, opts: { current?: boolean; disabled?: boolean; name?: string } = {}) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pq-btn quiet'; b.textContent = label;
+      if (opts.name) b.setAttribute('aria-label', opts.name);
+      if (opts.current) { b.setAttribute('aria-current', 'page'); b.classList.add('solid'); }
+      if (opts.disabled) b.disabled = true;
+      b.addEventListener('click', () => { page = to; render(); feed.scrollIntoView({ block: 'start' }); });
+      return b;
+    };
+
+    const render = () => {
+      const shown = matching();
+      const pages = Math.max(1, Math.ceil(shown.length / SIZE));
+      page = Math.min(Math.max(1, page), pages);
+      const on = new Set(shown.slice((page - 1) * SIZE, page * SIZE));
+      (oldest ? [...rows].reverse() : rows).forEach((r) => { list.appendChild(r); r.hidden = !on.has(r); });
+      cats.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.feedCat === cat)));
+      opts.forEach((o) => { const on = o.dataset.feedOpt === cat; o.setAttribute('aria-checked', String(on)); if (on && ddLabel) ddLabel.textContent = o.textContent; });
+      orderBtn?.setAttribute('aria-pressed', String(oldest));
+      nav.replaceChildren();
+      nav.hidden = pages < 2;
+      if (pages < 2) return;
+      nav.append(button('Prev', page - 1, { disabled: page === 1, name: 'Previous page' }));
+      const nums = document.createElement('span');
+      nums.className = 'uf-nums';
+      for (const n of numbers(pages)) {
+        if (n) nums.append(button(String(n), n, { current: n === page, name: `Page ${n}` }));
+        else { const gap = document.createElement('span'); gap.className = 'uf-gap'; gap.setAttribute('aria-hidden', 'true'); gap.textContent = '·'; nums.append(gap); }
+      }
+      nav.append(nums, button('Next', page + 1, { disabled: page === pages, name: 'Next page' }));
+    };
+
+    cats.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.feedCat!; page = 1; render(); }));
+    // The dropdown: its button opens and closes the menu; a choice, a press outside it or Escape
+    // closes it; the arrow keys move through the choices.
+    const setMenu = (open: boolean, focus = false) => {
+      if (!dd || !ddBtn) return;
+      dd.toggleAttribute('data-open', open);
+      ddBtn.setAttribute('aria-expanded', String(open));
+      if (open && focus) (opts.find((o) => o.getAttribute('aria-checked') === 'true') ?? opts[0])?.focus();
+    };
+    const menuOpen = () => dd?.hasAttribute('data-open') ?? false;
+    ddBtn?.addEventListener('click', () => setMenu(!menuOpen()));
+    opts.forEach((o) => o.addEventListener('click', () => { cat = o.dataset.feedOpt!; page = 1; render(); setMenu(false); ddBtn?.focus(); }));
+    document.addEventListener('pointerdown', (e) => { if (menuOpen() && !dd!.contains(e.target as Node)) setMenu(false); });
+    dd?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menuOpen()) { setMenu(false); ddBtn?.focus(); return; }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      if (!menuOpen()) { setMenu(true, true); return; }
+      const at = opts.indexOf(document.activeElement as HTMLButtonElement);
+      opts[(at + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length]?.focus();
+    });
+    dd?.addEventListener('focusout', (e) => { if (menuOpen() && !dd.contains(e.relatedTarget as Node)) setMenu(false); });
+    orderBtn?.addEventListener('click', () => { oldest = !oldest; page = 1; render(); });
+
+    // A link to one entry (#rec-…): show the page it is on, under "All updates", and go to it.
+    const toHash = () => {
+      const row = rows.find((r) => r.id && r.id === decodeURIComponent(location.hash.slice(1)));
+      if (!row) return false;
+      cat = 'all';
+      page = Math.floor(matching().indexOf(row) / SIZE) + 1;
+      render();
+      row.scrollIntoView({ block: 'start' });
+      return true;
+    };
+    window.addEventListener('hashchange', toHash);
+    feed.dataset.ready = '';
+    if (!toHash()) render();
+  }
+</script>
+
+<style>
+  .uf { scroll-margin-top: calc(var(--head-h) + 24px); }
+  /* Over the list: the filters and, opposite them from 768px, the order button. */
+  .uf-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; }
+  .uf-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  @media (pointer: coarse) { .uf .pq-btn { min-height: 44px; } }
+  /* Below 768px the filters are a dropdown: a button the size of the others, with the current
+     filter's name and a chevron, and a menu under it. The menu opens out of the button: it fades in
+     and settles down 4px from 97% of its size over 160ms, and leaves faster (110ms). The order
+     button is beside the dropdown, at the row's right. With no script the dropdown would do
+     nothing, so it replaces the buttons only once the feed's script has run (data-ready). */
+  .uf-dd { display: none; position: relative; }
+  .uf-dd-btn { gap: 8px; }
+  .uf-dd-btn :global(.uf-dd-ic) { flex: none; transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .uf-dd[data-open] .uf-dd-btn { border-color: var(--text); }
+  .uf-dd[data-open] .uf-dd-btn :global(.uf-dd-ic) { transform: rotate(180deg); }
+  .uf-dd-menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; display: grid; min-width: 200px; padding: 4px; background: var(--card); border: 1px solid var(--text); box-shadow: 0 12px 32px rgb(0 0 0 / 0.5); transform-origin: top left; opacity: 0; visibility: hidden; transform: translateY(-4px) scale(0.97); pointer-events: none; transition: opacity 110ms ease-in, transform 110ms ease-in, visibility 0s 110ms; }
+  .uf-dd[data-open] .uf-dd-menu { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity 160ms ease-out, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+  .uf-dd-menu button { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 0 12px; background: none; border: 0; color: var(--text); cursor: pointer; text-align: left; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; white-space: nowrap; }
+  /* The current filter is marked with a small square, as the current page is in the menu. */
+  .uf-dd-menu button[aria-checked='true']::after { content: ''; width: 8px; height: 8px; background: var(--accent); }
+  .uf-dd-menu button:focus-visible { outline: none; background: var(--text); color: var(--bg); }
+  @media (hover: hover) and (pointer: fine) { .uf-dd-menu button:hover { background: color-mix(in srgb, var(--text) 10%, var(--card)); } }
+  @media (prefers-reduced-motion: reduce) { .uf-dd-menu, .uf-dd[data-open] .uf-dd-menu { transition: none; transform: none; } .uf-dd-btn :global(.uf-dd-ic) { transition: none; } }
+  @media (max-width: 767px) {
+    .uf-bar { flex-wrap: nowrap; gap: 8px; }
+    .uf[data-ready] .uf-filters { display: none; }
+    .uf[data-ready] .uf-dd { display: block; }
+    .uf-bar > .pq-btn { flex: none; white-space: nowrap; }
+    /* The kind of entry sits opposite its date, on the date's baseline. */
+    .uf-date { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+    .uf-date .uf-kind { margin-top: 0; white-space: nowrap; }
+  }
+
+  .uf-list { border-top: 2px solid var(--text); }
+  .uf-row { display: grid; gap: 12px 40px; padding: 28px 0; border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--head-h) + 24px); }
+  .uf-row[hidden] { display: none; }
+  .uf-future { border-bottom-style: dashed; }
+  @media (min-width: 768px) { .uf-row { grid-template-columns: 208px minmax(0, 1fr); gap: 12px 32px; padding: 36px 0; } }
+  .uf-body { min-width: 0; }
+  .uf-body p { margin: 0; }
+  /* What kind of entry it is: under the date, in the secondary color. */
+  .uf-kind { margin-top: 6px; color: var(--text-secondary); }
+  /* The title leads: the h3 token in Figtree. */
+  .uf-title { margin: 0 0 12px; font-size: var(--fs-h3); line-height: var(--lh-h3); text-wrap: balance; }
+  .uf-text { max-width: 68ch; color: var(--text-secondary); }
+  /* The sources, under the text: small, the word and the links centred on one line, each link in
+     the accent with the underline that draws in under the pointer. */
+  .uf .uf-src { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: 16px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-secondary); }
+  .uf-src a { color: var(--accent); text-decoration: none; }
+  .uf-src a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  /* The pages, under the list, centred: Previous, the numbers, Next. */
+  .uf-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; margin-top: 40px; }
+  .uf-pages[hidden] { display: none; }
+  .uf-pages :global(.uf-nums) { display: flex; align-items: center; gap: 6px; }
+  .uf-pages :global(.uf-nums .pq-btn) { min-width: 40px; justify-content: center; }
+  .uf-pages :global(.uf-gap) { padding: 0 4px; color: var(--text-secondary); }
+  .uf-pages :global(.pq-btn:disabled) { opacity: 0.35; cursor: default; pointer-events: none; }
+</style>

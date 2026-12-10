@@ -1,14 +1,22 @@
-<svg class="block mx-auto opacity-70 w-full h-auto" width="780" height="280" viewBox="0 0 780 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg class="block mx-auto w-full h-auto" width="780" height="260" viewBox="0 -30 780 260" fill="none" xmlns="http://www.w3.org/2000/svg">
   <style>
-    .timeline-label { font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; fill: var(--text); }
-    .timeline-sublabel { font-family: 'IBM Plex Mono', monospace; font-size: 11px; fill: var(--text-secondary); }
-    .timeline-layer { font-family: 'IBM Plex Mono', monospace; font-size: 10px; fill: var(--text-secondary); letter-spacing: 1px; }
-    @keyframes orbit-roadmap { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .timeline-label { font-family: 'Figtree', system-ui, sans-serif; font-size: 20px; font-weight: 900; letter-spacing: -0.025em; fill: var(--text); }
+    .timeline-sublabel { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 11px; fill: var(--text-secondary); }
+    /* The drawing at 70%; the fork names are outside it, at full strength. */
+    .tl-dim { opacity: 0.7; }
+    /* The circles, the oval and the Ethereum mark: a slow, slight pulse. */
+    .tl-pulse { animation: tl-pulse 5s ease-in-out infinite alternate; }
+    @keyframes tl-pulse { from { opacity: 1; } to { opacity: 0.5; } }
+    .timeline-layer { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 10px; fill: var(--text-secondary); letter-spacing: 1px; }
   </style>
-  <g opacity="1">
+  <g class="tl-dim">
+  <!-- The background drawing, centred on the middle fork (390, 100). -->
+  <g opacity="1" transform="translate(0 -40)">
+    <g class="tl-pulse">
     <circle cx="390" cy="140" r="130" stroke="currentColor" stroke-width="0.5" opacity="0.07" fill="none"/>
     <circle cx="390" cy="140" r="95" stroke="currentColor" stroke-width="0.4" opacity="0.06" fill="none"/>
     <circle cx="390" cy="140" r="60" stroke="currentColor" stroke-width="0.4" opacity="0.05" fill="none"/>
+    </g>
     <g stroke="currentColor" stroke-width="0.4" opacity="0.08">
       <line x1="390" y1="140" x2="390" y2="0"/><line x1="390" y1="140" x2="455" y2="5"/><line x1="390" y1="140" x2="515" y2="20"/>
       <line x1="390" y1="140" x2="565" y2="50"/><line x1="390" y1="140" x2="600" y2="90"/><line x1="390" y1="140" x2="620" y2="140"/>
@@ -19,46 +27,42 @@
       <line x1="390" y1="140" x2="265" y2="20"/><line x1="390" y1="140" x2="325" y2="5"/><line x1="390" y1="140" x2="540" y2="35"/>
       <line x1="390" y1="140" x2="240" y2="35"/><line x1="390" y1="140" x2="540" y2="245"/><line x1="390" y1="140" x2="240" y2="245"/>
     </g>
-    <g style="transform-origin: 400px 140px; animation: orbit-roadmap 90s linear infinite;">
-      <ellipse cx="400" cy="140" rx="350" ry="120" stroke="currentColor" stroke-width="0.5" opacity="0.05" fill="none"/>
+    <g class="tl-pulse">
+    <!-- The oval, still, as wide as the roadmap line (40 to 740). -->
+    <ellipse cx="390" cy="140" rx="350" ry="120" stroke="currentColor" stroke-width="0.5" opacity="0.05" fill="none"/>
+    <!-- The Ethereum line mark (ETH_LINE in src/lib/glyphs.ts, 256 x 417), centred on the middle fork, as tall as
+         the points where the oval crosses the outer circle (118.6 above and below the centre). -->
+    <g transform="translate(315.03 17.88) scale(0.5857)" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14">
+      <path d="M128 6 L6 212 L128 284 L250 212 Z"/><path d="M128 6 V284"/><path d="M6 212 L128 156 L250 212"/><path d="M6 238 L128 310 L250 238 L128 411 Z"/><path d="M128 310 V411"/>
+    </g>
     </g>
     <circle r="2.5" fill="currentColor" opacity="0.2">
       <animate attributeName="cx" from="40" to="740" dur="20s" repeatCount="indefinite"/>
-      <animate attributeName="cy" values="100" dur="20s" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="140" dur="20s" repeatCount="indefinite"/>
     </circle>
   </g>
+  <!-- The post-quantum forks on strawmap.org (20 Nov 2026), as in src/content/pqai/forks.json. -->
   <line x1="40" y1="100" x2="740" y2="100" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
   <g stroke="currentColor" stroke-width="2" opacity="0.7">
-    <circle cx="90" cy="100" r="8" fill="none"/><circle cx="250" cy="100" r="8" fill="none"/>
-    <circle cx="430" cy="100" r="8" fill="none"/><circle cx="590" cy="100" r="8" fill="none"/>
-    <circle cx="740" cy="100" r="6" fill="currentColor" opacity="0.3"/>
+    <circle cx="110" cy="100" r="8" fill="none"/><circle cx="390" cy="100" r="8" fill="none"/><circle cx="670" cy="100" r="8" fill="none"/>
   </g>
   <g fill="currentColor" opacity="0.35">
-    <circle cx="90" cy="100" r="3"/><circle cx="250" cy="100" r="3"/>
-    <circle cx="430" cy="100" r="3"/><circle cx="590" cy="100" r="3"/>
+    <circle cx="110" cy="100" r="3"/><circle cx="390" cy="100" r="3"/><circle cx="670" cy="100" r="3"/>
   </g>
-  <g stroke="currentColor" stroke-width="0.8" opacity="0.2" stroke-dasharray="4 4">
-    <line x1="90" y1="35" x2="90" y2="240"/><line x1="250" y1="35" x2="250" y2="240"/>
-    <line x1="430" y1="35" x2="430" y2="240"/><line x1="590" y1="35" x2="590" y2="240"/>
+  <text x="110" y="135" class="timeline-sublabel" text-anchor="middle">PQ key</text>
+  <text x="110" y="150" class="timeline-sublabel" text-anchor="middle">registry</text>
+  <text x="110" y="185" class="timeline-layer" text-anchor="middle" opacity="0.4">CONSENSUS</text>
+  <text x="390" y="135" class="timeline-sublabel" text-anchor="middle">leanVM PQ proofs</text>
+  <text x="390" y="150" class="timeline-sublabel" text-anchor="middle">+ PQ transactions</text>
+  <text x="390" y="185" class="timeline-layer" text-anchor="middle" opacity="0.4">EXECUTION + CROSS-LAYER</text>
+  <text x="670" y="135" class="timeline-sublabel" text-anchor="middle">PQ attestations</text>
+  <text x="670" y="150" class="timeline-sublabel" text-anchor="middle">+ PQ sampling</text>
+  <text x="670" y="165" class="timeline-sublabel" text-anchor="middle">+ hash-based PQ L1</text>
+  <text x="670" y="185" class="timeline-layer" text-anchor="middle" opacity="0.4">ALL LAYERS</text>
   </g>
-  <text x="90" y="25" class="timeline-label" text-anchor="middle">I*</text>
-  <text x="250" y="25" class="timeline-label" text-anchor="middle">J*</text>
-  <text x="430" y="25" class="timeline-label" text-anchor="middle">L*</text>
-  <text x="590" y="25" class="timeline-label" text-anchor="middle">M*</text>
-  <text x="740" y="25" class="timeline-label" text-anchor="middle" opacity="0.4">Future</text>
-  <text x="90" y="135" class="timeline-sublabel" text-anchor="middle">PQ key</text>
-  <text x="90" y="150" class="timeline-sublabel" text-anchor="middle">registry</text>
-  <text x="250" y="135" class="timeline-sublabel" text-anchor="middle">PQ sig</text>
-  <text x="250" y="150" class="timeline-sublabel" text-anchor="middle">precompiles</text>
-  <text x="430" y="135" class="timeline-sublabel" text-anchor="middle">PQ attestations</text>
-  <text x="430" y="150" class="timeline-sublabel" text-anchor="middle">+ leanVM</text>
-  <text x="590" y="135" class="timeline-sublabel" text-anchor="middle">PQ aggregation</text>
-  <text x="590" y="150" class="timeline-sublabel" text-anchor="middle">+ PQ blobs</text>
-  <text x="740" y="135" class="timeline-sublabel" text-anchor="middle" opacity="0.4">Full PQ</text>
-  <text x="740" y="150" class="timeline-sublabel" text-anchor="middle" opacity="0.4">consensus</text>
-  <text x="90" y="185" class="timeline-layer" text-anchor="middle" opacity="0.4">CONSENSUS</text>
-  <text x="250" y="185" class="timeline-layer" text-anchor="middle" opacity="0.4">EXECUTION</text>
-  <text x="430" y="185" class="timeline-layer" text-anchor="middle" opacity="0.4">CONSENSUS + DATA</text>
-  <text x="590" y="185" class="timeline-layer" text-anchor="middle" opacity="0.4">EXECUTION + DATA</text>
-  <text x="740" y="185" class="timeline-layer" text-anchor="middle" opacity="0.3">ALL LAYERS</text>
+  <g>
+    <text x="110" y="25" class="timeline-label" text-anchor="middle">Hegotá</text>
+    <text x="390" y="25" class="timeline-label" text-anchor="middle">I*</text>
+    <text x="670" y="25" class="timeline-label" text-anchor="middle">J*</text>
+  </g>
 </svg>

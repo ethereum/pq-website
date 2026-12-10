@@ -1,0 +1,32 @@
+[
+  {
+    "id": "accounts",
+    "order": 0,
+    "name": "Execution",
+    "lock": "ECDSA"
+  },
+  {
+    "id": "consensus",
+    "order": 1,
+    "name": "Consensus",
+    "lock": "BLS"
+  },
+  {
+    "id": "data",
+    "order": 2,
+    "name": "Data",
+    "lock": "KZG"
+  },
+  {
+    "id": "security",
+    "order": 3,
+    "name": "Hardening",
+    "lock": "Code"
+  },
+  {
+    "id": "governance",
+    "order": 4,
+    "name": "Scope",
+    "lock": "Forks"
+  }
+]

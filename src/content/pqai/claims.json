@@ -1,0 +1,68 @@
+[
+  {
+    "id": "live",
+    "order": 0,
+    "label": "Live",
+    "desc": "Running on Mainnet or in active practice"
+  },
+  {
+    "id": "decision",
+    "order": 1,
+    "label": "Recorded decision",
+    "desc": "A fork-scope stage recorded by All Core Devs"
+  },
+  {
+    "id": "proposal",
+    "order": 2,
+    "label": "Proposal",
+    "desc": "A draft specification with no activation"
+  },
+  {
+    "id": "prototype",
+    "order": 3,
+    "label": "Prototype",
+    "desc": "Research code or executable specification"
+  },
+  {
+    "id": "specified",
+    "order": 4,
+    "label": "Formally specified",
+    "desc": "A formal specification, machine-checked against the protocol's test suites"
+  },
+  {
+    "id": "session",
+    "order": 5,
+    "label": "Working session",
+    "desc": "A call or breakout; directions, not commitments"
+  },
+  {
+    "id": "position",
+    "order": 6,
+    "label": "Position",
+    "desc": "An attributed argument from a named person or team"
+  },
+  {
+    "id": "target",
+    "order": 7,
+    "label": "Target",
+    "desc": "A published goal or stated ambition with a date"
+  },
+  {
+    "id": "checkpoint",
+    "order": 8,
+    "label": "Checkpoint",
+    "desc": "A scheduled future review"
+  },
+  {
+    "id": "declined",
+    "order": 9,
+    "label": "Declined",
+    "desc": "Removed from a fork's scope"
+  },
+  {
+    "id": "reference",
+    "order": 10,
+    "label": "Reference",
+    "desc": "Background reading, maps and digests"
+  }
+]

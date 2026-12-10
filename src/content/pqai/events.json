@@ -1,0 +1,67 @@
+[
+  {
+    "id": "event-0",
+    "order": 0,
+    "when": "10–12 Oct 2026",
+    "state": "Held",
+    "title": "2nd Post-Quantum Research Workshop, Cambridge",
+    "text": "The workshop ran for three days in six tracks. The agenda and recordings are on the workshop page.",
+    "url": "https://pq.ethereum.org/cambridge/",
+    "ref": "cambridge26"
+  },
+  {
+    "id": "event-1",
+    "order": 1,
+    "when": "3 Nov 2026",
+    "state": "Held",
+    "title": "Devcon 8, Mumbai: Post-Quantum Transition keynote",
+    "text": "Keynote on the post-quantum transition.",
+    "url": "https://archive.devcon.org/devcon8/post-quantum-transition/?tab=YouTube",
+    "ref": "devcon"
+  },
+  {
+    "id": "event-2",
+    "order": 2,
+    "when": "Tue, Fri",
+    "state": "Recurring",
+    "title": "PQ-CL breakouts",
+    "text": "Post-quantum consensus-layer (PQ-CL) working sessions, with agendas on ethereum/pm.",
+    "url": "https://github.com/ethereum/pm/issues/2339",
+    "forkcast": "https://forkcast.org/calls/pqcl/",
+    "ref": "pqcl8"
+  },
+  {
+    "id": "event-3",
+    "order": 3,
+    "when": "25 Nov 2026",
+    "state": "Held",
+    "title": "PQTS breakout #19",
+    "short": "Transaction-signature call",
+    "text": "Post-Quantum Transaction Signatures (PQTS) call. It agreed to put leanSPHINCS into the next devnet without aggregation.",
+    "url": "https://github.com/ethereum/pm/issues/2311",
+    "forkcast": "https://forkcast.org/calls/pqts/019/",
+    "ref": "pqts19"
+  },
+  {
+    "id": "event-5",
+    "order": 4,
+    "when": "26 Nov 2026",
+    "state": "Held",
+    "title": "ACDC #192",
+    "short": "ACDC #192",
+    "text": "All Core Devs Consensus (ACDC) #192. The decision on fork-choice enforced inclusion lists (FOCIL) was put off for two weeks.",
+    "url": "https://github.com/ethereum/pm/issues/2305",
+    "ref": "acdc192",
+    "forkcast": "https://forkcast.org/calls/acdc/192/"
+  },
+  {
+    "id": "event-4",
+    "order": 5,
+    "when": "Weekly",
+    "state": "Recurring",
+    "title": "Frames breakouts",
+    "text": "Frame transaction engineering sessions.",
+    "url": "https://ethereum-magicians.org/t/frame-transaction-breakout-8-nov-17-2026/30274",
+    "ref": "frames8"
+  }
+]

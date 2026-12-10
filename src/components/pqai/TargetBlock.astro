@@ -1,0 +1,79 @@
+---
+// The target block on /roadmap/ (PQAI #0), led by its dates. The H1 2027 target is the section's
+// headline: the date at the display size and its text under it. The timeline review sits beside it
+// from 1024px, on a card: the label "Next up" with its date as a calendar leaf
+// in its top right corner, then its name and a link to the updates (the whole card is the link's target). Stacked below 1024px. Each date is its dates.json entry's (the one with a `hero` field), as on the homepage.
+import { ordered, fmtDate } from '../../lib/pqai';
+import { icon } from '../../lib/icons';
+const dates = await ordered('dates');
+const monthYear = (iso: string) => fmtDate(iso, 'long').replace(/^\d+ /, '');
+// Each fact's entry in dates.json: the Target and the timeline review.
+const DATE_OF: Record<string, (d: (typeof dates)[number]) => boolean> = {
+  target: (d) => d.data.state === 'Target',
+  review: (d) => d.id === 'date-5',
+};
+const facts = (await ordered('target')).map((f) => {
+  const hero = dates.find((d) => DATE_OF[f.id]?.(d))?.data.hero;
+  const iso = hero?.date;
+  if (!iso) throw new Error(`dates.json: no entry with a \`hero\` date for the target fact "${f.id}"`);
+  // The target is a half-year, not a month: it is shown as written ("H1 2027").
+  const date = f.id === 'target' ? hero!.when : monthYear(iso);
+  // The text does not open by repeating the date set above it.
+  const text = f.data.text.startsWith(`${date}. `) ? f.data.text.slice(date.length + 2) : f.data.text;
+  return { ...f.data, date, text };
+});
+---
+<dl class="tgt fade-in">
+  {facts.map((f, i) => (
+    <div class={i === 0 ? 'tgt-main' : 'tgt-side'}>
+      <dt class:list={['pq-label', { 'sr-only': i === 0 }]}>{i === 0 ? f.term : 'Next up'}</dt>
+      {i > 0 && <dd class="tgt-name font-serif">{f.term}</dd>}
+      {i === 0
+        ? <dd class="tgt-date font-serif">{f.date}</dd>
+        : <dd class="tgt-cal"><span class="tgt-cal-m font-mono">{f.date.slice(0, 3)}<span class="sr-only">{f.date.split(' ')[0].slice(3)}</span></span> <span class="tgt-cal-y font-serif">{f.date.split(' ')[1]}</span></dd>}
+      {i === 0 && <dd class="tgt-text font-body text-lead">{f.text}</dd>}
+      {i > 0 && (
+        <dd class="tgt-foot">
+          <a href="/updates/" class="pq-link"><span>See all updates</span><Fragment set:html={icon('arrow-right', { size: 16, class: 'tgt-go' })} /></a>
+        </dd>
+      )}
+    </div>
+  ))}
+</dl>
+
+<style>
+  .tgt { display: grid; gap: 32px; }
+  .tgt dd { margin: 0; }
+  .tgt > div { display: flex; flex-direction: column; min-width: 0; }
+  /* The target: its date at the display size, the section's headline. */
+  .tgt-main .tgt-date { font-size: var(--fs-display); line-height: var(--lh-display); text-wrap: balance; }
+  .tgt-main .tgt-text { margin-top: 20px; max-width: 34ch; text-wrap: pretty; }
+  /* The review: a card labelled "Next up", its name midway between the h3 and h2 tokens. */
+  .tgt-side { --bg: var(--card); position: relative; padding: 20px; background: var(--bg); border: 1px solid var(--line); }
+  .tgt-side .tgt-name { margin-top: 8px; font-size: calc((var(--fs-h2) + var(--fs-h3)) / 2); line-height: 1.2; }
+  /* The card under the pointer: its fill a step lighter and the card a little larger; smaller when
+     pressed. As the reader-group cards' fill and the buttons' scale. */
+  .tgt-side { transition: transform 150ms ease-out, background-color 150ms ease-out; }
+  @media (hover: hover) and (pointer: fine) { .tgt-side:hover { --bg: color-mix(in srgb, var(--text) 4%, var(--card)); transform: scale(1.02); } }
+  .tgt-side:active { transform: scale(0.98); }
+  @media (prefers-reduced-motion: reduce) { .tgt-side { transition: none; } .tgt-side:is(:hover, :active) { transform: none; } }
+  /* The date as a calendar leaf in the card's very top right corner: the month in mono on a lighter grey band, the year
+     under it, a little larger, with no rule around it. The label and the name keep clear of it. */
+  .tgt-cal { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; align-items: center; min-width: 72px; text-align: center; }
+  .tgt-cal-m { padding: 6px 12px 5px; align-self: stretch; background: color-mix(in srgb, var(--text) 14%, var(--bg)); font-size: 16px; font-weight: 500; letter-spacing: var(--ls-mono-label); line-height: 1.25; text-transform: uppercase; color: var(--text); }
+  .tgt-cal-y { padding: 6px 12px 8px; font-size: 20px; line-height: 1; }
+  .tgt-side :is(dt, .tgt-name) { padding-right: 84px; }
+  /* The card's last row, close under its name: a link to the updates. */
+  .tgt-side .tgt-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 12px; }
+  /* The link is only as tall as its text, and the whole card is its target. */
+  .tgt-foot :global(.pq-link) { min-height: 0; }
+  .tgt-foot :global(.pq-link)::after { content: ''; position: absolute; inset: 0; }
+  .tgt-foot :global(.tgt-go) { flex: none; margin-left: 8px; }
+  /* From 1024px: the target in the left seven columns, the review's card in the right five, at
+     the target's top edge and only as tall as its own content. */
+  @media (min-width: 1024px) {
+    .tgt { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 32px; align-items: stretch; }
+    .tgt-main { grid-column: 1 / span 7; justify-content: space-between; }
+    .tgt-side { grid-column: 8 / -1; align-self: start; padding: 24px; }
+  }
+</style>

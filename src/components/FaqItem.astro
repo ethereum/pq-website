@@ -1,20 +1,28 @@
 ---
+// One question and its answer. The question is a button that controls its panel (aria-controls,
+// aria-expanded); the item has a stable link, #q-<slug>, from the question's words, or `slug` when
+// given. Opening an answer updates the address; loading one opens it and scrolls to it (the script
+// is in MissionLayout).
 interface Props {
   question: string;
   answer: string;
+  slug?: string;
 }
 
+import { faqSlug } from '../lib/faq-slug';
 const { question, answer } = Astro.props;
+const id = `q-${Astro.props.slug ?? faqSlug(question)}`;
 ---
 
-<div class="faq-item border-b border-line fade-in">
+<div class="faq-item border-b border-line fade-in scroll-mt-28" id={id}>
   <h4 class="m-0">
-    <button class="faq-question flex justify-between items-start gap-5 py-5 cursor-pointer font-body-serif text-body leading-[1.5] bg-transparent border-none w-full text-left text-text hover:text-text-secondary" type="button" aria-expanded="false">
+ <button id={`${id}-btn`} class="faq-question flex justify-between items-start gap-5 py-5 cursor-pointer font-body text-body bg-transparent border-none w-full text-left text-text hover:text-text-secondary" type="button" aria-expanded="false" aria-controls={`${id}-panel`}>
       <span>{question}</span>
-      <span class="faq-toggle font-mono text-lg shrink-0 w-6 text-center transition-transform select-none" aria-hidden="true">+</span>
+ <span class="faq-toggle font-mono text-mono-data shrink-0 w-6 text-center transition-transform select-none" aria-hidden="true">+</span>
     </button>
   </h4>
-  <div class="faq-answer">
-    <div class="pb-7 font-body-serif text-[15px] leading-[1.8] text-text-secondary max-w-[640px]" set:html={answer} />
+  <div class="faq-answer" id={`${id}-panel`} role="region" aria-labelledby={`${id}-btn`}>
+ <div class="pb-7 font-body text-small text-text-secondary measure" set:html={answer} />
+    {Astro.slots.has('default') && <div class="-mt-3 pb-7 flex flex-wrap gap-3"><slot /></div>}
   </div>
 </div>

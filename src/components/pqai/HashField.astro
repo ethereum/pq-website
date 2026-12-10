@@ -1,0 +1,123 @@
+---
+// A field of hash bits behind the right half of every page header (PageHeader), out to the screen's edge:
+// the homepage hero's bits (src/components/pqai/HeroLock.astro), without its drawing. Cells on a 4px
+// grid, on or off, in blocks of 16 by 16: a block is 256 bits, one Keccak-256 digest. Every 4.8s
+// each block is hashed again, spreading from the right edge, and the bits that flipped flash:
+// timed to the swell, as the field reaches its brightest.
+// The fade to the left is in the bits themselves: the further left, the fewer are on. Half the
+// header's width from 1024px; 44% from 640px and 36% on a phone, where the header's text is set
+// narrower to make room. Decoration: hidden from screen readers,
+// still under reduced motion.
+// `fill`: the field covers the whole of its (positioned) parent at every width, with the bits as
+// dense on the left as on the right, and each rehash runs in from both side edges towards the
+// middle. Whoever places it masks it.
+interface Props { fill?: boolean }
+const { fill = false } = Astro.props;
+---
+<canvas class:list={['hash-field', { 'hash-field-fill': fill }]} data-even={fill ? '' : undefined} aria-hidden="true"></canvas>
+
+<style>
+  .hash-field { display: block; position: absolute; top: 0; right: 0; width: 36%; height: 100%; pointer-events: none; color: var(--text); animation: hash-field-swell 2.4s ease-in-out infinite alternate; }
+  @media (min-width: 640px) { .hash-field { width: 44%; } }
+  @media (min-width: 1024px) { .hash-field { width: 50%; } }
+  .hash-field.hash-field-fill { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--text); animation: hash-field-swell 2.4s ease-in-out infinite alternate; }
+  /* The bits swell and fade, as the homepage's do. */
+  @keyframes hash-field-swell { from { opacity: 0.4; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .hash-field { animation: none; opacity: 0.4; } }
+</style>
+
+<script>
+  const PITCH = 4, CELL = 2.4, SIDE = 16, STEP = (SIDE + 1) * PITCH;
+  const FLASH_MS = 420, HASH_SPEED = 0.75, EVERY_MS = 4800, LEAD_MS = 400, BASE = 0.6;
+  type Block = { x: number; y: number; bits: Uint8Array; flipped: Uint8Array; at: number; due: number };
+
+  document.querySelectorAll<HTMLCanvasElement>('.hash-field').forEach((canvas) => {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let blocks: Block[] = [], bw = 0, bh = 0, dpr = 1, raf = 0, timer = 0, visible = false;
+
+    // How likely a bit at x is to be on: none at the left edge, half (a digest's share) from 85% across.
+    const even = canvas.dataset.even !== undefined;
+    const share = (x: number) => { if (even) return 0.5; const u = Math.min(1, Math.max(0, x / (bw * 0.85))); return 0.5 * u * u * (3 - 2 * u); };
+    const digest = (b: Block) => {
+      for (let i = 0; i < 256; i++) {
+        const on = +(Math.random() < share(b.x + (i % SIDE) * PITCH));
+        b.flipped[i] = b.bits[i] ^ on;
+        b.bits[i] = on;
+      }
+    };
+    const layout = () => {
+      bw = canvas.offsetWidth; bh = canvas.offsetHeight;
+      if (!bw) return;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(bw * dpr); canvas.height = Math.round(bh * dpr);
+      // Whole blocks from the right edge leftwards, the last column of bits flush with it; the rows centred in the height.
+      const ny = Math.ceil(bh / STEP), y0 = (bh - ny * STEP) / 2;
+      blocks = [];
+      // In a `fill` field the columns are centred in the width instead, so the bits meet the left
+      // and the right edges alike (whatever does not fit is cut equally from both).
+      const xs: number[] = [];
+      if (even) {
+        const nx = Math.ceil(bw / STEP), drawn = (nx - 1) * STEP + (SIDE - 1) * PITCH + CELL;
+        for (let i = 0; i < nx; i++) xs.push((bw - drawn) / 2 + i * STEP - PITCH / 2);
+      } else for (let x = bw - (PITCH / 2 + (SIDE - 1) * PITCH + CELL); x > -STEP; x -= STEP) xs.push(x);
+      for (const x of xs) for (let j = 0; j < ny; j++) {
+        const b: Block = { x: x + PITCH / 2, y: y0 + j * STEP + PITCH / 2, bits: new Uint8Array(256), flipped: new Uint8Array(256), at: -1e9, due: 0 };
+        digest(b);
+        b.flipped.fill(0);
+        blocks.push(b);
+      }
+    };
+    const cells = (b: Block, of: Uint8Array) => { for (let i = 0; i < 256; i++) if (of[i]) ctx.fillRect(b.x + (i % SIDE) * PITCH, b.y + ((i / SIDE) | 0) * PITCH, CELL, CELL); };
+    const paint = (now: number) => {
+      raf = 0;
+      if (!bw) return;
+      let busy = false;
+      for (const b of blocks) {
+        if (b.due && now >= b.due) { digest(b); b.at = now; b.due = 0; }
+        if (b.due || now - b.at < FLASH_MS) busy = true;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, bw, bh);
+      ctx.fillStyle = getComputedStyle(canvas).color;
+      ctx.globalAlpha = BASE;
+      for (const b of blocks) cells(b, b.bits);
+      // The bits a block has just flipped flash, then settle.
+      for (const b of blocks) {
+        const u = (now - b.at) / FLASH_MS;
+        if (u >= 1) continue;
+        ctx.globalAlpha = (1 - BASE) * (1 - u);
+        cells(b, b.flipped);
+      }
+      if (busy && visible && !document.hidden) raf = requestAnimationFrame(paint);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    /** Hash every block again, spreading from the middle of the right edge; in a `fill` field, from
+     *  the left and the right edges at once, each wave running in towards the middle. */
+    const rehash = () => {
+      const now = performance.now();
+      for (const b of blocks) b.due = now + (even ? Math.min(b.x + STEP / 2, bw - b.x - STEP / 2) : Math.hypot(bw - b.x - STEP / 2, bh / 2 - b.y - STEP / 2)) / HASH_SPEED;
+      kick();
+    };
+    // The next rehash is timed off the swell itself (the CSS animation: 2.4s up, 2.4s down), so the
+    // bits change as the field reaches its brightest: it starts LEAD_MS before the peak, and the
+    // spread and the flashes play across it.
+    const schedule = () => {
+      clearTimeout(timer); timer = 0;
+      if (!visible || document.hidden || still.matches) return;
+      const at = Number(canvas.getAnimations()[0]?.currentTime ?? 0);
+      const wait = (((EVERY_MS / 2 - LEAD_MS - at) % EVERY_MS) + EVERY_MS) % EVERY_MS;
+      timer = window.setTimeout(() => { rehash(); schedule(); }, wait < 50 ? wait + EVERY_MS : wait);
+    };
+    const run = () => { schedule(); kick(); };
+
+    layout();
+    kick();
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(canvas);
+    document.addEventListener('visibilitychange', run);
+    still.addEventListener('change', run);
+    let rt = 0;
+    addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => { layout(); kick(); }, 100); });
+  });
+</script>

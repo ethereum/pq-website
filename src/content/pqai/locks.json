@@ -1,0 +1,46 @@
+[
+  {
+    "id": "ecdsa",
+    "order": 0,
+    "name": "ECDSA",
+    "lane": "Execution layer",
+    "illustration": "key",
+    "guards": "Every account and transaction signature.",
+    "risk": "A large quantum computer running Shor's algorithm could forge signatures from exposed public keys.",
+    "replacement": "Programmable authentication, so accounts can adopt PQ signatures and then retire ECDSA authority.",
+    "refs": ["eip8141", "eip8298", "eip8151", "eip7702"]
+  },
+  {
+    "id": "bls",
+    "order": 1,
+    "name": "BLS",
+    "lane": "Consensus layer",
+    "illustration": "merge",
+    "guards": "Validator votes, aggregated so that hundreds of thousands fit in each slot.",
+    "risk": "The same quantum threat to the pairing-friendly curves BLS depends on.",
+    "replacement": "Hash-based multi-signatures, aggregated by a minimal proving machine.",
+    "refs": ["leanvm", "eip8450", "eip8483"]
+  },
+  {
+    "id": "kzg",
+    "order": 2,
+    "name": "KZG",
+    "lane": "Data layer",
+    "illustration": "grid",
+    "guards": "Commitments to the blob data that rollups publish.",
+    "risk": "Pairing-based, so it shares the exposure.",
+    "replacement": "Hash-based commitments and STARK proofs for data availability.",
+    "refs": ["eip8479", "eip8288"]
+  },
+  {
+    "id": "code",
+    "order": 3,
+    "name": "Code",
+    "lane": "All layers",
+    "illustration": "proof",
+    "guards": "Everything above, implemented in many independent clients.",
+    "risk": "AI tools can find implementation flaws faster than they are fixed, for attackers and defenders alike.",
+    "replacement": "Formal verification, independently reproduced findings and client diversity.",
+    "refs": ["verified", "triage", "leanvm", "ethlib"]
+  }
+]

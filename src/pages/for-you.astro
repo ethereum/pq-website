@@ -1,0 +1,669 @@
+---
+// "What to do" (/for-you/): what the transition means for each kind of reader, grouped by how they meet Ethereum.
+// Content is in src/content/pqai/personas.json. Every claim there comes from the FAQ, the briefs
+// or the transition page; this page adds no new facts.
+// Layout: the page header, tall, with the holder's answer on a purple banner in it ("I use
+// Ethereum": what to do, shown in full); the section bar (the other groups); then the groups, each a
+// heading with its drawing opposite and one card per role, the most urgent first. A card is a <details>: closed, it shows the role's status, name and
+// "for you if" line; open, it grows to the full row with a border in the text color, and shows what
+// to do, what changes and where to read more. The group at the middle of the screen has its drawing lit. No side rail; the groups are in the section bar, at every width, which starts under the header.
+import MissionLayout from '../layouts/MissionLayout.astro';
+import PageHeader from '../components/pqai/PageHeader.astro';
+import SectionBar from '../components/SectionBar.astro';
+import BriefChip from '../components/pqai/BriefChip.astro';
+import { ordered, pqai } from '../lib/pqai';
+import { groupIcon, groupSprite, type GroupId } from '../lib/group-icons';
+import { icon } from '../lib/icons';
+import { GROUPS, URGENCY, URGENCIES, urgencyMark } from '../lib/reader-groups';
+import { linkEips } from '../lib/eip-links';
+import { explainerLink } from '../config/explainers';
+
+const personas = await ordered('personas');
+const { R } = await pqai();
+for (const p of personas) {
+  for (const id of p.data.briefs) if (!R[id]) throw new Error(`personas.json: unknown brief "${id}" in ${p.id}`);
+}
+
+// Within a group, the most urgent roles first, as on the homepage: act now, prepare, watch (then the
+// order in personas.json).
+const rank = (u: string) => URGENCIES.indexOf(u as (typeof URGENCIES)[number]);
+// "I use Ethereum" (one role, the holder) is the banner in the header, not a group of cards.
+const holder = personas.find((p) => p.id === 'holders')!;
+const groups = GROUPS.filter((g) => g.id !== 'use').map((g) => ({ ...g, people: personas.filter((p) => p.data.group === g.id).sort((a, b) => rank(a.data.urgency) - rank(b.data.urgency)) }))
+  .filter((g) => g.people.length);
+
+const external = (href: string) => /^https?:/.test(href);
+/** The first sentence of a paragraph, and the rest. */
+const split = (text: string) => {
+  const m = text.match(/^(.+?[.!?])\s+(?=[A-Z(“"])/);
+  return m ? [m[1], text.slice(m[0].length)] : [text, ''];
+};
+
+// Read more: one main link (the first explainer, otherwise the first page link), then at most three
+// brief chips, then "+N more" for the rest. Links that repeat an earlier link or a brief's own source
+// are dropped.
+const readMore = (p: (typeof personas)[number]) => {
+  const seen = new Set<string>();
+  const norm = (h: string) => h.replace(/\/+$/, '').replace(/^https:\/\/pq\.ethereum\.org(?=\/|$)/, '') || '/';
+  const briefUrls = new Set(p.data.briefs.map((id) => norm(R[id].url)));
+  // While the explainers are hidden, an explainer link becomes its source and is dropped if a brief
+  // already links that source.
+  const learn = p.data.learn.map(explainerLink).filter((l) => l !== undefined);
+  const links = [...learn, ...p.data.links.map((l) => ({ ...l, learn: false }))].filter((l) => {
+    const k = norm(l.href);
+    if (seen.has(k) || (!l.learn && briefUrls.has(k))) return false;
+    seen.add(k);
+    return true;
+  });
+  const [main, ...restLinks] = links;
+  const chips = [...new Set(p.data.briefs)];
+  return { main, chips: chips.slice(0, 3), more: { links: restLinks, chips: chips.slice(3) } };
+};
+const mark = urgencyMark;
+// The in-page menu: each group under its heading on the page.
+const sections = groups.map((g) => ({ id: g.id, label: g.title }));
+const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-right', { size: 16, class: 'fy-go' });
+---
+
+<MissionLayout
+  page="for-you"
+  activeNav="for-you"
+  sections={sections}
+>
+  <!-- The header, tall, as on the plan. In it, the holder's answer on a dark purple banner:
+       the group's name, the answer and the warning, then what to do, shown in full. Links to #use and
+       #holders land here. -->
+  <PageHeader page="for-you" tall>
+    <section slot="wide" class="fy-use" id="use" data-group-section="use" aria-labelledby="h-use">
+      <div class="fy-use-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="fy-use-top">
+        <h2 id="h-use" class="fy-use-title font-serif">I <b>use</b> Ethereum</h2>
+        <div class="fy-use-say">
+          <p class="fy-use-answer font-serif">Holding ETH? There's nothing to do today.</p>
+          <p class="fy-use-warn font-body text-small">Ignore anyone asking you to “migrate” or “register” your wallet keys.</p>
+        </div>
+      </div>
+      <h3 class="fy-use-do font-serif">What to do now</h3>
+      <ul class="fy-use-actions font-body text-small" id={holder.id} data-group-section={holder.id}>
+        {holder.data.actions.map((a, i) => {
+          const [first, rest] = i === 0 ? split(a) : ['', a];
+          return <li>{first && <><b>{first}</b>{' '}</>}<Fragment set:html={linkEips(rest)} /></li>;
+        })}
+      </ul>
+    </section>
+  </PageHeader>
+
+  <!-- The groups, as a bar under the header's rule; it stays under the nav from there on. -->
+  <SectionBar sections={sections} />
+
+  <Fragment set:html={groupSprite()} />
+
+  <!-- ROLES: the groups. -->
+  <div id="roles">
+    <div class="wrap">
+    {groups.map((g) => (
+      <section class="role-group" id={g.id} aria-labelledby={`h-${g.id}`} data-group-section={g.id}>
+        <div class="fy-group-head">
+          <div class="min-w-0">
+            <h2 id={`h-${g.id}`} class="fy-group-title font-serif">{g.title.split(g.key)[0]}<b>{g.key}</b>{g.title.split(g.key)[1]}</h2>
+          </div>
+          <Fragment set:html={groupIcon(g.id as GroupId)} />
+        </div>
+        <div class="role-grid">
+          {g.people.map((p) => {
+            const rm = readMore(p);
+            const moreCount = rm.more.links.length + rm.more.chips.length;
+            return (
+              <details class="role" id={p.id} data-role={p.id}>
+                <summary class="role-sum">
+                  <span class:list={['role-urg font-mono text-mono-label font-medium uppercase', `urg-${p.data.urgency}`]}><Fragment set:html={mark(p.data.urgency)} />{URGENCY[p.data.urgency].label}</span>
+                  <span class="role-ctl" aria-hidden="true"><span class="role-ctl-label font-mono text-mono-label font-medium uppercase"><span class="o">Expand</span><span class="c">Close</span></span><Fragment set:html={icon('chevron-down', { size: 20, class: 'role-chev' })} /></span>
+                  <h3 class="role-name font-serif">{p.data.name}</h3>
+                  <p class="role-who font-body text-small text-text-secondary"><span class="sr-only">This is for you if: </span>{p.data.who}</p>
+                </summary>
+                <button type="button" class="role-link fy-tert fy-hit font-mono text-mono-label font-medium uppercase" data-copy-link={p.id}><Fragment set:html={icon('link', { size: 16 })} />Copy link</button>
+                <div class="role-body">
+                  <div class="role-do">
+                    <div class="fy-use-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+                    <Fragment set:html={icon('task', { size: 40, class: 'role-do-ic' })} />
+                    <h4 class="font-serif">What to do now</h4>
+                    <ul class="role-actions font-body text-body">
+                      {p.data.actions.map((a) => <li set:html={linkEips(a)} />)}
+                    </ul>
+                  </div>
+                  <div class="role-more">
+                    <div class="role-why font-body text-body">
+                      <h4 class="font-body text-body font-semibold">What changes</h4>
+                      <p set:html={linkEips(p.data.changes)} />
+                    </div>
+                    <div class="role-src">
+                      <h4 class="font-body text-body font-semibold">Read more</h4>
+                      <div class="role-links">
+                        {rm.main && (
+                          <a href={rm.main.href} class="pq-link body" target={external(rm.main.href) ? '_blank' : undefined} rel={external(rm.main.href) ? 'noopener' : undefined}>
+                            <span>{rm.main.learn ? `How it works: ${rm.main.label}` : rm.main.label}</span><Fragment set:html={go(rm.main.href)} />
+                          </a>
+                        )}
+                        <div class="role-chips">
+                          {rm.chips.map((id) => <BriefChip id={id} />)}
+                          {moreCount > 0 && (
+                            <details class="more-links contents">
+                              <summary class="pq-btn quiet fy-hit cursor-pointer">+{moreCount} more</summary>
+                              {rm.more.links.map((l) => (
+                                <a href={l.href} class="pq-btn quiet" target={external(l.href) ? '_blank' : undefined} rel={external(l.href) ? 'noopener' : undefined}>{l.learn ? `How it works: ${l.label}` : l.label}<Fragment set:html={go(l.href)} /></a>
+                              ))}
+                              {rm.more.chips.map((id) => <BriefChip id={id} />)}
+                            </details>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+    </div>
+  </div>
+
+  <!-- CLOSING ACTION: a call to get in touch.
+       TODO: a "Get in touch" button (email icon, pq-btn lg accent) is taken out until there is a
+       contact address; put it back before "Submit an issue" with href="mailto:<address>":
+         <a href="mailto:<address>" class="pq-btn lg accent"><Fragment set:html={icon('email', { size: 16 })} />Get in touch</a>
+       The version before this one, kept as a note:
+         <h2 id="h-next" class="font-serif text-h2 mb-8">Follow the work</h2>
+         <div class="fy-cta">
+           <a href="/updates/" class="pq-btn lg accent">Follow the updates</a>
+           <a href="/events/" class="pq-btn lg">Join a public call</a>
+           <a href="/roadmap/" class="pq-btn lg">View roadmap</a>
+         </div> -->
+  <section class="sec" id="next" aria-labelledby="h-next">
+    <div class="wrap fade-in">
+      <div class="cta-banner">
+        <h2 id="h-next" class="font-serif text-h2 mb-8">Ask a question or contribute</h2>
+        <div class="fy-cta">
+          <a href="https://github.com/ethereum/pq-website/issues/new" target="_blank" rel="noopener" class="pq-btn lg accent"><Fragment set:html={icon('github', { size: 16 })} />Submit an issue</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</MissionLayout>
+
+<style is:global>
+  /* The homepage's spacing on this page: a section space of 96px at most, and on a phone 16px body
+     copy and a heading closer to its content. No rule above the footer: space alone. */
+  #main-content:has(> #roles) { --sp-section: clamp(64px, 7vw, 96px); }
+  @media (max-width: 639px) { #main-content:has(> #roles) { --sp-head: 40px; --fs-body: 16px; } }
+  #main-content:has(> #roles) + hr { display: none; }
+
+  /* The banner in the header: the holder's answer on one very dark purple (the range's darkest, mixed toward black).
+     Its text is the lightest purples, whatever the page's own colors. The question and the answer
+     side by side from 768px, then what to do under a rule. */
+  .fy-use {
+    --text: var(--purple-50); --text-secondary: var(--purple-200); --line: color-mix(in srgb, var(--purple-200) 30%, transparent);
+    position: relative; margin-top: 40px; padding: 20px; color: var(--text); scroll-margin-top: 96px;
+    outline: 1px solid color-mix(in srgb, white 10%, transparent);
+    background: color-mix(in srgb, var(--purple-950) 50%, black);
+  }
+  /* Behind its text (and behind what to do now in each card, .role-do), soft discs of the range's two darkest purples drift slowly over that color,
+     each round a path of its own, and blend into it at their edges. Still under reduced motion. */
+  .fy-use-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0.25; }
+  .fy-use-bg i { position: absolute; width: 55%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 55%, transparent) 45%, transparent); animation: fy-drift var(--t) ease-in-out infinite; will-change: transform; }
+  .fy-use-bg i:nth-child(1) { --c: var(--purple-950); --t: 26s; top: -60%; left: -10%; --x1: 0.4; --y1: 0.25; --x2: -0.2; --y2: 0.4; --x3: 0.45; --y3: -0.1; --x4: -0.3; --y4: -0.2; }
+  .fy-use-bg i:nth-child(2) { --c: var(--purple-900); --t: 32s; top: -10%; left: 45%; width: 44%; opacity: 0.6; --x1: -0.45; --y1: -0.3; --x2: 0.2; --y2: -0.4; --x3: -0.3; --y3: 0.2; --x4: 0.3; --y4: 0.3; }
+  .fy-use-bg i:nth-child(3) { --c: var(--purple-950); --t: 38s; top: 10%; left: 20%; width: 48%; --x1: 0.35; --y1: -0.35; --x2: -0.4; --y2: -0.15; --x3: 0.25; --y3: 0.3; --x4: -0.25; --y4: 0.2; }
+  @keyframes fy-drift {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(calc(100% * var(--x1)), calc(100% * var(--y1))); }
+    40% { transform: translate(calc(100% * var(--x2)), calc(100% * var(--y2))); }
+    60% { transform: translate(calc(100% * var(--x3)), calc(100% * var(--y3))); }
+    80% { transform: translate(calc(100% * var(--x4)), calc(100% * var(--y4))); }
+  }
+  @media (prefers-reduced-motion: reduce) { .fy-use-bg i { animation: none; } }
+  :is(.fy-use, .role-do) > :not(.fy-use-bg) { position: relative; }
+  .fy-use p { margin: 0; max-width: none; }
+  .fy-use-top { display: grid; gap: 20px; }
+  /* As the groups' headings below: all in the text color at the regular weight, the key word in the display weight. */
+  .fy-use-title { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 400; }
+  .fy-use-title b { font-weight: 900; }
+  .fy-use-answer { font-size: var(--fs-lead); line-height: 1.3; }
+  .fy-use .fy-use-warn { margin-top: 10px; padding-left: 12px; border-left: 1px solid var(--line); color: var(--text-secondary); }
+  .fy-use-do { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); font-size: var(--fs-lead); line-height: 1.3; }
+  .fy-use-actions { list-style: disc; margin-top: 12px; padding-left: 1.2rem; }
+  .fy-use-actions li { margin-bottom: 0.5rem; padding-left: 0.2rem; }
+  .fy-use-actions li:last-child { margin-bottom: 0; }
+  .fy-use-actions li::marker { color: var(--text-secondary); }
+  @media (min-width: 768px) {
+    .fy-use { margin-top: 56px; padding: 32px; }
+    .fy-use-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; align-items: start; }
+    .fy-use-do { margin-top: 32px; padding-top: 28px; }
+  }
+  @media (min-width: 1024px) {
+    .fy-use-say { padding-top: 6px; }
+    /* What to do: its three points side by side. */
+    .fy-use-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; }
+    .fy-use-actions li { margin-bottom: 0; }
+  }
+  /* An EIP named in the text: a link to its page on Forkcast, in the accent, with the site's
+     underline drawn under it on hover and focus (.link-draw). */
+  .eip-link { color: var(--accent); }
+  .eip-link:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  /* The tertiary button, a card's "Copy link": text with an icon, no border, in the secondary color
+     until it is under the pointer. */
+  .fy-tert { display: inline-flex; align-items: center; gap: 6px; padding: 7px 0; background: none; border: 0; color: var(--text-secondary); cursor: pointer; white-space: nowrap; transition: color 150ms ease-out; }
+  .fy-tert:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; color: var(--text); }
+  @media (hover: hover) and (pointer: fine) { .fy-tert:hover { color: var(--text); } }
+  @media (prefers-reduced-motion: reduce) { .fy-tert { transition: none; } }
+  /* A small button with a 44px-tall target. */
+  .fy-hit { position: relative; flex: none; }
+  .fy-hit::after { content: ''; position: absolute; inset: -7px 0; }
+  /* Links to a group or a role land below the nav and, below 1024px, the section bar. */
+  html #roles [id] { scroll-margin-top: 120px; }
+  @media (min-width: 1024px) { html #roles [id] { scroll-margin-top: 72px; } }
+
+  /* A group: its title at the h2 token, with its drawing at the opposite end, then
+     its roles as cards: one column, two from 640px, three from 1024px. The title's key words are in
+     the text color and the rest in the secondary one. The drawing of the group at the middle of the
+     screen is lit and lifted, as on a card under the pointer; it goes back when the next one's turn comes. */
+  .role-group { margin-top: var(--sp-head); }
+  /* From 1024px the groups are 96px apart (this page only, for now). */
+  @media (min-width: 1024px) { .role-group { margin-top: 96px; } }
+  .role-group:first-of-type { margin-top: 48px; }
+  @media (min-width: 1024px) { .role-group:first-of-type { margin-top: 64px; } }
+  /* On this page the drawing's fill, lift and size all change on one clock: 150ms, ease-out. */
+  .fy-group-head { --gi-fill: var(--text-secondary); --gi-lift: 0; --gi-ms: 150ms; --gi-ease: ease-out; }
+  .role-group.is-lit .fy-group-head { --gi-fill: var(--text); --gi-lift: 1; }
+  @media (prefers-reduced-motion: reduce) { .role-group.is-lit .fy-group-head { --gi-lift: 0; } }
+  .fy-group-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 40px; }
+  @media (max-width: 639px) { .fy-group-head { margin-bottom: 32px; } }
+  .fy-group-head .group-il { flex: none; }
+  /* From 1024px the lit group's drawing is also a quarter bigger (150ms, ease-out), and shrinks
+     back when the next group's turn comes. It grows from its bottom right corner, up and into the
+     head, so it stays on the cards' right edge and the title's baseline. */
+  @media (min-width: 1024px) {
+    .fy-group-head .group-il { transform-origin: 100% 100%; transition: transform 150ms ease-out; }
+    .role-group.is-lit .fy-group-head .group-il { transform: scale(1.25); }
+  }
+  @media (prefers-reduced-motion: reduce) { .fy-group-head .group-il { transition: none; } }
+  /* All in the text color: the words around the key ones at the regular weight, the key ones in
+     the display weight (so no word reads as a rule or a divider). */
+  .fy-group-title { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 400; }
+  .fy-group-title b { font-weight: 900; }
+  /* The cards change places and sizes under the script's control: the browser does not also adjust
+     the scroll position to follow them. */
+  #roles { overflow-anchor: none; }
+  .role-grid { display: grid; gap: 12px; }
+  /* A group's only card takes the full row, closed as well as open. */
+  .role-grid > .role:only-child { grid-column: 1 / -1; }
+  @media (min-width: 640px) { .role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .role-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+
+  /* A role's card. Closed: its status with the control opposite, its name and the "for you if" line,
+     on a --card surface (set as its --bg, so the buttons and chips it holds take that fill); the whole card is the control. Its 1px border is drawn by ::after. "Act now"
+     takes the accent. Under the pointer the border takes the text color. */
+  .role { --bg: var(--card); position: relative; background: var(--bg); min-width: 0; }
+  .role::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--line); pointer-events: none; transition: border-color 150ms ease-out; }
+  .role > summary, .more-links > summary { list-style: none; }
+  .role > summary::-webkit-details-marker, .more-links > summary::-webkit-details-marker { display: none; }
+  .role > summary:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+  .more-links > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .role-sum {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-content: start; cursor: pointer;
+    grid-template-areas: 'urg ctl' 'name name' 'who who'; padding: 16px 20px 20px;
+  }
+  .role:not([open]) > .role-sum { height: 100%; }
+  .role-urg { grid-area: urg; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; min-height: 20px; }
+  .role-urg.urg-act { color: var(--urg-act); }
+  .role-urg.urg-prepare { color: var(--urg-prepare); }
+  .role-urg.urg-watch { color: var(--urg-watch); }
+  .role-name { grid-area: name; margin-top: 16px; font-size: var(--fs-lead); line-height: 1.3; }
+  .role-who { grid-area: who; margin: 6px 0 0; }
+  /* The control: a chevron pointing down, and up when the card is open. From 1024px "Expand" shows
+     beside it under the pointer or on focus, and "Close" when the card is open. The chevron turns
+     while the card grows or shrinks: a card on its way shut (.is-closing) already shows the closed state. */
+  .role-ctl { grid-area: ctl; display: inline-flex; align-items: center; gap: 2px; height: 20px; color: var(--text-secondary); transition: color 150ms ease-out; }
+  /* "Expand" and "Close" share one cell, so the control is the same width either way. */
+  .role-ctl-label { display: none; grid-template-areas: 'l'; justify-items: end; }
+  .role-ctl-label > * { grid-area: l; }
+  .role-chev { flex: none; transition: transform var(--chev-ms, 0.4s) cubic-bezier(0.22, 1, 0.36, 1); }
+  .role[open]:not(.is-closing) .role-chev { transform: rotate(180deg); }
+  .role[open]:not(.is-closing) .role-ctl, .role-sum:focus-visible .role-ctl { color: var(--text); }
+  .role-ctl-label .c, .role[open]:not(.is-closing) .role-ctl-label .o { visibility: hidden; }
+  .role[open]:not(.is-closing) .role-ctl-label .c { visibility: visible; }
+  @media (min-width: 1024px) {
+    /* The word fades in and out with the card's border: 150ms, ease-out. */
+    .role-ctl-label { display: inline-grid; opacity: 0; transition: opacity 150ms ease-out; }
+    .role-sum:focus-visible .role-ctl-label { opacity: 1; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .role:not([open]):hover::after { border-color: var(--text); }
+    .role-sum:hover .role-ctl { color: var(--text); }
+    .role-sum:hover .role-ctl-label { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .role::after, .role-ctl, .role-ctl-label, .role-chev { transition: none; } }
+
+  /* Open: the card takes the full row and a border in the text color, and under a rule it shows what
+     to do (in its box, across the card), then what changes and where to read more (side by side from 1024px). It opens in the row it
+     sat in: the script places the cards so (the closed cards that shared its row follow it), and
+     animates the card's real width and height, so its heading wraps as it goes and the cards and
+     the page around it follow. */
+  .role[open] { grid-column: 1 / -1; }
+  .role[open]:not(.is-closing)::after { border-color: var(--text); }
+  .role-body { display: grid; gap: 32px; margin: 0 20px; padding: 24px 0 24px; border-top: 1px solid var(--line); }
+  .role-body > * { min-width: 0; }
+  .role-body h4 { margin-bottom: 8px; }
+  .role-actions { list-style: disc; padding-left: 1.2rem; }
+  .role-actions li { margin-bottom: 0.35rem; padding-left: 0.2rem; }
+  .role-actions li:last-child { margin-bottom: 0; }
+  .role-actions li::marker { color: var(--text-secondary); }
+  /* What to do now comes first and stands out: a box of its own, filled with a dark purple of the
+     range, with its heading a size up and its text in the lightest purples. */
+  .role-do { position: relative; outline: 1px solid color-mix(in srgb, white 10%, transparent); --bg: color-mix(in srgb, var(--purple-950) 60%, black); --text: var(--purple-50); --text-secondary: var(--purple-200); padding: 20px; background: var(--bg); color: var(--text); }
+  .role-body .role-do h4 { margin-bottom: 12px; font-size: var(--fs-lead); line-height: 1.3; }
+  /* A task icon above the box's heading. */
+  .role-do-ic { display: block; margin-bottom: 16px; color: var(--text-secondary); }
+  @media (min-width: 1024px) { .role-do { padding: 24px; } }
+  .role-src { margin-top: 32px; }
+  .role-links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  /* The main link keeps its 44px target; the margin takes back the height that adds. */
+  .role-links .pq-link { margin: -7px 0; }
+  .role-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .more-links[open] > summary { display: none; }
+  .pq-link .fy-go { flex: none; margin-left: 8px; }
+  .pq-btn .fy-go { flex: none; width: 14px; height: 14px; }
+  @media (min-width: 1024px) {
+    .role-sum { padding: 20px 24px 24px; }
+    .role-body { margin: 0 24px; padding: 28px 0 28px; }
+    /* Under what to do, across the card: what changes, with where to read more beside it. */
+    .role-more { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 48px; align-items: start; }
+    .role-more .role-src { margin-top: 0; }
+  }
+
+  /* "Copy link", in an open card: opposite the role's name and "for you if" line from 640px, which
+     keep clear of it (their right padding grows with the card, from none at 480px wide to 128px at
+     608px, so nothing jumps while the card grows or shrinks); below 640px, on a row of its own
+     above the rule. */
+  .role-link { margin: 0 20px 12px; }
+  @media (min-width: 640px) {
+    .role { container-type: inline-size; }
+    .role-link { position: absolute; top: 52px; right: 20px; margin: 0; }
+    .role-name, .role-who { padding-right: clamp(0px, 100cqw - 480px, 128px); }
+  }
+  @media (min-width: 1024px) { .role-link { top: 56px; right: 24px; } }
+
+
+  /* The closing buttons: side by side from 480px; below, each a full row. */
+  .fy-cta { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+  .fy-cta .pq-btn { flex: 1 1 100%; justify-content: center; gap: 10px; padding-left: 18px; }
+  @media (min-width: 480px) { .fy-cta { gap: 16px; } .fy-cta .pq-btn { flex: none; } }
+</style>
+
+<script>
+  import { toast } from '../lib/saved';
+
+  const roles = [...document.querySelectorAll<HTMLDetailsElement>('details.role')];
+  const byId = new Map(roles.map((d) => [d.id, d]));
+  // While a link is opening one role and closing the rest, their toggle events must not rewrite the
+  // URL. Toggle events arrive asynchronously, so the guard lasts a moment rather than one task.
+  let bulkUntil = 0;
+
+  // Roles start collapsed. The one in the URL opens, and the others close.
+  const only = (d: HTMLDetailsElement) => {
+    settle();
+    bulkUntil = performance.now() + 500;
+    roles.forEach((x) => (x.open = x === d));
+    // With every other card shut, the cards go back to their first order before this one takes its row.
+    grids.forEach((g) => g.append(...first.get(g)!));
+    place(d);
+  };
+  // Open a role from the URL (#wallets) and scroll to it. On arrival a group (#build) is scrolled to
+  // as well, not left to the browser's one native jump: the layout can still grow above it after
+  // that jump. A group chosen on the page (the section bar) is left to the browser, which glides there.
+  function fromHash(e?: Event) {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const d = byId.get(id);
+    const target = d ?? (id && document.querySelector<HTMLElement>(`[data-group-section="${CSS.escape(id)}"], section#${CSS.escape(id)}`));
+    if (!target || (e && !d)) return;
+    if (d) only(d);
+    // Jump rather than glide: the site scrolls smoothly, which would leave a deep link mid-flight.
+    const go = () => target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    requestAnimationFrame(go);
+    // Fonts can shift the layout after the first scroll: settle once more.
+    document.fonts?.ready.then(() => requestAnimationFrame(go));
+  }
+
+  // Choosing a card. The card's real width and height are animated from the size it has to the size
+  // it will have, so its heading wraps to the width at every step, the row it is in grows or shrinks
+  // with it, and the page below follows. What it holds keeps its open width (the card cuts it off)
+  // and fades in or out. The card and the others in its group also change places, so each is moved
+  // from where it was to where it is going (FLIP), measured against the layout as it is at the
+  // start of the move (opening) or at its end (closing), since the layout itself is changing under
+  // them. A card on its way shut stays open until the move ends. Choosing the same card again while
+  // it moves turns the move around from where it is. Under reduced motion nothing moves: what an
+  // opened card holds fades in. For links, cards open at once.
+  const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const MS = 400;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const rolesBox = document.getElementById('roles')!;
+  let running: Animation[] = [];
+  // What each running animation moves, and how it looks with the card closed (`off`) and open (`on`).
+  let recs: { el: Element; off: Keyframe; on: Keyframe }[] = [];
+  let atEnd: (() => void) | null = null;
+  // The move under way: its card, whether it is (now) opening, when it (last) set off, and what to
+  // do once its animations are over.
+  let cur: { d: HTMLDetailsElement; opening: boolean; at: number; finish: () => void } | null = null;
+  // End a move still under way, so the next one starts from a settled layout.
+  const settle = () => {
+    const done = atEnd;
+    atEnd = null;
+    cur = null;
+    done?.();
+    running.forEach((a) => a.cancel());
+    running = [];
+    recs = [];
+  };
+  /** Everything laid out below this group's cards: its footnote, the later groups, the note, the
+   *  closing section, the footer. */
+  const below = (section: Element, grid: Element) => {
+    const out: HTMLElement[] = [];
+    const take = (from: Element | null) => {
+      for (let n = from; n; n = n.nextElementSibling) if (n instanceof HTMLElement && !n.matches('dialog, script, style') && n.offsetHeight > 0) out.push(n);
+    };
+    take(grid.nextElementSibling);
+    take(section.nextElementSibling);
+    take(rolesBox.nextElementSibling);
+    take(rolesBox.closest('main')?.nextElementSibling ?? null);
+    return out;
+  };
+  // A card opens in place: it takes the row it is sitting in, as the cards are on screen now, and the
+  // closed cards that were ahead of it in that row follow it. Nothing else changes places, and a card
+  // that shuts stays where it is. The cards are put in that order in the document itself, so the Tab
+  // order is the order on screen. The opened card is left where it is and the others are moved
+  // around it, since moving a card drops its focus and cuts its transitions short.
+  const grids = [...document.querySelectorAll<HTMLElement>('.role-grid')];
+  const first = new Map(grids.map((g) => [g, [...g.children] as HTMLDetailsElement[]]));
+  function place(d: HTMLDetailsElement) {
+    const grid = d.parentElement as HTMLElement;
+    const n = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+    // The closed cards ahead of it in its row: those since the last open card or the last full row.
+    let row: HTMLElement[] = [];
+    for (const c of [...grid.children] as HTMLDetailsElement[]) {
+      if (c === d) break;
+      if (c.open) { row = []; continue; }
+      row.push(c);
+      if (row.length === n) row = [];
+    }
+    if (row.length) d.after(...row);
+  }
+  let at = 0;
+  addEventListener('resize', () => { clearTimeout(at); at = window.setTimeout(settle, 100); });
+
+  type Box = { x: number; y: number; w: number; h: number };
+  const box = (e: Element): Box => { const r = e.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; };
+  const move = (dx: number, dy: number) => `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+
+  function choose(d: HTMLDetailsElement) {
+    // The same card again, mid-move: turn the move around. Everything sets off afresh from where it
+    // is now to the other end, easing out into rest again (a move played backwards would speed up
+    // into a hard stop), in about the time the move had been going. The chevron takes the same time.
+    if (cur && cur.d === d && recs.length) {
+      const state = cur;
+      const ms = Math.min(MS, Math.max(150, performance.now() - state.at));
+      state.opening = !state.opening;
+      state.at = performance.now();
+      const now = recs.map((r) => {
+        const cs = getComputedStyle(r.el), k: Keyframe = {};
+        for (const prop of Object.keys({ ...r.off, ...r.on })) k[prop] = cs.getPropertyValue(prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`));
+        return k;
+      });
+      running.forEach((a) => a.cancel());
+      running = recs.map((r, n) => r.el.animate([now[n], state.opening ? r.on : r.off], { duration: ms, easing: EASE, fill: 'both' }));
+      d.style.setProperty('--chev-ms', `${ms}ms`);
+      d.classList.toggle('is-closing', !state.opening);
+      state.finish();
+      return;
+    }
+    settle();
+    const opening = !d.open;
+    const grid = d.parentElement as HTMLElement;
+    const body = d.querySelector<HTMLElement>('.role-body')!;
+    if (still.matches || !('animate' in d)) {
+      d.open = opening;
+      if (opening) place(d);
+      if (opening && 'animate' in body) running.push(body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' }));
+      return;
+    }
+    const section = d.closest('.role-group')!;
+    const cards = [...grid.children] as HTMLElement[];
+    const i = cards.indexOf(d);
+    const snap = () => ({ cards: cards.map(box), grid: box(grid) });
+    const size = (b: Box | null) => { d.style.width = b ? `${b.w}px` : ''; d.style.height = b ? `${b.h}px` : ''; };
+    const set = (open: boolean) => { d.open = open; };
+
+    // `a`: the card and its group before; `b`: after. `ref`: the layout that is on screen while the
+    // move plays (the open arrangement), with the card held at its closed size: where everything is
+    // when the move starts (opening) or ends (closing).
+    const a = snap();
+    set(opening);
+    if (opening) place(d);
+    const b = snap();
+    set(true);
+    const shut = opening ? a : b, wide = opening ? b : a;
+    size(shut.cards[i]);
+    const ref = snap();
+    const bodyW = (() => { size(null); return body.getBoundingClientRect().width; })();
+
+    // The closed layout each thing is moved from (opening) or to (closing), against `ref`. Every
+    // animation holds at both ends, so a move rests where it ends until it is settled.
+    const opts: KeyframeAnimationOptions = { duration: MS, easing: EASE, fill: 'both' };
+    const play = (el: Element, off: Keyframe, on: Keyframe, o: KeyframeAnimationOptions = opts) => {
+      recs.push({ el, off, on });
+      running.push(el.animate(opening ? [off, on] : [on, off], o));
+    };
+    cards.forEach((c, k) => {
+      const dx = shut.cards[k].x - ref.cards[k].x, dy = shut.cards[k].y - ref.cards[k].y;
+      if (c === d) play(c, { transform: move(dx, dy), width: `${shut.cards[k].w}px`, height: `${shut.cards[k].h}px` }, { transform: 'none', width: `${wide.cards[k].w}px`, height: `${wide.cards[k].h}px` });
+      else {
+        // Another card can change height too: in a row it is as tall as its tallest neighbour, and
+        // on a row of its own only as tall as it needs. Its height is animated with the move, and its
+        // bottom margin takes up the difference, so the row it is laid out in keeps its height.
+        const h0 = shut.cards[k].h, h1 = ref.cards[k].h, grows = Math.abs(h0 - h1) > 0.5;
+        if (grows) play(c, { transform: move(dx, dy), height: `${h0}px`, marginBottom: `${h1 - h0}px` }, { transform: 'none', height: `${h1}px`, marginBottom: '0px' });
+        else if (dx || dy) play(c, { transform: move(dx, dy) }, { transform: 'none' });
+      }
+    });
+    const dh = shut.grid.h - ref.grid.h;
+    if (dh) below(section, grid).forEach((el) => play(el, { transform: move(0, dh) }, { transform: 'none' }));
+    // What the card holds: once the card has started to grow it fades in, coming down 10px (250ms,
+    // ease-out); it is out before the card has shrunk.
+    // "Copy link" comes and goes with it.
+    const hold: KeyframeAnimationOptions = opening ? { duration: 250, delay: MS * 0.25, easing: 'ease-out', fill: 'both' } : { duration: MS * 0.3, easing: 'ease-out', fill: 'both' };
+    play(body, opening ? { opacity: 0, transform: 'translateY(-10px)' } : { opacity: 0 }, opening ? { opacity: 1, transform: 'none' } : { opacity: 1 }, hold);
+    const copyLink = d.querySelector<HTMLElement>('.role-link');
+    if (copyLink) play(copyLink, { opacity: 0 }, { opacity: 1 }, hold);
+
+    body.style.width = `${bodyW}px`;
+    d.style.overflow = 'clip';
+    d.style.zIndex = '2';
+    d.classList.toggle('is-closing', !opening);
+    // Once the animations now running are over (a move turned around has new ones), settle.
+    const finish = () => {
+      const mine = running;
+      Promise.all(mine.map((x) => x.finished)).then(() => {
+        if (running !== mine) return;
+        // The page is left where the reader has it: an opened card is never scrolled to.
+        settle();
+      }, () => {});
+    };
+    const state = (cur = { d, opening, at: performance.now(), finish });
+    atEnd = () => {
+      body.style.width = d.style.overflow = d.style.zIndex = '';
+      d.style.removeProperty('--chev-ms');
+      d.classList.remove('is-closing');
+      if (!state.opening) set(false);
+    };
+    finish();
+  }
+  roles.forEach((d) => d.querySelector('summary')!.addEventListener('click', (e) => { e.preventDefault(); choose(d); }));
+
+  // The drawing of the group at the middle of the screen is lit, and the one before it goes back.
+  const groupEls = [...document.querySelectorAll<HTMLElement>('.role-group')];
+  // It is lit once the page has been still for 100ms, so a glide past several groups (a link in the
+  // section bar) lights only the one it stops at.
+  let want: Element | null = null;
+  let idle = 0;
+  const light = () => groupEls.forEach((g) => g.classList.toggle('is-lit', g === want));
+  const later = () => { clearTimeout(idle); idle = window.setTimeout(light, 100); };
+  const lit = new IntersectionObserver((entries) => {
+    const hit = entries.find((e) => e.isIntersecting);
+    if (hit) { want = hit.target; later(); }
+  }, { rootMargin: '-50% 0px -50% 0px', threshold: 0 });
+  groupEls.forEach((g) => lit.observe(g));
+  addEventListener('scroll', later, { passive: true });
+
+  // Opening a role puts its id in the address bar, without adding history entries.
+  roles.forEach((d) =>
+    d.addEventListener('toggle', () => {
+      if (performance.now() > bulkUntil) {
+        if (d.open) history.replaceState(null, '', `#${d.id}`);
+        else if (location.hash === `#${d.id}`) history.replaceState(null, '', location.pathname + location.search);
+      }
+    }),
+  );
+
+  fromHash();
+  addEventListener('hashchange', fromHash);
+
+  // Copy link. Clipboard first; otherwise show the text, selected, to copy by hand.
+  const link = (id: string) => `${location.origin}${location.pathname}#${id}`;
+  function fallback(btn: HTMLElement, text: string) {
+    const foot = btn.parentElement!;
+    let ta = foot.querySelector<HTMLTextAreaElement>('textarea.copy-fallback');
+    if (!ta) {
+      ta = document.createElement('textarea');
+      ta.className = 'copy-fallback basis-full w-full font-mono text-mono-data normal-case tracking-normal border border-line bg-bg text-text p-2';
+      ta.readOnly = true;
+      ta.setAttribute('aria-label', 'Text to copy');
+      foot.append(ta);
+    }
+    ta.value = text;
+    ta.rows = Math.min(10, text.split('\n').length + 1);
+    ta.focus();
+    ta.select();
+    toast('Selected. Press Ctrl+C or ⌘C to copy');
+  }
+  async function copy(btn: HTMLElement, text: string, done: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(done);
+    } catch {
+      fallback(btn, text);
+    }
+  }
+  document.querySelectorAll<HTMLElement>('[data-copy-link]').forEach((b) =>
+    b.addEventListener('click', () => copy(b, link(b.dataset.copyLink!), 'Link copied')),
+  );
+</script>

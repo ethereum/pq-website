@@ -1,0 +1,414 @@
+import Section from '../../../components/explainer/Section.astro';
+import Figure from '../../../components/explainer/Figure.astro';
+import Box from '../../../components/explainer/Box.astro';
+import Check from '../../../components/explainer/Check.astro';
+import InkKey from '../../../components/explainer/InkKey.astro';
+
+<Section n={1} id="why" title="Checking without redoing">
+
+Ethereum's signatures today rest on elliptic curves, which a large quantum computer would break. Hash-based signatures survive it, but they are big: one <dfn>leanXMSS</dfn> signature takes 2,404 bytes, and checking it costs 186 calls of the Keccak permutation. With thousands of validators signing every few seconds, every node would download and recheck megabytes of signatures.
+
+The fix is to let one party do the checking once and hand everyone else a short certificate. Figure 1 shows the sizes involved, drawn to scale.
+
+<Figure id="fig-scale" n={1} aspect={0.5} aspectNarrow={1.15} hint="Play, scrub, or step with ← →" label="1,400 signatures of 2,404 bytes each, drawn as 1,400 squares, next to one proof of 209 KiB drawn to the same scale, about 89 squares.">
+One square is one 2,404-byte signature. The proof that all 1,400 signatures are valid takes the area of 89 squares, and checking it takes 4.5 ms instead of 260,400 Keccak permutations. Measurements from the repository's benchmark on an M4 Max laptop.
+</Figure>
+
+<InkKey items={[
+  { t: 'solid', label: "Prover's data" },
+  { t: 'dashed', label: "Verifier's random challenge" },
+  { t: 'dotted', label: 'Public' },
+  { t: 'inverted', label: 'Push / accepted' },
+  { t: 'dots', label: 'Pull' },
+  { t: 'dots', label: 'Dot grid inside a dotted line: hint' },
+  { t: 'inverted', label: 'Inverted inside a dashed line: cheat / error' },
+]} />
+
+The party that does the work is the <dfn>prover</dfn>. The party that checks the certificate is the <dfn>verifier</dfn>. leanVM is a small computer, a <dfn>virtual machine</dfn>, together with a way for the prover to convince the verifier of one sentence:
+
+<p style="text-align:center"><em>“This program, started on this public input, runs to completion.”</em></p>
+
+The signature checker is a program for that machine. So is the code that checks other leanVM proofs, which is how proofs get merged into one (Section 14).
+
+The verifier never runs the program. It reads about 200 KiB, asks the prover a few random questions, and accepts or rejects. Two properties make that worthwhile. <dfn>Completeness</dfn>: an honest prover is always accepted. <dfn>Soundness</dfn>: if the sentence is false, the verifier accepts with probability at most $2^{-125}$, however the prover cheats.
+
+Figure 2 is the map of the whole page. Each box is one idea, with the section that builds it. The rest of the page climbs from the bottom: first the numbers the machine computes with, then the machine, then the checks.
+
+<Figure id="fig-map" n={2} aspect={0.46} aspectNarrow={1.55} hint="Play, scrub, or step with ← →" label="The pipeline: program and input, the run, tables, commitment, bus check, row rules, one opening, accept.">
+The life of a proof. The prover turns a run into tables and commits to them. The verifier then asks two questions, “do the tables fit together?” and “does every row obey its rule?”. Both answers reduce to a few values of the committed data, which one opening proves.
+</Figure>
+
+</Section>
+
+<Section n={2} id="fields" title="Numbers made of bits">
+
+Every check later on this page asks a question about polynomials, and every answer rests on one fact: a nonzero polynomial of degree $d$ has at most $d$ roots. That fact needs division. So the machine cannot compute with ordinary integers. It needs a <dfn>field</dfn>: a set where you can add, subtract, multiply and divide by anything nonzero, with the usual rules of algebra.
+
+leanVM also has to prove Keccak, a hash built from XORs and ANDs of 64-bit words. So it uses a field whose addition <em>is</em> XOR. This section builds such a field in miniature, with 16 elements, and then states the two real ones.
+
+### Bits are polynomials
+
+Read a string of bits as the coefficients of a polynomial in a symbol $x$, highest power first: <code>1011</code> is $x^3 + x + 1$. We write it in hexadecimal, so <code>1011</code> is <code>b</code>. The coefficients are bits with $1 + 1 = 0$. Adding two polynomials adds matching coefficients, so <em>addition is bitwise XOR</em>, with no carries. Figure 3 adds <code>b</code> and <code>6</code>.
+
+<Figure id="fig-xor" n={3} aspect={0.36} aspectNarrow={0.85} hint="Play, scrub, or step with ← →" label="b plus 6 equals d: the bits 1011 and 0110 are added column by column without carries.">
+Addition adds coefficients, bit by bit, and $1 + 1 = 0$: it is XOR. Adding an element to itself gives $0$, so every element is its own negative and subtraction is the same operation as addition.
+</Figure>
+
+### Multiplication: multiply, then take a remainder
+
+Multiplying two polynomials of degree 3 gives degree up to 6, which no longer fits in 4 bits. The fix is the one used for clocks: keep the remainder after dividing by a fixed polynomial. Here that polynomial is $m(x) = x^4 + x + 1$. Since $m(x)$ leaves remainder $0$, it counts as zero, so
+
+$$
+x^4 = x + 1 \qquad (\text{the minus sign is a plus, since } -1 = 1).
+$$
+
+Every $x^4$ can be replaced by $x + 1$ until the degree drops below 4. Figure 4 computes <code>b</code> · <code>6</code> this way.
+
+<Figure id="fig-mul" n={4} aspect={0.74} aspectNarrow={2.16} hint="Play, scrub, or step with ← →" label="b times 6 on a grid whose columns are the powers x to the 5 down to 1. Two shifted copies of b are XORed into 3a; then the rows x^5 + x^2 + x and x^4 + x + 1 are added to clear the bits above x^3, leaving f.">
+<code>b</code> · <code>6</code> on a grid where each column is one power of $x$. <b>Step 1, multiply:</b> one copy of <code>b</code>, shifted left, per 1-bit of <code>6</code>, added by XOR. <b>Step 2, reduce:</b> each bit above $x^3$ is swapped for its value under $x^4 = x + 1$, which is one more XOR. Struck-through bits are the ones that cancel; a dashed frame marks the bits being looked at. The result is <code>f</code>.
+</Figure>
+
+<Box kind="definition" n={1} title="The toy field 𝔽₁₆">
+
+The elements are the 16 polynomials of degree below 4 with bit coefficients, written <code>0</code> to <code>f</code>. Addition is XOR. Multiplication is the product of polynomials, reduced modulo $m(x) = x^4 + x + 1$.
+
+</Box>
+
+Division works because $m(x)$ is <dfn>irreducible</dfn>: it is not a product of two smaller polynomials, as a prime is not a product of smaller numbers. With a reducible modulus such as $x^4 + 1 = (x+1)^4$, the product $(x+1)\cdot(x+1)^3$ would be $0$, and $x + 1$ could have no inverse.
+
+### Counting with powers of $g$
+
+Take $g = x$, the element <code>2</code>, and multiply by it again and again. Multiplying by $x$ shifts the bits left by one; when a bit falls into position 4 it is replaced by $x + 1$. Figure 5 follows the powers $g^0, g^1, g^2, \dots$ around a wheel.
+
+<Figure id="fig-wheel" n={5} aspect={0.52} aspectNarrow={1.25} hint="Move the slider" label="The 15 nonzero elements of F16 placed on a wheel in the order of the powers of g = 2; the marker walks from g^0 = 1 around to g^15 = 1.">
+<Fragment slot="controls"><label>exponent <em>i</em> <input id="wheel-i" type="range" min="0" max="15" value="9" /><output for="wheel-i">9</output></label></Fragment>
+The powers of $g = x$ visit all 15 nonzero elements before returning to $1$: $g$ is a <dfn>generator</dfn>. Moving one step on the wheel is one multiplication by $g$. The exponent $i$ and the element $g^i$ are different numbers: $g^4 = 3$.
+</Figure>
+
+Figure 5 is the reason leanVM writes indices <em>in the exponent</em>. The machine stores “position $i$” as the field element $g^i$. Going to the next position is one multiplication by $g$, and moving $j$ positions forward is one multiplication by $g^j$, because
+
+$$
+g^{\,i} \cdot g^{\,j} = g^{\,i+j}.
+$$
+
+Memory addresses and the program counter work this way (Section 3), and so do loop counters (Section 4). The wheel has $15$ steps here; in the real field it has $2^{64} - 1$, so it never wraps in practice.
+
+### The two real fields
+
+leanVM uses the same construction with 64 bits. Its base field is
+
+$$
+\mathbb K = \text{64-bit strings}, \quad \text{multiplication modulo } x^{64} + x^4 + x^3 + x + 1, \quad g = x.
+$$
+
+One element of $\mathbb K$ is one 64-bit machine word, and one Keccak lane. Its generator $g = x$ has order $2^{64} - 1$.
+
+Random challenges need a bigger field. A cheater who must hit one bad value out of $2^{64}$ wins too often for comfort, so challenges are drawn from the 128-bit field $\mathbb E$. An element of $\mathbb E$ is a pair of elements of $\mathbb K$, called its two <dfn>limbs</dfn>, written $a_0 + a_1 y$, where $y$ is a new symbol with the rule $y^2 = x\,y + 1$. Multiplying out and applying the rule once gives the product of Figure 6.
+
+<Figure id="fig-ext" n={6} kind="html" label="A 128-bit element of E is two 64-bit limbs a0 and a1, and the product of two such elements.">
+<Fragment slot="stage">
+<svg class="ex-svg" viewBox="0 0 640 96" aria-hidden="true">
+<rect x="20" y="22" width="296" height="38" class="face" />
+<rect x="324" y="22" width="296" height="38" class="face" />
+<text x="168" y="46" text-anchor="middle" style="font-size:15px">a₀ ∈ 𝕂 · 64 bits</text>
+<text x="472" y="46" text-anchor="middle" style="font-size:15px">a₁ ∈ 𝕂 · 64 bits</text>
+<text x="320" y="86" text-anchor="middle" class="muted">one element a₀ + a₁·y of 𝔼 · 128 bits · one memory word of leanVM</text>
+</svg>
+
+$$
+(a_0 + a_1\,y)(b_0 + b_1\,y) \;=\; \underbrace{(a_0 b_0 + a_1 b_1)}_{\text{limb on }1} \;+\; \underbrace{(a_0 b_1 + a_1 b_0 + x\,a_1 b_1)}_{\text{limb on }y}\;y
+$$
+
+</Fragment>
+An element of $\mathbb E$ is two 64-bit limbs. The product needs four products in $\mathbb K$. The term $a_1 b_1 y^2$ is where the rule $y^2 = xy + 1$ is used: it adds $a_1 b_1$ to the first limb and $x\,a_1 b_1$ to the second.
+</Figure>
+
+The elements of $\mathbb K$ sit inside $\mathbb E$ as the pairs $(a_0, 0)$. Table columns hold elements of $\mathbb K$; memory words and challenges are elements of $\mathbb E$.
+
+<Check q="In 𝔽₁₆, compute 2 · 9. What does the result say about 9?">
+
+$2 = x$ and $9 = x^3 + 1$, so $2 \cdot 9 = x^4 + x$. Replace $x^4$ by $x + 1$: $x + 1 + x = 1$. So $9 = 2^{-1}$. On the wheel of Figure 5, $9 = g^{14}$, and $g \cdot g^{14} = g^{15} = 1$.
+
+</Check>
+
+</Section>
+
+<Section n={3} id="machine" title="The machine" collapsed fig="lvm-machine">
+
+<Fragment slot="lead">
+
+Before proving anything about a computation, we need to say exactly what a computation is. leanVM's answer is a deliberately tiny computer: two registers, one memory, six instructions.
+
+### Memory and registers
+
+The <dfn>memory</dfn> is a row of $2^{k_{\text{mem}}}$ words, each an element of $\mathbb E$ (128 bits). Following Section 2, cells are numbered in the exponent: the first is <code>mem[g⁰]</code>, the next <code>mem[g¹]</code>, and so on up to the last cell, $g^{2^{k_{\text{mem}}} - 1}$. Any other address is invalid.
+
+Two registers, both elements of $\mathbb K$, hold the state. The <dfn>program counter</dfn> <code>pc</code> is the address of the next instruction in the program, called the <dfn>bytecode</dfn>. The <dfn>frame pointer</dfn> <code>fp</code> is the base of the cells the current function uses. An instruction never names a cell directly. It names an <dfn>offset</dfn> $o = g^{j}$, meaning the cell <code>mem[fp·o]</code>. If <code>fp</code> $= g^{f}$, that is cell $g^{f+j}$: adding offsets is multiplying powers (Figure 7).
+
+</Fragment>
+
+<Figure id="fig-addr" n={7} aspect={0.34} aspectNarrow={0.95} hint="Play, scrub, or step with ← →" label="Eight memory cells. With fp = g^0, offset g^3 names cell g^3; with fp = g^2, the same offset names cell g^5.">
+An offset is relative to the frame pointer. The same offset $g^3$ names cell $g^3$ when <code>fp</code> $= g^0$, and cell $g^{2+3} = g^5$ when <code>fp</code> $= g^2$. A function call only has to change <code>fp</code> to get a fresh set of cells.
+</Figure>
+
+### Memory is written once
+
+Here is the idea that makes leanVM easy to prove. Instructions never <em>change</em> memory. They only <em>assert</em> facts about it, such as “cell C equals cell A plus cell B”. The memory is fixed for the whole run, and the run is valid when every assertion holds.
+
+Where does the memory come from? The prover builds it while running the program. Every cell starts unset. When an instruction meets an unset cell, the cell takes the value that makes the assertion true; when the cell is already set, the instruction checks it. A cell that stays unset at the end may hold anything. The public input fills the first two cells before the run starts.
+
+<Box kind="definition" n={2} title="A run">
+
+Start with <code>pc</code> $= g^0$ and <code>fp</code> $= g^0$. Repeat: read the instruction at address <code>pc</code>; check its assertion; update the registers (every instruction but <code>JUMP</code> sets <code>pc</code> $\leftarrow g \cdot$ <code>pc</code> and leaves <code>fp</code>). Stop when (<code>pc</code>, <code>fp</code>) $= (g^{\,2^{b}-1},\, g^{0})$, where $2^{b}$ is the bytecode length: the last slot is the exit, and it is never executed.
+
+</Box>
+
+Our running example, used on the rest of this page, has four bytecode slots and eight memory cells. The public input is $a =$ <code>a</code> in cell $g^0$ and $b =$ <code>d</code> in cell $g^1$. Figure 8 runs it.
+
+<Figure id="fig-run" n={8} aspect={0.56} aspectNarrow={1.45} hint="Play, scrub, or step with ← →" label="The running program executes three instructions. SET writes 6 into cell g^2. MUL needs a value q with q times 6 = a; the prover supplies q = 3. XOR writes 3 + d = e into cell g^4. The run stops at pc = g^3.">
+The running example. The memory ends as <code>a d 6 3 e</code> followed by three cells nobody touched. The public input cells have a dotted inner frame. The cell with the dotted frame over the dot grid is a <dfn>hint</dfn>: the machine never computed it, it only checked that $3 \cdot 6 =$ <code>a</code>.
+</Figure>
+
+The <code>MUL_NATIVE</code> step deserves a second look. Its assertion is “cell $g^3$ times cell $g^2$ equals cell $g^0$”, and the unknown sits on the left. The prover divides outside the machine and writes the quotient; the machine spends one instruction to check a product. This is a <dfn>hint</dfn>: a value the prover chooses freely, which the program then pins down by assertions.
+
+<Box kind="warning" title="The rule that comes with hints">
+
+For one program and one public input there are many valid memories, since unset cells and hints are the prover's choice. A cheating prover chooses them too. So a program must assert every property it relies on. A hint that no instruction checks is a value the attacker controls.
+
+</Box>
+
+### The six instructions
+
+There are six: <code>XOR</code> (addition), <code>MUL_NATIVE</code> (multiplication), <code>SET_CONSTANT</code> (a constant from the bytecode), <code>DEREF</code> (read or write through a pointer), <code>JUMP</code> (if a cell is nonzero, load <code>pc</code> and <code>fp</code> from two cells; otherwise step forward) and <code>KECCAK</code>. Figure 9 shows which cells each one reads and what it asserts.
+
+<Figure id="fig-isa" n={9} kind="html" label="The six instructions of leanVM, each with the cells it reads and the fact it asserts.">
+<Fragment slot="stage"><div id="isa-cards"></div></Fragment>
+The instruction set. A box <code>[o]</code> is the cell <code>mem[fp·o]</code>; a dotted box is a public constant from the bytecode, a dashed box a register the instruction changes. Arithmetic is in $\mathbb E$, so <code>XOR</code> is addition and <code>MUL_NATIVE</code> is the product of Figure 6. <code>DEREF</code> and <code>JUMP</code> also assert that the addresses they use are elements of $\mathbb K$, the first limb only.
+</Figure>
+
+<code>DEREF</code> follows a pointer: it reads a pointer $p$ from a local cell and asserts that the far cell <code>mem[p·o₂]</code> equals a source chosen by its <dfn>mode</dfn>: a local cell (cell mode), the return address $g^2 \cdot$ <code>pc</code> (pc mode), or <code>fp</code> itself (fp mode). That is how a function writes into another function's frame. <code>JUMP</code> is the only instruction that moves <code>pc</code> anywhere but one step forward, and the only one that changes <code>fp</code>. <code>KECCAK</code> applies the 1600-bit Keccak permutation to thirteen cells; Section 11 shows how it is laid out and proved.
+
+<Check q="In Figure 8, a cheating prover writes q = 4 into cell g³ instead of 3. What happens?">
+
+<code>MUL_NATIVE</code> asserts $q \cdot 6 =$ <code>a</code>. In $\mathbb K$, $4 \cdot 6 = x^2 (x^2 + x) = x^4 + x^3$, which is <code>18</code>, not <code>a</code>. No reduction happens because the degree is far below 64. The assertion fails, so this memory is not a valid run. The only hint that passes is $q = 3$, because division in a field has one answer.
+
+</Check>
+
+</Section>
+
+<Section n={4} id="programs" title="Programs from six instructions" collapsed>
+
+Programs for leanVM are written in a small Python-like language, the zkDSL, and compiled to the six instructions. The compiler relies on two tricks from Section 3 again and again: a second write to a cell is an <em>equality check</em>, and an index is a <em>power of $g$</em>. Five patterns cover almost everything.
+
+### Assertions by double writing
+
+To assert $a \ne b$: compute $s = a + b$ with <code>XOR</code>, take a hint $w$, compute $p = s \cdot w$ with <code>MUL_NATIVE</code>, then <code>SET_CONSTANT</code> $p = 1$. Memory is written once, so the last instruction succeeds only if $p$ already equals $1$. If $a = b$, then $s = 0$ and $p = 0$ whatever the hint, and the run fails. Three instructions and one hint, no comparison operator needed.
+
+### Function calls
+
+A function owns a <dfn>frame</dfn>, a block of cells starting at its <code>fp</code>, laid out as [return pc, return fp, arguments, results, locals]. The only instruction that can write into another frame is <code>DEREF</code>. Figure 10 plays a call with one argument and one result.
+
+<Figure id="fig-call" n={10} aspect={0.5} aspectNarrow={1.3} hint="Play, scrub, or step with ← →" label="A function call: the caller takes a hinted frame pointer, writes the argument, its own fp and the return address into the new frame with DEREF, then jumps; the callee writes its result and jumps back.">
+A call costs one instruction per argument and per result, plus four. The new frame pointer is a hint (the dotted cell), but the <code>DEREF</code> that stores the return address reads memory at that address, and Section 6 shows that every memory access must hit a real cell. So the hint is forced to be a valid address.
+</Figure>
+
+### Loops and conditionals
+
+A loop counter lives in the exponent: it starts at $g^{\text{lo}}$, each iteration multiplies it by $g$, and the loop exits when it reaches $g^{\text{hi}}$. The loop body is compiled as a function that calls itself, and the test “continue?” is the condition of the <code>JUMP</code> itself: <code>XOR</code> gives $i + g^{\text{hi}}$, which is nonzero exactly while $i \ne g^{\text{hi}}$. An <code>if a == b</code> is one <code>XOR</code> and one <code>JUMP</code> that skips the branch not taken.
+
+### Range checks in the exponent
+
+Hints often need a bound: “$x = g^{e}$ with $e \lt k$”. leanVM proves it in three instructions, using one fact proved in Section 6: <em>a memory access only succeeds at a real address</em>, $g^{0}$ to $g^{2^{k_{\text{mem}}}-1}$, with $2^{k_{\text{mem}}} \le 2^{30}$.
+
+1. <code>DEREF</code> through $x$: proves $x = g^{e}$ with $e \lt 2^{30}$.
+2. <code>MUL_NATIVE</code> $x \cdot y = g^{k-1}$ with $y$ a hint: the prover must supply $y = g^{k-1-e}$.
+3. <code>DEREF</code> through $y$: proves $y = g^{f}$ with $f \lt 2^{30}$.
+
+Then $e + f = k - 1$ on the wheel of $2^{64}-1$ steps. Both are below $2^{30}$, so their sum cannot wrap around, and $e \le k - 1$. Figure 11 shows what happens when $e \ge k$.
+
+<Figure id="fig-range" n={11} aspect={0.5} aspectNarrow={1.2} hint="Move the slider" label="The wheel of 2^64 - 1 exponents with the memory addresses as a short arc. For e below k, f = k - 1 - e lands in the arc; for e at least k, f wraps to almost 2^64 and lands outside.">
+<Fragment slot="controls"><label><em>e</em> <input id="range-e" type="range" min="0" max="14" value="4" /><output for="range-e">4</output></label></Fragment>
+The range check with $k = 10$. For $e \lt k$, the complement $f = k - 1 - e$ is a small exponent and a valid address. For $e \ge k$, $f$ wraps around the wheel to about $2^{64}$, outside memory, and the third instruction fails. The memory arc is drawn far larger than its true share, $2^{30}$ of $2^{64}$.
+</Figure>
+
+### Match statements
+
+To run block $j$ of $n$ when $x = g^{j}$, the program keeps a table of block addresses in <code>main</code>'s frame, which always sits at $g^0$. The cell holding block $j$'s address is at $x \cdot g^{t}$ for the table offset $t$: a <code>DEREF</code> reads it and a <code>JUMP</code> goes there. The dispatch costs three cycles for any $n$, and an untrusted $x$ is range-checked first.
+
+<b>So far.</b> A run is a bytecode, a write-once memory and a sequence of instructions, each asserting a small fact. Hints let the prover supply answers; assertions keep it honest. Next: how to write a run down so that it can be checked.
+
+</Section>
+
+<Section n={5} id="tables" title="From a run to tables" collapsed>
+
+A proof system cannot check a run by replaying it: that would cost as much as the run. It needs a written record of the run in which every check is <em>local</em>, looking at one row at a time. The obvious record is a trace in time order, but then each step must be compared with the next one. leanVM forgets the order altogether.
+
+<Box kind="definition" n={3} title="Tables">
+
+Each instruction type has its own <dfn>table</dfn>. Every executed instruction becomes one <dfn>row</dfn> in the table of its type. A <dfn>column</dfn> holds one quantity per row, an element of $\mathbb K$. A table has $2^{\tau}$ rows for the least $\tau$ that fits its $n$ executed rows; the remaining rows are <dfn>padding</dfn>.
+
+</Box>
+
+Figure 12 sorts the run of Figure 8 into tables and opens the <code>XOR</code> row.
+
+<Figure id="fig-tables" n={12} aspect={0.62} aspectNarrow={1.55} hint="Play, scrub, or step with ← →" label="The three executed instructions go into three tables, one row each. The XOR row has thirteen columns: pc, fp, three offsets, two two-limb values, three memory counts and one bytecode count.">
+One row per executed instruction, one table per instruction type, no time order. The <code>XOR</code> row stores where it ran (<code>pc</code>, <code>fp</code>), its operands, the two values it read and four counts (the dotted cells over the dot grid) explained in Section 6. Its result <code>e</code> is not a column at all.
+</Figure>
+
+A row can be wrong in two ways, and leanVM has one tool for each.
+
+<b>Wrong inside the row.</b> A <dfn>constraint</dfn> is a polynomial in the row's columns that must equal zero on every row. Five of the six tables have no constraint at all. Only <code>JUMP</code> has two, to compute the bit $b = [\,v \ne 0\,]$ that decides whether the jump is taken. The prover adds a hint column $w$, honestly $v^{-1}$ (or $0$ when $v = 0$), and the table asserts
+
+$$
+\underbrace{b = v\,w}_{\text{(1)}} \qquad\text{and}\qquad \underbrace{v\,(b + 1) = 0}_{\text{(2)}} .
+$$
+
+If $v \ne 0$, constraint (2) forces $b + 1 = 0$, that is $b = 1$. If $v = 0$, constraint (1) forces $b = 0$, whatever $w$ is. Either way $b$ is the right bit, and no hint can change it.
+
+<b>Wrong relative to the other rows.</b> The <code>XOR</code> row claims it read <code>3</code> from cell $g^3$. Whether that is true depends on the memory, which lives in no single row. Rows talk to each other through <dfn>flushes</dfn>: each row sends a few tuples of field elements to a shared channel called the <dfn>bus</dfn>, some as <dfn>pushes</dfn> and some as <dfn>pulls</dfn>. Figure 13 lists the ten tuples of the <code>XOR</code> row.
+
+<Figure id="fig-flush" n={13} aspect={0.56} aspectNarrow={1.6} hint="Play, scrub, or step with ← →" label="The XOR row flushes five pairs: the state, the bytecode entry, and one for each of the three memory cells. Each pair pulls a tuple and pushes a matching tuple.">
+Every flush is a pull (its label on the dot grid) and a push (its label inverted). The first coordinate names the conversation: ST for the machine state, BC for the bytecode, MEM for memory. The result cell's value is written <em>inside</em> the tuple as <code>3 + d</code>, so the bus itself enforces the <code>XOR</code>: no constraint is needed.
+</Figure>
+
+A coordinate of a tuple may be any polynomial of degree at most 2 in the row's columns. That is how <code>MUL_NATIVE</code> also gets away without a constraint: the value it pushes for the result cell is the product $v_A v_B$ from Figure 6, expanded limb by limb into products of columns.
+
+</Section>
+
+<Section n={6} id="bus" title="The bus: balance means a correct run" collapsed fig="lvm-bus">
+
+<Fragment slot="lead">
+
+<Box kind="definition" n={4} title="Balance">
+
+The bus <dfn>balances</dfn> when the pushed tuples and the pulled tuples are the same <dfn>multiset</dfn>: every tuple is pushed exactly as many times as it is pulled. Order does not matter, repetitions do.
+
+</Box>
+
+This is the whole cross-row check. It may look too weak to say anything about a run. This section shows it says everything, one conversation at a time.
+
+### The state: dominoes
+
+Each row pulls the state it ran in, (ST, <code>pc</code>, <code>fp</code>), and pushes the state it leaves behind. On top of the rows, the verifier itself pushes the start state $(g^0, g^0)$ and pulls the final state $(g^3, g^0)$. These extra tuples are the <dfn>boundary</dfn>. Figure 14 draws each row as a domino whose left half is its pull and whose right half is its push.
+
+</Fragment>
+
+<Figure id="fig-domino" n={14} aspect={0.42} aspectNarrow={1.15} hint="Play, scrub, or step with ← →" label="Three dominoes, one per row, plus the boundary start and end. Balanced, they chain from the start state to the final state. Removing a row breaks the chain and the bus no longer balances.">
+The state tuples of the running example. Balance forces the rows to chain from the start state to the final state, in some order: that chain is the run. A missing row, or a row that jumps somewhere it should not, leaves a tuple without a partner (drawn dashed).
+</Figure>
+
+Why does balance force a chain? Count, for each state $s$, the tuples pulling $s$ and the tuples pushing $s$. Balance says the counts are equal. So starting from $(g^0, g^0)$, which the boundary pushes, there is always a row that pulls the current state and pushes a next one, and the walk can only stop where the boundary pulls, at $(g^3, g^0)$. Rows left over form closed loops that start and end at the same state; each of them is still an instruction that obeys its own checks, and none of them changes where the walk ends.
+
+### The memory: counter ladders
+
+Memory is harder. A row claims “cell $g^3$ holds <code>3</code>”, and the bus must catch a false claim. The trick is to give every access to a cell a <dfn>count</dfn>, in the exponent, and to make each access pull its count and push the next one:
+
+- <b>Seed.</b> For every cell $g^i$, the verifier pushes (MEM, $g^i$, $g^0$, value): count $g^0$.
+- <b>Access.</b> The $t$-th access to a cell pulls (MEM, $g^i$, $g^{t}$, value) and pushes (MEM, $g^i$, $g^{t+1}$, value).
+- <b>Finalize.</b> For every cell, the verifier pulls (MEM, $g^i$, $c_i$, value), where $c_i$ is a committed column, honestly $g^{\,\text{number of accesses}}$.
+
+The values in the seed and finalize tuples are the committed memory itself. Figure 15 climbs the ladder of cell $g^2$, accessed twice in the running example, and then lets a cheater lie about it.
+
+<Figure id="fig-ladder" n={15} aspect={0.6} aspectNarrow={1.45} hint="Play, scrub, or step with ← →" label="Cell g^2 holds 6. The seed pushes count g^0; SET pulls g^0 and pushes g^1; MUL pulls g^1 and pushes g^2; finalize pulls g^2. All tuples pair up. A cheating MUL that reads 7 instead produces tuples with value 7 that nothing seeds or finalizes.">
+The ladder of cell $g^2$. Honest accesses chain from the seed to the finalization, so every tuple has a partner. A false read climbs a ladder of its own, made of tuples with the wrong value (dashed outlines). No seed starts it and no finalization ends it, so it cannot balance.
+</Figure>
+
+Look at the cheater's tuples alone: all those with address $g^2$ and value <code>7</code>. Only accesses produce them, and each access pulls some count $c$ and pushes $g\cdot c$. Balance says that the multiset $R$ of counts pulled equals the multiset of counts pushed, which is $g \cdot R$. Multiplying by $g$ moves every count one step around the wheel of Figure 5, so a multiset equal to its own shift must fill the whole wheel equally: at least $2^{64} - 1$ accesses. The bus caps them far below that: at most 27 per row and $2^{30}$ rows per table give fewer than $2^{38}$.
+
+One escape remains. The count $0$ is not on the wheel: $g \cdot 0 = 0$, so an access with count $0$ pulls and pushes the <em>same</em> tuple and cancels itself, whatever value it claims. leanVM closes it by proving that the product of all counts is nonzero (Section 8).
+
+<Box kind="theorem" n={1} title="Lookups are correct">
+
+Suppose the bus balances, every count is nonzero, and there are fewer than $2^{64}-1$ accesses. Then every access reads an address $g^i$ with $i \lt 2^{k_{\text{mem}}}$ and the value committed in that cell.
+
+</Box>
+
+Two consequences were promised earlier. A read at an address that is not a cell, $0$ or $g^{2^{40}}$ say, has no seed and fails like the false value: this is why Figure 10's <code>DEREF</code> pins the hinted frame pointer, and why Figure 11's range check works. And the finalize counts need no check of their own: a wrong $c_i$ can only unbalance the bus, never hide a bad read.
+
+### The bytecode
+
+Every row also reads its instruction with the same ladder, under the separator BC, from the program instead of the memory. Here the array is public: the verifier knows the program and computes the seed and finalize tuples' values itself. An instruction is an opcode and twelve operands; with the separator, address and count, a bytecode tuple has 16 coordinates, the widest on the bus.
+
+<b>The core idea.</b> A run is correct exactly when (1) every table's constraints vanish on every row and (2) the bus balances, with nonzero counts. Everything else on this page is about checking (1) and (2) for millions of rows while reading only a few hundred kilobytes.
+
+</Section>
+
+<Section n={7} id="toolkit" title="The toolkit: checking a million rows at one point" collapsed>
+
+A real proof has millions of rows. The verifier cannot read them, so it needs a way to test a statement about all rows by looking at almost nothing. The tool is the fact from Section 2, made quantitative.
+
+### Two different polynomials rarely agree
+
+<aside class="ex-box ex-theorem" aria-label="Lemma 1: Schwartz-Zippel">
+<p class="ex-box-head"><span>Lemma 1</span> · Schwartz-Zippel</p>
+
+Two different polynomials of total degree at most $d$ agree on at most a fraction $d / |\mathbb F|$ of the points of a field $\mathbb F$ (in any number of variables).
+
+</aside>
+
+For one variable the reason is short: the difference of the two polynomials is nonzero of degree at most $d$, so it has at most $d$ roots. Figure 16 draws two cubic polynomials over $\mathbb F_{16}$ as dots on a 16 × 16 grid.
+
+<Figure id="fig-sz" n={16} aspect={0.56} aspectNarrow={1.15} hint="Draw a new pair" label="Two different cubic polynomials over F16 drawn on a 16 by 16 grid. They share at most three columns.">
+<Fragment slot="controls"><button class="btn" type="button" id="sz-new">New pair</button></Fragment>
+Over $\mathbb F_{16}$, each column $x$ holds one dot per polynomial at height $p(x)$: a solid dot for $p$, a ring for $q$, a dashed ring where they meet. Two different cubics share at most 3 of the 16 columns. With 128-bit challenges the share is at most $3 / 2^{128}$: testing at one random point is as good as testing everywhere.
+</Figure>
+
+So a verifier that wants to know whether two polynomials are equal picks a random point and compares two values. Every protocol below is built from this move. The rest of the section turns <em>columns</em> into polynomials and <em>sums over rows</em> into a few evaluations.
+
+### A column is a polynomial: the multilinear extension
+
+Number the $2^\ell$ rows of a column by $\ell$ bits, $x = (x_1, \dots, x_\ell)$, with $x_1$ the lowest bit of the row number. A column is then a function $f$ on the corners of an $\ell$-dimensional cube. There is exactly one polynomial that matches $f$ on the corners and has degree at most 1 in each variable.
+
+<Box kind="definition" n={5} title="Multilinear extension">
+
+The <dfn>multilinear extension</dfn> of $f$ is
+
+$$
+\tilde f(r) \;=\; \sum_{x \in \{0,1\}^\ell} \underbrace{\mathrm{eq}(r, x)}_{\text{weight of corner } x} \; \underbrace{f(x)}_{\text{row } x}, \qquad \mathrm{eq}(r, x) = \prod_{j=1}^{\ell} \bigl(r_j x_j + (1 - r_j)(1 - x_j)\bigr).
+$$
+
+</Box>
+
+The weight $\mathrm{eq}(r, x)$ is $1$ when $r = x$ and $0$ at every other corner, so $\tilde f$ agrees with $f$ on the corners. Between the corners, the weights blend the corner values. Figure 17 shows the case $\ell = 2$: a column of four rows becomes a surface over the square.
+
+<Figure id="fig-mle" n={17} aspect={0.5} aspectNarrow={1.15} hint="Drag the point r" label="A unit square with the four column values at its corners. Dragging a point r inside shows the four weights eq(r, x) as areas and the blended value.">
+The column $(3, 5, 7, 2)$ on the corners of the square. The point $r$ is the dashed ring; drag it, or focus the figure and use the arrow keys. The weight of each corner is the area of the rectangle <em>opposite</em> to it, so the four weights add to 1 and a corner's weight grows as $r$ approaches it; the largest weight's rectangle has the dot grid. Drawn over the real numbers for intuition; leanVM uses the same formula with $r$ in $\mathbb E$, where $1 - r_j = 1 + r_j$.
+</Figure>
+
+One consequence is used everywhere. Two different columns have different extensions, so by Lemma 1 their values at a random $r$ differ, except with probability $\ell / |\mathbb E|$. A claim about a whole column becomes a claim about one number $\tilde f(r)$.
+
+### Sumcheck: a sum of $2^\ell$ terms for the price of $\ell$ rounds
+
+The checks of Sections 5 and 6 are sums over rows. The <dfn>sumcheck protocol</dfn> lets a prover convince a verifier that
+
+$$
+\sum_{x \in \{0,1\}^\ell} P(x) = S
+$$
+
+for a polynomial $P$ of small degree $d$ in each variable, while the verifier evaluates $P$ only once. It removes one variable per round:
+
+1. The prover sends $h_1(Y) = \sum P(Y, x_2, \dots, x_k)$, the sum with the first variable left free and the others summed over $\{0,1\}$: a polynomial of degree $d$ in one variable.
+2. The verifier checks $h_1(0) + h_1(1) = S$, since summing $h_1$ over $Y \in \{0,1\}$ gives back the full sum.
+3. The verifier sends a random $r_1$. The new claim is $\sum P(r_1, x_2, \dots, x_k) = h_1(r_1)$: one variable fewer.
+
+After $\ell$ rounds no variable is left, and the claim is a single value $P(r_1, \dots, r_\ell)$. Figure 18 runs the protocol in $\mathbb F_{16}$ on $P = f \cdot g$ for two columns of four rows.
+
+<Figure id="fig-sumcheck" n={18} aspect={0.62} aspectNarrow={1.6} hint="Play, scrub, or step with ← →" label="Sumcheck on two rounds over F16: the claimed sum d, round polynomials h1 and h2, challenges 7 and b, and a final check 4 times f = 9.">
+Sumcheck on $P = f\cdot g$, with $f = (3, 5, 7, 2)$ and $g = (4, 1, 6, \mathtt b)$ in $\mathbb F_{16}$. Each round pairs the rows that differ only in the variable being removed (rows 00 and 10, rows 01 and 11) and folds each pair: $\text{new} = (1 + r)\cdot(\text{value at } 0) + r \cdot (\text{value at } 1)$. At the end the verifier needs only $\tilde f(\mathtt 7, \mathtt b)$ and $\tilde g(\mathtt 7, \mathtt b)$.
+</Figure>
+
+Why can a lying prover not get through? If the claimed $S$ is wrong, the honest $h_1$ fails the check $h_1(0) + h_1(1) = S$, so the prover must send some other polynomial $h_1'$. Two different polynomials of degree $d$ agree at a random $r_1$ with probability at most $d / |\mathbb E|$ (Lemma 1), so the next claim is false again, and the lie must survive every round. At the end the verifier computes the last value itself and catches it. The total error is at most $\ell d / |\mathbb E|$.
+
+Two savings make the messages small. A round polynomial of degree $d$ has $d+1$ coefficients, but $h(0) + h(1) = S$ fixes one of them, so only $d$ travel. And the verifier never needs $P$ itself: only one value at the end, which later sections obtain from the committed columns.
+
+### Zerocheck: “zero on every row” as one sum
+
+A constraint $C$ must vanish on all rows. The column of its values is zero exactly when its extension $\tilde C$ is the zero polynomial, and Lemma 1 says a nonzero $\tilde C$ is nonzero at a random point. So the verifier draws $r$ and the two parties run sumcheck on
+
+$$
+\tilde C(r) = \sum_{x} \mathrm{eq}(r, x)\, C(x) \overset{?}{=} 0 .
+$$
+
+One bad row out of a million makes the left side a nonzero polynomial in $r$, which a random $r$ exposes with probability at least $1 - \ell/|\mathbb E|$.
+
+</Section>

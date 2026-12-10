@@ -1,0 +1,21 @@
+---
+// The key that replaces the drafts' colour coding. Placed under the first figure: each meaning gets a
+// line treatment instead of a hue. `items` lists the treatments this explainer uses, in its own words.
+type Treatment = 'solid' | 'dashed' | 'dotted' | 'inverted' | 'dots';
+interface Props { items: { t: Treatment; label: string }[] }
+const { items } = Astro.props;
+---
+<ul class="ex-key" aria-label="How to read the figures">
+  {items.map(({ t, label }) => (
+    <li>
+      <svg viewBox="0 0 28 14" width="28" height="14" aria-hidden="true">
+        {t === 'solid' && <line x1="1" y1="7" x2="27" y2="7" stroke="currentColor" stroke-width="1.5" />}
+        {t === 'dashed' && <line x1="1" y1="7" x2="27" y2="7" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4" />}
+        {t === 'dotted' && <line x1="1" y1="7" x2="27" y2="7" stroke="currentColor" stroke-width="1.5" stroke-dasharray="1.5 3.5" />}
+        {t === 'inverted' && <rect x="1" y="1" width="26" height="12" fill="currentColor" />}
+        {t === 'dots' && <rect x="1.5" y="1.5" width="25" height="11" fill="url(#ex-dots)" stroke="currentColor" stroke-width="1" />}
+      </svg>
+      <span>{label}</span>
+    </li>
+  ))}
+</ul>

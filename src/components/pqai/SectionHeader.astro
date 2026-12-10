@@ -1,0 +1,15 @@
+---
+// Section header: mono label, Figtree title, optional lead paragraph.
+// `numeral` puts a key number in large Figtree numerals at the head of the block.
+interface Props { label: string; title: string; id?: string; wide?: boolean; numeral?: string | number; tight?: boolean }
+// `tight` is kept for older callers; every header now sits --sp-head above its content.
+const { label, title, id, wide = false, numeral } = Astro.props;
+---
+<header class:list={['sp-head fade-in', wide ? '' : 'measure', { 'grid gap-x-8 md:gap-x-12 gap-y-2 md:grid-cols-[auto_minmax(0,1fr)] items-start': numeral !== undefined }]}>
+ {numeral !== undefined && <p class="font-serif text-display" aria-hidden="true">{numeral}</p>}
+  <div>
+ <p class="font-mono text-mono-label font-medium uppercase text-text-secondary mb-4">{label}</p>
+ <h2 id={id} class="font-serif text-h2 mb-6">{title}</h2>
+ {Astro.slots.has('default') && <div class="font-body text-body text-text-secondary"><slot /></div>}
+  </div>
+</header>

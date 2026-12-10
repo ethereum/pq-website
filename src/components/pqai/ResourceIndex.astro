@@ -1,0 +1,278 @@
+---
+// The brief index. Rows are rendered here; the script only filters, sorts and pages them.
+import ClaimMark from './ClaimMark.astro';
+import { pqai, fmtDate } from '../../lib/pqai';
+import { icon } from '../../lib/icons';
+
+const { resources, claims, layers, research, C, L } = await pqai();
+
+const kinds = ['All', ...new Set(resources.map((r) => r.data.kind))];
+const usedClaims = claims.filter((c) => resources.some((r) => r.data.claim === c.id));
+const REAL = ['live', 'decision', 'specified', 'prototype', 'proposal', 'session', 'position', 'target', 'reference', 'declined'];
+const rows = [...resources].sort((a, b) => b.data.date.localeCompare(a.data.date) || a.data.title.localeCompare(b.data.title));
+
+const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary';
+---
+
+<div class="pq-index" data-checked={research.checked} data-checked-label={fmtDate(research.checked)}>
+
+  <!-- One row of controls: the search field, the Filters button (with how many are set) and the
+       order. The filters themselves (type, lane, claim) are in a panel the button opens: over the
+       list from 768px, in the page's flow below. The filters that are set are listed under the row,
+       each a button that removes it. -->
+  <div class="ri-bar">
+    <div class="ri-search">
+      <label for="briefSearch" class="sr-only">Search the briefs</label>
+      <Fragment set:html={icon('search', { size: 16, class: 'ri-search-ic' })} />
+      <input id="briefSearch" type="search" autocomplete="off" placeholder="EIP number, person, idea" class="pq-focus font-body text-small text-text placeholder:text-text-secondary" />
+    </div>
+    <button type="button" class="pq-btn quiet ri-filter-btn" id="filterBtn" aria-expanded="false" aria-controls="filterPanel">Filters<span id="filterCount" class="ri-count" hidden></span></button>
+    <label class={`${lbl} ri-sort`} for="fSort">Order
+      <select id="fSort" class="pq-focus bg-bg text-text border border-line px-2 py-1.5 font-mono text-mono-data normal-case tracking-normal">
+        <option value="new">Newest first</option>
+        <option value="real">Most mature first</option>
+        <option value="az">A to Z</option>
+      </select>
+    </label>
+    <div class="ri-panel" id="filterPanel" role="group" aria-label="Filters" hidden>
+      <fieldset class="flex flex-wrap items-center gap-1.5" id="fKind">
+        <legend class={`${lbl} mb-2`}>Type</legend>
+        {kinds.map((k) => <button type="button" class="pq-btn quiet" data-kind={k} aria-pressed={k === 'All' ? 'true' : 'false'}>{k}</button>)}
+      </fieldset>
+      <fieldset class="flex flex-wrap items-center gap-1.5" id="fLayer">
+        <legend class={`${lbl} mb-2`}>Lane</legend>
+        <button type="button" class="pq-btn quiet" data-layer="all" aria-pressed="true">All</button>
+        {layers.map((l) => <button type="button" class="pq-btn quiet" data-layer={l.id} aria-pressed="false">{l.data.name}</button>)}
+      </fieldset>
+      <div>
+        <label class={`${lbl} block mb-2`} for="fClaim">Claim</label>
+        <select id="fClaim" class="pq-focus bg-bg text-text border border-line px-2 py-1.5 font-mono text-mono-data normal-case tracking-normal">
+          <option value="all">Any</option>
+          {usedClaims.map((c) => <option value={c.id}>{c.data.label}</option>)}
+        </select>
+      </div>
+      <div class="ri-panel-foot">
+        <button type="button" class="pq-btn quiet" id="filterClear">Clear all</button>
+        <button type="button" class="pq-btn" id="filterDone">Done</button>
+      </div>
+    </div>
+  </div>
+  <div class="ri-active" id="filterActive" hidden></div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 py-3 border-y border-line mb-2">
+ <span id="briefCount" class="font-mono text-mono-label uppercase" aria-live="polite">Showing {rows.length} of {rows.length}</span>
+    <div class="flex flex-wrap gap-1.5">
+      <button class="pq-btn quiet" type="button" id="onlySaved" aria-pressed="false">Saved (<span data-saved-count>0</span>)</button>
+    </div>
+  </div>
+
+  <ul class="list-none" id="briefList">
+    {rows.map((r) => {
+      const d = r.data;
+      const hay = [d.title, d.short, d.summary, d.detail, d.status, d.author, d.next, d.caveat, d.kind, L[d.layer].name, C[d.claim].label].join(' ').toLowerCase();
+      return (
+        <li class="brief-row grid gap-x-5 gap-y-2 py-5 border-b border-line" data-id={r.id} data-kind={d.kind} data-layer={d.layer} data-claim={d.claim} data-date={d.date} data-title={d.title} data-real={REAL.indexOf(d.claim)} data-search={hay}>
+          <span class="pt-1.5"><ClaimMark claim={d.claim} /></span>
+          <div class="min-w-0">
+ <a href={`/briefs/${r.id}/`} data-brief={r.id} class="pq-focus font-body text-body font-semibold no-underline hover:underline">{d.title}</a>
+ <p class="font-body text-small text-text-secondary mt-1">{d.summary}</p>
+          </div>
+ <div class="font-body text-small">{d.status}<span class="block font-mono text-mono-label uppercase text-text-secondary mt-1">{C[d.claim].label}</span></div>
+ <div class="font-mono text-mono-label uppercase text-text-secondary pt-1">{L[d.layer].name}</div>
+ <div class="font-mono text-mono-label uppercase text-text-secondary pt-1 whitespace-nowrap">{fmtDate(d.date)}</div>
+          <div><button class="pq-btn quiet" type="button" data-save-id={r.id} aria-pressed="false" aria-label={`Save ${d.short}`}>Save</button></div>
+        </li>
+      );
+    })}
+    <li id="briefEmpty" class="py-8 font-body italic text-text-secondary" hidden></li>
+  </ul>
+  <button class="pq-btn mt-6" type="button" id="briefMore" hidden>Show more</button>
+</div>
+
+<style>
+  :global(.js) .pq-index:not(.ready) .brief-row:nth-child(n + 13) { display: none; }
+  .brief-row[hidden] { display: none; }
+  /* Filter chips and index buttons: at least 44px to tap on phones. */
+  @media (max-width: 639px) { .pq-index :global(.pq-btn) { min-height: 44px; } }
+  .brief-row { grid-template-columns: 16px minmax(0, 1fr); }
+  .brief-row > :nth-child(n + 3) { grid-column: 2; }
+  .brief-row :global(.claim-mark) { width: 12px; height: 12px; }
+  /* The controls: the search field (no wider than 320px), the Filters button, and the order at the
+     row's right from 768px. */
+  .ri-bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .ri-search { position: relative; flex: 1 1 220px; max-width: 320px; }
+  .ri-search :global(.ri-search-ic) { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); pointer-events: none; }
+  .ri-search input { width: 100%; height: 40px; padding: 0 12px 0 36px; background: transparent; border: 1px solid var(--line); }
+  .ri-search input:focus { border-color: var(--text); }
+  .ri-filter-btn { min-height: 40px; gap: 8px; }
+  .ri-filter-btn[aria-expanded='true'] { border-color: var(--text); }
+  /* How many filters are set: a filled square on the button. */
+  .ri-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; background: var(--text); color: var(--bg); font-size: 11px; letter-spacing: 0; }
+  .ri-sort { display: flex; align-items: center; gap: 12px; }
+  /* The order: no native arrow (it sits against the edge); a chevron of our own, 12px in, as far as the text is from the left. */
+  .ri-sort select { height: 40px; padding: 0 36px 0 12px; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23999' stroke-width='1.5'%3E%3Cpath d='M2 4.5 6 8.5 10 4.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+  /* The filters: in the page's flow below 768px; from there, a panel over the list. */
+  .ri-panel { flex: 1 1 100%; display: grid; gap: 20px; padding: 20px; background: var(--bg); border: 1px solid var(--text); }
+  .ri-panel[hidden] { display: none; }
+  .ri-panel-foot { display: flex; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+  /* The filters that are set, each a button that removes it. */
+  .ri-active { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 16px; }
+  .ri-active[hidden] { display: none; }
+  @media (max-width: 639px) { .ri-search { flex-basis: 100%; max-width: none; } .ri-search input, .ri-sort select { height: 44px; } }
+  @media (min-width: 768px) {
+    .ri-sort { margin-left: auto; }
+    .ri-panel { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: min(640px, 100%); }
+  }
+  @media (min-width: 900px) {
+    .brief-row { grid-template-columns: 16px minmax(0, 2.6fr) minmax(0, 1.3fr) 90px 100px 76px; }
+    .brief-row > :nth-child(n + 3) { grid-column: auto; }
+    /* More room between the brief and the column after it. */
+    .brief-row > :nth-child(2) { padding-right: 28px; }
+  }
+</style>
+
+<script>
+  import { getSaved, toggleSaved, toast, SAVED_EVENT } from '../../lib/saved';
+
+  const root = document.querySelector<HTMLElement>('.pq-index');
+  if (root) {
+    const PAGE = 12;
+    const list = document.getElementById('briefList')!;
+    const rows = [...list.querySelectorAll<HTMLLIElement>('.brief-row')];
+    const ids = new Set(rows.map((r) => r.dataset.id!));
+    const empty = document.getElementById('briefEmpty')!;
+    const more = document.getElementById('briefMore')!;
+    const count = document.getElementById('briefCount')!;
+    const search = document.getElementById('briefSearch') as HTMLInputElement;
+    const fClaim = document.getElementById('fClaim') as HTMLSelectElement;
+    const fSort = document.getElementById('fSort') as HTMLSelectElement;
+    const onlySaved = document.getElementById('onlySaved')!;
+    const state = { q: '', kind: 'All', layer: 'all', claim: 'all', sort: 'new', saved: false, limit: PAGE };
+
+    const saved = () => getSaved((id) => ids.has(id));
+
+    function syncSaved() {
+      const s = saved();
+      document.querySelectorAll('[data-saved-count]').forEach((e) => (e.textContent = String(s.size)));
+      rows.forEach((r) => {
+        const b = r.querySelector<HTMLElement>('[data-save-id]')!;
+        const on = s.has(r.dataset.id!);
+        b.setAttribute('aria-pressed', String(on));
+        b.textContent = on ? 'Saved' : 'Save';
+      });
+    }
+
+    function render(reset = true) {
+      if (reset) state.limit = PAGE;
+      const s = saved();
+      const terms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const match = rows.filter((r) => {
+        const d = r.dataset;
+        return (state.kind === 'All' || d.kind === state.kind)
+          && (state.layer === 'all' || d.layer === state.layer)
+          && (state.claim === 'all' || d.claim === state.claim)
+          && (!state.saved || s.has(d.id!))
+          && terms.every((t) => d.search!.includes(t));
+      });
+      const cmp: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+        az: (a, b) => a.dataset.title!.localeCompare(b.dataset.title!),
+        real: (a, b) => Number(a.dataset.real) - Number(b.dataset.real) || b.dataset.date!.localeCompare(a.dataset.date!),
+        new: (a, b) => b.dataset.date!.localeCompare(a.dataset.date!) || a.dataset.title!.localeCompare(b.dataset.title!),
+      };
+      match.sort(cmp[state.sort]);
+      const shown = new Set(match.slice(0, state.limit));
+      rows.forEach((r) => (r.hidden = !shown.has(r)));
+      match.forEach((r) => list.insertBefore(r, empty));
+      count.textContent = match.length
+        ? `Showing ${shown.size} of ${match.length}${match.length < rows.length ? ` (from ${rows.length})` : ''}`
+        : 'No briefs match';
+      empty.hidden = match.length > 0;
+      empty.textContent = state.saved && !s.size
+        ? 'Nothing saved yet. Use Save on any brief to keep it in this browser.'
+        : 'No briefs match these filters. Clear the search or choose All.';
+      more.hidden = match.length <= state.limit;
+      more.textContent = `Show ${Math.min(PAGE, match.length - state.limit)} more`;
+      onlySaved.setAttribute('aria-pressed', String(state.saved));
+      showFilters();
+    }
+
+    let qt: number | undefined;
+    search.addEventListener('input', () => { window.clearTimeout(qt); qt = window.setTimeout(() => { state.q = search.value; render(); }, 120); });
+    // The two button groups. `set` chooses a value from anywhere (a click, a removed filter, Clear all).
+    const NONE = { kind: 'All', layer: 'all' } as const;
+    const set = (key: 'kind' | 'layer', value: string) => {
+      state[key] = value;
+      document.getElementById(key === 'kind' ? 'fKind' : 'fLayer')!.querySelectorAll<HTMLElement>(`[data-${key}]`).forEach((x) => x.setAttribute('aria-pressed', String(x.dataset[key] === value)));
+    };
+    const setClaim = (value: string) => { state.claim = value; fClaim.value = value; };
+    (['kind', 'layer'] as const).forEach((key) => {
+      document.getElementById(key === 'kind' ? 'fKind' : 'fLayer')!.addEventListener('click', (e) => {
+        const b = (e.target as Element).closest<HTMLElement>(`[data-${key}]`);
+        if (!b) return;
+        set(key, b.dataset[key]!);
+        render();
+      });
+    });
+    fClaim.addEventListener('change', () => { setClaim(fClaim.value); render(); });
+
+    // The filters that are set: counted on the button, and listed under the controls, each one a
+    // button that removes it.
+    const filterBtn = document.getElementById('filterBtn')!;
+    const filterPanel = document.getElementById('filterPanel')!;
+    const filterCount = document.getElementById('filterCount')!;
+    const filterActive = document.getElementById('filterActive')!;
+    const label = (sel: string) => document.querySelector<HTMLElement>(sel)?.textContent?.trim() ?? '';
+    function showFilters() {
+      const on: { key: 'kind' | 'layer' | 'claim'; text: string }[] = [];
+      if (state.kind !== NONE.kind) on.push({ key: 'kind', text: `Type: ${state.kind}` });
+      if (state.layer !== NONE.layer) on.push({ key: 'layer', text: `Lane: ${label(`#fLayer [data-layer="${state.layer}"]`)}` });
+      if (state.claim !== 'all') on.push({ key: 'claim', text: `Claim: ${fClaim.selectedOptions[0]?.textContent ?? ''}` });
+      filterCount.hidden = on.length === 0;
+      filterCount.textContent = String(on.length);
+      filterBtn.setAttribute('aria-label', on.length ? `Filters, ${on.length} set` : 'Filters');
+      filterActive.hidden = on.length === 0;
+      filterActive.replaceChildren(...on.map(({ key, text }) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pq-btn quiet';
+        b.dataset.unset = key;
+        b.setAttribute('aria-label', `Remove filter: ${text}`);
+        b.textContent = `${text} \u00d7`;
+        return b;
+      }));
+    }
+    const unset = (key: string) => { if (key === 'claim') setClaim('all'); else set(key as 'kind' | 'layer', NONE[key as 'kind' | 'layer']); };
+    filterActive.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-unset]');
+      if (!b) return;
+      unset(b.dataset.unset!);
+      render();
+      filterBtn.focus();
+    });
+    document.getElementById('filterClear')!.addEventListener('click', () => { ['kind', 'layer', 'claim'].forEach(unset); render(); });
+    // The panel: the button opens and closes it; so do Done, Escape and a press outside it.
+    const openPanel = (open: boolean) => { filterPanel.hidden = !open; filterBtn.setAttribute('aria-expanded', String(open)); };
+    filterBtn.addEventListener('click', () => openPanel(filterPanel.hidden));
+    document.getElementById('filterDone')!.addEventListener('click', () => { openPanel(false); filterBtn.focus(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !filterPanel.hidden) { openPanel(false); filterBtn.focus(); } });
+    document.addEventListener('pointerdown', (e) => {
+      const t = e.target as Element;
+      if (!filterPanel.hidden && !t.closest('#filterPanel, #filterBtn')) openPanel(false);
+    });
+    fSort.addEventListener('change', () => { state.sort = fSort.value; render(); });
+    onlySaved.addEventListener('click', () => { state.saved = !state.saved; render(); });
+    more.addEventListener('click', () => { state.limit += PAGE; render(false); });
+    list.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-save-id]');
+      if (!b) return;
+      const on = toggleSaved(b.dataset.saveId!);
+      toast(on ? 'Saved to this browser' : 'Removed from saved');
+    });
+    document.addEventListener(SAVED_EVENT, () => { syncSaved(); if (state.saved) render(false); });
+
+
+    syncSaved();
+    render();
+    root.classList.add('ready');
+  }
+</script>

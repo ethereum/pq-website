@@ -1,0 +1,23 @@
+[
+  {
+    "id": "quantum",
+    "order": 0,
+    "illustration": "wave",
+    "title": "The quantum threat",
+    "text": "Quantum computers will eventually break the public-key cryptography behind ownership, authentication and consensus. Such a machine is not imminent. But migrating a decentralized network takes coordination, so the work starts early."
+  },
+  {
+    "id": "ai",
+    "order": 1,
+    "illustration": "spark",
+    "title": "The AI-era threat",
+    "text": "AI tools find implementation flaws faster every year, for attackers and defenders alike, and add uncertainty about how long cryptographic assumptions hold. The answer is hardening: formal verification, reproducible findings and client diversity."
+  },
+  {
+    "id": "approach",
+    "order": 2,
+    "illustration": "swap",
+    "title": "The approach",
+    "text": "Cryptographic agility means core primitives can be upgraded one layer at a time, in public, without destabilizing the network. This site is maintained by the Post-Quantum team in the Ethereum Foundation's Protocol cluster."
+  }
+]

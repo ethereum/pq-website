@@ -1,0 +1,27 @@
+---
+// Videos, set as the roadmap is: the playlists as cards (the three from the resource links, plus
+// the Cambridge workshop recordings).
+import MissionLayout from '../layouts/MissionLayout.astro';
+import PageHeader from '../components/pqai/PageHeader.astro';
+import LinkCards from '../components/pqai/LinkCards.astro';
+import { playlistCards } from '../data/resources';
+import { playlistSchema } from '../lib/schema';
+
+const playlists = playlistCards();
+---
+
+<MissionLayout
+  page="videos"
+  structuredData={playlistSchema(playlists)}
+  activeNav="videos"
+  rail={false}
+>
+  <PageHeader page="videos" />
+
+  <section class="sec" id="playlists" aria-labelledby="h-playlists" data-page="plain">
+    <div class="wrap">
+      <h2 id="h-playlists" class="font-serif text-h2 text-balance sp-head fade-in">Playlists</h2>
+      <LinkCards cards={playlists} />
+    </div>
+  </section>
+</MissionLayout>

@@ -1,0 +1,170 @@
+---
+// The brief dialog. Every [data-brief] element on the page opens it; #brief-<id> opens it on load.
+import { pqai, fmtDate } from '../../lib/pqai';
+import { EXPLAINERS_ENABLED } from '../../config/explainers';
+import { icon } from '../../lib/icons';
+
+const { resources, C, L, research, where } = await pqai();
+
+const briefs = Object.fromEntries(
+  resources.map((r) => {
+    const d = r.data;
+    const links = [
+      ['Primary source', d.url],
+      ['Discussion', d.discussion],
+      ['Status evidence', d.evidence],
+    ].filter(([, u], i, all) => u && all.findIndex(([, v]) => v === u) === i);
+    return [
+      r.id,
+      {
+        id: r.id,
+        title: d.title,
+        short: d.short,
+        kind: d.kind,
+        layer: d.layer,
+        layerName: L[d.layer].name,
+        claim: d.claim,
+        claimLabel: C[d.claim].label,
+        status: d.status,
+        document: d.document,
+        date: d.date,
+        dateLabel: fmtDate(d.date),
+        author: d.author,
+        summary: d.summary,
+        detail: d.detail,
+        caveat: d.caveat,
+        update: d.update ?? '',
+        next: d.next,
+        url: d.url,
+        discussion: d.discussion,
+        evidence: d.evidence,
+        links,
+        where: where(r.id),
+        // The explainer link shows only while the explainers are public; the brief already links its source.
+        learn: EXPLAINERS_ENABLED ? d.learn ?? '' : '',
+      },
+    ];
+  }),
+);
+
+// The arrows are drawn here, so the page's script does not carry the icon set.
+const payload = { checked: research.checked, checkedLabel: fmtDate(research.checked), briefs, out: icon('arrow-up-right', { size: 16, class: 'bd-go' }), go: icon('arrow-right', { size: 16, class: 'bd-go' }) };
+---
+
+<script type="application/json" id="pqai-briefs" set:html={JSON.stringify(payload)} />
+
+<dialog id="briefDialog" class="pq-dialog" aria-labelledby="briefTitle">
+  <div id="briefBody" class="p-6 md:p-8"></div>
+</dialog>
+
+<div id="pqToast" role="status" aria-live="polite" hidden class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[300] bg-text text-bg font-mono text-mono-label font-medium uppercase px-4 py-2.5"></div>
+
+<script>
+  import { CLAIM_MARKS } from '../../lib/glyphs';
+
+  type Brief = {
+    id: string; title: string; short: string; kind: string; layerName: string; claim: string; claimLabel: string;
+    status: string; document: string; dateLabel: string; author: string; detail: string; summary: string;
+    caveat: string; update: string; next: string; links: [string, string][]; where: { label: string; href?: string }[]; learn: string;
+  };
+
+  const data = JSON.parse(document.getElementById('pqai-briefs')?.textContent || '{}');
+  const briefs: Record<string, Brief> = data.briefs || {};
+  const dialog = document.getElementById('briefDialog') as HTMLDialogElement | null;
+  const body = document.getElementById('briefBody');
+  let lastFocus: Element | null = null;
+
+  const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const mark = (claim: string) => `<svg class="claim-mark" data-claim="${esc(claim)}" viewBox="0 0 20 20" aria-hidden="true">${CLAIM_MARKS[claim] ?? ''}</svg>`;
+ const label = 'font-mono text-mono-label font-medium uppercase text-text-secondary';
+
+  function render(r: Brief) {
+    if (!body) return;
+    body.innerHTML = `
+      <div class="flex items-start justify-between gap-4 mb-6">
+        <span class="pq-claim">${mark(r.claim)}${esc(r.claimLabel)}</span>
+        <button class="pq-btn" type="button" data-close>Close</button>
+      </div>
+ <h2 id="briefTitle" class="font-serif text-h2 mb-6">${esc(r.title)}</h2>
+      <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-line py-4 mb-6">
+ <div><dt class="${label} mb-1">Status, ${esc(data.checkedLabel)}</dt><dd class="font-body text-small">${esc(r.status)}</dd></div>
+ <div><dt class="${label} mb-1">Lane and type</dt><dd class="font-body text-small">${esc(r.layerName)}, ${esc(r.kind.replace(/s$/, '').toLowerCase())}${r.document ? `<br><span class="text-text-secondary">Document: ${esc(r.document)}</span>` : ''}</dd></div>
+ <div><dt class="${label} mb-1">Dated</dt><dd class="font-body text-small">${esc(r.dateLabel)}</dd></div>
+      </dl>
+ <p class="font-body text-body mb-6">${esc(r.detail || r.summary)}</p>
+      ${r.update ? `<div class="border border-line p-4 mb-3"><h3 class="${label} mb-2">Update</h3><p class="font-body text-small">${esc(r.update)}</p></div>` : ''}
+ ${r.caveat ? `<div class="border border-line p-4 mb-3"><h3 class="${label} mb-2">Caveat</h3><p class="font-body text-small">${esc(r.caveat)}</p></div>` : ''}
+ <div class="border border-line p-4 mb-6"><h3 class="${label} mb-2">What would move it forward</h3><p class="font-body text-small">${esc(r.next)}</p></div>
+      <div class="bd-by mb-4">
+        ${r.author ? `<p class="${label} normal-case tracking-[0.05em]">By ${esc(r.author)}</p>` : ''}
+        <div class="bd-links flex flex-wrap gap-x-6">${r.links.map(([t, u]) => `<a class="pq-link" href="${esc(u)}" target="_blank" rel="noopener"><span>${esc(t)}</span>${data.out}</a>`).join('')}</div>
+      </div>
+      ${r.learn ? `<p class="mb-4"><a class="pq-btn" href="${esc(r.learn)}">How it works &rarr;</a></p>` : ''}
+      ${r.where.length ? `<h3 class="${label} mb-2">Appears in</h3><ul class="bd-where list-none font-body text-small text-text-secondary">${r.where.map((w) => `<li>${w.href ? `<a class="pq-link" href="${esc(w.href)}" data-where><span>${esc(w.label)}</span>${data.go}</a>` : esc(w.label)}</li>`).join('')}</ul>` : ''}
+      <div class="flex justify-end mt-6"><a class="pq-btn" href="/briefs/${esc(r.id)}/" data-where>See full page</a></div>`;
+  }
+
+  function openBrief(id: string, updateHash = true) {
+    const r = briefs[id];
+    if (!r || !dialog) return false;
+    render(r);
+    if (!dialog.open) {
+      lastFocus = document.activeElement;
+      dialog.showModal();
+    }
+    dialog.querySelector<HTMLElement>('[data-close]')?.focus();
+    if (updateHash) history.replaceState(null, '', `#brief-${id}`);
+    return true;
+  }
+
+  /** Open the JSON view in the same dialog (used by the resource index). */
+  function openHtml(html: string) {
+    if (!dialog || !body) return;
+    body.innerHTML = html;
+    if (!dialog.open) {
+      lastFocus = document.activeElement;
+      dialog.showModal();
+    }
+  }
+  (window as unknown as { pqaiDialog: unknown }).pqaiDialog = { openBrief, openHtml, briefs, data };
+
+  dialog?.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    // A link to a place the brief appears in closes the dialog on its way there.
+    if (t === dialog || t.closest('[data-close], a[data-where]')) dialog.close();
+  });
+  dialog?.addEventListener('close', () => {
+    if (location.hash.startsWith('#brief-')) history.replaceState(null, '', location.pathname + location.search);
+    if (lastFocus instanceof HTMLElement && document.contains(lastFocus)) lastFocus.focus();
+  });
+
+  document.addEventListener('click', (e) => {
+    const el = (e.target as Element).closest<HTMLElement>('[data-brief]');
+    if (!el || e.defaultPrevented) return;
+    if ((e as MouseEvent).metaKey || (e as MouseEvent).ctrlKey || (e as MouseEvent).shiftKey) return;
+    if (openBrief(el.dataset.brief!)) e.preventDefault();
+  });
+
+  // Briefs that were replaced keep their old links working. The old id opens the new brief.
+  const MOVED: Record<string, string> = { leanspec: 'ethlib' };
+  function fromHash() {
+    if (!location.hash.startsWith('#brief-')) return;
+    const id = decodeURIComponent(location.hash.slice(7));
+    if (MOVED[id]) openBrief(MOVED[id]);
+    else openBrief(id, false);
+  }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+</script>
+
+<style is:global>
+  /* The author and the source links: stacked, and from 768px opposite each other on one line where
+     they all fit on it. Where they do not, the links stay together on one line under the author. */
+  .bd-by { display: grid; gap: 4px; }
+  @media (min-width: 768px) { .bd-by { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; } .bd-links { flex: none; flex-wrap: nowrap; } }
+  #briefDialog .bd-go { flex: none; margin-left: 6px; }
+  /* Where the brief appears: the places in a row, wrapping to a new line, each a link only as tall
+     as its line. */
+  .bd-where { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+  .bd-where .pq-link { min-height: 0; }
+</style>

@@ -1,0 +1,155 @@
+---
+// Resources on one page: what matters most
+// from /events/, /library/ and /videos/, which stay as they are and are linked from here. Events: the
+// calls still to come. Documents: the official announcements, then the repositories and papers.
+// Videos: the playlists. Community: explainers written outside the team.
+// Labels and links only, as on the homepage.
+import MissionLayout from '../layouts/MissionLayout.astro';
+import PageHeader from '../components/pqai/PageHeader.astro';
+import HeroCard from '../components/pqai/HeroCard.astro';
+import SectionBar from '../components/SectionBar.astro';
+import EventList from '../components/pqai/EventList.astro';
+import LinkCards from '../components/pqai/LinkCards.astro';
+import { resourceCards, playlistCards } from '../data/resources';
+import { ordered, pqai, fmtDate, BUILD_NOW } from '../lib/pqai';
+import { timeState } from '../lib/event-time';
+import { announcements } from '../lib/announcements';
+import { icon } from '../lib/icons';
+import { latestCall } from '../lib/forkcast-calls';
+import { modified } from '../lib/seo';
+import { upcomingCallRows } from '../lib/call-rows';
+
+const events = await ordered('events');
+// Upcoming and recurring only; past events are on /events/.
+const upcoming = events.filter((e) => e.data.state !== 'Held' && timeState(e.data, BUILD_NOW) === 'upcoming');
+// The next three calls, read from ethereum/pm's agenda issues as on the homepage
+// (src/lib/call-rows.ts). If the issues can't be read, the recurring calls above are shown instead.
+const nextCalls = await upcomingCallRows({ limit: 3 });
+const posts = await announcements();
+// The page changes when a post is published, as read from the blog's feed at build time.
+const dateModified = [modified('resources'), posts[0]?.date ?? ''].sort().at(-1);
+const { resources: briefs } = await pqai();
+// The playlists as cards: those from the resource links, then the Cambridge workshop recordings.
+const playlists = playlistCards();
+// Community: in-depth technical explainers, each with a sentence on what it is and its author.
+// Hidden for now: the two links open for Ethereum Foundation accounts only.
+const SHOW_COMMUNITY = false;
+const community = [
+  { label: 'Explainer', title: 'EIP-8141: Frame transactions', text: 'How EIP-8141 turns a transaction into a short list of steps, so each account decides how it proves ownership and who pays its fee, shown in animated figures.', meta: 'Thomas Coratger', href: 'https://claude.ai/artifact/1hMjEbxUbZt49jByBAWEGB?sk=NDL1fyRPQFJRK3eIVNtzGg' },
+  { label: 'Explainer', title: 'leanVM: a proof system, built from zero', text: 'The whole leanVM proof system built piece by piece, from the bits of a field element to the last Merkle path, with interactive figures and worked examples.', meta: 'Thomas Coratger', href: 'https://claude.ai/artifact/6jkdbe88Q2uWg56MnbSL8M?sk=s5C4s-KOw4vCnTglCmiPYA' },
+];
+const go = icon('arrow-right', { size: 16, class: 'rs-go' });
+// The header's card: the latest post-quantum consensus-layer breakout, on its Forkcast page (the
+// recording and the notes). Read from Forkcast's calls index at build time (src/lib/forkcast-calls.ts);
+// the call here is shown only when the index can't be read.
+const LATEST_CALL = await latestCall('pqcl', { name: 'PQ-CL Breakout #8', date: '2026-12-08', href: 'https://forkcast.org/calls/pqcl/008/' });
+const [callDay, callMonth, callYear] = fmtDate(LATEST_CALL.date).split(' ');
+
+const sections = [
+  { id: 'events', label: 'Events' },
+  { id: 'docs', label: 'Announcements and papers' },
+  { id: 'videos', label: 'Videos' },
+  ...(SHOW_COMMUNITY ? [{ id: 'community', label: 'Community' }] : []),
+];
+---
+
+<MissionLayout
+  page="resources"
+  webPage={{ dateModified }}
+  activeNav="resources"
+  sections={sections}
+>
+  <!-- The header, tall, as on the other main pages: the title and the statement, then the latest call on a card. -->
+  <PageHeader page="resources" tall>
+    <HeroCard slot="wide" class="rs-latest" label="Latest call" name={LATEST_CALL.name} leafTop={`${callDay} ${callMonth}`} leafBottom={callYear} href={LATEST_CALL.href} link="Watch the call" external />
+  </PageHeader>
+
+  <SectionBar sections={sections} />
+
+  <!-- EVENTS: the calls still to come -->
+  <section class="sec" id="events" aria-labelledby="h-events">
+    <div class="wrap">
+      <h2 id="h-events" class="font-serif text-h2 text-balance sp-head fade-in">Events</h2>
+      <h3 class="pq-label mb-4 fade-in">Upcoming calls</h3>
+      <EventList entries={nextCalls.length ? nextCalls : upcoming} next states={false} />
+      <div class="rs-more fade-in">
+        <a href="/events/" class="pq-link"><span>All events</span><Fragment set:html={go} /></a>
+        <a href="/cambridge/" class="pq-link"><span>Cambridge workshop</span><Fragment set:html={go} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOCUMENTS: the official announcements, then the repositories and papers -->
+  <section class="sec" id="docs" aria-labelledby="h-docs">
+    <div class="wrap">
+      <h2 id="h-docs" class="font-serif text-h2 text-balance sp-head fade-in">Announcements and papers</h2>
+      {posts.length > 0 && (
+        <div class="rs-group">
+          <h3 class="pq-label mb-4 fade-in">Announcements</h3>
+          <ol class="list-none border-t-2 border-text">
+            {posts.map((p) => (
+              <li class="border-b border-line fade-in">
+                <a href={p.url} target="_blank" rel="noopener" class="grid grid-cols-[40px_minmax(0,1fr)] md:grid-cols-[120px_minmax(0,1fr)_auto] gap-x-3 md:gap-x-4 gap-y-1 items-baseline py-4 no-underline group">
+                  <span class="font-mono text-mono-label font-medium uppercase">{p.n !== null ? `#${p.n}` : 'PQAI'}</span>
+                  <span class="font-body text-body font-semibold"><span class="link-draw">{p.title}</span><span aria-hidden="true"> &nearr;</span></span>
+                  <span class="font-mono text-mono-label uppercase text-text-secondary col-start-2 md:col-start-auto">{fmtDate(p.date)}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      <div class="rs-group">
+        <h3 class="pq-label mb-4 fade-in">Repositories and papers</h3>
+        <LinkCards cards={resourceCards()} />
+      </div>
+      <div class="rs-more fade-in">
+        <a href="/library/" class="pq-link"><span>Search all {briefs.length} briefs</span><Fragment set:html={go} /></a>
+        <a href="/updates/" class="pq-link"><span>All updates</span><Fragment set:html={go} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEOS: the playlists -->
+  <section class="sec" id="videos" aria-labelledby="h-videos">
+    <div class="wrap">
+      <h2 id="h-videos" class="font-serif text-h2 text-balance sp-head fade-in">Videos</h2>
+      <div class="rs-group">
+        <h3 class="pq-label mb-4 fade-in">Playlists</h3>
+        <LinkCards cards={playlists} />
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMUNITY: in-depth explainers written outside the team -->
+  {SHOW_COMMUNITY && (
+  <section class="sec" id="community" aria-labelledby="h-community">
+    <div class="wrap">
+      <h2 id="h-community" class="font-serif text-h2 text-balance sp-head fade-in">Community</h2>
+      <LinkCards cards={community} />
+    </div>
+  </section>
+  )}
+</MissionLayout>
+
+<style is:global>
+  /* The homepage's spacing on this page, as on /roadmap/: a section space of 96px at most, and on a
+     phone 16px body copy and a heading closer to its content. No rule above the footer: space alone. */
+  #main-content:has(> #docs) { --sp-section: clamp(64px, 7vw, 96px); }
+  @media (max-width: 639px) { #main-content:has(> #docs) { --sp-head: 40px; --fs-body: 16px; } }
+  /* On a phone a section has no space under it: the next one's space above it is enough. The last keeps its own, before the footer. */
+  @media (max-width: 767px) { #main-content:has(> #docs) > .sec:not(:last-of-type) { padding-bottom: 0; } }
+  #main-content:has(> #docs) + hr { display: none; }
+  /* The latest call's card in the header: as wide as its content, under the statement. */
+  .rs-latest { width: fit-content; max-width: 100%; margin-top: 40px; }
+  /* Below 768px it takes the full width. */
+  @media (max-width: 767px) { .rs-latest { width: 100%; } }
+  @media (min-width: 768px) { .rs-latest { margin-top: 56px; } }
+  /* Below 640px this page's cards have 16px of padding all round. */
+  @media (max-width: 639px) { #main-content:has(> #docs) .lc li { padding: 16px; } #main-content:has(> #docs) .lc-img { width: calc(100% + 32px); margin: -16px -16px 6px; } }
+  /* A labelled list within a section; the second and later ones a group space below the one before. */
+  .rs-group + .rs-group { margin-top: var(--sp-group); }
+  /* The links on to the full pages, under a section's lists. */
+  .rs-more { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 24px; }
+  .pq-link .rs-go { flex: none; margin-left: 6px; }
+</style>

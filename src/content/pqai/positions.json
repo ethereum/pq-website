@@ -1,0 +1,50 @@
+[
+  {
+    "id": "pos-0",
+    "order": 0,
+    "who": "Potuz",
+    "when": "9 Nov",
+    "head": "A minimal viable PQ fork, specified first",
+    "text": "Ground the fork in specifications, real performance limits and operator preparation rather than in feature lists.",
+    "ref": "potuz"
+  },
+  {
+    "id": "pos-1",
+    "order": 1,
+    "who": "Mike Neuder",
+    "when": "15 Nov",
+    "head": "Harden now. Commit to PQ without picking a scheme yet",
+    "text": "Backs hardening and formal verification immediately. Argues that post-quantum and post-AI are separate goals that can pull against each other, and that choosing a signature scheme now closes options.",
+    "ref": "neuder"
+  },
+  {
+    "id": "pos-2",
+    "order": 2,
+    "who": "Thomas Thiery",
+    "when": "17 Nov",
+    "head": "Keep ready features moving in parallel",
+    "text": "Bounded Frames and FOCIL work can progress alongside PQ research. Deferring them is not automatically acceleration. On 3 December he withdrew his support for FOCIL as the Hegotá headliner.",
+    "ref": "debate-focil"
+  },
+  {
+    "id": "pos-3",
+    "order": 3,
+    "who": "Toni Wahrstätter",
+    "when": "18 Nov",
+    "head": "Slim forks. Every feature must be hardened",
+    "text": "Extra code and interactions add to the hardening burden, so feature forks should stay slim.",
+    "ref": "debate-focil"
+  },
+  {
+    "id": "pos-4",
+    "order": 4,
+    "who": "Ethlabs",
+    "when": "11 Nov",
+    "head": "Post-quantum and (plausibly) post-AI in 2027",
+    "text": "Ethlabs published pqai27 and withdrew its Quick Slots proposal from Hegotá to free up engineering time.",
+    "ref": "pqai27",
+    "also": [
+      "pqai0"
+    ]
+  }
+]

@@ -1,0 +1,24 @@
+---
+// How to read the marks. `detailed` writes each mark's meaning beside it (otherwise the meaning is a
+// tooltip, and hidden text for screen readers).
+import ClaimTag from './ClaimTag.astro';
+import { pqai } from '../../lib/pqai';
+// `bare` shows the marks and their names alone, with no tooltip.
+interface Props { exclude?: string[]; detailed?: boolean; bare?: boolean }
+const { exclude = [], detailed = false, bare = false } = Astro.props;
+const { claims } = await pqai();
+const shown = claims.filter((c) => !exclude.includes(c.id));
+---
+{detailed ? (
+  <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3 py-4 border-y border-line list-none fade-in" aria-label="How to read the marks">
+    {shown.map((c) => (
+      <li class="flex flex-col gap-0.5"><ClaimTag claim={c.id} /><span class="font-body text-small text-text-secondary">{c.data.desc}</span></li>
+    ))}
+  </ul>
+) : (
+  <ul class="flex flex-wrap gap-x-6 gap-y-3 py-4 border-y border-line list-none fade-in" aria-label="How to read the marks">
+    {shown.map((c) => (
+      <li><ClaimTag claim={c.id} title={bare ? undefined : c.data.desc} /><span class="sr-only">: {c.data.desc}</span></li>
+    ))}
+  </ul>
+)}

@@ -1,0 +1,160 @@
+[
+  {
+    "id": "accounts",
+    "order": 0,
+    "lane": "accounts",
+    "from": "ECDSA keys sign every transaction",
+    "to": "Accounts choose their own signature scheme, then leave ECDSA behind",
+    "spec": [
+      "ethlib"
+    ],
+    "live": [
+      "eip7702"
+    ],
+    "scope": [
+      "eip8141",
+      "eip8298",
+      "eip8151"
+    ],
+    "draft": [
+      "eip8288"
+    ],
+    "proto": [
+      "pqts18",
+      "framesdebate",
+      "google-ef",
+      "ethlib"
+    ],
+    "declined": [
+      "eip7932",
+      "eip8051",
+      "eip8355"
+    ],
+    "gates": [
+      "g7",
+      "g8",
+      "g9"
+    ],
+    "learn": {
+      "label": "How Frame transactions work",
+      "href": "/learn/frame-transactions/"
+    }
+  },
+  {
+    "id": "consensus",
+    "order": 1,
+    "lane": "consensus",
+    "from": "BLS signatures aggregate validator votes",
+    "to": "Hash-based signatures, aggregated by a minimal proving machine",
+    "spec": [
+      "ethlib"
+    ],
+    "live": [],
+    "scope": [
+      "eip8483",
+      "eip8365"
+    ],
+    "draft": [
+      "eip8450",
+      "eip8292",
+      "eip8310",
+      "shadow"
+    ],
+    "proto": [
+      "leanvm",
+      "ethlib",
+      "hashpaper",
+      "cambridge26",
+      "pqai1"
+    ],
+    "declined": [],
+    "gates": [
+      "g2",
+      "g3",
+      "g1",
+      "g4"
+    ],
+    "fork": {
+      "open": [
+        "PQ Gasper",
+        "PQ decoupled consensus"
+      ],
+      "dead": "BLS-only decoupled consensus",
+      "dead_when": "Abandoned at ACDC #191, 12 Nov",
+      "ref": "acdc191"
+    },
+    "learn": {
+      "label": "How leanVM works",
+      "href": "/learn/leanvm/"
+    }
+  },
+  {
+    "id": "data",
+    "order": 2,
+    "lane": "data",
+    "from": "KZG commitments secure blob data",
+    "to": "Hash-based commitments and scalable transparent argument of knowledge (STARK) proofs for data availability",
+    "live": [],
+    "scope": [],
+    "draft": [
+      "eip8479",
+      "eip8288"
+    ],
+    "proto": [
+      "pqhub",
+      "pqai1"
+    ],
+    "declined": [],
+    "gates": [
+      "g5"
+    ]
+  },
+  {
+    "id": "security",
+    "order": 3,
+    "lane": "security",
+    "from": "Bugs found at human speed",
+    "to": "Defenders use the same tools, and critical code carries proofs",
+    "live": [
+      "triage",
+      "verified"
+    ],
+    "scope": [],
+    "draft": [],
+    "proto": [
+      "leanvm",
+      "neuder",
+      "ethlib"
+    ],
+    "declined": [],
+    "gates": [
+      "g6"
+    ]
+  },
+  {
+    "id": "governance",
+    "order": 4,
+    "lane": "governance",
+    "from": "One fork carries many features",
+    "to": "Scope set by what the PQ critical path can safely carry",
+    "live": [],
+    "scope": [
+      "eip7805",
+      "metafork",
+      "acdc191"
+    ],
+    "draft": [
+      "eip8497"
+    ],
+    "proto": [
+      "debate-focil",
+      "potuz"
+    ],
+    "declined": [
+      "eip8198"
+    ],
+    "gates": [
+      "g6"
+    ]
+  }
+]

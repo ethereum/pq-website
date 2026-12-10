@@ -1,0 +1,58 @@
+---
+// "Is my account exposed?": the figure, and beside it (below it in a narrow column) the explanation
+// as body text, which follows the figure's switch, then one link to what to do now. The text is not
+// part of the figure: the figure keeps its one neutral readout line, its role="img" label and its
+// hidden description. Used on /faq/ (with the link) and in the ETH holders role on /for-you/ (without:
+// what to do sits beside it there).
+import IsoFigure from './iso/IsoFigure.astro';
+interface Props { href?: string; class?: string }
+const { href, class: cls } = Astro.props;
+const OFF = 'This account has never sent a transaction. If it has also never had a signature published, such as a token permit or an EIP-7702 authorization that someone else submitted, its public key is not on the chain. It is not directly exposed.';
+const ON = "Once a large quantum computer exists, an attacker could use a revealed public key to forge this account's signatures. Past transactions stay valid either way. No such computer is known today.";
+---
+<div class:list={['exp-block', cls]} data-exposure>
+  <div class="exp-grid">
+    <div class="exp-fig"><IsoFigure name="exposure" /></div>
+    <div class="exp-text">
+ <p class="exp-say font-body text-body" aria-live="polite" data-off={OFF} data-on={ON}>{OFF}</p>
+ {href && <a href={href} class="font-mono text-mono-label uppercase underline underline-offset-4">What to do now &rarr;</a>}
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Side by side once the block has room for both (a container query, so it works in the FAQ's
+     column and in a /for-you/ role alike); otherwise the text sits under the figure. */
+  .exp-block { container-type: inline-size; }
+  .exp-grid { display: grid; gap: 24px; align-items: center; }
+  .exp-fig { max-width: 440px; }
+  .exp-say { margin: 0 0 16px; }
+  .exp-say:last-child { margin-bottom: 0; }
+  @container (min-width: 520px) {
+    .exp-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; }
+  }
+</style>
+
+<script>
+  // The text follows the switch. It is announced (aria-live polite) when the reader uses the switch;
+  // the figure's own autoplay and replay change it silently.
+  document.querySelectorAll<HTMLElement>('[data-exposure]').forEach((block) => {
+    const say = block.querySelector<HTMLElement>('.exp-say');
+    const sw = block.querySelector<HTMLElement>('.iso-switch');
+    if (!say || !sw) return;
+    let byUser = false;
+    sw.addEventListener('pointerdown', () => (byUser = true));
+    sw.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') byUser = true; });
+    sw.addEventListener('click', () => (byUser = true), { capture: true });
+    const sync = () => {
+      const text = sw.getAttribute('aria-checked') === 'true' ? say.dataset.on! : say.dataset.off!;
+      if (say.textContent === text) { byUser = false; return; }
+      say.setAttribute('aria-live', byUser ? 'polite' : 'off');
+      say.textContent = text;
+      byUser = false;
+      requestAnimationFrame(() => say.setAttribute('aria-live', 'polite'));
+    };
+    new MutationObserver(sync).observe(sw, { attributes: true, attributeFilter: ['aria-checked'] });
+    sync();
+  });
+</script>

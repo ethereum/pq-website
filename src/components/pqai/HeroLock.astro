@@ -1,0 +1,699 @@
+---
+// Home hero: the padlock that grows into a ring of particles, inside an Ethereum-shaped force
+// field (src/figures/hero-lock.ts holds the drawing). The drawing is an SVG; everything that flies is
+// drawn on one canvas that covers the hero's whole first screen (the nearest [data-hero-world], full
+// viewport width), so the padlock sits in a world of particles rather than in a frame of its own.
+// Three stages, set as data-stage on the figure:
+//   0  the padlock, small and thin, inside a small Ethereum mark drawn in grey dots, which is
+//      filled with a faint pattern: the elliptic curve Ethereum's signatures use today (secp256k1),
+//      repeated side by side in thin grey lines (the cryptography before the upgrade). The mark blinks
+//      while short lines shoot along it from dot to dot (the field to come: nothing stops at it
+//      yet). Threats streak in from every side, strike it and glance
+//      off; then particles drift in and settle in a ring around it: its own outline, at full size;
+//   1  the padlock grows to fill the ring and takes its full weight and textures, and the ring's
+//      dots fade into its outline;
+//   2  the pattern of curves breaks into dots and fades (curves give way to hashes), and
+//      the dotted mark grows, a little past its full size and back, and becomes the field: the
+//      Ethereum mark (the same mark as the keyhole). The field has no standing lines: its outline
+//      and inner lines show only on a pulse, every 4.8s, and on a click. The
+//      field is filled with hash bits (a second canvas, under the drawing): a fine grid of cells,
+//      on or off, in blocks of 16 by 16. A block is 256 bits, one Keccak-256 digest, the hash the
+//      upgrade is built on. On every pulse each block is hashed again: about half its bits flip
+//      at once, as a hash's output does when its input changes. Threats keep arriving, and now
+//      glance off the field instead; each one that strikes it sends two echoes of its outline
+//      outwards and a wave through the bits. The first strikes 0.6s after the field comes up.
+// The padlock and the field breathe (a very slight scale, in and out) and the field's light swells
+// and fades the whole time. The pointer: the stars near it move aside; a click sends a shockwave out from the field that throws back every threat on
+// screen and ripples through the stars. The stars blink now and then, gently.
+// With no data-stage (no script, or reduced motion) the drawing shows finished, and nothing moves.
+// It plays once, the first time it is on screen, and the end state keeps running while it is in view.
+import { heroLock as L } from '../../figures/hero-lock';
+import type { Face } from '../../lib/iso';
+
+const uid = 'hero-lock';
+const k = L.k;
+const r3 = (n: number) => Math.round(n * 1000) / 1000;
+const faceClass = (f: Face) => [`f-${f.k}`, f.cls];
+// Textures by class, scoped to this drawing's patterns (CSS variables cannot go in SVG attributes).
+const scoped = `#${uid} .hl-full .f-left{fill:url(#${uid}-hv)}#${uid} .hl-full .f-right{fill:url(#${uid}-dt)}`;
+const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100), lock: L.lockHulls, field: [L.field.hull], cy: L.field.cy, grow0: L.grow0 };
+---
+<figure class="hero-lock" data-hero-lock data-scene={JSON.stringify(data)} style={`--hl-ar: ${L.ratio}; --hl-cy: ${L.field.cy}px; --hl-grow0: ${L.grow0}`}>
+  <div class="hl-box">
+    <canvas class="hl-bits" aria-hidden="true"></canvas>
+    <svg class="hl-svg" id={uid} viewBox={L.viewBox} role="img" aria-label={L.title} aria-describedby={`${uid}-desc`} preserveAspectRatio="xMidYMid meet">
+      <style set:html={scoped} />
+      <defs>
+        <pattern id={`${uid}-hv`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform={`scale(${r3(k)})`}><rect width="5" height="5" class="p-bg" /><path d="M0.5 0V5" class="p-ln" /></pattern>
+        <pattern id={`${uid}-dt`} width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform={`scale(${r3(k)})`}><rect width="4.5" height="4.5" class="p-bg" /><circle cx="2.25" cy="2.25" r="0.6" class="p-dt" /></pattern>
+        <clipPath id={`${uid}-mark`}><path d={L.field.outline} /></clipPath>
+      </defs>
+
+      <g class="hl-all">
+        {/* Before the field is up: the mark, small, in grey dots that blink (its outline and its fold lines), with short lines shooting along it; around and behind the small padlock. */}
+        <g class="hl-ghost">
+          {/* Today's cryptography, as a pattern inside the mark: the secp256k1 curve, repeated, cut to the mark's outline. Its dots, once it breaks up, are as far apart as the hash bits (4px). */}
+          <g clip-path={`url(#${uid}-mark)`}><path d={L.curves} class="hl-curve" style={`stroke-width:${r3(k)};--dot:${r3(4 * k)}`} /></g>
+          <path d={L.field.outline + L.field.crease + L.field.folds} class="hl-ghost-dots" style={`stroke-width:${r3(2 * k)};stroke-dasharray:0 ${r3(7 * k)}`} />
+          <path d={L.field.outline} class="hl-ghost-zip" pathLength="100" style={`stroke-width:${r3(1.2 * k)}`} />
+        </g>
+
+        {/* The field's inner lines (its far edges and its fold lines), all behind the padlock. */}
+        <g class="hl-field hl-field-back"><path d={L.field.crease + L.field.folds} class="hl-fold" /></g>
+
+        {/* The padlock: thin, and the same at full weight over it. One group, so it grows as one. */}
+        <g class="hl-press"><g class="hl-grow">
+          <g class="hl-thin">{L.coreBody.map((f) => <path d={f.d} class:list={faceClass(f)} />)}<path d={L.keyhole} class="f-line" /></g>
+          <g class="hl-full">{L.coreBody.map((f) => <path d={f.d} class:list={faceClass(f)} />)}<path d={L.keyhole} class="hl-key-back" /><path d={L.keyhole} class="f-solid hl-key" /></g>
+          <g class="hl-thin">{L.coreShackle.map((f) => <path d={f.d} class:list={faceClass(f)} />)}</g>
+          <g class="hl-full">{L.coreShackle.map((f) => <path d={f.d} class:list={faceClass(f)} />)}</g>
+        </g></g>
+
+        {/* The field's near faces and edges, in front, and the echoes that leave it on each pulse. */}
+        <g class="hl-field hl-field-front">
+          <path d={L.field.outline} class="hl-edge" />
+          {[0, 1, 2].map(() => <path d={L.field.outline} class="hl-echo" />)}
+        </g>
+      </g>
+    </svg>
+  </div>
+  <canvas class="hl-world" aria-hidden="true"></canvas>
+  <p class="sr-only" id={`${uid}-desc`}>{L.desc}</p>
+</figure>
+<script is:inline>
+  // Before the first paint: start from the thin padlock, unless motion is reduced.
+  (function () {
+    var fig = document.currentScript.previousElementSibling;
+    if (fig && !matchMedia('(prefers-reduced-motion: reduce)').matches) fig.dataset.stage = '0';
+  })();
+</script>
+
+<style is:global>
+  .hero-lock { margin: 0; color: var(--text); }
+  /* The drawing is sized by its height (--hl-h, set where it is used), or by its column's width where that is the tighter: the box always has the drawing's own proportions. */
+  .hl-box { position: relative; width: min(100%, calc(var(--hl-h, 520px) * var(--hl-ar))); aspect-ratio: var(--hl-ar); margin: 0 auto; }
+  .hl-svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+  /* The hash bits: a canvas the size of the drawing, under it, so the padlock covers the bits behind it. */
+  .hl-bits { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* The particles' canvas: over the drawing and under the text, across the whole first screen. The
+     script sets its left edge and width to the viewport's; its foot fades out. */
+  .hl-world { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; mask-image: linear-gradient(to bottom, #000 calc(100% - 120px), transparent); }
+  /* The kit's line weights: silhouettes 1.5px, inner edges 1px; top faces in the background, left
+     faces hatched and right faces dotted (set per pattern above), in the secondary colour. */
+  .hl-svg path { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .hl-svg .f-top, .hl-svg .f-left, .hl-svg .f-right { fill: var(--bg); }
+  .hl-svg .f-sil { stroke-width: 1.5; }
+  .hl-svg .f-solid { fill: currentColor; }
+  /* The keyhole (the Ethereum mark) in the accent. */
+  .hl-svg .hl-key { fill: var(--accent); stroke: var(--accent); }
+  /* Under the keyhole, its own shape in the background colour: the face's hatching stops at the
+     keyhole, and does not show through it when it dims. */
+  .hl-svg .hl-key-back { fill: var(--bg); stroke: none; }
+  .hl-svg .skin { stroke: none; }
+  .hl-svg .p-bg { fill: var(--bg); }
+  .hl-svg .p-ln { stroke: var(--text-secondary); fill: none; vector-effect: none; stroke-width: 0.5; }
+  .hl-svg .p-dt { fill: var(--text-secondary); }
+  /* The thin padlock: 1px lines in the secondary colour, no texture. It stays under the full one. */
+  .hl-thin path { stroke: var(--text-secondary); stroke-width: 1; }
+  .hl-thin .skin { stroke: none; }
+  /* The curves: today's cryptography, shown gently before the upgrade as a pattern inside the dotted
+     mark (and so sized, shown and hidden with it). Thin grey lines at half strength, fading in as
+     the page loads. When the field comes up they break into dots (their dashes shrink to points,
+     4px apart, as the hash bits are) while the dotted mark fades out and the bits fade in. */
+  .hl-svg .hl-ghost .hl-curve { opacity: 0.5; stroke-dasharray: 0 var(--dot); transition: stroke-dasharray 0.5s ease-out; }
+  .hero-lock:is([data-stage='0'], [data-stage='1']) .hl-ghost .hl-curve { stroke-dasharray: var(--dot) 0; animation: hl-curve-in 0.8s ease-out backwards; }
+  @keyframes hl-curve-in { from { opacity: 0; } }
+  /* The field: the Ethereum mark, with no standing lines and no tint: the hash bits alone carry its
+     light (see the script). Its outline and its inner lines (the fold lines and far edges, behind
+     the padlock) are 1px and grey, and show only on a pulse: every 4.8s, with the bits' rehash,
+     they fade in and out again. */
+  .hl-field :is(.hl-edge, .hl-fold) { stroke: var(--text-secondary); stroke-width: 1; opacity: 0; }
+  .hero-lock:not([data-stage='0'], [data-stage='1']) .hl-field :is(.hl-edge, .hl-fold) { animation: hl-pulse-fold 4.8s ease-out infinite; animation-delay: 1.85s; }
+  @keyframes hl-pulse-fold { 0%, 6% { opacity: 0; } 14% { opacity: 0.7; } 50%, 100% { opacity: 0; } }
+  /* Echoes of the outline. Three stand ready for a click's shockwave; a threat that strikes the
+     field gets two of its own (.hl-echo-hit), added and animated by the script. */
+  .hl-field :is(.hl-echo, .hl-echo-hit) { opacity: 0; transform-origin: 0 var(--hl-cy); }
+  /* An impact's echoes are in the accent. */
+  .hl-field .hl-echo-hit { pointer-events: none; stroke: var(--accent); }
+  /* The keyhole's light, once the field is up: it swells and fades, 2.4s each way, without a rest. */
+  .hero-lock:not([data-stage='0'], [data-stage='1']) .hl-key { animation: hl-glow-key 2.4s ease-in-out infinite alternate; }
+  @keyframes hl-glow-key { from { opacity: 0.45; } to { opacity: 1; } }
+  /* Breathing: the padlock and the field together, a very slight scale in and out. */
+  .hl-all { transform-origin: 0 var(--hl-cy); animation: hl-breathe 6.5s ease-in-out infinite alternate; }
+  @keyframes hl-breathe { from { transform: scale(0.985); } to { transform: scale(1.015); } }
+  .hl-box { cursor: pointer; }
+  .hl-press { transform-origin: 0 var(--hl-cy); }
+  /* Stages. The padlock starts small and grows to full size, about 5% past it and back; the field
+     grows from the same centre, in the same way. */
+  .hl-full { transition: opacity 0.7s ease-out; }
+  .hl-grow { transform-origin: 0 var(--hl-cy); transition: transform 0.9s cubic-bezier(0.34, 2.2, 0.64, 1); }
+  .hero-lock[data-stage='0'] .hl-grow { transform: scale(var(--hl-grow0)); }
+  .hl-field, .hl-ghost { --rise: transform 0.9s cubic-bezier(0.34, 2.2, 0.64, 1); transform-origin: 0 var(--hl-cy); }
+  .hl-field { transition: opacity 0.9s ease-out, var(--rise); }
+  .hero-lock[data-stage='0'] .hl-full { opacity: 0; }
+  /* The dotted mark, until the field takes its place: small (--hl-small of the field's size), its
+     dots blinking, with four short lines running along it without a rest. On the upgrade it grows
+     with the field (a little past full size, then back) and fades out under it. */
+  .hero-lock { --hl-small: 0.86; }
+  .hl-ghost { opacity: 0; transition: opacity 0.6s ease-out, var(--rise); }
+  .hero-lock:is([data-stage='0'], [data-stage='1']) .hl-field { opacity: 0; transform: scale(var(--hl-small)); }
+  .hero-lock:is([data-stage='0'], [data-stage='1']) .hl-ghost { opacity: 1; transform: scale(var(--hl-small)); }
+  .hl-svg .hl-ghost path { stroke: var(--text-secondary); vector-effect: none; stroke-linecap: round; }
+  .hl-svg .hl-ghost-dots { animation: hl-blink 2.8s linear infinite; }
+  /* The short lines that run round the dotted mark's outer outline (not its fold lines). One lap every 2.2s. */
+  .hl-svg .hl-ghost-zip { stroke: currentColor; vector-effect: none; stroke-linecap: round; stroke-dasharray: 2.2 22.8; opacity: 0.85; animation: hl-zip 2.2s linear infinite; }
+  @keyframes hl-blink { 0%, 38% { opacity: 0.85; } 41% { opacity: 0.25; } 44%, 70% { opacity: 0.85; } 73% { opacity: 0.4; } 76% { opacity: 0.85; } 79% { opacity: 0.2; } 83%, 100% { opacity: 0.85; } }
+  @keyframes hl-zip { to { stroke-dashoffset: 25; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-lock .hl-field :is(.hl-edge, .hl-fold), .hero-lock .hl-key, .hl-all { animation: none !important; }
+    .hl-full, .hl-grow, .hl-field, .hl-ghost, .hl-svg .hl-curve { transition: none; }
+    .hl-svg .hl-ghost path { animation: none; }
+    .hl-box { cursor: auto; }
+  }
+</style>
+
+<script>
+  // Everything that flies, on one canvas:
+  //   specks   small dots that drift across the whole screen the whole time, slowly. They are far
+  //            off: as the page is scrolled they move up the screen slower than the page does
+  //            (the small faint ones slowest), so what comes next slides up over them;
+  //   threats  come in from beyond the edges, aimed at the padlock, in two kinds. A quantum threat is
+  //            an atom: a dot with two orbits crossed around it, turning as it flies, with no tail.
+  //            An AI threat is a machine: a squad of three to six small squares flying dead
+  //            straight in formation, each trailing a dashed line. A threat that reaches the padlock
+  //            (or, once it is up, the field) glances off it and fades, and leaves a mark where it
+  //            struck: a ring for a quantum threat, a square for an AI one;
+  //   settlers the dots that fly in to a ring around the padlock, one per target point, and stay
+  //            there until the padlock has grown into the ring.
+  // `blink` is when a star's next blink starts (ms, on the frame clock).
+  type Speck = { x: number; y: number; vx: number; vy: number; r: number; a: number; blink: number };
+  // (bx, by) is a threat's place on its straight course and s how far it has come along it.
+  type Threat = { q: boolean; bx: number; by: number; vx: number; vy: number; s: number; hit: number };
+  type Ring = { x: number; y: number; t: number; q: boolean };
+
+  const fig = document.querySelector<HTMLElement>('[data-hero-lock]');
+  const canvas = fig?.querySelector<HTMLCanvasElement>('.hl-world');
+  const svg = fig?.querySelector<SVGSVGElement>('.hl-svg');
+  const ctx = canvas?.getContext('2d');
+  if (fig && canvas && svg && ctx) {
+    const world = fig.closest<HTMLElement>('[data-hero-world]') ?? fig;
+    // Where the world names one (data-hero-world-to, a selector), the stars' canvas runs on below
+    // the world to that element's foot. The threats and the rest still keep to the world itself.
+    const below = world.dataset.heroWorldTo ? document.querySelector<HTMLElement>(world.dataset.heroWorldTo) : null;
+    const scene: { targets: number[]; vb: number[]; lock: number[][]; field: number[][]; cy: number; grow0: number } = JSON.parse(fig.dataset.scene!);
+    const all = fig.querySelector<SVGGElement>('.hl-all')!;
+    const box = fig.querySelector<HTMLElement>('.hl-box')!;
+    const fieldEl = fig.querySelector<SVGGElement>('.hl-field-front')!;
+    const bitsCanvas = fig.querySelector<HTMLCanvasElement>('.hl-bits')!;
+    const bctx = bitsCanvas.getContext('2d')!;
+    const animated = fig.dataset.stage === '0';
+
+    // Timings, in ms from the start of the play.
+    const RAID = [100, 1200]; // the first threats set off, one every RAID_EVERY
+    const RAID_EVERY = 190;
+    // The settlers: when they set off, and how long each one's flight is. They set off almost at
+    // once, while the raid is still on.
+    const SETTLE = [120, 780], FLY = [780, 1100];
+    // When the padlock starts to grow into the ring. The last settler can land as late as 1880; the
+    // padlock does not wait for it (the last few are still easing into place, a px or two out, as
+    // it starts).
+    const LAYER_AT = 1780;
+    const SHIELD_AFTER = 200; // the field starts to rise this long after, close behind the padlock
+    const DOTS_OUT = [150, 600]; // the ring's dots fade as the padlock reaches them: from and to, after it starts
+    const LATER = [1950, 4050]; // once the field is up: the wait between threats
+    const RING_MS = 520, FADE_MS = 750;
+    const PULSE_AT = 1850 + 0.12 * 4800; // from the field coming up to its first pulse (the echoes' delay, and where they leave in their cycle)
+
+    // A seeded generator, so the play looks the same each time.
+    let seed = 8141;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+    // Layout: the canvas spans the viewport's width over the world element; (ox, oy, sc) maps the
+    // drawing's units to canvas px.
+    let W = 0, H = 0, dpr = 1, ox = 0, oy = 0, sc = 1;
+    let specks: Speck[] = [];
+    const BLINK_MS = 1600, BLINK_EVERY = [9000, 26000]; // a star's blink, and the wait between its blinks
+    // ---- The hash bits ---------------------------------------------------------------------------
+    // Cells CELL px square on a PITCH px grid, in blocks of SIDE by SIDE (256 bits) with one empty
+    // row and column between blocks. The grid is centred on the field's centre. `layer` holds every
+    // block's bits as drawn (it is redrawn only when a block is hashed again); each frame it is
+    // painted through the field's outline at the field's size of the moment.
+    const PITCH = 4, CELL = 2.4, SIDE = 16, STEP = (SIDE + 1) * PITCH;
+    const FLASH_MS = 420, HASH_SPEED = 0.75; // a flipped bit's flash; how fast a rehash spreads, px per ms
+    type Block = { x: number; y: number; bits: Uint8Array; flipped: Uint8Array; at: number; due: number };
+    let blocks: Block[] = [];
+    const layer = document.createElement('canvas');
+    const lctx = layer.getContext('2d')!;
+    let bw = 0, bh = 0, bcx = 0, bcy = 0, outline: number[] = [];
+    let fieldUp = 0; // when the field came up (frame clock); 0 before
+    // Waves of lit bits from where threats strike the field, in the bits' own px.
+    const WAVE_MS = 650, WAVE_REACH = 120, WAVE_BAND = 16;
+    let waves: { x: number; y: number; t: number }[] = [];
+    let nextHash = 0;
+    const paintLayer = () => {
+      lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lctx.clearRect(0, 0, bw, bh);
+      lctx.fillStyle = '#fff';
+      for (const b of blocks) for (let i = 0; i < 256; i++) if (b.bits[i]) lctx.fillRect(b.x + (i % SIDE) * PITCH, b.y + ((i / SIDE) | 0) * PITCH, CELL, CELL);
+    };
+    const layoutBits = () => {
+      const [vx, vy, vw] = scene.vb;
+      bw = box.offsetWidth; bh = box.offsetHeight;
+      if (!bw) return;
+      const s = bw / vw; // px per unit, in the box's own space
+      for (const c of [bitsCanvas, layer]) { c.width = Math.round(bw * dpr); c.height = Math.round(bh * dpr); }
+      bcx = -vx * s; bcy = (scene.cy - vy) * s;
+      outline = scene.field[0].map((v, i) => (i % 2 ? (v - vy) * s : (v - vx) * s));
+      const xs = outline.filter((_, i) => i % 2 === 0), ys = outline.filter((_, i) => i % 2);
+      const nx = Math.ceil((Math.max(...xs) - bcx) / STEP), ny = Math.ceil((Math.max(...ys) - bcy) / STEP);
+      const old = blocks;
+      blocks = [];
+      for (let j = -ny; j < ny; j++) for (let i = -nx; i < nx; i++) {
+        const keep = old[blocks.length];
+        blocks.push({ x: bcx + i * STEP + PITCH / 2, y: bcy + j * STEP + PITCH / 2, bits: keep?.bits ?? Uint8Array.from({ length: 256 }, () => +(Math.random() < 0.5)), flipped: new Uint8Array(256), at: -1e9, due: 0 });
+      }
+      paintLayer();
+    };
+    /** Hash every block again, spreading out from the centre. */
+    const rehash = (now: number) => { for (const b of blocks) b.due = now + Math.hypot(b.x + STEP / 2 - bcx, b.y + STEP / 2 - bcy) / HASH_SPEED; };
+    const drawBits = (now: number, glow: number) => {
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bctx.clearRect(0, 0, bw, bh);
+      if (glow <= 0 || !bw) return;
+      let dirty = false;
+      for (const b of blocks) {
+        if (b.due && now >= b.due) {
+          // A new digest: each bit flips or not, evenly.
+          for (let i = 0; i < 256; i++) { b.flipped[i] = +(Math.random() < 0.5); b.bits[i] ^= b.flipped[i]; }
+          b.at = now; b.due = 0; dirty = true;
+        }
+      }
+      if (dirty) paintLayer();
+      // Through the field's outline, at the field's size this frame (its rise and the breathing).
+      const size = breath * (new DOMMatrixReadOnly(getComputedStyle(fieldEl).transform).a || 1);
+      bctx.save();
+      bctx.translate(bcx, bcy); bctx.scale(size, size); bctx.translate(-bcx, -bcy);
+      bctx.beginPath();
+      for (let i = 0; i < outline.length; i += 2) bctx[i ? 'lineTo' : 'moveTo'](outline[i], outline[i + 1]);
+      bctx.closePath(); bctx.clip();
+      bctx.globalAlpha = glow;
+      bctx.drawImage(layer, 0, 0, bw, bh);
+      bctx.globalCompositeOperation = 'source-in';
+      bctx.globalAlpha = 1; bctx.fillStyle = colour; bctx.fillRect(0, 0, bw, bh);
+      bctx.globalCompositeOperation = 'source-over';
+      // The bits a block has just flipped flash, then settle.
+      for (const b of blocks) {
+        const u = (now - b.at) / FLASH_MS;
+        if (u >= 1) continue;
+        bctx.globalAlpha = 0.6 * (1 - u);
+        for (let i = 0; i < 256; i++) if (b.flipped[i]) bctx.fillRect(b.x + (i % SIDE) * PITCH, b.y + ((i / SIDE) | 0) * PITCH, CELL, CELL);
+      }
+      // Where a threat has just struck the field: a ring of lit bits spreads from
+      // the point of impact through the nearest blocks and dies away within WAVE_REACH px.
+      waves = waves.filter((w) => {
+        const u = (now - w.t) / WAVE_MS;
+        if (u >= 1) return false;
+        const front = WAVE_REACH * (1 - (1 - u) ** 2);
+        for (const b of blocks) {
+          if (Math.hypot(Math.max(b.x - w.x, 0, w.x - b.x - STEP), Math.max(b.y - w.y, 0, w.y - b.y - STEP)) > front + WAVE_BAND) continue;
+          for (let i = 0; i < 256; i++) {
+            if (!b.bits[i]) continue;
+            const x = b.x + (i % SIDE) * PITCH, y = b.y + ((i / SIDE) | 0) * PITCH;
+            const near = 1 - Math.abs(Math.hypot(x - w.x, y - w.y) - front) / WAVE_BAND;
+            if (near <= 0) continue;
+            bctx.globalAlpha = 0.9 * near * (1 - u);
+            bctx.fillRect(x, y, CELL, CELL);
+          }
+        }
+        return true;
+      });
+      bctx.restore();
+    };
+    /** A pulse of the field for every threat that strikes it. Two copies of the
+     *  field's outline grow away from it and fade, once, and are removed. */
+    let lastPulse = 0;
+    const hitPulse = () => {
+      // A squad's squares land within a few frames of each other: they share one pulse.
+      const t = performance.now();
+      if (t - lastPulse < 150) return;
+      lastPulse = t;
+      const from = fig.querySelector<SVGPathElement>('.hl-echo');
+      if (!from?.parentNode) return;
+      // Two rings, the second 130ms behind the first, fainter and going further.
+      [0, 1].forEach((i) => {
+        const ring = from.cloneNode() as SVGPathElement;
+        ring.setAttribute('class', 'hl-echo-hit');
+        from.parentNode!.append(ring);
+        ring.animate([{ opacity: 0.6 - i * 0.2, transform: 'scale(1)' }, { opacity: 0, transform: `scale(${1.14 + i * 0.1})` }], { duration: 750, delay: i * 130, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).finished.then(() => ring.remove(), () => ring.remove());
+      });
+    };
+    /** A threat has struck the field at (hx, hy) on the main canvas: start a wave there, and hash the
+     *  blocks it lands on again as the wave reaches them. */
+    const strikeBits = (hx: number, hy: number, now: number) => {
+      const [vx, vy, vw] = scene.vb;
+      if (!bw) return;
+      const s = bw / vw;
+      // From the main canvas back to the drawing's units (undoing the breathing), then to the bits' own px.
+      const ux = (hx - ox) / (sc * breath), uy = scene.cy + ((hy - oy) / sc - scene.cy) / breath;
+      const x = (ux - vx) * s, y = (uy - vy) * s;
+      waves.push({ x, y, t: now });
+      for (const b of blocks) {
+        const d = Math.hypot(b.x + STEP / 2 - x, b.y + STEP / 2 - y);
+        if (d < STEP * 1.1 && !b.due) b.due = now + d / HASH_SPEED;
+      }
+    };
+
+    const layout = () => {
+      const wr = world.getBoundingClientRect();
+      canvas.style.left = `${-wr.left}px`;
+      canvas.style.width = `${document.documentElement.clientWidth}px`;
+      W = document.documentElement.clientWidth; H = below ? Math.max(wr.height, below.getBoundingClientRect().bottom - wr.top) : wr.height;
+      canvas.style.height = `${H}px`;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      // The drawing's own mapping from its units to the screen (it accounts for how the viewBox is
+      // fitted in the element), so the canvas and the drawing agree to the pixel.
+      const m = svg.getScreenCTM();
+      if (m) { sc = m.a; ox = m.e; oy = m.f - wr.top; }
+      layoutBits();
+      // One star to about 3600 square px, between 80 and 420; one in ten is larger and brighter.
+      const n = Math.max(80, Math.min(420, Math.round((W * H) / 3600)));
+      if (specks.length !== n) {
+        specks = Array.from({ length: n }, () => { const big = Math.random() < 0.1; return { x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 8, vy: (Math.random() - 0.5) * 8, r: big ? 1.4 + Math.random() * 0.6 : 0.5 + Math.random() * 0.8, a: big ? 0.55 + Math.random() * 0.3 : 0.12 + Math.random() * 0.4, blink: performance.now() + Math.random() * BLINK_EVERY[1] }; });
+      }
+    };
+    // The drawing breathes (a scale about (0, cy), see .hl-all): `breath` is that scale this frame,
+    // read from the drawing, so what is drawn on the canvas stays on its edges.
+    let breath = 1;
+    const X = (x: number) => ox + x * breath * sc;
+    const Y = (y: number) => oy + (scene.cy + (y - scene.cy) * breath) * sc;
+    const toPx = (pts: number[]) => pts.map((v, i) => (i % 2 ? Y(v) : X(v)));
+    const centre = () => [ox, oy + scene.cy * sc]; // the middle of the padlock and the field
+
+    // The settlers, in the drawing's units.
+    let settlers: { tx: number; ty: number; sx: number; sy: number; mx: number; my: number; delay: number; dur: number; r: number }[] = [];
+    const makeSettlers = () => {
+      settlers = Array.from({ length: scene.targets.length / 2 }, (_, i) => {
+        const tx = scene.targets[2 * i], ty = scene.targets[2 * i + 1];
+        const a = rnd() * Math.PI * 2, far = (Math.max(W, H) * (0.3 + rnd() * 0.25)) / sc;
+        const sx = Math.cos(a) * far, sy = scene.cy + Math.sin(a) * far;
+        const bend = (rnd() - 0.5) * 0.5;
+        return { tx, ty, sx, sy, mx: (sx + tx) / 2 - (ty - sy) * bend, my: (sy + ty) / 2 + (tx - sx) * bend, delay: SETTLE[0] + rnd() * (SETTLE[1] - SETTLE[0]), dur: FLY[0] + rnd() * (FLY[1] - FLY[0]), r: 1 + rnd() * 0.6 };
+      });
+    };
+
+    // Threats and the rings they leave, in canvas px.
+    let threats: Threat[] = [];
+    let rings: Ring[] = [];
+    let quantumNext = true; // the two kinds take turns
+    const spawn = (speed: number) => {
+      const [cx, cy] = centre();
+      const a = Math.random() * Math.PI * 2;
+      // Start just beyond the canvas's edge along that direction (900px away at most).
+      const dx = Math.cos(a), dy = Math.sin(a);
+      const reach = Math.min(dx > 0 ? (W - cx) / dx : dx < 0 ? -cx / dx : Infinity, dy > 0 ? (H - cy) / dy : dy < 0 ? -cy / dy : Infinity, 900) + 24;
+      const x = cx + dx * reach, y = cy + dy * reach;
+      // Aim near the padlock's middle, not dead at it.
+      const ax = cx + (Math.random() - 0.5) * 70, ay = cy + (Math.random() - 0.5) * 110;
+      const d = Math.hypot(ax - x, ay - y) || 1;
+      const ux = (ax - x) / d, uy = (ay - y) / d;
+      const q = quantumNext;
+      quantumNext = !quantumNext;
+      if (q) threats.push({ q, bx: x, by: y, vx: ux * speed * 0.8, vy: uy * speed * 0.8, s: Math.random() * 40, hit: 0 });
+      // An AI squad: a wedge, the middle ahead. Three as a rule; two times in five, four to six.
+      else {
+        const n = Math.random() < 0.4 ? 4 + Math.floor(Math.random() * 3) : 3;
+        for (let j = 0; j < n; j++) {
+          const i = j - (n - 1) / 2; // its place across the wedge, from the middle
+          threats.push({ q, bx: x - uy * i * 9 - ux * Math.abs(i) * 12, by: y + ux * i * 9 - uy * Math.abs(i) * 12, vx: ux * speed, vy: uy * speed, s: 0, hit: 0 });
+        }
+      }
+    };
+    // The end state opens with an impact. As the field comes up, one threat is put
+    // on a course to strike it FIRST_STRIKE_MS later (as the field settles), so the rings and the
+    // wave through the bits that an impact sets off are seen at once, not whenever the next threat
+    // happens to arrive.
+    const FIRST_STRIKE_MS = 600;
+    const spawnClose = (ms: number) => {
+      const [cx, cy] = centre();
+      const a = Math.random() * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a), speed = 320;
+      // How far the field's outline is from its centre in that direction.
+      const edge = toPx(scene.field[0]);
+      let r = 0;
+      while (r < 2000 && strike(edge, cx + dx * r, cy + dy * r)) r += 3;
+      const from = r + LEAD.q + (speed * ms) / 1000;
+      threats.push({ q: true, bx: cx + dx * from, by: cy + dy * from, vx: -dx * speed, vy: -dy * speed, s: 0, hit: 0 });
+    };
+    /** Is (x, y) inside a convex outline (flat x, y pairs)? If so: the outward normal of the nearest
+     *  edge, and how far inside that edge the point is. */
+    const strike = (poly: number[], x: number, y: number): [number, number, number] | null => {
+      let best = Infinity, nx = 0, ny = 0, sign = 0;
+      for (let i = 0; i < poly.length; i += 2) {
+        const x0 = poly[i], y0 = poly[i + 1], x1 = poly[(i + 2) % poly.length], y1 = poly[(i + 3) % poly.length];
+        const ex = x1 - x0, ey = y1 - y0, len = Math.hypot(ex, ey) || 1;
+        const side = ((x - x0) * ey - (y - y0) * ex) / len; // signed distance from the edge
+        if (side !== 0) { if (sign === 0) sign = Math.sign(side); else if (Math.sign(side) !== sign) return null; }
+        if (Math.abs(side) < best) { best = Math.abs(side); nx = ey / len; ny = -ex / len; }
+      }
+      // (nx, ny) points to the side the point is on; outward is the other way.
+      return [-nx * sign, -ny * sign, best];
+    };
+    const LEAD = { q: 7.5, ai: 2.2 }; // from a threat's centre to its leading edge, px
+
+    let colour = getComputedStyle(fig).color;
+    let frames = 0, last = 0, start = 0, nextThreat = 0, raid = RAID[0];
+    let running = false, started = false, visible = false;
+    // The pointer, in canvas px (far away when it is not over the hero), and the last shockwave.
+    const NEAR = 90, SHOCK_MS = 1000;
+    const STAR_REACH = 3.6; // how far its front travels through the stars, on the same measure
+    const SHOCK_REACH = 2.6; // how far a click's shockwave goes: the size of its furthest echo, against the field's
+    let mouse = [-9999, -9999];
+    let shock = -1e9;
+    const stage = () => fig.dataset.stage ?? '2';
+
+    const draw = (now: number) => {
+      if (!running) return;
+      const dt = Math.min(0.05, (now - last) / 1000 || 0);
+      last = now;
+      const t = now - start;
+      if (frames++ % 30 === 0) colour = getComputedStyle(fig).color;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = colour; ctx.strokeStyle = colour;
+
+      const [cx0, cy0] = centre();
+      // The shockwave's front crosses the stars as far as the field's half height, times STAR_REACH.
+      const fieldPx = toPx(scene.field[0]);
+      const wave = (now - shock) / SHOCK_MS, reach = ((Math.max(...fieldPx.filter((_, i) => i % 2)) - Math.min(...fieldPx.filter((_, i) => i % 2))) / 2) * STAR_REACH;
+      // The stars lag the page as it scrolls: each is drawn lower by a share of the scroll, from
+      // 40% for the smallest (the furthest off) to 15% for the largest. One pushed past the
+      // canvas's foot comes back in at its top, which by then is above the screen.
+      const scrolled = Math.max(0, window.scrollY);
+      for (const s of specks) {
+        s.x = (s.x + s.vx * dt + W) % W; s.y = (s.y + s.vy * dt + H) % H;
+        // Drawn aside from its place: away from the pointer when that is near, and outwards as a
+        // shockwave's front passes it.
+        let px = s.x, py = (s.y + scrolled * (0.4 - 0.25 * Math.min(1, (s.r - 0.5) / 1.5))) % H;
+        const md = Math.hypot(px - mouse[0], py - mouse[1]);
+        if (md < NEAR && md > 0) { const g = (1 - md / NEAR) ** 2 * 26; px += ((px - mouse[0]) / md) * g; py += ((py - mouse[1]) / md) * g; }
+        if (wave > 0 && wave < 1) {
+          const cd = Math.hypot(px - cx0, py - cy0) || 1, g = 1 - Math.abs(cd - wave * reach) / 120;
+          if (g > 0) { const push = g * (1 - wave) * 24; px += ((px - cx0) / cd) * push; py += ((py - cy0) / cd) * push; }
+        }
+        // Steady, but for a blink now and then: it dims to a quarter and comes back, over BLINK_MS.
+        let dim = 1;
+        if (now >= s.blink) {
+          const v = (now - s.blink) / BLINK_MS;
+          if (v >= 1) s.blink = now + BLINK_EVERY[0] + Math.random() * (BLINK_EVERY[1] - BLINK_EVERY[0]);
+          else dim = 1 - 0.75 * Math.sin(Math.PI * v);
+        }
+        ctx.globalAlpha = s.a * dim;
+        ctx.beginPath(); ctx.arc(px, py, s.r, 0, 6.2832); ctx.fill();
+      }
+
+      // New threats: a raid on the bare padlock at first, then a steady few once the field is up.
+      if (stage() === '0') { while (t >= raid && raid <= RAID[1]) { spawn(520 + Math.random() * 160); raid += RAID_EVERY; } }
+      else if (stage() === '2' && now >= nextThreat) { spawn(210 + Math.random() * 110); nextThreat = now + LATER[0] + Math.random() * (LATER[1] - LATER[0]); }
+
+      breath = new DOMMatrixReadOnly(getComputedStyle(all).transform).a || 1;
+      // What a threat bounces off: the field once it is up; before that the padlock, small at first.
+      const g0 = scene.grow0;
+      const small = (pts: number[]) => pts.map((v, i) => (i % 2 ? scene.cy + (v - scene.cy) * g0 : v * g0));
+      const walls = (stage() === '2' ? scene.field : stage() === '0' ? scene.lock.map(small) : scene.lock).map(toPx);
+      ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+      threats = threats.filter((p) => {
+        const sp = Math.hypot(p.vx, p.vy) || 1;
+        p.bx += p.vx * dt; p.by += p.vy * dt; p.s += sp * dt;
+        let x = p.bx, y = p.by;
+        // A quantum threat in flight is in two places at once. It is drawn as two
+        // atoms, one each side of its course, the two paths weaving apart and together, each
+        // flickering between plain and faint on its own beat. Whichever of the two reaches an
+        // outline first is where it turns out to be: it strikes there, and the other is gone.
+        const twin = p.q && !p.hit;
+        const px = -p.vy / sp, py = p.vx / sp; // across its course
+        const apart = twin ? 9 + 7 * Math.sin(p.s / 46) : 0;
+        if (!p.hit) {
+          // It strikes when its leading edge is inside an outline: the point of contact is that
+          // point, brought back out to the edge it crossed.
+          const lead = p.q ? LEAD.q : LEAD.ai;
+          let n: [number, number, number] | null = null;
+          let lx = 0, ly = 0;
+          for (const side of twin ? [1, -1] : [0]) {
+            lx = x + px * apart * side + (p.vx / sp) * lead; ly = y + py * apart * side + (p.vy / sp) * lead;
+            for (const w of walls) { n = strike(w, lx, ly); if (n) break; }
+            if (n) break;
+          }
+          if (n) {
+            const hx = lx + n[0] * n[2], hy = ly + n[1] * n[2];
+            // Glance off: reflect about the edge it struck, a little slower, a little off true.
+            const dot = p.vx * n[0] + p.vy * n[1];
+            const spin = (Math.random() - 0.5) * 0.5, c = Math.cos(spin), sn = Math.sin(spin);
+            const rx = (p.vx - 2 * dot * n[0]) * 0.7, ry = (p.vy - 2 * dot * n[1]) * 0.7;
+            p.vx = rx * c - ry * sn; p.vy = rx * sn + ry * c;
+            // Its new course starts where it struck.
+            p.bx = hx + n[0] * lead; p.by = hy + n[1] * lead; p.s = 0; p.hit = now;
+            rings.push({ x: hx, y: hy, t: now, q: p.q });
+            if (stage() === '2') { strikeBits(hx, hy, now); hitPulse(); }
+            x = p.bx; y = p.by;
+          }
+        }
+        const fade = p.hit ? 1 - (now - p.hit) / FADE_MS : 1;
+        if (fade <= 0 || x < -60 || x > W + 60 || y < -60 || y > H + 60) return false;
+        ctx.globalAlpha = 0.85 * fade;
+        if (p.q) {
+          // An atom: two orbits crossed at 60 degrees either side of upright, turning with the
+          // distance flown, around a dot. One of them, or (in flight) the two.
+          const turn = p.s / 26;
+          const atom = (ax: number, ay: number, a: number) => {
+            ctx.globalAlpha = 0.85 * a;
+            for (const tilt of [-1.0472, 1.0472]) { ctx.beginPath(); ctx.ellipse(ax, ay, 7.5, 2.9, turn + tilt, 0, 6.2832); ctx.stroke(); }
+            ctx.globalAlpha = a;
+            ctx.beginPath(); ctx.arc(ax, ay, 1.6, 0, 6.2832); ctx.fill();
+          };
+          if (twin) {
+            // Each is plain a little over half the time and faint the rest, on beats that drift
+            // against each other: now one, now the other, now both.
+            const beat = p.bx * 0.013 + p.by * 0.007;
+            atom(x + px * apart, y + py * apart, Math.sin(now / 130 + beat) > -0.2 ? 1 : 0.2);
+            atom(x - px * apart, y - py * apart, Math.sin(now / 173 + beat * 2.3 + 1.7) > -0.2 ? 1 : 0.2);
+          } else atom(x, y, fade);
+        } else {
+          // A dashed line behind it, and a square for its head.
+          const tail = Math.min(22, p.hit ? p.s : 22), ux = p.vx / sp, uy = p.vy / sp;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(x - ux * 4, y - uy * 4); ctx.lineTo(x - ux * (4 + tail), y - uy * (4 + tail)); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillRect(x - 2.2, y - 2.2, 4.4, 4.4);
+        }
+        return true;
+      });
+      // The ring (or square) an impact leaves: in the accent.
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = getComputedStyle(fig).getPropertyValue('--accent').trim() || colour;
+      rings = rings.filter((r) => {
+        const v = (now - r.t) / RING_MS;
+        if (v >= 1) return false;
+        const size = 2 + 13 * ease(v);
+        ctx.globalAlpha = 0.8 * (1 - v);
+        ctx.beginPath();
+        if (r.q) ctx.arc(r.x, r.y, size, 0, 6.2832); else ctx.rect(r.x - size * 0.8, r.y - size * 0.8, size * 1.6, size * 1.6);
+        ctx.stroke();
+        return true;
+      });
+      ctx.strokeStyle = colour;
+
+      // The settlers, until the padlock has grown into their ring.
+      const grow = LAYER_AT;
+      if (animated && t < grow + DOTS_OUT[1]) {
+        const out = t <= grow + DOTS_OUT[0] ? 1 : Math.max(0, 1 - (t - grow - DOTS_OUT[0]) / (DOTS_OUT[1] - DOTS_OUT[0]));
+        // The settlers are the accent, the primary button's colour: the upgrade and the call to act
+        // on it are one thing.
+        ctx.fillStyle = getComputedStyle(fig).getPropertyValue('--accent').trim() || colour;
+        for (const p of settlers) {
+          const u = Math.min(1, Math.max(0, (t - p.delay) / p.dur));
+          if (u <= 0) continue;
+          const e = ease(u), q = 1 - e;
+          const x = q * q * p.sx + 2 * q * e * p.mx + e * e * p.tx, y = q * q * p.sy + 2 * q * e * p.my + e * e * p.ty;
+          ctx.globalAlpha = Math.min(1, u * 4) * out;
+          ctx.beginPath(); ctx.arc(X(x), Y(y), p.r, 0, 6.2832); ctx.fill();
+        }
+        ctx.fillStyle = colour;
+      }
+      if (animated) {
+        if (t >= grow && fig.dataset.stage === '0') fig.dataset.stage = '1';
+        if (t >= grow + SHIELD_AFTER && fig.dataset.stage === '1') { fig.dataset.stage = '2'; nextThreat = now + 900; fieldUp = now; nextHash = now + PULSE_AT; spawnClose(FIRST_STRIKE_MS); }
+      }
+      // The bits: in once the field is up, swelling and fading with its light (2.4s each way), and
+      // hashed again on every pulse (every 4.8s, as the field's lines show).
+      if (fieldUp) {
+        if (now >= nextHash) { rehash(now); while (nextHash <= now) nextHash += 4800; }
+        const up = Math.min(1, (now - fieldUp) / 900), swell = 0.5 - 0.5 * Math.cos((Math.PI * (now - fieldUp)) / 2400);
+        // There is no tint behind the bits, so they swell from faint to nearly solid.
+        const [low, high] = [0.24, 0.62];
+        drawBits(now, up * (low + (high - low) * swell));
+      }
+      requestAnimationFrame(draw);
+    };
+
+    const still = () => {
+      // Reduced motion: the specks only, once, where they are.
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = getComputedStyle(fig).color;
+      for (const s of specks) { ctx.globalAlpha = s.a; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill(); }
+      // And the bits, as they are.
+      colour = getComputedStyle(fig).color;
+      drawBits(0, 0.24);
+    };
+    const run = () => {
+      const on = visible && !document.hidden;
+      if (!animated) { if (on) { layout(); still(); } return; }
+      if (on && !running) {
+        layout();
+        if (!started) { started = true; makeSettlers(); start = performance.now() + 300; }
+        running = true; last = performance.now();
+        requestAnimationFrame(draw);
+      } else if (!on) running = false;
+    };
+    // The pointer. Over the hero, the stars near it move aside. A click presses the padlock and, once
+    // the field is up, sends out a shockwave: echoes from the field, every threat thrown back.
+    if (animated) {
+      const box = fig.querySelector<HTMLElement>('.hl-box')!;
+      world.addEventListener('pointermove', (e) => { mouse = [e.clientX, e.clientY - world.getBoundingClientRect().top]; });
+      world.addEventListener('pointerleave', () => { mouse = [-9999, -9999]; });
+      box.addEventListener('click', () => {
+        fig.querySelector('.hl-press')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.95)', offset: 0.25 }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        if (stage() !== '2') return;
+        const far = SHOCK_REACH;
+        // The last of the echoes goes as far as the reach.
+        const echoes = [...fig.querySelectorAll('.hl-echo')];
+        echoes.forEach((el, i) => el.animate([{ opacity: 0.95, transform: 'scale(1)' }, { opacity: 0, transform: `scale(${1.3 + i * ((far - 1.3) / Math.max(1, echoes.length - 1))})` }], { duration: 900, delay: i * 80, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }));
+        const now = performance.now();
+        shock = now;
+        rehash(now);
+        // The field's outline and inner lines show on a pulse: on this one too.
+        for (const el of fig.querySelectorAll('.hl-field-front .hl-edge, .hl-fold')) el.animate([{ opacity: 0 }, { opacity: 0.7, offset: 0.2 }, { opacity: 0 }], { duration: 1100, easing: 'ease-out' });
+        const [cx, cy] = centre();
+        // Only what is inside the shockwave's reach is thrown back: the field's outline at the size
+        // of its furthest echo. A threat further out flies on, and meets the field as usual.
+        const bounds = toPx(scene.field[0]).map((v, i) => (i % 2 ? cy + (v - cy) * far : cx + (v - cx) * far));
+        for (const p of threats) {
+          if (!strike(bounds, p.bx, p.by)) continue;
+          const d = Math.hypot(p.bx - cx, p.by - cy) || 1, sp = Math.max(360, Math.hypot(p.vx, p.vy) * 1.4);
+          p.vx = ((p.bx - cx) / d) * sp; p.vy = ((p.by - cy) / d) * sp; p.s = 0;
+          if (!p.hit) { p.hit = now; rings.push({ x: p.bx, y: p.by, t: now, q: p.q }); }
+        }
+      });
+    }
+    // Run while the drawing is on screen, or any of the stars' canvas (it runs on below the
+    // drawing, and the stars lag the scroll there too).
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => { for (const e of entries) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); } visible = seen.size > 0; run(); });
+    io.observe(svg); io.observe(canvas);
+    document.addEventListener('visibilitychange', run);
+    const ro = new ResizeObserver(() => { if (visible) { layout(); if (!animated) still(); } });
+    ro.observe(world); ro.observe(svg); if (below) ro.observe(below);
+    window.addEventListener('resize', () => { if (visible) { layout(); if (!animated) still(); } });
+  }
+</script>

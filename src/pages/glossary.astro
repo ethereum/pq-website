@@ -1,0 +1,58 @@
+---
+// The glossary: the terms behind the transition, one entry each, in reading order (the threat first,
+// then today's schemes, then their replacements and the work around them). Each entry has its own
+// link (#<id>), a few plain sentences, the page here that says more and the briefs it rests on.
+// Content is in src/content/pqai/glossary.json. Every entry is also a DefinedTerm in the page's
+// structured data.
+import MissionLayout from '../layouts/MissionLayout.astro';
+import PageHeader from '../components/pqai/PageHeader.astro';
+import BriefChip from '../components/pqai/BriefChip.astro';
+import { ordered, pqai } from '../lib/pqai';
+import { SITE } from '../lib/seo';
+import { icon } from '../lib/icons';
+
+const terms = await ordered('glossary');
+const { R } = await pqai();
+for (const t of terms) for (const id of t.data.refs) if (!R[id]) throw new Error(`glossary.json: unknown brief "${id}" in ${t.id}`);
+
+const termSet = {
+  '@type': 'DefinedTermSet',
+  '@id': `${SITE}/glossary/#terms`,
+  name: 'Post-quantum Ethereum glossary',
+  hasDefinedTerm: terms.map((t) => ({
+    '@type': 'DefinedTerm',
+    '@id': `${SITE}/glossary/#${t.id}`,
+    name: t.data.term,
+    description: t.data.text,
+    url: `${SITE}/glossary/#${t.id}`,
+    inDefinedTermSet: `${SITE}/glossary/#terms`,
+  })),
+};
+const go = icon('arrow-right', { size: 16 });
+---
+
+<MissionLayout page="glossary" structuredData={termSet} activeNav="glossary" rail={false}>
+  <PageHeader page="glossary" compact />
+
+  <section class="sec" id="terms" aria-labelledby="h-terms" data-page="plain">
+    <div class="wrap">
+      <h2 id="h-terms" class="sr-only">Terms</h2>
+      <dl class="gl-list border-t border-text">
+        {terms.map((t) => (
+          <div id={t.id} class="gl-item border-b border-line py-6 scroll-mt-28 fade-in">
+            <dt class="font-serif text-h3 mb-3"><a href={`#${t.id}`} class="no-underline pq-focus">{t.data.term}</a></dt>
+            <dd class="font-body text-body measure">
+              <p>{t.data.text}</p>
+              {(t.data.see || t.data.refs.length > 0) && (
+                <div class="mt-4 flex flex-wrap items-center gap-2">
+                  {t.data.see && <a href={t.data.see.href} class="pq-link body mr-2"><span>{t.data.see.label}</span><Fragment set:html={go} /></a>}
+                  {t.data.refs.map((id) => <BriefChip id={id} />)}
+                </div>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+</MissionLayout>

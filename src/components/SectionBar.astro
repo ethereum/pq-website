@@ -1,0 +1,79 @@
+---
+// The in-page menu below 1024px on long pages: the page's sections as a horizontal bar, sticky under
+// the main nav, scrolling sideways inside itself on narrow screens. From 1024px the side rail
+// (SideNav) takes over, unless `wide` keeps the bar at every width. It stacks under the nav's panels and the mobile sheet, never over them.
+interface Props { sections: { id: string; label: string }[]; wide?: boolean }
+const { sections, wide = false } = Astro.props;
+---
+<nav class:list={['sec-bar surface-swap sticky z-[90] bg-bg border-b border-line', !wide && 'lg:hidden']} aria-label="On this page">
+  <div class="wrap">
+    <ul class="sec-bar-list list-none flex gap-6 overflow-x-auto">
+      {sections.map((s) => (
+ <li class="shrink-0"><a href={`#${s.id}`} data-secbar={s.id} class="block py-3 font-mono text-mono-label uppercase no-underline whitespace-nowrap text-text-secondary hover:text-text">{s.label}</a></li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<style is:global>
+  .sec-bar { top: var(--head-h); }
+  .sec-bar-list { scrollbar-width: none; }
+  .sec-bar-list::-webkit-scrollbar { display: none; }
+  /* Below 1024px the list runs to both edges of the screen, past the page gutters, and fades out at
+     each. At rest the first link sits on the gutter, clear of the left fade; the end padding lets
+     the last link scroll clear of the right one. */
+  @media (max-width: 1023px) {
+    .sec-bar-list {
+      margin-inline: calc(-1 * var(--gutter)); padding-left: var(--gutter); padding-right: 48px;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - 48px), transparent);
+      mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - 48px), transparent);
+    }
+  }
+  .sec-bar a[aria-current='true'] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  .sec-bar a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  /* Anchors land below the nav (56px) and this bar (46px). */
+  @media (max-width: 1023px) { html.has-secbar main [id] { scroll-margin-top: 112px; } }
+</style>
+
+<script>
+  // Underline the section under a line just below the bar (no scroll listener). The bar starts
+  // scrolled fully left, and follows the current link only when that link is out of view.
+  import { watchLine, onLand, inverseBands } from '../lib/onpage';
+  document.documentElement.classList.add('has-secbar');
+  const list = document.querySelector<HTMLElement>('.sec-bar-list');
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-secbar]')].map((a) => [a.dataset.secbar!, a]));
+  const targets = [...links.keys()].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+  const PAD = 16;
+  const reveal = (a: HTMLAnchorElement, smooth: boolean) => {
+    if (!list || !list.offsetParent) return;
+    const l = list.getBoundingClientRect(), r = a.getBoundingClientRect();
+    if (r.left >= l.left && r.right <= l.right) return;
+    // A label wider than the bar shows from its start.
+    const left = r.left < l.left || r.width > l.width - 2 * PAD ? list.scrollLeft + r.left - l.left - PAD : list.scrollLeft + r.right - l.right + PAD;
+    list.scrollTo({ left: Math.max(0, left), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+  };
+  let cur: string | null = null;
+  const set = (id: string | null, smooth = true) => {
+    if (id === cur) return;
+    cur = id;
+    links.forEach((a, k) => (k === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    const a = id ? links.get(id) : null;
+    if (a) reveal(a, smooth);
+  };
+  // The line: under the nav (56px) and the bar (46px), with a little more. Where a page lands its
+  // sections lower than that (its own scroll margin, for a second bar under this one), the line is
+  // just below where they land, so a section reached by a link is the current one.
+  const line = () => Math.max(140, (targets[0] ? parseFloat(getComputedStyle(targets[0]).scrollMarginTop) || 0 : 0) + 8);
+  const w = watchLine({ y: line, targets, onChange: (hits) => { if (hits.length) set(hits[hits.length - 1].id); } });
+  // Over an inverted band the bar takes the band's colors, as the header does: while a line through
+  // the bar's middle, where it sticks under the header, is inside one.
+  const bar = document.querySelector<HTMLElement>('.sec-bar');
+  const bands = inverseBands();
+  const inv = bar && bands.length ? watchLine({ y: () => (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight / 2, targets: bands, onChange: (hits) => bar.classList.toggle('surface-inverse', hits.length > 0) }) : null;
+  if (list) list.scrollLeft = 0;
+  onLand(() => {
+    w.now();
+    inv?.now();
+    if (targets[0] && targets[0].getBoundingClientRect().top > line()) set(null, false);
+  });
+</script>
