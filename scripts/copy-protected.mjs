@@ -11,11 +11,12 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 export const EXCLUDED_PAGES = ['cambridge', 'learn/frame-transactions', 'learn/leanvm', 'design', 'dev'];
 
 /** The 14 original FAQ questions and answers, their category titles and the disclaimer, read from
- *  src/data/faq.ts so the list can never drift from the source. */
+ *  src/data/faq.ts so the list can never drift from the source. An answer's paragraphs (a blank
+ *  line apart) are listed one by one, as the page shows them. */
 function faqStrings() {
   const src = read('src/data/faq.ts');
   const out = [];
-  for (const m of src.matchAll(/\b(?:question|answer|title):\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)) out.push(m[2].replace(/\\(.)/g, '$1'));
+  for (const m of src.matchAll(/\b(?:question|answer|title):\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)) out.push(...m[2].replace(/\\n/g, '\n').replace(/\\(.)/g, '$1').split(/\n{2,}/));
   const d = src.match(/faqDisclaimer\s*=\s*`([\s\S]*?)`/);
   if (d) out.push(d[1]);
   return out;
