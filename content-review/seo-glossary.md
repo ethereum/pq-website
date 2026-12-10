@@ -25,7 +25,7 @@ derived from CRYSTALS-Dilithium; ECDSA applying to externally owned accounts, no
 ERC-4337 and EIP-7702 for account abstraction; public keys recoverable from published signatures; the
 Beam Chain as the former name of the lean consensus effort (lean Ethereum blog post, 31 Jul 2025);
 leanSig implementing an XMSS-like construction; EIP-8141 scheduled for Hegotá; EIP-8479 a draft.
-Added 10 Dec 2026, from the briefs: leanSPHINCS for accounts in "Hash-based signatures" and "Frame transactions" (PQTS #19, PQAI #0), and a new entry, "AI-assisted bug finding" (PQAI #0). The PQ team should still read the glossary as a whole before it ships.
+Added 10 Dec 2026, from the briefs: leanSPHINCS for accounts in "Hash-based signatures" and "Frame transactions" (PQTS #19, PQAI #0), and a new entry, "AI-assisted bug finding" (PQAI #0). Every claim is checkable against public sources (linked from each entry's briefs); the additions of 10 Dec were checked against PQAI #0 and Forkcast's record of PQTS #19 (bogota-devnet-3, no aggregation, parameters open). A read by the PQ team is welcome but not required.
 
 Content: `src/content/pqai/glossary.json` (one entry per term: `term`, `text`, an optional `see` link and
 the brief ids in `refs`). Page: `src/pages/glossary.astro`. The build fails if an entry cites an
