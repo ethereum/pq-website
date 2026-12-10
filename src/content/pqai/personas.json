@@ -8,8 +8,8 @@
     "who": "You hold ETH or tokens in a wallet and use apps.",
     "changes": "No current quantum computer is known to break Ethereum. Once one exists, any account that has sent a transaction has a public key onchain that could be used to forge its signatures. Accounts that have never revealed a public key are not directly exposed. Past transactions stay valid either way.",
     "actions": [
-      "Nothing to do today. The migration paths are still being built, and the aim is to make them easy, inexpensive and widely supported.",
-      "Be careful with anything sold as making your account quantum-safe now. Ethereum Improvement Proposal (EIP) 7702 delegation alone does not do it.",
+      "For most individual holders, no migration action is needed today. The migration paths are still being built, and the aim is to make them easy, inexpensive and widely supported. Custodians and operators: see “I hold keys for others” below.",
+      "Be careful with anything sold as making your account quantum-safe now. Ethereum Improvement Proposal (EIP) 7702 delegation alone does not do it. Specialist setups available today carry operational risks, such as being locked out of your own account, and are not recommended for most users.",
       "Follow your wallet provider's announcements about post-quantum support. Work includes ERC-4337 smart accounts that could provide support before Hegotá, alongside the in-protocol route planned through Frame transactions. A smart account is a new address: moving to one means moving your funds to a new account."
     ],
     "learn": [
@@ -322,6 +322,7 @@
     "who": "You hold assets for others or plan around Ethereum's roadmap.",
     "changes": "High-value operational keys, such as exchange, bridge and custody hot wallets, come right after user accounts in priority. \"Harvest now, decrypt later\" does not threaten past transactions, but it does apply to encrypted data around custody: communications, custody infrastructure and sensitive offchain data.",
     "actions": [
+      "Custodians, exchanges, bridge operators, organizations managing critical keys and individuals holding large amounts should review their exposure and migration plans with their security teams.",
       "Map which of your keys are exposed and long-lived.",
       "Check where custody systems encrypt sensitive data with algorithms a quantum computer could break.",
       "Plan around the H1 2027 target, with a timeline review planned for January 2027, not a fork date."
