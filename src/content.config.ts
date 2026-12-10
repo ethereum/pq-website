@@ -378,11 +378,25 @@ const settle = defineCollection({
 const faq = defineCollection({
   loader: file(`${PQAI}/faq.json`),
   /** `refs`: source briefs shown as chips under the answer. */
-  schema: z.object({ order: z.number(), question: z.string(), answer: z.string(), refs: z.array(z.string()).default([]) }),
+  /** `was`: the question as first worded; its link (#q-…) is still made from this, so old links keep working. */
+  schema: z.object({ order: z.number(), question: z.string(), was: z.string().optional(), answer: z.string(), refs: z.array(z.string()).default([]) }),
+});
+
+/** The glossary (/glossary/): one entry per term, in reading order. `refs` must be brief ids; `see`
+ *  is the page on this site that says more. */
+const glossary = defineCollection({
+  loader: file(`${PQAI}/glossary.json`),
+  schema: z.object({
+    order: z.number(),
+    term: z.string(),
+    text: z.string(),
+    see: z.object({ label: z.string(), href: z.string() }).optional(),
+    refs: z.array(z.string()).default([]),
+  }),
 });
 
 export const collections = {
   blog, explainers,
   research, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
-  locks, threats, tldr, target, settle, faq, headers, why, moving, personas,
+  locks, threats, tldr, target, settle, faq, headers, why, moving, personas, glossary,
 };

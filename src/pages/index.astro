@@ -1,36 +1,27 @@
 ---
 import MissionLayout from '../layouts/MissionLayout.astro';
-import WhatToDo from '../components/pqai/WhatToDo.astro';
-import ChainBand from '../components/pqai/ChainBand.astro';
+import MergeGlyph from '../components/pqai/MergeGlyph.astro';
+import HomeProgress from '../components/pqai/HomeProgress.astro';
 import HeroLock from '../components/pqai/HeroLock.astro';
 import HashField from '../components/pqai/HashField.astro';
-import { pqai, ordered, fmtDate, BUILD_TODAY } from '../lib/pqai';
-import { LAST_UPDATED } from '../config/site';
+import ComingUp from '../components/pqai/ComingUp.astro';
+import { pqai, fmtDate } from '../lib/pqai';
+import { SITE_NAME } from '../lib/seo';
+import { feedPosts } from '../lib/feeds';
+import { updateRows, CATS } from '../lib/updates';
 
 const SITE_URL = 'https://pq.ethereum.org';
-// Freshness signals — bump dateModified (and the visible "Last updated" line
-// below) only on material content edits, never automatically at build time.
+// The WebPage node's dateModified is LAST_UPDATED (src/config/site.ts, via src/lib/seo.ts).
 const datePublished = '2026-03-25'; // public launch of pq.ethereum.org
-const dateModified = LAST_UPDATED;
 
-const pageDescription = "Mission PQAI: the Ethereum Foundation's Post-Quantum team is futureproofing Ethereum for the post-quantum and AI era. It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.";
 
-const { chronology, C } = await pqai();
+const { chronology } = await pqai();
 
-// The hero's two callouts. The next milestone is the first dates.json entry with a `hero` field that
-// is still ahead of the build and is neither the Target nor the Deadline. The target is set here.
-const HERO_TARGET = 'H1 2027';
-const nextDate = (await ordered('dates'))
-  .filter((d) => d.data.hero)
-  .map((d) => ({ ...d.data.hero!, state: d.data.state }))
-  .sort((a, b) => a.date.localeCompare(b.date))
-  .find((d) => d.state !== 'Target' && d.state !== 'Deadline' && d.date > BUILD_TODAY);
 
-// The latest three entries in the record, newest first: decisions, working sessions, positions and
-// targets that have happened (scheduled entries and references are left to /updates/). Each shows its
-// date with the year, its kind in words and its title; nothing new is written here.
-const MARKED = ['decision', 'session', 'position', 'target'];
-const latest = chronology.filter((c) => !c.data.future && MARKED.includes(c.data.claim)).slice(-3).reverse();
+// The latest three updates, newest first: the same feed as /updates/ (the record's entries, and the
+// PQAI posts and Ethlabs writings read from their feeds that the record has no entry for yet), less
+// what is only scheduled. Each shows its date with the year, its kind and its title.
+const latest = (await updateRows([...chronology].reverse(), await feedPosts())).filter((r) => !r.future).slice(0, 3);
 
 // Entities this page is about, grounded in Wikidata for AI/answer-engine confidence.
 const aboutEntities = [
@@ -47,7 +38,9 @@ const orgSchema = {
   "url": SITE_URL,
   "logo": {
     "@type": "ImageObject",
-    "url": `${SITE_URL}/og-image-v2.png`,
+    "url": `${SITE_URL}/icon-512.png`,
+    "width": 512,
+    "height": 512,
   },
   "parentOrganization": {
     "@type": "Organization",
@@ -55,10 +48,9 @@ const orgSchema = {
     "url": "https://ethereum.foundation",
     "sameAs": "https://www.wikidata.org/wiki/Q114736857",
   },
-  "description": "The Ethereum Foundation team behind Mission PQAI. It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.",
+  "description": "The Ethereum Foundation team making Ethereum quantum resistant (PQAI27). It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.",
   "sameAs": [
     "https://github.com/leanEthereum",
-    "https://ethresear.ch",
   ],
 };
 
@@ -66,176 +58,140 @@ const webSiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
-  "name": "Mission PQAI",
-  "alternateName": "Post-Quantum Ethereum",
+  // The name Google shows above every result from the site: the subject, in the words people
+  // search (src/lib/seo.ts, SITE_NAME). The program's name is the alternate.
+  "name": SITE_NAME,
+  "alternateName": "PQAI27",
   "url": SITE_URL,
-  "description": "Futureproofing Ethereum for the post-quantum and AI era.",
+  "description": "The Ethereum Foundation's work to make Ethereum quantum resistant and more resilient in the age of AI.",
   "inLanguage": "en",
   "publisher": { "@id": `${SITE_URL}/#organization` },
 };
 
-const webPageSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": `${SITE_URL}/#webpage`,
-  "url": `${SITE_URL}/`,
-  "name": "Mission PQAI: Futureproof Ethereum",
-  "description": pageDescription,
-  "isPartOf": { "@id": `${SITE_URL}/#website` },
-  "about": aboutEntities,
-  "inLanguage": "en",
-  "datePublished": datePublished,
-  "dateModified": dateModified,
-  "primaryImageOfPage": { "@type": "ImageObject", "url": `${SITE_URL}/og-image-v2.png` },
-};
-
-const techArticleSchema = {
-  "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "@id": `${SITE_URL}/#article`,
-  "headline": "Mission PQAI: Futureproof Ethereum",
-  "description": pageDescription,
-  "mainEntityOfPage": { "@id": `${SITE_URL}/#webpage` },
-  "datePublished": datePublished,
-  "dateModified": dateModified,
-  "author": { "@id": `${SITE_URL}/#organization` },
-  "publisher": { "@id": `${SITE_URL}/#organization` },
-  "image": `${SITE_URL}/og-image-v2.png`,
-  "proficiencyLevel": "Expert",
-  "about": aboutEntities,
-  "inLanguage": "en",
-};
-
-// Glossary of core terms — highly extractable by AI answer engines.
-const definedTermSetSchema = {
-  "@context": "https://schema.org",
-  "@type": "DefinedTermSet",
-  "@id": `${SITE_URL}/#glossary`,
-  "name": "Mission PQAI glossary",
-  "hasDefinedTerm": [
-    {
-      "@type": "DefinedTerm",
-      "name": "Cryptographic agility",
-      "description": "The ability to upgrade Ethereum's core cryptographic primitives without destabilizing the network.",
-      "inDefinedTermSet": `${SITE_URL}/#glossary`,
-    },
-    {
-      "@type": "DefinedTerm",
-      "name": "Hash-based signatures",
-      "description": "Post-quantum digital signatures whose security relies only on the properties of hash functions, such as leanXMSS, used to replace BLS at the consensus layer.",
-      "inDefinedTermSet": `${SITE_URL}/#glossary`,
-    },
-    {
-      "@type": "DefinedTerm",
-      "name": "SNARK-based aggregation",
-      "description": "Compressing many post-quantum signatures into a single succinct proof to restore the scalability lost without BLS's native aggregation.",
-      "inDefinedTermSet": `${SITE_URL}/#glossary`,
-    },
-  ],
-};
 ---
 
 <MissionLayout
-  title="Mission PQAI: Futureproof Ethereum | pq.ethereum.org"
-  description={pageDescription}
+  page="home"
   activeNav="home"
-  structuredData={[webSiteSchema, orgSchema, webPageSchema, techArticleSchema, definedTermSetSchema]}
+  structuredData={[webSiteSchema, orgSchema]}
+  webPage={{ about: aboutEntities, datePublished }}
 >
   <script is:inline slot="head">
     // The homepage used to hold every section. Send old anchors to their new pages, and the anchors
     // of sections that were merged to the section that took them in.
     (function () {
       var h = location.hash;
-      var here = { '#deeper': '#what-to-do' };
+      var here = { '#deeper': '#what-to-do', '#progress': '#start' };
       if (here[h]) { history.replaceState(null, '', here[h]); return; }
       var map = { '#status': '/transition/', '#tldr': '/transition/', '#moving': '/transition/', '#overview': '/transition/', '#layers': '/transition/', '#roadmap': '/roadmap/', '#resources': '/library/', '#faq': '/faq/' };
       if (map[h]) location.replace(map[h]);
       else if (h.indexOf('#brief-') === 0) location.replace('/library/' + h);
-      else if (h.indexOf('#gate-') === 0) location.replace('/roadmap/' + h);
+      else if (h.indexOf('#gate-') === 0) location.replace('/roadmap/');
     })();
   </script>
 
-  <!-- HERO: one screen tall. From 1024px the text is on the left (the headline, two lines of copy
-       and three buttons) and the padlock drawing on the right, with two small callouts along the
-       hero's foot: the target on the left, the next milestone on the right. Below 1024px the
-       drawing comes first, then the text and buttons, then the two callouts side by side. -->
+  <!-- HERO: one screen tall from 1024px. The text on the left: the headline (preparation, not a
+       promise: the FAQ's "post-AI" is a resilience ambition, not a guarantee) and two lines of copy. The padlock drawing on the right, out to the
+       wrap's right edge, in line with the nav's button. Under both, across the width, the progress
+       bar. Below 1024px the drawing comes first, then the text, then the bar. The drawing's stars
+       run on down behind the calls. -->
   <section class="hero wrap" id="start">
-    <div class="hero-head" data-hero-world>
+    <div class="hero-head" data-hero-world data-hero-world-to="#calls">
       <div class="hero-copy">
-        <h1 class="hero-title font-serif"><span class="hero-w" style="--i:0">Ethereum</span> <span class="hero-w" style="--i:1">is</span> <span class="hero-w" style="--i:2">safe</span> <br class="hero-br-4" /><span class="hero-w" style="--i:3">from</span> <span class="hero-w" style="--i:4">AI</span> <span class="hero-w" style="--i:5">&amp;</span> <span class="hero-w" style="--i:6">quantum</span> <br class="hero-br-4" /><span class="hero-w" style="--i:7">computers</span> <span class="hero-w" style="--i:8">today</span></h1>
+        <h1 class="hero-title font-serif" aria-label="Preparing Ethereum for quantum computing and AI"><span aria-hidden="true"><span class="hero-w" style="--i:0">Preparing</span> <span class="hero-w" style="--i:1">Ethereum</span> <span class="hero-w" style="--i:2">for</span> <span class="hero-w" style="--i:3">quantum</span> <span class="hero-w" style="--i:4">computing</span> <span class="hero-w" style="--i:5">and</span> <span class="hero-w" style="--i:6">AI</span></span></h1>
         <div class="hero-sub">
-          <p class="hero-lead hero-l font-body">But advances in artificial intelligence and quantum computing are changing the security assumptions that underpin our digital world.</p>
-          <p class="hero-more hero-l font-body text-text-secondary">Ethereum has been preparing for this moment for years. <span class="hero-more-2">That work is now accelerating.</span></p>
+          <p class="hero-lead hero-l font-body">AI and quantum computing are changing the security <br class="hero-br" />assumptions of the digital world, from banks to browsers.<br /><strong>Ethereum is upgrading its cryptography and hardening its software <br class="hero-br" />to strengthen security against emerging threats.</strong></p>
           <div class="cta-row">
-            <a href="/for-you/" class="pq-btn lg accent">What to do</a>
             <a href="/roadmap/" class="pq-btn lg">The plan</a>
             <a href="/updates/" class="pq-btn lg">Updates</a>
           </div>
         </div>
       </div>
       <div class="hero-art"><HeroLock /></div>
-      <dl class="hero-notes">
-        <div class="hero-note hero-note-target">
-          <dt class="pq-label">Target</dt>
-          <dd class="hero-note-v font-serif">{HERO_TARGET}</dd>
-        </div>
-        {nextDate && (
-          <div class="hero-note hero-note-next">
-            <dt class="pq-label">Next milestone</dt>
-            <dd class="hero-note-v font-serif"><a href="/updates/" class="hero-note-link no-underline"><span class="link-draw">{nextDate.label}</span></a></dd>
-            <dd class="font-mono text-mono-data text-text-secondary">{nextDate.when}</dd>
-          </div>
-        )}
-      </dl>
+      <!-- The plan's bar with what has already happened on it: the dated events so far, up to
+           today, then what is scheduled and the target. -->
+      <div class="hero-progress"><HomeProgress /></div>
     </div>
   </section>
 
-  <!-- DO I NEED TO DO ANYTHING? The holder answer and the scam warning first, at full weight, then
-       the six reader groups. -->
+  <!-- THE CALLS: the next four protocol calls, under a heading that asks the reader in. -->
+  <section class="sec" id="calls" aria-labelledby="h-calls">
+    <div class="wrap">
+      <div class="grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 lg:items-start sp-head">
+        <h2 id="h-calls" class="col-span-12 lg:col-span-5 font-serif text-h2 fade-in">Upcoming <br />public calls</h2>
+        <div class="col-span-12 lg:col-span-7 fade-in">
+          <p class="font-body text-body">Ethereum has always been built in the open. The calls where its upgrades are debated and decided are public, and anyone can listen in, read the agenda and contribute.</p>
+          <p class="mt-4"><a href="https://forkcast.org/calls/" target="_blank" rel="noopener" class="pq-link body"><span>See call schedule on Forkcast</span><span aria-hidden="true"> &nearr;</span></a></p>
+        </div>
+      </div>
+      <ComingUp bare label="Upcoming public calls" />
+    </div>
+  </section>
+
+  <!-- WHERE WE STAND TODAY: the heading, then a row to each audience under a rule: who it is for
+       on the left (Users, Developers) and, on the right, what it means for them: a lead sentence
+       with the reasoning in grey, practical points (for users, two side by side, the second the
+       scam warning) and the ways on. -->
   <section class="sec" id="what-to-do" aria-labelledby="h-what-to-do">
     <div class="wrap">
-      <div class="grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 lg:items-end sp-head">
-        <h2 id="h-what-to-do" class="col-span-12 lg:col-span-5 font-serif text-h2 fade-in">Do I need to do anything?</h2>
-        <div class="col-span-12 lg:col-span-7 fade-in" id="holding-eth">
-          <p class="font-serif text-h3">Holding ETH? There's nothing to do today.</p>
-          <p class="holder-warn font-body text-body text-text-secondary">Ignore anyone asking you to “migrate” or “register” your wallet keys.</p>
+      <h2 id="h-what-to-do" class="font-serif text-h2 sp-head fade-in">Where we stand today</h2>
+      <div class="aud fade-in" id="holding-eth">
+        <h3 class="aud-who font-serif">Users</h3>
+        <div class="aud-what">
+          <p class="aud-lead font-body"><strong>For most individual holders, no migration action is needed today.</strong> There is no known practical attack arising from these developments that compromises Ethereum. Custodians, exchanges, bridge operators, organizations managing critical keys and individuals holding large amounts should <a href="https://x.com/drakefjustin/status/2128545577956782355" target="_blank" rel="noopener" class="link-draw">review their exposure and migration plans</a> with their security teams.</p>
+          <ul class="aud-points list-none">
+            <li>
+              <strong class="aud-k">Your wallet</strong>
+              <span class="font-body text-small text-text-secondary">Post-quantum smart accounts are in development. Follow your wallet provider's announcements about post-quantum support. Specialist setups available today carry operational risks, such as being locked out of your own account, and are not recommended for most users.</span>
+            </li>
+            <li>
+              <strong class="aud-k">Your keys<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5 22 20.5H2L12 3.5Z" /><path d="M12 10v5M12 17.75v.01" /></svg></strong>
+              <span class="font-body text-small text-text-secondary">Do not share private keys or seed phrases with anyone claiming to migrate or register your wallet. Nobody working on this upgrade will ask for them.</span>
+            </li>
+          </ul>
+          <p class="aud-links"><a href="/for-you/" class="pq-link body"><span>What to do</span></a></p>
         </div>
       </div>
-      <WhatToDo />
-    </div>
-  </section>
-
-
-  <!-- WE'VE DONE THIS BEFORE: why it will work. The heading and the paragraph, then the chain across
-       the full width of the screen, then the closing line. -->
-  <section class="sec" id="before" aria-labelledby="h-before">
-    <div class="wrap grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 fade-in">
-      <h2 id="h-before" class="col-span-12 lg:col-span-5 font-serif text-h2">We've done this before</h2>
-      <div class="col-span-12 lg:col-span-7 font-body text-body">
-        <p>On 15 September 2022, Ethereum replaced its consensus engine while the chain stayed live, with no downtime and no lost funds. The same open process, with many independent teams working in public, is now upgrading Ethereum's cryptography.</p>
+      <div class="aud fade-in">
+        <h3 class="aud-who font-serif">Developers</h3>
+        <div class="aud-what">
+          <p class="aud-lead font-body"><strong>The work is public, and you can follow it or join it.</strong> Wallets, apps, rollups and clients all have changes ahead. The first post-quantum devnets have launched, and the specs and calls are open to everyone.</p>
+          <p class="aud-links"><a href="/for-you/" class="pq-link body"><span>What to do</span></a><a href="/roadmap/" class="pq-link body"><span>The plan</span></a><a href="/updates/" class="pq-link body"><span>Updates</span></a></p>
+        </div>
       </div>
     </div>
-    <div class="before-band fade-in"><ChainBand /></div>
-    <div class="wrap fade-in">
-      <p class="closing-line font-serif"><span><i>The Merge changed</i> <i>Ethereum's engine</i> mid-flight.</span> <span><i>This time, we'll</i> <i>change the locks.</i></span></p>
+  </section>
+
+
+  <!-- WE'VE DONE THIS BEFORE: why it will work. From 1024px the heading, the paragraph and the
+       closing line on the left, and the Ethereum mark changing over time on the right. Below that
+       they stack: the heading and the paragraph, the drawing, then the closing line under it. -->
+  <section class="sec" id="before" aria-labelledby="h-before">
+    <div class="wrap before-grid">
+      <div class="before-copy fade-in">
+        <h2 id="h-before" class="before-title font-serif">We've done this before</h2>
+        <p class="font-body text-body text-text-secondary mt-6">In September 2022, The Merge swapped Ethereum's engine with the chain live: no downtime, no lost funds. The same open process, run by many independent teams, is now upgrading its cryptography.</p>
+      </div>
+      <div class="before-fig fade-in"><MergeGlyph /></div>
+      <p class="closing-line font-serif fade-in"><span><i>The Merge changed</i> <i>Ethereum's engine</i> mid-flight.</span> <span><i>This time, we'll</i> <i>change the locks.</i></span></p>
     </div>
   </section>
 
 
-  <!-- LATEST: three dated entries, each with its kind in words -->
+  <!-- LATEST: the three newest updates, each with its date, its kind and its title -->
   <section class="sec" id="latest" aria-labelledby="h-latest">
-    <div class="wrap grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-8">
-      <h2 id="h-latest" class="col-span-12 lg:col-span-4 font-serif text-h2 fade-in">Latest</h2>
-      <div class="col-span-12 lg:col-span-8">
+    <div class="wrap grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-8 lg:items-start">
+      <h2 id="h-latest" class="col-span-12 lg:col-span-5 font-serif text-h2 fade-in">Latest updates</h2>
+      <div class="col-span-12 lg:col-span-7">
         <ol class="list-none sm:border-t border-text">
           {latest.map((c) => (
             <li class="border-b border-line fade-in">
-              <a href={`/updates/#${c.id}`} class="latest-item grid md:grid-cols-[104px_156px_minmax(0,1fr)] gap-x-6 gap-y-1 items-baseline py-4 no-underline group pq-focus">
-                <span class="flex flex-wrap gap-x-4 md:contents">
-                  <span class="font-mono text-mono-data">{fmtDate(c.data.date)}</span>
-                  <span class="font-mono text-mono-label font-medium uppercase text-text-secondary">{C[c.data.claim].label}</span>
+              <a href={`/updates/#${c.id}`} class="latest-item grid md:grid-cols-[132px_minmax(0,1fr)] gap-x-6 gap-y-1 items-baseline py-4 no-underline group pq-focus">
+                <span class="flex flex-wrap gap-x-4 md:grid md:gap-y-1">
+                  <span class="font-mono text-mono-data">{fmtDate(c.date)}</span>
+                  <span class="font-mono text-mono-label font-medium uppercase text-text-secondary">{CATS[c.cat]}</span>
                 </span>
-                <span class="font-body text-body font-semibold"><span class="link-draw">{c.data.title}</span></span>
+                <span class="font-body text-body font-semibold"><span class="link-draw">{c.title}</span></span>
               </a>
             </li>
           ))}
@@ -245,12 +201,28 @@ const definedTermSetSchema = {
     </div>
   </section>
 
+  <!-- THE MISSION: a callout in deep purple: the mission in a heading and a paragraph, and the
+       mission badge (a placeholder for now) to the right, turned a little to the right.
+       Below 768px the badge comes first, above the text. -->
+  <section class="sec" id="mission" aria-labelledby="h-mission">
+    <div class="wrap fade-in">
+      <div class="mission">
+        <div class="mission-bg" aria-hidden="true"><i></i><i></i><i></i><div class="mission-bits"><HashField /></div></div>
+        <div class="mission-copy">
+          <h2 id="h-mission" class="font-serif text-h2">PQAI<span style="color: var(--accent)">27</span>: The Mission</h2>
+          <p class="font-body">To carry Ethereum safely into the age of quantum computing and AI.</p>
+          <p class="font-body">New cryptography, hardened code and no one left behind, built in the open by everyone who wants Ethereum to last for centuries.</p>
+        </div>
+        <div class="mission-fig"><img class="mission-badge" src="/mission-badge.webp" width="640" height="641" alt="An embroidered mission patch: the Ethereum mark on a shield with a ring around it, and the words Mission PQAI27." loading="lazy" decoding="async" /></div>
+      </div>
+    </div>
+  </section>
+
   <!-- CLOSING ACTION: the routing button again, and the ways to follow the work. -->
   <section class="sec" id="next" aria-labelledby="h-next">
     <div class="wrap fade-in">
       <div class="cta-banner">
-        <HashField fill />
-        <h2 id="h-next" class="font-serif text-h2 mb-8">Find what this means for you</h2>
+        <h2 id="h-next" class="font-serif text-h2 mb-8">Find your next step</h2>
         <div class="cta-row">
           <a href="/for-you/" class="pq-btn lg accent">What to do</a>
           <a href="/roadmap/" class="pq-btn lg">The plan</a>
@@ -259,6 +231,7 @@ const definedTermSetSchema = {
       </div>
     </div>
   </section>
+
 
   <style is:global>
     /* The homepage only: a tighter section space than the long pages, 96px at most, above and below
@@ -273,30 +246,30 @@ const definedTermSetSchema = {
     /* The header is clear at the top of a page (see Nav), and here the hero runs up behind it, so the
        drawing and its stars show through. */
     #main-content > .hero { margin-top: calc(-1 * var(--head-h)); }
-    /* The copy under the headline, the buttons and the two callouts wait for the upgrade. While the
+    /* The copy under the headline and the buttons wait for the upgrade. While the
        hero drawing is in its first stage they are held back, clear; the rule lifts when the padlock
        starts to grow. */
-    .hero-head:has(.hero-lock[data-stage='0']) :is(.hero-sub .hero-l, .hero-sub .pq-btn, .hero-note) { opacity: 0; }
+    .hero-head:has(.hero-lock[data-stage='0']) :is(.hero-sub .hero-l, .hero-sub .pq-btn, .hero-progress) { opacity: 0; }
     /* The two paragraphs come out of the same blur as the headline's words; the rest do not. */
     .hero-sub .hero-l { --fall-blur: 6px; }
     /* When it lifts they come down into place one after another: the first paragraph, the second
-       0.12s later, then the buttons, 0.1s apart, then the callouts (--fall-after is each one's
+       0.12s later, then the buttons, 0.1s apart (--fall-after is each one's
        wait). (`translate`, not `transform`, so a button's own hover scale is left alone; and the
        animation holds nothing once it has ended, so their hover styles are left alone too.) */
-    .hero-head:not(:has(.hero-lock[data-stage='0'])) :is(.hero-sub .hero-l, .hero-sub .pq-btn, .hero-note) { animation: hero-fall 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--fall-after, 0s) backwards; }
+    .hero-head:not(:has(.hero-lock[data-stage='0'])) :is(.hero-sub .hero-l, .hero-sub .pq-btn, .hero-progress) { animation: hero-fall 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--fall-after, 0s) backwards; }
     .hero-sub .hero-more { --fall-after: 0.12s; }
+    /* The progress bar comes down the same way, just after the copy. */
+    .hero-head .hero-progress { --fall-after: 0.12s; }
     .hero-sub .pq-btn:nth-child(1) { --fall-after: 0.26s; }
     .hero-sub .pq-btn:nth-child(2) { --fall-after: 0.36s; }
     .hero-sub .pq-btn:nth-child(3) { --fall-after: 0.46s; }
-    .hero-note { --fall-after: 0.56s; }
-    .hero-note-next { --fall-after: 0.66s; }
     @keyframes hero-fall { from { opacity: 0; translate: 0 -24px; filter: blur(var(--fall-blur, 0px)); } }
-    @media (prefers-reduced-motion: reduce) { :is(.hero-sub .hero-l, .hero-sub .pq-btn, .hero-note) { animation: none !important; } }
+    @media (prefers-reduced-motion: reduce) { :is(.hero-sub .hero-l, .hero-sub .pq-btn, .hero-progress) { animation: none !important; } }
   </style>
 
   <style>
     /* The hero's first screen (.hero-head) holds the headline, the copy, the buttons, the drawing
-       and the two callouts, and runs up behind the header. The drawing's particles are drawn across
+       and runs up behind the header. The drawing's particles are drawn across
        the whole of .hero-head (see HeroLock), under the text. */
     .hero { display: flex; flex-direction: column; padding-bottom: 40px; }
     .hero-head { position: relative; flex: none; display: grid; align-items: center; justify-content: center; gap: 40px; min-height: 100svh; padding: calc(24px + var(--head-h)) 0 48px; }
@@ -309,7 +282,11 @@ const definedTermSetSchema = {
     .hero-title { font-size: var(--fs-hero); line-height: var(--lh-hero); letter-spacing: -0.025em; text-wrap: balance; margin-bottom: 20px; }
     /* Under it: a first paragraph a step larger than body text, regular weight, then a smaller one
        in the secondary color. */
-    .hero-lead { max-width: 30em; font-size: clamp(19px, calc(17.5px + 0.4vw), 24px); line-height: 1.4; font-weight: 400; margin-bottom: 16px; }
+    .hero-lead { max-width: 30em; font-size: clamp(19px, calc(17.5px + 0.4vw), 24px); line-height: 1.5; font-weight: 400; margin-bottom: 0; }
+    .hero-lead strong { font-weight: 700; }
+    .hero-sub .cta-row { margin-top: 28px; }
+    /* The break in the first sentence is used from 1024px only. */
+    .hero-br { display: none; }
     .hero-more { max-width: 34em; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 400; margin-bottom: 28px; }
     @media (min-width: 768px) { .hero-title { margin-bottom: 28px; } .hero-more { font-size: 18px; margin-bottom: 40px; } }
     /* The drawing is sized by its height (--hl-h), and shown 10% larger than its box: it grows into
@@ -319,57 +296,133 @@ const definedTermSetSchema = {
     .hero-art :global(.hl-box) { transform: scale(1.1); }
     /* On a phone it is shown 25% larger than its box. */
     @media (max-width: 639px) { .hero-art :global(.hl-box) { transform: scale(1.25); } }
-    /* The line breaks in the headline are used from 1024px only. */
-    .hero-br-4 { display: none; }
+    /* The progress bar, under the text and the drawing, over the drawing's stars. */
+    .hero-progress { position: relative; z-index: 2; min-width: 0; }
     /* The headline comes in a word at a time: each word rises half its height out of a blur and
-       sharpens, over 0.6s, 62.5ms after the word before it: the ninth and last is in place at 1.1s. */
+       sharpens, over 0.6s, 62.5ms after the word before it: the seventh and last is in place at 1s. */
     .hero-w { display: inline-block; animation: hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 62.5ms); }
     @keyframes hero-rise { from { opacity: 0; transform: translateY(0.5em); filter: blur(6px); } }
     @media (prefers-reduced-motion: reduce) { .hero-w { animation: none; } }
-    /* The second sentence of the hero's last paragraph starts a line of its own. */
-    .hero-more-2 { display: block; }
-    /* The two callouts: a mono label, the fact in Figtree and, for the milestone, its date. */
-    .hero-notes { position: relative; z-index: 2; margin: 0; }
-    .hero-note { display: grid; gap: 2px; align-content: start; }
-    .hero-note dd { margin: 0; }
-    .hero-note-v { font-size: 20px; line-height: 1.2; }
-    /* The next milestone is a link to the updates: the whole callout is its target. */
-    .hero-note-next { position: relative; }
-    .hero-note-link { color: inherit; }
-    .hero-note-link::after { content: ''; position: absolute; inset: -8px; }
-    .hero-note-link:focus-visible { outline: none; }
-    .hero-note-next:has(.hero-note-link:focus-visible) { outline: 2px solid var(--text); outline-offset: 8px; }
-    /* Below 1024px the drawing comes first, then the text and buttons, then the callouts side by
-       side under a rule. The drawing takes the height the rest leaves on the first screen, between
-       200px and 440px, and sits in the middle of the space above the text. */
+    /* The calls are over the hero drawing's stars, which run on down behind them. */
+    #calls { position: relative; z-index: 2; }
+    /* Below 1024px the drawing comes first, then the text, then the bar, each as tall as it is.
+       The drawing's height is what the text leaves of the first screen, between 200px and 440px. */
     @media (max-width: 1023px) {
-      .hero-head { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; gap: 28px; padding-bottom: 32px; }
-      .hero-art { order: -1; align-self: center; --hl-h: clamp(200px, calc(100svh - 640px), 440px); }
-      .hero-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+      .hero-head { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; min-height: 0; gap: 28px; padding-bottom: 32px; }
+      .hero-art { order: -1; align-self: center; --hl-h: clamp(200px, calc(100svh - 520px), 440px); }
+      .hero-progress { margin-top: 20px; }
+      /* The headline, the copy and the buttons are centred under the drawing. */
+      .hero-copy { text-align: center; }
+      .hero-lead { margin-inline: auto; }
+      .hero-sub .cta-row { justify-content: center; }
     }
-    /* From 1024px: the text in the left column and the drawing, larger, in the right, both centred
-       in the space above the callouts, which run along the hero's foot: the target at the left
-       edge and the next milestone at the right, right-aligned. */
+    /* From 1024px the hero is one screen tall (1040px at the most): the bar across both columns
+       at its foot, and above it, centred in the height that is left, the text in the left column
+       and the drawing in the right. The drawing's box is that height less a margin, between
+       380px and 560px tall, ranged right; the drawing itself is shown a fifth larger than its
+       box, grown from its right edge (which stays on the wrap's, and the nav button's). */
     @media (min-width: 1024px) {
-      .hero-head { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-rows: 1fr auto; justify-content: stretch; gap: 32px 48px; }
-      .hero-art { --hl-h: clamp(440px, calc(100svh - var(--head-h) - 160px), 760px); }
-      .hero-art :global(.hl-box) { transform: scale(1.25); }
-      /* The headline on three lines: "Ethereum is safe", "from AI & quantum", "computers today". */
-      .hero-title { font-size: clamp(40px, 4.2vw, 60px); line-height: 1.04; text-wrap: wrap; white-space: nowrap; }
-      .hero-br-4 { display: inline; }
-      .hero-notes { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: end; gap: 32px; }
-      .hero-note-next { justify-items: end; text-align: right; }
+      .hero-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto; justify-content: stretch; gap: 24px 48px; min-height: min(100svh, 1040px); padding: calc(16px + var(--head-h)) 0 32px; }
+      .hero-copy { grid-column: 1; grid-row: 1; align-self: center; }
+      .hero-art { grid-column: 2; grid-row: 1; align-self: center; --hl-h: clamp(380px, calc(100svh - var(--head-h) - 330px), 560px); }
+      .hero-art :global(.hl-box) { margin: 0 0 0 auto; transform: scale(1.2); transform-origin: right center; }
+      .hero-progress { grid-column: 1 / -1; grid-row: 2; }
+      .hero-title { font-size: clamp(44px, 4.6vw, 68px); line-height: 1.04; }
+      /* The copy: its first sentence on two lines, broken after "security", and "Ethereum will be
+         ready." on the third. The lines are not wrapped again: the second may run a little past
+         the column, under the drawing's left margin. */
+      .hero-lead { max-width: none; white-space: nowrap; font-size: clamp(18px, 1.6vw, 22px); }
+      .hero-br { display: inline; }
     }
-    /* The scam warning: body text, set off by a rule in the text color. */
-    .holder-warn { margin-top: 16px; padding-left: 16px; border-left: 2px solid var(--text-secondary); }
-    /* The chain runs the full width of the screen, the group space under the paragraph. */
-    .before-band { margin-top: var(--sp-group); }
-    /* The closing line, under the chain: a pull-out, centred, at the h2 token, one sentence to a
-       line (each balances on its own where the screen is too narrow for that). */
-    .closing-line { margin: var(--sp-figure) auto 0; max-width: none; text-align: center; font-size: var(--fs-h2); line-height: 1.2; letter-spacing: -0.015em; }
+    /* Where we stand today: a row to each audience, under a rule (the first in the text's color).
+       One column below 1024px: who it is for, then what it means for them. From 1024px the name is
+       in the left five columns and the rest in the right seven. */
+    .aud { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 28px 0 40px; border-top: 1px solid var(--line); }
+    .aud:first-of-type { border-top-color: var(--text); }
+    .aud:last-of-type { padding-bottom: 0; }
+    .aud-who { font-size: clamp(28px, calc(22px + 1vw), 36px); line-height: 1.1; letter-spacing: -0.02em; }
+    /* The lead: the verdict in the text's color and bold, the reasoning after it in grey. */
+    .aud-lead { max-width: 38em; margin: 0; font-size: var(--fs-lead); line-height: 1.45; color: var(--text-secondary); }
+    .aud-lead strong { font-weight: 600; color: var(--text); }
+    .aud-lead a { color: var(--accent); }
+    /* The practical points: each under a rule, two side by side from 640px. The warning's mark is
+       the orange of the "Preparing" status. */
+    .aud-points { display: grid; gap: 24px 32px; margin: 32px 0 0; padding: 0; }
+    .aud-points li { display: grid; gap: 8px; align-content: start; max-width: none; padding-top: 16px; border-top: 1px solid var(--line); }
+    .aud-k { display: flex; align-items: center; gap: 8px; font-family: 'Figtree', system-ui, sans-serif; font-size: 18px; line-height: 1.2; font-weight: 900; letter-spacing: -0.015em; }
+    .aud-k svg { flex: none; color: var(--urg-prepare); }
+    @media (min-width: 640px) { .aud-points { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* The ways on, in a row. */
+    .aud-links { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 28px 0 0; max-width: none; }
+    @media (min-width: 1024px) {
+      .aud { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; padding: 32px 0 56px; }
+      .aud-who { grid-column: 1 / span 5; }
+      .aud-what { grid-column: 6 / -1; }
+    }
+    /* The mission: the box of the "I use Ethereum" banner on /for-you/ (.fy-use there): one very
+       dark purple (the range's darkest, mixed toward black) with soft discs of the two darkest
+       purples drifting slowly over it, still under reduced motion, and a line of the accent
+       round the outside of the box. On the right, behind the badge, the page headers' field of hash bits
+       (HashField), swelling and hashed again as it is there: its bits thin out towards the text. The text on the left
+       and the badge on the right, inside the box, turned 8 degrees to the right as a patch sewn on
+       by hand would sit, breathing. Below 768px the badge is first, then the text. */
+    .mission { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; padding: 32px 24px 40px; background: color-mix(in srgb, var(--purple-950) 50%, black); outline: 1px solid var(--accent); color: var(--purple-50); }
+    .mission > :not(.mission-bg) { position: relative; }
+    .mission-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .mission-bg i { position: absolute; width: 55%; aspect-ratio: 1; border-radius: 50%; opacity: 0.25; background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 55%, transparent) 45%, transparent); animation: mission-drift var(--t) ease-in-out infinite; will-change: transform; }
+    .mission-bg i:nth-child(1) { --c: var(--purple-950); --t: 26s; top: -60%; left: -10%; --x1: 0.4; --y1: 0.25; --x2: -0.2; --y2: 0.4; --x3: 0.45; --y3: -0.1; --x4: -0.3; --y4: -0.2; }
+    .mission-bg i:nth-child(2) { --c: var(--purple-900); --t: 32s; top: -10%; left: 45%; width: 44%; opacity: 0.15; --x1: -0.45; --y1: -0.3; --x2: 0.2; --y2: -0.4; --x3: -0.3; --y3: 0.2; --x4: 0.3; --y4: 0.3; }
+    .mission-bg i:nth-child(3) { --c: var(--purple-950); --t: 38s; top: 10%; left: 20%; width: 48%; --x1: 0.35; --y1: -0.35; --x2: -0.4; --y2: -0.15; --x3: 0.25; --y3: 0.3; --x4: -0.25; --y4: 0.2; }
+    @keyframes mission-drift {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(calc(100% * var(--x1)), calc(100% * var(--y1))); }
+      40% { transform: translate(calc(100% * var(--x2)), calc(100% * var(--y2))); }
+      60% { transform: translate(calc(100% * var(--x3)), calc(100% * var(--y3))); }
+      80% { transform: translate(calc(100% * var(--x4)), calc(100% * var(--y4))); }
+    }
+    @media (prefers-reduced-motion: reduce) { .mission-bg i { animation: none; } }
+    /* The bits: quieter here than in a page header (they swell between 12% and 30%). */
+    .mission-bits { position: absolute; inset: 0; opacity: 0.3; }
+    .mission-copy h2 { margin-bottom: 16px; font-size: clamp(28px, calc(22px + 1vw), 36px); line-height: 1.1; }
+    .mission-copy p { margin: 0; max-width: 40em; font-size: 18px; line-height: 1.5; }
+    .mission-copy p + p { margin-top: 16px !important; }
+    .mission-fig { order: -1; }
+    .mission-badge { display: block; width: 160px; height: auto; rotate: 8deg; filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.35)); animation: mission-breathe 4.8s ease-in-out infinite; }
+    /* The badge breathes: 4% larger and back, once every 4.8s (the bits' own beat), and its shadow
+       falls further and wider as it lifts. */
+    @keyframes mission-breathe { 50% { scale: 1.04; filter: drop-shadow(0 22px 36px rgb(0 0 0 / 0.5)); } }
+    @media (prefers-reduced-motion: reduce) { .mission-badge { animation: none; } }
+    @media (min-width: 768px) {
+      .mission { grid-template-columns: minmax(0, 1fr) auto; gap: 48px; padding: 0 clamp(32px, 5vw, 64px); }
+      .mission-copy { padding: clamp(48px, 6vw, 72px) 0; }
+      /* The badge's column is as tall as the text makes the box and adds no height of its own:
+         the badge is as large as that height allows, 16px clear of the box's top and foot, and
+         no wider than its column. */
+      .mission-fig { order: 0; position: relative; align-self: stretch; width: clamp(220px, 28vw, 360px); }
+      .mission-badge { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: auto; height: min(100% - 32px, clamp(220px, 28vw, 360px)); aspect-ratio: 640 / 641; }
+    }
+    /* The closing line, under the paragraph: a pull-out at the h3 token, ranged left, one sentence
+       to a line (each balances on its own where the column is too narrow for that). */
+    .closing-line { margin: var(--sp-group) 0 0; max-width: none; text-align: left; font-size: var(--fs-h3); line-height: 1.2; letter-spacing: -0.01em; }
     .closing-line span { display: block; text-wrap: balance; }
     /* Where a sentence has to wrap, it breaks between these phrases, never inside one. */
     .closing-line i { font-style: normal; white-space: nowrap; }
-    @media (max-width: 639px) { .closing-line { font-size: 28px; } .closing-line span + span { margin-top: 8px; } }
+    /* The two sentences stand clearly apart, so the second lands on its own. */
+    .closing-line span + span { margin-top: 0.65em; }
+    /* "We've done this before": one column below 1024px, in source order (the text, the drawing,
+       the closing line). From 1024px the text and the closing line share the left five columns,
+       centred as a group beside the drawing in the right seven. */
+    .before-grid { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+    .before-grid .closing-line { margin-top: 0; }
+    /* The heading stays on one line: it is sized to its column (12 of its ems fill the width),
+       up to the h2 token. */
+    .before-copy { container-type: inline-size; }
+    .before-title { font-size: min(var(--fs-h2), 8.3cqw); line-height: var(--lh-h2); white-space: nowrap; }
+    @media (min-width: 1024px) {
+      .before-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto auto 1fr; column-gap: 32px; row-gap: 0; }
+      .before-copy { grid-column: 1 / span 5; grid-row: 2; }
+      .before-grid .closing-line { grid-column: 1 / span 5; grid-row: 3; margin-top: var(--sp-group); }
+      .before-fig { grid-column: 6 / -1; grid-row: 1 / -1; align-self: center; }
+    }
   </style>
 </MissionLayout>

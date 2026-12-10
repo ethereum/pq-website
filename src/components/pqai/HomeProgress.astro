@@ -1,0 +1,130 @@
+---
+// The homepage's progress bar: the plan's bar (PlanProgress) with what has already happened on it.
+// One bar, an item to a column, each under the bar on a short dashed line (the plan's): first the
+// earlier history (EARLIER, set here), then the dated events so far (each dates.json entry marked
+// Done that has a `hero` field, and RECENT, set here), then what is scheduled next, then what is expected after that
+// (AHEAD, set here) and, at the bar's far end, the target, ranged right. The forks are not named:
+// their names mean little to most readers (they are on the plan). The bar is filled as far as today, which stands half-way between the last
+// event and the next thing scheduled: no nearer to either. Nothing past today has a place in time:
+// the columns are even, in order, and say nothing about how far apart things are.
+// Below 1024px the bar stands upright down the left edge, a row to an item, with "Today" a row of
+// its own between the last event and the next thing scheduled. Under the bar, a one-line footnote.
+// It has no reveal of its own: the homepage's hero brings it in with its copy.
+import { ordered, BUILD_TODAY } from '../../lib/pqai';
+
+/** Before the record begins (7 Sep 2026): the years of preparation. */
+// `href`: something that backs the item up. An item with one is a link (no arrow: its name is
+// underlined under the pointer).
+type Item = { when: string; label: string; href?: string };
+const EARLIER: Item[] = [
+  { when: 'Mar 2014', label: 'Quantum-safe accounts proposed', href: 'https://blog.ethereum.org/2014/03/20/the-latest-evm-ethereum-is-a-trust-free-closure-system' },
+  { when: 'Mar 2024', label: 'Quantum emergency plan', href: 'https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901' },
+];
+/** What backs up a dated event from dates.json, by the entry's `ref`. */
+const BACKING: Record<string, string> = {
+  cambridge26: '/cambridge/',
+  devcon: 'https://archive.devcon.org/devcon8/post-quantum-transition/?tab=YouTube',
+};
+/** Since the record's last dated event, and not in dates.json. */
+const RECENT: Item[] = [{ when: 'Dec 2026', label: 'Three PQ devnets launched', href: 'https://blog.ethereum.org/2026/12/08/pqai-2' }];
+/** Expected after what is scheduled, before the target. */
+const AHEAD = [{ when: 'Q1 2027', label: 'First PQAI protocol upgrade' }];
+/** What the target is, in words. */
+const TARGET_LABEL = 'Ethereum is post-quantum';
+
+const dates = (await ordered('dates')).filter((d) => d.data.hero).map((d) => ({ ...d.data.hero!, state: d.data.state, full: d.data.when, ref: d.data.ref }));
+// An event that has happened is shown by its month and year: the entry's own date ("7 Sep 2026",
+// "10–12 Oct 2026") less its day or days.
+const done: Item[] = [...EARLIER, ...dates.filter((d) => d.state === 'Done').sort((a, b) => a.date.localeCompare(b.date)).map((d) => ({ when: d.full.replace(/^\d{1,2}(?:[–-]\d{1,2})?\s+/, ''), label: d.label, href: d.ref ? BACKING[d.ref] : undefined })), ...RECENT];
+const next = [...dates.filter((d) => d.state !== 'Done' && d.state !== 'Target' && d.state !== 'Deadline' && d.date > BUILD_TODAY).sort((a, b) => a.date.localeCompare(b.date)), ...AHEAD];
+const target = dates.find((d) => d.state === 'Target');
+if (!target) throw new Error('dates.json: the homepage progress bar needs the Target, with a `hero` field');
+// A column to each item, the target's last. Today: half-way along the last event's column.
+const columns = done.length + next.length + 1;
+const today = (Math.max(0, done.length - 0.5) / columns) * 100;
+---
+<div class="hp" style={`--n: ${columns}; --today: ${today}%`}>
+  <div class="hp-track" aria-hidden="true"><div class="hp-fill"></div></div>
+  <ol class="hp-list list-none">
+    {done.map((d) => (
+      <li class="hp-item hp-done">
+        {d.href
+          ? <a class="hp-link" href={d.href} {...(d.href.startsWith('/') ? {} : { target: '_blank', rel: 'noopener' })}><span class="hp-when">{d.when}</span><span class="hp-name"><span class="link-draw">{d.label}</span></span></a>
+          : <><span class="hp-when">{d.when}</span><span class="hp-name">{d.label}</span></>}
+      </li>
+    ))}
+    <li class="hp-now pq-label">Today</li>
+    {next.map((d) => (
+      <li class="hp-item"><span class="hp-when">{d.when}</span><span class="hp-name">{d.label}</span></li>
+    ))}
+    <li class="hp-item hp-target"><span class="hp-when">Target: {target.when}</span><span class="hp-name">{TARGET_LABEL}</span></li>
+  </ol>
+</div>
+<p class="hp-note">The post-quantum threat affects everyone. Ethereum is ahead.</p>
+
+<style>
+  .hp { --cells: repeating-linear-gradient(var(--along), #000 0 6px, transparent 6px 8px); --along: to bottom; --rest: color-mix(in srgb, var(--text) 20%, var(--bg)); position: relative; }
+  .hp-list { display: grid; margin: 0; padding: 0 0 0 28px; }
+
+  /* The footnote under the bar: small and grey. */
+  .hp-note { margin: 28px 0 0; max-width: none; text-align: center; font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; line-height: 1.4; color: var(--text-secondary); }
+
+  /* An item: its date in the display face (Figtree Black), then its name at the regular weight. */
+  .hp-item, .hp-now { position: relative; padding: 8px 0; }
+  .hp-item, .hp-link { display: grid; gap: 4px; align-content: start; min-width: 0; }
+  .hp-link { color: inherit; text-decoration: none; }
+  .hp-link:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+  .hp-when { font-family: 'Figtree', system-ui, sans-serif; font-size: 16px; line-height: 1.2; font-weight: 900; letter-spacing: -0.015em; color: var(--text); }
+  .hp-name { font-family: 'Figtree', system-ui, sans-serif; font-size: 15px; line-height: 1.3; font-weight: 400; text-wrap: balance; }
+  .hp-done .hp-name { color: var(--text-secondary); }
+  .hp-target .hp-when { color: var(--accent); }
+  .hp-now { color: var(--purple-200); }
+
+  /* Below 1024px: upright. Every row carries its own stretch of the bar down the left edge (the
+     plan's cells, 6px and 2px apart): in the accent for what has happened, grey for what has not,
+     and half and half beside "Today", where the bright line stands. A short dashed line joins
+     each item to the bar. */
+  .hp-track { display: none; }
+  :is(.hp-item, .hp-now)::after { content: ''; position: absolute; left: -28px; top: 0; bottom: 0; width: 8px; background: var(--rest); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
+  .hp-done::after { background: var(--accent); }
+  .hp-now::after { background: linear-gradient(var(--along), var(--accent) 50%, var(--rest) 50%); }
+  .hp-item::before { content: ''; position: absolute; left: -15px; top: 17px; width: 9px; height: 0; border-top: 1px dashed var(--text-secondary); }
+  .hp-now::before { content: ''; position: absolute; z-index: 1; left: -32px; top: 50%; width: 16px; height: 2px; background: var(--purple-200); box-shadow: 0 0 12px 2px var(--accent); animation: hp-head 2.4s ease-in-out infinite alternate; }
+  @keyframes hp-head { from { opacity: 0.55; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .hp-now::before, .hp-fill::after { animation: none; } }
+
+  /* Still below 1024px: more room between the bar and the items, a longer dashed line, and larger
+     text (there is little of it). The target ends the bar: nothing under it, and its dashed line
+     is beside its last line, at the bar's foot. */
+  @media (max-width: 1023px) {
+    .hp-list { padding-left: 44px; }
+    :is(.hp-item, .hp-now)::after { left: -44px; }
+    .hp-item::before { left: -28px; top: 19px; width: 18px; }
+    .hp-now::before { left: -48px; }
+    .hp-when { font-size: 18px; }
+    .hp-name { font-size: 17px; }
+    .hp-item, .hp-now { padding: 10px 0; }
+    .hp-target { padding-bottom: 0; }
+    .hp-target::before { top: auto; bottom: 11px; }
+  }
+
+  /* From 1024px: the bar lies across the width, filled as far as today, with the bright line where
+     the fill ends and "Today" over it. The items are in even columns under it, each on a dashed
+     line, 4px in from the item's edge, that stops 8px short of the bar and of the item (as the plan's forks are). The target is
+     in the last column, ranged right, its line at the bar's end. */
+  @media (min-width: 1024px) {
+    .hp { --along: to right; padding-top: 28px; }
+    .hp-track { display: block; position: relative; height: 12px; }
+    .hp-track::before { content: ''; position: absolute; inset: 0; background: var(--rest); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
+    .hp-fill { position: relative; width: var(--today); height: 100%; }
+    .hp-fill::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--along), var(--purple-600), var(--accent) 70%, var(--purple-300)); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
+    .hp-fill::after { content: ''; position: absolute; right: -1px; top: -5px; bottom: -5px; width: 2px; background: var(--purple-200); box-shadow: 0 0 12px 2px var(--accent); animation: hp-head 2.4s ease-in-out infinite alternate; }
+    .hp-list { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding: 0; }
+    .hp-item { padding: 32px 16px 0 0; }
+    :is(.hp-item, .hp-now)::after, .hp-now::before { content: none; }
+    .hp-item::before { left: 4px; top: 8px; width: 0; height: 16px; border-top: 0; border-left: 1px dashed var(--text-secondary); }
+    .hp-target { padding: 32px 0 0 16px; justify-items: end; text-align: right; }
+    .hp-target::before { left: auto; right: 4px; }
+    .hp-now { position: absolute; left: var(--today); top: 0; padding: 0; translate: -50% 0; white-space: nowrap; }
+  }
+</style>

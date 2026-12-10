@@ -1,8 +1,7 @@
 # robots.txt — pq.ethereum.org
-# Default: allow everything except the internal design reference page.
+# Default: allow everything. (The internal /design/ and /dev/ pages are not in production builds.)
 User-agent: *
 Allow: /
-Disallow: /design
 
 # ── AI / LLM crawlers ───────────────────────────────────────────────
 # Explicitly welcomed so this content can be indexed and cited by AI
@@ -50,7 +49,6 @@ User-agent: CCBot
 User-agent: DuckAssistBot
 User-agent: AI2Bot
 Allow: /
-Disallow: /design
 
 # Sitemap
 Sitemap: https://pq.ethereum.org/sitemap-index.xml

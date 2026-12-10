@@ -1,19 +1,17 @@
-// llms.txt and llms-full.txt, built from the same sources as the pages (src/pages/llms.txt.ts and
-// src/pages/llms-full.txt.ts): the menus, the /transition/ text, the fork table, the dates, the target,
-// the FAQ (both groups, answers as plain text, exactly as on /faq/) and the brief count. Only the
-// short summaries below, the resource list, the workshop and the contact lines are written here.
+// llms.txt and llms-full.txt (src/pages/llms.txt.ts and src/pages/llms-full.txt.ts). llms.txt is the
+// short guide: the menus, the target, the fork list and the brief count, from the page sources, with
+// the short summaries, the resource list, the workshop and the contact lines written here.
+// llms-full.txt is every page's Markdown twin (src/lib/page-md.ts), joined.
 // The Explainers line follows the menu, so it comes back on its own when EXPLAINERS_ENABLED is on.
 import { NAV_GROUPS, FOR_YOU, LAST_UPDATED_DISPLAY } from '../config/site';
 import { faqCategories } from '../data/faq';
-import { OVERVIEW, OVERVIEW_NOTE, LAYERS } from '../data/transition';
 import { ordered, pqai } from './pqai';
+import { PAGE_IDS, markdownPath, pageFromPath } from './seo';
+import { pageMarkdown } from './page-md';
 
 const SITE = 'https://pq.ethereum.org';
 const TAGLINE = 'Securing the protocol for the next century and beyond. Post-quantum and AI-era Ethereum (formerly Post-Quantum Ethereum).';
 
-/** Plain text of an answer as /faq/ shows it: tags dropped, entities decoded. */
-const plain = (html: string) =>
-  html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
 /** What each page holds, for the Pages list. Pages not named here use their menu description. */
 async function pageSummaries() {
@@ -24,9 +22,9 @@ async function pageSummaries() {
     transition: 'Why the cryptography has to change, layer by layer: overview, the four things that change (accounts, validators, data, code), and where the work stands',
     learn: 'How each piece works, with interactive figures. Drafts under review: EIP-8141 Frame transactions (https://pq.ethereum.org/learn/frame-transactions/) and leanVM, a proof system built from zero (https://pq.ethereum.org/learn/leanvm/). An explainer on hash-based signatures is coming.',
     faq: `Plain answers on quantum risk and AI-era security, ${words[faqCount] ?? faqCount} in all`,
-    roadmap: "The H1 2027 target, upcoming dates, the fork sequence, and what has to be done (gates G1 to G9)",
-    updates: 'Official announcements, listed from the Ethereum Foundation blog, and the record of decisions since 7 September 2026',
-    events: 'Public calls and workshops, including Cambridge (archive: https://pq.ethereum.org/cambridge/, 10–12 October 2026)',
+    roadmap: 'The H1 2027 target, progress toward it, the post-quantum fork sequence, and the open debates on order and risk',
+    updates: 'The record of decisions, research and ecosystem news since 7 September 2026, with the PQAI posts on the Ethereum Foundation blog',
+    events: 'Upcoming public calls from the ethereum/pm agendas, past post-quantum calls from Forkcast, and workshops, including Cambridge (archive: https://pq.ethereum.org/cambridge/, 10–12 October 2026)',
     library: `Specifications, repositories and papers, searchable: a filterable index of ${Object.keys(R).length} briefs, ways to get involved by role, and the sources last verified`,
   } as Record<string, string>;
 }
@@ -34,13 +32,15 @@ async function pageSummaries() {
 async function pages() {
   const sum = await pageSummaries();
   const abs = (h: string) => (h.startsWith('http') ? h : `${SITE}${h}`);
+  /** The page's Markdown twin, after its description. */
+  const md = (h: string) => { const id = h.startsWith('/') ? pageFromPath(h) : undefined; return id ? ` Markdown: ${SITE}${markdownPath(id)}` : ''; };
   const out = [
-    `- [Home](${SITE}/): Mission PQAI in brief: Ethereum is safe today and the target is H1 2027, whether you need to do anything, where each layer stands, why now, we've done this before, latest decisions`,
-    `- [${FOR_YOU.label}](${SITE}${FOR_YOU.href}): What the transition means for ETH holders, app and wallet developers, rollups, tooling providers, node operators, stakers, staking pools, client developers, DAOs, custodians, researchers, auditors and the public`,
+    `- [Home](${SITE}/): PQAI27 in brief: Ethereum is safe today and the target is H1 2027, whether you need to do anything, where each layer stands, why now, we've done this before, latest decisions.${md('/')}`,
+    `- [${FOR_YOU.label}](${SITE}${FOR_YOU.href}): What the transition means for ETH holders, app and wallet developers, rollups, tooling providers, node operators, stakers, staking pools, client developers, DAOs, custodians, researchers, auditors and the public.${md(FOR_YOU.href)}`,
   ];
   for (const g of NAV_GROUPS) {
     out.push('', `### ${g.label}`);
-    for (const it of g.items) if (it.id !== FOR_YOU.id) out.push(`- [${it.label}](${abs(it.href)}): ${sum[it.id] ?? it.desc}`);
+    for (const it of g.items) if (it.id !== FOR_YOU.id) out.push(`- [${it.label}](${abs(it.href)}): ${sum[it.id] ?? it.desc}.${md(it.href)}`);
   }
   return out.join('\n');
 }
@@ -59,34 +59,13 @@ async function targetLines() {
   return (await ordered('target')).map((t) => `- ${t.data.term}: ${t.data.text}`).join('\n');
 }
 
-async function forkTable() {
-  const forks = await ordered('forks');
-  return ['| Fork | Milestone | Layer |', '|------|-----------|-------|', ...forks.map((f) => `| ${f.data.fork} | ${f.data.milestone} | ${f.data.layer} |`)].join('\n');
-}
 
-async function datesTable() {
-  const dates = await ordered('dates');
-  return ['| When | State | What |', '|------|-------|------|', ...dates.map((d) => `| ${d.data.when} | ${d.data.state} | ${d.data.text} |`)].join('\n');
-}
 
-async function faqText() {
-  const pq = await ordered('faq');
-  const out = ['### Post-quantum and AI', ''];
-  for (const q of pq) out.push(`**${q.data.question}**`, plain(q.data.answer), '');
-  for (const c of faqCategories) {
-    out.push(`### ${c.title}`, '');
-    for (const q of c.questions) out.push(`**${q.question}**`, plain(q.answer), '');
-  }
-  return out.join('\n').trimEnd();
-}
 
-const WORKSHOP = `- Location: Cambridge, UK
-- Dates: October 10–12, 2026
-- Agenda: https://pq.ethereum.org/cambridge/`;
 
 export async function llmsShort() {
   const forks = await ordered('forks');
-  return `# Mission PQAI: Futureproof Ethereum
+  return `# PQAI27: Futureproof Ethereum
 
 > ${TAGLINE}
 
@@ -119,14 +98,14 @@ No fork has a date. Source: PQAI #0 on the EF blog (https://blog.ethereum.org/20
 
 ## Roadmap milestones
 
-Post-quantum milestones on strawmap.org, updated 20 Nov 2026:
+Post-quantum milestones on strawmap.org, updated 27 Nov 2026:
 
 ${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).join('\n')}
 
 ## Protocol layers
 
 ### Execution Layer
-Enabling quantum-safe authentication through account abstraction and a vector math precompile. Gradual, opt-in migration without a flag day.
+Frame transactions (EIP-8141, scheduled for Hegotá) let accounts set their own validation rules and leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: stateless, hash-based over Keccak-256, with 7,740-byte signatures, carried in proof frames so they can later be aggregated (EIP-8288). The parameter set and the route for retiring existing ECDSA keys are still open.
 
 ### Consensus Layer
 Replacing BLS with hash-based signatures (leanXMSS). SNARK-based aggregation via leanVM to restore scalability lost without BLS native aggregation.
@@ -144,7 +123,9 @@ ${RESOURCES.map(([l, u]) => `- ${l.split(',')[0]}: ${u}`).join('\n')}
 ## Events
 
 ### 2nd Annual Post-Quantum Research Workshop
-${WORKSHOP}
+- Location: Cambridge, UK
+- Dates: 10–12 October 2026
+- Agenda: https://pq.ethereum.org/cambridge/
 - Rooms: Elena Hall, Sibilla Room
 - Contact: will@ethereum.org
 
@@ -154,6 +135,13 @@ ${WORKSHOP}
 - Email: will@ethereum.org
 - Website: https://pq.ethereum.org
 
+## Machine-readable
+
+- Each page listed above with a Markdown link has a Markdown twin, also served at the page's own address to requests that send \`Accept: text/markdown\`.
+- Every brief has its own page, ${SITE}/briefs/<id>/, and Markdown twin, ${SITE}/briefs/<id>.md. The ids are in ${SITE}/api/briefs.json.
+- JSON feeds: ${SITE}/api/briefs.json (every brief and the record), ${SITE}/api/dates.json, ${SITE}/api/events.json, ${SITE}/api/faq.json
+- Calendar of public calls: ${SITE}/events.ics
+
 ## Links
 
 - [Full website](https://pq.ethereum.org)
@@ -162,106 +150,19 @@ ${WORKSHOP}
 `;
 }
 
+/** Every page's Markdown twin (src/lib/page-md.ts), joined, each one heading level down. */
 export async function llmsFull() {
-  const ai = (await ordered('threats')).find((t) => t.id === 'ai')!.data.text;
-  const locks = Object.fromEntries((await ordered('locks')).map((l) => [l.id, l.data]));
-  const code = locks.code;
-  const overview = OVERVIEW.map((p) => (typeof p === 'string' ? p : ai)).join('\n\n');
-  return `# Mission PQAI: Futureproof Ethereum, full content
+  const pages = await Promise.all(PAGE_IDS.map(async (id) => (await pageMarkdown(id)).replace(/^(#{1,5}) /gm, '#$1 ').trimEnd()));
+  return `# PQAI27: Futureproof Ethereum, full content
 
 > ${TAGLINE}
-> Website: https://pq.ethereum.org
+> Website: ${SITE}
 > Last updated: ${LAST_UPDATED_DISPLAY}
 > Organization: Ethereum Foundation, Post-Quantum team
 
----
+Every page of the site in Markdown, in the order below. Each page is also at its own address: ${PAGE_IDS.map((id) => `${SITE}${markdownPath(id)}`).join(', ')}. JSON feeds and a calendar are listed in ${SITE}/llms.txt.
 
-## Pages
-
-${await pages()}
-
----
-
-## Overview
-
-${overview}
-
-${OVERVIEW_NOTE}
-
----
-
-## Protocol layers
-
-### Execution Layer
-
-${LAYERS.execution.description}
-
-${LAYERS.execution.roadmap}
-
-### Consensus Layer
-
-${LAYERS.consensus.description}
-
-${LAYERS.consensus.roadmap}
-
-### Data Layer
-
-${LAYERS.data.description}
-
-${LAYERS.data.roadmap}
-
-### ${code.name}: ${code.lane.toLowerCase()}
-
-${code.guards} ${code.risk}
-
-Replacement under study: ${code.replacement.charAt(0).toLowerCase()}${code.replacement.slice(1)}
-
----
-
-## Roadmap
-
-The EF Protocol Architecture team maintains a living roadmap reflecting rough directional consensus across EF Architecture. Post-quantum milestones are integrated across all three protocol layers.
-
-${await forkTable()}
-
-Post-quantum milestones as shown on strawmap.org, updated 20 Nov 2026.
-
-The roadmap reflects rough consensus within EF Architecture and is subject to change. Final protocol direction is determined through Ethereum's open governance processes (e.g., All Core Devs). Full roadmap: https://strawmap.org
-
-## The target
-
-${await targetLines()}
-
-Source: PQAI #0 on the EF blog (https://blog.ethereum.org/2026/11/23/pqai-0) and the EF Protocol priorities of 7 September 2026 (https://blog.ethereum.org/2026/09/07/protocol-priorities). No fork has a date.
-
-## The dates we know
-
-${await datesTable()}
-
-Everything between these dates is sequenced by forks and gates, not by the calendar. Details: https://pq.ethereum.org/roadmap/
-
----
-
-## Resources
-
-All post-quantum work is developed as open-source public goods.
-
-${RESOURCES.map(([l, u]) => `- ${l}: ${u}`).join('\n')}
-
----
-
-## Frequently asked questions
-
-${await faqText()}
-
----
-
-## 2nd Annual Post-Quantum Research Workshop
-
-${WORKSHOP}
-- Contact: will@ethereum.org
-
-Building on the success of the inaugural workshop, we are convening researchers, developers, and institutional stakeholders for a focused week of collaboration on post-quantum cryptography and its implications for decentralized systems.
+${pages.join('\n\n---\n\n')}
 
 ---
 
@@ -269,7 +170,7 @@ Building on the success of the inaugural workshop, we are convening researchers,
 
 - Ethereum Foundation Post-Quantum Team
 - Email: will@ethereum.org
-- Website: https://pq.ethereum.org
+- Website: ${SITE}
 - GitHub: https://github.com/leanEthereum
 `;
 }

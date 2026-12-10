@@ -105,9 +105,22 @@
     ]
   },
   {
-    "id": "rec-07",
+    "id": "rec-23",
     "category": "ecosystem",
     "order": 7,
+    "date": "2026-11-11",
+    "label": "11 Nov",
+    "claim": "position",
+    "title": "Ethlabs proposes pqai27",
+    "text": "Ethlabs argues that Ethereum can become post-quantum and (plausibly) post-AI in 2027, and that anything not on the critical path to pqai should be reconsidered, Hegotá included. It withdraws its Quick Slots proposal from Hegotá to free up engineering time.",
+    "refs": [
+      "pqai27"
+    ]
+  },
+  {
+    "id": "rec-07",
+    "category": "ecosystem",
+    "order": 8,
     "date": "2026-11-12",
     "label": "12 Nov",
     "claim": "decision",
@@ -124,7 +137,7 @@
   {
     "id": "rec-08",
     "category": "ecosystem",
-    "order": 8,
+    "order": 9,
     "date": "2026-11-15",
     "label": "15 Nov",
     "claim": "position",
@@ -137,7 +150,7 @@
   {
     "id": "rec-09",
     "category": "research",
-    "order": 9,
+    "order": 10,
     "date": "2026-11-17",
     "label": "17 Nov",
     "claim": "session",
@@ -158,7 +171,7 @@
   {
     "id": "rec-10",
     "category": "ecosystem",
-    "order": 10,
+    "order": 11,
     "date": "2026-11-18",
     "label": "17–18 Nov",
     "claim": "position",
@@ -172,12 +185,12 @@
   {
     "id": "rec-11",
     "category": "research",
-    "order": 11,
+    "order": 12,
     "date": "2026-11-18",
     "label": "18 Nov",
     "claim": "session",
     "title": "PQ-CL #2 meets",
-    "text": "The thread for the second consensus working session lists spec changes on exits, committees and aggregators. A day later, no notes are posted.",
+    "text": "The second consensus working session moves attestation inclusion two slots back, so proof recursion is off the critical path, and exits validators without a registered post-quantum key at the fork.",
     "refs": [
       "pqcl2"
     ],
@@ -192,7 +205,7 @@
   {
     "id": "rec-12",
     "category": "ecosystem",
-    "order": 12,
+    "order": 13,
     "date": "2026-11-19",
     "label": "19 Nov",
     "claim": "session",
@@ -206,7 +219,7 @@
   {
     "id": "rec-15",
     "category": "announcements",
-    "order": 13,
+    "order": 14,
     "date": "2026-11-23",
     "label": "23 Nov",
     "claim": "target",
@@ -220,7 +233,7 @@
   {
     "id": "rec-16",
     "category": "announcements",
-    "order": 14,
+    "order": 15,
     "date": "2026-11-24",
     "label": "24 Nov",
     "claim": "position",
@@ -234,22 +247,125 @@
   {
     "id": "rec-13",
     "category": "research",
-    "order": 15,
+    "order": 16,
     "date": "2026-11-25",
-    "label": "25 Nov 2026",
-    "claim": "checkpoint",
-    "future": true,
-    "title": "Transaction-signature call: PQTS #19",
-    "text": "PQTS breakout #19 is scheduled for 14:00 UTC. No agenda yet.",
+    "label": "25 Nov",
+    "claim": "session",
+    "title": "PQTS #19: signatures first, aggregation later",
+    "text": "PQTS breakout #19 agrees to put leanSPHINCS into the next execution-layer devnet without aggregation. The parameter set is not fixed.",
     "refs": [
       "pqts19"
     ],
-    "start": "2026-11-25T14:00:00Z"
+    "calls": [
+      {
+        "label": "PQTS #19",
+        "forkcast": "https://forkcast.org/calls/pqts/019/",
+        "agenda": "https://github.com/ethereum/pm/issues/2311"
+      }
+    ]
+  },
+  {
+    "id": "rec-17",
+    "category": "ecosystem",
+    "order": 17,
+    "date": "2026-11-26",
+    "label": "26 Nov",
+    "claim": "session",
+    "title": "The FOCIL decision is put off",
+    "text": "All Core Devs Consensus (ACDC) call #192 leaves FOCIL as the scheduled Hegotá headliner for two more weeks, though most client teams speak against keeping it. Keccak-256 is presented as the post-quantum hash.",
+    "refs": [
+      "acdc192",
+      "eip7805"
+    ]
+  },
+  {
+    "id": "rec-18",
+    "category": "ecosystem",
+    "order": 18,
+    "date": "2026-12-03",
+    "label": "3 Dec",
+    "claim": "decision",
+    "title": "FOCIL's champions withdraw it from Hegotá",
+    "text": "At All Core Devs Execution (ACDE) call #250, FOCIL's champions withdraw their support for it as the Hegotá headliner, and all six execution-layer clients back removing it. The formal decision is left to the consensus call on 10 December.",
+    "refs": [
+      "acde250",
+      "eip7805"
+    ]
+  },
+  {
+    "id": "rec-19",
+    "category": "announcements",
+    "order": 19,
+    "date": "2026-12-08",
+    "label": "8 Dec",
+    "claim": "target",
+    "title": "PQAI #2: Hegotá on Mainnet in Q1 2027",
+    "text": "PQAI #2 on the EF blog says the EF favors releasing Hegotá on Mainnet in Q1 2027, and that paths to a post-quantum consensus layer in the same quarter are being explored. The work is now the first priority for everyone at the EF.",
+    "refs": [
+      "pqai2"
+    ]
+  },
+  {
+    "id": "rec-20",
+    "category": "research",
+    "order": 20,
+    "date": "2026-12-08",
+    "label": "8 Dec",
+    "claim": "session",
+    "title": "A first PQ-EL call, and a faster consensus path",
+    "text": "The first post-quantum execution-layer breakout picks SETSELFDELEGATE over SETCODEFROM as the candidate migration path and moves to a cross-layer devnet, hegota-devnet-0. PQ-CL #8 launches pq-devnet-2 and hears FastPath, a proposal to ship the first post-quantum fork without leanVM aggregation.",
+    "refs": [
+      "pqel1",
+      "pqcl8"
+    ],
+    "calls": [
+      {
+        "label": "PQ-EL #1",
+        "forkcast": "https://forkcast.org/calls/pqel/001/",
+        "agenda": "https://github.com/ethereum/pm/issues/2334"
+      },
+      {
+        "label": "PQ-CL #8",
+        "forkcast": "https://forkcast.org/calls/pqcl/008/",
+        "agenda": "https://github.com/ethereum/pm/issues/2335"
+      }
+    ]
+  },
+  {
+    "id": "rec-21",
+    "category": "ecosystem",
+    "order": 21,
+    "date": "2026-12-10",
+    "label": "10 Dec 2026",
+    "claim": "checkpoint",
+    "future": true,
+    "title": "ACDC #193: the formal FOCIL decision",
+    "text": "All Core Devs Consensus (ACDC) call #193, 14:00 UTC, where the formal decision on FOCIL in Hegotá is due.",
+    "refs": [
+      "eip7805",
+      "acde250"
+    ],
+    "start": "2026-12-10T14:00:00Z"
+  },
+  {
+    "id": "rec-22",
+    "category": "ecosystem",
+    "order": 22,
+    "date": "2026-12-17",
+    "label": "17 Dec 2026",
+    "claim": "checkpoint",
+    "future": true,
+    "title": "ACDE #251: final Hegotá scope",
+    "text": "All Core Devs Execution (ACDE) call #251, 14:00 UTC, where Hegotá's final scope is due to be decided.",
+    "refs": [
+      "acde250"
+    ],
+    "start": "2026-12-17T14:00:00Z"
   },
   {
     "id": "rec-14",
     "category": "announcements",
-    "order": 16,
+    "order": 23,
     "date": "2027-01-15",
     "label": "Jan 2027",
     "claim": "checkpoint",

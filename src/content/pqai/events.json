@@ -16,60 +16,47 @@
     "state": "Held",
     "title": "Devcon 8, Mumbai: Post-Quantum Transition keynote",
     "text": "Keynote on the post-quantum transition.",
-    "url": "https://cfp.devcon.org/devcon8/talk/UCBU3V/",
+    "url": "https://archive.devcon.org/devcon8/post-quantum-transition/?tab=YouTube",
     "ref": "devcon"
   },
   {
     "id": "event-2",
     "order": 2,
-    "when": "Tue, Wed, Fri",
+    "when": "Tue, Fri",
     "state": "Recurring",
     "title": "PQ-CL breakouts",
     "text": "Post-quantum consensus-layer (PQ-CL) working sessions, with agendas on ethereum/pm.",
-    "url": "https://github.com/ethereum/pm/issues/2310",
+    "url": "https://github.com/ethereum/pm/issues/2339",
     "forkcast": "https://forkcast.org/calls/pqcl/",
-    "ref": "pqcl2"
+    "ref": "pqcl8"
   },
   {
     "id": "event-3",
     "order": 3,
     "when": "25 Nov 2026",
-    "state": "Scheduled",
+    "state": "Held",
     "title": "PQTS breakout #19",
     "short": "Transaction-signature call",
-    "text": "Bi-weekly Post-Quantum Transaction Signatures (PQTS) call, 14:00 UTC.",
+    "text": "Post-Quantum Transaction Signatures (PQTS) call. It agreed to put leanSPHINCS into the next devnet without aggregation.",
     "url": "https://github.com/ethereum/pm/issues/2311",
-    "forkcast": "https://forkcast.org/calls/pqts/",
-    "ref": "pqts19",
-    "start": "2026-11-25T14:00:00Z"
+    "forkcast": "https://forkcast.org/calls/pqts/019/",
+    "ref": "pqts19"
   },
   {
     "id": "event-5",
     "order": 4,
     "when": "26 Nov 2026",
-    "state": "Scheduled",
+    "state": "Held",
     "title": "ACDC #192",
     "short": "ACDC #192",
-    "text": "All Core Devs Consensus (ACDC) #192, 14:00 UTC. The decision on fork-choice enforced inclusion lists (FOCIL) continues here.",
+    "text": "All Core Devs Consensus (ACDC) #192. The decision on fork-choice enforced inclusion lists (FOCIL) was put off for two weeks.",
     "url": "https://github.com/ethereum/pm/issues/2305",
-    "ref": "acde249",
-    "start": "2026-11-26T14:00:00Z"
-  },
-  {
-    "id": "event-6",
-    "order": 5,
-    "when": "About 27 Nov 2026",
-    "state": "Due",
-    "title": "Client positions on Hegotá scope",
-    "short": "Client positions due",
-    "text": "Client teams' written positions on the five scope options from the All Core Devs Execution (ACDE) call #249.",
-    "url": "https://ethereum-magicians.org/t/all-core-devs-execution-acde-249-november-19-2026/30071",
-    "ref": "acde249",
-    "start": "2026-11-27"
+    "ref": "acdc192",
+    "forkcast": "https://forkcast.org/calls/acdc/192/"
   },
   {
     "id": "event-4",
-    "order": 6,
+    "order": 5,
     "when": "Weekly",
     "state": "Recurring",
     "title": "Frames breakouts",

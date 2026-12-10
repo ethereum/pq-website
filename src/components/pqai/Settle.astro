@@ -8,7 +8,7 @@ const items = await ordered('settle');
  <h3 class="font-serif text-h3">{title}</h3>
   <ul class="list-none grid">
     {items.map((s) => (
- <li><a href={`/roadmap/#gate-${s.data.gate}`} class="pq-link body"><span>{s.data.text}</span></a></li>
+ <li class="font-body text-body">{s.data.text}</li>
     ))}
   </ul>
 </div>
