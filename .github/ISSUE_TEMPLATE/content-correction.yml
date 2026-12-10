@@ -1,0 +1,40 @@
+name: Content correction
+description: Something on pq.ethereum.org is wrong, out of date or unclear.
+title: "[Correction] <short summary>"
+labels:
+  - correction
+body:
+  - type: input
+    id: page-url
+    attributes:
+      label: Page URL
+      description: The page or brief the text is on.
+      placeholder: "https://pq.ethereum.org/plan/"
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What the page says
+      description: Quote the sentence, number or date.
+    validations:
+      required: true
+  - type: textarea
+    id: proposed
+    attributes:
+      label: What it should say
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: A link to a primary source, such as an EIP, a call record, a specification, a paper or an EF blog post. A correction without a source cannot be checked.
+    validations:
+      required: true
+  - type: checkboxes
+    id: work-on
+    attributes:
+      label: Would you like to open a pull request for this?
+      options:
+        - label: "Yes"

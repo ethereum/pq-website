@@ -1,0 +1,46 @@
+name: Bug report
+description: Something on the site is broken or looks wrong.
+title: "[Bug] <short summary>"
+labels:
+  - bug
+body:
+  - type: input
+    id: page-url
+    attributes:
+      label: Page URL
+      placeholder: "https://pq.ethereum.org/for-you/"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happens
+      description: Include the steps to reproduce it.
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. See the problem
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag images into this field.
+  - type: input
+    id: environment
+    attributes:
+      label: Device, operating system and browser
+      placeholder: "iPhone 15, iOS 18, Safari"
+  - type: checkboxes
+    id: work-on
+    attributes:
+      label: Would you like to work on this?
+      options:
+        - label: "Yes"
