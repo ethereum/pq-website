@@ -234,6 +234,26 @@ const webSiteSchema = {
   </section>
 
   <script>
+    // The mission badge tilts towards the pointer while it is over it. Mouse only, and not under
+    // reduced motion. The badge's box is read as the pointer enters, so the tilt does not move the
+    // box it is measured against.
+    const badge = document.querySelector<HTMLElement>('.mission-badge');
+    if (badge && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const MAX = 16; // degrees, at the badge's edge
+      let box: DOMRect | null = null;
+      const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+      badge.addEventListener('pointerenter', () => { box = badge.getBoundingClientRect(); badge.classList.add('is-tilting'); });
+      badge.addEventListener('pointermove', (e) => {
+        if (!box) return;
+        const x = clamp(((e.clientX - box.left) / box.width) * 2 - 1), y = clamp(((e.clientY - box.top) / box.height) * 2 - 1);
+        badge.style.setProperty('--rx', `${(-y * MAX).toFixed(2)}deg`);
+        badge.style.setProperty('--ry', `${(x * MAX).toFixed(2)}deg`);
+      });
+      badge.addEventListener('pointerleave', () => { box = null; badge.classList.remove('is-tilting'); badge.style.removeProperty('--rx'); badge.style.removeProperty('--ry'); });
+    }
+  </script>
+
+  <script>
     // The headline's changing word: quantum, AI, future, and round again, each on screen for HOLD.
     // A word changes through hash bits, a letter at a time. The old word blurs away into cells on
     // a small grid, in its own shape. A band of hashed bits (cells flickering on and off, in the
@@ -625,6 +645,11 @@ const webSiteSchema = {
        falls further and wider as it lifts. */
     @keyframes mission-breathe { 50% { scale: 1.04; filter: drop-shadow(0 22px 36px rgb(0 0 0 / 0.5)); } }
     @media (prefers-reduced-motion: reduce) { .mission-badge { animation: none; } }
+    /* Under the pointer the badge tilts towards it, as a patch held in the hand would: up to 16
+       degrees about each axis (--rx, --ry, set by the script), with a little depth. It follows the
+       pointer quickly and settles back slowly when the pointer leaves. */
+    .mission-badge { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .mission-badge.is-tilting { transition: transform 0.12s ease-out; }
     @media (min-width: 768px) {
       .mission { grid-template-columns: minmax(0, 1fr) auto; gap: 48px; padding: 0 clamp(32px, 5vw, 64px); }
       .mission-copy { padding: clamp(48px, 6vw, 72px) 0; }
