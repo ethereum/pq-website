@@ -188,7 +188,7 @@ const webSiteSchema = {
           {latest.map((c) => (
             <li class="border-b border-line fade-in">
               <a href={`/updates/#${c.id}`} class="latest-item grid md:grid-cols-[132px_minmax(0,1fr)] gap-x-6 gap-y-1 items-baseline py-4 no-underline group pq-focus">
-                <span class="flex flex-wrap gap-x-4 md:grid md:gap-y-1">
+                <span class="grid gap-y-1">
                   <span class="font-mono text-mono-data">{fmtDate(c.date)}</span>
                   <span class="font-mono text-mono-label font-medium uppercase text-text-secondary">{CATS[c.cat]}</span>
                 </span>
