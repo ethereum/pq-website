@@ -204,7 +204,7 @@ rebuilds on every deploy, so trigger a deploy when a new post goes out.
 
 ## Update emails
 
-Readers can sign up for an email every two weeks with the new entries from `/updates/` and where the
+Readers can sign up for a weekly email with the new entries from `/updates/` and where the
 plan stands. Sending is automatic: nobody writes or approves an issue. Every entry has already been
 reviewed on its way into `chronology.json` (or comes from the EF blog or Ethlabs feeds, as on
 `/updates/`), and the copy around the entries is fixed.
@@ -217,7 +217,7 @@ reviewed on its way into `chronology.json` (or comes from the EF blog or Ethlabs
 - **Data:** `/api/updates.json` (every row of `/updates/`) and `/api/progress.json` (the steps on
   the `/roadmap/` bar), built with the site. An entry reaches subscribers only once it is live.
 - **Release:** `.github/workflows/newsletter.yml` runs `scripts/newsletter/release.ts` every Tuesday. It
-  sends at most one issue every 14 days, and none when nothing is new. It creates the campaign in
+  sends at most one issue every 7 days, and none when nothing is new. It creates the campaign in
   listmonk, sends a test copy to the reviewers and schedules the send 12 hours later. To stop an issue
   during the hold, unschedule it in listmonk (its entries go in the next issue) or delete it (the next
   weekly run makes it again).

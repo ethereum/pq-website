@@ -21,7 +21,7 @@ const challenge = `${LISTMONK_URL}/api/public/captcha/altcha`;
 {NEWSLETTER_ENABLED && (
   <form class:list={['nl', cls]} method="post" action={`${LISTMONK_URL}/subscription/form`} data-nl data-nl-captcha={NEWSLETTER_CAPTCHA || undefined} data-nl-script={NEWSLETTER_CAPTCHA ? `${LISTMONK_URL}/public/static/altcha.umd.js` : undefined} data-nl-challenge={NEWSLETTER_CAPTCHA ? challenge : undefined}>
     <label for={`nl-${id}`} class="pq-label nl-label">Updates by email</label>
-    <p class="nl-lede font-body text-small">Every two weeks: what changed, and where the plan stands.</p>
+    <p class="nl-lede font-body text-small">Every week: what changed, and where the plan stands.</p>
     <div class="nl-row">
       <input id={`nl-${id}`} class="nl-email pq-focus font-body text-small" type="email" name="email" required autocomplete="email" placeholder="you@example.org" />
       <button type="submit" class="pq-btn accent nl-btn">Subscribe</button>

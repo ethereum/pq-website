@@ -1,13 +1,13 @@
 // Builds the next update email and hands it to listmonk to send. Run by
 // .github/workflows/newsletter.yml once a week; it sends at most one issue every NEWSLETTER_EVERY_DAYS
-// (14), and only when there is something new. No one needs to approve it: every entry has already been
+// (7), and only when there is something new. No one needs to approve it: every entry has already been
 // reviewed on its way into the site, and the copy around the entries is fixed.
 //
 //   node scripts/newsletter/release.ts [--dry-run] [--force] [--from <url|dir>] [--out <dir>] [--today YYYY-MM-DD]
 //
 // --dry-run  build the issue and write it to --out (default newsletter-out/); change nothing in
 //            listmonk. Without listmonk credentials it treats every entry as unsent.
-// --force    ignore the 14-day spacing (the entries already sent are still left out).
+// --force    ignore the 7-day spacing (the entries already sent are still left out).
 // --from     where to read /api/updates.json and /api/progress.json: the live site (default
 //            SITE_URL, else https://pq.ethereum.org) or a local build (dist).
 //
@@ -15,10 +15,11 @@
 // 1. Reads the entries and the progress from the site, as deployed, so an email never carries an
 //    entry that is not on the site.
 // 2. Reads the earlier issues from listmonk (campaigns tagged pqai-updates). Stops if the last one was
-//    made less than 13 days ago, unless it was cancelled. An entry linked from an issue that was sent,
-//    is sending or is scheduled is never sent again.
+//    made less than 6 days ago, unless it was cancelled (a day's slack, so a run that starts late one
+//    week and on time the next still goes out). An entry linked from an issue that was sent, is
+//    sending or is scheduled is never sent again.
 // 3. Picks the entries that have taken place, are not in an earlier issue and are at most
-//    NEWSLETTER_LOOKBACK_DAYS (42) old. Stops if there are none.
+//    NEWSLETTER_LOOKBACK_DAYS (21) old. Stops if there are none.
 // 4. Checks the campaign template has no tracking (no TrackView, no TrackLink) and has an unsubscribe
 //    link. Stops if not.
 // 5. Creates the campaign, publishes it to listmonk's public archive, sends a test copy to
@@ -35,8 +36,8 @@
 //   NEWSLETTER_FROM          optional: "Name <address>"; listmonk's default otherwise
 //   NEWSLETTER_REVIEWERS     optional: comma-separated addresses for the test copy (must be listmonk subscribers; secret in CI)
 //   NEWSLETTER_HOLD_HOURS    12
-//   NEWSLETTER_EVERY_DAYS    14
-//   NEWSLETTER_LOOKBACK_DAYS 42
+//   NEWSLETTER_EVERY_DAYS    7
+//   NEWSLETTER_LOOKBACK_DAYS 21
 import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -95,8 +96,8 @@ async function main() {
   const today = args.today ?? new Date().toISOString().slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) throw new Error('--today must be YYYY-MM-DD');
   const from = args.from ?? env.SITE_URL ?? 'https://pq.ethereum.org';
-  const everyDays = num('NEWSLETTER_EVERY_DAYS', 14);
-  const lookbackDays = num('NEWSLETTER_LOOKBACK_DAYS', 42);
+  const everyDays = num('NEWSLETTER_EVERY_DAYS', 7);
+  const lookbackDays = num('NEWSLETTER_LOOKBACK_DAYS', 21);
   const holdHours = num('NEWSLETTER_HOLD_HOURS', 12);
 
   // 1. The site's data, as deployed.

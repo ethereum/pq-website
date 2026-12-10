@@ -1,7 +1,7 @@
 # The update emails (scripts/newsletter/release.ts): once a week, build the next issue from the live
 # site and hand it to listmonk, which sends it after a hold (NEWSLETTER_HOLD_HOURS, 12 by default).
-# The script sends at most one issue every 14 days, and none when nothing is new, so most weekly runs
-# end with "No issue". Nobody needs to approve an issue; to stop one during the hold, unschedule or
+# The script sends at most one issue every 7 days, and none when nothing is new (that run ends with
+# "No issue"). Nobody needs to approve an issue; to stop one during the hold, unschedule or
 # delete it in listmonk.
 #
 # Off until the repository variable NEWSLETTER_ENABLED is "true". Settings live in the
@@ -12,7 +12,7 @@
 #              NEWSLETTER_FROM, NEWSLETTER_HOLD_HOURS
 #
 # Run by hand from the Actions tab: "dry run" builds the issue and attaches it to the run without
-# touching listmonk; "force" skips the 14-day spacing.
+# touching listmonk; "force" skips the 7-day spacing (to send a second issue the same week).
 name: Update email
 on:
   schedule:
@@ -25,7 +25,7 @@ on:
         type: boolean
         default: true
       force:
-        description: Ignore the 14-day spacing
+        description: Ignore the 7-day spacing
         type: boolean
         default: false
 permissions:

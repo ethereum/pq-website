@@ -1,6 +1,6 @@
 ---
 // Hidden preview of the next update email, as built from this build's data: the HTML inside the
-// listmonk campaign template, and the plain-text version under it. Entries are those of the last 42
+// listmonk campaign template, and the plain-text version under it. Entries are those of the last 21
 // days, as the first issue would have them (scripts/newsletter/release.ts decides the real ones
 // against the issues already sent). noindex, linked from nowhere, left out of the sitemap
 // (astro.config.mjs), the offline cache and llms.txt.
@@ -16,8 +16,8 @@ const entries: Entry[] = (await allUpdates()).map((r) => ({
   id: r.id, category: r.cat, kind: CATS[r.cat], future: r.future, date: r.date, when: r.when,
   title: r.title, text: r.text, url: `${updatesUrl}#${r.id}`, sources: r.src,
 }));
-const picked = pick(entries, { today: BUILD_TODAY, sent: new Set(), lookbackDays: 42 });
-// With nothing in the last 42 days, show the five newest entries so there is something to look at.
+const picked = pick(entries, { today: BUILD_TODAY, sent: new Set(), lookbackDays: 21 });
+// With nothing in the last 21 days, show the five newest entries so there is something to look at.
 const shown = picked.length ? picked : entries.filter((e) => !e.future).slice(0, 5);
 const r = render({ date: BUILD_TODAY, entries: shown, progress: { url: new URL('/roadmap/', site).href, ...(await progress()) }, updatesUrl });
 ---
@@ -39,7 +39,7 @@ const r = render({ date: BUILD_TODAY, entries: shown, progress: { url: new URL('
   <dl>
     <dt>Subject</dt><dd>{r.subject}</dd>
     <dt>Preheader</dt><dd>{r.preheader}</dd>
-    <dt>Entries</dt><dd>{shown.length}{picked.length ? '' : ' (none in the last 42 days: the five newest shown)'}</dd>
+    <dt>Entries</dt><dd>{shown.length}{picked.length ? '' : ' (none in the last 21 days: the five newest shown)'}</dd>
   </dl>
   <iframe title="HTML version" srcdoc={preview(template, r)}></iframe>
   <h2>Plain text</h2>
