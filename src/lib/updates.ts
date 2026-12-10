@@ -1,29 +1,31 @@
-// The rows of /updates/, newest first: the record's entries (src/content/pqai/chronology.json) with,
-// at their dates, the posts read from a feed (src/lib/feeds.ts) that the record has no entry for
-// yet. Listed by UpdatesFeed.astro and served as /api/updates.json for the update emails
-// (scripts/newsletter/), so the page and the emails carry the same entries.
+// The rows of the updates feed, newest first: the record's entries (src/content/pqai/chronology.json)
+// and, at its date, each post read from a feed (src/lib/feeds.ts: the PQAI series on the EF blog,
+// Ethlabs' writings) that the record has no entry of its own for yet. /updates/ lists them all; the
+// homepage's "Latest" shows the newest three that have happened; /api/updates.json serves them all to
+// the update emails (scripts/newsletter/), so the page and the emails carry the same entries.
 import { pqai, fmtDate, type Chrono } from './pqai';
 import { feedPosts, type FeedPost } from './feeds';
 
+/** The feed's kinds, as named on a row. */
 export const CATS = { research: 'Research', announcements: 'Announcement', ecosystem: 'Ecosystem' } as const;
 
 export type UpdateRow = {
   /** The row's id on /updates/ (#rec-…). */
   id: string;
   cat: keyof typeof CATS;
-  /** A planned item, not yet taken place. */
+  /** Scheduled, not yet happened. */
   future: boolean;
   /** YYYY-MM-DD */
   date: string;
-  /** The date as shown ("19 Nov 2026"), or a planned item's label ("Jan 2027"). */
+  /** The date as shown: "19 Nov 2026", or a scheduled entry's own label ("Jan 2027"). */
   when: string;
   title: string;
   text: string;
   src: { label: string; href: string }[];
 };
 
-/** `entries` newest first, as the page lists them; `posts` from feedPosts(). */
-export async function updateRows(entries: Chrono[], posts: FeedPost[]): Promise<UpdateRow[]> {
+/** `entries` newest first; `posts` in any order. */
+export async function updateRows(entries: Chrono[], posts: FeedPost[] = []): Promise<UpdateRow[]> {
   const { R } = await pqai();
   // An entry's sources: each of its references, by its short name, then its calls' pages.
   const sources = (c: Chrono) => [

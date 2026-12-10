@@ -3,7 +3,6 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import HeroCard from '../components/pqai/HeroCard.astro';
 import UpdatesFeed from '../components/pqai/UpdatesFeed.astro';
-import HashField from '../components/pqai/HashField.astro';
 import Subscribe from '../components/pqai/Subscribe.astro';
 import { pqai, fmtDate } from '../lib/pqai';
 import { announcements } from '../lib/announcements';
@@ -22,7 +21,7 @@ const [day, month, year] = latest ? fmtDate(latest.date).split(' ') : [];
 ---
 
 <MissionLayout
-  title="Updates | Mission PQAI | pq.ethereum.org"
+  title="Updates | PQAI27 | pq.ethereum.org"
   description="What has happened in post-quantum Ethereum since 7 September 2026, entry by entry: announcements, research and ecosystem decisions."
   activeNav="updates"
 >
@@ -52,8 +51,7 @@ const [day, month, year] = latest ? fmtDate(latest.date).split(' ') : [];
   <section class="sec" id="next" aria-labelledby="h-next">
     <div class="wrap fade-in">
       <div class="cta-banner">
-        <HashField fill />
-        <h2 id="h-next" class="font-serif text-h2 mb-8">Find what this means for you</h2>
+        <h2 id="h-next" class="font-serif text-h2 mb-8">Find your next step</h2>
         <div class="up-cta">
           <a href="/for-you/" class="pq-btn lg accent">What to do</a>
           <a href="/roadmap/" class="pq-btn lg">The plan</a>

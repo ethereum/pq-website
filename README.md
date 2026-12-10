@@ -1,6 +1,6 @@
 # pq.ethereum.org
 
-Mission PQAI: Futureproof Ethereum. The website of the Ethereum Foundation's Post-Quantum team (formerly "Post-Quantum Ethereum"), covering post-quantum and AI-era Ethereum. Built with Astro and Tailwind CSS, and deployed on Netlify.
+PQAI27: Futureproof Ethereum. The website of the Ethereum Foundation's Post-Quantum team (formerly "Post-Quantum Ethereum"), covering post-quantum and AI-era Ethereum. Built with Astro and Tailwind CSS, and deployed on Netlify.
 
 **Live:** https://pq-website-designs.netlify.app
 
@@ -50,13 +50,13 @@ src/
 │   ├── ResourceItem     # Resource link row
 │   ├── BlogPostCard     # Blog listing card
 │   ├── Redirect         # Stub for a moved page (keeps the #fragment)
-│   └── pqai/            # Mission PQAI components: page header, hero timeline, why-now band,
+│   └── pqai/            # PQAI27 components: page header, hero timeline, why-now band,
 │                        # record, lane map, gates, dates, brief index and brief dialog (vanilla TS islands)
 ├── config/
 │   ├── site.ts          # "Last updated" date; NAV_GROUPS (menus, rows, descriptions, icons), FOR_YOU
 │   └── cambridge.ts     # Cambridge workshop settings
 ├── content/blog/        # Markdown blog posts (6 posts, currently hidden)
-├── content/pqai/        # Mission PQAI content as JSON collections (schemas in content.config.ts)
+├── content/pqai/        # PQAI27 content as JSON collections (schemas in content.config.ts)
 ├── content/explainers/  # Explainers in MDX (long ones split into _<slug>/ partials)
 ├── data/                # Static typed data (the 14 original FAQ answers, resource links, nav)
 ├── lib/                 # pqai.ts (collection loader), glyphs.ts (claim marks), saved.ts (saved briefs)
@@ -122,9 +122,9 @@ Old homepage anchors (`/#overview`, `/#layers`, `/#roadmap`, `/#resources`, `/#f
 these pages, as do `/#brief-<id>` and `/#gate-<id>`. `/record/` 301s to `/updates/`
 (netlify.toml), keeping the fragment.
 
-Deep links: `/library/#brief-<id>` opens a brief; `/roadmap/#gate-<id>` selects a gate.
+Deep links: `/library/#brief-<id>` opens a brief. (`/roadmap/#gate-<id>` selected a gate; the gates are off the plan page while they are reworked.)
 
-## Editing Mission PQAI content
+## Editing PQAI27 content
 
 All new content is JSON in `src/content/pqai/`, validated by the zod schemas in
 `src/content.config.ts`. Edit the data, not the components. The build fails if a brief, gate or
@@ -141,9 +141,9 @@ claim id doesn't exist.
   `posts.json` is the fallback used when the feed can't be read: list published posts only, each with
   a `title`, `date` (YYYY-MM-DD) and `url`; the build fails on a malformed entry. Set `PQAI_FEED=off` to build without the network.
 - **Gates:** `gates.json` and `ends.json`. Graph edges are computed from `deps`.
-- **Progress bar:** `progress.json`: how much of the bar on `/roadmap/` is filled (`fill`, 0 to 1, set
-  by hand and never shown as a number) and which `dates.json` entry is the next milestone (`next`). The
-  update emails draw the same bar.
+- **Progress bar:** the steps on `/roadmap/` (latest done, next milestone, what is expected after it,
+  target) are in `src/lib/progress.ts`; the next milestone and the target's date come from `dates.json`.
+  The update emails show the same steps.
 - **Research check date:** `research.json`. It stays as is until someone rechecks the research.
 - **"Last updated":** `src/config/site.ts`. Bump it on material content edits only.
 - **Original FAQ answers:** these stay in `src/data/faq.ts`, unchanged.
@@ -214,8 +214,8 @@ reviewed on its way into `chronology.json` (or comes from the EF blog or Ethlabs
 - **Sign-up:** `src/components/pqai/Subscribe.astro`, in the footer and on `/updates/`. It posts
   straight to listmonk's subscription form, then listmonk sends the reader to `/subscribed/`. Hidden
   until `NEWSLETTER_LIST_UUID` is set in Netlify; see `src/config/newsletter.ts` for the other settings.
-- **Data:** `/api/updates.json` (every row of `/updates/`) and `/api/progress.json` (the `/roadmap/`
-  bar), built with the site. An entry reaches subscribers only once it is live.
+- **Data:** `/api/updates.json` (every row of `/updates/`) and `/api/progress.json` (the steps on
+  the `/roadmap/` bar), built with the site. An entry reaches subscribers only once it is live.
 - **Release:** `.github/workflows/newsletter.yml` runs `scripts/newsletter/release.ts` every Tuesday. It
   sends at most one issue every 14 days, and none when nothing is new. It creates the campaign in
   listmonk, sends a test copy to the reviewers and schedules the send 12 hours later. To stop an issue

@@ -16,10 +16,14 @@ import { timeState } from '../lib/event-time';
 import { announcements } from '../lib/announcements';
 import { icon } from '../lib/icons';
 import { latestCall } from '../lib/forkcast-calls';
+import { upcomingCallRows } from '../lib/call-rows';
 
 const events = await ordered('events');
 // Upcoming and recurring only; past events are on /events/.
 const upcoming = events.filter((e) => e.data.state !== 'Held' && timeState(e.data, BUILD_NOW) === 'upcoming');
+// The next three calls, read from ethereum/pm's agenda issues as on the homepage
+// (src/lib/call-rows.ts). If the issues can't be read, the recurring calls above are shown instead.
+const nextCalls = await upcomingCallRows({ limit: 3 });
 const posts = await announcements();
 const { resources: briefs } = await pqai();
 // The playlists as cards: those from the resource links, then the Cambridge workshop recordings.
@@ -40,14 +44,14 @@ const [callDay, callMonth, callYear] = fmtDate(LATEST_CALL.date).split(' ');
 
 const sections = [
   { id: 'events', label: 'Events' },
-  { id: 'docs', label: 'Documents' },
+  { id: 'docs', label: 'Announcements and papers' },
   { id: 'videos', label: 'Videos' },
   ...(SHOW_COMMUNITY ? [{ id: 'community', label: 'Community' }] : []),
 ];
 ---
 
 <MissionLayout
-  title="Resources | Mission PQAI | pq.ethereum.org"
+  title="Resources | PQAI27 | pq.ethereum.org"
   description="Post-quantum Ethereum resources on one page: the public calls coming up, the official announcements, repositories and papers, and the recordings."
   activeNav="resources"
   sections={sections}
@@ -64,7 +68,7 @@ const sections = [
     <div class="wrap">
       <h2 id="h-events" class="font-serif text-h2 text-balance sp-head fade-in">Events</h2>
       <h3 class="pq-label mb-4 fade-in">Upcoming calls</h3>
-      <EventList entries={upcoming} next />
+      <EventList entries={nextCalls.length ? nextCalls : upcoming} next states={false} />
       <div class="rs-more fade-in">
         <a href="/events/" class="pq-link"><span>All events</span><Fragment set:html={go} /></a>
         <a href="/cambridge/" class="pq-link"><span>Cambridge workshop</span><Fragment set:html={go} /></a>
@@ -75,7 +79,7 @@ const sections = [
   <!-- DOCUMENTS: the official announcements, then the repositories and papers -->
   <section class="sec" id="docs" aria-labelledby="h-docs">
     <div class="wrap">
-      <h2 id="h-docs" class="font-serif text-h2 text-balance sp-head fade-in">Documents</h2>
+      <h2 id="h-docs" class="font-serif text-h2 text-balance sp-head fade-in">Announcements and papers</h2>
       {posts.length > 0 && (
         <div class="rs-group">
           <h3 class="pq-label mb-4 fade-in">Announcements</h3>
@@ -84,7 +88,7 @@ const sections = [
               <li class="border-b border-line fade-in">
                 <a href={p.url} target="_blank" rel="noopener" class="grid grid-cols-[40px_minmax(0,1fr)] md:grid-cols-[120px_minmax(0,1fr)_auto] gap-x-3 md:gap-x-4 gap-y-1 items-baseline py-4 no-underline group">
                   <span class="font-mono text-mono-label font-medium uppercase">{p.n !== null ? `#${p.n}` : 'PQAI'}</span>
-                  <span class="font-body text-body font-semibold group-hover:underline underline-offset-4">{p.title}<span aria-hidden="true"> &nearr;</span></span>
+                  <span class="font-body text-body font-semibold"><span class="link-draw">{p.title}</span><span aria-hidden="true"> &nearr;</span></span>
                   <span class="font-mono text-mono-label uppercase text-text-secondary col-start-2 md:col-start-auto">{fmtDate(p.date)}</span>
                 </a>
               </li>
@@ -130,6 +134,8 @@ const sections = [
      phone 16px body copy and a heading closer to its content. No rule above the footer: space alone. */
   #main-content:has(> #docs) { --sp-section: clamp(64px, 7vw, 96px); }
   @media (max-width: 639px) { #main-content:has(> #docs) { --sp-head: 40px; --fs-body: 16px; } }
+  /* On a phone a section has no space under it: the next one's space above it is enough. The last keeps its own, before the footer. */
+  @media (max-width: 767px) { #main-content:has(> #docs) > .sec:not(:last-of-type) { padding-bottom: 0; } }
   #main-content:has(> #docs) + hr { display: none; }
   /* The latest call's card in the header: as wide as its content, under the statement. */
   .rs-latest { width: fit-content; max-width: 100%; margin-top: 40px; }

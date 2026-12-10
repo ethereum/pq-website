@@ -1,16 +1,19 @@
 // One update email, built from the site's own data: /api/updates.json (the entries on /updates/)
-// and /api/progress.json (the bar on /roadmap/). Pure: no network, no files. Used by release.ts and by
-// the preview at /dev/newsletter/.
+// and /api/progress.json (the steps on the bar on /roadmap/). Pure: no network, no files. Used by
+// release.ts and by the preview at /dev/newsletter/.
 //
 // The body is the inside of the email only. The frame (page colour, width, footer with the
 // unsubscribe link) is the listmonk campaign template, campaign-template.html, which wraps it. Both
 // are Go templates in listmonk, so "{{" never reaches them from the data (see esc()).
 //
-// Email clients drop most CSS: every style is inline, the layout is tables, the progress bar is two
-// table cells (no image, so it shows with images off and loads nothing remote). Like the site, the
-// bar's fill is never given as a number. Links to this site carry Matomo campaign parameters
-// (mtm_*), so visits from an email are counted, cookieless, with the site's other visits; nothing
-// identifies the reader, and there is no tracking pixel and no redirect.
+// Email clients drop most CSS: every style is inline and the layout is tables. As on the site's
+// narrow layout, the bar stands upright beside the steps, filled up to "Today"; it is table cells
+// (no image, so it shows with images off and loads nothing remote). Links to this site carry Matomo
+// campaign parameters (mtm_*), so visits from an email are counted, cookieless, with the site's
+// other visits; nothing identifies the reader, and there is no tracking pixel and no redirect.
+//
+// The copy is in plain words ("Post-quantum Ethereum update"), not the mission's name: readers
+// search for the former, and the subject line is the first thing they see.
 
 export type Entry = {
   id: string;
@@ -26,12 +29,18 @@ export type Entry = {
   sources: { label: string; href: string }[];
 };
 
+export type Step = { when: string; label: string };
+
+/** Where the plan stands, in order (src/lib/progress.ts). */
 export type Progress = {
+  /** https://pq.ethereum.org/roadmap/ */
   url: string;
-  fill: number;
-  forks: { name: string; layer: string; milestones: string[] }[];
-  next: { label: string; when: string };
-  target: { when: string };
+  /** The latest thing done. */
+  done: Step;
+  next: Step;
+  /** Expected after the next milestone, before the target. */
+  ahead: Step[];
+  target: Step;
 };
 
 export type Issue = {
@@ -67,11 +76,14 @@ export const esc = (s: string) =>
 /** Plain text, with "{{" broken up for the same reason. */
 const plain = (s: string) => s.replace(/\{\{/g, '{ {').replace(/\}\}/g, '} }');
 
-/** 2026-11-19 -> 19 Nov 2026 */
-export function fmtDate(iso: string) {
+/** 2026-11-19 -> 19 Nov 2026 (or 19 Nov, without the year) */
+export function fmtDate(iso: string, year = true) {
   const [y, m, d] = iso.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
 }
+
+/** The issue's name: in the subject, and over the body. */
+const NAME = 'Post-quantum Ethereum update';
 
 /** A link to this site, with the issue's Matomo campaign parameters. Other sites' links are left alone. */
 export function tagged(url: string, site: string, issue: string, content: string) {
@@ -84,16 +96,12 @@ export function tagged(url: string, site: string, issue: string, content: string
   return u.href;
 }
 
-/** The entry the subject is named for: the newest announcement, or else the newest entry. */
-const lead = (entries: Entry[]) => entries.find((e) => e.category === 'announcements') ?? entries[0];
+/** The entry the preheader leads with: the newest announcement, or else the newest entry. Without the
+ *  series' number ("PQAI #2: "), which means nothing in an inbox. */
+const lead = (entries: Entry[]) => (entries.find((e) => e.category === 'announcements') ?? entries[0]).title.replace(/^PQAI\s*#\d+:\s*/, '');
 
-export function subject(issue: Issue) {
-  const n = issue.entries.length;
-  const first = lead(issue.entries);
-  // "PQAI #2: …" already names the mission; other titles get it in front.
-  const name = /^PQAI\b/.test(first.title) ? first.title : `Mission PQAI: ${first.title}`;
-  return n > 1 ? `${name} + ${n - 1} more` : name;
-}
+/** "Post-quantum Ethereum update, 10 Dec" */
+export const subject = (issue: Issue) => `${NAME}, ${fmtDate(issue.date, false)}`;
 
 const count = (n: number) => (n === 1 ? '1 update' : `${n} updates`);
 
@@ -103,21 +111,35 @@ export function render(issue: Issue): Rendered {
   const site = updatesUrl;
   const oldest = entries[entries.length - 1].date;
   const intro = `${count(entries.length)} on post-quantum Ethereum since ${fmtDate(oldest)}.`;
-  const preheader = `${intro} Next milestone: ${p.next.label}, ${p.next.when}.`;
+  const n = entries.length;
+  const preheader = `${lead(entries)}${n > 1 ? ` + ${n - 1} more` : ''}. Next milestone: ${p.next.label}, ${p.next.when}.`;
   const allUrl = tagged(updatesUrl, site, date, 'all-updates');
   const planUrl = tagged(p.url, site, date, 'plan');
-  const fill = Math.min(1, Math.max(0, p.fill));
-  const pct = Math.round(fill * 100);
-  const forks = p.forks.map((f) => `${f.name} (${f.layer})`).join(', ');
 
   const label = (t: string, color = C.quiet) =>
     `<p style="margin:0 0 12px;font-family:${MONO};font-size:11px;line-height:16px;letter-spacing:0.12em;text-transform:uppercase;color:${color};">${esc(t)}</p>`;
-  const cell = (w: string, bg: string) =>
-    `<td width="${w}" height="10" style="height:10px;background:${bg};font-size:0;line-height:0;">&nbsp;</td>`;
-  const bar = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>${[
-    pct > 0 ? cell(`${pct}%`, C.accent) : '',
-    pct < 100 ? cell(`${100 - pct}%`, C.track) : '',
-  ].join('')}</tr></table>`;
+  // The bar: upright, a stretch beside each step, in the accent for what is done and in the track's
+  // colour for what is not; beside "Today", half and half. Then a gap, then the step.
+  const BAR = 'width:8px;font-size:0;line-height:0;';
+  const gap = '<td width="16" style="width:16px;font-size:0;line-height:0;">&nbsp;</td>';
+  const step = (s: Step, bg: string, o: { done?: boolean; target?: boolean } = {}) => `
+      <tr><td width="8" style="${BAR}background:${bg};">&nbsp;</td>${gap}<td style="padding:8px 0;">
+        <p style="margin:0 0 2px;font-family:${MONO};font-size:11px;line-height:16px;letter-spacing:0.12em;text-transform:uppercase;color:${o.target ? C.accent : C.quiet};">${o.target ? 'Target: ' : ''}${esc(s.when)}</p>
+        <p style="margin:0;font-family:${SANS};font-size:16px;line-height:22px;font-weight:bold;color:${o.done ? C.quiet : C.ink};">${esc(s.label)}</p>
+      </td></tr>`;
+  const today = `
+      <tr><td width="8" style="${BAR}"><table role="presentation" width="8" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+        <tr><td height="14" style="height:14px;width:8px;background:${C.accent};font-size:0;line-height:0;">&nbsp;</td></tr>
+        <tr><td height="14" style="height:14px;width:8px;background:${C.track};font-size:0;line-height:0;">&nbsp;</td></tr>
+      </table></td>${gap}<td style="padding:0;font-family:${MONO};font-size:11px;line-height:28px;letter-spacing:0.12em;text-transform:uppercase;color:${C.accent};">Today</td></tr>`;
+  const steps = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">${[
+    step(p.done, C.accent, { done: true }),
+    today,
+    step(p.next, C.track),
+    ...p.ahead.map((a) => step(a, C.track)),
+    step(p.target, C.track, { target: true }),
+  ].join('')}
+    </table>`;
 
   const entryHtml = (e: Entry) => `
           <tr><td style="padding:20px 0;border-top:1px solid ${C.line};">
@@ -129,18 +151,14 @@ export function render(issue: Issue): Rendered {
   const html = `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#ffffff;">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
   <tr><td style="padding:0 0 28px;">
-    ${label(`Mission PQAI · ${fmtDate(date)}`, C.accent)}
+    ${label(`Update · ${fmtDate(date)}`, C.accent)}
     <h1 style="margin:0 0 12px;font-family:${SERIF};font-size:30px;line-height:36px;font-weight:normal;color:${C.ink};">What changed</h1>
     <p style="margin:0;font-family:${SANS};font-size:16px;line-height:24px;color:${C.quiet};">${esc(intro)}</p>
   </td></tr>
   <tr><td style="padding:24px;border:1px solid ${C.line};">
     ${label('Where the plan stands')}
-    ${bar}
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin-top:16px;"><tr>
-      <td valign="top" style="padding:0 12px 0 0;font-family:${SANS};font-size:14px;line-height:21px;color:${C.quiet};">Next milestone<br /><span style="font-family:${SERIF};font-size:18px;line-height:24px;color:${C.ink};">${esc(p.next.label)}, ${esc(p.next.when)}</span></td>
-      <td valign="top" align="right" style="padding:0;font-family:${SANS};font-size:14px;line-height:21px;color:${C.quiet};">Target<br /><span style="font-family:${SERIF};font-size:18px;line-height:24px;color:${C.ink};white-space:nowrap;">${esc(p.target.when)}</span></td>
-    </tr></table>
-    <p style="margin:16px 0 0;font-family:${SANS};font-size:14px;line-height:21px;color:${C.quiet};">Forks to come, in order: ${esc(forks)}. None has a date yet. <a href="${esc(planUrl)}" style="color:${C.accent};">See the plan</a></p>
+    ${steps}
+    <p style="margin:12px 0 0;font-family:${SANS};font-size:14px;line-height:21px;color:${C.quiet};">In order; nothing after today has a set place in time. <a href="${esc(planUrl)}" style="color:${C.accent};">See the plan</a></p>
   </td></tr>
   <tr><td style="padding:28px 0 0;">
     ${label('Updates')}
@@ -156,14 +174,16 @@ export function render(issue: Issue): Rendered {
 
   const rule = '-'.repeat(48);
   const text = [
-    `MISSION PQAI, ${fmtDate(date).toUpperCase()}`,
+    `${NAME.toUpperCase()}, ${fmtDate(date).toUpperCase()}`,
     '',
     plain(intro),
     '',
     'WHERE THE PLAN STANDS',
-    `Next milestone: ${plain(p.next.label)}, ${plain(p.next.when)}`,
-    `Target: ${plain(p.target.when)}`,
-    `Forks to come, in order: ${plain(forks)}. None has a date yet.`,
+    `Done, ${plain(p.done.when)}: ${plain(p.done.label)}`,
+    'Today',
+    `Next, ${plain(p.next.when)}: ${plain(p.next.label)}`,
+    ...p.ahead.map((a) => `Then, ${plain(a.when)}: ${plain(a.label)}`),
+    `Target, ${plain(p.target.when)}: ${plain(p.target.label)}`,
     `See the plan: ${planUrl}`,
     '',
     'UPDATES',

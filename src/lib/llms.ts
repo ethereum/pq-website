@@ -35,7 +35,7 @@ async function pages() {
   const sum = await pageSummaries();
   const abs = (h: string) => (h.startsWith('http') ? h : `${SITE}${h}`);
   const out = [
-    `- [Home](${SITE}/): Mission PQAI in brief: Ethereum is safe today and the target is H1 2027, whether you need to do anything, where each layer stands, why now, we've done this before, latest decisions`,
+    `- [Home](${SITE}/): PQAI27 in brief: Ethereum is safe today and the target is H1 2027, whether you need to do anything, where each layer stands, why now, we've done this before, latest decisions`,
     `- [${FOR_YOU.label}](${SITE}${FOR_YOU.href}): What the transition means for ETH holders, app and wallet developers, rollups, tooling providers, node operators, stakers, staking pools, client developers, DAOs, custodians, researchers, auditors and the public`,
   ];
   for (const g of NAV_GROUPS) {
@@ -86,7 +86,7 @@ const WORKSHOP = `- Location: Cambridge, UK
 
 export async function llmsShort() {
   const forks = await ordered('forks');
-  return `# Mission PQAI: Futureproof Ethereum
+  return `# PQAI27: Futureproof Ethereum
 
 > ${TAGLINE}
 
@@ -126,7 +126,7 @@ ${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).jo
 ## Protocol layers
 
 ### Execution Layer
-Enabling quantum-safe authentication through account abstraction and a vector math precompile. Gradual, opt-in migration without a flag day.
+Frame transactions (EIP-8141, scheduled for Hegotá) let accounts set their own validation rules and leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: stateless, hash-based over Keccak-256, with 7,740-byte signatures, carried in proof frames so they can later be aggregated (EIP-8288). The parameter set and the route for retiring existing ECDSA keys are still open.
 
 ### Consensus Layer
 Replacing BLS with hash-based signatures (leanXMSS). SNARK-based aggregation via leanVM to restore scalability lost without BLS native aggregation.
@@ -167,7 +167,7 @@ export async function llmsFull() {
   const locks = Object.fromEntries((await ordered('locks')).map((l) => [l.id, l.data]));
   const code = locks.code;
   const overview = OVERVIEW.map((p) => (typeof p === 'string' ? p : ai)).join('\n\n');
-  return `# Mission PQAI: Futureproof Ethereum, full content
+  return `# PQAI27: Futureproof Ethereum, full content
 
 > ${TAGLINE}
 > Website: https://pq.ethereum.org

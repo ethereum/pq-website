@@ -8,6 +8,7 @@
 // A post read from a feed (`posts`: the PQAI series on the EF blog, Ethlabs' writings) that the
 // record has no entry for yet is listed too, at its date: its title, its lines from the feed, and a link to it.
 // Once the record has its own entry for the post, that entry is shown in its place.
+// The rows are built in src/lib/updates.ts, which the homepage's "Latest" reads too.
 import DlDate from './DlDate.astro';
 import type { Chrono } from '../../lib/pqai';
 import { icon } from '../../lib/icons';
@@ -17,8 +18,6 @@ interface Props { entries: Chrono[]; posts?: FeedPost[] }
 const { entries, posts = [] } = Astro.props;
 const PAGE_SIZE = 10;
 const FILTERS = [['all', 'All updates'], ['research', 'Research'], ['announcements', 'Announcements'], ['ecosystem', 'Ecosystem']];
-// The rows, with the feeds' posts merged in at their dates (src/lib/updates.ts; the update emails
-// read the same rows from /api/updates.json).
 const rows = await updateRows(entries, posts);
 ---
 <div class="uf fade-in" data-feed data-page-size={PAGE_SIZE}>

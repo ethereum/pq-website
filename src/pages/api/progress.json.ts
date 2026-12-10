@@ -1,6 +1,6 @@
-// /api/progress.json: progress towards the target, as the bar on /roadmap/ shows it (src/lib/progress.ts):
-// how much is filled (0 to 1, set by hand and never shown as a number), the forks still to come, the
-// next milestone and the target. Built with the site; the update emails draw their bar from it.
+// /api/progress.json: where the plan stands, as the bar on /roadmap/ shows it (src/lib/progress.ts):
+// the latest thing done, the next milestone, what is expected after it, and the target. Built with
+// the site; the update emails draw their bar from it.
 import type { APIRoute } from 'astro';
 import { progress } from '../../lib/progress';
 import { BUILD_TODAY } from '../../lib/pqai';

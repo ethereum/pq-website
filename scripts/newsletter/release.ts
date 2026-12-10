@@ -152,7 +152,7 @@ async function main() {
   const sendAt = new Date(Date.now() + holdHours * 3_600_000);
   sendAt.setUTCSeconds(0, 0);
   const campaign: Record<string, unknown> = {
-    name: `Mission PQAI updates, ${today}`,
+    name: `Post-quantum Ethereum update, ${today}`,
     subject: r.subject,
     lists: [listId],
     type: 'regular',

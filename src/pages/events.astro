@@ -10,11 +10,30 @@ import SectionBar from '../components/SectionBar.astro';
 import EventList from '../components/pqai/EventList.astro';
 import { ordered, BUILD_NOW } from '../lib/pqai';
 import { timeState } from '../lib/event-time';
+import { upcomingCallRows, heldCallRows } from '../lib/call-rows';
 
 const events = await ordered('events');
 const gone = (e: (typeof events)[number]) => e.data.state === 'Held' || timeState(e.data, BUILD_NOW) !== 'upcoming';
-const upcoming = events.filter((e) => !gone(e));
-const past = events.filter(gone);
+// Upcoming: every call in the next month, from the agenda issues (src/lib/call-rows.ts); the calls
+// set by hand only when those can't be read.
+const calls = await upcomingCallRows({ days: 31 });
+const upcoming = calls.length ? calls : events.filter((e) => !gone(e));
+// Past: the events set by hand and every post-quantum call held, from Forkcast, newest first (on
+// one day, in the order they are given). Only the date is shown beside each: no state.
+// A call set by hand that Forkcast also has ("PQTS breakout #19") is shown once, as Forkcast's.
+// Ten are shown, and ten more with each "Show more".
+const PAGE = 10;
+const held = await heldCallRows(Infinity);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dateOf = (e: (typeof events)[number]) => {
+  if (e.data.start) return e.data.start.slice(0, 10);
+  const m = e.data.when.match(/(\d{1,2})(?:[–-]\d{1,2})? ([A-Z][a-z]{2}) (\d{4})/);
+  return m ? `${m[3]}-${String(MONTHS.indexOf(m[2]) + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';
+};
+const keyOf = (title: string) => { const m = title.match(/^([A-Za-z-]+) breakout #(\d+)/i); return m ? `${m[1].replace(/-/g, '').toLowerCase()}-${Number(m[2])}` : ''; };
+const heldKeys = new Set(held.map((h) => h.key));
+const past = [...events.filter(gone).filter((e) => !heldKeys.has(keyOf(e.data.title))).map((e) => ({ date: dateOf(e), data: e.data })), ...held]
+  .sort((a, b) => b.date.localeCompare(a.date));
 const sections = [
   { id: 'calls', label: 'Upcoming calls' },
   { id: 'past', label: 'Past events' },
@@ -22,7 +41,7 @@ const sections = [
 ---
 
 <MissionLayout
-  title="Events | Mission PQAI | pq.ethereum.org"
+  title="Events | PQAI27 | pq.ethereum.org"
   description="Post-quantum Ethereum events and public calls: the Cambridge research workshop, the Devcon keynote and the recurring breakouts."
   activeNav="events"
   sections={sections}
@@ -34,14 +53,42 @@ const sections = [
   <section class="sec" id="calls" aria-labelledby="h-calls" data-page="plain">
     <div class="wrap">
       <h2 id="h-calls" class="font-serif text-h2 text-balance sp-head fade-in">Upcoming calls</h2>
-      <EventList entries={upcoming} next />
+      <EventList entries={upcoming} next states={false} />
     </div>
   </section>
 
   <section class="sec" id="past" aria-labelledby="h-past">
     <div class="wrap">
       <h2 id="h-past" class="font-serif text-h2 text-balance sp-head fade-in">Past events</h2>
-      <EventList entries={past} />
+      <div class="ev-more" data-more={PAGE}>
+        <EventList entries={past} states={false} />
+        <button class="pq-btn mt-6" type="button" data-more-btn hidden>Show more</button>
+      </div>
     </div>
   </section>
 </MissionLayout>
+
+<!-- Global: the rows are EventList's. Before the script has run, only the first ten are shown. -->
+<style is:global>
+  .js .ev-more:not(.ready) .dl-row:nth-child(n + 11), .ev-more .dl-row[hidden] { display: none; }
+</style>
+
+<script>
+  // Past events: ten at first, ten more with each "Show more"; the button goes when all are shown.
+  const box = document.querySelector<HTMLElement>('.ev-more');
+  const btn = box?.querySelector<HTMLButtonElement>('[data-more-btn]');
+  if (box && btn) {
+    const page = Number(box.dataset.more) || 10;
+    const rows = [...box.querySelectorAll<HTMLElement>('.dl-row')];
+    let shown = page;
+    const apply = () => { rows.forEach((r, i) => (r.hidden = i >= shown)); btn.hidden = shown >= rows.length; };
+    btn.addEventListener('click', () => {
+      const first = rows[shown];
+      shown += page;
+      apply();
+      first?.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+    });
+    apply();
+    box.classList.add('ready');
+  }
+</script>
