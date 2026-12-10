@@ -1,0 +1,39 @@
+name: Feature or content request
+description: Suggest a new brief, resource, page or site feature.
+title: "[Request] <short summary>"
+labels:
+  - enhancement
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of request
+      options:
+        - A new brief or resource for the library
+        - New or expanded content on a page
+        - A site feature
+        - Design
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like to see
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Who it helps, and how
+  - type: textarea
+    id: references
+    attributes:
+      label: Sources and references
+      description: For a brief or resource, link the specification, repository, paper or post.
+  - type: checkboxes
+    id: work-on
+    attributes:
+      label: Would you like to work on this?
+      options:
+        - label: "Yes"

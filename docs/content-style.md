@@ -90,21 +90,21 @@ One scale for the whole site. Each token is a CSS custom property in `src/styles
 to 1440px wide. Use a token, never a hard-coded size: in markup, in component styles and in figure
 readouts.
 
-Playfair Display is set bold (700) wherever it is used; the two wordmarks (the homepage's name band
-and the footer's sign-off) stay at regular weight.
+Two typefaces, each one variable file in `public/fonts/`: Figtree for headings and running text, and
+JetBrains Mono for labels. Figtree is set black (900) for headings, titles and large numerals.
 
 | Token | Font | Size | Line height | Use |
 | --- | --- | --- | --- | --- |
-| hero | Playfair Display | 30px → 88px | 1.05 | The home hero headline only: one sentence, balanced over two or three lines |
-| display | Playfair Display | 52px → 88px | 1.0 | Large numerals |
-| h1 | Playfair Display | 40px → 64px | 1.1 | Page titles |
-| h2 | Playfair Display | 32px → 48px | 1.15 | Section headings |
-| h3 | Playfair Display | 24px → 28px | 1.25 | Card, layer and role headlines |
-| lead | Instrument Sans | 20px → 22px | 1.5 | Leads and statements |
-| body | Instrument Sans | 18px | 1.65 | Running text |
-| small | Instrument Sans | 16px | 1.5 | Timeline labels, list and table text, notes, footer descriptions |
-| mono-data | IBM Plex Mono | 13px | 1.5 | Dates, chips, repository names (tabular numbers) |
-| mono-label | IBM Plex Mono | 12px | 1.5 | Uppercase, letter-spacing 0.1em: nav, section labels, table headers, status marks, buttons, figure readouts |
+| hero | Figtree Black (900) | 30px → 88px | 1.05 | The home hero headline only: one sentence, balanced over two or three lines |
+| display | Figtree Black (900) | 52px → 88px | 1.0 | Large numerals |
+| h1 | Figtree Black (900) | 40px → 64px | 1.1 | Page titles |
+| h2 | Figtree Black (900) | 32px → 48px | 1.15 | Section headings |
+| h3 | Figtree Black (900) | 24px → 28px | 1.25 | Card, layer and role headlines |
+| lead | Figtree | 20px → 22px | 1.5 | Leads and statements |
+| body | Figtree | 18px | 1.65 | Running text |
+| small | Figtree | 16px | 1.5 | Timeline labels, list and table text, notes, footer descriptions |
+| mono-data | JetBrains Mono | 13px | 1.5 | Dates, chips, repository names (tabular numbers) |
+| mono-label | JetBrains Mono | 12px | 1.5 | Uppercase, letter-spacing 0.1em: nav, section labels, table headers, status marks, buttons, figure readouts |
 
 Floor: no text below 12px anywhere. A test scans every page at 390, 1024
 and 1440 and fails on visible text below it (text inside SVG drawings and visually hidden

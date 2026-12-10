@@ -1,0 +1,43 @@
+# AGENTS.md: pq.ethereum.org
+
+The website of the Ethereum Foundation's Post-Quantum team: a static Astro 5 site (vanilla TypeScript
+islands, Tailwind 3, MDX explainers) deployed on Netlify, with a few edge functions. Scripts are in
+`package.json`; the project structure and how each part works are in `README.md`. This file holds the
+conventions you can't see from the code.
+
+## Content
+
+- Content is data. Briefs, the record, dates, events, roles and gates are JSON in `src/content/pqai/`,
+  validated by `src/content.config.ts`. Edit the data, not the components. An unknown brief, gate or
+  claim id fails the build.
+- Every factual change needs a primary source. Never add a date, number, decision or attribution from
+  memory.
+- All reader-facing copy follows `docs/content-style.md`. No em dashes, sentence-case headings,
+  day-first dates. `npm run lint:copy` checks what a script can check; it reads `dist/`, so build first.
+- Protected text is never edited directly: the 14 original FAQ answers (`src/data/faq.ts`), the FAQ
+  disclaimer, the original Overview and Protocol layers text, `/cambridge/` and the explainer drafts.
+  Write suggestions in `content-review/suggestions.md`. The list is in `scripts/copy-protected.mjs`.
+- Leave `LAST_UPDATED` in `src/config/site.ts` alone unless asked: it marks material content edits.
+- `llms.txt`, `llms-full.txt` and the Markdown twins of the pages are built from the page sources
+  (`src/lib/llms.ts`, `src/lib/page-md.ts`). A new page needs its Markdown twin.
+
+## Code
+
+- No client-side framework. Interactivity is vanilla TypeScript in Astro `<script>` blocks.
+- Use the tokens: colors and type sizes are CSS custom properties in `src/styles/global.css`, mapped in
+  `tailwind.config.mjs`. No hard-coded sizes or colors. There is one theme.
+- Navigation, the footer's sitemap and the llms files all read `src/config/site.ts`. Add a page there.
+- The explainers build only with `EXPLAINERS_ENABLED=true`. Code that links to `/learn/` must work
+  with the flag off (`src/config/explainers.ts`).
+- Edge functions live in `netlify/edge-functions/`, with their logic and tests in `netlify/lib/`. They
+  read environment variables through `Netlify.env`. No secret belongs in the repository.
+
+## Checks
+
+```bash
+npm run check                           # astro check
+npm run build && npm run lint:copy      # build, then the copy lint
+npm run test:edge                       # tests for netlify/lib
+```
+
+Set `PQAI_FEED=off` to build without the network.
