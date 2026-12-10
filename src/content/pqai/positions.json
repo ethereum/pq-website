@@ -46,5 +46,18 @@
     "also": [
       "pqai0"
     ]
+  },
+  {
+    "id": "pos-5",
+    "order": 5,
+    "who": "Ethlabs (Caspar, Francesco and Barnabé)",
+    "when": "10 Dec",
+    "head": "Commit to PQ Orbit now",
+    "text": "Ship the first post-quantum consensus without waiting for leanVM: 7K validators with the largest balances and 1K uniformly sampled validators attest each epoch (numbers not final). The real question is whether the choice between PQ Gasper and PQ Orbit should depend on leanVM's readiness; PQ Orbit gets Ethereum prepared even if leanVM is not ready in time.",
+    "ref": "pq-orbit",
+    "also": [
+      "eip8530",
+      "pqcl8"
+    ]
   }
 ]

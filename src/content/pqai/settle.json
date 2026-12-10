@@ -2,5 +2,6 @@
   { "id": "s1", "order": 0, "gate": "g2", "text": "Consensus benchmarks on representative hardware, with execution running alongside" },
   { "id": "s2", "order": 1, "gate": "g6", "text": "A measured hardening cost for each feature that rides with the PQ work" },
   { "id": "s3", "order": 2, "gate": "g6", "text": "Final Hegotá scope on 17 December, now that FOCIL has been removed (10 December)" },
-  { "id": "s4", "order": 3, "gate": "g1", "text": "Aggregation results from a geographically distributed devnet" }
+  { "id": "s4", "order": 3, "gate": "g1", "text": "Aggregation results from a geographically distributed devnet" },
+  { "id": "s5", "order": 4, "gate": "g2", "text": "Whether leanVM will be ready in time, which decides between PQ Gasper (EIP-8530) and PQ Orbit for the first post-quantum consensus" }
 ]

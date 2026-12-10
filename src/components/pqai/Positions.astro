@@ -4,7 +4,9 @@
 import BriefChip from './BriefChip.astro';
 import { pqai, ordered } from '../../lib/pqai';
 const { R } = await pqai();
-const positions = (await ordered('positions')).sort((a, b) => parseInt(a.data.when) - parseInt(b.data.when));
+// By date: day and month ("9 Nov", "10 Dec"), all in 2026.
+const when = (w: string) => Date.parse(`${w} 2026`);
+const positions = (await ordered('positions')).sort((a, b) => when(a.data.when) - when(b.data.when));
 ---
 <ol class="list-none border-t border-text">
   {positions.map((p) => {

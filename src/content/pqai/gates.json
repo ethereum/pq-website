@@ -18,11 +18,14 @@
     "n": 2,
     "track": "consensus",
     "title": "Choose the consensus path",
-    "show": "Compare post-quantum (PQ) Gasper and PQ decoupled consensus on latency, bandwidth, non-finality behavior, migration complexity and validator hardware.",
+    "show": "Choose the first post-quantum consensus between PQ Gasper (EIP-8530), which aggregates with leanVM, and PQ Orbit, which does without it. The real question is whether the choice should depend on leanVM's readiness; PQ Orbit gets Ethereum prepared even if leanVM is not ready in time. Also weigh latency, bandwidth, non-finality behaviour, economic security, migration complexity and validator hardware. PQ decoupled consensus follows later as the long-term design.",
     "deps": [
       "g1"
     ],
     "refs": [
+      "eip8530",
+      "pq-orbit",
+      "pqcl8",
       "pqcl1",
       "pqcl2",
       "acdc191"

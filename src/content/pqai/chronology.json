@@ -313,7 +313,7 @@
     "label": "8 Dec",
     "claim": "session",
     "title": "A first PQ-EL call, and a faster consensus path",
-    "text": "The first post-quantum execution-layer breakout picks SETSELFDELEGATE over SETCODEFROM as the candidate migration path and moves to a cross-layer devnet, hegota-devnet-0. PQ-CL #8 launches pq-devnet-2 and hears FastPath, a proposal to ship the first post-quantum fork without leanVM aggregation.",
+    "text": "The first post-quantum execution-layer breakout picks SETSELFDELEGATE over SETCODEFROM as the candidate migration path and moves to a cross-layer devnet, hegota-devnet-0. PQ-CL #8 launches pq-devnet-2 and hears FastPath (now PQ Orbit), a proposal to ship the first post-quantum fork without leanVM aggregation.",
     "refs": [
       "pqel1",
       "pqcl8"

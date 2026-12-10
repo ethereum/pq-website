@@ -91,8 +91,10 @@ No fork has a date. Source: PQAI #0 on the EF blog (https://blog.ethereum.org/20
 
 ## Key projects
 
-- **leanVM**: The minimal zkVM for aggregating post-quantum signatures
-- **EthLib**: Ethereum's consensus, execution and cryptographic primitives, formally specified in Lean 4 as one shared library. Passes the consensus-specs and execution-specs test suites. Replaces leanSpec, which is no longer used
+- **leanVM**: The minimal zkVM for aggregating post-quantum signatures, for consensus (leanXMSS) and execution (leanSPHINCS)
+- **EthLib**: a formally verified Lean 4 version of Ethereum's consensus, execution and cryptographic primitives, converted from the consensus-specs and execution-specs with the help of AI. The specifications, written and hardened by protocol experts, are the source, and getting the consensus-specs production-ready is the bottleneck. Passes the consensus-specs and execution-specs test suites. Replaces leanSpec, which is no longer used
+- **EIP-8530 (PQ Gasper)**: replaces BLS with XMSS in the consensus layer, aggregated in STARK proofs (leanVM); validators that have not registered through EIP-8483 are exited at the fork
+- **PQ Orbit** (first presented as FastPath): proposed path to post-quantum consensus without leanVM: 7K validators with the largest balances and 1K uniformly sampled validators attest each epoch (numbers not final)
 - **EIP-8051**: ML-DSA (Dilithium) precompile for execution layer
 - **EIP-8052**: Falcon precompile for execution layer
 

@@ -147,7 +147,7 @@ const map = defineCollection({
     declined: z.array(z.string()),
     gates: z.array(z.string()),
     fork: z
-      .object({ open: z.array(z.string()), dead: z.string(), dead_when: z.string(), ref: z.string() })
+      .object({ open: z.array(z.string()), then: z.string().optional(), dead: z.string(), dead_when: z.string(), ref: z.string() })
       .optional(),
   }),
 });

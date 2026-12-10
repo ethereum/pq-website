@@ -24,7 +24,8 @@
       "pqts18",
       "framesdebate",
       "google-ef",
-      "ethlib"
+      "ethlib",
+      "leanvm"
     ],
     "declined": [
       "eip7932",
@@ -56,10 +57,12 @@
       "eip8365"
     ],
     "draft": [
+      "eip8530",
       "eip8292",
       "shadow"
     ],
     "proto": [
+      "pq-orbit",
       "leanvm",
       "ethlib",
       "hashpaper",
@@ -75,9 +78,10 @@
     ],
     "fork": {
       "open": [
-        "PQ Gasper",
-        "PQ decoupled consensus"
+        "PQ Gasper (EIP-8530)",
+        "PQ Orbit"
       ],
+      "then": "Then PQ decoupled consensus, the long-term design",
       "dead": "BLS-only decoupled consensus",
       "dead_when": "Abandoned at ACDC #191, 12 Nov",
       "ref": "acdc191"

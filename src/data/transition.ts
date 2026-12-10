@@ -35,8 +35,9 @@ export const LAYERS = {
     status: 'The consensus design is still under discussion.',
     links: [
       { id: 'eip8483', label: 'Registering validator keys (EIP-8483)' },
+      { id: 'eip8530', label: 'PQ Gasper, with leanVM (EIP-8530)' },
+      { id: 'pq-orbit', label: 'PQ Orbit, launching without leanVM' },
       { id: 'leanvm', label: 'leanVM' },
-      { id: 'pqcl8', label: 'Launching without leanVM (PQ-CL #8)' },
     ],
     roadmap: 'Roadmap: leanXMSS registrations (H*) → leanXMSS attestations (I*) → PQAI L1 (J*)',
   },

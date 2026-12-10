@@ -12,8 +12,8 @@
     "id": "stands",
     "order": 1,
     "heading": "Where it stands",
-    "statement": "The first post-quantum pieces are entering fork scope. Two consensus paths are being developed in parallel.",
-    "text": "As of 10 December 2026, Frame transactions and validator post-quantum (PQ) key registration (EIP-8483) are scheduled for Hegotá. Key registration is for validators and builders, not user wallets. Inclusion lists (FOCIL) were removed from Hegotá on 10 December. Final scope is due on 17 December. Two consensus paths are being developed in parallel, and the signature parameters are being frozen.",
+    "statement": "The first post-quantum pieces are entering fork scope. The first post-quantum consensus is being chosen.",
+    "text": "As of 10 December 2026, Frame transactions and validator post-quantum (PQ) key registration (EIP-8483) are scheduled for Hegotá. Key registration is for validators and builders, not user wallets. Inclusion lists (FOCIL) were removed from Hegotá on 10 December. Final scope is due on 17 December. Current consensus work is on PQ Gasper (EIP-8530) and PQ Orbit as the first post-quantum consensus, with PQ decoupled consensus to follow as the long-term design. The leanSPHINCS parameters have been published.",
     "linkLabel": "Updates",
     "href": "/updates/"
   },
