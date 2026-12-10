@@ -3,7 +3,7 @@
 // grid: a column to each fork (today's devnets first, the north star last) and a row to each layer
 // (consensus, data, execution, offchain), then wallets and users, then the formal verification
 // track across the whole timeline. Each box is a button, with lines drawn after layout from each
-// box's `from`. One box is always selected; it is filled, the boxes it is joined to directly keep
+// box's `from` (between two boxes in one column, a line bowing out to the right). One box is always selected; it is filled, the boxes it is joined to directly keep
 // full strength and are shaded, the lines between them are lit, and everything else steps back. Its
 // details sit under the drawing, in the page, not in a panel over it. The outcome (PATH_START) is
 // selected on load.
@@ -228,6 +228,13 @@ const h4 = 'pq-label mb-2';
         const b = document.getElementById(`path-${id}`)!.getBoundingClientRect();
         for (const f of from) {
           const a = document.getElementById(`path-${f}`)!.getBoundingClientRect();
+          // Two boxes in one column: the line leaves the upper box's right edge and comes back into
+          // the lower one's right edge, bowing out into the gap, so it passes no box in between.
+          if (Math.abs(a.left - b.left) < 2) {
+            const x = a.right - g.left, ya = a.top + a.height / 2 - g.top, yb = b.top + b.height / 2 - g.top;
+            p += `<path data-e="${f}>${id}" d="M${x} ${ya} C${x + 28} ${ya} ${x + 28} ${yb} ${x} ${yb}"/>`;
+            continue;
+          }
           const x1 = a.right - g.left, y1 = a.top + a.height / 2 - g.top;
           const x2 = b.left - g.left;
           const y2 = Math.min(Math.max(y1, b.top - g.top + 18), b.bottom - g.top - 18);
