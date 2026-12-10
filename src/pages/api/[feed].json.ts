@@ -1,4 +1,4 @@
-// JSON feeds of the site's data: /api/briefs.json, /api/dates.json, /api/gates.json, /api/events.json
+// JSON feeds of the site's data: /api/briefs.json, /api/dates.json, /api/events.json
 // and /api/faq.json (src/lib/export.ts). Built with the site, so each is a dated snapshot.
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { FEEDS, type FeedName } from '../../lib/export';

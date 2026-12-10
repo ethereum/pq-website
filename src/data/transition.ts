@@ -11,13 +11,14 @@ export const OVERVIEW: (string | { ai: true })[] = [
 ];
 export const OVERVIEW_NOTE = "This page outlines the post-quantum work underway across the Ethereum protocol, maintained by the Post-Quantum team within the Ethereum Foundation's Protocol cluster.";
 
-export const LAYERS_INTRO = 'Post-quantum considerations touch every layer of the Ethereum protocol. The transition is not a single event — it is a coordinated, multi-layer migration that will unfold over years.';
+export const LAYERS_INTRO = 'Post-quantum work touches every layer of Ethereum. It will land across several upgrades, not in one event.';
 
 /** The three original layers. Fork letters in `roadmap` follow strawmap.org (20 Nov 2026), at the PQ team's request. */
 export const LAYERS = {
   execution: {
     label: 'Execution Layer: user accounts',
-    description: "Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths.",
+    // Reworked on 9 Dec 2026 on feedback from the protocol team: leanSPHINCS as EIP-8141 specifies it.
+    description: 'Frame transactions (EIP-8141, scheduled for Hegotá) let an account set its own validation rules, so it can leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: a stateless hash-based scheme over Keccak-256, with a 32-byte public key, a 7,740-byte signature and a fixed 13,200 gas to verify. A signature travels in a proof frame, so a block-level aggregate proof (EIP-8288) can later stand in for it. Still open: the parameter set, which is not yet frozen and decides the signature size, and how existing accounts retire their ECDSA key. SETSELFDELEGATE (EIP-7851) is the current candidate for that, with EIP-8151 restricting ecRecover.',
     roadmap: 'Roadmap: frame transactions (H*) → PQ transactions (I*) → hash-based PQ L1 (J*)',
   },
   consensus: {

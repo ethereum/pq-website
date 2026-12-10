@@ -1,5 +1,4 @@
 ---
-import HashField from '../components/pqai/HashField.astro';
 import MissionLayout from '../layouts/MissionLayout.astro';
 import LayerCard from '../components/LayerCard.astro';
 import IsoFigure from '../components/iso/IsoFigure.astro';
@@ -48,8 +47,6 @@ const changes = (await ordered('locks')).map((l) => {
     ],
   };
 });
-// The dated line under the Execution layer's original text.
-const ACCOUNT_UPDATE = 'Since this was written, the account signature scheme has been under active comparison. All Core Devs Execution (ACDE) call #249 discussed both hash-based leanSPHINCS and the lattice-based scheme ML-DSA (Module-Lattice-Based Digital Signature Algorithm).';
 // The forks the paths run through, in order.
 const FORKS = ['H*', 'I*', 'J*'];
 // One name per layer, used in the four changes, the cards and "Where the work stands".
@@ -93,7 +90,7 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
   <section class="sec" id="layers" aria-labelledby="h-layers">
     <div class="wrap">
       <div class="tr-layers-head grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 lg:items-end sp-head">
-        <h2 id="h-layers" class="col-span-12 lg:col-span-5 font-serif text-h2 text-balance fade-in">Protocol layers</h2>
+        <h2 id="h-layers" class="col-span-12 lg:col-span-5 font-serif text-h2 text-balance fade-in">Layer by layer</h2>
         <div class="col-span-12 lg:col-span-7 fade-in">
           <p class="font-body text-body">{LAYERS_INTRO}</p>
           <a href="https://strawmap.org" target="_blank" rel="noopener" class="tr-layers-map pq-link body"><span>View EF Protocol Roadmap</span><Fragment set:html={icon('arrow-up-right', { size: 16, class: 'tr-go' })} /></a>
@@ -120,7 +117,7 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
             term={c.name}
             figure={FIGURE[c.id as keyof typeof FIGURE]}
             description={ORIGINAL[c.id]?.description}
-            update={c.id === 'ecdsa' ? ACCOUNT_UPDATE : UPDATE[c.id]}
+            update={UPDATE[c.id]}
             facts={[]}
             forks={FORKS}
             steps={c.steps}
@@ -142,8 +139,7 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
   <section class="sec" id="next" aria-labelledby="h-next">
     <div class="wrap fade-in">
       <div class="cta-banner">
-        <HashField fill />
-        <h2 id="h-next" class="font-serif text-h2 mb-8">Find what this means for you</h2>
+        <h2 id="h-next" class="font-serif text-h2 mb-8">Find your next step</h2>
         <div class="tr-cta">
           <a href="/for-you/" class="pq-btn lg accent">What to do</a>
           <a href="/roadmap/" class="pq-btn lg">The plan</a>

@@ -44,7 +44,8 @@ top to bottom for the rest.
      acronym in brackets. Spell it out in full on the page that covers it.
      Before: "the Elliptic Curve Digital Signature Algorithm (ECDSA) for accounts"
      After: "the signatures on accounts (ECDSA)" (spelled out in full on /transition/)
-6. **Headings in sentence case, with no trailing full stop.** Keep question marks.
+6. **Headings in sentence case, with no trailing full stop.** Keep question marks. A heading of two
+   or more sentences keeps its full stops.
    - Before: "The record." / "One Published Target." After: "The record" / "One published target".
    - Kept: "What can you do?"
 7. **Dates, day first:** "23 November 2026" in prose, "23 Nov 2026" in mono labels. Ranges take an en

@@ -1,19 +1,30 @@
 [
   {
-    "id": "why-pqai",
+    "id": "quantum-resistant",
     "order": 0,
-    "question": "Why did Post-Quantum Ethereum become PQAI?",
+    "question": "Is Ethereum quantum resistant?",
+    "answer": "Not yet. No publicly known quantum computer can break Ethereum’s cryptography today. A large enough one would expose three schemes: the signatures on accounts (ECDSA) and validators (BLS), and the commitments for data (KZG). Work to replace each is under way, at different stages; the <a href=\"/transition/\">transition page</a> shows where each stands. The target is H1 2027, with a timeline review planned for January 2027.",
+    "refs": [
+      "pqai0",
+      "eip8141"
+    ]
+  },
+  {
+    "id": "why-pqai",
+    "order": 1,
+    "question": "Why add AI to post-quantum?",
+    "was": "Why did Post-Quantum Ethereum become PQAI?",
     "answer": "The two risks now arrive together. Quantum computers threaten the cryptographic assumptions. AI tools change how fast implementation flaws are found and add uncertainty about how long assumptions hold. The Cambridge workshop and Devcon 8 both treated them as one program of work, so this site does too."
   },
   {
     "id": "post-ai",
-    "order": 1,
+    "order": 2,
     "question": "What does “post-AI” mean here?",
     "answer": "It is a resilience ambition: critical code carries formal proofs, security findings are independently reproduced, and client diversity stays intact. It is not a certificate that any system is safe from every future AI capability, and this site treats no AI cryptanalysis claim as an established break."
   },
   {
     "id": "target-date",
-    "order": 2,
+    "order": 3,
     "question": "Is there a target date?",
     "answer": "The target is H1 2027. At Devcon, Justin Drake put forward December 2028, and the new target is earlier. A timeline review is planned for January 2027. PQAI #0, on the EF blog, reports the Devcon target and the review. Earlier, the EF Protocol priorities of 7 September 2026 set December 2029 for quantum resistance across execution, consensus and data. No fork on the roadmap has a date.",
     "refs": [
@@ -23,19 +34,20 @@
   },
   {
     "id": "hegota",
-    "order": 3,
+    "order": 4,
     "question": "What has actually been decided for Hegotá?",
-    "answer": "As of 23 November 2026, Frame transactions are scheduled for Hegotá. Client teams are weighing how much else the fork should carry, and the consensus calls are deciding where fork-choice enforced inclusion lists (FOCIL) fit. Validator post-quantum (PQ) key registration, Ethereum Improvement Proposal (EIP) 8483, is proposed, not scheduled. It is for validators, not user wallets. The consensus design and the account signature scheme are both still open. The Hegotá meta-EIP lags some call records."
+    "answer": "As of 9 December 2026, Frame transactions are scheduled for Hegotá. Fork-choice enforced inclusion lists (FOCIL) are on their way out: their champions withdrew them as the headliner on 3 December and every execution-layer client backed removing them, with the formal decision due at the consensus call on 10 December. Final scope is due on 17 December. Validator post-quantum (PQ) key registration, Ethereum Improvement Proposal (EIP) 8483, is proposed, not scheduled. It is for validators, not user wallets. The consensus design is still open. The Hegotá meta-EIP lags the call records and still lists FOCIL as scheduled."
   },
   {
     "id": "account-safe",
-    "order": 4,
-    "question": "Does EIP-7702 or Frames make my account quantum-safe?",
-    "answer": "Not on their own. EIP-7702 delegation leaves Elliptic Curve Digital Signature Algorithm (ECDSA) authority in place. Frames lets an account adopt a new signature scheme but does not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths."
+    "order": 5,
+    "question": "Is my account quantum-safe yet?",
+    "was": "Does EIP-7702 or Frames make my account quantum-safe?",
+    "answer": "Not yet. Neither EIP-7702 nor Frame transactions makes it so on its own. EIP-7702 delegation leaves Elliptic Curve Digital Signature Algorithm (ECDSA) authority in place. Frames lets an account adopt a new signature scheme but does not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths."
   },
   {
     "id": "hash",
-    "order": 5,
+    "order": 6,
     "question": "Which hash function will post-quantum Ethereum use?",
     "answer": "EF researchers recommend Keccak-256, already used across Ethereum, as the single hash for its hash-based cryptography (<a href=\"https://blog.ethereum.org/2026/11/24/pqai-1\" target=\"_blank\" rel=\"noopener\">PQAI #1</a>). They chose it for its long record of cryptanalysis and its security margin, now that proofs handle standard hashes efficiently. It's a recommendation, not a fork decision.",
     "refs": [
@@ -44,8 +56,8 @@
   },
   {
     "id": "contribute",
-    "order": 6,
+    "order": 7,
     "question": "How can I follow the work or contribute?",
-    "answer": "<a href=\"/roadmap/#gates\">What has to be done</a> lists what must be shown next and links each item to its specification, call or repository. The breakout calls are public, including the next transaction-signature call, with agendas on ethereum/pm."
+    "answer": "<a href=\"/updates/\">Updates</a> follows the work as it happens and links each entry to its specification, call or repository. The breakout calls are public, including the next transaction-signature call, with agendas on ethereum/pm."
   }
 ]

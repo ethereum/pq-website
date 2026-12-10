@@ -1,13 +1,9 @@
 ---
-// Footer: on the left the name, one line on the mission and a row of link icons (placeholders for
-// now); on the right the sitemap (every page, in three columns; names only). Under a rule, when the
+// Footer: on the left the name and one line on the mission; on the right the sitemap (every page, in three columns; names only). Under a rule, when the
 // site was last updated. The footer is filled with the page's background color (no dot pattern),
 // with a picture of a night sky behind it and no rule above it: the rule the layouts put before it is hidden.
 import { NAV_GROUPS, LAST_UPDATED_DISPLAY, SHOW_COUNTDOWN } from '../config/site';
-import { icon } from '../lib/icons';
 
-// Placeholders: the real profiles and their icons are still to come.
-const social = ['Link 1', 'Link 2', 'Link 3', 'Link 4'];
 ---
 
 <!-- Below 768px: 14px copy, with less room between the links and between the groups; and, where the
@@ -16,13 +12,8 @@ const social = ['Link 1', 'Link 2', 'Link 3', 'Link 4'];
 <div class:list={['wrap pt-12 max-md:pt-8 pb-10', SHOW_COUNTDOWN && 'max-md:pb-24']}>
   <div class="foot-top pb-12 max-md:pb-8 border-b border-line">
     <div class="foot-brand">
-      <a href="/" class="font-serif text-h3 no-underline text-text whitespace-nowrap">Mission PQAI27</a>
+      <a href="/" class="font-serif text-h3 no-underline text-text whitespace-nowrap">PQAI<span style="color: var(--accent)">27</span></a>
       <p class="font-body text-small text-text-secondary mt-4 max-md:mt-3">Futureproofing Ethereum for the post-quantum and AI era.</p>
-      <ul class="foot-social list-none flex gap-2 mt-8 max-md:mt-6" role="list">
-        {social.map((name) => (
-          <li><a href="#" class="foot-ic pq-focus" aria-label={name}><Fragment set:html={icon('link', { size: 24 })} /></a></li>
-        ))}
-      </ul>
     </div>
     <nav aria-label="Sitemap" class="foot-cols">
       {NAV_GROUPS.map((g) => (
@@ -44,22 +35,46 @@ const social = ['Link 1', 'Link 2', 'Link 3', 'Link 4'];
 </div>
 </footer>
 
+<script>
+  // The footer picture's parallax: how far the footer has come into view, 0 to 1, as --foot-p.
+  // Runs only while the footer is on screen, and not at all where reduced motion is asked for.
+  const foot = document.querySelector<HTMLElement>('.foot');
+  if (foot && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let raf = 0;
+    const set = () => {
+      raf = 0;
+      const r = foot.getBoundingClientRect();
+      const p = (innerHeight - r.top) / Math.min(r.height, innerHeight);
+      foot.style.setProperty('--foot-p', String(Math.min(1, Math.max(0, p))));
+    };
+    const tick = () => { if (!raf) raf = requestAnimationFrame(set); };
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick(); }
+      else { removeEventListener('scroll', tick); removeEventListener('resize', tick); }
+    }).observe(foot);
+  }
+</script>
+
 <style>
-  /* Stacked below 1024px: the name, line and icons, then the three columns (side by side from 640px).
+  /* Stacked below 1024px: the name and line, then the three columns (side by side from 640px).
      From 1024px the columns sit at the right edge, each as wide as its longest link. */
   .foot-top { display: grid; gap: 40px; }
-  /* Behind the footer, a night sky over mountains (public/footer-sky.jpg, pixel art, so scaled
-     without smoothing), under a veil of the page's color that is solid at the top and thins
+  /* Behind the footer, a night sky over mountains (public/footer-sky.webp), under a veil of the page's color that is solid at the top and thins
      to nothing in the empty stretch at the foot, so the text stays readable and the picture shows there in full. */
-  /* Under the last line the footer runs on, empty, for the picture: 180px, growing with the screen to 440px. */
-  .foot { position: relative; isolation: isolate; padding-bottom: clamp(180px, 30vw, 440px); background: var(--bg); }
-  .foot::before { content: ''; position: absolute; inset: 0; z-index: -2; background: url('/footer-sky.jpg') center bottom / cover no-repeat; image-rendering: pixelated; }
+  /* Under the last line the footer runs on, empty, for the picture: 184px, growing with the screen to 357px. */
+  /* The picture moves a little slower than the page: it starts --foot-travel above its place and
+     reaches it as the footer comes fully into view (--foot-p, 0 to 1, set by the script below; 1
+     without it, and where reduced motion is asked for). The footer clips it at its top edge. */
+  .foot { position: relative; isolation: isolate; overflow: clip; padding-bottom: clamp(184px, calc(20vw + 64px), 357px); background: var(--bg); --foot-travel: clamp(56px, 9vw, 140px); }
+  .foot::before { content: ''; position: absolute; inset: 0; z-index: -2; background: url('/footer-sky.webp') center bottom / cover no-repeat; transform: translate3d(0, calc((var(--foot-p, 1) - 1) * var(--foot-travel)), 0); will-change: transform; }
   /* Below 768px the picture is cut to its right-hand side, where the moon is. */
   @media (max-width: 767px) { .foot::before { background-position: 88% bottom; } }
-  .foot::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 95%, transparent), color-mix(in srgb, var(--bg) 80%, transparent) 20%, color-mix(in srgb, var(--bg) 40%, transparent) 43%, transparent 65%); }
+  /* From 768px the picture sits 64px below the footer's centre, top to bottom. */
+  @media (min-width: 768px) { .foot::before { background-position: center calc(50% + 64px); } }
+  .foot::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 98%, transparent), color-mix(in srgb, var(--bg) 80%, transparent) 20%, color-mix(in srgb, var(--bg) 40%, transparent) 43%, transparent 65%); }
   /* Over the picture the quieter text (the line, the links, when it was last updated) is white at
-     75%, and the rule over the last line white at 30%, where the page has greys. */
-  .foot > div { --text-secondary: rgb(255 255 255 / 0.75); --line: rgb(255 255 255 / 0.3); }
+     75%, and the rule over the last line white at 15%, where the page has greys. */
+  .foot > div { --text-secondary: rgb(255 255 255 / 0.75); --line: rgb(255 255 255 / 0.15); }
   :global(hr:has(+ .foot)) { display: none; }
   /* The line under the name: 16px, on one line where there is room, and balanced where there is not. */
   .foot-brand p { max-width: none; margin-bottom: 0; text-wrap: balance; }
@@ -70,8 +85,4 @@ const social = ['Link 1', 'Link 2', 'Link 3', 'Link 4'];
     .foot-top { grid-template-columns: minmax(0, 1fr) auto; gap: 64px; align-items: start; }
     .foot-cols { grid-template-columns: repeat(3, auto); gap: 72px; }
   }
-  /* A link icon: 24px in a 44px target, pulled left so the first icon lines up with the name. */
-  .foot-social { margin-left: -10px; }
-  .foot-ic { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--text); }
-  @media (hover: hover) and (pointer: fine) { .foot-ic:hover { color: var(--accent); } }
 </style>

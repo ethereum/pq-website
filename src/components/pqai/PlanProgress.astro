@@ -1,114 +1,103 @@
 ---
-// The plan page's hero: progress towards the target as one bar. Above the bar, at its start, the
-// "Next up" card (the timeline review, with its date as a calendar leaf; the whole card links to the
-// updates) and, at its end, the target. The bar is filled a little way from the left. On it, in
-// order, the three forks still to come: each on a small filled card under the bar (its name and the layers it
-// touches), centred on its place, with a short dashed grey line over its middle that stops short of the bar. Under the pointer, or on focus, a fork shows what is proposed for it
-// (its milestones, from the forks collection). No fork has a date: the forks are evenly spaced, in
-// order, and their places say nothing about when.
-// Below 768px the bar stands upright down the left edge and everything is stacked beside it: the
-// card, then each fork with what is proposed for it always shown, then the target.
+// The plan page's hero: progress towards the target as one bar, from today on. Under the bar, in
+// a row of cards of one width, a card to each thing, each on a short dashed line over its middle: the latest thing
+// done (NOW, set here), the next milestone (the timeline review; its card links to the updates),
+// what is expected after it (AHEAD, set here) and the target, on the dark purple of the banner on
+// /for-you/. The forks are not named, as on the homepage. The bar is filled as far as today, which
+// stands half-way between the latest thing done and the next milestone, with "Today" over it.
+// The cards are in order and say nothing about how far apart things are.
+// Below 1024px the bar stands upright down the left edge, a row to a card, with "Today" a row of
+// its own after the first.
 import { ordered } from '../../lib/pqai';
-import HeroCard from './HeroCard.astro';
 
-/** How much of the bar is filled: set by hand, a little. */
-const PROGRESS = 0.14;
-/** Where the forks stand along the bar, in order. */
-const STOPS = [0.25, 0.575, 0.9];
-// The forks' names where they have one, as on /transition/.
-const NAMES: Record<string, string> = { 'H*': 'Hegotá' };
+/** The latest thing done: where the bar starts. As on the homepage's bar (HomeProgress, RECENT). */
+const NOW = { when: 'Dec 2026', label: 'Three PQ devnets launched' };
+/** Expected after the next milestone, before the target. As on the homepage's bar (HomeProgress, AHEAD). */
+const AHEAD = [{ when: 'Q1 2027', label: 'First PQAI protocol upgrade' }];
 
-const forks = (await ordered('forks')).map((f) => f.data);
 const dates = await ordered('dates');
 const review = dates.find((d) => d.id === 'date-5')?.data.hero;
 const target = dates.find((d) => d.data.state === 'Target')?.data.hero;
 if (!review || !target) throw new Error('dates.json: the plan hero needs the timeline review (date-5) and the Target, each with a `hero` field');
-const [month, year] = review.when.split(' ');
+/** What the target is, in words. As on the homepage's bar (HomeProgress, TARGET_LABEL). */
+const TARGET_LABEL = 'Ethereum is post-quantum';
 ---
-<div class="pp fade-in" style={`--p: ${PROGRESS * 100}%`}>
-  <HeroCard class="pp-next" label="Next milestone" name={review.label} leafTop={month} leafBottom={year} href="/updates/" link="See all updates" />
-  <p class="pp-target"><span class="pq-label">Target</span><span class="pp-target-v font-serif">{target.when}</span></p>
-  <div class="pp-track" role="img" aria-label="Progress towards the target: a little of the way"><div class="pp-fill"></div></div>
-  <ol class="pp-forks list-none" aria-label="The forks still to come, in order">
-    {forks.map((f, i) => (
-      <li class="pp-fork" style={`--x: ${STOPS[i] * 100}%`}>
-        <button type="button" class="pp-btn" aria-describedby={`pp-pop-${i}`}>
-          <span class="pp-fork-name font-serif">{NAMES[f.fork] ?? f.fork}</span>
-          <span class="pq-label">{f.layer}</span>
-          <span class="pp-tbd pq-label">Date TBD</span>
-        </button>
-        <div class="pp-pop" id={`pp-pop-${i}`} role="tooltip">
-          <p class="pq-label">Proposed</p>
-          <ul class="list-none font-mono text-mono-data">
-            {f.milestone.split(', ').map((m) => <li>{m}</li>)}
-          </ul>
-        </div>
-      </li>
+<div class="pp fade-in">
+  <div class="pp-track" aria-hidden="true"><div class="pp-fill"></div></div>
+  <ol class="pp-list list-none">
+    <li class="pp-item pp-done">
+      <div class="pp-card"><span class="pq-label">{NOW.when}</span><span class="pp-name">{NOW.label}</span></div>
+    </li>
+    <li class="pp-now pq-label">Today</li>
+    <li class="pp-item">
+      <a class="pp-card pp-link" href="/updates/"><span class="pq-label">{review.when}</span><span class="pp-name">{review.label}</span></a>
+    </li>
+    {AHEAD.map((d) => (
+      <li class="pp-item"><div class="pp-card"><span class="pq-label">{d.when}</span><span class="pp-name">{d.label}</span></div></li>
     ))}
+    <li class="pp-item pp-target">
+      <div class="pp-card"><span class="pq-label">Target: {target.when}</span><span class="pp-name">{TARGET_LABEL}</span></div>
+    </li>
   </ol>
 </div>
 
 <style>
-  .pp { position: relative; display: flex; flex-direction: column; gap: 20px; margin-top: 40px; padding-left: 28px; }
+  .pp { --gap: 12px; --along: to bottom; --cells: repeating-linear-gradient(var(--along), #000 0 6px, transparent 6px 8px); --rest: color-mix(in srgb, var(--text) 20%, var(--bg)); position: relative; margin-top: 40px; }
   .pp p { margin: 0; max-width: none; }
+  .pp-list { display: grid; margin: 0; padding: 0 0 0 28px; }
 
-  /* The bar: a row of cells, 6px each and 2px apart, like the hash bits behind the header. The
-     filled cells are in the accent, brightening towards the last one; where the fill ends, a bright
-     line stands a little proud of the bar, with a glow that swells and fades. Below 768px the bar
-     stands upright down the left edge, filled from the top. */
-  .pp-track { --along: to bottom; --cells: repeating-linear-gradient(var(--along), #000 0 6px, transparent 6px 8px); position: absolute; left: 0; top: 0; bottom: 0; width: 8px; }
-  .pp-track::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--text) 20%, var(--bg)); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
-  .pp-fill { position: relative; width: 100%; height: var(--p); }
-  .pp-fill::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--along), var(--purple-600), var(--accent) 70%, var(--purple-300)); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
-  .pp-fill::after { content: ''; position: absolute; left: -4px; right: -4px; bottom: -1px; height: 2px; background: var(--purple-200); box-shadow: 0 0 12px 2px var(--accent); animation: pp-head 2.4s ease-in-out infinite alternate; }
-  @keyframes pp-head { from { opacity: 0.55; } to { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .pp-fill::after { animation: none; } }
-
-  /* A fork: its name and the layers it touches, on a filled card (the hash bits move behind the
-     header), with a thin grey line towards the bar that stops short of it. */
-  .pp-forks { display: grid; gap: 12px; }
-  .pp-fork { position: relative; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); }
-  .pp-fork::before { content: ''; position: absolute; left: -15px; top: 24px; width: 9px; height: 1px; background: var(--text-secondary); }
-  .pp-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; justify-items: start; width: 100%; padding: 0; background: none; border: 0; color: var(--text); text-align: left; cursor: default; }
-  .pp-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
-  .pp-fork-name { font-size: var(--fs-h3); line-height: 1.15; }
-  .pp-btn .pq-label { color: var(--text-secondary); }
-  /* "Date TBD": below 768px at the top, opposite the fork's name; from 768px at the card's foot. */
-  .pp-tbd { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; white-space: nowrap; }
-  /* What is proposed for it: always shown below 768px, under the fork. */
-  .pp-pop { margin-top: 8px; }
-  .pp-pop > .pq-label { display: none; }
-  .pp-pop ul { display: grid; gap: 2px; }
-
-  /* The target, after the last fork. */
-  /* It is on a small filled box of its own: the dark purple of the banner on /for-you/, with the
-     label in a light grey-purple and the date in white. */
-  .pp-target { order: 1; display: grid; gap: 2px; align-self: flex-start; padding: 8px 14px 10px; background: color-mix(in srgb, var(--purple-950) 50%, black); outline: 1px solid color-mix(in srgb, white 10%, transparent); color: var(--purple-50); }
+  /* A card: its date (or "Target") as a label, then its name in the display face. Filled: the
+     hash bits move behind the header. */
+  .pp-item, .pp-now { position: relative; padding: 6px 0; }
+  .pp-item { display: flex; min-width: 0; }
+  .pp-card { display: grid; gap: 6px; align-content: start; justify-items: start; min-width: 0; }
+  .pp-card { flex: 1; padding: 12px 14px 14px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+  .pp-card .pq-label { color: var(--text-secondary); }
+  .pp-name { font-family: 'Figtree', system-ui, sans-serif; font-size: 20px; line-height: 1.15; font-weight: 900; letter-spacing: -0.015em; text-wrap: balance; }
+  .pp-link:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+  .pp-link { transition: border-color 150ms ease-out; }
+  @media (hover: hover) and (pointer: fine) { .pp-link:hover { border-color: var(--text-secondary); } }
+  /* The target: the dark purple of the banner on /for-you/, its label in a light grey-purple. */
+  .pp-target .pp-card { background: color-mix(in srgb, var(--purple-950) 50%, black); border-color: color-mix(in srgb, white 10%, transparent); color: var(--purple-50); }
   .pp-target .pq-label { color: var(--purple-200); }
-  .pp-target-v { font-size: var(--fs-h3); line-height: 1.15; }
+  .pp-now { padding: 10px 0; color: var(--purple-200); }
 
-  /* From 768px: the bar lies across the full width. Above it, the card at its start and the target
-     at its end; on it, the forks' ticks; under it, their names. What is proposed for a fork opens
-     above the bar while the pointer is on the fork or it has focus. */
-  @media (min-width: 768px) {
-    .pp { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 16px 32px; margin-top: 56px; padding-left: 0; }
-    .pp :global(.pp-next) { justify-self: start; margin-bottom: 16px; }
-    .pp-target { order: 0; align-self: end; justify-self: end; justify-items: end; text-align: right; margin-bottom: 16px; }
-    .pp-track { --along: to right; position: relative; grid-column: 1 / -1; width: auto; height: 16px; }
-    .pp-fill { width: var(--p); height: 100%; }
-    .pp-fill::after { left: auto; right: -1px; top: -5px; bottom: -5px; width: 2px; height: auto; }
-    .pp-forks { position: relative; grid-column: 1 / -1; display: block; height: 112px; }
-    /* Each fork's card is centred on its place along the bar. */
-    .pp-fork { position: absolute; top: 16px; left: var(--x); translate: -50% 0; padding: 8px 12px 10px; }
-    /* The line: dashed, over the card's middle, with the same 8px above it (to the bar) and below
-       it (to the card). */
-    .pp-fork::before { left: 50%; top: -25px; width: 0; height: 16px; background: none; border-left: 1px dashed var(--text-secondary); }
-    .pp-btn { cursor: help; grid-template-columns: auto; width: auto; }
-    .pp-tbd { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 6px; }
-    .pp-pop { position: absolute; z-index: 3; left: 50%; translate: -50% 0; bottom: calc(100% + 58px); width: max-content; max-width: 300px; margin: 0; padding: 14px 16px; background: var(--card); border: 1px solid var(--text); pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 0s 150ms; }
-    .pp-pop > .pq-label { display: block; margin-bottom: 8px; color: var(--text-secondary); }
-    .pp-pop ul { gap: 4px; }
-    .pp-fork:is(:hover, :focus-within) .pp-pop { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-    @media (prefers-reduced-motion: reduce) { .pp-pop { transition: none; transform: none; } }
+  /* Below 1024px: upright. Every row carries its own stretch of the bar down the left edge (cells
+     6px and 2px apart, like the hash bits): in the accent for what is done, grey for what is not,
+     and half and half beside "Today", where the bright line stands. A short dashed line joins each
+     card to the bar. */
+  .pp-track { display: none; }
+  :is(.pp-item, .pp-now)::after { content: ''; position: absolute; left: -28px; top: 0; bottom: 0; width: 8px; background: var(--rest); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
+  .pp-done::after { background: var(--accent); }
+  .pp-now::after { background: linear-gradient(var(--along), var(--accent) 50%, var(--rest) 50%); }
+  .pp-item::before { content: ''; position: absolute; left: -15px; top: 28px; width: 9px; height: 0; border-top: 1px dashed var(--text-secondary); }
+  .pp-now::before { content: ''; position: absolute; z-index: 1; left: -32px; top: 50%; width: 16px; height: 2px; background: var(--purple-200); box-shadow: 0 0 12px 2px var(--accent); animation: pp-head 2.4s ease-in-out infinite alternate; }
+  @keyframes pp-head { from { opacity: 0.55; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .pp-now::before, .pp-fill::after { animation: none; } }
+
+  /* Still below 1024px: the target ends the bar: nothing under it, and its dashed line is beside
+     its last line, at the bar's foot. */
+  @media (max-width: 1023px) { .pp-target { padding-bottom: 0; } .pp-target::before { top: auto; bottom: 26px; } }
+
+  /* From 1024px: the bar lies across the width, filled as far as today (half-way between the first
+     two cards' lines), with the bright line where the fill ends and "Today" over it. The cards
+     are in a row under it from the left, each of one fixed width (--w: there is room for more) and
+     all one height; the target is at the far end, ranged right; each on a dashed line 8px in from its left edge, with 8px above it (to the
+     bar) and below it (to the card). */
+  @media (min-width: 1024px) {
+    .pp { --along: to right; --w: 224px; --today: calc(8px + (var(--w) + var(--gap)) / 2); margin-top: 56px; padding-top: 28px; }
+    .pp-track { display: block; position: relative; height: 16px; }
+    .pp-track::before { content: ''; position: absolute; inset: 0; background: var(--rest); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
+    .pp-fill { position: relative; width: var(--today); height: 100%; }
+    .pp-fill::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--along), var(--purple-600), var(--accent) 70%, var(--purple-300)); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
+    .pp-fill::after { content: ''; position: absolute; right: -1px; top: -5px; bottom: -5px; width: 2px; background: var(--purple-200); box-shadow: 0 0 12px 2px var(--accent); animation: pp-head 2.4s ease-in-out infinite alternate; }
+    .pp-list { display: flex; gap: var(--gap); padding: 0; }
+    .pp-item { flex: none; width: var(--w); padding: 32px 0 0; }
+    .pp-target { margin-left: auto; }
+    :is(.pp-item, .pp-now)::after, .pp-now::before { content: none; }
+    .pp-item::before { left: 8px; top: 8px; width: 0; height: 16px; border-top: 0; border-left: 1px dashed var(--text-secondary); }
+    .pp-target::before { left: auto; right: 8px; }
+    .pp-target .pp-card { justify-items: end; text-align: right; }
+    .pp-now { position: absolute; left: var(--today); top: 0; padding: 0; translate: -50% 0; white-space: nowrap; }
   }
 </style>
