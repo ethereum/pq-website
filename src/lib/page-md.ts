@@ -95,7 +95,7 @@ async function home() {
     '',
     'There is nothing you need to do today, [unless you hold a significant amount of assets](https://x.com/drakefjustin/status/2128545577956782355). There is no known practical attack arising from these developments that compromises Ethereum.',
     '',
-    '- **Your wallet:** Post-quantum accounts are being tested now. When they are ready, the upgrade will come through the wallets you already use.',
+    '- **Your wallet:** Post-quantum smart accounts are in development and testing. Follow your wallet provider\'s announcements about post-quantum support.',
     '- **Your keys:** Ignore anyone asking you to “migrate” or “register” your wallet keys. Nobody working on this upgrade will ask for them.',
     '',
     `More: [What to do](${SITE}/for-you/)`,
