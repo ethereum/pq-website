@@ -8,7 +8,7 @@ export const LAST_UPDATED_DISPLAY = '9 Dec 2026';
 
 /** The site's second version: a small countdown to the target, fixed at the bottom right of every page
  *  (src/components/pqai/Countdown.astro). `false` is the first version, without it. */
-export const SHOW_COUNTDOWN = true;
+export const SHOW_COUNTDOWN = false;
 
 /** One page in the navigation: what the reader gets there, and its icon (a Carbon icon, by name). */
 export type NavItem = { id: string; label: string; desc: string; href: string; icon: IconName; external?: boolean };
@@ -16,7 +16,7 @@ export type NavGroup = { id: 'main' | 'resources' | 'more'; label: string; items
 
 /** The top bar's three links, after the logo (which is Home) and before Resources and the "What to do" button. */
 export const NAV_LINKS: NavItem[] = [
-  { id: 'roadmap', label: 'The plan', desc: 'The 2027 target and what has to be done', href: '/roadmap/', icon: 'roadmap' },
+  { id: 'roadmap', label: 'The plan', desc: 'The 2027 target and what has to be done', href: '/plan/', icon: 'roadmap' },
   { id: 'updates', label: 'Updates', desc: 'Announcements and the record of decisions', href: '/updates/', icon: 'list' },
   { id: 'transition', label: 'Transition', desc: 'Why the cryptography has to change, layer by layer', href: '/transition/', icon: 'locked' },
 ];
@@ -32,6 +32,7 @@ export const RESOURCES_MENU: NavItem[] = [
 /** Pages kept out of the top bar: in the footer's sitemap and the llms files only. */
 const NAV_MORE: NavItem[] = [
   { id: 'faq', label: 'FAQ', desc: 'Plain answers on quantum risk and AI-era security', href: '/faq/', icon: 'help' },
+  { id: 'glossary', label: 'Glossary', desc: 'The terms behind the transition, in plain sentences', href: '/glossary/', icon: 'book' },
   ...(EXPLAINERS_ENABLED ? [{ id: 'learn', label: 'Explainers', desc: 'How each piece works, with interactive figures', href: '/learn/', icon: 'cube' as const }] : []),
   { id: 'strawmap', label: 'EF Protocol Roadmap', desc: 'The full Ethereum roadmap at strawmap.org', href: 'https://strawmap.org', external: true, icon: 'map' },
 ];
@@ -54,3 +55,8 @@ export const NAV_ALIAS: Record<string, string> = { cambridge: 'events' };
 
 /** A menu row's icon as inline SVG: a Carbon icon at 20px (1.25px lines), currentColor. */
 export const navIcon = (name: IconName, cls = 'nav-ic') => icon(name, { size: 20, class: cls });
+
+/** A label in title case ("The Plan", "What To Do", "All Resources"), for the footer's links and the
+ *  mobile menu's rows; the top bar keeps sentence case. Words already in capitals (FAQ, EF) stay as
+ *  they are. */
+export const titleCase = (s: string) => s.replace(/(^|\s)(\p{Ll})/gu, (_, sp, c) => sp + c.toUpperCase());

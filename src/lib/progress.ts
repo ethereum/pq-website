@@ -5,16 +5,17 @@
 // apart they are.
 import { ordered } from './pqai';
 
-export type Step = { when: string; label: string };
+/** `tags`: short names shown under the step on /roadmap/ (the devnets, say). */
+export type Step = { when: string; label: string; tags?: string[] };
 
 /** The latest thing done: where the bar starts. As on the homepage's bar (HomeProgress, RECENT). */
-const DONE: Step = { when: 'Dec 2026', label: 'Three PQ devnets launched' };
+const DONE: Step = { when: 'Dec 2026', label: 'Three PQ devnets launched', tags: ['pq-devnet-1', 'hegota-devnet-0', 'Daisugi'] };
 /** Expected after the next milestone, before the target. As on the homepage's bar (HomeProgress, AHEAD). */
-const AHEAD: Step[] = [{ when: 'Q1 2027', label: 'First PQAI protocol upgrade' }];
+const AHEAD: Step[] = [{ when: 'Q1 2027', label: 'Hegotá on Mainnet: opt-in PQ accounts, frame transactions' }];
 /** The next milestone: the dates.json entry of this id (the timeline review). */
 const NEXT_ID = 'date-5';
 /** What the target is, in words. As on the homepage's bar (HomeProgress, TARGET_LABEL). */
-const TARGET_LABEL = 'Ethereum is post-quantum';
+const TARGET_LABEL = 'Post-quantum execution on Mainnet, consensus ready';
 
 export type Progress = { done: Step; next: Step; ahead: Step[]; target: Step };
 

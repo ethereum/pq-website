@@ -23,8 +23,7 @@ const sections = [
 ---
 
 <MissionLayout
-  title="Library | PQAI27 | pq.ethereum.org"
-  description={`Post-quantum Ethereum library: open-source repositories, papers, and a searchable index of ${briefs.length} dated briefs.`}
+  page="library"
   activeNav="library"
   sections={sections}
 >
@@ -82,7 +81,7 @@ const sections = [
 </MissionLayout>
 
 <style is:global>
-  /* The homepage's spacing on this page, as on /roadmap/: a section space of 96px at most, and on a
+  /* The homepage's spacing on this page, as on /plan/: a section space of 96px at most, and on a
      phone 16px body copy and a heading closer to its content. No rule above the footer: space alone. */
   #main-content:has(> #sources) { --sp-section: clamp(64px, 7vw, 96px); }
   @media (max-width: 639px) { #main-content:has(> #sources) { --sp-head: 40px; --fs-body: 16px; } }

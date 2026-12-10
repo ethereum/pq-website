@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 
-const OFFLINE_PAGES = ['/', '/for-you/', '/transition/', '/roadmap/', '/updates/', '/events/', '/videos/', '/learn/', '/learn/frame-transactions/', '/learn/leanvm/', '/library/', '/faq/', '/cambridge/'];
+const OFFLINE_PAGES = ['/', '/for-you/', '/transition/', '/plan/', '/updates/', '/events/', '/videos/', '/learn/', '/learn/frame-transactions/', '/learn/leanvm/', '/library/', '/faq/', '/cambridge/'];
 const EXTRA_ASSETS = ['/site.webmanifest', '/favicon.svg', '/favicon-32.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 export default function serviceWorker() {

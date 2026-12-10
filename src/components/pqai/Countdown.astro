@@ -29,7 +29,7 @@ const UNITS = [['d', 'Days'], ['h', 'Hrs'], ['m', 'Min'], ['s', 'Sec']] as const
     <div class="cd-fold cd-next">
       <div class="cd-fold-in">
         <p class="cd-k cd-next-k">Next milestone</p>
-        <a href="/roadmap/" class="pq-link cd-what"><span>{next.label}, {next.when}</span></a>
+        <a href="/plan/" class="pq-link cd-what"><span>{next.label}, {next.when}</span></a>
       </div>
     </div>
   )}
@@ -45,7 +45,7 @@ const UNITS = [['d', 'Days'], ['h', 'Hrs'], ['m', 'Min'], ['s', 'Sec']] as const
     transition: opacity 200ms ease-out, transform 200ms ease-out, visibility 0s linear 200ms;
   }
   .cd[data-show] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-  /* While the gate details are open on /roadmap/ (a panel down the right, or a sheet along the
+  /* While the gate details are open on /plan/ (a panel down the right, or a sheet along the
      bottom), it steps out of their way. */
   :global(html:has(#gatePanel.is-open)) .cd { opacity: 0; visibility: hidden; transform: translateY(8px); transition-delay: 0s, 0s, 200ms; }
   .cd p { margin: 0; max-width: none; }
@@ -58,7 +58,7 @@ const UNITS = [['d', 'Days'], ['h', 'Hrs'], ['m', 'Min'], ['s', 'Sec']] as const
   /* The title over the digits and the next milestone under them: closed at rest. Open (under the
      pointer, with the keyboard's focus on its link, or tapped: [data-open], set by the script), the
      panel grows by their heights, over 150ms with an ease-out, and shows them: the title above, and
-     the label "Next milestone" over a link, in the accent, to what is scheduled next on /roadmap/. */
+     the label "Next milestone" over a link, in the accent, to what is scheduled next on /plan/. */
   .cd-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 150ms ease-out; }
   .cd-fold-in { min-height: 0; overflow: hidden; opacity: 0; transition: opacity 150ms ease-out; }
   .cd:is(:focus-within, [data-open]) .cd-fold { grid-template-rows: 1fr; }

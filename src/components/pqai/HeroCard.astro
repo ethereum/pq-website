@@ -2,7 +2,6 @@
 // The card in a tall page header: a mono label, a name, a date as a calendar leaf in the card's top
 // right corner, and one link that the whole card is the target of. On the plan it is "Next up"; on
 // the updates, the latest announcement.
-import { icon } from '../../lib/icons';
 interface Props { label: string; name: string; leafTop: string; leafBottom: string; href: string; link: string; external?: boolean; class?: string }
 const { label, name, leafTop, leafBottom, href, link, external = false, class: cls } = Astro.props;
 ---
@@ -10,7 +9,7 @@ const { label, name, leafTop, leafBottom, href, link, external = false, class: c
   <p class="pq-label">{label}</p>
   <p class="hc-name font-serif">{name}</p>
   <p class="hc-cal"><span class="hc-cal-m font-mono">{leafTop}</span> <span class="hc-cal-y font-serif">{leafBottom}</span></p>
-  <p class="hc-foot"><a href={href} class="pq-link" target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}><span>{link}</span><Fragment set:html={icon(external ? 'arrow-up-right' : 'arrow-right', { size: 16, class: 'hc-go' })} /></a></p>
+  <p class="hc-foot"><a href={href} class="pq-link" target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}><span>{link}</span></a></p>
 </div>
 
 <style>
@@ -37,5 +36,4 @@ const { label, name, leafTop, leafBottom, href, link, external = false, class: c
   .hc .hc-foot { margin-top: 6px; }
   .hc-foot :global(.pq-link) { min-height: 0; }
   .hc-foot :global(.pq-link)::after { content: ''; position: absolute; inset: 0; }
-  .hc-foot :global(.hc-go) { flex: none; margin-left: 8px; }
 </style>

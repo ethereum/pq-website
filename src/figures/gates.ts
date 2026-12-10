@@ -1,4 +1,4 @@
-// /roadmap/, "What has to be done" (round 7 redraw): a plan on the floor. Rails leave one station,
+// /plan/, "What has to be done" (round 7 redraw): a plan on the floor. Rails leave one station,
 // split into tracks, and rejoin at two platforms, Readiness and Full capacity. Each gate is a gantry over
 // the rails; dependencies are rail branches on the floor, never lines in the air. Built from gates.json
 // and ends.json at build time. Selecting a gate (here or in the graph below) lights its gantry and draws

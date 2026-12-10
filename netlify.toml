@@ -21,6 +21,26 @@
   status = 301
   force = true
 
+# The plan was at /roadmap/ until December 2026. Temporary (302), not permanent: /roadmap/ may get a
+# page of its own later, and a 301 would stay cached in browsers.
+[[redirects]]
+  from = "/roadmap"
+  to = "/plan/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/roadmap/*"
+  to = "/plan/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/roadmap.md"
+  to = "/plan.md"
+  status = 302
+  force = true
+
 # The explainers are hidden until the EF blog announces them (EXPLAINERS_ENABLED). Not forced: once
 # the pages are built again, Netlify serves them and these redirects stop applying.
 [[redirects]]
@@ -32,6 +52,32 @@
   from = "/learn/*"
   to = "/transition/"
   status = 301
+
+# The blog was hidden in June 2026 (its posts are still in src/content/blog/), but its old addresses
+# are still linked and cited, by AI assistants among others. They go to /updates/, where the work is
+# now recorded. Not forced: if the blog pages are built again, Netlify serves them instead.
+[[redirects]]
+  from = "/blog"
+  to = "/updates/"
+  status = 301
+
+[[redirects]]
+  from = "/blog/*"
+  to = "/updates/"
+  status = 301
+
+# The brief pages are listed on /library/; /briefs/ itself is the library.
+[[redirects]]
+  from = "/briefs"
+  to = "/library/#index"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/briefs/"
+  to = "/library/#index"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/*"
@@ -48,3 +94,106 @@
   for = "/_astro/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# AI assistants fetching pages for a user, recorded in Matomo (netlify/edge-functions/matomo-ai-tracker.ts).
+# Off unless MATOMO_AI_TRACKER_ENABLED = "true" is set for the deploy context in Netlify. Declared here,
+# not inline, so it runs before the Markdown function and records the page's own address.
+[[edge_functions]]
+  function = "matomo-ai-tracker"
+  path = "/*"
+  excludedPath = ["/_astro/*", "/fonts/*", "/og/*", "/api/*", "/thumbs/*", "/*.png", "/*.jpg", "/*.svg", "/*.xml", "/*.json", "/*.ics", "/*.js", "/*.webmanifest", "/robots.txt"]
+
+# Pages can also be served as Markdown to requests that prefer it (netlify/edge-functions/markdown.ts),
+# so their responses vary on Accept. Listed one by one so assets keep a single cache entry.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/for-you/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/plan/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/updates/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/transition/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/resources/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/events/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/library/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/videos/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/faq/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/cambridge/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/glossary/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/briefs/*"
+  [headers.values]
+    Vary = "Accept"
+
+# The Markdown twins and the llms files are for agents; the HTML page is the one to index.
+[[headers]]
+  for = "/*.md"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/briefs/*.md"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/llms-full.txt"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+# Tell IndexNow search engines about the pages after each production deploy (plugins/indexnow/).
+[[plugins]]
+  package = "./plugins/indexnow"
+  [plugins.inputs]
+    key = "ee34283a20e84b3bbcbe534711f344b3"
+

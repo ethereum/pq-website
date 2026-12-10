@@ -8,9 +8,9 @@
     "who": "You hold ETH or tokens in a wallet and use apps.",
     "changes": "No current quantum computer is known to break Ethereum. Once one exists, any account that has sent a transaction has a public key onchain that could be used to forge its signatures. Accounts that have never revealed a public key are not directly exposed. Past transactions stay valid either way.",
     "actions": [
-      "Nothing to do today. The migration paths are still being built, and the aim is to make them easy, inexpensive and widely supported.",
-      "Be careful with anything sold as making your account quantum-safe now. Ethereum Improvement Proposal (EIP) 7702 delegation alone does not do it.",
-      "Watch for wallets that offer post-quantum signatures. They will build on Frame transactions, scheduled for Hegotá."
+      "For most individual holders, no migration action is needed today. The migration paths are still being built, and the aim is to make them easy, inexpensive and widely supported. Custodians and operators: see “I hold keys for others” below.",
+      "Be careful with anything sold as making your account quantum-safe now. Ethereum Improvement Proposal (EIP) 7702 delegation alone does not do it. Specialist setups available today carry operational risks, such as being locked out of your own account, and are not recommended for most users.",
+      "Follow your wallet provider's announcements about post-quantum support. Work includes ERC-4337 smart accounts that could provide support before Hegotá, alongside the in-protocol route planned through Frame transactions. A smart account is a new address: moving to one means moving your funds to a new account."
     ],
     "learn": [
       {
@@ -68,10 +68,10 @@
     "urgency": "act",
     "name": "Wallet & multisig teams",
     "who": "You build the wallets, smart accounts or multisigs people sign with.",
-    "changes": "Frame transactions (EIP-8141), scheduled for Hegotá, let an account adopt a new signature scheme, but they do not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths. Hash-based keys are stateful: restoring a seed is not the same as safely resuming signing, and reusing a one-time signature can compromise the key.",
+    "changes": "Frame transactions (EIP-8141), scheduled for Hegotá, let an account adopt a new signature scheme, but they do not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths. Key management depends on the signature scheme. The current Frames proposal verifies leanSPHINCS, a stateless scheme, natively. A leanSPHINCS key is still specified for at most 2^30 (about a billion) signatures, so high-volume signers such as paymasters must count theirs and move to a new key before the limit. Stateful schemes such as XMSS require additional safeguards: restoring a seed alone does not make signing safe, and reusing a one-time signing index can compromise the key.",
     "actions": [
       "Prototype account migration on Frame transactions now, so users can move without a flag day.",
-      "Design recovery and backups for stateful keys before shipping them (EIP-8310).",
+      "If supporting stateful schemes, design recovery and backups for their keys before shipping them (EIP-8310).",
       "Join the public transaction-signature breakout calls."
     ],
     "learn": [
@@ -172,7 +172,7 @@
     "links": [
       {
         "label": "Open debates",
-        "href": "/roadmap/#debate"
+        "href": "/plan/#debate"
       }
     ],
     "briefs": [
@@ -234,7 +234,7 @@
     "links": [
       {
         "label": "Open debates",
-        "href": "/roadmap/#debate"
+        "href": "/plan/#debate"
       }
     ],
     "briefs": [
@@ -322,6 +322,7 @@
     "who": "You hold assets for others or plan around Ethereum's roadmap.",
     "changes": "High-value operational keys, such as exchange, bridge and custody hot wallets, come right after user accounts in priority. \"Harvest now, decrypt later\" does not threaten past transactions, but it does apply to encrypted data around custody: communications, custody infrastructure and sensitive offchain data.",
     "actions": [
+      "Custodians, exchanges, bridge operators, organizations managing critical keys and individuals holding large amounts should review their exposure and migration plans with their security teams.",
       "Map which of your keys are exposed and long-lived.",
       "Check where custody systems encrypt sensitive data with algorithms a quantum computer could break.",
       "Plan around the H1 2027 target, with a timeline review planned for January 2027, not a fork date."
@@ -330,7 +331,7 @@
     "links": [
       {
         "label": "The roadmap",
-        "href": "/roadmap/"
+        "href": "/plan/"
       }
     ],
     "briefs": [
@@ -432,7 +433,7 @@
     "links": [
       {
         "label": "Where each layer stands",
-        "href": "/#status"
+        "href": "/transition/"
       },
       {
         "label": "Updates",

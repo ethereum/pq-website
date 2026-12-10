@@ -6,17 +6,14 @@ import HeroLock from '../components/pqai/HeroLock.astro';
 import HashField from '../components/pqai/HashField.astro';
 import ComingUp from '../components/pqai/ComingUp.astro';
 import { pqai, fmtDate } from '../lib/pqai';
-import { LAST_UPDATED } from '../config/site';
+import { SITE_NAME } from '../lib/seo';
 import { feedPosts } from '../lib/feeds';
 import { updateRows, CATS } from '../lib/updates';
 
 const SITE_URL = 'https://pq.ethereum.org';
-// Freshness signals — bump dateModified (and the visible "Last updated" line
-// below) only on material content edits, never automatically at build time.
+// The WebPage node's dateModified is LAST_UPDATED (src/config/site.ts, via src/lib/seo.ts).
 const datePublished = '2026-03-25'; // public launch of pq.ethereum.org
-const dateModified = LAST_UPDATED;
 
-const pageDescription = "PQAI27 is the plan to futureproof Ethereum for the post-quantum and post-AI era, with new cryptography and hardened code. Ethereum is safe today.";
 
 const { chronology } = await pqai();
 
@@ -41,7 +38,9 @@ const orgSchema = {
   "url": SITE_URL,
   "logo": {
     "@type": "ImageObject",
-    "url": `${SITE_URL}/og-pqai27.jpg`,
+    "url": `${SITE_URL}/icon-512.png`,
+    "width": 512,
+    "height": 512,
   },
   "parentOrganization": {
     "@type": "Organization",
@@ -49,10 +48,9 @@ const orgSchema = {
     "url": "https://ethereum.foundation",
     "sameAs": "https://www.wikidata.org/wiki/Q114736857",
   },
-  "description": "The Ethereum Foundation team behind PQAI27. It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.",
+  "description": "The Ethereum Foundation team making Ethereum quantum resistant (PQAI27). It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.",
   "sameAs": [
     "https://github.com/leanEthereum",
-    "https://ethresear.ch",
   ],
 };
 
@@ -60,80 +58,23 @@ const webSiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
-  "name": "PQAI27",
-  "alternateName": "Post-Quantum Ethereum",
+  // The name Google shows above every result from the site: the subject, in the words people
+  // search (src/lib/seo.ts, SITE_NAME). The program's name is the alternate.
+  "name": SITE_NAME,
+  "alternateName": "PQAI27",
   "url": SITE_URL,
-  "description": "Futureproofing Ethereum for the post-quantum and post-AI era.",
+  "description": "The Ethereum Foundation's work to make Ethereum quantum resistant and more resilient in the age of AI.",
   "inLanguage": "en",
   "publisher": { "@id": `${SITE_URL}/#organization` },
 };
 
-const webPageSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": `${SITE_URL}/#webpage`,
-  "url": `${SITE_URL}/`,
-  "name": "PQAI27: Futureproof Ethereum",
-  "description": pageDescription,
-  "isPartOf": { "@id": `${SITE_URL}/#website` },
-  "about": aboutEntities,
-  "inLanguage": "en",
-  "datePublished": datePublished,
-  "dateModified": dateModified,
-  "primaryImageOfPage": { "@type": "ImageObject", "url": `${SITE_URL}/og-pqai27.jpg` },
-};
-
-const techArticleSchema = {
-  "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "@id": `${SITE_URL}/#article`,
-  "headline": "PQAI27: Futureproof Ethereum",
-  "description": pageDescription,
-  "mainEntityOfPage": { "@id": `${SITE_URL}/#webpage` },
-  "datePublished": datePublished,
-  "dateModified": dateModified,
-  "author": { "@id": `${SITE_URL}/#organization` },
-  "publisher": { "@id": `${SITE_URL}/#organization` },
-  "image": `${SITE_URL}/og-pqai27.jpg`,
-  "proficiencyLevel": "Expert",
-  "about": aboutEntities,
-  "inLanguage": "en",
-};
-
-// Glossary of core terms — highly extractable by AI answer engines.
-const definedTermSetSchema = {
-  "@context": "https://schema.org",
-  "@type": "DefinedTermSet",
-  "@id": `${SITE_URL}/#glossary`,
-  "name": "PQAI27 glossary",
-  "hasDefinedTerm": [
-    {
-      "@type": "DefinedTerm",
-      "name": "Cryptographic agility",
-      "description": "The ability to upgrade Ethereum's core cryptographic primitives without destabilizing the network.",
-      "inDefinedTermSet": `${SITE_URL}/#glossary`,
-    },
-    {
-      "@type": "DefinedTerm",
-      "name": "Hash-based signatures",
-      "description": "Post-quantum digital signatures whose security relies only on the properties of hash functions, such as leanXMSS, used to replace BLS at the consensus layer.",
-      "inDefinedTermSet": `${SITE_URL}/#glossary`,
-    },
-    {
-      "@type": "DefinedTerm",
-      "name": "SNARK-based aggregation",
-      "description": "Compressing many post-quantum signatures into a single succinct proof to restore the scalability lost without BLS's native aggregation.",
-      "inDefinedTermSet": `${SITE_URL}/#glossary`,
-    },
-  ],
-};
 ---
 
 <MissionLayout
-  title="PQAI27: Futureproof Ethereum | pq.ethereum.org"
-  description={pageDescription}
+  page="home"
   activeNav="home"
-  structuredData={[webSiteSchema, orgSchema, webPageSchema, techArticleSchema, definedTermSetSchema]}
+  structuredData={[webSiteSchema, orgSchema]}
+  webPage={{ about: aboutEntities, datePublished }}
 >
   <script is:inline slot="head">
     // The homepage used to hold every section. Send old anchors to their new pages, and the anchors
@@ -142,10 +83,10 @@ const definedTermSetSchema = {
       var h = location.hash;
       var here = { '#deeper': '#what-to-do', '#progress': '#start' };
       if (here[h]) { history.replaceState(null, '', here[h]); return; }
-      var map = { '#status': '/transition/', '#tldr': '/transition/', '#moving': '/transition/', '#overview': '/transition/', '#layers': '/transition/', '#roadmap': '/roadmap/', '#resources': '/library/', '#faq': '/faq/' };
+      var map = { '#status': '/transition/', '#tldr': '/transition/', '#moving': '/transition/', '#overview': '/transition/', '#layers': '/transition/', '#roadmap': '/plan/', '#resources': '/library/', '#faq': '/faq/' };
       if (map[h]) location.replace(map[h]);
       else if (h.indexOf('#brief-') === 0) location.replace('/library/' + h);
-      else if (h.indexOf('#gate-') === 0) location.replace('/roadmap/');
+      else if (h.indexOf('#gate-') === 0) location.replace('/plan/');
     })();
   </script>
 
@@ -162,7 +103,7 @@ const definedTermSetSchema = {
         <div class="hero-sub">
           <p class="hero-lead hero-l font-body">AI and quantum computing are changing the security <br class="hero-br" />assumptions of the digital world, from banks to browsers.<br /><strong>Ethereum will be ready.</strong></p>
           <div class="cta-row">
-            <a href="/roadmap/" class="pq-btn lg">The plan</a>
+            <a href="/plan/" class="pq-btn lg">The plan</a>
             <a href="/updates/" class="pq-btn lg">Updates</a>
           </div>
         </div>
@@ -181,7 +122,7 @@ const definedTermSetSchema = {
         <h2 id="h-calls" class="col-span-12 lg:col-span-5 font-serif text-h2 fade-in">Upcoming <br />public calls</h2>
         <div class="col-span-12 lg:col-span-7 fade-in">
           <p class="font-body text-body">Ethereum has always been built in the open. The calls where its upgrades are debated and decided are public, and anyone can listen in, read the agenda and contribute.</p>
-          <p class="mt-4"><a href="https://forkcast.org/calls/" target="_blank" rel="noopener" class="pq-link body"><span>See call schedule on Forkcast</span><span aria-hidden="true"> &nearr;</span></a></p>
+          <p class="mt-4"><a href="https://forkcast.org/calls/" target="_blank" rel="noopener" class="pq-link body"><span>See call schedule on Forkcast</span></a></p>
         </div>
       </div>
       <ComingUp bare label="Upcoming public calls" />
@@ -198,7 +139,7 @@ const definedTermSetSchema = {
       <div class="aud fade-in" id="holding-eth">
         <h3 class="aud-who font-serif">Users</h3>
         <div class="aud-what">
-          <p class="aud-lead font-body"><strong>There is nothing you need to do today</strong>, <a href="https://x.com/drakefjustin/status/2128545577956782355" target="_blank" rel="noopener" class="link-draw">unless you hold a significant amount of assets</a>. There is no known practical attack arising from these developments that compromises Ethereum.</p>
+          <p class="aud-lead font-body"><strong>For most individual holders, there is nothing you need to do today.</strong> If you hold a significant amount of assets, you should <a href="https://x.com/drakefjustin/status/2128545577956782355" target="_blank" rel="noopener" class="link-draw">review best practices</a>. There is no known practical attack arising from these developments that compromises Ethereum.</p>
           <ul class="aud-points list-none">
             <li>
               <strong class="aud-k">Your wallet</strong>
@@ -209,14 +150,14 @@ const definedTermSetSchema = {
               <span class="font-body text-small text-text-secondary">Ignore anyone asking you to “migrate” or “register” your wallet keys. Nobody working on this upgrade will ask for them.</span>
             </li>
           </ul>
-          <p class="aud-links"><a href="/for-you/" class="pq-link body"><span>What to do</span></a></p>
+          <p class="aud-links"><a href="/for-you/" class="pq-link body"><span>More details</span></a></p>
         </div>
       </div>
       <div class="aud fade-in">
         <h3 class="aud-who font-serif">Developers</h3>
         <div class="aud-what">
           <p class="aud-lead font-body"><strong>The work is public, and you can follow it or join it.</strong> Wallets, apps, rollups and clients all have changes ahead. The first post-quantum devnets have launched, and the specs and calls are open to everyone.</p>
-          <p class="aud-links"><a href="/for-you/" class="pq-link body"><span>What to do</span></a><a href="/roadmap/" class="pq-link body"><span>The plan</span></a><a href="/updates/" class="pq-link body"><span>Updates</span></a></p>
+          <p class="aud-links"><a href="/for-you/" class="pq-link body"><span>What to do</span></a><a href="/plan/" class="pq-link body"><span>The plan</span></a><a href="/updates/" class="pq-link body"><span>Updates</span></a></p>
         </div>
       </div>
     </div>
@@ -285,12 +226,32 @@ const definedTermSetSchema = {
         <h2 id="h-next" class="font-serif text-h2 mb-8">Find your next step</h2>
         <div class="cta-row">
           <a href="/for-you/" class="pq-btn lg accent">What to do</a>
-          <a href="/roadmap/" class="pq-btn lg">The plan</a>
+          <a href="/plan/" class="pq-btn lg">The plan</a>
           <a href="/updates/" class="pq-btn lg">Updates</a>
         </div>
       </div>
     </div>
   </section>
+
+  <script>
+    // The mission badge tilts towards the pointer while it is over it. Mouse only, and not under
+    // reduced motion. The badge's box is read as the pointer enters, so the tilt does not move the
+    // box it is measured against.
+    const badge = document.querySelector<HTMLElement>('.mission-badge');
+    if (badge && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const MAX = 16; // degrees, at the badge's edge
+      let box: DOMRect | null = null;
+      const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+      badge.addEventListener('pointerenter', () => { box = badge.getBoundingClientRect(); badge.classList.add('is-tilting'); });
+      badge.addEventListener('pointermove', (e) => {
+        if (!box) return;
+        const x = clamp(((e.clientX - box.left) / box.width) * 2 - 1), y = clamp(((e.clientY - box.top) / box.height) * 2 - 1);
+        badge.style.setProperty('--rx', `${(-y * MAX).toFixed(2)}deg`);
+        badge.style.setProperty('--ry', `${(x * MAX).toFixed(2)}deg`);
+      });
+      badge.addEventListener('pointerleave', () => { box = null; badge.classList.remove('is-tilting'); badge.style.removeProperty('--rx'); badge.style.removeProperty('--ry'); });
+    }
+  </script>
 
   <script>
     // The headline's changing word: quantum, AI, future, and round again, each on screen for HOLD.
@@ -634,7 +595,8 @@ const definedTermSetSchema = {
     .aud-who { font-size: clamp(28px, calc(22px + 1vw), 36px); line-height: 1.1; letter-spacing: -0.02em; }
     /* The lead: the verdict in the text's color and bold, the reasoning after it in grey. */
     .aud-lead { max-width: 38em; margin: 0; font-size: var(--fs-lead); line-height: 1.45; color: var(--text-secondary); }
-    .aud-lead strong { font-weight: 600; color: var(--text); }
+    /* The first sentence stands on a line of its own, above the reasoning in grey. */
+    .aud-lead strong { display: block; margin-bottom: 12px; font-weight: 600; color: var(--text); }
     .aud-lead a { color: var(--accent); }
     /* The practical points: each under a rule, two side by side from 640px. The warning's mark is
        the orange of the "Preparing" status. */
@@ -683,6 +645,11 @@ const definedTermSetSchema = {
        falls further and wider as it lifts. */
     @keyframes mission-breathe { 50% { scale: 1.04; filter: drop-shadow(0 22px 36px rgb(0 0 0 / 0.5)); } }
     @media (prefers-reduced-motion: reduce) { .mission-badge { animation: none; } }
+    /* Under the pointer the badge tilts towards it, as a patch held in the hand would: up to 16
+       degrees about each axis (--rx, --ry, set by the script), with a little depth. It follows the
+       pointer quickly and settles back slowly when the pointer leaves. */
+    .mission-badge { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .mission-badge.is-tilting { transition: transform 0.12s ease-out; }
     @media (min-width: 768px) {
       .mission { grid-template-columns: minmax(0, 1fr) auto; gap: 48px; padding: 0 clamp(32px, 5vw, 64px); }
       .mission-copy { padding: clamp(48px, 6vw, 72px) 0; }

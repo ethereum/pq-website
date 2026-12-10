@@ -1,7 +1,9 @@
 ---
 import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
+import SectionBar from '../components/SectionBar.astro';
 import PlanProgress from '../components/pqai/PlanProgress.astro';
+import PqPath from '../components/pqai/PqPath.astro';
 import Positions from '../components/pqai/Positions.astro';
 import Settle from '../components/pqai/Settle.astro';
 
@@ -9,19 +11,15 @@ import Settle from '../components/pqai/Settle.astro';
 // The page follows the homepage, as /transition/ and /for-you/ do: a serif heading opens each
 // section with no label above it, space alone separates the sections (no rules, no band), the
 // sections are in the section bar at every width (no side rail), and the page closes on its next steps.
-// "What has to be done" (the gate graph) is commented out below while it is reworked, and with it
-// the section bar: one section is left, so there is nothing to move between. To bring them back:
-// import SectionBar, GateGraph and EndNote again, restore this list, and uncomment the markup, the
-// script and the #gates styles.
-// const sections = [
-//   { id: 'gates', label: 'What has to be done' },
-//   { id: 'debate', label: 'Open debates' },
-// ];
+// "The path to a post-quantum L1" (the strawmap's post-quantum line) takes the place the gate graph had.
+const sections = [
+  { id: 'path', label: 'The path' },
+  { id: 'debate', label: 'Open debates' },
+];
 ---
 
 <MissionLayout
-  title="The plan | PQAI27 | pq.ethereum.org"
-  description="The H1 2027 target and the post-quantum fork sequence, and the trade-offs being worked through."
+  page="roadmap"
   activeNav="roadmap"
 >
   <!-- The header, tall: the title and the statement, then progress towards the target as a bar,
@@ -30,20 +28,19 @@ import Settle from '../components/pqai/Settle.astro';
     <PlanProgress slot="wide" />
   </PageHeader>
 
-  {/* The section bar and "What has to be done" (the gates, G1 to G9; #gate-<id> deep links), out
-      while the gate graph is reworked:
+  <!-- The sections, as a bar under the header's rule; it stays under the nav from there on. -->
   <SectionBar sections={sections} />
-  <section class="sec" id="gates" aria-labelledby="h-gates">
+
+  <!-- THE PATH: the strawmap's post-quantum line by fork and layer, to the north star; #path-<id> deep links -->
+  <section class="sec" id="path" aria-labelledby="h-path">
     <div class="wrap">
       <div class="sp-head fade-in">
-        <h2 id="h-gates" class="font-serif text-h2 text-balance mb-6">What has to be done</h2>
-        <p class="font-body text-body">Each gate is something Ethereum has to prove. None has a date yet, only dependencies. Select a gate for details.</p>
+        <h2 id="h-path" class="font-serif text-h2 text-balance mb-6">The path to a post-quantum L1</h2>
+        <p class="font-body text-body measure">The post-quantum line of the EF Protocol strawmap, layer by layer, from today's devnets to the north star: an Ethereum secured by hash-based cryptography. Select a box to see what feeds it and what it leads to.</p>
       </div>
-      <div class="fade-in" data-lit><GateGraph /></div>
-      <EndNote id="gates-caveat" class="not-italic">Editorial synthesis from the cited sources, not an official activation sequence.</EndNote>
+      <div class="fade-in" data-lit><PqPath /></div>
     </div>
   </section>
-  */}
 
   <!-- TRADE-OFFS: the attributed positions, as on /updates/ -->
   <section class="sec" id="debate" aria-labelledby="h-debate">
@@ -72,21 +69,22 @@ import Settle from '../components/pqai/Settle.astro';
   </section>
 </MissionLayout>
 
-{/* The gate graph's script, out with it:
 <script>
-  // The brighter dots behind the gate graph: where the graph is in its section, with 88px above it
-  // and 40px below, and where a row of the page's dot grid (24px, from 12px) falls there. Measured again
-  // whenever the page's height changes.
-  const gates = document.getElementById('gates');
-  const graph = gates?.querySelector<HTMLElement>('[data-lit]');
-  if (gates && graph) {
-    const ABOVE = 88, BELOW = 40;
+  // The brighter dots behind the path drawing: from the first row of boxes, under the column heads'
+  // rule, to 40px below the graph, and where a row of the page's dot grid (24px, from 12px) falls
+  // there. The legend and the column heads stay on the page's own faint dots, so they read clearly;
+  // the bright dots fade in from the rule down. Measured again whenever the page's height changes.
+  const path = document.getElementById('path');
+  const diagram = path?.querySelector<HTMLElement>('.pp-rowline');
+  const graph = path?.querySelector<HTMLElement>('.pp-graph');
+  if (path && diagram && graph) {
+    const ABOVE = 0, BELOW = 40;
     const set = () => {
-      const s = gates.getBoundingClientRect(), g = graph.getBoundingClientRect();
-      const top = g.top - s.top - ABOVE;
-      gates.style.setProperty('--lit-top', `${top.toFixed(2)}px`);
-      gates.style.setProperty('--lit-h', `${(g.height + ABOVE + BELOW).toFixed(2)}px`);
-      gates.style.setProperty('--dots-y', `${(12 - ((s.top + scrollY + top) % 24)).toFixed(2)}px`);
+      const s = path.getBoundingClientRect(), d = diagram.getBoundingClientRect(), g = graph.getBoundingClientRect();
+      const top = d.top - s.top - ABOVE;
+      path.style.setProperty('--lit-top', `${top.toFixed(2)}px`);
+      path.style.setProperty('--lit-h', `${(g.bottom - d.top + ABOVE + BELOW).toFixed(2)}px`);
+      path.style.setProperty('--dots-y', `${(12 - ((s.top + scrollY + top) % 24)).toFixed(2)}px`);
     };
     set();
     const ro = new ResizeObserver(set);
@@ -94,7 +92,6 @@ import Settle from '../components/pqai/Settle.astro';
     ro.observe(graph);
   }
 </script>
-*/}
 
 <style is:global>
   /* The homepage's spacing on this page: a section space of 96px at most, and on a phone 16px body
@@ -102,17 +99,16 @@ import Settle from '../components/pqai/Settle.astro';
   #main-content:has(> #debate) { --sp-section: clamp(64px, 7vw, 96px); }
   @media (max-width: 639px) { #main-content:has(> #debate) { --sp-head: 40px; --fs-body: 16px; } }
   #main-content:has(> #debate) + hr { display: none; }
-  /* (Out with the gate graph; kept for its return.) What has to be done: the page's dot grid much brighter behind the gate graph alone, across the
-     screen's full width, from 88px above the graph to 40px below it and fading out over the first
-     and last 72px. The heading and its text stay on the page's own dots. The script measures where
+  /* The path: the page's dot grid much brighter behind the drawing alone, across the
+     screen's full width, from the first row of boxes (under the column heads' rule) to 40px below
+     the graph, fading in over its first 72px and out over its last 72px. The heading, its text, the legend and the column heads stay on the page's own dots. The script measures where
      the graph is in the section (--lit-top, --lit-h) and where a row of the page's dots falls there
      (--dots-y), so the bright dots sit on the dots already there. Until it has run, nothing is lit. */
-  /* The section is its own stacking context (for the dots, behind its content); it sits above the
-     sections after it, so the gate details (fixed, inside it) are over whatever scrolls under them. */
-  #gates { position: relative; isolation: isolate; z-index: 2; }
-  #gates::before {
+  /* The section is its own stacking context, for the dots behind its content. */
+  #path { position: relative; isolation: isolate; }
+  #path::before {
     content: ''; position: absolute; left: 0; right: 0; top: var(--lit-top, 0px); height: var(--lit-h, 0px); z-index: -1; pointer-events: none;
-    background-image: radial-gradient(circle, color-mix(in srgb, var(--text) 34%, var(--bg)) 1px, transparent 1px);
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--text) 20%, var(--bg)) 1px, transparent 1px);
     background-size: 24px 24px; background-position: 12px var(--dots-y, 12px);
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 72px, #000 calc(100% - 72px), transparent);
     mask-image: linear-gradient(to bottom, transparent, #000 72px, #000 calc(100% - 72px), transparent);

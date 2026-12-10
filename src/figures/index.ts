@@ -8,7 +8,7 @@ import { tree } from './tree';
 import { groupsFigure } from './groups';
 import { inflight } from './inflight';
 import { tldrChanging, tldrTarget, tldrNext } from './tldr';
-import { layerAccounts, layerConsensus, layerData, layerCode } from './layers';
+import { layerAccounts, layerAccountsAlt, layerConsensus, layerData, layerCode } from './layers';
 import { sizes } from './sizes';
 import { EXPLAINER_FIGURES } from './explainer-figs';
 import { PAGE_FIGURES } from './page-figs';
@@ -25,6 +25,7 @@ export const FIGURES: Record<string, Figure> = {
   'tldr-target': tldrTarget,
   'tldr-next': tldrNext,
   'layer-accounts': layerAccounts,
+  'layer-accounts-alt': layerAccountsAlt,
   'layer-consensus': layerConsensus,
   'layer-data': layerData,
   'layer-code': layerCode,

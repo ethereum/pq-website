@@ -35,7 +35,7 @@ async function load() {
 
   /** Where a brief is cited across the site, for the brief dialog. */
   function where(id: string) {
-    // Each place by its name and its address: an entry on /updates/, a gate (named only: the gates are off /roadmap/ for now), a lane on
+    // Each place by its name and its address: an entry on /updates/, a gate (named only: the gates are off /plan/ for now), a lane on
     // /transition/ (the lane map's headings there have the ids row4-<lane>).
     const out = new Map<string, { label: string; href?: string }>();
     const add = (label: string, href?: string) => out.has(label) || out.set(label, { label, href });

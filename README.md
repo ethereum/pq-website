@@ -34,7 +34,7 @@ src/
 ├── assets/svg/          # Animated SVG illustration components
 │   ├── OrbitalHero      # Hero orbital animation (CSS keyframes)
 │   ├── LockIllustration  # Scroll-driven lock closing animation (JS)
-│   ├── TimelineSvg      # Fork sequence timeline on /roadmap/ (CSS + SMIL)
+│   ├── TimelineSvg      # Fork sequence timeline on /plan/ (CSS + SMIL)
 │   └── MeshNetwork      # Traveling node scanner (JS interval)
 ├── components/          # Reusable Astro components
 │   ├── BaseHead         # <head> meta, OG, fonts, structured data
@@ -70,7 +70,7 @@ src/
 │   ├── for-you.astro    # What it means for each kind of reader (14 personas in 6 groups)
 │   ├── learn/           # Explainers: [...index].astro and [slug].astro, built only with EXPLAINERS_ENABLED
 │   ├── transition.astro # Overview, protocol layers, what it will cost, lane map
-│   ├── roadmap.astro    # H1 2027 target, upcoming dates, fork sequence, what has to be done
+│   ├── plan.astro       # H1 2027 target, upcoming dates, fork sequence, what has to be done
 │   ├── updates.astro    # Official announcements (EF blog feed), record since 7 Sep 2026, trade-offs
 │   ├── events.astro     # Cambridge workshop, calls and talks
 │   ├── videos.astro     # Playlists, Cambridge recordings
@@ -109,7 +109,7 @@ theme and no theme switch.
 | `/` | Home | Verdict hero with three dated facts, "Do I need to do anything?" (the holder answer and the six reader groups), "Where each layer stands", the "Why now" band, "We've done this before", the three latest entries, a closing action |
 | `/for-you/` | For you (the solid button in the top bar) | A picker of six groups (filterable by urgency: Act now, Prepare, Watch), a sticky bar of group names, then one collapsible row per role: what changes, what to do now, how it works and what to read. `/for-you/#<role>` opens a role |
 | `/transition/` | Learn / What is changing | Overview, protocol layers (execution, consensus, data, code) with brief chips, what it will cost, lane map |
-| `/roadmap/` | Progress / Roadmap | H1 2027 target, upcoming dates, fork sequence, what has to be done (G1 to G9) |
+| `/plan/` | Progress / Roadmap | H1 2027 target, upcoming dates, fork sequence, what has to be done (G1 to G9) |
 | `/updates/` | Progress / Updates | Official announcements (the PQAI series on the EF blog, read from its feed), record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
 | `/events/` | Progress / Events | Cambridge workshop, then calls and talks (upcoming before past) |
 | `/videos/` | Resources / Videos | Three playlists, Cambridge workshop recordings |
@@ -122,7 +122,7 @@ Old homepage anchors (`/#overview`, `/#layers`, `/#roadmap`, `/#resources`, `/#f
 these pages, as do `/#brief-<id>` and `/#gate-<id>`. `/record/` 301s to `/updates/`
 (netlify.toml), keeping the fragment.
 
-Deep links: `/library/#brief-<id>` opens a brief. (`/roadmap/#gate-<id>` selected a gate; the gates are off the plan page while they are reworked.)
+Deep links: `/library/#brief-<id>` opens a brief. (`/plan/#gate-<id>` selected a gate; the gates are off the plan page while they are reworked.)
 
 ## Editing PQAI27 content
 

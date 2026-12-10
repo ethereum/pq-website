@@ -13,7 +13,7 @@
     "order": 1,
     "heading": "Where it stands",
     "statement": "The first post-quantum pieces are entering fork scope. Two consensus paths are being developed in parallel.",
-    "text": "As of 9 December 2026, Frame transactions are scheduled for Hegotá. Inclusion lists (FOCIL) are on their way out of it: their champions withdrew them on 3 December, and the formal decision is due on 10 December. Final scope is due on 17 December. Validator post-quantum (PQ) key registration (EIP-8483) is proposed, for validators, not user wallets. Two consensus paths are being developed in parallel, and the signature parameters are being frozen.",
+    "text": "As of 9 December 2026, Frame transactions are scheduled for Hegotá. Inclusion lists (FOCIL) are on their way out of it: their champions withdrew them on 3 December, and the formal decision is due on 10 December. Final scope is due on 17 December. Validator post-quantum (PQ) key registration (EIP-8483) is proposed, for validators and builders, not user wallets. Two consensus paths are being developed in parallel, and the signature parameters are being frozen.",
     "linkLabel": "Updates",
     "href": "/updates/"
   },
@@ -24,7 +24,7 @@
     "statement": "H1 2027 is the target.",
     "text": "PQAI #0 reports that Justin Drake put forward December 2028 at Devcon, and that a timeline review is planned for January 2027. The new target is earlier. No fork has a date.",
     "linkLabel": "The roadmap",
-    "href": "/roadmap/",
+    "href": "/plan/",
     "ref": "pqai0"
   },
   {
@@ -34,6 +34,6 @@
     "statement": "Nine things still need proof, starting with what the network can carry.",
     "text": "Each one is open work in public calls, specifications and repositories.",
     "linkLabel": "The plan",
-    "href": "/roadmap/"
+    "href": "/plan/"
   }
 ]

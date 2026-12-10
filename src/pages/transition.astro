@@ -64,8 +64,7 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
 ---
 
 <MissionLayout
-  title="The transition | PQAI27 | pq.ethereum.org"
-  description="Why Ethereum is moving to post-quantum cryptography and hardening its code for the AI era, the four things that change, and where each piece of work stands."
+  page="transition"
   activeNav="transition"
 >
   <!-- The header, tall, as on the plan and the updates: the title and the statement, then the four
@@ -94,7 +93,7 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
         <h2 id="h-layers" class="col-span-12 lg:col-span-5 font-serif text-h2 text-balance fade-in">Layer by layer</h2>
         <div class="col-span-12 lg:col-span-7 fade-in">
           <p class="font-body text-body">{LAYERS_INTRO}</p>
-          <a href="https://strawmap.org" target="_blank" rel="noopener" class="tr-layers-map pq-link body"><span>View EF Protocol Roadmap</span><Fragment set:html={icon('arrow-up-right', { size: 16, class: 'tr-go' })} /></a>
+          <a href="https://strawmap.org" target="_blank" rel="noopener" class="tr-layers-map pq-link body"><span>View EF Protocol Roadmap</span></a>
         </div>
       </div>
       <!-- One name per layer. Closed, a card shows the layer's small drawing, its name, its plan in
@@ -143,7 +142,7 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
         <h2 id="h-next" class="font-serif text-h2 mb-8">Find your next step</h2>
         <div class="tr-cta">
           <a href="/for-you/" class="pq-btn lg accent">What to do</a>
-          <a href="/roadmap/" class="pq-btn lg">The plan</a>
+          <a href="/plan/" class="pq-btn lg">The plan</a>
           <a href="/updates/" class="pq-btn lg">Updates</a>
         </div>
       </div>
@@ -310,7 +309,6 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
   .tr-legend { margin-top: 24px; max-width: 68ch; }
 
   /* The arrow after a text link. */
-  .pq-link .tr-go { flex: none; margin-left: 6px; }
   /* The closing buttons: side by side from 480px; below, each a full row. */
   .tr-cta { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
   .tr-cta .pq-btn { flex: 1 1 100%; justify-content: center; }

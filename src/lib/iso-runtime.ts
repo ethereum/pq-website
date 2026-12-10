@@ -1,8 +1,12 @@
 // The interaction model shared by every isometric figure (Web Animations API, no framework).
-//   The figure is the control. It plays once, the first time 60% of it is in view, and holds its
-//   final state; it never loops. Click, tap, Enter or Space replays it from the start. Hover or focus
-//   lifts the relevant part. After it has played, a small replay icon shows in its top right corner.
-//   Staged figures show stage dots; a dot, or an arrow key, jumps to that stage.
+//   The figure is the control. It plays the first time 60% of it is in view. A figure with no stage
+//   dots plays once and holds its final state; click, tap, Enter or Space replays it from the start.
+//   Hover or focus lifts the relevant part. After it has played, a small replay icon shows in its top
+//   right corner.
+//   Staged figures show stage dots; a dot, or an arrow key, jumps to that stage. They also show a
+//   play/pause toggle before the dots, and they loop: once a play reaches the end, it holds there a
+//   moment and starts again from the top, until the toggle pauses it (in place, dots and readout line
+//   held still too) or a dot is clicked.
 //   Reduced motion: no autoplay and no movement; the final state shows, dots switch instantly, and
 //   hover keeps its highlight without the lift. A playing figure pauses while off screen. Other parts
 //   of the page can select a named state: el.dispatchEvent(new CustomEvent('iso-state', { detail: name })).
@@ -26,6 +30,7 @@ function setup(el: HTMLElement) {
   const readout = el.querySelector<HTMLElement>('.iso-readout');
   const dots = [...el.querySelectorAll<HTMLButtonElement>('[data-stage]')];
   const toggle = el.querySelector<HTMLButtonElement>('[data-toggle]');
+  const playToggle = el.querySelector<HTMLButtonElement>('.iso-toggle');
   const pats = [...svg.querySelectorAll<SVGPatternElement>('.iso-pat')];
   // k: user units per CSS px at the drawn size. It sets the draw-in stroke width, the lift, the
   // parallax and the texture scale, so all of them stay true at any width.
@@ -56,6 +61,7 @@ function setup(el: HTMLElement) {
   let visible = false;
   let played = false;
   let started = false;
+  let userPaused = false;
   let hoverLabel: string | null = null;
   const final = data.play[data.play.length - 1] ?? data.rest;
   // A named state chosen by another part of the page and kept (data-keep on the figure): the gate
@@ -113,7 +119,7 @@ function setup(el: HTMLElement) {
     // A stage that only changes what is lit still takes its time: a silent timer animation, which
     // pauses off screen like the rest.
     if (t) running.push(el.animate([{ opacity: 1 }, { opacity: 1 }], { duration: t }));
-    if (!visible) running.forEach((a) => a.pause());
+    if (!visible || userPaused) running.forEach((a) => a.pause());
     const mine = running;
     return Promise.all(mine.map((a) => a.finished.catch(() => undefined))).then(() => {
       if (running === mine) { mine.forEach((a) => a.cancel()); running = []; }
@@ -125,6 +131,7 @@ function setup(el: HTMLElement) {
   function done(full = false) {
     played = true;
     el.classList.add('played');
+    playToggle?.setAttribute('aria-pressed', 'true'); // nothing is running now; the icon offers to (re)play
     if (full) syncToggle(true);
   }
   // Reading time for a readout line: 300ms a word, 1.4s at least. The wait is a silent animation, so it
@@ -134,32 +141,45 @@ function setup(el: HTMLElement) {
   function hold(ms: number) {
     const a = el.animate([{ opacity: 1 }, { opacity: 1 }], { duration: ms });
     running = [a];
-    if (!visible) a.pause();
+    if (!visible || userPaused) a.pause();
     return a.finished.then(() => { if (running[0] === a) running = []; }, () => undefined);
   }
   /** Play from the start: jump to rest, then run every state in order, ending on the last. */
+  // A staged figure with its own play/pause toggle loops: once it reaches the end, it holds there
+  // (as long as a paced reading would, or 1.4s) and plays again from the top, until paused or a dot
+  // is clicked. Any other figure (no toggle, or ending on a state chosen elsewhere) still plays once.
   async function play() {
     const me = ++run;
     el.dataset.plays = String(+(el.dataset.plays ?? 0) + 1); // counted by the tests: autoplay runs once
     if (reduced.matches) { to(end(), 0); markStage(data.play.length - 1); return done(true); }
     syncToggle(false);
-    await to(data.rest, 0);
-    for (let i = 0; i < data.play.length; i++) {
-      markStage(i);
-      await to(data.play[i], data.play[i].ms);
+    playToggle?.setAttribute('aria-pressed', 'false'); // now running; the icon offers to pause
+    const loop = !!playToggle && !chosen;
+    do {
+      await to(data.rest, 0);
       if (me !== run) return;
-      // Paced: a readout line stays long enough to read before the next one replaces it.
-      if (paced && readout && i < data.play.length - 1 && data.play[i + 1].label !== data.play[i].label) { await hold(readMs(data.play[i].label)); if (me !== run) return; }
-    }
+      for (let i = 0; i < data.play.length; i++) {
+        markStage(i);
+        await to(data.play[i], data.play[i].ms);
+        if (me !== run) return;
+        // Paced: a readout line stays long enough to read before the next one replaces it.
+        if (paced && readout && i < data.play.length - 1 && data.play[i + 1].label !== data.play[i].label) { await hold(readMs(data.play[i].label)); if (me !== run) return; }
+      }
+      if (loop) { await hold(readMs(data.play[data.play.length - 1].label)); if (me !== run) return; }
+    } while (loop);
     // A state chosen elsewhere on the page (a gate picked in the graph) is where the play ends.
     if (chosen) await to(end(), 450);
     done(true);
   }
-  function stage(i0: number) {
+  // Choosing a stage stops any loop in its tracks: it plays the short jump to that stage, then holds
+  // there (as a manual pause would) until the toggle is pressed, which plays from the top again.
+  async function stage(i0: number) {
     run++;
     const i = Math.max(0, Math.min(data.stages.length - 1, i0));
-    to(data.play[data.stages[i]], 500);
     markStage(data.stages[i]);
+    await to(data.play[data.stages[i]], 500);
+    userPaused = true;
+    playToggle?.setAttribute('aria-pressed', 'true');
     done();
   }
   const currentStage = () => dots.findIndex((d) => d.getAttribute('aria-current') === 'true');
@@ -215,6 +235,17 @@ function setup(el: HTMLElement) {
     else if (dots.length && (key === 'ArrowLeft' || key === 'ArrowUp')) { stage(Math.max(0, currentStage() - 1)); e.preventDefault(); }
   });
   dots.forEach((d, i) => d.addEventListener('click', (e) => { e.stopPropagation(); stage(i); }));
+  // The play/pause toggle: pause or resume in place while a play is running. Once a play has
+  // finished, or a stage was chosen and so is holding (there is nothing mid-flight to resume either
+  // way), it plays from the top instead.
+  playToggle?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (userPaused) {
+      if (running.length) { userPaused = false; playToggle.setAttribute('aria-pressed', 'false'); if (visible) running.forEach((a) => a.play()); }
+      else play();
+    } else if (running.length) { userPaused = true; playToggle.setAttribute('aria-pressed', 'true'); running.forEach((a) => a.pause()); }
+    else play();
+  });
   // The one figure with a switch of its own.
   toggle?.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -248,7 +279,7 @@ function setup(el: HTMLElement) {
   }, { threshold: [0.2, 0.4, 0.6, 0.8] }).observe(el);
   new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;
-    running.forEach((a) => (visible ? a.play() : a.pause()));
+    running.forEach((a) => (visible && !userPaused ? a.play() : a.pause()));
   }).observe(el);
 }
 
