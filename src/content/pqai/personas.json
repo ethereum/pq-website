@@ -68,10 +68,10 @@
     "urgency": "act",
     "name": "Wallet & multisig teams",
     "who": "You build the wallets, smart accounts or multisigs people sign with.",
-    "changes": "Frame transactions (EIP-8141), scheduled for Hegotá, let an account adopt a new signature scheme, but they do not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths. Key management depends on the signature scheme. The current Frames proposal verifies leanSPHINCS, a stateless scheme, natively. A leanSPHINCS key is still specified for at most 2^30 (about a billion) signatures, so high-volume signers such as paymasters must count theirs and move to a new key before the limit. Stateful schemes such as XMSS require additional safeguards: restoring a seed alone does not make signing safe, and reusing a one-time signing index can compromise the key.",
+    "changes": "Frame transactions (EIP-8141), scheduled for Hegotá, let an account adopt a new signature scheme, but they do not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths. Key management depends on the signature scheme. The current Frames proposal verifies leanSPHINCS, a stateless scheme, natively. The published leanSPHINCS parameters limit a key to 340,000 signatures for standard users and 32,610,000 for automated users, so high-volume signers such as paymasters must count theirs and move to a new key before the limit. Stateful schemes such as XMSS require additional safeguards: restoring a seed alone does not make signing safe, and reusing a one-time signing index can compromise the key.",
     "actions": [
       "Prototype account migration on Frame transactions now, so users can move without a flag day.",
-      "If supporting stateful schemes, design recovery and backups for their keys before shipping them (EIP-8310).",
+      "If supporting stateful schemes, design recovery and backups for their keys before shipping them.",
       "Join the public transaction-signature breakout calls."
     ],
     "learn": [
@@ -93,7 +93,6 @@
     "briefs": [
       "eip8141",
       "eip8298",
-      "eip8310",
       "framesdebate",
       "pqts19"
     ]
@@ -189,28 +188,20 @@
     "urgency": "watch",
     "name": "Solo stakers",
     "who": "You run your own validators.",
-    "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS), aggregated by leanVM. Proposals would let validators register post-quantum keys ahead of time: EIP-8483 is proposed for Hegotá, through the execution withdrawal address, and EIP-8450 is a draft. EIP-8365, considered for Hegotá, would stop new BLS withdrawal credentials. Existing validators are untouched.",
+    "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS); how they are aggregated depends on the consensus path chosen. Validators will be able to register post-quantum keys ahead of time: EIP-8483, scheduled for Hegotá, registers them through the execution withdrawal address. Existing validators are untouched until the switch.",
     "actions": [
-      "Nothing is live yet. Follow EIP-8483 and EIP-8450 to see how key registration will work.",
-      "Expect stateful signing keys: one key must never sign from two machines (EIP-8310)."
+      "Nothing is live yet. Follow EIP-8483 to see how key registration will work.",
+      "Expect stateful signing keys: one key must never sign from two machines."
     ],
-    "learn": [
-      {
-        "label": "leanVM",
-        "href": "/learn/leanvm/"
-      }
-    ],
+    "learn": [],
     "links": [
       {
-        "label": "Consensus layer",
-        "href": "/transition/#layers"
+        "label": "EIP-8483",
+        "href": "https://eips.ethereum.org/EIPS/eip-8483"
       }
     ],
     "briefs": [
-      "eip8483",
-      "eip8450",
-      "eip8365",
-      "eip8310"
+      "eip8483"
     ]
   },
   {
@@ -220,8 +211,9 @@
     "urgency": "prepare",
     "name": "Staking pools & operators",
     "who": "You run validators for others, at scale.",
-    "changes": "Validator BLS signatures are to be replaced by hash-based signatures, and each validator will register a post-quantum key. At your scale that means key generation, registration and rotation across many validators. Stateful hash-based keys change failover, because two machines signing with copies of one key can reuse one-time signatures and compromise it.",
+    "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS); how they are aggregated depends on the consensus path chosen. Every validator must register its own post-quantum key (EIP-8483) to take part after the PQAI fork: registration is per validator, not per operator. Under EIP-8530 (PQ Gasper), validators that have not registered are exited at the fork. At your scale that means key generation, registration and rotation across many validators. Stateful hash-based keys change failover, because two machines signing with copies of one key can reuse one-time signatures and compromise it.",
     "actions": [
+      "Register a post-quantum key for every validator you run once EIP-8483 is live, and track which have not.",
       "Plan key management and failover for stateful keys before they are needed.",
       "Bring operator numbers to the discussion on Hegotá's scope: what key rotation and hardware mean for your operation."
     ],
@@ -238,8 +230,8 @@
       }
     ],
     "briefs": [
-      "eip8310",
       "eip8483",
+      "eip8530",
       "shadow",
       "potuz"
     ]
@@ -251,9 +243,9 @@
     "urgency": "act",
     "name": "Client developers",
     "who": "You build or maintain an execution or consensus client.",
-    "changes": "Two consensus paths are being developed in parallel: post-quantum (PQ) Gasper and PQ decoupled consensus. EthLib specifies Ethereum's consensus, execution and cryptographic primitives formally, in Lean 4. AI tools find implementation flaws faster than before, so hardening and formal verification are part of the work.",
+    "changes": "Current work is on PQ Gasper (EIP-8530) and PQ Orbit, as candidates for the first post-quantum consensus; PQ Gasper aggregates signatures with leanVM, PQ Orbit does without it. PQ decoupled consensus follows later as the long-term PQAI design. The consensus-specs and execution-specs, written and hardened by protocol experts, are the source; EthLib converts them into a formally verified Lean 4 version with the help of AI, and means little without solid specifications. Getting the consensus-specs production-ready has been, and is expected to remain, the bottleneck. AI tools find implementation flaws faster than before, so hardening and formal verification are part of the work.",
     "actions": [
-      "Implement against EthLib and run the consensus-specs and execution-specs tests.",
+      "Implement against the consensus-specs and execution-specs and run their tests; EthLib gives a formally verified Lean 4 version of them.",
       "Bring bandwidth and latency numbers to the core dev calls.",
       "Open issues where the spec and the code disagree.",
       "Note the long-term proposal to move SSZ merkleization from SHA2-256 to Keccak-256 (PQAI #1)."
@@ -270,11 +262,17 @@
     ],
     "links": [
       {
+        "label": "consensus-specs",
+        "href": "https://github.com/ethereum/consensus-specs"
+      },
+      {
         "label": "EthLib",
         "href": "https://github.com/ethereum/EthLib"
       }
     ],
     "briefs": [
+      "eip8530",
+      "pq-orbit",
       "ethlib",
       "pqcl1",
       "pqcl2",

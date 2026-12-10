@@ -10,6 +10,7 @@ import ClaimMark from '../../components/pqai/ClaimMark.astro';
 import { pqai, fmtDate } from '../../lib/pqai';
 import { SITE, SITE_IMAGE, PAGES } from '../../lib/seo';
 import { EXPLAINERS_ENABLED } from '../../config/explainers';
+import { callLinks } from '../../lib/call-links';
 
 export const getStaticPaths = (async () => {
   const { resources } = await pqai();
@@ -26,6 +27,7 @@ const links = [
   ['Status evidence', d.evidence],
 ].filter(([, u], i, all) => u && all.findIndex(([, v]) => v === u) === i) as [string, string][];
 const places = where(id);
+const calls = callLinks(d.summary, d.detail, d.update, d.caveat, d.next);
 const learn = EXPLAINERS_ENABLED ? d.learn ?? '' : '';
 
 /** The meta description: the summary, or its first sentence, within 160 characters. */
@@ -87,8 +89,12 @@ const label = 'font-mono text-mono-label font-medium uppercase text-text-seconda
             <li class="inline-flex items-center min-h-[44px]" aria-current="page">{d.short}</li>
           </ol>
         </nav>
-        <span class="pq-claim mb-6 inline-flex"><ClaimMark claim={d.claim} />{C[d.claim].label}</span>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6">
+          <span class="pq-claim inline-flex"><ClaimMark claim={d.claim} />{C[d.claim].label}</span>
+          {d.flag && <span class="pq-flag" data-flag={d.flag}>{d.flag}</span>}
+        </div>
         <h1 id="briefPageTitle" class="font-serif text-h1 mb-6 text-balance">{d.title}</h1>
+        {d.flagLink && <p class="font-body text-body mb-6"><a class="pq-link" href={d.flagLink.href}><span>{d.flagLink.label}</span></a></p>}
         <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-line py-4 mb-6">
           <div><dt class={`${label} mb-1`}>Status, {fmtDate(research.checked)}</dt><dd class="font-body text-small">{d.status}</dd></div>
           <div><dt class={`${label} mb-1`}>Lane and type</dt><dd class="font-body text-small">{L[d.layer].name}, {d.kind.replace(/s$/, '').toLowerCase()}{d.document && <><br /><span class="text-text-secondary">Document: {d.document}</span></>}</dd></div>
@@ -103,6 +109,14 @@ const label = 'font-mono text-mono-label font-medium uppercase text-text-seconda
           {d.author && <p class={`${label} normal-case tracking-[0.05em]`}>By {d.author}</p>}
           <div class="bd-links flex flex-wrap gap-x-6">{links.map(([t, u]) => <a class="pq-link" href={u} target="_blank" rel="noopener"><span>{t}</span></a>)}</div>
         </div>
+        {calls.length > 0 && (
+          <>
+            <h2 class={`${label} mb-2`}>Calls on Forkcast</h2>
+            <ul class="list-none font-body text-small mb-6">
+              {calls.map((c) => <li><a class="pq-link" href={c.href} target="_blank" rel="noopener"><span>{c.label}</span></a></li>)}
+            </ul>
+          </>
+        )}
         {learn && <p class="mb-6"><a class="pq-btn" href={learn}>How it works &rarr;</a></p>}
         {places.length > 0 && (
           <>

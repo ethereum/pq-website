@@ -34,10 +34,10 @@ export const LAYERS = {
     description: 'The plan replaces today’s validator signatures with post-quantum signatures. These larger signatures need new ways to keep the network efficient.\n\nleanVM would combine many signatures into one proof. Another proposal explores launching without it. Stateful validator keys also need safeguards against reusing one-time signatures.',
     status: 'The consensus design is still under discussion.',
     links: [
-      { id: 'eip8450', label: 'Registering validator keys (EIP-8450)' },
+      { id: 'eip8483', label: 'Registering validator keys (EIP-8483)' },
+      { id: 'eip8530', label: 'PQ Gasper, with leanVM (EIP-8530)' },
+      { id: 'pq-orbit', label: 'PQ Orbit, launching without leanVM' },
       { id: 'leanvm', label: 'leanVM' },
-      { id: 'pqcl8', label: 'Launching without leanVM (PQ-CL #8)' },
-      { id: 'eip8310', label: 'Keeping stateful keys safe (EIP-8310)' },
     ],
     roadmap: 'Roadmap: leanXMSS registrations (H*) → leanXMSS attestations (I*) → PQAI L1 (J*)',
   },
@@ -96,8 +96,11 @@ export const NO_FORK = 'Continuous, not tied to any fork';
 export const SIZES = [
   { name: 'ECDSA', detail: 'secp256k1: r, s and v, as in transactions today', bytes: 65, source: 'Ethereum transactions' },
   { name: 'BLS', detail: 'BLS12-381, a compressed G2 point', bytes: 96, source: 'the consensus specifications' },
-  { name: 'leanXMSS', detail: 'Hash-based, stateful', bytes: 2404, source: 'the EIP-8450 draft' },
-  { name: 'leanSPHINCS', detail: 'Stateless, after SPHINCS+ (FIPS 205)', bytes: 7740, source: 'the EIP-8141 draft' },
+  // leanXMSS: the proof-of-possession signature in EIP-8483 (Bytes1894). TODO(verify): that the
+  // attestation signature in the consensus specs uses the same parameter set and size.
+  { name: 'leanXMSS', detail: 'Hash-based, stateful', bytes: 1894, source: 'the EIP-8483 draft' },
+  // leanSPHINCS: the published parameters in github.com/ethereum/lean-sphincs (December 2026).
+  { name: 'leanSPHINCS', detail: 'Stateless, after SPHINCS+ (FIPS 205)', bytes: 5646, source: 'the leanSPHINCS repository' },
 ] as const;
 /** A size with its thousands separator, and against ECDSA's ("37×"; one decimal below ten). */
 export const bytes = (n: number) => n.toLocaleString('en-US');

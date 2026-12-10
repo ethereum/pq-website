@@ -75,7 +75,7 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
         <div class="cell gates">
           <span class="lbl">{plainProve ? 'To be done' : 'To be done, undated'}</span>
           {d.fork && (
-            <svg class="forkviz" viewBox="0 0 270 120" role="img" aria-label={`Consensus fork: ${d.fork.open.join(' and ')} remain open and meet at gate 1. ${d.fork.dead} was abandoned on ${dayOf(d.fork.dead_when)}.`}>
+            <svg class="forkviz" viewBox="0 0 270 120" role="img" aria-label={`Consensus paths: ${d.fork.open.join(' and ')} remain open and meet at gate 2.${d.fork.then ? ` ${d.fork.then}.` : ''} ${d.fork.dead} was abandoned on ${dayOf(d.fork.dead_when)}.`}>
               <g fill="none" stroke="currentColor">
                 <path d="M2 26 L140 26 C165 26 165 62 186 62" stroke-width="1.2" stroke-dasharray="5 4" />
                 <path d="M2 62 L186 62" stroke-width="1.2" stroke-dasharray="5 4" />
@@ -92,6 +92,7 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
               </g>
             </svg>
           )}
+          {d.fork?.then && <p class="fork-then">{d.fork.then}.</p>}
           {d.gates.map((id) => (
             <span class="gchip"><b>G{G[id].n}</b><span>{G[id].title}{lanesOf(id).length > 1 && <em class="also">Also under {lanesOf(id).filter((l) => l !== d.lane).map((l) => L[l].name).join(', ')}</em>}</span></span>
           ))}
@@ -115,6 +116,7 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
   .ln p.ln-layer span { display: block; }
   .ln .ln-link { color: var(--accent); }
   .ln .dead a { text-decoration: line-through; color: var(--text-secondary); }
+  .fork-then { font-family: 'Figtree', sans-serif; font-size: 13px; line-height: 1.4; color: var(--text-secondary); margin: -4px 0 8px; }
   .ln .dead a:hover { color: var(--text); }
   /* Each mark and gate is a target of its own, 32px tall at least (44px for a finger), with no gap
      between them to miss into. */

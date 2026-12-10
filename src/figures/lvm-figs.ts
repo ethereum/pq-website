@@ -243,12 +243,13 @@ export const lvmKeccak: Figure = {
 
 // ---------------------------------------------------------------------------------------------
 // Section 14, "What leanVM proves for Ethereum": three swaps. BLS (96 bytes) and ECDSA (65 bytes) are
-// standard sizes; leanXMSS (2,404 bytes) and leanSPHINCS (7,740 bytes) are the draft's. The bars are
+// standard sizes; leanXMSS (1,894 bytes, EIP-8483) and leanSPHINCS (5,646 bytes,
+// github.com/ethereum/lean-sphincs) are the current drafts'. The bars are
 // to scale by height on one shared scale. KZG and LeanDA are drawn side by side as different shapes,
 // with no ratio implied: the draft gives LeanDA's size, 128 KiB per blob, and no size for KZG.
 const fmt = (n: number) => n.toLocaleString('en-US');
 const SP = 11, SW = 4, FZ = 0.6, SLOT_Y = 6;
-const HS = 16 / 7740;
+const HS = 16 / 5646;
 const sx = (i: number) => i * SP;
 // A signature is a thin standing sheet with a notched top edge, as on /transition/.
 const sig = (i: number, bytes: number) => sheetUp(sx(i), SLOT_Y + SW / 2 - 0.15, FZ, SW, bytes * HS, 0.3);
@@ -257,8 +258,8 @@ const DROP_IN = up(3);
 const daX = sx(2);
 const daTree = [line([daX + 1, SLOT_Y + 2, FZ + 0.6], [daX + 2, SLOT_Y + 2, FZ + 3.2]), line([daX + 3, SLOT_Y + 2, FZ + 0.6], [daX + 2, SLOT_Y + 2, FZ + 3.2])].join('');
 const SWAPS = [
-  { old: 'bls', neu: 'xmss', aside: 'BLS (consensus) lifts out: 96 bytes', in: `BLS → leanXMSS: 96 → ${fmt(2404)} bytes` },
-  { old: 'ecdsa', neu: 'sphincs', aside: 'ECDSA (transactions) lifts out: 65 bytes', in: `ECDSA → leanSPHINCS: 65 → ${fmt(7740)} bytes` },
+  { old: 'bls', neu: 'xmss', aside: 'BLS (consensus) lifts out: 96 bytes', in: `BLS → leanXMSS: 96 → ${fmt(1894)} bytes` },
+  { old: 'ecdsa', neu: 'sphincs', aside: 'ECDSA (transactions) lifts out: 65 bytes', in: `ECDSA → leanSPHINCS: 65 → ${fmt(5646)} bytes` },
   { old: 'kzg', neu: 'da', aside: 'KZG (blob data) lifts out', in: 'KZG → LeanDA: 128 KiB per blob, not to scale' },
 ];
 // Cumulative: swaps before n are done; swap n has its old piece lifted out, and its new piece in (or, at
@@ -277,13 +278,13 @@ export const lvmSwaps: Figure = {
   name: 'lvm-swaps',
   readout: {},
   title: 'Three swaps for Ethereum',
-  desc: `Three pairs stand on one floor. Each old part lifts out, and its replacement drops in. BLS at 96 bytes gives way to leanXMSS at ${fmt(2404)} bytes, and ECDSA at 65 bytes to leanSPHINCS at ${fmt(7740)} bytes. These four are standing signature sheets, drawn to scale by height on one shared scale. In the third pair, KZG, drawn as a round seal, gives way to LeanDA, drawn as a grid of encoded cells under a small hash tree, 128 KiB per blob. The draft gives no size for KZG, so that pair is not to scale and implies no ratio.`,
+  desc: `Three pairs stand on one floor. Each old part lifts out, and its replacement drops in. BLS at 96 bytes gives way to leanXMSS at ${fmt(1894)} bytes, and ECDSA at 65 bytes to leanSPHINCS at ${fmt(5646)} bytes. These four are standing signature sheets, drawn to scale by height on one shared scale. In the third pair, KZG, drawn as a round seal, gives way to LeanDA, drawn as a grid of encoded cells under a small hash tree, 128 KiB per blob. The draft gives no size for KZG, so that pair is not to scale and implies no ratio.`,
   parts: [
     { id: 'floor', faces: slab(-1.5, -1.5, 0, 2 * SP + SW + 3, SLOT_Y + SW + 3, FZ) },
     { id: 'bls', faces: sig(0, 96), label: 'BLS (consensus): 96 bytes' },
-    { id: 'xmss', faces: sig(0, 2404), label: `leanXMSS: ${fmt(2404)} bytes` },
+    { id: 'xmss', faces: sig(0, 1894), label: `leanXMSS: ${fmt(1894)} bytes` },
     { id: 'ecdsa', faces: sig(1, 65), label: 'ECDSA (transactions): 65 bytes' },
-    { id: 'sphincs', faces: sig(1, 7740), label: `leanSPHINCS: ${fmt(7740)} bytes` },
+    { id: 'sphincs', faces: sig(1, 5646), label: `leanSPHINCS: ${fmt(5646)} bytes` },
     { id: 'kzg', faces: disc(daX + SW / 2, SLOT_Y + SW / 2, FZ, 1.8, 0.8), label: 'KZG (blob data): no size in the draft' },
     { id: 'da', faces: [...tileGrid(daX, SLOT_Y, FZ, 4, 4, 1, 0.6), { k: 'line', d: daTree }, ...box(daX + 1.5, SLOT_Y + 1.5, FZ + 3.2, 1, 1, 1)], label: 'LeanDA: 128 KiB per blob, not to scale' },
   ],

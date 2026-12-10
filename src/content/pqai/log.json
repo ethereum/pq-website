@@ -4,9 +4,9 @@
     "order": 0,
     "what": "Hegotá scope on the meta-EIP: FOCIL and Frames scheduled, EIP-8198 considered, EIP-8365 proposed",
     "source": "EIP-8081, the Hegotá meta-EIP",
-    "checked": "2026-12-09",
+    "checked": "2026-12-10",
     "state": "confirmed",
-    "note": "Unchanged since 20 October: it still lists FOCIL as scheduled after ACDE #250, and omits EIP-8483.",
+    "note": "Unchanged since 20 October: it still lists FOCIL as scheduled after ACDC #193 removed it, and omits EIP-8483.",
     "url": "https://eips.ethereum.org/EIPS/eip-8081"
   },
   {
@@ -145,7 +145,7 @@
     "state": "new",
     "what": "ACDE #250 (3 Dec): FOCIL's champions withdraw it; six execution-layer clients back removal",
     "source": "Forkcast, ACDE #250",
-    "note": "The formal decision is for ACDC #193 on 10 Dec.",
+    "note": "ACDC #193 on 10 Dec declined FOCIL for Hegotá.",
     "url": "https://forkcast.org/calls/acde/250/"
   },
   {
@@ -171,7 +171,7 @@
     "order": 18,
     "checked": "2026-12-09",
     "state": "new",
-    "what": "PQ-EL #1 and PQ-CL #8 (8 Dec): SETSELFDELEGATE as candidate path, pq-devnet-2, FastPath proposed",
+    "what": "PQ-EL #1 and PQ-CL #8 (8 Dec): SETSELFDELEGATE as candidate path, pq-devnet-2, FastPath (now PQ Orbit) proposed",
     "source": "Forkcast, PQ-EL #1 and PQ-CL #8",
     "url": "https://forkcast.org/calls/pqel/001/"
   }

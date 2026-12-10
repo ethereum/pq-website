@@ -92,6 +92,10 @@ const resources = defineCollection({
     update: z.string().optional(),
     /** The explainer on /learn/ that shows how this works, if there is one. */
     learn: z.string().optional(),
+    /** A badge for a brief that no longer describes live work: replaced by another proposal, no
+     *  longer pursued, or taken out of the fork it was in. `flagLink` points to what replaced it. */
+    flag: z.enum(['Superseded', 'Obsolete', 'Removed from fork']).optional(),
+    flagLink: z.object({ label: z.string(), href: z.string() }).optional(),
   }),
 });
 
@@ -143,7 +147,7 @@ const map = defineCollection({
     declined: z.array(z.string()),
     gates: z.array(z.string()),
     fork: z
-      .object({ open: z.array(z.string()), dead: z.string(), dead_when: z.string(), ref: z.string() })
+      .object({ open: z.array(z.string()), then: z.string().optional(), dead: z.string(), dead_when: z.string(), ref: z.string() })
       .optional(),
   }),
 });
@@ -342,25 +346,6 @@ const why = defineCollection({
   schema: z.object({ order: z.number(), title: z.string(), text: z.string() }),
 });
 
-/** Homepage "Where each layer stands": one row per layer. What changes there, the state of the work
- *  in words (the brief's own status unless the row gives one), a plain line on what is happening,
- *  and the brief it comes from. `tone` draws the state: solid, outlined or dashed. */
-const moving = defineCollection({
-  loader: file(`${PQAI}/moving.json`),
-  schema: z.object({
-    order: z.number(),
-    layer: z.string(),
-    replaces: z.string(),
-    what: z.string(),
-    detail: z.string(),
-    status: z.string().optional(),
-    /** More than one state for a layer, each in its own box (Data: unscaled and scaled). */
-    states: z.array(z.object({ text: z.string(), tone: z.enum(['solid', 'outline', 'dashed']) })).optional(),
-    tone: z.enum(['solid', 'outline', 'dashed']),
-    ref: z.string(),
-  }),
-});
-
 /** The target block on /plan/: the H1 2027 target and the timeline review. Each
  *  fact carries its source briefs. */
 const target = defineCollection({
@@ -398,5 +383,5 @@ const glossary = defineCollection({
 export const collections = {
   blog, explainers,
   research, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
-  locks, threats, tldr, target, settle, faq, headers, why, moving, personas, glossary,
+  locks, threats, tldr, target, settle, faq, headers, why, personas, glossary,
 };

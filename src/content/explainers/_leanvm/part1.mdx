@@ -6,12 +6,12 @@ import InkKey from '../../../components/explainer/InkKey.astro';
 
 <Section n={1} id="why" title="Checking without redoing">
 
-Ethereum's signatures today rest on elliptic curves, which a large quantum computer would break. Hash-based signatures survive it, but they are big: one <dfn>leanXMSS</dfn> signature takes 2,404 bytes, and checking it costs 186 calls of the Keccak permutation. With thousands of validators signing every few seconds, every node would download and recheck megabytes of signatures.
+Ethereum's signatures today rest on elliptic curves, which a large quantum computer would break. Hash-based signatures survive it, but they are big: one <dfn>leanXMSS</dfn> signature takes 1,556 bytes in the repository's current parameter set, and checking it costs 100 calls of the Keccak permutation. With thousands of validators signing every few seconds, every node would download and recheck megabytes of signatures.
 
 The fix is to let one party do the checking once and hand everyone else a short certificate. Figure 1 shows the sizes involved, drawn to scale.
 
-<Figure id="fig-scale" n={1} aspect={0.5} aspectNarrow={1.15} hint="Play, scrub, or step with ← →" label="1,400 signatures of 2,404 bytes each, drawn as 1,400 squares, next to one proof of 209 KiB drawn to the same scale, about 89 squares.">
-One square is one 2,404-byte signature. The proof that all 1,400 signatures are valid takes the area of 89 squares, and checking it takes 4.5 ms instead of 260,400 Keccak permutations. Measurements from the repository's benchmark on an M4 Max laptop.
+<Figure id="fig-scale" n={1} aspect={0.5} aspectNarrow={1.15} hint="Play, scrub, or step with ← →" label="1,300 signatures of 1,556 bytes each, drawn as 1,300 squares, next to one proof of 204 KiB drawn to the same scale, about 135 squares.">
+One square is one 1,556-byte signature. The proof that all 1,300 signatures are valid takes the area of about 135 squares, and checking it takes 5.2 ms instead of 130,000 Keccak permutations. Measurements from the repository's benchmark on an M4 Max laptop.
 </Figure>
 
 <InkKey items={[

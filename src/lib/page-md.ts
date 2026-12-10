@@ -6,7 +6,7 @@
 import { GROUPS, URGENCY } from './reader-groups';
 import { faqCategories } from '../data/faq';
 import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, PLANNING, STATUS_CHECKED } from '../data/transition';
-import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE } from '../data/pq-path';
+import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE, DEVNETS } from '../data/pq-path';
 import { resourceCards, playlistCards } from '../data/resources';
 import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
@@ -18,6 +18,7 @@ import { feedPosts } from './feeds';
 import { updateRows, CATS } from './updates';
 import { upcomingEvents, pastEvents, type EventRow } from './event-lists';
 import { PAGES, SITE, type PageId } from './seo';
+import { callLinks } from './call-links';
 
 /** Plain text of an HTML string: tags dropped, entities decoded, links kept as Markdown. */
 export const plain = (html: string) =>
@@ -165,6 +166,7 @@ async function roadmap() {
     }
   }
   out.push('', PATH_CONTEXT, '', `Sources: [${PATH_SOURCE.label}](${PATH_SOURCE.url}) (EF Protocol, revision of 27 Nov 2026) and [${PATH_SOURCE.label2}](${PATH_SOURCE.url2}) (8 Dec 2026)${PATH_SOURCE.rest}`);
+  out.push('', '### Devnets', '', table(['Devnet', 'Layer', 'Status', 'Launched', 'What it tests', 'Link'], DEVNETS.map((d) => [d.name, d.layer === 'Both' ? 'Consensus and execution' : d.layer, d.status, d.launched, d.tests, `[${d.source}](${d.href})`])));
   out.push('', '## Open debates', '', 'Everyone agrees on the goal. The debate is about order and risk.', '');
   for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${p.data.when} 2026): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);
   out.push('', '### What would settle parts of it', '', ...settle.map((s) => `- ${s.data.text}`));
@@ -245,6 +247,9 @@ function briefBlock(id: string, level: '#' | '###', { R, C, L }: Lookups) {
   const out = [`${level} ${d.title}`, '', `- Kind: ${d.kind}`, `- Lane: ${L[d.layer].name}`, `- Claim: ${C[d.claim].label}`, `- Status: ${d.status}`, `- Document: ${d.document}`, `- Date: ${fmtDate(d.date)}`, `- Author: ${d.author}`, `- Source: ${d.url}`];
   if (d.discussion) out.push(`- Discussion: ${d.discussion}`);
   if (d.evidence && d.evidence !== d.url) out.push(`- Status evidence: ${d.evidence}`);
+  if (d.flag) out.push(`- Flag: ${d.flag}${d.flagLink ? ` (${d.flagLink.label}: ${abs(d.flagLink.href)})` : ''}`);
+  const calls = callLinks(d.summary, d.detail, d.update, d.caveat, d.next);
+  if (calls.length) out.push(`- Calls: ${calls.map((c) => `[${c.label}](${c.href})`).join(', ')}`);
   out.push(`- Page: ${briefUrl(id)}`, '', d.summary);
   if (d.detail && d.detail !== d.summary) out.push('', d.detail);
   if (d.update) out.push('', `Update: ${d.update}`);

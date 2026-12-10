@@ -6,6 +6,7 @@ import PlanProgress from '../components/pqai/PlanProgress.astro';
 import PqPath from '../components/pqai/PqPath.astro';
 import Positions from '../components/pqai/Positions.astro';
 import Settle from '../components/pqai/Settle.astro';
+import DevnetTable from '../components/pqai/DevnetTable.astro';
 
 
 // The page follows the homepage, as /transition/ and /for-you/ do: a serif heading opens each
@@ -39,6 +40,10 @@ const sections = [
         <p class="font-body text-body measure">The post-quantum line of the EF Protocol strawmap, layer by layer, from today's devnets to the north star: an Ethereum secured by hash-based cryptography. Select a box to see what feeds it and what it leads to.</p>
       </div>
       <div class="fade-in" data-lit><PqPath /></div>
+      <div class="sp-group grid gap-6 mt-16" id="devnets">
+        <h3 class="font-serif text-h3 fade-in">Devnets</h3>
+        <DevnetTable />
+      </div>
     </div>
   </section>
 
@@ -47,7 +52,7 @@ const sections = [
     <div class="wrap">
       <div class="sp-head fade-in">
         <h2 id="h-debate" class="font-serif text-h2 text-balance mb-6">Open debates</h2>
-        <p class="font-body text-body measure">Everyone agrees on the goal. The debate is about order and risk. Five published views, oldest first.</p>
+        <p class="font-body text-body measure">Everyone agrees on the goal. The debate is about order and risk. Six published views, oldest first.</p>
       </div>
       <Positions />
       <Settle title="What would settle parts of it" />

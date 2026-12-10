@@ -103,11 +103,10 @@
     "id": "date-15",
     "order": 10,
     "when": "10 Dec 2026",
-    "state": "Scheduled",
-    "claim": "checkpoint",
-    "text": "All Core Devs Consensus (ACDC) #193, 14:00 UTC, where the formal decision on FOCIL in Hegotá is due.",
-    "ref": "eip7805",
-    "start": "2026-12-10T14:00:00Z"
+    "state": "Done",
+    "claim": "decision",
+    "text": "All Core Devs Consensus (ACDC) #193 removes fork-choice enforced inclusion lists (FOCIL) from Hegotá, and schedules validator key registration (EIP-8483) and EIP-8365.",
+    "ref": "eip7805"
   },
   {
     "id": "date-16",

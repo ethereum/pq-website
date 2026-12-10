@@ -176,7 +176,7 @@
     "label": "17–18 Nov",
     "claim": "position",
     "title": "How much can we safely do at once?",
-    "text": "Thomas Thiery argues for bounded Frames and fork-choice enforced inclusion lists (FOCIL) in parallel. Toni's reply favors slim forks to limit hardening burden.",
+    "text": "Thomas Thiery argues for bounded Frames and fork-choice enforced inclusion lists (FOCIL) in parallel. Toni's reply favours slim forks to limit hardening burden.",
     "refs": [
       "debate-focil",
       "eip7805"
@@ -286,7 +286,7 @@
     "label": "3 Dec",
     "claim": "decision",
     "title": "FOCIL's champions withdraw it from Hegotá",
-    "text": "At All Core Devs Execution (ACDE) call #250, FOCIL's champions withdraw their support for it as the Hegotá headliner, and all six execution-layer clients back removing it. The formal decision is left to the consensus call on 10 December.",
+    "text": "At All Core Devs Execution (ACDE) call #250, FOCIL's champions withdraw their support for it as the Hegotá headliner, and all six execution-layer clients back removing it. The formal decision is left to the consensus call on 10 December, which declines FOCIL for Hegotá.",
     "refs": [
       "acde250",
       "eip7805"
@@ -313,7 +313,7 @@
     "label": "8 Dec",
     "claim": "session",
     "title": "A first PQ-EL call, and a faster consensus path",
-    "text": "The first post-quantum execution-layer breakout picks SETSELFDELEGATE over SETCODEFROM as the candidate migration path and moves to a cross-layer devnet, hegota-devnet-0. PQ-CL #8 launches pq-devnet-2 and hears FastPath, a proposal to ship the first post-quantum fork without leanVM aggregation.",
+    "text": "The first post-quantum execution-layer breakout picks SETSELFDELEGATE over SETCODEFROM as the candidate migration path and moves to a cross-layer devnet, hegota-devnet-0. PQ-CL #8 launches pq-devnet-2 and hears FastPath (now PQ Orbit), a proposal to ship the first post-quantum fork without leanVM aggregation.",
     "refs": [
       "pqel1",
       "pqcl8"
@@ -337,15 +337,14 @@
     "order": 21,
     "date": "2026-12-10",
     "label": "10 Dec 2026",
-    "claim": "checkpoint",
-    "future": true,
-    "title": "ACDC #193: the formal FOCIL decision",
-    "text": "All Core Devs Consensus (ACDC) call #193, 14:00 UTC, where the formal decision on FOCIL in Hegotá is due.",
+    "claim": "decision",
+    "title": "FOCIL leaves Hegotá; key registration is scheduled",
+    "text": "All Core Devs Consensus (ACDC) call #193 declines fork-choice enforced inclusion lists (FOCIL) for Hegotá, and schedules validator post-quantum key registration (EIP-8483) and EIP-8365, which stops new BLS withdrawal credentials.",
     "refs": [
       "eip7805",
-      "acde250"
-    ],
-    "start": "2026-12-10T14:00:00Z"
+      "eip8483",
+      "eip8365"
+    ]
   },
   {
     "id": "rec-22",
