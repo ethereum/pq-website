@@ -98,7 +98,7 @@ No fork has a date. Source: PQAI #0 on the EF blog (https://blog.ethereum.org/20
 
 ## Roadmap milestones
 
-Post-quantum milestones on strawmap.org, updated 20 Nov 2026:
+Post-quantum milestones on strawmap.org, updated 27 Nov 2026:
 
 ${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).join('\n')}
 

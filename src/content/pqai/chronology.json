@@ -105,9 +105,22 @@
     ]
   },
   {
-    "id": "rec-07",
+    "id": "rec-23",
     "category": "ecosystem",
     "order": 7,
+    "date": "2026-11-11",
+    "label": "11 Nov",
+    "claim": "position",
+    "title": "Ethlabs proposes pqai27",
+    "text": "Ethlabs argues that Ethereum can become post-quantum and (plausibly) post-AI in 2027, and that anything not on the critical path to pqai should be reconsidered, Hegotá included. It withdraws its Quick Slots proposal from Hegotá to free up engineering time.",
+    "refs": [
+      "pqai27"
+    ]
+  },
+  {
+    "id": "rec-07",
+    "category": "ecosystem",
+    "order": 8,
     "date": "2026-11-12",
     "label": "12 Nov",
     "claim": "decision",
@@ -124,7 +137,7 @@
   {
     "id": "rec-08",
     "category": "ecosystem",
-    "order": 8,
+    "order": 9,
     "date": "2026-11-15",
     "label": "15 Nov",
     "claim": "position",
@@ -137,7 +150,7 @@
   {
     "id": "rec-09",
     "category": "research",
-    "order": 9,
+    "order": 10,
     "date": "2026-11-17",
     "label": "17 Nov",
     "claim": "session",
@@ -158,7 +171,7 @@
   {
     "id": "rec-10",
     "category": "ecosystem",
-    "order": 10,
+    "order": 11,
     "date": "2026-11-18",
     "label": "17–18 Nov",
     "claim": "position",
@@ -172,7 +185,7 @@
   {
     "id": "rec-11",
     "category": "research",
-    "order": 11,
+    "order": 12,
     "date": "2026-11-18",
     "label": "18 Nov",
     "claim": "session",
@@ -192,7 +205,7 @@
   {
     "id": "rec-12",
     "category": "ecosystem",
-    "order": 12,
+    "order": 13,
     "date": "2026-11-19",
     "label": "19 Nov",
     "claim": "session",
@@ -206,7 +219,7 @@
   {
     "id": "rec-15",
     "category": "announcements",
-    "order": 13,
+    "order": 14,
     "date": "2026-11-23",
     "label": "23 Nov",
     "claim": "target",
@@ -220,7 +233,7 @@
   {
     "id": "rec-16",
     "category": "announcements",
-    "order": 14,
+    "order": 15,
     "date": "2026-11-24",
     "label": "24 Nov",
     "claim": "position",
@@ -234,7 +247,7 @@
   {
     "id": "rec-13",
     "category": "research",
-    "order": 15,
+    "order": 16,
     "date": "2026-11-25",
     "label": "25 Nov",
     "claim": "session",
@@ -254,7 +267,7 @@
   {
     "id": "rec-17",
     "category": "ecosystem",
-    "order": 16,
+    "order": 17,
     "date": "2026-11-26",
     "label": "26 Nov",
     "claim": "session",
@@ -268,7 +281,7 @@
   {
     "id": "rec-18",
     "category": "ecosystem",
-    "order": 17,
+    "order": 18,
     "date": "2026-12-03",
     "label": "3 Dec",
     "claim": "decision",
@@ -282,7 +295,7 @@
   {
     "id": "rec-19",
     "category": "announcements",
-    "order": 18,
+    "order": 19,
     "date": "2026-12-08",
     "label": "8 Dec",
     "claim": "target",
@@ -295,7 +308,7 @@
   {
     "id": "rec-20",
     "category": "research",
-    "order": 19,
+    "order": 20,
     "date": "2026-12-08",
     "label": "8 Dec",
     "claim": "session",
@@ -321,7 +334,7 @@
   {
     "id": "rec-21",
     "category": "ecosystem",
-    "order": 20,
+    "order": 21,
     "date": "2026-12-10",
     "label": "10 Dec 2026",
     "claim": "checkpoint",
@@ -337,7 +350,7 @@
   {
     "id": "rec-22",
     "category": "ecosystem",
-    "order": 21,
+    "order": 22,
     "date": "2026-12-17",
     "label": "17 Dec 2026",
     "claim": "checkpoint",
@@ -352,7 +365,7 @@
   {
     "id": "rec-14",
     "category": "announcements",
-    "order": 22,
+    "order": 23,
     "date": "2027-01-15",
     "label": "Jan 2027",
     "claim": "checkpoint",
