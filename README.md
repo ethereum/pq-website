@@ -38,7 +38,7 @@ src/
 │   └── MeshNetwork      # Traveling node scanner (JS interval)
 ├── components/          # Reusable Astro components
 │   ├── BaseHead         # <head> meta, OG, fonts, structured data
-│   ├── Nav              # Top bar: What is changing, Roadmap, Resources and the "What to do" button,
+│   ├── Nav              # Top bar: The plan, Updates, Transition, Resources, FAQ and the "What to do" button,
 │   │                    # and a full-screen sheet below 1024px; pages in src/config/site.ts
 │   ├── SideNav          # Fixed left section indicators (desktop)
 │   ├── Footer           # Sitemap (every page, in three columns), then external links
@@ -109,7 +109,7 @@ theme and no theme switch.
 | `/` | Home | Verdict hero with three dated facts, "Do I need to do anything?" (the holder answer and the six reader groups), "Where each layer stands", the "Why now" band, "We've done this before", the three latest entries, a closing action |
 | `/for-you/` | For you (the solid button in the top bar) | A picker of six groups (filterable by urgency: Act now, Prepare, Watch), a sticky bar of group names, then one collapsible row per role: what changes, what to do now, how it works and what to read. `/for-you/#<role>` opens a role |
 | `/transition/` | Learn / What is changing | Overview, protocol layers (execution, consensus, data, code) with brief chips, what it will cost, lane map |
-| `/plan/` | Progress / Roadmap | H1 2027 target, upcoming dates, fork sequence, what has to be done (G1 to G9) |
+| `/plan/` | The plan | H1 2027 target, upcoming dates, fork sequence, what has to be done (G1 to G9) |
 | `/updates/` | Progress / Updates | Official announcements (the PQAI series on the EF blog, read from its feed), record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
 | `/events/` | Progress / Events | Cambridge workshop, then calls and talks (upcoming before past) |
 | `/videos/` | Resources / Videos | Three playlists, Cambridge workshop recordings |
@@ -141,7 +141,7 @@ claim id doesn't exist.
   `posts.json` is the fallback used when the feed can't be read: list published posts only, each with
   a `title`, `date` (YYYY-MM-DD) and `url`; the build fails on a malformed entry. Set `PQAI_FEED=off` to build without the network.
 - **Gates:** `gates.json` and `ends.json`. Graph edges are computed from `deps`.
-- **Progress bar:** the steps on `/roadmap/` (latest done, next milestone, what is expected after it,
+- **Progress bar:** the steps on `/plan/` (latest done, next milestone, what is expected after it,
   target) are in `src/lib/progress.ts`; the next milestone and the target's date come from `dates.json`.
   The update emails show the same steps.
 - **Research check date:** `research.json`. It stays as is until someone rechecks the research.
@@ -225,7 +225,7 @@ fixed.
   string), `LISTMONK_SUBSCRIBE_USER` and `LISTMONK_SUBSCRIBE_TOKEN` (a listmonk API user that can
   add subscribers to the list). Without them the form answers that sign-up isn't working.
 - **Data:** `/api/updates.json` (every row of `/updates/`) and `/api/progress.json` (the steps on
-  the `/roadmap/` bar), built with the site. An entry reaches subscribers only once it is live.
+  the `/plan/` bar), built with the site. An entry reaches subscribers only once it is live.
 - **Release:** `.github/workflows/newsletter.yml` runs `scripts/newsletter/release.ts` every Tuesday. It
   makes at most one issue every 7 days, and none when nothing is new. It creates the campaign in
   listmonk as a draft and sends a test copy to the reviewers. Someone reads it and starts it in
