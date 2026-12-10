@@ -170,8 +170,9 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   </div>
 
   <!-- CLOSING ACTION: a call to get in touch.
-       TODO: there is no contact address yet. "Get in touch" points nowhere (href="#") until there is
-       one; set it to mailto:<address> then.
+       TODO: a "Get in touch" button (email icon, pq-btn lg accent) is taken out until there is a
+       contact address; put it back before "Submit an issue" with href="mailto:<address>":
+         <a href="mailto:<address>" class="pq-btn lg accent"><Fragment set:html={icon('email', { size: 16 })} />Get in touch</a>
        The version before this one, kept as a note:
          <h2 id="h-next" class="font-serif text-h2 mb-8">Follow the work</h2>
          <div class="fy-cta">
@@ -184,8 +185,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
       <div class="cta-banner">
         <h2 id="h-next" class="font-serif text-h2 mb-8">Ask a question or contribute</h2>
         <div class="fy-cta">
-          <a href="#" class="pq-btn lg accent"><Fragment set:html={icon('email', { size: 16 })} />Get in touch</a>
-          <a href="https://github.com/ethereum/pq-website/issues/new" target="_blank" rel="noopener" class="pq-btn lg"><Fragment set:html={icon('github', { size: 16 })} />Submit an issue</a>
+          <a href="https://github.com/ethereum/pq-website/issues/new" target="_blank" rel="noopener" class="pq-btn lg accent"><Fragment set:html={icon('github', { size: 16 })} />Submit an issue</a>
         </div>
       </div>
     </div>
