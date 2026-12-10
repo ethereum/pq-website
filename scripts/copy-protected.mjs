@@ -37,11 +37,11 @@ const ORIGINAL = [
   'Frame transactions (EIP-8141, scheduled for Hegotá) let an account set its own validation rules, so it can leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: a stateless hash-based scheme over Keccak-256, with a 32-byte public key, a 7,740-byte signature and a fixed 13,200 gas to verify. A signature travels in a proof frame, so a block-level aggregate proof (EIP-8288) can later stand in for it. Still open: the parameter set, which is not yet frozen and decides the signature size, and how existing accounts retire their ECDSA key. SETSELFDELEGATE (EIP-7851) is the current candidate for that, with EIP-8151 restricting ecRecover.',
   "Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability.",
   'Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored.',
-  // The three roadmap notes: fork letters and milestones updated from strawmap.org (20 Nov 2026) at the
+  // The three roadmap notes: fork letters and milestones updated from strawmap.org (27 Nov 2026) at the
   // PQ team's request; the rest of each layer's text is the original.
-  'Roadmap: frame transactions (H*) → PQ transactions (I*) → hash-based PQ L1 (J*)',
-  'Roadmap: PQ key registry (H*) → leanVM PQ proofs (I*) → PQ attestations (J*)',
-  'Roadmap: leanVM (I*) → PQ sampling (J*)',
+  'Roadmap: leanSPHINCS frames (H*) → leanSPHINCS aggregation (I*) → PQAI L1 (J*)',
+  'Roadmap: leanXMSS registrations (H*) → leanXMSS attestations (I*) → PQAI L1 (J*)',
+  'Roadmap: leanDA sampling (I*) → PQAI L1 (J*)',
 ];
 
 const norm = (s) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
