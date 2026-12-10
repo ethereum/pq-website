@@ -152,23 +152,37 @@ hr {
 }
 
 /* FAQ accordion */
+/* The answer opens to its own height (a grid row from 0fr to 1fr, so the motion covers exactly the
+   distance the text takes, whatever its length) and its text fades in with it. Opening takes 320ms;
+   closing is quicker, 220ms, with the text gone first. Both ease out. */
 .faq-answer {
-  max-height: 0;
-  overflow: hidden;
+  --faq-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  display: grid;
+  grid-template-rows: 0fr;
   /* Closed answers leave the tab order and the accessibility tree once they have folded. */
   visibility: hidden;
-  transition: max-height 0.35s ease, padding 0.35s ease, visibility 0s linear 0.35s;
+  transition: grid-template-rows 220ms var(--faq-ease), visibility 0s linear 220ms;
 }
+.faq-answer-in { min-height: 0; overflow: hidden; opacity: 0; transition: opacity 140ms ease-out; }
 
 .faq-item.open .faq-answer {
-  max-height: 1200px;
+  grid-template-rows: 1fr;
   visibility: visible;
-  transition-delay: 0s;
+  transition: grid-template-rows 320ms var(--faq-ease), visibility 0s;
+}
+.faq-item.open .faq-answer-in { opacity: 1; transition: opacity 320ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .faq-answer, .faq-item.open .faq-answer, .faq-answer-in, .faq-item.open .faq-answer-in { transition: none; }
 }
 
+/* The chevron: level with the question's first line; it turns over with the answer, in the same
+   times (320ms to open, 220ms to close), easing out. */
+.faq-toggle { margin-top: calc((var(--fs-body) * var(--lh-body) - 20px) / 2); transition: transform 220ms ease-out; }
 .faq-item.open .faq-toggle {
-  transform: rotate(45deg);
+  transform: rotate(180deg);
+  transition-duration: 320ms;
 }
+@media (prefers-reduced-motion: reduce) { .faq-toggle { transition: none; } }
 
 /* Blog prose styles */
 .prose h1, .prose h2, .prose h3 {
