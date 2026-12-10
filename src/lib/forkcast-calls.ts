@@ -35,3 +35,35 @@ export async function latestCall(series: string, fallback: Call): Promise<Call> 
     return fallback;
   }
 }
+
+const squash = (t: string) => t.toLowerCase().replace(/[^a-z0-9]/g, '');
+/** The Forkcast page of the series a call belongs to, from the call's name as its agenda issue has
+ *  it ("All Core Devs - Consensus (ACDC) #193", "PQ-CL Breakout #9"): Forkcast has no page for a
+ *  call until it has been held. All of Forkcast's calls when the series can't be told. */
+export async function seriesPage(name: string): Promise<string> {
+  const all = 'https://forkcast.org/calls/';
+  try {
+    const { series } = await load();
+    const short = name.match(/\(([A-Za-z0-9]+)\)/)?.[1].toLowerCase();
+    const key = short && series[short] ? short : Object.keys(series).find((k) => squash(name).startsWith(squash(series[k])));
+    return key ? `${all}${key}/` : all;
+  } catch {
+    return all;
+  }
+}
+
+/** The latest `limit` calls held in the given series (`pqcl`, `pqts`, ...), newest first. None when
+ *  Forkcast can't be read. */
+export async function heldCalls(types: string[], limit: number): Promise<(Call & { series: string; number: number })[]> {
+  try {
+    const { series: names, calls } = await load();
+    return calls
+      .filter((c) => types.includes(c.type) && /^\d{4}-\d{2}-\d{2}$/.test(c.date))
+      .sort((a, b) => b.date.localeCompare(a.date) || Number(b.number) - Number(a.number))
+      .slice(0, limit)
+      .map((c) => ({ name: `${names[c.type] ?? c.type} #${Number(c.number)}`, date: c.date, href: `https://forkcast.org/calls/${c.path}/`, series: c.type, number: Number(c.number) }));
+  } catch (err) {
+    console.warn(`[pqai] Forkcast calls not read (${(err as Error).message}); no past calls are listed`);
+    return [];
+  }
+}

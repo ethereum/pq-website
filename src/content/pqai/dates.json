@@ -6,12 +6,7 @@
     "state": "Done",
     "claim": "target",
     "text": "EF Protocol publishes the December 2029 target, with a minimum viable contingency.",
-    "ref": "priorities",
-    "hero": {
-      "date": "2026-09-07",
-      "when": "7 Sep",
-      "label": "Target of 2029 published"
-    }
+    "ref": "priorities"
   },
   {
     "id": "date-1",
@@ -57,13 +52,7 @@
     "state": "Done",
     "claim": "target",
     "text": "PQAI #0: at Devcon, Justin Drake put forward December 2028 as a target. The target is now H1 2027.",
-    "ref": "pqai0",
-    "hero": {
-      "date": "2026-11-23",
-      "when": "23–24 Nov",
-      "label": "PQAI #0 and #1",
-      "claim": "position"
-    }
+    "ref": "pqai0"
   },
   {
     "id": "date-11",
@@ -78,35 +67,61 @@
     "id": "date-4",
     "order": 6,
     "when": "25 Nov 2026",
-    "state": "Scheduled",
-    "claim": "checkpoint",
-    "text": "Post-Quantum Transaction Signatures (PQTS) breakout #19, 14:00 UTC.",
-    "ref": "pqts19",
-    "start": "2026-11-25T14:00:00Z"
+    "state": "Done",
+    "claim": "session",
+    "text": "Post-Quantum Transaction Signatures (PQTS) breakout #19 agrees to put leanSPHINCS into the next devnet without aggregation.",
+    "ref": "pqts19"
   },
   {
     "id": "date-7",
     "order": 7,
     "when": "26 Nov 2026",
-    "state": "Scheduled",
-    "claim": "checkpoint",
-    "text": "All Core Devs Consensus (ACDC) #192, 14:00 UTC, where the decision on fork-choice enforced inclusion lists (FOCIL) continues.",
-    "ref": "acde249",
-    "start": "2026-11-26T14:00:00Z"
+    "state": "Done",
+    "claim": "session",
+    "text": "ACDC #192 puts off the decision on fork-choice enforced inclusion lists (FOCIL) for two weeks.",
+    "ref": "acdc192"
   },
   {
-    "id": "date-8",
+    "id": "date-13",
     "order": 8,
-    "when": "27 Nov 2026",
+    "when": "3 Dec 2026",
+    "state": "Done",
+    "claim": "decision",
+    "text": "ACDE #250: FOCIL's champions withdraw it as the Hegotá headliner, and all six execution-layer clients back removing it.",
+    "ref": "acde250"
+  },
+  {
+    "id": "date-14",
+    "order": 9,
+    "when": "8 Dec 2026",
+    "state": "Done",
+    "claim": "target",
+    "text": "PQAI #2: the EF favors a release of Hegotá on Mainnet in Q1 2027.",
+    "ref": "pqai2"
+  },
+  {
+    "id": "date-15",
+    "order": 10,
+    "when": "10 Dec 2026",
     "state": "Scheduled",
     "claim": "checkpoint",
-    "text": "Client teams' written positions on Hegotá scope are due.",
-    "ref": "acde249",
-    "start": "2026-11-27"
+    "text": "All Core Devs Consensus (ACDC) #193, 14:00 UTC, where the formal decision on FOCIL in Hegotá is due.",
+    "ref": "eip7805",
+    "start": "2026-12-10T14:00:00Z"
+  },
+  {
+    "id": "date-16",
+    "order": 11,
+    "when": "17 Dec 2026",
+    "state": "Scheduled",
+    "claim": "checkpoint",
+    "text": "All Core Devs Execution (ACDE) #251, 14:00 UTC, where Hegotá's final scope is due to be decided.",
+    "ref": "acde250",
+    "start": "2026-12-17T14:00:00Z"
   },
   {
     "id": "date-5",
-    "order": 9,
+    "order": 12,
     "when": "Jan 2027",
     "state": "Scheduled",
     "claim": "checkpoint",
@@ -120,7 +135,7 @@
   },
   {
     "id": "date-12",
-    "order": 10,
+    "order": 13,
     "when": "H1 2027",
     "state": "Target",
     "claim": "target",

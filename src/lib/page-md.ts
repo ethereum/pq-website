@@ -3,17 +3,19 @@
 // (netlify/edge-functions/markdown.ts). Each is built from the same collections and data files as its
 // page, in the page's order. Nothing new is written here; the few lines of homepage copy that live in
 // src/pages/index.astro are repeated below and must move with it. llms-full.txt is these pages joined.
-import { GROUPS, URGENCY, mostUrgent } from './reader-groups';
+import { GROUPS, URGENCY } from './reader-groups';
 import { faqCategories, faqDisclaimer } from '../data/faq';
 import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS } from '../data/transition';
 import { resourceCards, playlistCards } from '../data/resources';
 import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
 import { LAST_UPDATED_DISPLAY } from '../config/site';
-import { ordered, pqai, fmtDate, BUILD_NOW, BUILD_TODAY } from './pqai';
-import { timeState, stateLabel } from './event-time';
+import { ordered, pqai, fmtDate } from './pqai';
 import { announcements } from './announcements';
 import { faqSlug } from './faq-slug';
+import { feedPosts } from './feeds';
+import { updateRows, CATS } from './updates';
+import { upcomingEvents, pastEvents, type EventRow } from './event-lists';
 import { PAGES, SITE, type PageId } from './seo';
 
 /** Plain text of an HTML string: tags dropped, entities decoded, links kept as Markdown. */
@@ -55,60 +57,71 @@ async function targetLines() {
   return (await ordered('target')).map((t) => `- **${t.data.term}:** ${t.data.text}`).join('\n');
 }
 
-async function eventLines(which: 'upcoming' | 'past') {
-  const events = await ordered('events');
-  const gone = (e: (typeof events)[number]) => e.data.state === 'Held' || timeState(e.data, BUILD_NOW) !== 'upcoming';
-  return events
-    .filter((e) => (which === 'past' ? gone(e) : !gone(e)))
-    .map((e) => {
-      const links = [e.data.forkcast && `[Forkcast](${e.data.forkcast})`, `[Agenda or page](${e.data.url})`, e.data.outcome && `[${e.data.outcome.label}](${e.data.outcome.url})`].filter(Boolean).join(', ');
-      // The state as the page shows it at build time: Held, or the time passed with no outcome on record.
-      const state = e.data.state === 'Held' ? 'Held' : stateLabel(e.data, e.data.state, BUILD_NOW, false);
-      return `- **${e.data.title}** (${e.data.when}, ${state}). ${e.data.text} ${links}`;
-    })
-    .join('\n');
+/** One call or event as /events/ lists it: its name, its date, its line and its links. A call read
+ *  from the agenda issues has only its time as its line. */
+function eventLine(e: EventRow) {
+  const d = e.data;
+  const links = [d.forkcast && `[Forkcast](${d.forkcast})`, d.url && `[${d.forkcast ? 'Agenda' : 'Page'}](${d.url})`, d.outcome && `[${d.outcome.label}](${d.outcome.url})`].filter(Boolean).join(', ');
+  return `- **${d.title}** (${[d.when, d.text && /^\d{2}:\d{2} UTC$/.test(d.text) ? d.text : ''].filter(Boolean).join(', ')}).${d.text && !/^\d{2}:\d{2} UTC$/.test(d.text) ? ` ${d.text}` : ''} ${links}`.trimEnd();
 }
 
 async function home() {
-  const { chronology, C } = await pqai();
-  const personas = await ordered('personas');
-  const MARKED = ['decision', 'session', 'position', 'target'];
-  const latest = chronology.filter((c) => !c.data.future && MARKED.includes(c.data.claim)).slice(-3).reverse();
-  const next = (await ordered('dates'))
-    .filter((d) => d.data.hero && d.data.state !== 'Target' && d.data.state !== 'Deadline' && d.data.hero.date > BUILD_TODAY)
-    .sort((a, b) => a.data.hero!.date.localeCompare(b.data.hero!.date))[0];
+  const { chronology } = await pqai();
+  const latest = (await updateRows([...chronology].reverse(), await feedPosts())).filter((r) => !r.future).slice(0, 3);
+  const calls = (await upcomingEvents(Infinity)).slice(0, 4);
   return [
-    '# Ethereum is safe from AI & quantum computers today',
+    '# Ethereum will be quantum-proof, AI-proof and future-proof',
     '',
-    '> But advances in artificial intelligence and quantum computing are changing the security assumptions that underpin our digital world. Ethereum has been preparing for this moment for years. That work is now accelerating.',
+    '> AI and quantum computing are changing the security assumptions of the digital world, from banks to browsers. Ethereum will be ready.',
     '',
     `- Page: ${SITE}/`,
     `- Last updated: ${LAST_UPDATED_DISPLAY}`,
-    '- Publisher: Ethereum Foundation, Post-Quantum team (Mission PQAI)',
+    '- Publisher: Ethereum Foundation, Post-Quantum team (PQAI27)',
     '',
     '## The target',
     '',
     await targetLines(),
-    ...(next ? ['', `Next milestone: ${next.data.hero!.label}, ${next.data.hero!.when}.`] : []),
     '',
-    '## Do I need to do anything?',
+    '## Upcoming public calls',
     '',
-    "Holding ETH? There's nothing to do today. Ignore anyone asking you to “migrate” or “register” your wallet keys.",
+    'Ethereum has always been built in the open. The calls where its upgrades are debated and decided are public, and anyone can listen in, read the agenda and contribute.',
     '',
-    ...GROUPS.map((g) => {
-      const u = mostUrgent(personas.filter((p) => p.data.group === g.id).map((p) => p.data.urgency));
-      return `- [${g.title}](${SITE}/for-you/#${g.id}) (${URGENCY[u].label}): ${g.desc}`;
-    }),
+    ...calls.map(eventLine),
+    '',
+    `Call schedule: https://forkcast.org/calls/. All events: ${SITE}/events/`,
+    '',
+    '## Where we stand today',
+    '',
+    '### Users',
+    '',
+    'There is nothing you need to do today, [unless you hold a significant amount of assets](https://x.com/drakefjustin/status/2128545577956782355). There is no known practical attack arising from these developments that compromises Ethereum.',
+    '',
+    '- **Your wallet:** Post-quantum accounts are being tested now. When they are ready, the upgrade will come through the wallets you already use.',
+    '- **Your keys:** Ignore anyone asking you to “migrate” or “register” your wallet keys. Nobody working on this upgrade will ask for them.',
+    '',
+    `More: [What to do](${SITE}/for-you/)`,
+    '',
+    '### Developers',
+    '',
+    'The work is public, and you can follow it or join it. Wallets, apps, rollups and clients all have changes ahead. The first post-quantum devnets have launched, and the specs and calls are open to everyone.',
+    '',
+    `More: [What to do](${SITE}/for-you/), [The plan](${SITE}/roadmap/), [Updates](${SITE}/updates/)`,
     '',
     "## We've done this before",
     '',
-    "On 15 September 2022, Ethereum replaced its consensus engine while the chain stayed live, with no downtime and no lost funds. The same open process, with many independent teams working in public, is now upgrading Ethereum's cryptography.",
+    "In September 2022, The Merge swapped Ethereum's engine with the chain live: no downtime, no lost funds. The same open process, run by many independent teams, is now upgrading its cryptography.",
     '',
     "The Merge changed Ethereum's engine mid-flight. This time, we'll change the locks.",
     '',
-    '## Latest',
+    '## Latest updates',
     '',
-    ...latest.map((c) => `- ${fmtDate(c.data.date)}, ${C[c.data.claim].label}: [${c.data.title}](${SITE}/updates/#${c.id})`),
+    ...latest.map((r) => `- ${r.when}, ${CATS[r.cat]}: [${r.title}](${SITE}/updates/#${r.id})`),
+    '',
+    '## PQAI27: The Mission',
+    '',
+    'To carry Ethereum safely into the age of quantum computing and AI.',
+    '',
+    'New cryptography, hardened code and no one left behind, built in the open by everyone who wants Ethereum to last for centuries.',
     '',
     `More: [What to do](${SITE}/for-you/), [The plan](${SITE}/roadmap/), [Updates](${SITE}/updates/).`,
   ].join('\n');
@@ -134,26 +147,14 @@ async function forYou() {
 }
 
 async function roadmap() {
-  const { gates, ends, R } = await pqai();
-  const dates = await ordered('dates');
   const positions = await ordered('positions');
   const settle = await ordered('settle');
   const forks = await ordered('forks');
   const out = [await head('roadmap', 'The plan'), '', '## The target', '', await targetLines()];
-  out.push('', '## What has to be done', '', 'Nine gates, each with what has to be shown and what it depends on. Editorial synthesis from the cited sources, not an official activation sequence.');
-  for (const g of gates) {
-    const d = g.data;
-    out.push('', `### G${d.n}. ${d.title}`, '', d.show, '', `- Track: ${d.track}`, `- Depends on: ${d.deps.length ? d.deps.map((x) => `G${x.slice(1)}`).join(', ') : 'nothing'}`, `- Sources: ${await briefLinks(d.refs)}`, `- Link: ${SITE}/roadmap/#gate-${g.id}`);
-  }
-  if (ends.length) out.push('', '### Where the gates lead', '', ...ends.map((e) => `- **${e.data.title}:** ${e.data.text} (after ${e.data.deps.map((x) => `G${x.slice(1)}`).join(' and ')})`));
-  // As the page lists them: what is still ahead first, then the dates that have passed (DateList).
-  const ahead = dates.filter((d) => d.data.state !== 'Done');
-  const rows = [...ahead.filter((d) => timeState(d.data, BUILD_NOW) === 'upcoming'), ...ahead.filter((d) => timeState(d.data, BUILD_NOW) !== 'upcoming')];
-  out.push('', '## What is scheduled next', '', table(['When', 'State', 'What'], rows.map((d) => [d.data.when, stateLabel(d.data, d.data.state, BUILD_NOW, false), d.data.text])));
   out.push('', '## Fork sequence', '', 'Post-quantum milestones on the EF Protocol roadmap (https://strawmap.org). No fork has a date.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
-  out.push('', '## Trade-offs being worked through', '');
+  out.push('', '## Open debates', '', 'Everyone agrees on the goal. The debate is about order and risk.', '');
   for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${p.data.when} 2026): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);
-  out.push('', '### What would settle parts of it', '', ...settle.map((s) => `- ${s.data.text} (G${s.data.gate.slice(1)})`));
+  out.push('', '### What would settle parts of it', '', ...settle.map((s) => `- ${s.data.text}`));
   return out.join('\n');
 }
 
@@ -180,30 +181,35 @@ async function transition() {
     out.push('', `### ${L[d.lane].name} lane`, '', `From "${d.from}" to "${d.to}".`, '');
     if (d.spec.length) out.push(`- Specification: ${await briefLinks(d.spec)}`);
     for (const [k, label] of STAGES) if (d[k].length) out.push(`- ${label}: ${await briefLinks(d[k])}`);
-    if (d.gates.length) out.push(`- Gates: ${d.gates.map((g) => `[G${g.slice(1)}](${SITE}/roadmap/#gate-${g})`).join(', ')}`);
   }
   return out.join('\n');
 }
 
 async function updates() {
-  const { chronology, C } = await pqai();
+  const { chronology } = await pqai();
+  const ids = new Set(chronology.map((c) => c.id));
+  const rows = await updateRows([...chronology].reverse(), await feedPosts());
   const posts = await announcements();
   const out = [await head('updates', 'Updates')];
-  if (posts.length) out.push('', '## Official announcements', '', 'The PQAI series on the Ethereum Foundation blog.', '', ...posts.map((p) => `- ${fmtDate(p.date)}: [${p.title}](${p.url})`));
+  if (posts.length) out.push('', '## Latest announcement', '', `[${posts[0].title}](${posts[0].url}), ${fmtDate(posts[0].date)}, on the Ethereum Foundation blog.`);
   out.push('', '## All updates', '', 'Newest first. Each entry has its date, its kind and its sources.');
-  for (const c of [...chronology].reverse()) {
-    const d = c.data;
-    out.push('', `### ${d.title}`, '', `- Date: ${d.label}${d.future ? ' (scheduled)' : ''}`, `- Kind: ${d.tag ?? C[d.claim].label}`, `- Link: ${SITE}/updates/#${c.id}`);
-    if (d.refs.length) out.push(`- Sources: ${await briefLinks(d.refs)}`);
-    if (d.outcome) out.push(`- Outcome: [${d.outcome.label}](${d.outcome.url})`);
-    for (const call of d.calls) out.push(`- ${call.label}: [Forkcast](${call.forkcast}), [agenda](${call.agenda})`);
-    out.push('', plain(d.text));
+  for (const r of rows) {
+    out.push('', `### ${r.title}`, '', `- Date: ${r.when}${r.future ? ' (scheduled)' : ''}`, `- Kind: ${CATS[r.cat]}`, `- Link: ${SITE}/updates/#${r.id}`);
+    if (r.src.length) out.push(`- Sources: ${r.src.map((x) => `[${x.label}](${x.href})`).join(', ')}`);
+    // The record's own entries, in full; a post read from a feed is linked, not reprinted.
+    if (ids.has(r.id)) out.push('', plain(r.text));
   }
   return out.join('\n');
 }
 
 async function events() {
-  return [await head('events', 'Events and calls'), '', '## Upcoming calls', '', await eventLines('upcoming'), '', '## Past events', '', await eventLines('past'), '', `Calendar feed: ${SITE}/events.ics`].join('\n');
+  const upcoming = await upcomingEvents(31);
+  return [
+    await head('events', 'Events and calls'),
+    '', '## Upcoming calls', '', ...(upcoming.length ? upcoming.map(eventLine) : ['None in the next month.']),
+    '', '## Past events', '', ...(await pastEvents()).map(eventLine),
+    '', `Calendar feed: ${SITE}/events.ics`,
+  ].join('\n');
 }
 
 async function resources() {
@@ -211,7 +217,7 @@ async function resources() {
   const { resources: briefs } = await pqai();
   return [
     await head('resources', 'Resources'),
-    '', '## Events', '', '### Upcoming calls', '', await eventLines('upcoming'), '', `All events: ${SITE}/events/. The Cambridge workshop: ${SITE}${CAMBRIDGE_PATH}`,
+    '', '## Events', '', '### Upcoming calls', '', ...(await upcomingEvents(Infinity)).slice(0, 3).map(eventLine), '', `All events: ${SITE}/events/. The Cambridge workshop: ${SITE}${CAMBRIDGE_PATH}`,
     '', '## Documents', '', '### Announcements', '', ...posts.map((p) => `- ${fmtDate(p.date)}: [${p.title}](${p.url})`),
     '', '### Repositories and papers', '', ...resourceCards().map((c) => `- [${c.title}](${c.href})${c.text ? `: ${c.text}` : ''}`),
     '', `Search all ${briefs.length} briefs: ${SITE}/library/. All updates: ${SITE}/updates/`,
@@ -246,10 +252,10 @@ async function videos() {
 async function faq() {
   const pq = await ordered('faq');
   const out = [await head('faq', 'Questions and answers'), '', '## Disclaimer', '', plain(faqDisclaimer), '', '## Post-quantum and AI'];
-  for (const q of pq) out.push('', `### ${q.data.question}`, '', plain(q.data.answer), '', `Link: ${SITE}/faq/#q-${faqSlug(q.data.question)}`);
+  for (const q of pq) out.push('', `### ${q.data.question}`, '', plain(q.data.answer), '', `Link: ${SITE}/faq/#q-${faqSlug(q.data.was ?? q.data.question)}`);
   for (const c of faqCategories) {
     out.push('', `## ${c.title}`);
-    for (const q of c.questions) out.push('', `### ${q.question}`, '', plain(q.answer), '', `Link: ${SITE}/faq/#q-${faqSlug(q.question)}`);
+    for (const q of c.questions) out.push('', `### ${q.question}`, '', plain(q.answer), '', `Link: ${SITE}/faq/#q-${faqSlug(q.was ?? q.question)}`);
   }
   return out.join('\n');
 }

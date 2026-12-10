@@ -75,7 +75,9 @@ for (const f of pages) {
   if (EXCLUDED_PAGES.some((x) => rel === x || rel.startsWith(x + '/'))) continue;
   const { runs, headings } = pageCopy(readFileSync(f, 'utf8'));
   check(runs, `/${rel}${rel ? '/' : ''}`);
-  for (const h of headings) if (/\.\s*$/.test(h) && !PROTECTED.includes(h)) hit('heading ends with a full stop', h, `/${rel}${rel ? '/' : ''}`);
+  // A heading of two or more sentences keeps its full stops ("Ethereum is safe today. We are making
+  // sure it stays that way.").
+  for (const h of headings) if (/\.\s*$/.test(h) && !/[.?!]\s+\S/.test(h) && !PROTECTED.includes(h)) hit('heading ends with a full stop', h, `/${rel}${rel ? '/' : ''}`);
   checked++;
 }
 // 2. Content collections.
