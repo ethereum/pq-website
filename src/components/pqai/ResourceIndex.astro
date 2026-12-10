@@ -61,9 +61,6 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
 
   <div class="flex flex-wrap items-center justify-between gap-3 py-3 border-y border-line mb-2">
  <span id="briefCount" class="font-mono text-mono-label uppercase" aria-live="polite">Showing {rows.length} of {rows.length}</span>
-    <div class="flex flex-wrap gap-1.5">
-      <button class="pq-btn quiet" type="button" id="onlySaved" aria-pressed="false">Saved (<span data-saved-count>0</span>)</button>
-    </div>
   </div>
 
   <ul class="list-none" id="briefList">
@@ -80,7 +77,6 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
  <div class="font-body text-small">{d.status}<span class="block font-mono text-mono-label uppercase text-text-secondary mt-1">{C[d.claim].label}</span></div>
  <div class="font-mono text-mono-label uppercase text-text-secondary pt-1">{L[d.layer].name}</div>
  <div class="font-mono text-mono-label uppercase text-text-secondary pt-1 whitespace-nowrap">{fmtDate(d.date)}</div>
-          <div><button class="pq-btn quiet" type="button" data-save-id={r.id} aria-pressed="false" aria-label={`Save ${d.short}`}>Save</button></div>
         </li>
       );
     })}
@@ -124,7 +120,7 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
     .ri-panel { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: min(640px, 100%); }
   }
   @media (min-width: 900px) {
-    .brief-row { grid-template-columns: 16px minmax(0, 2.6fr) minmax(0, 1.3fr) 90px 100px 76px; }
+    .brief-row { grid-template-columns: 16px minmax(0, 2.6fr) minmax(0, 1.3fr) 90px 100px; }
     .brief-row > :nth-child(n + 3) { grid-column: auto; }
     /* More room between the brief and the column after it. */
     .brief-row > :nth-child(2) { padding-right: 28px; }
@@ -132,46 +128,27 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
 </style>
 
 <script>
-  import { getSaved, toggleSaved, toast, SAVED_EVENT } from '../../lib/saved';
-
   const root = document.querySelector<HTMLElement>('.pq-index');
   if (root) {
     const PAGE = 12;
     const list = document.getElementById('briefList')!;
     const rows = [...list.querySelectorAll<HTMLLIElement>('.brief-row')];
-    const ids = new Set(rows.map((r) => r.dataset.id!));
     const empty = document.getElementById('briefEmpty')!;
     const more = document.getElementById('briefMore')!;
     const count = document.getElementById('briefCount')!;
     const search = document.getElementById('briefSearch') as HTMLInputElement;
     const fClaim = document.getElementById('fClaim') as HTMLSelectElement;
     const fSort = document.getElementById('fSort') as HTMLSelectElement;
-    const onlySaved = document.getElementById('onlySaved')!;
-    const state = { q: '', kind: 'All', layer: 'all', claim: 'all', sort: 'new', saved: false, limit: PAGE };
-
-    const saved = () => getSaved((id) => ids.has(id));
-
-    function syncSaved() {
-      const s = saved();
-      document.querySelectorAll('[data-saved-count]').forEach((e) => (e.textContent = String(s.size)));
-      rows.forEach((r) => {
-        const b = r.querySelector<HTMLElement>('[data-save-id]')!;
-        const on = s.has(r.dataset.id!);
-        b.setAttribute('aria-pressed', String(on));
-        b.textContent = on ? 'Saved' : 'Save';
-      });
-    }
+    const state = { q: '', kind: 'All', layer: 'all', claim: 'all', sort: 'new', limit: PAGE };
 
     function render(reset = true) {
       if (reset) state.limit = PAGE;
-      const s = saved();
       const terms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
       const match = rows.filter((r) => {
         const d = r.dataset;
         return (state.kind === 'All' || d.kind === state.kind)
           && (state.layer === 'all' || d.layer === state.layer)
           && (state.claim === 'all' || d.claim === state.claim)
-          && (!state.saved || s.has(d.id!))
           && terms.every((t) => d.search!.includes(t));
       });
       const cmp: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
@@ -187,12 +164,9 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
         ? `Showing ${shown.size} of ${match.length}${match.length < rows.length ? ` (from ${rows.length})` : ''}`
         : 'No briefs match';
       empty.hidden = match.length > 0;
-      empty.textContent = state.saved && !s.size
-        ? 'Nothing saved yet. Use Save on any brief to keep it in this browser.'
-        : 'No briefs match these filters. Clear the search or choose All.';
+      empty.textContent = 'No briefs match these filters. Clear the search or choose All.';
       more.hidden = match.length <= state.limit;
       more.textContent = `Show ${Math.min(PAGE, match.length - state.limit)} more`;
-      onlySaved.setAttribute('aria-pressed', String(state.saved));
       showFilters();
     }
 
@@ -260,18 +234,9 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
       if (!filterPanel.hidden && !t.closest('#filterPanel, #filterBtn')) openPanel(false);
     });
     fSort.addEventListener('change', () => { state.sort = fSort.value; render(); });
-    onlySaved.addEventListener('click', () => { state.saved = !state.saved; render(); });
     more.addEventListener('click', () => { state.limit += PAGE; render(false); });
-    list.addEventListener('click', (e) => {
-      const b = (e.target as Element).closest<HTMLElement>('[data-save-id]');
-      if (!b) return;
-      const on = toggleSaved(b.dataset.saveId!);
-      toast(on ? 'Saved to this browser' : 'Removed from saved');
-    });
-    document.addEventListener(SAVED_EVENT, () => { syncSaved(); if (state.saved) render(false); });
 
 
-    syncSaved();
     render();
     root.classList.add('ready');
   }

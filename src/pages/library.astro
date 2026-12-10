@@ -9,7 +9,6 @@ import SectionBar from '../components/SectionBar.astro';
 import ResourceIndex from '../components/pqai/ResourceIndex.astro';
 import RecheckLog from '../components/pqai/RecheckLog.astro';
 import LinkCards from '../components/pqai/LinkCards.astro';
-import EndNote from '../components/pqai/EndNote.astro';
 import { resourceCards } from '../data/resources';
 import { pqai, fmtDate } from '../lib/pqai';
 
@@ -44,7 +43,6 @@ const sections = [
         <p class="font-body text-body measure">Short, dated notes on one decision, position or checkpoint, each with its sources.</p>
       </div>
       <div class="fade-in"><ResourceIndex /></div>
-      <EndNote class="not-italic">Your saved briefs stay in this browser only. The site sends them nowhere, and clearing site data removes them.</EndNote>
     </div>
   </section>
 
