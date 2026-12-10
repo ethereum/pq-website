@@ -12,18 +12,23 @@ interface Props {
   /** Unique per page: the field's id is built from it. */
   id: string;
   class?: string;
+  /** In a page's closing banner (.cta-banner): the line is the banner's serif heading with a line of text under it,
+   *  everything is centred, and the field and the button are taller (48px). */
+  banner?: boolean;
 }
-const { id, class: cls } = Astro.props;
+const { id, class: cls, banner = false } = Astro.props;
 const done = NEWSLETTER_DOUBLE_OPTIN
   ? 'Check your inbox: open the link we sent to confirm your address.'
   : "You're in. Weekly updates are on their way.";
 ---
 {NEWSLETTER_ENABLED && (
-  <form class:list={['nl', cls]} method="post" action="/api/subscribe" data-nl data-nl-done={done}>
-    <p class="nl-lede font-body text-small">Get the latest every week</p>
+  <form class:list={['nl', banner && 'nl-banner', cls]} method="post" action="/api/subscribe" data-nl data-nl-done={done}>
+    {banner
+      ? <><h2 id={`nl-${id}-h`} class="nl-head font-serif text-h2">Get the latest every week</h2><p class="nl-sub font-body text-body">Read what's changed and where the plan stands.</p></>
+      : <p class="nl-lede font-body text-small">Get the latest every week</p>}
     <div class="nl-row">
       <input id={`nl-${id}`} class="nl-email font-body text-small" type="email" name="email" aria-label="Email address" required autocomplete="email" placeholder="you@example.org" />
-      <button type="submit" class="pq-btn accent nl-btn">Subscribe</button>
+      <button type="submit" class:list={['pq-btn accent nl-btn', banner && 'lg']}>Subscribe</button>
     </div>
     <input class="nl-nonce" type="text" name="nonce" value="" tabindex="-1" autocomplete="off" aria-hidden="true" />
     <p class="nl-status font-body text-small" role="status" aria-live="polite" data-nl-status hidden></p>
@@ -115,6 +120,13 @@ const done = NEWSLETTER_DOUBLE_OPTIN
   /* An error is the "Acting now" status's red. */
   .nl-status[data-ok='false'] { color: var(--urg-act); }
   .nl-fine { font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+  /* In a closing banner: centred, the heading over a wider and taller field and button (48px). */
+  .nl-banner { max-width: 560px; margin-inline: auto; justify-items: center; text-align: center; gap: 12px; }
+  .nl-banner .nl-head { margin: 0; text-wrap: balance; }
+  .nl-banner .nl-sub { margin-bottom: 20px; color: var(--text-secondary); text-wrap: balance; }
+  .nl-banner .nl-row { width: 100%; margin-top: 0; }
+  .nl-banner :is(.nl-email, .nl-btn) { height: 48px; }
+  .nl-banner .nl-email { padding: 0 16px; font-size: var(--fs-body); }
   /* listmonk's bot trap: out of sight and out of the tab order. */
   .nl-nonce { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 </style>
