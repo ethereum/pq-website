@@ -83,10 +83,10 @@ const webSiteSchema = {
       var h = location.hash;
       var here = { '#deeper': '#what-to-do', '#progress': '#start' };
       if (here[h]) { history.replaceState(null, '', here[h]); return; }
-      var map = { '#status': '/transition/', '#tldr': '/transition/', '#moving': '/transition/', '#overview': '/transition/', '#layers': '/transition/', '#roadmap': '/roadmap/', '#resources': '/library/', '#faq': '/faq/' };
+      var map = { '#status': '/transition/', '#tldr': '/transition/', '#moving': '/transition/', '#overview': '/transition/', '#layers': '/transition/', '#roadmap': '/plan/', '#resources': '/library/', '#faq': '/faq/' };
       if (map[h]) location.replace(map[h]);
       else if (h.indexOf('#brief-') === 0) location.replace('/library/' + h);
-      else if (h.indexOf('#gate-') === 0) location.replace('/roadmap/');
+      else if (h.indexOf('#gate-') === 0) location.replace('/plan/');
     })();
   </script>
 
@@ -102,7 +102,7 @@ const webSiteSchema = {
         <div class="hero-sub">
           <p class="hero-lead hero-l font-body">AI and quantum computing are changing the security <br class="hero-br" />assumptions of the digital world, from banks to browsers.<br /><strong>Ethereum is upgrading its cryptography and hardening its software <br class="hero-br" />to strengthen security against emerging threats.</strong></p>
           <div class="cta-row">
-            <a href="/roadmap/" class="pq-btn lg">The plan</a>
+            <a href="/plan/" class="pq-btn lg">The plan</a>
             <a href="/updates/" class="pq-btn lg">Updates</a>
           </div>
         </div>
@@ -156,7 +156,7 @@ const webSiteSchema = {
         <h3 class="aud-who font-serif">Developers</h3>
         <div class="aud-what">
           <p class="aud-lead font-body"><strong>The work is public, and you can follow it or join it.</strong> Wallets, apps, rollups and clients all have changes ahead. The first post-quantum devnets have launched, and the specs and calls are open to everyone.</p>
-          <p class="aud-links"><a href="/for-you/" class="pq-link body"><span>What to do</span></a><a href="/roadmap/" class="pq-link body"><span>The plan</span></a><a href="/updates/" class="pq-link body"><span>Updates</span></a></p>
+          <p class="aud-links"><a href="/for-you/" class="pq-link body"><span>What to do</span></a><a href="/plan/" class="pq-link body"><span>The plan</span></a><a href="/updates/" class="pq-link body"><span>Updates</span></a></p>
         </div>
       </div>
     </div>
@@ -225,7 +225,7 @@ const webSiteSchema = {
         <h2 id="h-next" class="font-serif text-h2 mb-8">Find your next step</h2>
         <div class="cta-row">
           <a href="/for-you/" class="pq-btn lg accent">What to do</a>
-          <a href="/roadmap/" class="pq-btn lg">The plan</a>
+          <a href="/plan/" class="pq-btn lg">The plan</a>
           <a href="/updates/" class="pq-btn lg">Updates</a>
         </div>
       </div>

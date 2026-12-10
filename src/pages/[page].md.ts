@@ -1,4 +1,4 @@
-// The Markdown twin of each indexable page: /index.md, /roadmap.md and so on (src/lib/page-md.ts).
+// The Markdown twin of each indexable page: /index.md, /plan.md and so on (src/lib/page-md.ts).
 // Linked from each page as rel=alternate, and served in place of the HTML when a request prefers
 // text/markdown (netlify/edge-functions/markdown.ts).
 import type { APIRoute, GetStaticPaths } from 'astro';

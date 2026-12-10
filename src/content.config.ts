@@ -361,7 +361,7 @@ const moving = defineCollection({
   }),
 });
 
-/** The target block on /roadmap/: the H1 2027 target and the timeline review. Each
+/** The target block on /plan/: the H1 2027 target and the timeline review. Each
  *  fact carries its source briefs. */
 const target = defineCollection({
   loader: file(`${PQAI}/target.json`),

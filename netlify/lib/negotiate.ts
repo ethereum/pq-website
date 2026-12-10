@@ -28,8 +28,8 @@ export function prefersMarkdown(accept: string | null): boolean {
   return md.q > html.q || (md.q === html.q && md.order < html.order);
 }
 
-/** The Markdown twin of a page's path: / -> /index.md, /roadmap/ (or /roadmap, /roadmap/index.html)
- *  -> /roadmap.md, /briefs/eip8141/ -> /briefs/eip8141.md. Null for anything that is not a page. */
+/** The Markdown twin of a page's path: / -> /index.md, /plan/ (or /plan, /plan/index.html)
+ *  -> /plan.md, /briefs/eip8141/ -> /briefs/eip8141.md. Null for anything that is not a page. */
 export function twinPath(pathname: string): string | null {
   if (pathname === '/' || pathname === '/index.html') return '/index.md';
   const m = pathname.match(/^\/((?:briefs\/)?[a-z0-9-]+)(?:\/|\/index\.html)?$/);
