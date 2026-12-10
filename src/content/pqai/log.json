@@ -23,11 +23,11 @@
     "id": "log-02",
     "order": 2,
     "what": "PQTS breakout #19 (25 Nov): leanSPHINCS into the next devnet, without aggregation",
-    "source": "Forkcast, PQTS #19",
+    "source": "Forkcast, PQTS #19 and PQ-EL #1",
     "checked": "2026-12-10",
     "state": "confirmed",
-    "url": "https://forkcast.org/calls/pqts/019/",
-    "note": "25 November working session. The joint Hegotá devnet superseded the planned standalone Bogota devnet."
+    "url": "https://forkcast.org/calls/pqel/001/",
+    "note": "PQTS #19 called for testing unaggregated leanSPHINCS signatures. At PQ-EL #1 on 8 December, teams skipped bogota-devnet-3 and chose hegota-devnet-0 as the next devnet."
   },
   {
     "id": "log-03",
@@ -51,12 +51,12 @@
   {
     "id": "log-05",
     "order": 5,
-    "what": "PQAI #0 reports a timeline review planned for January 2027",
-    "source": "EF blog, Protocol priorities (7 Sep) and PQAI #0",
+    "what": "A timeline review is planned for January 2027",
+    "source": "EF blog, Protocol priorities (7 Sep), PQAI #0 and the Devcon 8 recap",
     "checked": "2026-12-10",
     "state": "confirmed",
-    "url": "https://blog.ethereum.org/2026/11/23/pqai-0",
-    "note": "The 7 September priorities set December 2029. PQAI #0 (23 November) reports the January 2027 timeline review."
+    "url": "https://blog.ethereum.org/2026/11/25/devcon-mumbai-wrap",
+    "note": "The 7 September priorities set December 2029. PQAI #0 reports a January timeline review. The Devcon 8 recap gives the year as 2027."
   },
   {
     "id": "log-06",
@@ -205,7 +205,7 @@
     "source": "EIP-8483 at 03b1c726 and consensus-specs v1.7.0-beta.6 (10 Dec)",
     "checked": "2026-12-10",
     "state": "confirmed",
-    "note": "Draft registration uses 144-bit single-tree leanXMSS and a 1,894-byte proof of possession. A later fork would activate the keys.",
+    "note": "The EIP draft limits validator registration to compounding (0x02) withdrawal credentials. The Heze spec at v1.7.0-beta.6 also accepts 0x01. A later fork would activate the keys.",
     "url": "https://eips.ethereum.org/EIPS/eip-8483"
   },
   {
@@ -221,22 +221,22 @@
   {
     "id": "log-22",
     "order": 22,
-    "what": "leanSPHINCS publishes smaller parameters under audit",
-    "source": "ethereum/lean-sphincs at 28e21de4 (10 Dec)",
+    "what": "Published leanSPHINCS parameter sets use different signature sizes",
+    "source": "ethereum/lean-sphincs at 28e21de4 (10 Dec), leanVM bindings-v0.23.0-beta.3 and EIP-8141",
     "checked": "2026-12-10",
     "state": "confirmed",
-    "note": "The repository gives a 36-byte public key and a 5,646-byte signature. EIP-8141 alignment and a final freeze remain open.",
+    "note": "The leanSPHINCS repository gives 5,646-byte signatures for its 143-bit set. The leanVM prerelease from the unmerged pull request #1076 uses 9,930-byte signatures. EIP-8141 still specifies the earlier 7,740-byte signatures. The final set is open.",
     "url": "https://github.com/ethereum/lean-sphincs"
   },
   {
     "id": "log-23",
     "order": 23,
     "what": "leanXMSS parameters were released for devnet testing",
-    "source": "leanVM bindings-v0.23.0-beta.3 (10 Dec)",
+    "source": "EIPs pull requests #12888 and #12896, and the hegota-devnet-0 spec (10 Dec)",
     "checked": "2026-12-10",
     "state": "confirmed",
-    "note": "The prerelease uses 144-bit single-tree leanXMSS. The Heze registration spec pins this version. The eventual attestation parameters and final freeze are open.",
-    "url": "https://github.com/leanEthereum/leanVM/releases/tag/bindings-v0.23.0-beta.3"
+    "note": "EIPs pull request #12888 updated registration to 144-bit single-tree leanXMSS. Pull request #12896 updated the validator contract to match leanVM bindings-v0.23.0-beta.3, the prerelease named in the joint devnet spec. The Heze spec pins the EIP-8483 revision. The final attestation parameters are still open.",
+    "url": "https://notes.ethereum.org/@ethpandaops/hegota-devnet-0"
   },
   {
     "id": "log-24",
@@ -321,12 +321,12 @@
   {
     "id": "log-32",
     "order": 32,
-    "what": "pq-devnet-3 targets testing a different relay for aggregation proofs",
-    "source": "ethPandaOps pq-devnet-3 and pq-devnet-4 specs, read 10 Dec",
+    "what": "pq-devnet-3 launches and replaces pq-devnet-2",
+    "source": "ethPandaOps deployment commits, devnet specs and the pq-devnet-3 explorer (10 Dec)",
     "checked": "2026-12-10",
     "state": "confirmed",
-    "note": "The target for pq-devnet-3 was 10 December, with launch unconfirmed. No launch date is set for pq-devnet-4.",
-    "url": "https://notes.ethereum.org/@ethpandaops/pq-devnet-3"
+    "note": "pq-devnet-2 ran from 8 to 10 December. ethPandaOps archived its configuration and deployed pq-devnet-3 on the same hosts on 10 December. Its explorer reports live epochs. No launch date is set for pq-devnet-4.",
+    "url": "https://dora.pq-devnet-3.ethpandaops.io/"
   },
   {
     "id": "log-33",
@@ -365,17 +365,17 @@
     "source": "Ethereum Foundation blog, 6 Dec publication",
     "checked": "2026-12-10",
     "state": "confirmed",
-    "note": "The warning applies to systems relying on BN254. The post says Ethereum's base layer and ordinary wallets are unaffected.",
+    "note": "The warning says “Ethereum L1 is not at risk” and “Most Ethereum applications remain unaffected”. Apps that rely on BN254 precompiles to verify proofs are affected.",
     "url": "https://blog.ethereum.org/2026/12/06/bn254-security-warning"
   },
   {
     "id": "log-37",
     "order": 37,
-    "what": "The EF aims to help Ethereum reach post-quantum security before the end of 2027",
+    "what": "The EF states its support for reaching post-quantum security by the end of 2027",
     "source": "Ethereum Foundation statement on X, 2 Dec",
     "checked": "2026-12-10",
     "state": "confirmed",
-    "note": "Statement text was readable in the post metadata. This is the EF's stated aim.",
+    "note": "“The EF is putting its full weight behind helping Ethereum reach PQ security before the end of 2027”",
     "url": "https://x.com/ethereumfndn/status/2128199550837948711"
   },
   {

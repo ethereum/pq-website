@@ -96,11 +96,8 @@ export const NO_FORK = 'Continuous, not tied to any fork';
 export const SIZES = [
   { name: 'ECDSA', detail: 'secp256k1: r, s and v, as in transactions today', bytes: 65, source: 'Ethereum transactions' },
   { name: 'BLS', detail: 'BLS12-381, a compressed G2 point', bytes: 96, source: 'the consensus specifications' },
-  // leanXMSS: the proof-of-possession signature in EIP-8483 (Bytes1894). EIP-8530 leaves the
-  // attestation signature size unspecified.
-  { name: 'leanXMSS', detail: 'Hash-based registration proof', bytes: 1894, source: 'the EIP-8483 draft' },
-  // leanSPHINCS: the published parameters in github.com/ethereum/lean-sphincs (December 2026).
-  { name: 'leanSPHINCS', detail: 'Stateless, after SPHINCS+ (FIPS 205)', bytes: 5646, source: 'the leanSPHINCS repository' },
+  { name: 'leanXMSS', detail: 'EIP-8483 registration proof. ACDC #193 reported about 1.8 KiB for current XMSS signatures, down from 2.2 KiB', bytes: 1894, source: 'the EIP-8483 draft and ACDC #193 (01:08:38)' },
+  { name: 'leanSPHINCS', detail: '143-bit stateless set. The leanVM bindings-v0.23.0-beta.3 prerelease uses 9,930 bytes (open pull request #1076). EIP-8141 still specifies 7,740 bytes. The final set is open', bytes: 5646, source: 'the leanSPHINCS repository, the leanVM prerelease and the EIP-8141 draft' },
 ] as const;
 /** A size with its thousands separator, and against ECDSA's ("37×"; one decimal below ten). */
 export const bytes = (n: number) => n.toLocaleString('en-US');

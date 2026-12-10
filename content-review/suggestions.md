@@ -51,11 +51,11 @@ current text, the suggested text and the reason.
 ## /faq/, transition date (src/data/faq.ts)
 
 - **Current:** “No single fixed date. The target is H1 2027.”
-- **Suggested:** “The PQAI site uses H1 2027 as its planning target. The Ethereum Foundation favors Hegotá on Mainnet in Q1 2027. Hegotá has no activation date.”
-- **Reason:** Attribute targets to their sources. PQAI #0 reports the earlier Devcon proposal and a January timeline review. PQAI #2 gives the EF's Q1 preference for Hegotá.
+- **Suggested:** Keep the H1 2027 wording pending confirmation by the PQ team.
+- **Reason:** No public primary source was found for H1 2027. PQAI #0 reports the earlier Devcon proposal and a January timeline review. PQAI #2 gives the EF's Q1 preference for Hegotá.
 
 ## /learn/leanvm/ (src/content/explainers/_leanvm/part2.mdx), explainer draft
 
 - **Current:** The comparison table uses the 1,894-byte leanXMSS signature from EIP-8483.
-- **Suggested:** Call it a registration proof-of-possession signature. Keep the attestation size and verification call count open until an attestation spec gives those figures.
-- **Reason:** Attribute the measured value to the right operation. EIP-8483 and the Heze specification use the new 144-bit single-tree set for registration. Draft EIP-8530 does not give an attestation size.
+- **Suggested:** Call it a registration proof-of-possession signature. For current XMSS signatures, ACDC #193 reported about 1.8 KiB at 01:08:38. Draft EIP-8530 leaves the final attestation parameters open.
+- **Reason:** The Heze spec pins the EIP-8483 revision. [EIPs pull request #12888](https://github.com/ethereum/EIPs/pull/12888) names the 144-bit single-tree set. [Pull request #12896](https://github.com/ethereum/EIPs/pull/12896) and the [hegota-devnet-0 spec](https://notes.ethereum.org/@ethpandaops/hegota-devnet-0) name leanVM bindings-v0.23.0-beta.3.

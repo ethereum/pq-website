@@ -124,8 +124,8 @@
     "when": "Jan 2027",
     "state": "Scheduled",
     "claim": "checkpoint",
-    "text": "Timeline review, planned for January, as PQAI #0 says.",
-    "ref": "pqai0",
+    "text": "The Devcon 8 recap places the planned timeline review in January 2027.",
+    "ref": "devcon-wrap",
     "hero": {
       "date": "2027-01-15",
       "when": "Jan 2027",
@@ -138,7 +138,7 @@
     "when": "H1 2027",
     "state": "Target",
     "claim": "target",
-    "text": "The PQAI site's planning target for the transition.",
+    "text": "The new target, earlier than the December 2028 put forward at Devcon.",
     "key": "Target",
     "ref": "pqai0",
     "hero": {

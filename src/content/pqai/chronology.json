@@ -225,9 +225,10 @@
     "claim": "target",
     "title": "PQAI #0: a target",
     "key": "PQAI #0",
-    "text": "PQAI #0 reports that Justin Drake proposed December 2028 at Devcon and that a timeline review is planned for January 2027.",
+    "text": "PQAI #0 reports that Justin Drake proposed December 2028 at Devcon and that a timeline review is planned for January. The Devcon 8 recap gives January 2027 as the date.",
     "refs": [
-      "pqai0"
+      "pqai0",
+      "devcon-wrap"
     ]
   },
   {
