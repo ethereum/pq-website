@@ -374,6 +374,6 @@ and follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems p
 
 ## License
 
-[MIT](LICENSE). Third-party material keeps its own license: the fonts (Figtree and JetBrains Mono, SIL
+[MIT](LICENSE), for the code and the content alike. Third-party material keeps its own license: the fonts (Figtree and JetBrains Mono, SIL
 Open Font License, in `src/assets/og/`) and the Matomo tracker code
 (`netlify/lib/LICENSE-matomo-tracker-cloudflare.txt`).

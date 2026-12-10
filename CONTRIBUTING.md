@@ -31,7 +31,8 @@ Security problems do not go in public issues. See [SECURITY.md](SECURITY.md).
   Foundation blog post. Attributed positions and quotes stay faithful to their sources.
 - **Original or permitted content only.** Contribute text, images and code that you wrote or have the
   right to contribute. Do not copy from other sites. By opening a pull request you agree that your
-  contribution is released under this repository's [license](LICENSE).
+  contribution is released under this repository's [license](LICENSE), which covers the code and the
+  content alike.
 - **No promotion.** The site does not endorse products, tokens or companies.
 
 Some text is protected and is not edited directly: the 14 original FAQ answers and the FAQ disclaimer,
