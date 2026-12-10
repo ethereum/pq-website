@@ -15,7 +15,7 @@ const td = 'py-3.5 px-4 border-b border-line align-top';
         <tr>
           <th scope="row" class={`${td} font-mono text-mono-data font-medium text-left whitespace-nowrap`}>{d.name}</th>
           <td class={td}>{d.layer === 'Both' ? 'Consensus and execution' : d.layer}</td>
-          <td class={`${td} whitespace-nowrap`}><span class:list={['font-mono text-mono-label uppercase px-1.5 py-0.5 border', d.status === 'Live' ? 'border-text' : d.status === 'Upcoming' ? 'border-line border-dashed text-text-secondary' : 'border-line text-text-secondary']}>{d.status}</span></td>
+          <td class={`${td} whitespace-nowrap`}><span class:list={['font-mono text-mono-label uppercase px-1.5 py-0.5 border', d.status === 'Live' ? 'border-[var(--live)] text-[var(--live)]' : d.status === 'Upcoming' ? 'border-line border-dashed text-text-secondary' : 'border-line text-text-secondary']}>{d.status}</span></td>
           <td class={`${td} whitespace-nowrap`}>{d.launched}</td>
           <td class={td}>{d.tests}</td>
           <td class={`${td} whitespace-nowrap`}><a class="pq-link" href={d.href} target="_blank" rel="noopener"><span>{d.source}</span></a></td>

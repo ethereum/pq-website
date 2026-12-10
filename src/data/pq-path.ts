@@ -105,7 +105,7 @@ export const DEVNETS: Devnet[] = [
   { name: 'pq-devnet-2', layer: 'Consensus', status: 'Live', launched: '8 Dec 2026', tests: 'The same at a larger scale (about 65,000 validators planned), with common measurements across clients to inform the choice of consensus path.', href: 'https://forkcast.org/calls/pqcl/008/', source: 'PQ-CL #8' },
   { name: 'pq-devnet-3', layer: 'Consensus', status: 'Upcoming', launched: 'Not yet', tests: 'A single-layer XMSS tree with a 2^32 signature lifetime, in place of two layers.', href: 'https://forkcast.org/calls/pqcl/007/', source: 'PQ-CL #7' },
   { name: 'Daisugi', layer: 'Execution', status: 'Live', launched: '16 Sep 2026', tests: 'Quantum-safe user transactions: leanSPHINCS signatures, and since 28 October many signatures proven together (EIP-8288).', href: 'https://daisugi.fyi/', source: 'daisugi.fyi' },
-  { name: 'hegota-devnet-0', layer: 'Both', status: 'Upcoming', launched: 'Due 11 Dec 2026', tests: 'The first joint consensus and execution devnet for Hegotá: Frame transactions (EIP-8141), the account migration path, EIP-8151, and validator key registration (EIP-8483).', href: 'https://forkcast.org/calls/pqel/001/', source: 'PQ-EL #1' },
+  { name: 'hegota-devnet-0', layer: 'Both', status: 'Upcoming', launched: 'Not yet', tests: 'The first joint consensus and execution devnet for Hegotá: Frame transactions (EIP-8141), the account migration path, EIP-8151, and validator key registration (EIP-8483).', href: 'https://forkcast.org/calls/pqel/001/', source: 'PQ-EL #1' },
 ];
 
 /** What sits either side of the forks shown. */
