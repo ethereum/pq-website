@@ -1,5 +1,5 @@
 ---
-// The top bar. Desktop: the logo (Home), four links (The plan, Updates, Transition, Resources), the solid
+// The top bar. Desktop: the logo (Home), five links (The plan, Updates, Transition, Resources, FAQ), the solid
 // "What to do" button.
 // Below 1024px: the logo and a "Menu" button that opens a sheet under the header with everything at
 // once. The sheet is as tall as its rows and lies over the page, which is dimmed behind it (64%
@@ -7,7 +7,7 @@
 // The pages come from src/config/site.ts.
 // Over an inverted band ([data-surface="inverse"]) the header takes that band's colors through the
 // shared .surface-inverse class, except while the mobile sheet is open.
-import { NAV_LINKS, RESOURCES_PAGE, RESOURCES_IDS, NAV_ALIAS, FOR_YOU, navIcon, titleCase } from '../config/site';
+import { NAV_LINKS, RESOURCES_PAGE, FAQ_PAGE, RESOURCES_IDS, NAV_ALIAS, FOR_YOU, navIcon, titleCase } from '../config/site';
 
 interface Props {
   activeNav?: string;
@@ -31,6 +31,9 @@ const forYou = activeNav === FOR_YOU.id;
     ))}
     <li class="flex items-center px-1">
       <a href={RESOURCES_PAGE.href} class:list={['nav-btn', { current: inResources }]} aria-current={activeNav === RESOURCES_PAGE.id ? 'page' : undefined}>{RESOURCES_PAGE.label}</a>
+    </li>
+    <li class="flex items-center px-1">
+      <a href={FAQ_PAGE.href} class:list={['nav-btn', { current: here === FAQ_PAGE.id }]} aria-current={here === FAQ_PAGE.id ? 'page' : undefined}>{FAQ_PAGE.label}</a>
     </li>
   </ul>
 
@@ -60,11 +63,18 @@ const forYou = activeNav === FOR_YOU.id;
             </a>
           </li>
         ))}
-        <li>
+        <li class="border-b border-line">
           <a href={RESOURCES_PAGE.href} class="nav-row" aria-current={activeNav === RESOURCES_PAGE.id ? 'page' : undefined}>
             <Fragment set:html={navIcon('book')} />
             <span class="nav-row-text"><span class="nav-row-name">{titleCase(RESOURCES_PAGE.label)}</span><span class="nav-row-desc">Events, documents and videos</span></span>
             {inResources && <span class="nav-here" aria-hidden="true"></span>}
+          </a>
+        </li>
+        <li>
+          <a href={FAQ_PAGE.href} class="nav-row" aria-current={here === FAQ_PAGE.id ? 'page' : undefined}>
+            <Fragment set:html={navIcon(FAQ_PAGE.icon)} />
+            <span class="nav-row-text"><span class="nav-row-name">{titleCase(FAQ_PAGE.label)}</span><span class="nav-row-desc">{FAQ_PAGE.desc}</span></span>
+            {here === FAQ_PAGE.id && <span class="nav-here" aria-hidden="true"></span>}
           </a>
         </li>
       </ul>
@@ -91,7 +101,7 @@ const forYou = activeNav === FOR_YOU.id;
   /* A row's name at 16px (the small token) and its description at 14px. */
   .nav-row-name { font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); }
   .nav-row-desc { font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
-  .nav-here { width: 8px; height: 8px; background: currentColor; align-self: center; }
+  .nav-here { width: 8px; height: 8px; background: var(--accent); align-self: center; }
   /* In the mobile sheet. Hover or focus inverts a row, icon included. */
   .nav-row:hover, .nav-row:focus-visible { background: var(--text); color: var(--bg); outline: none; }
   .nav-row:hover .nav-row-desc, .nav-row:focus-visible .nav-row-desc { color: var(--bg); }
