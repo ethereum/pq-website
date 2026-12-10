@@ -46,9 +46,8 @@ Examples of unacceptable behavior by participants include:
 ## Reporting
 
 Most of this project's work happens in public issues and pull requests, where the community can see
-it. If something happens that you feel needs attention, raise it with a maintainer of this repository.
-
-<!-- TODO before the repository is public: name the private contact for reports (a channel or an address). -->
+it. If something happens that you feel needs attention, raise it with the Ethereum Foundation's Digital
+Studio team, who maintain this repository.
 
 When reporting, please include as much detail as possible, including specific examples and links. This
 helps to ensure a fair outcome.
