@@ -265,6 +265,23 @@ hr {
 }
 .pq-claim .claim-mark { color: var(--text); width: 12px; height: 12px; }
 
+/* Brief flag: a brief that no longer describes live work (superseded, obsolete, removed from a fork).
+   Set as the claim tag is, in a thin outline; the urgency tokens give it its colour. */
+.pq-flag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: var(--fs-mono-label);
+  font-weight: 500;
+  letter-spacing: var(--ls-mono-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--urg-prepare);
+}
+.pq-flag[data-flag='Obsolete'] { color: var(--text-secondary); }
+
 /* Brief chip: opens a brief */
 .pq-chip {
   display: inline-flex;

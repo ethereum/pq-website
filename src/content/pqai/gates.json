@@ -39,7 +39,6 @@
     ],
     "refs": [
       "eip8483",
-      "eip8450",
       "pqai0"
     ]
   },
@@ -54,7 +53,7 @@
       "g3"
     ],
     "refs": [
-      "eip8310"
+      "eip8483"
     ]
   },
   {
@@ -76,7 +75,7 @@
     "n": 6,
     "track": "shared",
     "title": "Decide Hegotá's scope",
-    "show": "Confirm FOCIL's removal, then quantify proof bandwidth and the hardening burden each remaining feature adds against the chosen PQ design.",
+    "show": "With FOCIL removed (10 December), quantify proof bandwidth and the hardening burden each remaining feature adds against the chosen PQ design.",
     "deps": [],
     "refs": [
       "debate-focil",

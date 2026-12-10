@@ -2,6 +2,7 @@ import { RECORDINGS_URL } from '../config/cambridge';
 export const resources = [
   { label: 'leanEthereum GitHub org', href: 'https://github.com/leanEthereum', description: 'github.com/leanEthereum' },
   { label: 'leanVM', href: 'https://github.com/leanEthereum/leanVM', description: 'The minimal zkVM for aggregating post-quantum signatures.' },
+  { label: 'leanSPHINCS', href: 'https://github.com/ethereum/lean-sphincs', description: 'The stateless hash-based signature scheme for Ethereum accounts, with its parameters and a Lean 4 security proof.' },
   { label: 'Hash-Based Multi-Signatures for Post-Quantum Ethereum (paper)', href: 'https://eprint.iacr.org/2025/055.pdf', description: 'eprint.iacr.org/2025/055.pdf' },
   { label: 'Securing Elliptic Curve Cryptocurrencies Against Quantum (Google × EF)', href: 'https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf', description: 'quantumai.google' },
   { label: 'Post-quantum consensus calls', href: 'https://youtube.com/playlist?list=PLQhQJmWcNH2k', description: 'YouTube playlist' },

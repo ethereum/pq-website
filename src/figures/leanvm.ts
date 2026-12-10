@@ -1,5 +1,7 @@
 // leanVM (explainer header): a tray of 1,400 tiles feeding the press (the site's press object, as in
 // the consensus layer on /transition/) that puts out one block, to scale by size. The block holds
+// TODO(verify): this benchmark used 2,404-byte leanXMSS signatures (an earlier parameter set);
+// EIP-8483 now specifies 1,894 bytes. Re-run before the explainers are turned on.
 // 209 x 1024 / 2,404 = about 89 tiles' worth of volume. The scene is drawn at Q world units per tile,
 // so the press keeps the proportions it has elsewhere on the site.
 import { box, tileGrid } from '../lib/iso';

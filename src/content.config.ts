@@ -92,6 +92,10 @@ const resources = defineCollection({
     update: z.string().optional(),
     /** The explainer on /learn/ that shows how this works, if there is one. */
     learn: z.string().optional(),
+    /** A badge for a brief that no longer describes live work: replaced by another proposal, no
+     *  longer pursued, or taken out of the fork it was in. `flagLink` points to what replaced it. */
+    flag: z.enum(['Superseded', 'Obsolete', 'Removed from fork']).optional(),
+    flagLink: z.object({ label: z.string(), href: z.string() }).optional(),
   }),
 });
 

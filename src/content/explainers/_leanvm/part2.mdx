@@ -319,12 +319,15 @@ Section 1 started from a problem: post-quantum signatures are big, and Ethereum 
 
 </Fragment>
 
+{/* leanSPHINCS: github.com/ethereum/lean-sphincs (5,646-byte signature, 812 Keccak-256 calls in the EVM verifier).
+    TODO(verify): the leanXMSS row (2,404 B, 186 calls, two layers) predates the single-layer tree adopted for pq-devnet-3
+    and EIP-8483's 1,894-byte signature; re-derive it, and the benchmark in part 1, before the explainers are turned on. */}
 <div class="ex-html">
 <table>
 <thead><tr><th>today</th><th>post-quantum</th><th>size</th><th>Keccak calls to verify</th></tr></thead>
 <tbody>
 <tr><td>BLS (consensus)</td><td>leanXMSS: two layers of XMSS, a stateful hash signature</td><td>2,404 B</td><td>186</td></tr>
-<tr><td>ECDSA (transactions)</td><td>leanSPHINCS: stateless, after SPHINCS+ / FIPS 205</td><td>7,740 B</td><td>515</td></tr>
+<tr><td>ECDSA (transactions)</td><td>leanSPHINCS: stateless, after SPHINCS+ / FIPS 205</td><td>5,646 B</td><td>812</td></tr>
 <tr><td>KZG (blob data)</td><td>LeanDA: Reed-Solomon encoding committed by Merkle roots</td><td>128 KiB / blob</td><td>n/a</td></tr>
 </tbody>
 </table>
