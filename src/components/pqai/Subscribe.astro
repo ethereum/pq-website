@@ -1,5 +1,5 @@
 ---
-// Sign-up for the update emails: a label, one line on what is sent, an email field and a button. It
+// Sign-up for the update emails: one bold line on what is sent, an email field and a button. It
 // posts to /api/subscribe on this site (netlify/edge-functions/subscribe.ts), which puts the address
 // on the list in listmonk, so the reader stays here and the reply is shown under the field.
 // Two guards against bots run in the page: `nonce` is a trap (hidden, it must stay empty), and a
@@ -16,19 +16,18 @@ interface Props {
 const { id, class: cls } = Astro.props;
 const done = NEWSLETTER_DOUBLE_OPTIN
   ? 'Check your inbox: open the link we sent to confirm your address.'
-  : "You're subscribed. The next weekly update will reach you by email.";
+  : "You're in. Weekly updates are on their way.";
 ---
 {NEWSLETTER_ENABLED && (
   <form class:list={['nl', cls]} method="post" action="/api/subscribe" data-nl data-nl-done={done}>
-    <label for={`nl-${id}`} class="pq-label nl-label">Updates by email</label>
-    <p class="nl-lede font-body text-small">Every week: what changed, and where the plan stands.</p>
+    <p class="nl-lede font-body text-small">Get the latest every week</p>
     <div class="nl-row">
-      <input id={`nl-${id}`} class="nl-email pq-focus font-body text-small" type="email" name="email" required autocomplete="email" placeholder="you@example.org" />
+      <input id={`nl-${id}`} class="nl-email font-body text-small" type="email" name="email" aria-label="Email address" required autocomplete="email" placeholder="you@example.org" />
       <button type="submit" class="pq-btn accent nl-btn">Subscribe</button>
     </div>
     <input class="nl-nonce" type="text" name="nonce" value="" tabindex="-1" autocomplete="off" aria-hidden="true" />
     <p class="nl-status font-body text-small" role="status" aria-live="polite" data-nl-status hidden></p>
-    <p class="nl-fine font-body">{NEWSLETTER_DOUBLE_OPTIN ? 'Confirm by email, and unsubscribe' : 'Unsubscribe'} from any issue. No tracking pixels.</p>
+    <p class="nl-fine font-body">{NEWSLETTER_DOUBLE_OPTIN ? 'Confirm by email, and unsubscribe' : 'Unsubscribe'} at any time. No tracking pixels.</p>
   </form>
 )}
 
@@ -102,18 +101,19 @@ const done = NEWSLETTER_DOUBLE_OPTIN
 <style>
   .nl { display: grid; gap: 8px; max-width: 480px; }
   .nl p { margin: 0; max-width: none; }
-  .nl-label { color: var(--text); }
-  .nl-lede { color: var(--text-secondary); }
+  .nl-lede { font-weight: 700; color: var(--text-secondary); }
   /* The field and the button side by side; below 480px the button takes its own row. */
   .nl-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
   .nl-email { flex: 1 1 220px; min-width: 0; height: 40px; padding: 0 12px; background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 0; }
   .nl-email::placeholder { color: var(--text-secondary); }
-  .nl-email:focus { border-color: var(--text); }
+  /* In focus, by pointer or keyboard: the field's own border in the accent, and no ring around it. */
+  .nl-email:focus { outline: none; border-color: var(--accent); }
   .nl-btn { height: 40px; justify-content: center; }
   @media (max-width: 479px) { .nl-email, .nl-btn { height: 44px; flex-basis: 100%; } }
   .nl-status { color: var(--text); }
   .nl-status[data-ok='true'] { color: var(--live); }
-  .nl-status[data-ok='false'] { color: var(--accent); }
+  /* An error is the "Acting now" status's red. */
+  .nl-status[data-ok='false'] { color: var(--urg-act); }
   .nl-fine { font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
   /* listmonk's bot trap: out of sight and out of the tab order. */
   .nl-nonce { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
