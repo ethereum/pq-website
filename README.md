@@ -205,23 +205,34 @@ rebuilds on every deploy, so trigger a deploy when a new post goes out.
 ## Update emails
 
 Readers can sign up for a weekly email with the new entries from `/updates/` and where the
-plan stands. Sending is automatic: nobody writes or approves an issue. Every entry has already been
-reviewed on its way into `chronology.json` (or comes from the EF blog or Ethlabs feeds, as on
-`/updates/`), and the copy around the entries is fixed.
+plan stands. Each issue is built automatically and left as a draft in listmonk until someone reads
+the test copy and starts it. Every entry has already been reviewed on its way into `chronology.json`
+(or comes from the EF blog or Ethlabs feeds, as on `/updates/`), and the copy around the entries is
+fixed.
 
 - **Mailing list:** [listmonk](https://listmonk.app) (FLOSS, self-hosted by the EF at
-  `listmonk.ethereum.org`), with double opt-in. The site holds no listmonk credentials.
-- **Sign-up:** `src/components/pqai/Subscribe.astro`, in the footer and on `/updates/`. It posts
-  straight to listmonk's subscription form for the "PQAI27 updates" list (`src/config/newsletter.ts`;
-  `NEWSLETTER_LIST_UUID=off` in Netlify hides it). listmonk sends the reader to `/subscribed/` once
-  that address is among its trusted URLs, and shows its own "check your inbox" page until then.
+  `listmonk.ethereum.org`). The "PQAI27 updates" list is private, with single opt-in: readers are
+  subscribed at once, with no confirmation email (`NEWSLETTER_DOUBLE_OPTIN` in
+  `src/config/newsletter.ts` must match the list).
+- **Sign-up:** `src/components/pqai/Subscribe.astro`, in the footer and on `/updates/`
+  (`NEWSLETTER_LIST_UUID=off` in Netlify hides it). The form posts to `/api/subscribe`
+  (`netlify/edge-functions/subscribe.ts`, logic in `netlify/lib/subscribe.ts`), which adds the
+  reader through listmonk's API and answers on the page. The list being private, listmonk's own
+  public sign-up can't be used to go around it. Against scripted sign-ups: a proof-of-work
+  challenge the browser solves while the reader types (so the form needs JavaScript), a minimum of
+  2 seconds between loading the challenge and sending, a hidden trap field, and a Netlify rate
+  limit of 10 requests a minute per IP. Netlify secrets: `SUBSCRIBE_POW_KEY` (any long random
+  string), `LISTMONK_SUBSCRIBE_USER` and `LISTMONK_SUBSCRIBE_TOKEN` (a listmonk API user that can
+  add subscribers to the list). Without them the form answers that sign-up isn't working.
 - **Data:** `/api/updates.json` (every row of `/updates/`) and `/api/progress.json` (the steps on
   the `/roadmap/` bar), built with the site. An entry reaches subscribers only once it is live.
 - **Release:** `.github/workflows/newsletter.yml` runs `scripts/newsletter/release.ts` every Tuesday. It
-  sends at most one issue every 7 days, and none when nothing is new. It creates the campaign in
-  listmonk, sends a test copy to the reviewers and schedules the send 12 hours later. To stop an issue
-  during the hold, unschedule it in listmonk (its entries go in the next issue) or delete it (the next
-  weekly run makes it again).
+  makes at most one issue every 7 days, and none when nothing is new. It creates the campaign in
+  listmonk as a draft and sends a test copy to the reviewers. Someone reads it and starts it in
+  listmonk, or deletes it (the next weekly run makes it again); no new issue is made while a draft
+  waits. With the repository variable `NEWSLETTER_AUTO_SEND=true`, the release instead schedules the
+  send 12 hours later, and an issue goes out unless someone unschedules or deletes it during the
+  hold.
 - **Privacy:** no tracking pixel and no redirected links; the release refuses a template that has
   either. Links to this site carry Matomo campaign parameters (`mtm_campaign=pqai-updates`), so visits
   from an email are counted with the site's other visits, cookieless. listmonk reports the list's size.

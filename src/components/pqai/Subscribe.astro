@@ -1,13 +1,12 @@
 ---
 // Sign-up for the update emails: a label, one line on what is sent, an email field and a button. It
-// posts straight to listmonk's public subscription form (src/config/newsletter.ts), so it works with
-// no script, and no listmonk credentials are in the site. listmonk emails a confirmation link
-// (double opt-in) and sends the reader to /subscribed/, or shows its own page if that address is not
-// among its trusted URLs. `nonce` is listmonk's bot trap: hidden, and it must stay empty.
-// With ALTCHA turned on (NEWSLETTER_CAPTCHA=altcha), the challenge widget is loaded from listmonk the
-// first time a reader focuses the form, and solves a small proof of work; no third party is involved.
+// posts to /api/subscribe on this site (netlify/edge-functions/subscribe.ts), which puts the address
+// on the list in listmonk, so the reader stays here and the reply is shown under the field.
+// Two guards against bots run in the page: `nonce` is a trap (hidden, it must stay empty), and a
+// small proof of work is fetched and solved in the background once the reader focuses the form. The
+// form needs JavaScript for that; without it, the function answers with a plain-text note.
 // Nothing is rendered until NEWSLETTER_LIST_UUID is set.
-import { NEWSLETTER_ENABLED, NEWSLETTER_LIST_UUID, LISTMONK_URL, NEWSLETTER_CAPTCHA, NEWSLETTER_NEXT_PATH } from '../../config/newsletter';
+import { NEWSLETTER_ENABLED, NEWSLETTER_DOUBLE_OPTIN } from '../../config/newsletter';
 
 interface Props {
   /** Unique per page: the field's id is built from it. */
@@ -15,50 +14,88 @@ interface Props {
   class?: string;
 }
 const { id, class: cls } = Astro.props;
-const next = new URL(NEWSLETTER_NEXT_PATH, Astro.site).href;
-const challenge = `${LISTMONK_URL}/api/public/captcha/altcha`;
+const done = NEWSLETTER_DOUBLE_OPTIN
+  ? 'Check your inbox: open the link we sent to confirm your address.'
+  : "You're subscribed. The next weekly update will reach you by email.";
 ---
 {NEWSLETTER_ENABLED && (
-  <form class:list={['nl', cls]} method="post" action={`${LISTMONK_URL}/subscription/form`} data-nl data-nl-captcha={NEWSLETTER_CAPTCHA || undefined} data-nl-script={NEWSLETTER_CAPTCHA ? `${LISTMONK_URL}/public/static/altcha.umd.js` : undefined} data-nl-challenge={NEWSLETTER_CAPTCHA ? challenge : undefined}>
+  <form class:list={['nl', cls]} method="post" action="/api/subscribe" data-nl data-nl-done={done}>
     <label for={`nl-${id}`} class="pq-label nl-label">Updates by email</label>
     <p class="nl-lede font-body text-small">Every week: what changed, and where the plan stands.</p>
     <div class="nl-row">
       <input id={`nl-${id}`} class="nl-email pq-focus font-body text-small" type="email" name="email" required autocomplete="email" placeholder="you@example.org" />
       <button type="submit" class="pq-btn accent nl-btn">Subscribe</button>
     </div>
-    <div class="nl-captcha" data-nl-slot hidden></div>
-    <input type="hidden" name="l" value={NEWSLETTER_LIST_UUID} />
-    <input type="hidden" name="next" value={next} />
     <input class="nl-nonce" type="text" name="nonce" value="" tabindex="-1" autocomplete="off" aria-hidden="true" />
-    <p class="nl-fine font-body">Confirm by email, and unsubscribe from any issue. No tracking pixels.</p>
+    <p class="nl-status font-body text-small" role="status" aria-live="polite" data-nl-status hidden></p>
+    <p class="nl-fine font-body">{NEWSLETTER_DOUBLE_OPTIN ? 'Confirm by email, and unsubscribe' : 'Unsubscribe'} from any issue. No tracking pixels.</p>
   </form>
 )}
 
 <script>
-  // ALTCHA, only where the instance requires it: loaded from listmonk the first time a reader focuses
-  // the form, so pages that are only read load nothing. The widget adds a field named "altcha" with
-  // the solved challenge. Both attribute names are set: listmonk's own form uses `challenge`
-  // (ALTCHA 3); older widgets read `challengeurl`.
-  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-nl][data-nl-captcha="altcha"]')) {
-    const slot = form.querySelector<HTMLElement>('[data-nl-slot]');
-    const { nlScript: src, nlChallenge: challenge } = form.dataset;
-    if (!slot || !src || !challenge) continue;
-    form.addEventListener('focusin', () => {
-      if (!document.querySelector(`script[src="${src}"]`)) {
-        const s = document.createElement('script');
-        s.type = 'module';
-        s.src = src;
-        document.head.append(s);
+  // The proof of work (see netlify/lib/subscribe.ts): find n so that SHA-256(salt + n) is the
+  // challenge. Fetched and started the first time the reader focuses the form, so it is usually done
+  // by the time they press Subscribe. A challenge lasts 10 minutes; an older one is replaced.
+  type Challenge = { salt: string; challenge: string; maxnumber: number; signature: string };
+  const TTL_MS = 9 * 60_000;
+  const MIN_MS = 2_200; // the server refuses a solution sent within 2 s of the challenge
+
+  async function solve(c: Challenge) {
+    const enc = new TextEncoder();
+    const target = c.challenge;
+    for (let n = 0; n <= c.maxnumber; n++) {
+      const buf = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(c.salt + n)));
+      let hex = '';
+      for (const b of buf) hex += b.toString(16).padStart(2, '0');
+      if (hex === target) return btoa(JSON.stringify({ salt: c.salt, number: n, challenge: c.challenge, signature: c.signature }));
+    }
+    throw new Error('unsolved');
+  }
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-nl]')) {
+    const status = form.querySelector<HTMLElement>('[data-nl-status]');
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    let work: { at: number; pow: Promise<string> } | null = null;
+    const start = () => {
+      if (work && Date.now() - work.at < TTL_MS) return work;
+      const at = Date.now();
+      const pow = fetch(form.action, { headers: { accept: 'application/json' } })
+        .then((r) => (r.ok ? (r.json() as Promise<Challenge>) : Promise.reject(new Error(String(r.status)))))
+        .then(solve);
+      pow.catch(() => { work = null; });
+      return (work = { at, pow });
+    };
+    form.addEventListener('focusin', () => void start(), { once: true });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!status || !button) return;
+      const show = (text: string, ok: boolean) => {
+        status.textContent = text;
+        status.dataset.ok = String(ok);
+        status.hidden = false;
+      };
+      button.disabled = true;
+      try {
+        const { at, pow } = start();
+        const solution = await pow;
+        const wait = at + MIN_MS - Date.now();
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+        const body = new FormData(form);
+        body.set('pow', solution);
+        const res = await fetch(form.action, { method: 'POST', body, headers: { accept: 'application/json' } });
+        const reply = (await res.json()) as { ok: boolean; message: string };
+        work = null; // a challenge is used once
+        if (reply.ok) {
+          show(form.dataset.nlDone ?? '', true);
+          form.reset();
+        } else show(reply.message, false);
+      } catch {
+        show("Sign-up isn't working right now. Try again later.", false);
+      } finally {
+        button.disabled = false;
       }
-      const w = document.createElement('altcha-widget');
-      w.setAttribute('challenge', challenge);
-      w.setAttribute('challengeurl', challenge);
-      w.setAttribute('auto', 'onfocus');
-      w.setAttribute('hidelogo', '');
-      w.setAttribute('hidefooter', '');
-      slot.append(w);
-      slot.hidden = false;
-    }, { once: true });
+    });
   }
 </script>
 
@@ -74,8 +111,9 @@ const challenge = `${LISTMONK_URL}/api/public/captcha/altcha`;
   .nl-email:focus { border-color: var(--text); }
   .nl-btn { height: 40px; justify-content: center; }
   @media (max-width: 479px) { .nl-email, .nl-btn { height: 44px; flex-basis: 100%; } }
+  .nl-status { color: var(--text); }
+  .nl-status[data-ok='false'] { color: var(--accent); }
   .nl-fine { font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
   /* listmonk's bot trap: out of sight and out of the tab order. */
   .nl-nonce { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-  .nl-captcha { --altcha-color-base: var(--bg); --altcha-color-text: var(--text); --altcha-color-border: var(--line); --altcha-border-radius: 0; --altcha-max-width: 100%; }
 </style>

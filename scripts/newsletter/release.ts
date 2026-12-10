@@ -1,7 +1,7 @@
-// Builds the next update email and hands it to listmonk to send. Run by
-// .github/workflows/newsletter.yml once a week; it sends at most one issue every NEWSLETTER_EVERY_DAYS
-// (7), and only when there is something new. No one needs to approve it: every entry has already been
-// reviewed on its way into the site, and the copy around the entries is fixed.
+// Builds the next update email and hands it to listmonk. Run by .github/workflows/newsletter.yml once
+// a week; it makes at most one issue every NEWSLETTER_EVERY_DAYS (7), and only when there is something
+// new. By default an issue is left as a draft for someone to review and start in listmonk; with
+// NEWSLETTER_AUTO_SEND=true it is scheduled and sent with no one approving it.
 //
 //   node scripts/newsletter/release.ts [--dry-run] [--force] [--from <url|dir>] [--out <dir>] [--today YYYY-MM-DD]
 //
@@ -16,16 +16,18 @@
 //    entry that is not on the site.
 // 2. Reads the earlier issues from listmonk (campaigns tagged pqai-updates). Stops if the last one was
 //    made less than 6 days ago, unless it was cancelled (a day's slack, so a run that starts late one
-//    week and on time the next still goes out). An entry linked from an issue that was sent, is
-//    sending or is scheduled is never sent again.
+//    week and on time the next still goes out), and while an earlier issue is still a draft waiting
+//    for review. An entry linked from an issue that was sent, is sending or is scheduled is never sent
+//    again.
 // 3. Picks the entries that have taken place, are not in an earlier issue and are at most
 //    NEWSLETTER_LOOKBACK_DAYS (21) old. Stops if there are none.
 // 4. Checks the campaign template has no tracking (no TrackView, no TrackLink) and has an unsubscribe
 //    link. Stops if not.
-// 5. Creates the campaign, publishes it to listmonk's public archive, sends a test copy to
-//    NEWSLETTER_REVIEWERS, and schedules it NEWSLETTER_HOLD_HOURS (12) from now. Until then anyone with
-//    listmonk access can stop it: unschedule it (its entries go in the next issue) or delete it (the
-//    next weekly run makes it again). With a hold of 0 it is sent straight away.
+// 5. Creates the campaign, publishes it to listmonk's public archive and sends a test copy to
+//    NEWSLETTER_REVIEWERS. Then, by default, stops: the issue stays a draft until someone with
+//    listmonk access reads the test copy and starts it (or deletes it; the next weekly run makes it
+//    again). With NEWSLETTER_AUTO_SEND=true it is instead scheduled NEWSLETTER_HOLD_HOURS (12) from
+//    now, and goes out unless someone unschedules or deletes it; with a hold of 0, straight away.
 //
 // Settings (environment):
 //   LISTMONK_URL             https://listmonk.ethereum.org
@@ -35,7 +37,8 @@
 //   NEWSLETTER_TEMPLATE_ID   the id of campaign-template.html once installed in listmonk
 //   NEWSLETTER_FROM          optional: "Name <address>"; listmonk's default otherwise
 //   NEWSLETTER_REVIEWERS     optional: comma-separated addresses for the test copy (must be listmonk subscribers; secret in CI)
-//   NEWSLETTER_HOLD_HOURS    12
+//   NEWSLETTER_AUTO_SEND     false: leave each issue as a draft to be reviewed and started by hand
+//   NEWSLETTER_HOLD_HOURS    12 (only with NEWSLETTER_AUTO_SEND=true)
 //   NEWSLETTER_EVERY_DAYS    7
 //   NEWSLETTER_LOOKBACK_DAYS 21
 import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
@@ -99,6 +102,7 @@ async function main() {
   const everyDays = num('NEWSLETTER_EVERY_DAYS', 7);
   const lookbackDays = num('NEWSLETTER_LOOKBACK_DAYS', 21);
   const holdHours = num('NEWSLETTER_HOLD_HOURS', 12);
+  const autoSend = env.NEWSLETTER_AUTO_SEND?.trim() === 'true';
 
   // 1. The site's data, as deployed.
   const updates = await readJson<{ url: string; entries: Entry[] }>(from, 'api/updates.json');
@@ -114,6 +118,11 @@ async function main() {
   const live = past.filter((c) => c.status !== 'cancelled');
   const sent = new Set(live.filter((c) => ['scheduled', 'running', 'paused', 'finished'].includes(c.status)).flatMap((c) => idsIn(c.body ?? '')));
   log(`${past.length} earlier issue(s); ${sent.size} entries already sent`);
+
+  // A draft is an issue no one has reviewed yet: making another would pile up unsent copies of the
+  // same entries. --force does not skip this; delete or start the draft first.
+  const waiting = live.find((c) => c.status === 'draft');
+  if (waiting) return stop(`"${waiting.name}" is still a draft waiting for review: start or delete it in listmonk (${lm!.base}/admin/campaigns/${waiting.id}).`);
 
   const last = live[0];
   if (last && !args.force) {
@@ -149,7 +158,7 @@ async function main() {
   if (!/UnsubscribeURL/.test(tpl.body)) throw new Error(`template ${templateId} ("${tpl.name}") has no unsubscribe link`);
   if (TRACKING.test(r.html + r.text)) throw new Error('the issue body contains a tracking tag');
 
-  // 5. Create, archive, test, schedule.
+  // 5. Create, archive, test, then leave as a draft or schedule.
   const sendAt = new Date(Date.now() + holdHours * 3_600_000);
   sendAt.setUTCSeconds(0, 0);
   const campaign: Record<string, unknown> = {
@@ -164,7 +173,7 @@ async function main() {
     template_id: templateId,
     tags: [TAG],
     ...(env.NEWSLETTER_FROM?.trim() ? { from_email: env.NEWSLETTER_FROM.trim() } : {}),
-    ...(holdHours > 0 ? { send_at: sendAt.toISOString().replace(/\.\d{3}Z$/, 'Z') } : {}),
+    ...(autoSend && holdHours > 0 ? { send_at: sendAt.toISOString().replace(/\.\d{3}Z$/, 'Z') } : {}),
   };
   const created = await lm!.createCampaign(campaign);
   const admin = `${lm!.base}/admin/campaigns/${created.id}`;
@@ -182,9 +191,13 @@ async function main() {
     }
   }
 
-  await lm!.status(created.id, holdHours > 0 ? 'scheduled' : 'running');
+  if (autoSend) await lm!.status(created.id, holdHours > 0 ? 'scheduled' : 'running');
   const list = await lm!.list(listId).catch(() => undefined);
-  const when = holdHours > 0 ? `scheduled for ${sendAt.toISOString().slice(0, 16).replace('T', ' ')} UTC` : 'sending now';
+  const when = !autoSend
+    ? 'draft, waiting for review: read the test copy, then start it in listmonk'
+    : holdHours > 0
+      ? `scheduled for ${sendAt.toISOString().slice(0, 16).replace('T', ' ')} UTC`
+      : 'sending now';
   log(`${when}${list ? `; ${list.subscriber_count} subscribers on "${list.name}"` : ''}`);
   await summary([
     `**${r.subject}**: ${when}`,

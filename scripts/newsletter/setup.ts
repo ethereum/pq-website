@@ -9,8 +9,8 @@
 //
 // Without --apply it reports: the listmonk version, what the admin token may do, and which of the
 // pieces below exist. With --apply it makes what is missing:
-//   1. The list: public (so the sign-up form and listmonk's own subscription page can use it), double
-//      opt-in.
+//   1. The list: private (only the site's /api/subscribe edge function adds readers, through the API),
+//      single opt-in (readers are subscribed at once).
 //   2. The campaign template, from campaign-template.html (brought up to date if it differs).
 //   3. An API user for the weekly release, allowed only what release.ts does: read, create, test,
 //      archive and send campaigns on this list (and see the reviewers' list), and read templates. Its token is shown once by
@@ -34,8 +34,8 @@ import { Listmonk } from './listmonk.ts';
 
 const LIST = {
   name: 'PQAI27 updates',
-  type: 'public',
-  optin: 'double',
+  type: 'private',
+  optin: 'single',
   tags: ['pq-website'],
   description: 'Weekly: what changed in the work on post-quantum and AI-era Ethereum (pq.ethereum.org/updates/), and where the plan stands.',
 };

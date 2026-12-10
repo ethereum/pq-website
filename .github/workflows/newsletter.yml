@@ -1,22 +1,24 @@
 # The update emails (scripts/newsletter/release.ts): once a week, build the next issue from the live
-# site and hand it to listmonk, which sends it after a hold (NEWSLETTER_HOLD_HOURS, 12 by default).
-# The script sends at most one issue every 7 days, and none when nothing is new (that run ends with
-# "No issue"). Nobody needs to approve an issue; to stop one during the hold, unschedule or
-# delete it in listmonk.
+# site and hand it to listmonk as a draft, with a test copy to the reviewers. Someone reads it and
+# starts it in listmonk; no further issue is made while a draft waits. With NEWSLETTER_AUTO_SEND=true
+# the issue is instead scheduled after a hold (NEWSLETTER_HOLD_HOURS, 12 by default) and goes out
+# unless someone unschedules or deletes it. At most one issue every 7 days, and none when nothing is
+# new (that run ends with "No issue").
 #
 # Off until the repository variable NEWSLETTER_ENABLED is "true". Settings live in the
 # "newsletter" environment (Settings > Environments):
 #   secrets:   LISTMONK_API_USER, LISTMONK_API_TOKEN, and optionally NEWSLETTER_REVIEWERS (kept
 #              secret so the addresses are not shown in the repository settings)
 #   variables: LISTMONK_URL, NEWSLETTER_LIST_ID, NEWSLETTER_TEMPLATE_ID, and optionally
-#              NEWSLETTER_FROM, NEWSLETTER_HOLD_HOURS
+#              NEWSLETTER_FROM, NEWSLETTER_AUTO_SEND, NEWSLETTER_HOLD_HOURS
 #
 # Run by hand from the Actions tab: "dry run" builds the issue and attaches it to the run without
 # touching listmonk; "force" skips the 7-day spacing (to send a second issue the same week).
 name: Update email
 on:
   schedule:
-    # Tuesdays 02:00 UTC: with the 12-hour hold, issues go out around 14:00 UTC.
+    # Tuesdays 02:00 UTC: the draft is ready for review that morning (with NEWSLETTER_AUTO_SEND and
+    # the 12-hour hold, it goes out around 14:00 UTC).
     - cron: '0 2 * * 2'
   workflow_dispatch:
     inputs:
@@ -55,6 +57,7 @@ jobs:
           NEWSLETTER_TEMPLATE_ID: ${{ vars.NEWSLETTER_TEMPLATE_ID }}
           NEWSLETTER_FROM: ${{ vars.NEWSLETTER_FROM }}
           NEWSLETTER_REVIEWERS: ${{ secrets.NEWSLETTER_REVIEWERS }}
+          NEWSLETTER_AUTO_SEND: ${{ vars.NEWSLETTER_AUTO_SEND }}
           NEWSLETTER_HOLD_HOURS: ${{ vars.NEWSLETTER_HOLD_HOURS }}
         run: |
           flags=()
