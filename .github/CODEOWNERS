@@ -1,0 +1,12 @@
+# Code owners are asked for a review when a pull request changes the files they own.
+# The last matching pattern wins.
+
+# Digital Studio: the default owners of everything in the repository.
+*                           @Scott1UP @nloureiro @didierkrux @wackerow @myelinated-wackerow @pettinarip
+
+# PQ team: the content (facts, briefs, the record, dates, explainers). To be added by an admin, once
+# the team exists as a GitHub team in the ethereum organization with write access to this repository.
+#
+# /src/content/             @ethereum/pq-team
+# /src/data/                @ethereum/pq-team
+# /content-review/          @ethereum/pq-team
