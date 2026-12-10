@@ -63,44 +63,17 @@ const webSiteSchema = {
   "name": SITE_NAME,
   "alternateName": "PQAI27",
   "url": SITE_URL,
-  "description": "The Ethereum Foundation's work to make Ethereum quantum resistant and secure in the age of AI.",
+  "description": "The Ethereum Foundation's work to make Ethereum quantum resistant and more resilient in the age of AI.",
   "inLanguage": "en",
   "publisher": { "@id": `${SITE_URL}/#organization` },
 };
 
-// Glossary of core terms — highly extractable by AI answer engines.
-const definedTermSetSchema = {
-  "@context": "https://schema.org",
-  "@type": "DefinedTermSet",
-  "@id": `${SITE_URL}/#glossary`,
-  "name": "Post-quantum Ethereum glossary",
-  "hasDefinedTerm": [
-    {
-      "@type": "DefinedTerm",
-      "name": "Cryptographic agility",
-      "description": "The ability to upgrade Ethereum's core cryptographic primitives without destabilizing the network.",
-      "inDefinedTermSet": `${SITE_URL}/#glossary`,
-    },
-    {
-      "@type": "DefinedTerm",
-      "name": "Hash-based signatures",
-      "description": "Post-quantum digital signatures whose security relies only on the properties of hash functions, such as leanXMSS, used to replace BLS at the consensus layer.",
-      "inDefinedTermSet": `${SITE_URL}/#glossary`,
-    },
-    {
-      "@type": "DefinedTerm",
-      "name": "SNARK-based aggregation",
-      "description": "Compressing many post-quantum signatures into a single succinct proof to restore the scalability lost without BLS's native aggregation.",
-      "inDefinedTermSet": `${SITE_URL}/#glossary`,
-    },
-  ],
-};
 ---
 
 <MissionLayout
   page="home"
   activeNav="home"
-  structuredData={[webSiteSchema, orgSchema, definedTermSetSchema]}
+  structuredData={[webSiteSchema, orgSchema]}
   webPage={{ about: aboutEntities, datePublished }}
 >
   <script is:inline slot="head">
@@ -110,10 +83,10 @@ const definedTermSetSchema = {
       var h = location.hash;
       var here = { '#deeper': '#what-to-do', '#progress': '#start' };
       if (here[h]) { history.replaceState(null, '', here[h]); return; }
-      var map = { '#status': '/transition/', '#tldr': '/transition/', '#moving': '/transition/', '#overview': '/transition/', '#layers': '/transition/', '#roadmap': '/roadmap/', '#resources': '/library/', '#faq': '/faq/' };
+      var map = { '#status': '/transition/', '#tldr': '/transition/', '#moving': '/transition/', '#overview': '/transition/', '#layers': '/transition/', '#roadmap': '/plan/', '#resources': '/library/', '#faq': '/faq/' };
       if (map[h]) location.replace(map[h]);
       else if (h.indexOf('#brief-') === 0) location.replace('/library/' + h);
-      else if (h.indexOf('#gate-') === 0) location.replace('/roadmap/');
+      else if (h.indexOf('#gate-') === 0) location.replace('/plan/');
     })();
   </script>
 
@@ -130,7 +103,7 @@ const definedTermSetSchema = {
         <div class="hero-sub">
           <p class="hero-lead hero-l font-body">AI and quantum computing are changing the security <br class="hero-br" />assumptions of the digital world, from banks to browsers.<br /><strong>Ethereum will be ready.</strong></p>
           <div class="cta-row">
-            <a href="/roadmap/" class="pq-btn lg">The plan</a>
+            <a href="/plan/" class="pq-btn lg">The plan</a>
             <a href="/updates/" class="pq-btn lg">Updates</a>
           </div>
         </div>
@@ -149,7 +122,7 @@ const definedTermSetSchema = {
         <h2 id="h-calls" class="col-span-12 lg:col-span-5 font-serif text-h2 fade-in">Upcoming <br />public calls</h2>
         <div class="col-span-12 lg:col-span-7 fade-in">
           <p class="font-body text-body">Ethereum has always been built in the open. The calls where its upgrades are debated and decided are public, and anyone can listen in, read the agenda and contribute.</p>
-          <p class="mt-4"><a href="https://forkcast.org/calls/" target="_blank" rel="noopener" class="pq-link body"><span>See call schedule on Forkcast</span><span aria-hidden="true"> &nearr;</span></a></p>
+          <p class="mt-4"><a href="https://forkcast.org/calls/" target="_blank" rel="noopener" class="pq-link body"><span>See call schedule on Forkcast</span></a></p>
         </div>
       </div>
       <ComingUp bare label="Upcoming public calls" />
@@ -166,7 +139,7 @@ const definedTermSetSchema = {
       <div class="aud fade-in" id="holding-eth">
         <h3 class="aud-who font-serif">Users</h3>
         <div class="aud-what">
-          <p class="aud-lead font-body"><strong>There is nothing you need to do today</strong>, <a href="https://x.com/drakefjustin/status/2128545577956782355" target="_blank" rel="noopener" class="link-draw">unless you hold a significant amount of assets</a>. There is no known practical attack arising from these developments that compromises Ethereum.</p>
+          <p class="aud-lead font-body"><strong>For most individual holders, there is nothing you need to do today.</strong> If you hold a significant amount of assets, you should <a href="https://x.com/drakefjustin/status/2128545577956782355" target="_blank" rel="noopener" class="link-draw">review best practices</a>. There is no known practical attack arising from these developments that compromises Ethereum.</p>
           <ul class="aud-points list-none">
             <li>
               <strong class="aud-k">Your wallet</strong>
@@ -177,14 +150,14 @@ const definedTermSetSchema = {
               <span class="font-body text-small text-text-secondary">Ignore anyone asking you to “migrate” or “register” your wallet keys. Nobody working on this upgrade will ask for them.</span>
             </li>
           </ul>
-          <p class="aud-links"><a href="/for-you/" class="pq-link body"><span>What to do</span></a></p>
+          <p class="aud-links"><a href="/for-you/" class="pq-link body"><span>More details</span></a></p>
         </div>
       </div>
       <div class="aud fade-in">
         <h3 class="aud-who font-serif">Developers</h3>
         <div class="aud-what">
           <p class="aud-lead font-body"><strong>The work is public, and you can follow it or join it.</strong> Wallets, apps, rollups and clients all have changes ahead. The first post-quantum devnets have launched, and the specs and calls are open to everyone.</p>
-          <p class="aud-links"><a href="/for-you/" class="pq-link body"><span>What to do</span></a><a href="/roadmap/" class="pq-link body"><span>The plan</span></a><a href="/updates/" class="pq-link body"><span>Updates</span></a></p>
+          <p class="aud-links"><a href="/for-you/" class="pq-link body"><span>What to do</span></a><a href="/plan/" class="pq-link body"><span>The plan</span></a><a href="/updates/" class="pq-link body"><span>Updates</span></a></p>
         </div>
       </div>
     </div>
@@ -215,7 +188,7 @@ const definedTermSetSchema = {
           {latest.map((c) => (
             <li class="border-b border-line fade-in">
               <a href={`/updates/#${c.id}`} class="latest-item grid md:grid-cols-[132px_minmax(0,1fr)] gap-x-6 gap-y-1 items-baseline py-4 no-underline group pq-focus">
-                <span class="flex flex-wrap gap-x-4 md:grid md:gap-y-1">
+                <span class="grid gap-y-1">
                   <span class="font-mono text-mono-data">{fmtDate(c.date)}</span>
                   <span class="font-mono text-mono-label font-medium uppercase text-text-secondary">{CATS[c.cat]}</span>
                 </span>
@@ -230,7 +203,8 @@ const definedTermSetSchema = {
   </section>
 
   <!-- THE MISSION: a callout in deep purple: the mission in a heading and a paragraph, and the
-       mission badge (a placeholder for now) to the right, turned a little to the right.
+       mission badge to the right, turned a little to the right, and under the text a button that
+       downloads the badge as a square image.
        Below 768px the badge comes first, above the text. -->
   <section class="sec" id="mission" aria-labelledby="h-mission">
     <div class="wrap fade-in">
@@ -240,6 +214,7 @@ const definedTermSetSchema = {
           <h2 id="h-mission" class="font-serif text-h2">PQAI<span style="color: var(--accent)">27</span>: The Mission</h2>
           <p class="font-body">To carry Ethereum safely into the age of quantum computing and AI.</p>
           <p class="font-body">New cryptography, hardened code and no one left behind, built in the open by everyone who wants Ethereum to last for centuries.</p>
+          <p class="mission-get"><a href="/pqai27-mission-badge.png" download="pqai27-mission-badge.png" class="pq-btn lg">Download badge</a></p>
         </div>
         <div class="mission-fig"><img class="mission-badge" src="/mission-badge.webp" width="640" height="641" alt="An embroidered mission patch: the Ethereum mark on a shield with a ring around it, and the words Mission PQAI27." loading="lazy" decoding="async" /></div>
       </div>
@@ -253,12 +228,32 @@ const definedTermSetSchema = {
         <h2 id="h-next" class="font-serif text-h2 mb-8">Find your next step</h2>
         <div class="cta-row">
           <a href="/for-you/" class="pq-btn lg accent">What to do</a>
-          <a href="/roadmap/" class="pq-btn lg">The plan</a>
+          <a href="/plan/" class="pq-btn lg">The plan</a>
           <a href="/updates/" class="pq-btn lg">Updates</a>
         </div>
       </div>
     </div>
   </section>
+
+  <script>
+    // The mission badge tilts towards the pointer while it is over it. Mouse only, and not under
+    // reduced motion. The badge's box is read as the pointer enters, so the tilt does not move the
+    // box it is measured against.
+    const badge = document.querySelector<HTMLElement>('.mission-badge');
+    if (badge && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const MAX = 16; // degrees, at the badge's edge
+      let box: DOMRect | null = null;
+      const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+      badge.addEventListener('pointerenter', () => { box = badge.getBoundingClientRect(); badge.classList.add('is-tilting'); });
+      badge.addEventListener('pointermove', (e) => {
+        if (!box) return;
+        const x = clamp(((e.clientX - box.left) / box.width) * 2 - 1), y = clamp(((e.clientY - box.top) / box.height) * 2 - 1);
+        badge.style.setProperty('--rx', `${(-y * MAX).toFixed(2)}deg`);
+        badge.style.setProperty('--ry', `${(x * MAX).toFixed(2)}deg`);
+      });
+      badge.addEventListener('pointerleave', () => { box = null; badge.classList.remove('is-tilting'); badge.style.removeProperty('--rx'); badge.style.removeProperty('--ry'); });
+    }
+  </script>
 
   <script>
     // The headline's changing word: quantum, AI, future, and round again, each on screen for HOLD.
@@ -602,8 +597,11 @@ const definedTermSetSchema = {
     .aud-who { font-size: clamp(28px, calc(22px + 1vw), 36px); line-height: 1.1; letter-spacing: -0.02em; }
     /* The lead: the verdict in the text's color and bold, the reasoning after it in grey. */
     .aud-lead { max-width: 38em; margin: 0; font-size: var(--fs-lead); line-height: 1.45; color: var(--text-secondary); }
-    .aud-lead strong { font-weight: 600; color: var(--text); }
+    /* The first sentence stands on a line of its own, above the reasoning in grey. */
+    .aud-lead strong { display: block; margin-bottom: 12px; font-weight: 600; color: var(--text); }
     .aud-lead a { color: var(--accent); }
+    /* On a phone the lead is 18px. */
+    @media (max-width: 639px) { .aud-lead { font-size: 18px; } }
     /* The practical points: each under a rule, two side by side from 640px. The warning's mark is
        the orange of the "Preparing" status. */
     .aud-points { display: grid; gap: 24px 32px; margin: 32px 0 0; padding: 0; }
@@ -625,7 +623,7 @@ const definedTermSetSchema = {
        (HashField), swelling and hashed again as it is there: its bits thin out towards the text. The text on the left
        and the badge on the right, inside the box, turned 8 degrees to the right as a patch sewn on
        by hand would sit, breathing. Below 768px the badge is first, then the text. */
-    .mission { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; padding: 32px 24px 40px; background: color-mix(in srgb, var(--purple-950) 50%, black); outline: 1px solid var(--accent); color: var(--purple-50); }
+    .mission { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; padding: 32px 24px 32px; background: color-mix(in srgb, var(--purple-950) 50%, black); outline: 1px solid var(--accent); color: var(--purple-50); }
     .mission > :not(.mission-bg) { position: relative; }
     .mission-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
     .mission-bg i { position: absolute; width: 55%; aspect-ratio: 1; border-radius: 50%; opacity: 0.25; background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 55%, transparent) 45%, transparent); animation: mission-drift var(--t) ease-in-out infinite; will-change: transform; }
@@ -644,13 +642,25 @@ const definedTermSetSchema = {
     .mission-bits { position: absolute; inset: 0; opacity: 0.3; }
     .mission-copy h2 { margin-bottom: 16px; font-size: clamp(28px, calc(22px + 1vw), 36px); line-height: 1.1; }
     .mission-copy p { margin: 0; max-width: 40em; font-size: 18px; line-height: 1.5; }
-    .mission-copy p + p { margin-top: 16px !important; }
+    .mission-copy p + p { margin-top: 12px !important; }
+    /* The download: the badge as a square image (src/pages/pqai27-mission-badge.png.ts). */
+    .mission-copy p + p.mission-get { margin-top: 24px !important; }
+    /* No fill of its own: the box's purple shows through; under the pointer, a light wash. */
+    .mission-get .pq-btn { background: transparent; }
+    .mission-get .pq-btn:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
+    /* On a phone the button is as wide as the text. */
+    @media (max-width: 639px) { .mission-get .pq-btn { display: flex; width: 100%; justify-content: center; } }
     .mission-fig { order: -1; }
     .mission-badge { display: block; width: 160px; height: auto; rotate: 8deg; filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.35)); animation: mission-breathe 4.8s ease-in-out infinite; }
     /* The badge breathes: 4% larger and back, once every 4.8s (the bits' own beat), and its shadow
        falls further and wider as it lifts. */
     @keyframes mission-breathe { 50% { scale: 1.04; filter: drop-shadow(0 22px 36px rgb(0 0 0 / 0.5)); } }
     @media (prefers-reduced-motion: reduce) { .mission-badge { animation: none; } }
+    /* Under the pointer the badge tilts towards it, as a patch held in the hand would: up to 16
+       degrees about each axis (--rx, --ry, set by the script), with a little depth. It follows the
+       pointer quickly and settles back slowly when the pointer leaves. */
+    .mission-badge { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .mission-badge.is-tilting { transition: transform 0.12s ease-out; }
     @media (min-width: 768px) {
       .mission { grid-template-columns: minmax(0, 1fr) auto; gap: 48px; padding: 0 clamp(32px, 5vw, 64px); }
       .mission-copy { padding: clamp(48px, 6vw, 72px) 0; }

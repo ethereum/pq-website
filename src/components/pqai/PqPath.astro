@@ -1,0 +1,475 @@
+---
+// "The path to a post-quantum L1": the strawmap's post-quantum line, reconciled with PQAI #2, as a
+// grid: a column to each fork (today's devnets first, the north star last) and a row to each layer
+// (consensus, data, execution, offchain), then wallets and users, then the formal verification
+// track across the whole timeline. Each box is a button, with lines drawn after layout from each
+// box's `from` (between two boxes in one column, a line bowing out to the right).
+// Nothing is selected until a box is pressed. Then it is filled, the boxes it is joined to directly
+// keep full strength and are shaded, the lines between them are lit, everything else steps back, and
+// its details open in a panel that is not a modal (no backdrop, and the page stays in use), as the
+// gate graph's did: down the right of the screen from 1280px, over the drawing; a sheet along the
+// bottom below that. Pressing the box again, "Close", Escape or anywhere outside the panel closes it.
+// How settled a step is shows in how strong its box is: what runs on devnets or is scoped or opt-in
+// for Hegotá has a full outline and a bold title (devnets in the accent, opt-in a grey dashed outline);
+// a cutover, still in research, has a faint outline and a regular title; offchain work is a grey fill
+// with no outline; the
+// contingency is dotted. The north star alone is larger, in the heading face. No accent in the
+// drawing: only the panel's links have it. A legend sits over the drawing.
+// The drawing keeps its shape at every width and is panned sideways (by touch, by trackpad, or by
+// dragging with a mouse) where it is wider than its space: on a phone, and under the open panel.
+// /plan/#path-<id> selects a box on load.
+import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE } from '../../data/pq-path';
+import type { PathKind } from '../../data/pq-path';
+
+const byId = Object.fromEntries(PATH_NODES.map((n) => [n.id, n]));
+const col = Object.fromEntries(PATH_COLUMNS.map((c) => [c.id, c]));
+const row = Object.fromEntries(PATH_ROWS.map((r) => [r.id, r]));
+const ci = (id: string) => PATH_COLUMNS.findIndex((c) => c.id === id) + 2;
+const ri = (id: string) => PATH_ROWS.findIndex((r) => r.id === id) + 2;
+const to = (id: string) => PATH_NODES.filter((n) => n.from.includes(id)).map((n) => n.id);
+const kicker = (id: string) => {
+  const n = byId[id], c = col[n.col];
+  if (n.kind === 'north-star') return 'North star · strawmap: J*';
+  if (n.kind === 'contingency') return 'Contingency · published 2029 baseline';
+  const when = n.until ? `${c.when} to ${[col[n.until].fork, col[n.until].when].filter(Boolean).join(' ')}` : [c.fork, c.when].filter(Boolean).join(' · ');
+  return [when, row[n.row].label].join(' · ');
+};
+const graph = Object.fromEntries(PATH_NODES.map((n) => [n.id, n.from]));
+// The boxes grouped into cells: one cell to each place in the grid, its boxes stacked.
+const cells: { key: string; style: string; ids: string[] }[] = [];
+for (const n of PATH_NODES) {
+  const key = `${n.row}-${n.col}`;
+  let cell = cells.find((c) => c.key === key);
+  if (!cell) {
+    const c1 = ci(n.col), c2 = n.until ? ci(n.until) + 1 : c1 + 1;
+    const r1 = ri(n.row), r2 = n.down ? ri(n.down) + 1 : r1 + 1;
+    cell = { key, style: `grid-column: ${c1} / ${c2}; grid-row: ${r1} / ${r2};`, ids: [] };
+    cells.push(cell);
+  }
+  cell.ids.push(n.id);
+}
+/** Where a box sits in time, for its details: its fork and the fork's date, or the span of a track. */
+const placed = (id: string) => {
+  const n = byId[id], c = col[n.col];
+  if (n.kind === 'contingency') return 'Outside this path · published 2029 baseline';
+  if (n.until) return `${c.fork} to ${col[n.until].fork}`;
+  return [c.fork, c.when].filter(Boolean).join(' · ');
+};
+const LEGEND: PathKind[] = ['devnet', 'scoped', 'opt-in', 'cutover', 'research'];
+const h4 = 'pq-label mb-2';
+---
+
+<div class="pq-path" data-path={JSON.stringify(graph)}>
+  <ul class="pp-legend list-none" aria-label="Kinds of step">
+    {LEGEND.map((k) => <li><span class:list={['pp-swatch', `k-${k}`]} aria-hidden="true"></span>{PATH_KINDS[k].legend}</li>)}
+  </ul>
+  <div class="pp-pan"><div class="pp-room"><div class="pp-graph">
+    <svg class="pp-edges" aria-hidden="true"></svg>
+    {PATH_COLUMNS.map((c) => (
+      <p class="pp-head pq-label" style={`grid-column: ${ci(c.id)}; grid-row: 1;`}>
+        <span class="pp-when"><b>{c.fork}</b>{c.when && <span class="pp-date">{c.when}</span>}</span>{c.tag && <span class="pp-tag">{c.tag}</span>}
+      </p>
+    ))}
+    {PATH_ROWS.map((r) => (
+      <>
+        <span class="pp-rowline" style={`grid-row: ${ri(r.id)};`} aria-hidden="true"></span>
+        <p class="pp-row" style={`grid-row: ${ri(r.id)};`}>{r.label}</p>
+      </>
+    ))}
+    {cells.map((cell) => (
+      <ul class="pp-cell list-none" style={cell.style}>
+        {cell.ids.map((id) => {
+          const n = byId[id];
+          return (
+            <li>
+              <button type="button" class:list={['pp-box pq-focus', `k-${n.kind}`]} id={`path-${n.id}`} data-node={n.id} aria-expanded="false" aria-controls="pathPanel" aria-label={`${n.long ?? n.title}: ${PATH_KINDS[n.kind].label}, ${kicker(n.id)}`}>
+                <span class="pp-meta"><span>{PATH_KINDS[n.kind].label}</span>{n.marks?.includes('EIP') && <em>EIP</em>}</span>
+                {n.marks?.filter((m) => m !== 'EIP').map((m) => <span class="pp-meta pp-meta-under"><em>{m}</em></span>)}
+                <span class="pp-title">{n.title}</span>
+                {n.sub && <span class="pp-sub">{n.sub}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    ))}
+  </div></div></div>
+
+  <div class="pp-notes">
+    <p class="font-body text-small text-text-secondary measure">{PATH_CONTEXT}</p>
+    <p class="font-body text-small text-text-secondary measure">Sources: <a href={PATH_SOURCE.url} class="pp-link link-draw" rel="noopener">{PATH_SOURCE.label}</a> (EF Protocol, revision of 27 Nov 2026) and <a href={PATH_SOURCE.url2} class="pp-link link-draw" rel="noopener">{PATH_SOURCE.label2}</a> (8 Dec 2026){PATH_SOURCE.rest}</p>
+  </div>
+
+  <aside id="pathPanel" class="pp-sheet" aria-label="Step details">
+    <p class="pp-sheet-top"><button type="button" class="pp-sheet-x font-mono text-mono-label font-medium uppercase" data-path-close>Close</button></p>
+    <div aria-live="polite">
+    {PATH_NODES.map((n) => {
+      const down = to(n.id);
+      return (
+        <div class="pp-panel" data-panel={n.id} hidden>
+          <div class="pp-id">
+            <p class="pq-label">{PATH_KINDS[n.kind].label}</p>
+            <h3 class="font-serif text-h3 mt-2">{n.long ?? n.title}</h3>
+          </div>
+          <div class="pp-cols">
+            <div>
+              <h4 class={h4}>What it is</h4>
+              <p class="font-body text-small">{n.text}</p>
+              <h4 class:list={[h4, 'pp-placed']}>When</h4>
+              <p class="font-body text-small">{placed(n.id)}</p>
+            </div>
+            <div>
+              <h4 class={h4}>Fed by</h4>
+              <p class="font-body text-small">
+                {n.from.length ? n.from.map((d, j) => <>{j > 0 && <br />}<a href={`#path-${d}`} data-goto={d} class="pp-link link-draw pq-focus">{byId[d].title}</a></>) : n.kind === 'contingency' ? 'A fallback, outside this path.' : 'Nothing upstream in this view.'}
+              </p>
+            </div>
+            <div>
+              <h4 class={h4}>Leads to</h4>
+              <p class="font-body text-small">
+                {down.map((d, j) => <>{j > 0 && <br />}<a href={`#path-${d}`} data-goto={d} class="pp-link link-draw pq-focus">{byId[d].title}</a></>)}
+                {n.see?.map((s, j) => <>{(down.length > 0 || j > 0) && <br />}<a href={s.href} class="pp-link link-draw pq-focus">{s.label}</a></>)}
+                {!down.length && !n.see && (n.kind === 'north-star' ? 'End state.' : 'Nothing downstream in this view.')}
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    })}
+    </div>
+  </aside>
+</div>
+
+<style>
+  /* The drawing in its pan area: never narrower than 1180px, so on a narrow screen it runs past the
+     right edge (the pan area reaches both edges of the screen, past the page gutters) and is panned
+     sideways. More of the drawing to a side: that edge fades out over 64px. */
+  .pp-pan { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter); --fl: 0px; --fr: 0px; }
+  .pp-pan::-webkit-scrollbar { display: none; }
+  .pp-pan.more-left { --fl: 64px; }
+  .pp-pan.more-right { --fr: 64px; }
+  .pp-pan:is(.more-left, .more-right) { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
+  .pp-pan.can-pan { cursor: grab; }
+  .pp-pan.is-panning { cursor: grabbing; user-select: none; }
+
+  /* The grid: the row labels, then a column to each fork, all one width. A row to each layer, each
+     on a faint rule; a cell holds its boxes stacked, centred in its row. */
+  /* With the panel open on the right, the pan area gains as much room at its end as the panel covers
+     (--room, set by the script), so the last column can be panned clear of it. */
+  .pp-room { box-sizing: border-box; width: calc(100% + var(--room, 0px)); min-width: calc(1180px + var(--room, 0px)); padding-right: var(--room, 0px); }
+  .pp-graph { position: relative; display: grid; grid-template-columns: 80px repeat(5, minmax(0, 1fr)); column-gap: 40px; min-width: 1180px; }
+  .pp-edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
+  /* The lines: a touch brighter than --line, so they hold against the dots behind; lit, --text. */
+  .pp-edges :global(path) { fill: none; stroke: color-mix(in srgb, var(--text) 26%, var(--bg)); stroke-width: 1; transition: stroke 0.2s, stroke-width 0.2s; }
+  .pp-edges :global(path.on) { stroke: var(--text); stroke-width: 1.5; }
+  .pp-edges :global(path.hot:not(.on)) { stroke: color-mix(in srgb, var(--text) 62%, var(--bg)); stroke-width: 1.25; }
+  /* A column's head: the fork and its date in the mono of labels, a grey rule between them; under
+     them, in the body face and a little larger, what the fork carries. Every head is as tall as the
+     tallest, so their rules line up. */
+  .pp-head { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; margin: 0 0 4px !important; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+  .pp-when { display: flex; align-items: center; }
+  .pp-head b { font-weight: 600; color: var(--text); }
+  .pp-date { margin-left: 10px; padding-left: 10px; border-left: 1px solid color-mix(in srgb, var(--text) 38%, var(--bg)); line-height: 1.1; }
+  /* What the fork carries: under its name, in the secondary color like the date. */
+  .pp-tag { font-family: 'Figtree', system-ui, sans-serif; font-size: 16px; line-height: 1.3; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text); }
+  /* Not over the first row: the heads' own rule is there. */
+  .pp-rowline { grid-column: 1 / -1; border-top: 1px dashed var(--line); pointer-events: none; }
+  .pp-rowline:first-of-type { border-top: 0; }
+  /* A row's name: the body face, not the mono of the labels and dates. It is wider than its column
+     and runs into the gap, so the names sit close to the first fork's column. */
+  .pp-row { grid-column: 1; width: 104px; margin: 0; padding-top: 28px; font-family: 'Figtree', system-ui, sans-serif; font-size: 17px; line-height: 1.25; font-weight: 600; color: var(--text); align-self: start; }
+  .pp-cell { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 12px; margin: 0; padding: 28px 0; }
+  .pp-cell li { display: grid; }
+
+  /* A box: a native button. Its kind and marks, small and in the secondary color, over its title,
+     which leads. */
+  .pp-box { position: relative; z-index: 1; width: 100%; display: grid; gap: 6px; align-content: start; text-align: left; padding: 12px 14px 14px; border: 1px solid var(--text); background: var(--box, var(--bg)); color: var(--text); cursor: pointer; transition: border-color 0.2s, color 0.2s, background-color 150ms ease-out, transform 150ms ease-out; }
+  @media (hover: hover) and (pointer: fine) {
+    .pp-box:hover { z-index: 2; transform: scale(1.03); }
+    .pp-box:not(.picked):hover { --box: color-mix(in srgb, var(--text) 6%, var(--card)); }
+  }
+  .pp-box:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) { .pp-box { transition: none; } .pp-box:is(:hover, :active) { transform: none; } }
+  .pp-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; align-items: baseline; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); }
+  .pp-meta-under { margin-top: -4px; }
+  .pp-meta em { font-style: normal; font-weight: 500; color: var(--text-secondary); white-space: nowrap; }
+  .pp-title { font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-small); line-height: 1.25; font-weight: 600; }
+  .pp-sub { font-family: 'Figtree', system-ui, sans-serif; font-size: 13px; line-height: 1.3; color: var(--text-secondary); margin-top: -4px; }
+
+  /* The kinds, by how settled they are (and the legend's swatches). On devnets today: a full outline
+     in the accent, the one place it is used: what is live. Scoped: a full outline. Opt-in: a full
+     outline in dashes 6px long and 6px apart (drawn as a background over a clear border, so the
+     gaps can be set). All three have a bold title. A cutover, still in research: a faint outline and a regular title, so the steps furthest
+     off are the quietest. Offchain work: a grey fill, no outline. The contingency: dotted. */
+  .k-devnet { border-color: var(--accent); }
+  .k-opt-in { --edge: var(--text-secondary); --dash: 6px; --gap: 6px; border-color: transparent; }
+  .k-opt-in::after { content: ''; position: absolute; inset: -1px; pointer-events: none; background: repeating-linear-gradient(90deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 100% / 100% 1px no-repeat, repeating-linear-gradient(0deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 0 / 1px 100% no-repeat, repeating-linear-gradient(0deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 100% 0 / 1px 100% no-repeat; }
+  .pp-graph.focus .pp-box.k-opt-in:not(.near, .picked) { --edge: var(--line); border-color: transparent; }
+  .pp-box.k-opt-in.picked::after { content: none; }
+  .k-cutover { border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
+  .k-research, .k-ongoing { --box: color-mix(in srgb, var(--text) 5%, var(--bg)); border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
+  /* Offchain work and the ongoing track: the grey fill alone, no outline. */
+  .pp-box:is(.k-research, .k-ongoing), .pp-graph.focus .pp-box:is(.k-research, .k-ongoing):not(.near, .picked) { border-color: transparent; }
+  .k-contingency { border-style: dotted; border-color: var(--text-secondary); }
+  :is(.k-cutover, .k-research, .k-ongoing, .k-contingency) .pp-title { font-weight: 400; }
+  /* The north star: the one large thing in the drawing, in the heading face, on the dark purple of
+     the target's card in the bar above (PlanProgress), with its border and its label's color. */
+  .pp-box.k-north-star { --box: color-mix(in srgb, var(--purple-950) 50%, black); border-color: color-mix(in srgb, white 10%, transparent); color: var(--purple-50); padding: 18px 16px; }
+  .pp-box.k-north-star:not(.picked) :is(.pp-meta, .pp-meta span, .pp-sub) { color: var(--purple-200); }
+  .pp-box.k-north-star .pp-title { font-size: var(--fs-h3, 1.5rem); line-height: 1.15; font-weight: 900; letter-spacing: -0.025em; }
+  .pp-cell:has(.k-ongoing) { justify-content: stretch; }
+  .pp-box.k-ongoing { grid-template-columns: auto 1fr; column-gap: 16px; align-items: baseline; }
+  .pp-box.k-ongoing .pp-meta { grid-column: 1; grid-row: 1 / 3; }
+  .pp-box.k-ongoing .pp-sub { margin-top: 0; }
+
+  .pp-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 28px; padding: 0; font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; color: var(--text-secondary); }
+  .pp-legend li { display: flex; align-items: center; gap: 8px; }
+  /* Below 768px. The legend is one line, panned sideways, its right end fading out. The drawing
+     starts at the screen's left edge with the first fork's column: the row names have no column of
+     their own and sit over their rows instead, staying at the left while the drawing is panned,
+     with room under each before the row's first boxes. */
+  @media (max-width: 767px) {
+    .pp-legend { flex-wrap: nowrap; gap: 20px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
+    .pp-legend::-webkit-scrollbar { display: none; }
+    .pp-legend li { flex: none; white-space: nowrap; }
+    .pp-legend li:last-child { padding-right: 40px; }
+    .pp-graph { grid-template-columns: 0 repeat(5, minmax(0, 1fr)); margin-left: -40px; min-width: 1140px; }
+    .pp-room { min-width: calc(1100px + var(--room, 0px)); }
+    .pp-row { grid-column: 2 / -1; position: sticky; left: 0; z-index: 3; width: max-content; justify-self: start; padding-top: 20px; }
+    .pp-cell { padding-top: 64px; padding-bottom: 24px; }
+    /* No fade at the left: the row names are pinned there, and the fade would dim them. */
+    .pp-pan.more-left { --fl: 0px; }
+  }
+  .pp-swatch { width: 18px; height: 12px; border: 1px solid var(--text); background: var(--bg); }
+  .pp-swatch.k-devnet { border-color: var(--accent); }
+  .pp-swatch.k-opt-in { --dash: 3px; --gap: 2px; position: relative; border-color: transparent; }
+  .pp-swatch.k-cutover { border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
+  .pp-swatch.k-research { background: color-mix(in srgb, var(--text) 9%, var(--bg)); border-color: transparent; }
+
+  /* While a box is selected: boxes not joined to it dim (a --line outline, --text-secondary text, at
+     least 4.5:1 on --bg). The selected box is filled; the boxes joined to it directly are shaded. */
+  .pp-graph.focus .pp-box:not(.near, .picked) { border-color: var(--line); color: var(--text-secondary); }
+  .pp-graph.focus .pp-box:not(.near, .picked) .pp-meta :is(em, span) { color: color-mix(in srgb, var(--text-secondary) 70%, var(--bg)); }
+  .pp-box.picked { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .pp-box.picked :is(.pp-meta, .pp-meta em, .pp-meta span, .pp-sub) { color: color-mix(in srgb, var(--bg) 72%, var(--text)); }
+  .pp-box.near:not(.picked) { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px), var(--box, var(--bg)); }
+
+
+  /* The details of the selected box, fixed beside the page: a sheet along the bottom of the screen,
+     at most half of its height and scrolling inside itself; from 1280px a panel down the right, under
+     the nav. It slides in over 300ms with a strong ease-out and out over 200ms. Closed, it is out of
+     reach of the keyboard and of screen readers (visibility). */
+  .pp-sheet {
+    position: fixed; z-index: 80; left: 0; right: 0; bottom: 0; max-height: 50vh; max-height: 50dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    padding: 20px var(--gutter, 20px) calc(24px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line);
+    visibility: hidden; transform: translateY(100%); transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 200ms;
+  }
+  .pp-sheet.is-open { visibility: visible; transform: none; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+  /* "Close", on a row of its own above everything else in the sheet, at the right, in a 44px
+     target: text, in the secondary color until it is under the pointer. */
+  .pp-sheet-top { display: flex; justify-content: flex-end; margin: -12px 0 4px; }
+  .pp-sheet-x { min-height: 44px; padding: 0; background: none; border: 0; color: var(--text-secondary); cursor: pointer; transition: color 150ms ease-out; }
+  .pp-sheet-x:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; color: var(--text); }
+  @media (hover: hover) and (pointer: fine) { .pp-sheet-x:hover { color: var(--text); } }
+  .pp-panel { display: grid; gap: 20px; }
+  .pp-panel[hidden] { display: none; }
+  .pp-cols { display: grid; gap: 20px; min-width: 0; }
+  .pp-placed { margin-top: 20px; }
+  /* A wide sheet (720px to 1279px): what it is, what feeds it and what it leads to in one row. */
+  @media (min-width: 720px) and (max-width: 1279px) { .pp-cols { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; } }
+  @media (min-width: 1280px) {
+    .pp-sheet { top: var(--head-h); left: auto; width: 360px; max-height: none; padding: 24px 24px 32px; border-top: 0; border-left: 1px solid var(--line); transform: translateX(100%); }
+  }
+  @media (prefers-reduced-motion: reduce) { .pp-sheet, .pp-sheet.is-open, .pp-sheet-x { transition: none; } }
+  /* A box named in the details is a link that selects it: in the accent, its underline drawn under the pointer. */
+  .pp-link { color: var(--accent); }
+  .pp-notes { display: grid; gap: 12px; margin-top: 24px; }
+  .pp-notes p { margin: 0; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.pq-path');
+  if (root) {
+    const graph: Record<string, string[]> = JSON.parse(root.dataset.path || '{}');
+    const box = root.querySelector<HTMLElement>('.pp-graph')!;
+    const svg = root.querySelector<SVGSVGElement>('.pp-edges')!;
+    const pan = root.querySelector<HTMLElement>('.pp-pan')!;
+    const panel = root.querySelector<HTMLElement>('#pathPanel')!;
+    const boxes = [...root.querySelectorAll<HTMLButtonElement>('.pp-box')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const near = (id: string) => new Set([...(graph[id] ?? []), ...Object.keys(graph).filter((k) => graph[k].includes(id))]);
+    const side = matchMedia('(min-width: 1280px)');
+    let picked = '';
+
+    // A line leaves the middle of a box's right edge and meets the next box's left edge at the same
+    // height where it can, kept 18px inside the box's top and bottom, so lines into one box fan in.
+    function draw() {
+      const g = box.getBoundingClientRect();
+      let p = '';
+      for (const [id, from] of Object.entries(graph)) {
+        const b = document.getElementById(`path-${id}`)!.getBoundingClientRect();
+        for (const f of from) {
+          const a = document.getElementById(`path-${f}`)!.getBoundingClientRect();
+          // Two boxes in one column: the line leaves the upper box's right edge and comes back into
+          // the lower one's right edge, bowing out into the gap, so it passes no box in between.
+          if (Math.abs(a.left - b.left) < 2) {
+            const x = a.right - g.left, ya = a.top + a.height / 2 - g.top, yb = b.top + b.height / 2 - g.top;
+            p += `<path data-e="${f}>${id}" d="M${x} ${ya} C${x + 28} ${ya} ${x + 28} ${yb} ${x} ${yb}"/>`;
+            continue;
+          }
+          const x1 = a.right - g.left, y1 = a.top + a.height / 2 - g.top;
+          const x2 = b.left - g.left;
+          const y2 = Math.min(Math.max(y1, b.top - g.top + 18), b.bottom - g.top - 18);
+          const dx = (x2 - x1) / 2;
+          p += `<path data-e="${f}>${id}" d="M${x1} ${y1} C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}"/>`;
+        }
+      }
+      svg.innerHTML = p;
+      light();
+    }
+    function light() {
+      svg.querySelectorAll<SVGPathElement>('path').forEach((p) => {
+        const [a, b] = p.dataset.e!.split('>');
+        p.classList.toggle('on', !!picked && (a === picked || b === picked));
+        p.classList.toggle('hot', !!hot && hot !== picked && (a === hot || b === hot));
+      });
+    }
+    // Pointing at a box lights its lines too, in a lighter weight, without changing the selection.
+    let hot = '';
+    box.addEventListener('pointerover', (e) => {
+      const k = (e.target as Element).closest<HTMLElement>('[data-node]')?.dataset.node ?? '';
+      if (k !== hot) { hot = k; light(); }
+    });
+    box.addEventListener('pointerleave', () => { hot = ''; light(); });
+
+    // Room to pan. With the panel open on the right (from 1280px) the pan area gains as much room at
+    // its end as the panel covers; the selected box is then panned clear of the panel if it sits
+    // under it. Below 1280px the sheet lies over the foot of the screen, and the page is scrolled
+    // just enough to keep the selected box above it.
+    const smooth = (): ScrollBehavior => (calm.matches ? 'instant' : 'smooth');
+    function room() {
+      const edge = document.documentElement.clientWidth - panel.offsetWidth;
+      const covered = picked && side.matches ? Math.max(0, pan.getBoundingClientRect().right - edge) : 0;
+      pan.style.setProperty('--room', `${covered}px`);
+      more();
+    }
+    function clear() {
+      const btn = document.getElementById(`path-${picked}`);
+      if (!btn) return;
+      const r = btn.getBoundingClientRect(), area = pan.getBoundingClientRect();
+      const right = (side.matches ? document.documentElement.clientWidth - panel.offsetWidth : area.right) - 24;
+      if (r.right > right) pan.scrollBy({ left: r.right - right, behavior: smooth() });
+      else if (r.left < area.left + 16) pan.scrollBy({ left: r.left - area.left - 16, behavior: smooth() });
+      if (side.matches) return;
+      const over = r.bottom - (window.innerHeight - panel.offsetHeight - 16);
+      if (over > 0) window.scrollBy({ top: over, behavior: smooth() });
+    }
+
+    function select(id: string) {
+      if (!graph[id]) return;
+      picked = id;
+      const n = near(id);
+      box.classList.add('focus');
+      boxes.forEach((b) => {
+        const k = b.dataset.node!;
+        b.classList.toggle('picked', k === id);
+        b.classList.toggle('near', n.has(k));
+        b.setAttribute('aria-expanded', String(k === id));
+      });
+      panel.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== id));
+      panel.classList.add('is-open');
+      panel.scrollTop = 0;
+      room();
+      light();
+      clear();
+    }
+    // Closing returns the drawing to its resting state, with nothing selected.
+    function close(refocus = false) {
+      if (!picked) return;
+      const btn = document.getElementById(`path-${picked}`);
+      picked = '';
+      box.classList.remove('focus');
+      boxes.forEach((b) => { b.classList.remove('picked', 'near'); b.setAttribute('aria-expanded', 'false'); });
+      panel.classList.remove('is-open');
+      room();
+      light();
+      if (/^#path-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+      if (refocus) btn?.focus();
+    }
+    const go = (id: string) => { select(id); history.replaceState(null, '', `#path-${id}`); };
+
+    // A box opens its details; pressed again, it closes them.
+    box.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-node]');
+      if (!b) return;
+      if (b.dataset.node === picked) close(); else go(b.dataset.node!);
+    });
+    // In the panel: "Close", and a box named there selects it (and is panned into view).
+    panel.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      if (t.closest('[data-path-close]')) { close(true); return; }
+      const a = t.closest<HTMLElement>('[data-goto]');
+      if (!a) return;
+      e.preventDefault();
+      go(a.dataset.goto!);
+    });
+
+    // Panning: room to pan, edge fades, and dragging with a mouse (a drag is not a press, so the click
+    // that ends one is dropped).
+    function more() {
+      pan.classList.toggle('can-pan', pan.scrollWidth > pan.clientWidth + 1);
+      pan.classList.toggle('more-left', pan.scrollLeft > 1);
+      pan.classList.toggle('more-right', pan.scrollLeft + pan.clientWidth < pan.scrollWidth - 1);
+    }
+    pan.addEventListener('scroll', more, { passive: true });
+    let drag: { x: number; left: number; moved: boolean } | null = null;
+    let dropClick = false;
+    pan.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || !pan.classList.contains('can-pan')) return;
+      drag = { x: e.clientX, left: pan.scrollLeft, moved: false };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 5) return;
+      drag.moved = true;
+      pan.classList.add('is-panning');
+      pan.scrollLeft = drag.left - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      dropClick = !!drag?.moved;
+      drag = null;
+      pan.classList.remove('is-panning');
+      if (dropClick) setTimeout(() => (dropClick = false), 0);
+    });
+    pan.addEventListener('click', (e) => { if (dropClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+    // A press anywhere outside the panel closes it: not on a box (which selects or closes for itself).
+    document.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      if (!picked || dropClick || panel.contains(t) || t.closest('[data-node], dialog, #pqToast')) return;
+      close();
+    });
+    // Escape closes the panel, unless a dialog is open over it.
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && picked && !document.querySelector('dialog[open]')) close(panel.contains(document.activeElement) || box.contains(document.activeElement));
+    });
+    // The panel goes when the drawing has left the screen.
+    let seen = false;
+    new IntersectionObserver(([en]) => { if (en.isIntersecting) seen = true; else if (seen) close(); }).observe(box);
+
+    function fromHash() {
+      const m = location.hash.match(/^#path-([\w-]+)$/);
+      if (!m || !graph[m[1]]) return;
+      select(m[1]);
+      requestAnimationFrame(() => document.getElementById(`path-${m[1]}`)?.scrollIntoView({ block: 'center', inline: 'nearest' }));
+    }
+    window.addEventListener('hashchange', fromHash);
+
+    let t: number | undefined;
+    window.addEventListener('resize', () => { window.clearTimeout(t); t = window.setTimeout(() => { room(); draw(); }, 120); });
+    new ResizeObserver(() => { draw(); more(); }).observe(box);
+    fromHash();
+    room();
+    draw();
+  }
+</script>

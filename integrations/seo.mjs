@@ -2,7 +2,7 @@
 // 1. The internal review pages (/design/, /dev/figures/) stay out of production. They are built (so a
 //    deploy preview or `astro dev` still has them) and removed from dist/ unless Netlify's CONTEXT is a
 //    preview or branch deploy.
-// 2. Every URL in the sitemap has its Markdown twin (/roadmap.md, src/pages/[page].md.ts) and the page
+// 2. Every URL in the sitemap has its Markdown twin (/plan.md, src/pages/[page].md.ts) and the page
 //    links it as rel=alternate; the build fails otherwise.
 // 3. Each URL's <lastmod> in the sitemap is the page's own WebPage dateModified (src/lib/seo.ts), so
 //    the two never disagree. `sitemapLastmod` (astro.config.mjs) is the fallback for a page with none.

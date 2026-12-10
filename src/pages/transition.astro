@@ -6,7 +6,7 @@ import PageHeader from '../components/pqai/PageHeader.astro';
 import LaneMap from '../components/pqai/LaneMap.astro';
 import { pqai, ordered } from '../lib/pqai';
 import { icon } from '../lib/icons';
-import { LAYERS_INTRO, LAYERS, AFFECTS, NO_FORK } from '../data/transition';
+import { LAYERS_INTRO, LAYERS, AFFECTS, NO_FORK, PLANNING, STATUS_CHECKED } from '../data/transition';
 
 const { layers } = await pqai();
 
@@ -55,7 +55,11 @@ const LANE_NAMES = Object.fromEntries(changes.map((x) => [x.laneLink.href.slice(
 // The forks' names where they have one.
 const FORK_NAMES: Record<string, string> = { 'H*': 'Hegotá' };
 const FIGURE = { ecdsa: 'layer-accounts', bls: 'layer-consensus', kzg: 'layer-data', code: 'layer-code' } as const;
-const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.update, kzg: LAYERS.data.update };
+// Each layer's status line and its supporting links (the briefs that carry the technical detail).
+const STATUS: Record<string, string | undefined> = { ecdsa: LAYERS.execution.status, bls: LAYERS.consensus.status, kzg: LAYERS.data.status };
+const LINKS: Record<string, { href: string; label: string; brief: string }[] | undefined> = Object.fromEntries(
+  Object.entries({ ecdsa: LAYERS.execution, bls: LAYERS.consensus, kzg: LAYERS.data }).map(([k, l]) => [k, l.links.map((x) => ({ href: `/briefs/${x.id}/`, label: x.label, brief: x.id }))]),
+);
 
 // The page follows the homepage: a serif heading opens each section with no label above it, space
 // alone separates the sections (no rules), the sections are in the section bar at every width (no
@@ -93,7 +97,7 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
         <h2 id="h-layers" class="col-span-12 lg:col-span-5 font-serif text-h2 text-balance fade-in">Layer by layer</h2>
         <div class="col-span-12 lg:col-span-7 fade-in">
           <p class="font-body text-body">{LAYERS_INTRO}</p>
-          <a href="https://strawmap.org" target="_blank" rel="noopener" class="tr-layers-map pq-link body"><span>View EF Protocol Roadmap</span><Fragment set:html={icon('arrow-up-right', { size: 16, class: 'tr-go' })} /></a>
+          <a href="https://strawmap.org" target="_blank" rel="noopener" class="tr-layers-map pq-link body"><span>View EF Protocol Roadmap</span></a>
         </div>
       </div>
       <!-- One name per layer. Closed, a card shows the layer's small drawing, its name, its plan in
@@ -117,7 +121,8 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
             term={c.name}
             figure={FIGURE[c.id as keyof typeof FIGURE]}
             description={ORIGINAL[c.id]?.description}
-            update={UPDATE[c.id]}
+            status={STATUS[c.id]}
+            links={LINKS[c.id]}
             facts={[]}
             forks={FORKS}
             steps={c.steps}
@@ -132,6 +137,12 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
           </LayerCard>
         ))}
       </div>
+      <!-- Planning status, under the four boxes: the fork placement is provisional; the EF's Hegotá target and Ethlabs' wider
+           ambition kept apart; the January review; when the page's statuses were last checked. -->
+      <div class="tr-planning">
+        {PLANNING.map((t) => <p class="font-body text-small text-text-secondary">{t}</p>)}
+        <p class="tr-checked font-mono text-mono-label uppercase text-text-secondary">Status checked {STATUS_CHECKED}</p>
+      </div>
     </div>
   </section>
 
@@ -142,7 +153,7 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
         <h2 id="h-next" class="font-serif text-h2 mb-8">Find your next step</h2>
         <div class="tr-cta">
           <a href="/for-you/" class="pq-btn lg accent">What to do</a>
-          <a href="/roadmap/" class="pq-btn lg">The plan</a>
+          <a href="/plan/" class="pq-btn lg">The plan</a>
           <a href="/updates/" class="pq-btn lg">Updates</a>
         </div>
       </div>
@@ -178,6 +189,11 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
      layer cards' surface and border, with the layer's name over its plan. */
   .tr-plans { display: grid; gap: 12px; }
   .tr-plans li { --bg: var(--card); padding: 20px 20px 24px; background: var(--bg); border: 1px solid var(--line); }
+  /* A disclaimer: plain, and a size under the text above it. */
+  .tr-planning { display: grid; gap: 8px; margin-top: 32px; max-width: 760px; }
+  .tr-planning p { margin: 0; }
+  .tr-planning p:not(.tr-checked) { font-size: 14px; line-height: 1.5; }
+  .tr-checked { letter-spacing: var(--ls-mono-label); }
   .tr-plans h2 { font-size: var(--fs-lead); line-height: 1.3; margin-bottom: 10px; }
   .tr-plans p { margin: 0; max-width: none; }
   @media (min-width: 640px) { .tr-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -309,7 +325,6 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
   .tr-legend { margin-top: 24px; max-width: 68ch; }
 
   /* The arrow after a text link. */
-  .pq-link .tr-go { flex: none; margin-left: 6px; }
   /* The closing buttons: side by side from 480px; below, each a full row. */
   .tr-cta { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
   .tr-cta .pq-btn { flex: 1 1 100%; justify-content: center; }

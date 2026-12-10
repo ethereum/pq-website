@@ -31,4 +31,6 @@ test('twin paths', () => {
   assert.equal(twinPath('/roadmap.md'), null);
   assert.equal(twinPath('/_astro/x.js'), null);
   assert.equal(twinPath('/a/b/'), null);
+  assert.equal(twinPath('/briefs/eip8141/'), '/briefs/eip8141.md');
+  assert.equal(twinPath('/briefs/eip8141'), '/briefs/eip8141.md');
 });

@@ -2,7 +2,6 @@
 // Where the work stands, lane by lane. Grid on desktop, stacked lanes under 900px.
 import ClaimMark from './ClaimMark.astro';
 import { pqai, ordered } from '../../lib/pqai';
-import { icon } from '../../lib/icons';
 import { explainerLink } from '../../config/explainers';
 
 // `compact` (design version 2) leaves the lane's cell with its name and layer alone: now, aim and the
@@ -13,12 +12,14 @@ import { explainerLink } from '../../config/explainers';
 // uses one name per layer); such a lane shows what guards it under the name, and no layer. `prefix` starts each lane's id.
 // `early` names the last stage's column; `plainProve` heads the gates "To be done", without "undated".
 // Everything in scope or drafted has one mark, a filled square; only the early work keeps a mark per kind.
+// In the scope column each item carries its own status under its name (scheduled, considered, proposed,
+// a devnet candidate, a removal pending), so they do not read as equally committed.
 interface Props { compact?: boolean; splitRefs?: boolean; stacked?: boolean; built?: boolean; names?: Record<string, string>; prefix?: string; early?: string; plainProve?: boolean }
 const { compact = false, splitRefs = false, stacked = false, built = false, names, prefix = 'lane', early, plainProve = false } = Astro.props;
 const { map, R, L, G } = await pqai();
 // What is live is left out: the columns are what is in scope for Hegotá, what is drafted and the early work.
 const cols = [
-  ['scope', 'In Hegotá scope'],
+  ['scope', 'Hegotá scope, by status'],
   ['draft', 'Drafted'],
   ['proto', early ?? (built ? 'Prototyped, specified' : 'Prototyped, researched, argued')],
 ] as const;
@@ -50,15 +51,15 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
             <p><b>Aim</b> {d.to}.</p>
             {d.spec.length > 0 && (
               <p><b>Spec</b> {d.spec.map((id, i) => (
-                <>{i > 0 && ', '}<a href={`/library/#brief-${id}`} data-brief={id} class="ln-link link-draw pq-focus">{R[id].short}</a></>
+                <>{i > 0 && ', '}<a href={`/briefs/${id}/`} data-brief={id} class="ln-link link-draw pq-focus">{R[id].short}</a></>
               ))}</p>
             )}
             {d.learn && ((l) => l && (
-              <a href={l.href} target={/^https?:/.test(l.href) ? '_blank' : undefined} rel={/^https?:/.test(l.href) ? 'noopener' : undefined} class="pq-link"><span>{l.label}</span><Fragment set:html={icon(/^https?:/.test(l.href) ? 'arrow-up-right' : 'arrow-right', { size: 16, class: 'ln-go' })} /></a>
+              <a href={l.href} target={/^https?:/.test(l.href) ? '_blank' : undefined} rel={/^https?:/.test(l.href) ? 'noopener' : undefined} class="pq-link"><span>{l.label}</span></a>
             ))(explainerLink(d.learn))}
             {d.declined.length > 0 && (
               <p class="dead">Paths not taken: {d.declined.map((id, i) => (
-                <>{i > 0 && ', '}<a href={`/library/#brief-${id}`} data-brief={id} class="pq-focus" aria-label={`${R[id].short}, declined`}>{R[id].short}</a></>
+                <>{i > 0 && ', '}<a href={`/briefs/${id}/`} data-brief={id} class="pq-focus" aria-label={`${R[id].short}, declined`}>{R[id].short}</a></>
               ))}</p>
             )}
           </>)}
@@ -67,7 +68,7 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
           <div class:list={['cell', { none: d[k].filter(keep).length === 0 }]}>
             <span class="lbl">{n}</span>
             {d[k].filter(keep).map((id) => (
-              <a class="node pq-focus" href={`/library/#brief-${id}`} data-brief={id} data-claim={R[id].claim}><ClaimMark claim={k === 'proto' ? R[id].claim : 'decision'} /><span>{R[id].short}</span></a>
+              <a class="node pq-focus" href={`/briefs/${id}/`} data-brief={id} data-claim={R[id].claim}><ClaimMark claim={k === 'proto' ? R[id].claim : 'decision'} /><span>{R[id].short}{k === 'scope' && R[id].status && <em class="st">{R[id].status}</em>}</span></a>
             ))}
           </div>
         ))}
@@ -113,11 +114,11 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
   .ln p.ln-layer { margin-top: 4px; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
   .ln p.ln-layer span { display: block; }
   .ln .ln-link { color: var(--accent); }
-  .ln :global(.ln-go) { flex: none; margin-left: 8px; }
   .ln .dead a { text-decoration: line-through; color: var(--text-secondary); }
   .ln .dead a:hover { color: var(--text); }
   /* Each mark and gate is a target of its own, 32px tall at least (44px for a finger), with no gap
      between them to miss into. */
+  .node .st { display: block; font-family: 'Figtree', system-ui, sans-serif; font-style: normal; font-size: 12px; line-height: 1.3; color: var(--text-secondary); margin-top: 2px; }
   .cell { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
   .cell .lbl { display: none; }
   .node { display: inline-flex; align-items: center; gap: 7px; padding: 6px 0; text-decoration: none; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-data); line-height: var(--lh-mono-data); color: var(--text); font-variant-numeric: tabular-nums; }

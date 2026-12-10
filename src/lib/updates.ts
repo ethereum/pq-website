@@ -1,9 +1,10 @@
 // The rows of the updates feed, newest first: the record's entries (src/content/pqai/chronology.json)
 // and, at its date, each post read from a feed (src/lib/feeds.ts: the PQAI series on the EF blog,
 // Ethlabs' writings) that the record has no entry of its own for yet. /updates/ lists them all; the
-// homepage's "Latest" shows the newest three that have happened.
+// homepage's "Latest" shows the newest three that have happened; /api/updates.json serves them all to
+// the update emails (scripts/newsletter/), so the page and the emails carry the same entries.
 import { pqai, fmtDate, type Chrono } from './pqai';
-import type { FeedPost } from './feeds';
+import { feedPosts, type FeedPost } from './feeds';
 
 /** The feed's kinds, as named on a row. */
 export const CATS = { research: 'Research', announcements: 'Announcement', ecosystem: 'Ecosystem' } as const;
@@ -52,4 +53,10 @@ export async function updateRows(entries: Chrono[], posts: FeedPost[] = []): Pro
     rows.splice(at === -1 ? rows.length : at, 0, row);
   }
   return rows;
+}
+
+/** Every row of /updates/, newest first. */
+export async function allUpdates() {
+  const { chronology } = await pqai();
+  return updateRows([...chronology].reverse(), await feedPosts());
 }

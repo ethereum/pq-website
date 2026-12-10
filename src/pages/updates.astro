@@ -3,9 +3,11 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import HeroCard from '../components/pqai/HeroCard.astro';
 import UpdatesFeed from '../components/pqai/UpdatesFeed.astro';
+import Subscribe from '../components/pqai/Subscribe.astro';
 import { pqai, fmtDate } from '../lib/pqai';
 import { announcements } from '../lib/announcements';
 import { feedPosts } from '../lib/feeds';
+import { NEWSLETTER_ENABLED } from '../config/newsletter';
 import { recordSchema } from '../lib/schema';
 import { updateRows } from '../lib/updates';
 import { modified } from '../lib/seo';
@@ -43,19 +45,28 @@ const dateModified = [modified('updates'), latest?.date ?? ''].sort().at(-1);
     </div>
   </section>
 
-  <!-- CLOSING ACTION: as the other pages close. -->
-  <section class="sec" id="next" aria-labelledby="h-next">
-    <div class="wrap fade-in">
-      <div class="cta-banner">
-        <h2 id="h-next" class="font-serif text-h2 mb-8">Find your next step</h2>
-        <div class="up-cta">
-          <a href="/for-you/" class="pq-btn lg accent">What to do</a>
-          <a href="/roadmap/" class="pq-btn lg">The plan</a>
-          <a href="/transition/" class="pq-btn lg">Transition</a>
+  <!-- CLOSING ACTION: the sign-up for the same updates by email, every week, in the closing banner
+       (src/config/newsletter.ts). Until the list exists, the banner the other pages close with. -->
+  {NEWSLETTER_ENABLED ? (
+    <section class="sec" id="subscribe" aria-labelledby="nl-updates-h">
+      <div class="wrap fade-in">
+        <div class="cta-banner"><Subscribe id="updates" banner /></div>
+      </div>
+    </section>
+  ) : (
+    <section class="sec" id="next" aria-labelledby="h-next">
+      <div class="wrap fade-in">
+        <div class="cta-banner">
+          <h2 id="h-next" class="font-serif text-h2 mb-8">Find your next step</h2>
+          <div class="up-cta">
+            <a href="/for-you/" class="pq-btn lg accent">What to do</a>
+            <a href="/plan/" class="pq-btn lg">The plan</a>
+            <a href="/transition/" class="pq-btn lg">Transition</a>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   <style is:global>
     /* The latest announcement's card in the header: as wide as its content, under the statement. */

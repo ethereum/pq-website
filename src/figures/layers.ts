@@ -39,6 +39,46 @@ export const layerAccounts: Figure = {
     { label: 'Then ECDSA is retired', move: { old: GONE, ...car(IN), new: [IN + OVER, 0, UP] }, hide: ['old'], lit: ['old'], ms: 450 },
     { label: 'Same account, post-quantum signature', move: { old: GONE, ...car(HOME), new: [IN + OVER, 0, UP] }, hide: ['old'], lit: ['new'], ms: 500 },
   ],
+  stages: [
+    { label: 'Post-quantum signature arrives', state: 2 },
+    { label: 'Adopted alongside ECDSA', state: 3 },
+    { label: 'ECDSA retired', state: 4 },
+    { label: 'Done', state: 5 },
+  ],
+};
+
+// Accounts, an alternate take: no carrier flying a sheet in. The cabinet has two slots from the
+// start; the new, taller sheet rises straight out of the floor into its own slot (the rise-from-the-
+// floor idiom used elsewhere on the page, for Data and the signature sizes), stands beside ECDSA for
+// a moment — both lit, since the account now accepts either — then ECDSA sinks back into the floor,
+// retired. The cabinet itself never moves.
+const ALT_NEW_H = 1.5, ALT_OLD_H = 0.8;
+const ALT_BELOW: V3 = [0, 0, -(ALT_NEW_H + 0.2)];
+const ALT_GONE: V3 = [0, 0, -(ALT_OLD_H + 0.2)];
+export const layerAccountsAlt: Figure = {
+  name: 'layer-accounts-alt',
+  unit: 1,
+  focus: 'new',
+  title: 'Execution (alternate): same account, new signature',
+  desc: 'An account is drawn as a plain cabinet with a slot on top. Its Elliptic Curve Digital Signature Algorithm (ECDSA) signature sheet stands there. Playing it raises a taller post-quantum signature straight out of the floor into a second slot. The two stand together for a moment: the account now accepts either. Then the ECDSA sheet sinks back into the floor, retired. The cabinet itself never moves.',
+  parts: [
+    { id: 'account', faces: cabinet(0, 0, 0, CW, CD, CH, 1, true), label: 'The account: it stays' },
+    { id: 'old', faces: sheetUp(OLD_X, SLOT_Y, CH, SW, ALT_OLD_H), label: 'Its ECDSA signature' },
+    { id: 'new', faces: sheetUp(NEW_X, SLOT_Y, CH, SW, ALT_NEW_H), label: 'A post-quantum signature' },
+  ],
+  rest: { label: 'Today: the account signs with ECDSA', lit: ['old'], move: { new: ALT_BELOW } },
+  play: [
+    { label: 'A post-quantum signature rises into its own slot', lit: ['new'], ms: 600 },
+    { label: 'The account adopts it alongside ECDSA', lit: ['new', 'old'], ms: 350 },
+    { label: 'Then ECDSA is retired', move: { old: ALT_GONE }, hide: ['old'], lit: ['old'], ms: 500 },
+    { label: 'Same account, post-quantum signature', move: { old: ALT_GONE }, hide: ['old'], lit: ['new'], ms: 400 },
+  ],
+  stages: [
+    { label: 'Post-quantum signature rises', state: 0 },
+    { label: 'Adopted alongside ECDSA', state: 1 },
+    { label: 'ECDSA retired', state: 2 },
+    { label: 'Done', state: 3 },
+  ],
 };
 
 // Consensus: vote tiles on the floor, and a press that turns many votes into one slab. The tiles grow
@@ -58,10 +98,10 @@ export const layerConsensus: Figure = {
   readout: {},
   focus: 'b0',
   title: 'Consensus: votes grow, then go through the press',
-  desc: 'Twelve vote tiles lie on the floor, each a validator signature, with a press beside them. At first each tile is a Boneh–Lynn–Shacham (BLS) signature of 96 bytes. Then each grows into a post-quantum signature of 2,404 bytes (the tiles are not to scale). The tiles flow into the press row by row, and one small, dense slab comes out. It is one leanVM proof that stands for all of them.',
+  desc: 'Twelve vote tiles lie on the floor, each a validator signature, with a press beside them. At first each tile is a Boneh–Lynn–Shacham (BLS) signature of 96 bytes. Then each grows into a post-quantum leanXMSS signature of 2,404 bytes, the size in the EIP-8450 draft (the tiles are not to scale). The tiles flow into the press row by row, and one small, dense slab comes out. It is one leanVM proof that stands for all of them; this aggregation is still under development.',
   parts: [
     ...cells.map((c): Part => ({ id: `s${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.12), label: 'A vote: a BLS signature, 96 bytes' })),
-    ...cells.map((c): Part => ({ id: `b${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.7), label: 'A vote: a post-quantum signature, 2,404 bytes' })),
+    ...cells.map((c): Part => ({ id: `b${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.7), label: 'A vote: a leanXMSS signature, 2,404 bytes in the EIP-8450 draft' })),
     { id: 'press', faces: P.frame, label: 'Aggregation: a leanVM proof' },
     { id: 'head', faces: P.head },
     { id: 'proof', faces: box(OUTX - 1.2, PY + PD / 2 - 0.6, 0, 1.2, 1.2, 0.5), label: 'One proof for all the votes' },
@@ -69,7 +109,7 @@ export const layerConsensus: Figure = {
   rest: { label: '96 bytes each: BLS votes today', hide: [...bigIds, 'proof'], lit: [smallIds[0]] },
   play: [
     { label: '96 bytes each: BLS votes today', hide: [...bigIds, 'proof'], lit: [smallIds[0]], ms: 450 },
-    { label: '2,404 bytes each: leanXMSS votes, as benchmarked', hide: [...smallIds, 'proof'], lit: [bigIds[0]], ms: 600 },
+    { label: '2,404 bytes each: leanXMSS votes, per the EIP-8450 draft', hide: [...smallIds, 'proof'], lit: [bigIds[0]], ms: 600 },
     { label: 'leanVM aggregates the votes', move: gather, hide: [...smallIds, ...bigIds, 'proof'], stagger: true, ms: 600 },
     { label: 'One proof stands for all of them', move: { ...gather, head: [0, 0, -0.5], proof: [0, 0, 0] }, hide: [...smallIds, ...bigIds], lit: ['proof'], ms: 500 },
   ],
@@ -114,6 +154,11 @@ export const layerData: Figure = {
     { label: 'A hash tree is built over the blob data', move: { seal: [0, 0, 3], root: [0, 0, 0.8] }, hide: ['seal', 'root'], draw: { tree: 1 }, ms: 1100 },
     { label: 'A hash root commits to the data; STARK proofs cover availability', move: { seal: [0, 0, 3] }, hide: ['seal'], draw: { tree: 1 }, lit: ['root'], ms: 500 },
   ],
+  stages: [
+    { label: 'KZG removed', state: 0 },
+    { label: 'Hash tree built', state: 1 },
+    { label: 'Hash root commits', state: 2 },
+  ],
 };
 
 // Code: four rack units (clients) in a row. A proof stamp moves along and presses each one; the pressed
@@ -144,4 +189,5 @@ export const layerCode: Figure = {
   ],
   rest: { label: 'Independent clients implement the same rules', move: { stamp: [-1.4, 0, 0] } },
   play: codeStates,
+  stages: RX.map((_, i) => ({ label: `Client ${i + 1} checked`, state: i * 3 + 1 })),
 };

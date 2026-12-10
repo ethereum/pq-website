@@ -34,7 +34,7 @@ src/
 ├── assets/svg/          # Animated SVG illustration components
 │   ├── OrbitalHero      # Hero orbital animation (CSS keyframes)
 │   ├── LockIllustration  # Scroll-driven lock closing animation (JS)
-│   ├── TimelineSvg      # Fork sequence timeline on /roadmap/ (CSS + SMIL)
+│   ├── TimelineSvg      # Fork sequence timeline on /plan/ (CSS + SMIL)
 │   └── MeshNetwork      # Traveling node scanner (JS interval)
 ├── components/          # Reusable Astro components
 │   ├── BaseHead         # <head> meta, OG, fonts, structured data
@@ -70,7 +70,7 @@ src/
 │   ├── for-you.astro    # What it means for each kind of reader (14 personas in 6 groups)
 │   ├── learn/           # Explainers: [...index].astro and [slug].astro, built only with EXPLAINERS_ENABLED
 │   ├── transition.astro # Overview, protocol layers, what it will cost, lane map
-│   ├── roadmap.astro    # H1 2027 target, upcoming dates, fork sequence, what has to be done
+│   ├── plan.astro       # H1 2027 target, upcoming dates, fork sequence, what has to be done
 │   ├── updates.astro    # Official announcements (EF blog feed), record since 7 Sep 2026, trade-offs
 │   ├── events.astro     # Cambridge workshop, calls and talks
 │   ├── videos.astro     # Playlists, Cambridge recordings
@@ -109,7 +109,7 @@ theme and no theme switch.
 | `/` | Home | Verdict hero with three dated facts, "Do I need to do anything?" (the holder answer and the six reader groups), "Where each layer stands", the "Why now" band, "We've done this before", the three latest entries, a closing action |
 | `/for-you/` | For you (the solid button in the top bar) | A picker of six groups (filterable by urgency: Act now, Prepare, Watch), a sticky bar of group names, then one collapsible row per role: what changes, what to do now, how it works and what to read. `/for-you/#<role>` opens a role |
 | `/transition/` | Learn / What is changing | Overview, protocol layers (execution, consensus, data, code) with brief chips, what it will cost, lane map |
-| `/roadmap/` | Progress / Roadmap | H1 2027 target, upcoming dates, fork sequence, what has to be done (G1 to G9) |
+| `/plan/` | Progress / Roadmap | H1 2027 target, upcoming dates, fork sequence, what has to be done (G1 to G9) |
 | `/updates/` | Progress / Updates | Official announcements (the PQAI series on the EF blog, read from its feed), record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
 | `/events/` | Progress / Events | Cambridge workshop, then calls and talks (upcoming before past) |
 | `/videos/` | Resources / Videos | Three playlists, Cambridge workshop recordings |
@@ -122,7 +122,7 @@ Old homepage anchors (`/#overview`, `/#layers`, `/#roadmap`, `/#resources`, `/#f
 these pages, as do `/#brief-<id>` and `/#gate-<id>`. `/record/` 301s to `/updates/`
 (netlify.toml), keeping the fragment.
 
-Deep links: `/library/#brief-<id>` opens a brief. (`/roadmap/#gate-<id>` selected a gate; the gates are off the plan page while they are reworked.)
+Deep links: `/library/#brief-<id>` opens a brief. (`/plan/#gate-<id>` selected a gate; the gates are off the plan page while they are reworked.)
 
 ## Editing PQAI27 content
 
@@ -141,6 +141,9 @@ claim id doesn't exist.
   `posts.json` is the fallback used when the feed can't be read: list published posts only, each with
   a `title`, `date` (YYYY-MM-DD) and `url`; the build fails on a malformed entry. Set `PQAI_FEED=off` to build without the network.
 - **Gates:** `gates.json` and `ends.json`. Graph edges are computed from `deps`.
+- **Progress bar:** the steps on `/roadmap/` (latest done, next milestone, what is expected after it,
+  target) are in `src/lib/progress.ts`; the next milestone and the target's date come from `dates.json`.
+  The update emails show the same steps.
 - **Research check date:** `research.json`. It stays as is until someone rechecks the research.
 - **"Last updated":** `src/config/site.ts`. Bump it on material content edits only.
 - **Original FAQ answers:** these stay in `src/data/faq.ts`, unchanged.
@@ -198,6 +201,59 @@ and `/updates/` lists and links each post from the blog's feed (`https://blog.et
 read at build time. The site never reprints a post. When a post changes a fact (a date, a target, a
 decision), the matching copy on this site is updated in the same week and cites the post. Netlify
 rebuilds on every deploy, so trigger a deploy when a new post goes out.
+
+## Update emails
+
+Readers can sign up for a weekly email with the new entries from `/updates/` and where the
+plan stands. Each issue is built automatically and left as a draft in listmonk until someone reads
+the test copy and starts it. Every entry has already been reviewed on its way into `chronology.json`
+(or comes from the EF blog or Ethlabs feeds, as on `/updates/`), and the copy around the entries is
+fixed.
+
+- **Mailing list:** [listmonk](https://listmonk.app) (FLOSS, self-hosted by the EF at
+  `listmonk.ethereum.org`). The "PQAI27 updates" list is private, with single opt-in: readers are
+  subscribed at once, with no confirmation email (`NEWSLETTER_DOUBLE_OPTIN` in
+  `src/config/newsletter.ts` must match the list).
+- **Sign-up:** `src/components/pqai/Subscribe.astro`, in the footer and on `/updates/`
+  (`NEWSLETTER_LIST_UUID=off` in Netlify hides it). The form posts to `/api/subscribe`
+  (`netlify/edge-functions/subscribe.ts`, logic in `netlify/lib/subscribe.ts`), which adds the
+  reader through listmonk's API and answers on the page. The list being private, listmonk's own
+  public sign-up can't be used to go around it. Against scripted sign-ups: a proof-of-work
+  challenge the browser solves while the reader types (so the form needs JavaScript), a minimum of
+  2 seconds between loading the challenge and sending, a hidden trap field, and a Netlify rate
+  limit of 10 requests a minute per IP. Netlify secrets: `SUBSCRIBE_POW_KEY` (any long random
+  string), `LISTMONK_SUBSCRIBE_USER` and `LISTMONK_SUBSCRIBE_TOKEN` (a listmonk API user that can
+  add subscribers to the list). Without them the form answers that sign-up isn't working.
+- **Data:** `/api/updates.json` (every row of `/updates/`) and `/api/progress.json` (the steps on
+  the `/roadmap/` bar), built with the site. An entry reaches subscribers only once it is live.
+- **Release:** `.github/workflows/newsletter.yml` runs `scripts/newsletter/release.ts` every Tuesday. It
+  makes at most one issue every 7 days, and none when nothing is new. It creates the campaign in
+  listmonk as a draft and sends a test copy to the reviewers. Someone reads it and starts it in
+  listmonk, or deletes it (the next weekly run makes it again); no new issue is made while a draft
+  waits. With the repository variable `NEWSLETTER_AUTO_SEND=true`, the release instead schedules the
+  send 12 hours later, and an issue goes out unless someone unschedules or deletes it during the
+  hold.
+- **Privacy:** no tracking pixel and no redirected links; the release refuses a template that has
+  either. Links to this site carry Matomo campaign parameters (`mtm_campaign=pqai-updates`), so visits
+  from an email are counted with the site's other visits, cookieless. listmonk reports the list's size.
+- **Template:** `scripts/newsletter/campaign-template.html`, installed in listmonk once.
+- **Setup (once):** `scripts/newsletter/setup.ts`, with an admin's listmonk API user and token in a
+  file outside the repository (`chmod 600`). Read-only by default; `--apply` makes the list (and a
+  private one for the reviewers' test copies), installs the template, and creates an API user that
+  can only run the release (its token goes to `~/.config/pq-website/listmonk-newsletter.env`, never
+  to the terminal). It prints the ids for Netlify and GitHub.
+
+```bash
+node --env-file=$HOME/.config/pq-website/listmonk.env scripts/newsletter/setup.ts           # check
+node --env-file=$HOME/.config/pq-website/listmonk.env scripts/newsletter/setup.ts --apply   # make
+```
+
+- **Preview:** `/dev/newsletter/` shows the email built from the current data. Or build one locally:
+
+```bash
+npm run build
+node scripts/newsletter/release.ts --dry-run --from dist   # writes newsletter-out/preview.html
+```
 
 ## Blog
 

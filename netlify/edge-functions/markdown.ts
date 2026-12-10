@@ -1,4 +1,4 @@
-// Serves a page's Markdown twin (/roadmap.md, built by src/pages/[page].md.ts) at the page's own
+// Serves a page's Markdown twin (/plan.md, built by src/pages/[page].md.ts) at the page's own
 // address when the request prefers text/markdown, as coding agents' fetch tools do. Browsers and
 // search crawlers never ask for it and get the HTML. A page with no twin falls through to its HTML.
 // Netlify runs this only when the Accept header mentions text/markdown (config below).
@@ -37,7 +37,7 @@ export default async (request: Request, context: Context) => {
 
 export const config = {
   path: '/*',
-  excludedPath: ['/_astro/*', '/fonts/*', '/og/*', '/api/*', '/thumbs/*', '/*.md', '/*.txt', '/*.xml', '/*.json', '/*.ics', '/*.png', '/*.jpg', '/*.svg', '/*.js', '/*.webmanifest'],
+  excludedPath: ['/_astro/*', '/fonts/*', '/og/*', '/api/*', '/thumbs/*', '/*.md', '/briefs/*.md', '/*.txt', '/*.xml', '/*.json', '/*.ics', '/*.png', '/*.jpg', '/*.svg', '/*.js', '/*.webmanifest'],
   method: 'GET',
   // Media types are case-insensitive; the header matcher is not, so the pattern spells out both cases.
   header: { accept: '[Tt][Ee][Xx][Tt]/[Mm][Aa][Rr][Kk][Dd][Oo][Ww][Nn]' },

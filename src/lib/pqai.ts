@@ -35,12 +35,11 @@ async function load() {
 
   /** Where a brief is cited across the site, for the brief dialog. */
   function where(id: string) {
-    // Each place by its name and its address: an entry on /updates/, a gate (named only: the gates are off /roadmap/ for now), a lane on
+    // Each place by its name and its address: an entry on /updates/, a lane on
     // /transition/ (the lane map's headings there have the ids row4-<lane>).
     const out = new Map<string, { label: string; href?: string }>();
     const add = (label: string, href?: string) => out.has(label) || out.set(label, { label, href });
     chronology.forEach((c) => c.data.refs.includes(id) && add(`Record, ${c.data.label}`, `/updates/#${c.id}`));
-    gates.forEach((g) => g.data.refs.includes(id) && add(`G${g.data.n} ${g.data.title}`));
     map.forEach((m) => m.data.spec.includes(id) && add(`${L[m.data.lane].name} lane, specification`, `/transition/#row4-${m.data.lane}`));
     map.forEach((m) =>
       (['live', 'scope', 'draft', 'proto', 'declined'] as const).forEach(

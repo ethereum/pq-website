@@ -21,6 +21,26 @@
   status = 301
   force = true
 
+# The plan was at /roadmap/ until December 2026. Temporary (302), not permanent: /roadmap/ may get a
+# page of its own later, and a 301 would stay cached in browsers.
+[[redirects]]
+  from = "/roadmap"
+  to = "/plan/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/roadmap/*"
+  to = "/plan/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/roadmap.md"
+  to = "/plan.md"
+  status = 302
+  force = true
+
 # The explainers are hidden until the EF blog announces them (EXPLAINERS_ENABLED). Not forced: once
 # the pages are built again, Netlify serves them and these redirects stop applying.
 [[redirects]]
@@ -32,6 +52,32 @@
   from = "/learn/*"
   to = "/transition/"
   status = 301
+
+# The blog was hidden in June 2026 (its posts are still in src/content/blog/), but its old addresses
+# are still linked and cited, by AI assistants among others. They go to /updates/, where the work is
+# now recorded. Not forced: if the blog pages are built again, Netlify serves them instead.
+[[redirects]]
+  from = "/blog"
+  to = "/updates/"
+  status = 301
+
+[[redirects]]
+  from = "/blog/*"
+  to = "/updates/"
+  status = 301
+
+# The brief pages are listed on /library/; /briefs/ itself is the library.
+[[redirects]]
+  from = "/briefs"
+  to = "/library/#index"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/briefs/"
+  to = "/library/#index"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/*"
@@ -70,7 +116,7 @@
     Vary = "Accept"
 
 [[headers]]
-  for = "/roadmap/"
+  for = "/plan/"
   [headers.values]
     Vary = "Accept"
 
@@ -114,9 +160,24 @@
   [headers.values]
     Vary = "Accept"
 
+[[headers]]
+  for = "/glossary/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/briefs/*"
+  [headers.values]
+    Vary = "Accept"
+
 # The Markdown twins and the llms files are for agents; the HTML page is the one to index.
 [[headers]]
   for = "/*.md"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/briefs/*.md"
   [headers.values]
     X-Robots-Tag = "noindex"
 

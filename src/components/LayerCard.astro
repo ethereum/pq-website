@@ -17,6 +17,10 @@ interface Props {
   figure: FigureName;
   description?: string;
   update?: string;
+  /** A short status line, under the description. */
+  status?: string;
+  /** Supporting links under the status: the briefs that carry the technical detail (opened in the brief dialog). */
+  links?: { href: string; label: string; brief?: string }[];
   facts: { label: string; text: string }[];
   /** The forks, in order, and this layer's step in each (none where it has no step there). */
   forks: string[];
@@ -46,7 +50,8 @@ interface Props {
    *  not fit); every drawing is at most 240px tall; and a card with no description (Code) has its
    *  sections under its facts, beside the drawing. */
   paired?: boolean;
-  /** Design version 3 of the review, with `paired`: the drawing waits for its "Play diagram" button. */
+  /** Design version 3 of the review, with `paired`. No longer gates the drawing's autoplay: every
+   *  staged drawing plays on its own and shows its own play/pause toggle before its stage dots. */
   lean?: boolean;
   /** With `lean`: the "Roadmap" label is for screen readers only (version 3 of the review). */
   noRoadLabel?: boolean;
@@ -57,7 +62,7 @@ interface Props {
   icon?: boolean;
   summary?: string;
 }
-const { id, label, term, figure, description, update, facts, forks, steps, noFork, affects, lane, rich = false, inside = false, motion = false, fine = false, paired = false, lean = false, noRoadLabel = false, forkNames = {}, icon: withIcon = false, summary } = Astro.props;
+const { id, label, term, figure, description, update, status, links, facts, forks, steps, noFork, affects, lane, rich = false, inside = false, motion = false, fine = false, paired = false, lean = false, noRoadLabel = false, forkNames = {}, icon: withIcon = false, summary } = Astro.props;
 // The `body` slot, when a page passes one, is everything the open card holds.
 // (A slot that was passed nothing still counts as present, so look at what it renders.)
 const hasBody = Astro.slots.has('body') && (await Astro.slots.render('body')).trim() !== '';
@@ -102,8 +107,15 @@ const ext = !!learn && /^https?:/.test(learn.href);
       <div class="lyr-inner">
         <div class="lyr-first">
           <div class="lyr-text">
-            {description && <p class="font-body text-body" set:html={description} />}
+            {/* The description in up to two paragraphs (split on a blank line), then the status and the briefs. */}
+            {description?.split('\n\n').map((t) => <p class="font-body text-body" set:html={t} />)}
             {update && <p class="font-body text-small text-text-secondary">{update}</p>}
+            {status && <p class="lyr-status font-body text-small"><b>Status:</b> {status}</p>}
+            {links && links.length > 0 && (
+              <ul class="lyr-links list-none font-body text-small" aria-label="More detail">
+                {links.map((l) => <li><a href={l.href} data-brief={l.brief} class="link-draw">{l.label}</a></li>)}
+              </ul>
+            )}
             {/* With `paired`, who it affects sits under the text, beside the drawing. */}
             {paired && description && (
               <div class="lyr-aff">
@@ -123,7 +135,7 @@ const ext = !!learn && /^https?:/.test(learn.href);
             )}
           </div>
           {motion
-            ? <div class="lyr-live"><IsoFigure name={figure} hover={false} paced readout={fine} autoplay={!lean} playButton={lean} /></div>
+            ? <div class="lyr-live"><IsoFigure name={figure} hover={false} paced readout={fine} /></div>
             : <div class="lyr-fig lyr-art" data-fine="0.8" aria-hidden="true"><IsoFigure name={figure} still size="S" /></div>}
         </div>
         {description && facts.length > 0 && (
@@ -392,14 +404,20 @@ const ext = !!learn && /^https?:/.test(learn.href);
   .lyr-live :global(.iso-dots) { justify-content: center; margin-top: 4px; }
   .lyr-motion .lyr-aff, .lyr-motion .lyr-aff + .lyr-aff { margin-top: 28px; padding-top: 0; border-top: 0; }
   /* Design version 4 (.lyr-fine). Fork names at the lead size (20 to 22px). From 1024px the layer's
-     name starts at the fork rules, not level with the fork names. No stage dots under a drawing. */
+     name starts at the fork rules, not level with the fork names. Stage dots stay, centred under the
+     drawing with the readout line, so a reader can see where the animation is and jump to a stage. */
   .lyr-fine .lyr-fork { font-size: var(--fs-lead); line-height: 1.3; }
-  .lyr-fine .lyr-live :global(.iso-dots) { display: none; }
   @media (min-width: 1024px) { .lyr-in.lyr-fine .lyr-name { padding-top: 0; margin-top: -5px; } }
   /* Design version 5 (.lyr-paired). Who it affects and the links side by side, the links under it
      where the two do not fit on one row. Every drawing is at most 240px tall, so a tall one is no
      larger than the rest. A card with no description (.lyr-solo, Code): from 768px its sections sit
      under its facts, in the column beside the drawing. */
+  /* The plain text inside the box: paragraphs apart, the status line, then the supporting links. */
+  .lyr-in .lyr-text > p + p { margin-top: 16px; }
+  .lyr-status { margin-top: 20px; color: var(--text-secondary); }
+  .lyr-status b { color: var(--text); font-weight: 600; }
+  .lyr-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; }
+  .lyr-links a { color: var(--accent); }
   .lyr-pair { display: flex; flex-wrap: wrap; column-gap: 72px; }
   .lyr-pair .lyr-aff ul { column-gap: 24px; }
   .lyr-paired .lyr-live { max-width: none; }
@@ -407,6 +425,9 @@ const ext = !!learn && /^https?:/.test(learn.href);
   @media (max-width: 767px) {
     .lyr-paired .lyr-first > .lyr-text { display: contents; }
     .lyr-paired .lyr-first .lyr-aff { order: 1; margin-top: 0; }
+    /* The text's parts are spaced by the column's own gap here. */
+    .lyr-paired .lyr-first > .lyr-text > :is(p, .lyr-links) { margin-top: 0; }
+    .lyr-paired .lyr-first > .lyr-text > .lyr-links { margin-top: -8px; }
   }
   .lyr-paired .lyr-live :global(.iso-box) { width: min(100%, 340px, var(--fw), calc(240px * var(--ar, 1))); }
   @media (min-width: 768px) {

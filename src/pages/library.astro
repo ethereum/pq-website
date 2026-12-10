@@ -9,7 +9,6 @@ import SectionBar from '../components/SectionBar.astro';
 import ResourceIndex from '../components/pqai/ResourceIndex.astro';
 import RecheckLog from '../components/pqai/RecheckLog.astro';
 import LinkCards from '../components/pqai/LinkCards.astro';
-import EndNote from '../components/pqai/EndNote.astro';
 import { resourceCards } from '../data/resources';
 import { pqai, fmtDate } from '../lib/pqai';
 
@@ -44,7 +43,6 @@ const sections = [
         <p class="font-body text-body measure">Short, dated notes on one decision, position or checkpoint, each with its sources.</p>
       </div>
       <div class="fade-in"><ResourceIndex /></div>
-      <EndNote class="not-italic">Your saved briefs stay in this browser only. The site sends them nowhere, and clearing site data removes them.</EndNote>
     </div>
   </section>
 
@@ -81,7 +79,7 @@ const sections = [
 </MissionLayout>
 
 <style is:global>
-  /* The homepage's spacing on this page, as on /roadmap/: a section space of 96px at most, and on a
+  /* The homepage's spacing on this page, as on /plan/: a section space of 96px at most, and on a
      phone 16px body copy and a heading closer to its content. No rule above the footer: space alone. */
   #main-content:has(> #sources) { --sp-section: clamp(64px, 7vw, 96px); }
   @media (max-width: 639px) { #main-content:has(> #sources) { --sp-head: 40px; --fs-body: 16px; } }

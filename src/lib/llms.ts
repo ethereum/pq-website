@@ -54,7 +54,7 @@ const RESOURCES = [
   ["Forkcast, summaries and agendas for Ethereum's core dev calls", 'https://forkcast.org'],
 ];
 
-/** The target and the review, from the target collection (the /roadmap/ target band). */
+/** The target and the review, from the target collection (the /plan/ target band). */
 async function targetLines() {
   return (await ordered('target')).map((t) => `- ${t.data.term}: ${t.data.text}`).join('\n');
 }
@@ -138,6 +138,7 @@ ${RESOURCES.map(([l, u]) => `- ${l.split(',')[0]}: ${u}`).join('\n')}
 ## Machine-readable
 
 - Each page listed above with a Markdown link has a Markdown twin, also served at the page's own address to requests that send \`Accept: text/markdown\`.
+- Every brief has its own page, ${SITE}/briefs/<id>/, and Markdown twin, ${SITE}/briefs/<id>.md. The ids are in ${SITE}/api/briefs.json.
 - JSON feeds: ${SITE}/api/briefs.json (every brief and the record), ${SITE}/api/dates.json, ${SITE}/api/events.json, ${SITE}/api/faq.json
 - Calendar of public calls: ${SITE}/events.ics
 

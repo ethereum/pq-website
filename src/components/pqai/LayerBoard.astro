@@ -21,7 +21,7 @@ for (const m of rows) if (!R[m.data.ref]) throw new Error(`moving.json: unknown 
         <p class="board-states"><span class="sr-only">Status: </span>{(m.data.states ?? [{ text: m.data.status ?? R[m.data.ref].status, tone: m.data.tone }]).map((st) => <span class:list={['board-state', `is-${st.tone}`]}>{st.text}</span>)}</p>
         <div>
           <p class="font-body text-body">{m.data.detail}</p>
-          <a href={`/library/#brief-${m.data.ref}`} data-brief={m.data.ref} class="pq-link"><span>{m.data.what}</span></a>
+          <a href={`/briefs/${m.data.ref}/`} data-brief={m.data.ref} class="pq-link"><span>{m.data.what}</span></a>
         </div>
       </li>
     ))}

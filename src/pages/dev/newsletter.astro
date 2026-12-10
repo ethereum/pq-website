@@ -1,0 +1,48 @@
+---
+// Hidden preview of the next update email, as built from this build's data: the HTML inside the
+// listmonk campaign template, and the plain-text version under it. Entries are those of the last 21
+// days, as the first issue would have them (scripts/newsletter/release.ts decides the real ones
+// against the issues already sent). noindex, linked from nowhere, left out of the sitemap
+// (astro.config.mjs), the offline cache and llms.txt.
+import { allUpdates, CATS } from '../../lib/updates';
+import { progress } from '../../lib/progress';
+import { BUILD_TODAY } from '../../lib/pqai';
+import { render, pick, preview, type Entry } from '../../../scripts/newsletter/render.ts';
+import template from '../../../scripts/newsletter/campaign-template.html?raw';
+
+const site = Astro.site!;
+const updatesUrl = new URL('/updates/', site).href;
+const entries: Entry[] = (await allUpdates()).map((r) => ({
+  id: r.id, category: r.cat, kind: CATS[r.cat], future: r.future, date: r.date, when: r.when,
+  title: r.title, text: r.text, url: `${updatesUrl}#${r.id}`, sources: r.src,
+}));
+const picked = pick(entries, { today: BUILD_TODAY, sent: new Set(), lookbackDays: 21 });
+// With nothing in the last 21 days, show the five newest entries so there is something to look at.
+const shown = picked.length ? picked : entries.filter((e) => !e.future).slice(0, 5);
+const r = render({ date: BUILD_TODAY, entries: shown, progress: { url: new URL('/roadmap/', site).href, ...(await progress()) }, updatesUrl });
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="robots" content="noindex" />
+  <title>Update email preview</title>
+  <style>
+    body { margin: 0; padding: 24px; font: 14px/1.5 system-ui, sans-serif; background: #ddd; color: #171717; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 16px; }
+    dt { font-weight: 600; }
+    iframe { display: block; width: 100%; max-width: 760px; height: 1600px; border: 0; background: #fff; }
+    pre { max-width: 760px; white-space: pre-wrap; background: #fff; padding: 16px; }
+  </style>
+</head>
+<body>
+  <dl>
+    <dt>Subject</dt><dd>{r.subject}</dd>
+    <dt>Preheader</dt><dd>{r.preheader}</dd>
+    <dt>Entries</dt><dd>{shown.length}{picked.length ? '' : ' (none in the last 21 days: the five newest shown)'}</dd>
+  </dl>
+  <iframe title="HTML version" srcdoc={preview(template, r)}></iframe>
+  <h2>Plain text</h2>
+  <pre>{r.text}</pre>
+</body>
+</html>

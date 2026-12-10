@@ -3,8 +3,7 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import FaqItem from '../components/FaqItem.astro';
 import FaqCategory from '../components/FaqCategory.astro';
-import ExposureBlock from '../components/ExposureBlock.astro';
-import { faqCategories, faqDisclaimer } from '../data/faq';
+import { faqCategories } from '../data/faq';
 import { ordered } from '../lib/pqai';
 import BriefChip from '../components/pqai/BriefChip.astro';
 import { assertUniqueSlugs, faqSlug } from '../lib/faq-slug';
@@ -40,11 +39,7 @@ const faqPage = {
   <!-- FAQ -->
   <section class="sec" id="faq" data-page="plain">
     <div class="wrap">
- <h2 class="pq-label mb-3 fade-in">Disclaimer</h2>
- <p class="font-body text-small text-text-secondary measure mb-8 fade-in" set:html={faqDisclaimer} />
-      <!-- Every answer in one 68ch column; the exposure figure and its text in the column to the right,
-           in view as you scroll, from 1024px. Below that, it sits after the post-quantum and AI group. -->
-      <div class="mb-2 fade-in"><button type="button" class="pq-btn quiet" data-faq-all aria-expanded="false" aria-controls="faq-list">Expand all</button></div>
+      <!-- Every answer in one 68ch column. -->
       <div class="faq-grid" id="faq-list">
         <div class="faq-a min-w-0">
           <FaqCategory title="Post-quantum and AI" first />
@@ -54,7 +49,6 @@ const faqPage = {
             </FaqItem>
           ))}
         </div>
-        <div class="faq-fig"><ExposureBlock href="/for-you/#holders" /></div>
         <div class="faq-b min-w-0">
           {faqCategories.map((cat) => (
             <>
@@ -70,17 +64,10 @@ const faqPage = {
   </section>
 
   <style>
-    /* One reading column of 68ch for every answer. The figure: after the first group below 1024px;
-       from 1024px in its own column beside all the answers, level with the first question and in
-       view while they scroll. */
-    .faq-grid { display: grid; grid-template-columns: minmax(0, 68ch); column-gap: 48px; }
-    .faq-fig { margin: var(--sp-figure) 0 calc(var(--sp-figure) - 56px); }
-    @media (min-width: 1024px) {
-      .faq-grid { grid-template-columns: minmax(0, 68ch) minmax(0, 1fr); }
-      .faq-a { grid-column: 1; grid-row: 1; }
-      .faq-b { grid-column: 1; grid-row: 2; }
-      .faq-fig { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(var(--head-h) + 32px); margin: 5.5rem 0 0; }
-    }
+    /* One reading column of 68ch for every answer. */
+    .faq-grid { display: grid; grid-template-columns: minmax(0, 68ch); }
+    /* The first group starts close under the page's header. */
+    #faq { padding-top: 48px; }
   </style>
 
 </MissionLayout>

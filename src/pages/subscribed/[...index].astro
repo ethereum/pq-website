@@ -1,0 +1,32 @@
+---
+// Where a form posted without JavaScript lands when the sign-up function accepts it
+// (netlify/edge-functions/subscribe.ts). Readers with JavaScript see the same reply in place. noindex,
+// linked from nowhere, left out of the sitemap (astro.config.mjs). Built only while the form is shown.
+import MissionLayout from '../../layouts/MissionLayout.astro';
+import { NEWSLETTER_ENABLED, NEWSLETTER_DOUBLE_OPTIN } from '../../config/newsletter';
+
+export function getStaticPaths() {
+  return NEWSLETTER_ENABLED ? [{ params: { index: undefined } }] : [];
+}
+---
+
+<MissionLayout title={`${NEWSLETTER_DOUBLE_OPTIN ? 'Check your inbox' : "You're subscribed"} | PQAI27 | pq.ethereum.org`} description="Sign-up for the post-quantum Ethereum updates by email." activeNav="updates" noindex rail={false}>
+  <section class="sec">
+    <div class="wrap">
+      <p class="pq-label mb-4">Updates by email</p>
+      {NEWSLETTER_DOUBLE_OPTIN ? (
+        <>
+          <h1 class="font-serif text-h1 mb-6">Check your inbox</h1>
+          <p class="font-body text-body text-text-secondary measure mb-4">We have sent you an email with a link. Open it to confirm your address, and the next update will reach you. Nothing is sent until you confirm.</p>
+          <p class="font-body text-body text-text-secondary measure mb-10">No email after a few minutes? Look in your spam folder, or sign up again from any page.</p>
+        </>
+      ) : (
+        <>
+          <h1 class="font-serif text-h1 mb-6">You're subscribed</h1>
+          <p class="font-body text-body text-text-secondary measure mb-10">The next weekly update will reach you by email. Each one has a link to unsubscribe.</p>
+        </>
+      )}
+      <a href="/updates/" class="pq-btn">See all updates</a>
+    </div>
+  </section>
+</MissionLayout>

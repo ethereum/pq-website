@@ -15,6 +15,9 @@ interface Props {
   structuredData?: object | object[];
   /** Fields added to the page's WebPage node (the homepage's `about`, the FAQ's questions). */
   webPage?: Record<string, unknown>;
+  /** For pages outside src/lib/seo.ts (the brief pages): the image's alt text and the Markdown twin. */
+  imageAlt?: string;
+  markdown?: string;
 }
 
 const {
@@ -26,13 +29,15 @@ const {
   noindex,
   structuredData,
   webPage,
+  imageAlt,
+  markdown,
 } = Astro.props;
 
 // Indexable pages (src/lib/seo.ts) get their OG image, its alt text, their Markdown twin, a WebPage
 // node and a breadcrumb trail. Other pages (404, drafts) keep the defaults.
 const page: PageId | undefined = noindex ? undefined : pageFromPath(Astro.url.pathname);
 const ogImg = image ?? (page ? ogImage(page) : undefined);
-const ogImgAlt = page && !image ? ogAlt(page) : undefined;
+const ogImgAlt = imageAlt ?? (page && !image ? ogAlt(page) : undefined);
 const autoSchema = page ? [webPageSchema(page, webPage), breadcrumbSchema(page)].filter(Boolean) as object[] : [];
 
 const schemaItems = [
@@ -50,7 +55,7 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <BaseHead title={title} description={description} image={ogImg} imageAlt={ogImgAlt} markdown={page ? markdownPath(page) : undefined} type={type} publishedDate={publishedDate} noindex={noindex} />
+    <BaseHead title={title} description={description} image={ogImg} imageAlt={ogImgAlt} markdown={markdown ?? (page ? markdownPath(page) : undefined)} type={type} publishedDate={publishedDate} noindex={noindex} />
     {graphSchema && <script type="application/ld+json" set:html={graphSchema} />}
     <script is:inline>
       (function() {

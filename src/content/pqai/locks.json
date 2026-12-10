@@ -8,7 +8,7 @@
     "guards": "Every account and transaction signature.",
     "risk": "A large quantum computer running Shor's algorithm could forge signatures from exposed public keys.",
     "replacement": "Programmable authentication, so accounts can adopt PQ signatures and then retire ECDSA authority.",
-    "refs": ["eip8141", "eip8298", "eip8151", "eip7702"]
+    "refs": ["eip8141", "eip7851", "eip8151", "eip7702"]
   },
   {
     "id": "bls",

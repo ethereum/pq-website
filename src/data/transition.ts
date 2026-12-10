@@ -13,27 +13,43 @@ export const OVERVIEW_NOTE = "This page outlines the post-quantum work underway 
 
 export const LAYERS_INTRO = 'Post-quantum work touches every layer of Ethereum. It will land across several upgrades, not in one event.';
 
-/** The three original layers. Fork letters in `roadmap` follow strawmap.org (27 Nov 2026), at the PQ team's request. */
+/** The three layers: the text inside each expandable box on /transition/. Plain and short (10 Dec 2026,
+ *  at the PQ team's request): at most two paragraphs (split on a blank line), a status line, and the
+ *  technical detail (sizes, gas, freeze dates, EIP history, exceptions) in the linked briefs. Fork
+ *  letters in `roadmap` follow strawmap.org (27 Nov 2026), at the PQ team's request. */
 export const LAYERS = {
   execution: {
     label: 'Execution Layer: user accounts',
-    // Reworked on 9 Dec 2026 on feedback from the protocol team: leanSPHINCS as EIP-8141 specifies it.
-    description: 'Frame transactions (EIP-8141, scheduled for Hegotá) let an account set its own validation rules, so it can leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: a stateless hash-based scheme over Keccak-256, with a 32-byte public key, a 7,740-byte signature and a fixed 13,200 gas to verify. A signature travels in a proof frame, so a block-level aggregate proof (EIP-8288) can later stand in for it. Still open: the parameter set, which is not yet frozen and decides the signature size, and how existing accounts retire their ECDSA key. SETSELFDELEGATE (EIP-7851) is the current candidate for that, with EIP-8151 restricting ecRecover.',
+    description: 'Frame transactions let accounts use new signature schemes, including post-quantum signatures. Users can upgrade gradually.\n\nWallets need to retire old keys safely. Apps must also address places where those old signatures would still be accepted.',
+    status: 'Frames is scheduled for Hegotá. The migration proposals are still being tested.',
+    links: [
+      { id: 'eip8141', label: 'Frame transactions (EIP-8141)' },
+      { id: 'eip7851', label: 'Retiring an account’s old key (EIP-7851)' },
+      { id: 'eip8151', label: 'Old signatures in apps (EIP-8151)' },
+    ],
     roadmap: 'Roadmap: leanSPHINCS frames (H*) → leanSPHINCS aggregation (I*) → PQAI L1 (J*)',
   },
   consensus: {
     label: 'Consensus Layer',
-    description: "Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability.",
+    description: 'The plan replaces today’s validator signatures with post-quantum signatures. These larger signatures need new ways to keep the network efficient.\n\nleanVM would combine many signatures into one proof. Another proposal explores launching without it. Stateful validator keys also need safeguards against reusing one-time signatures.',
+    status: 'The consensus design is still under discussion.',
+    links: [
+      { id: 'eip8450', label: 'Registering validator keys (EIP-8450)' },
+      { id: 'leanvm', label: 'leanVM' },
+      { id: 'pqcl8', label: 'Launching without leanVM (PQ-CL #8)' },
+      { id: 'eip8310', label: 'Keeping stateful keys safe (EIP-8310)' },
+    ],
     roadmap: 'Roadmap: leanXMSS registrations (H*) → leanXMSS attestations (I*) → PQAI L1 (J*)',
-    /** Added under the original text, which stays as written. */
-    update: 'PQAI #1 recommends Keccak-256 for the hash-based parts.',
   },
   data: {
     label: 'Data Layer',
-    description: 'Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored.',
+    description: 'Ethereum plans to replace today’s blob commitments with post-quantum alternatives. This would protect how the network checks that blob data is available.',
+    status: 'The design and rollout are still being developed.',
+    links: [
+      { id: 'eip8479', label: 'Post-quantum data availability (EIP-8479)' },
+      { id: 'pqai1', label: 'The hash for these parts (PQAI #1)' },
+    ],
     roadmap: 'Roadmap: leanDA sampling (I*) → PQAI L1 (J*)',
-    /** Added under the original text, which stays as written. */
-    update: 'PQAI #1 recommends Keccak-256 for the hash-based parts.',
   },
 } as const;
 
@@ -66,6 +82,13 @@ export const AFFECTS: Record<string, { id: string; label: string }[]> = {
   ],
 };
 
+/** Planning status, under "Layer by layer": how far to trust the fork placement and the dates, and when it was checked. */
+export const PLANNING = [
+  'Fork placement (Hegotá, I*, J*) follows the EF Protocol strawmap and is provisional. The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2), and the final Hegotá scope is due at ACDE #251 on 17 December. Ethlabs\' pqai27 sets a broader ambition: an Ethereum that is post-quantum, and plausibly post-AI, in 2027.',
+  'PQAI #0 announced a timeline review for January. Work is not waiting on it: devnets are already running.',
+];
+export const STATUS_CHECKED = '10 Dec 2026';
+
 /** The fork path of the one change that has none. */
 export const NO_FORK = 'Continuous, not tied to any fork';
 
@@ -73,8 +96,8 @@ export const NO_FORK = 'Continuous, not tied to any fork';
 export const SIZES = [
   { name: 'ECDSA', detail: 'secp256k1: r, s and v, as in transactions today', bytes: 65, source: 'Ethereum transactions' },
   { name: 'BLS', detail: 'BLS12-381, a compressed G2 point', bytes: 96, source: 'the consensus specifications' },
-  { name: 'leanXMSS', detail: 'Two layers of XMSS, stateful', bytes: 2404, source: 'the leanVM repository benchmarks' },
-  { name: 'leanSPHINCS', detail: 'Stateless, after SPHINCS+ (FIPS 205)', bytes: 7740, source: 'the leanVM repository benchmarks' },
+  { name: 'leanXMSS', detail: 'Hash-based, stateful', bytes: 2404, source: 'the EIP-8450 draft' },
+  { name: 'leanSPHINCS', detail: 'Stateless, after SPHINCS+ (FIPS 205)', bytes: 7740, source: 'the EIP-8141 draft' },
 ] as const;
 /** A size with its thousands separator, and against ECDSA's ("37×"; one decimal below ten). */
 export const bytes = (n: number) => n.toLocaleString('en-US');
