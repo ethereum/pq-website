@@ -69,9 +69,9 @@ async function home() {
   const latest = (await updateRows([...chronology].reverse(), await feedPosts())).filter((r) => !r.future).slice(0, 3);
   const calls = (await upcomingEvents(Infinity)).slice(0, 4);
   return [
-    '# Preparing Ethereum for quantum computing and AI',
+    '# Ethereum will be quantum-proof, AI-proof and future-proof',
     '',
-    '> AI and quantum computing are changing the security assumptions of the digital world, from banks to browsers. Ethereum is upgrading its cryptography and hardening its software to strengthen security against emerging threats.',
+    '> AI and quantum computing are changing the security assumptions of the digital world, from banks to browsers. Ethereum will be ready.',
     '',
     `- Page: ${SITE}/`,
     `- Last updated: ${LAST_UPDATED_DISPLAY}`,
