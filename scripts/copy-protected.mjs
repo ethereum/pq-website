@@ -33,10 +33,16 @@ const ORIGINAL = [
   'Consensus Layer',
   'Data Layer',
   'Protocol layers',
-  // The Execution Layer's text, reworked on 9 Dec 2026 on feedback from the protocol team, updated 10 Dec.
-  'Frame transactions (EIP-8141, scheduled for Hegotá) let an account set its own validation rules, so it can leave ECDSA without a flag day. The EIP-8141 draft has the protocol verify leanSPHINCS natively: a stateless hash-based scheme over Keccak-256, with a 32-byte public key and a 7,740-byte signature. The current Frames draft specifies a proposed native verification charge of 13,200 gas. This charge is only one part of the total transaction cost. A signature travels in a proof frame, so a block-level aggregate proof (EIP-8288) can later stand in for it. Still open: the parameter set, which decides the signature size and was due to be frozen on 11 December, and how existing accounts retire their ECDSA key. SETSELFDELEGATE (EIP-7851) was chosen on 8 December as the candidate for the next devnet; it was declined for Hegotá in September and still needs ratifying. EIP-8151, considered for Hegotá, would restrict the ecRecover precompile for accounts that have disabled their ECDSA key, except for single signatures the account authorizes; contracts that verify ECDSA in their own code are not covered.',
-  "Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability.",
-  'Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored.',
+  // The three layers' text inside the expandable boxes, simplified on 10 Dec 2026 at the PQ team's
+  // request: the paragraphs and status lines, as in src/data/transition.ts.
+  'Frame transactions let accounts use new signature schemes, including post-quantum signatures. Users can upgrade gradually.',
+  'Wallets need to retire old keys safely. Apps must also address places where those old signatures would still be accepted.',
+  'Frames is scheduled for Hegotá. The migration proposals are still being tested.',
+  'The plan replaces today’s validator signatures with post-quantum signatures. These larger signatures need new ways to keep the network efficient.',
+  'leanVM would combine many signatures into one proof. Another proposal explores launching without it. Stateful validator keys also need safeguards against reusing one-time signatures.',
+  'The consensus design is still under discussion.',
+  'Ethereum plans to replace today’s blob commitments with post-quantum alternatives. This would protect how the network checks that blob data is available.',
+  'The design and rollout are still being developed.',
   // The three roadmap notes: fork letters and milestones updated from strawmap.org (27 Nov 2026) at the
   // PQ team's request; the rest of each layer's text is the original.
   'Roadmap: leanSPHINCS frames (H*) → leanSPHINCS aggregation (I*) → PQAI L1 (J*)',

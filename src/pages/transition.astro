@@ -55,7 +55,11 @@ const LANE_NAMES = Object.fromEntries(changes.map((x) => [x.laneLink.href.slice(
 // The forks' names where they have one.
 const FORK_NAMES: Record<string, string> = { 'H*': 'Hegotá' };
 const FIGURE = { ecdsa: 'layer-accounts', bls: 'layer-consensus', kzg: 'layer-data', code: 'layer-code' } as const;
-const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.update, kzg: LAYERS.data.update };
+// Each layer's status line and its supporting links (the briefs that carry the technical detail).
+const STATUS: Record<string, string | undefined> = { ecdsa: LAYERS.execution.status, bls: LAYERS.consensus.status, kzg: LAYERS.data.status };
+const LINKS: Record<string, { href: string; label: string; brief: string }[] | undefined> = Object.fromEntries(
+  Object.entries({ ecdsa: LAYERS.execution, bls: LAYERS.consensus, kzg: LAYERS.data }).map(([k, l]) => [k, l.links.map((x) => ({ href: `/briefs/${x.id}/`, label: x.label, brief: x.id }))]),
+);
 
 // The page follows the homepage: a serif heading opens each section with no label above it, space
 // alone separates the sections (no rules), the sections are in the section bar at every width (no
@@ -123,7 +127,8 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
             term={c.name}
             figure={FIGURE[c.id as keyof typeof FIGURE]}
             description={ORIGINAL[c.id]?.description}
-            update={UPDATE[c.id]}
+            status={STATUS[c.id]}
+            links={LINKS[c.id]}
             facts={[]}
             forks={FORKS}
             steps={c.steps}

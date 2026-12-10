@@ -17,6 +17,10 @@ interface Props {
   figure: FigureName;
   description?: string;
   update?: string;
+  /** A short status line, under the description. */
+  status?: string;
+  /** Supporting links under the status: the briefs that carry the technical detail (opened in the brief dialog). */
+  links?: { href: string; label: string; brief?: string }[];
   facts: { label: string; text: string }[];
   /** The forks, in order, and this layer's step in each (none where it has no step there). */
   forks: string[];
@@ -58,7 +62,7 @@ interface Props {
   icon?: boolean;
   summary?: string;
 }
-const { id, label, term, figure, description, update, facts, forks, steps, noFork, affects, lane, rich = false, inside = false, motion = false, fine = false, paired = false, lean = false, noRoadLabel = false, forkNames = {}, icon: withIcon = false, summary } = Astro.props;
+const { id, label, term, figure, description, update, status, links, facts, forks, steps, noFork, affects, lane, rich = false, inside = false, motion = false, fine = false, paired = false, lean = false, noRoadLabel = false, forkNames = {}, icon: withIcon = false, summary } = Astro.props;
 // The `body` slot, when a page passes one, is everything the open card holds.
 // (A slot that was passed nothing still counts as present, so look at what it renders.)
 const hasBody = Astro.slots.has('body') && (await Astro.slots.render('body')).trim() !== '';
@@ -103,8 +107,15 @@ const ext = !!learn && /^https?:/.test(learn.href);
       <div class="lyr-inner">
         <div class="lyr-first">
           <div class="lyr-text">
-            {description && <p class="font-body text-body" set:html={description} />}
+            {/* The description in up to two paragraphs (split on a blank line), then the status and the briefs. */}
+            {description?.split('\n\n').map((t) => <p class="font-body text-body" set:html={t} />)}
             {update && <p class="font-body text-small text-text-secondary">{update}</p>}
+            {status && <p class="lyr-status font-body text-small"><b>Status:</b> {status}</p>}
+            {links && links.length > 0 && (
+              <ul class="lyr-links list-none font-body text-small" aria-label="More detail">
+                {links.map((l) => <li><a href={l.href} data-brief={l.brief} class="link-draw">{l.label}</a></li>)}
+              </ul>
+            )}
             {/* With `paired`, who it affects sits under the text, beside the drawing. */}
             {paired && description && (
               <div class="lyr-aff">
@@ -401,6 +412,12 @@ const ext = !!learn && /^https?:/.test(learn.href);
      where the two do not fit on one row. Every drawing is at most 240px tall, so a tall one is no
      larger than the rest. A card with no description (.lyr-solo, Code): from 768px its sections sit
      under its facts, in the column beside the drawing. */
+  /* The plain text inside the box: paragraphs apart, the status line, then the supporting links. */
+  .lyr-in .lyr-text > p + p { margin-top: 16px; }
+  .lyr-status { margin-top: 20px; color: var(--text-secondary); }
+  .lyr-status b { color: var(--text); font-weight: 600; }
+  .lyr-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; }
+  .lyr-links a { color: var(--accent); }
   .lyr-pair { display: flex; flex-wrap: wrap; column-gap: 72px; }
   .lyr-pair .lyr-aff ul { column-gap: 24px; }
   .lyr-paired .lyr-live { max-width: none; }
@@ -408,6 +425,9 @@ const ext = !!learn && /^https?:/.test(learn.href);
   @media (max-width: 767px) {
     .lyr-paired .lyr-first > .lyr-text { display: contents; }
     .lyr-paired .lyr-first .lyr-aff { order: 1; margin-top: 0; }
+    /* The text's parts are spaced by the column's own gap here. */
+    .lyr-paired .lyr-first > .lyr-text > :is(p, .lyr-links) { margin-top: 0; }
+    .lyr-paired .lyr-first > .lyr-text > .lyr-links { margin-top: -8px; }
   }
   .lyr-paired .lyr-live :global(.iso-box) { width: min(100%, 340px, var(--fw), calc(240px * var(--ar, 1))); }
   @media (min-width: 768px) {

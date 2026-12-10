@@ -169,9 +169,7 @@ async function transition() {
   }
   out.push('', '## Protocol layers', '', LAYERS_INTRO, '', ...PLANNING.flatMap((t) => [t, '']), `Status checked ${STATUS_CHECKED}.`);
   for (const [name, layer] of [['Execution Layer', LAYERS.execution], ['Consensus Layer', LAYERS.consensus], ['Data Layer', LAYERS.data]] as const) {
-    out.push('', `### ${name}`, '', layer.description, '', layer.roadmap);
-    const update = (layer as { update?: string }).update;
-    if (update) out.push('', `Update: ${update}`);
+    out.push('', `### ${name}`, '', layer.description, '', `Status: ${layer.status}`, '', layer.roadmap, '', `More: ${await briefLinks(layer.links.map((l) => l.id))}`);
   }
   out.push('', '## Where the work stands');
   const STAGES = [['live', 'Live'], ['scope', 'In scope for a fork'], ['draft', 'Draft'], ['proto', 'Early work'], ['declined', 'Declined']] as const;

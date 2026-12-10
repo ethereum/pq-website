@@ -13,29 +13,43 @@ export const OVERVIEW_NOTE = "This page outlines the post-quantum work underway 
 
 export const LAYERS_INTRO = 'Post-quantum work touches every layer of Ethereum. It will land across several upgrades, not in one event.';
 
-/** The three original layers. Fork letters in `roadmap` follow strawmap.org (27 Nov 2026), at the PQ team's request. */
+/** The three layers: the text inside each expandable box on /transition/. Plain and short (10 Dec 2026,
+ *  at the PQ team's request): at most two paragraphs (split on a blank line), a status line, and the
+ *  technical detail (sizes, gas, freeze dates, EIP history, exceptions) in the linked briefs. Fork
+ *  letters in `roadmap` follow strawmap.org (27 Nov 2026), at the PQ team's request. */
 export const LAYERS = {
   execution: {
     label: 'Execution Layer: user accounts',
-    // Reworked on 9 Dec 2026 on feedback from the protocol team: leanSPHINCS as EIP-8141 specifies it.
-    // Updated 10 Dec 2026 on the PQ team's request: draft figures qualified, the 13,200 gas as a native
-    // verification charge only, the candidate status of EIP-7851 and the scope of EIP-8151.
-    description: 'Frame transactions (EIP-8141, scheduled for Hegotá) let an account set its own validation rules, so it can leave ECDSA without a flag day. The EIP-8141 draft has the protocol verify leanSPHINCS natively: a stateless hash-based scheme over Keccak-256, with a 32-byte public key and a 7,740-byte signature. The current Frames draft specifies a proposed native verification charge of 13,200 gas. This charge is only one part of the total transaction cost. A signature travels in a proof frame, so a block-level aggregate proof (EIP-8288) can later stand in for it. Still open: the parameter set, which decides the signature size and was due to be frozen on 11 December, and how existing accounts retire their ECDSA key. SETSELFDELEGATE (EIP-7851) was chosen on 8 December as the candidate for the next devnet; it was declined for Hegotá in September and still needs ratifying. EIP-8151, considered for Hegotá, would restrict the ecRecover precompile for accounts that have disabled their ECDSA key, except for single signatures the account authorizes; contracts that verify ECDSA in their own code are not covered.',
+    description: 'Frame transactions let accounts use new signature schemes, including post-quantum signatures. Users can upgrade gradually.\n\nWallets need to retire old keys safely. Apps must also address places where those old signatures would still be accepted.',
+    status: 'Frames is scheduled for Hegotá. The migration proposals are still being tested.',
+    links: [
+      { id: 'eip8141', label: 'Frame transactions (EIP-8141)' },
+      { id: 'eip7851', label: 'Retiring an account’s old key (EIP-7851)' },
+      { id: 'eip8151', label: 'Old signatures in apps (EIP-8151)' },
+    ],
     roadmap: 'Roadmap: leanSPHINCS frames (H*) → leanSPHINCS aggregation (I*) → PQAI L1 (J*)',
   },
   consensus: {
     label: 'Consensus Layer',
-    description: "Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability.",
+    description: 'The plan replaces today’s validator signatures with post-quantum signatures. These larger signatures need new ways to keep the network efficient.\n\nleanVM would combine many signatures into one proof. Another proposal explores launching without it. Stateful validator keys also need safeguards against reusing one-time signatures.',
+    status: 'The consensus design is still under discussion.',
+    links: [
+      { id: 'eip8450', label: 'Registering validator keys (EIP-8450)' },
+      { id: 'leanvm', label: 'leanVM' },
+      { id: 'pqcl8', label: 'Launching without leanVM (PQ-CL #8)' },
+      { id: 'eip8310', label: 'Keeping stateful keys safe (EIP-8310)' },
+    ],
     roadmap: 'Roadmap: leanXMSS registrations (H*) → leanXMSS attestations (I*) → PQAI L1 (J*)',
-    /** Added under the original text, which stays as written. */
-    update: 'PQAI #1 recommends Keccak-256 for the hash-based parts. leanXMSS is stateful: each one-time leaf of a key may sign only once, so signers must keep their signing state safe (EIP-8310). leanSPHINCS, on the execution layer, is stateless. leanVM aggregation is a scaling approach still under development. FastPath, proposed at PQ-CL #8 on 8 December, would launch without it and have only the largest validators attest; its trade-offs are unresolved, and PQ Gasper remains the default.',
   },
   data: {
     label: 'Data Layer',
-    description: 'Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored.',
+    description: 'Ethereum plans to replace today’s blob commitments with post-quantum alternatives. This would protect how the network checks that blob data is available.',
+    status: 'The design and rollout are still being developed.',
+    links: [
+      { id: 'eip8479', label: 'Post-quantum data availability (EIP-8479)' },
+      { id: 'pqai1', label: 'The hash for these parts (PQAI #1)' },
+    ],
     roadmap: 'Roadmap: leanDA sampling (I*) → PQAI L1 (J*)',
-    /** Added under the original text, which stays as written. */
-    update: 'PQAI #1 recommends Keccak-256 for the hash-based parts.',
   },
 } as const;
 
