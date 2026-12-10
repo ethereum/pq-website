@@ -14,11 +14,11 @@ export const SHOW_COUNTDOWN = false;
 export type NavItem = { id: string; label: string; desc: string; href: string; icon: IconName; external?: boolean };
 export type NavGroup = { id: 'main' | 'resources' | 'more'; label: string; items: NavItem[] };
 
-/** The top bar's three links, after the logo (which is Home) and before Resources and the "What to do" button. */
+/** The top bar's first three links, after the logo (which is Home) and before Resources, the FAQ and the "What to do" button. */
 export const NAV_LINKS: NavItem[] = [
   { id: 'roadmap', label: 'The plan', desc: 'The 2027 target and what has to be done', href: '/plan/', icon: 'roadmap' },
-  { id: 'updates', label: 'Updates', desc: 'Announcements and the record of decisions', href: '/updates/', icon: 'list' },
-  { id: 'transition', label: 'Transition', desc: 'Why the cryptography has to change, layer by layer', href: '/transition/', icon: 'locked' },
+  { id: 'updates', label: 'Updates', desc: 'Announcements and decisions', href: '/updates/', icon: 'list' },
+  { id: 'transition', label: 'Transition', desc: 'Why the cryptography has to change', href: '/transition/', icon: 'locked' },
 ];
 
 /** Resources: one page (/resources/) in the top bar. Its three fuller pages are in the footer. */
@@ -29,9 +29,12 @@ export const RESOURCES_MENU: NavItem[] = [
   { id: 'videos', label: 'Videos', desc: 'Talks, working calls and workshop recordings', href: '/videos/', icon: 'video' },
 ];
 
-/** Pages kept out of the top bar: in the footer's sitemap and the llms files only. */
+/** The FAQ: the top bar's last link, after Resources. In the footer it stays under "More". */
+export const FAQ_PAGE: NavItem = { id: 'faq', label: 'FAQ', desc: 'Answers on quantum and AI risk', href: '/faq/', icon: 'help' };
+
+/** Pages kept out of the top bar (all but the FAQ): the footer's sitemap and the llms files. */
 const NAV_MORE: NavItem[] = [
-  { id: 'faq', label: 'FAQ', desc: 'Plain answers on quantum risk and AI-era security', href: '/faq/', icon: 'help' },
+  FAQ_PAGE,
   { id: 'glossary', label: 'Glossary', desc: 'The terms behind the transition, in plain sentences', href: '/glossary/', icon: 'book' },
   ...(EXPLAINERS_ENABLED ? [{ id: 'learn', label: 'Explainers', desc: 'How each piece works, with interactive figures', href: '/learn/', icon: 'cube' as const }] : []),
   { id: 'strawmap', label: 'EF Protocol Roadmap', desc: 'The full Ethereum roadmap at strawmap.org', href: 'https://strawmap.org', external: true, icon: 'map' },
