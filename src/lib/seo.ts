@@ -61,7 +61,7 @@ export const PAGES: Record<PageId, PageMeta> = {
     name: 'What to do',
     card: { title: 'Is your ETH quantum safe?', line: 'Nothing to do today. What changes for holders, developers and stakers.' },
     title: 'Is your ETH quantum safe? What to do now',
-    description: "Holding ETH? There's nothing to do today. What Ethereum's quantum resistance work means for holders, developers, node operators, stakers and custodians.",
+    description: "Holding ETH? For most holders, there's nothing to do today. What Ethereum's quantum resistance work means for holders, developers, node operators, stakers and custodians.",
   },
   roadmap: {
     path: '/roadmap/',
