@@ -1,0 +1,153 @@
+---
+// Sign-up for the update emails: one bold line on what is sent, an email field and a button. It
+// posts to /api/subscribe on this site (netlify/edge-functions/subscribe.ts), which puts the address
+// on the list in listmonk, so the reader stays here and the reply is shown under the field.
+// Two guards against bots run in the page: `nonce` is a trap (hidden, it must stay empty), and a
+// small proof of work is fetched and solved in the background once the reader focuses the form. The
+// form needs JavaScript for that; without it, the function answers with a plain-text note.
+// On success the button's label blurs out and a check blurs in in its place, for DONE_MS, then the
+// label returns; the reply under the field says the same in words.
+// Nothing is rendered until NEWSLETTER_LIST_UUID is set.
+import { NEWSLETTER_ENABLED, NEWSLETTER_DOUBLE_OPTIN } from '../../config/newsletter';
+import { icon } from '../../lib/icons';
+
+interface Props {
+  /** Unique per page: the field's id is built from it. */
+  id: string;
+  class?: string;
+  /** In a page's closing banner (.cta-banner): the line is the banner's serif heading with a line of text under it,
+   *  everything is centred, and the field and the button are taller (48px). */
+  banner?: boolean;
+}
+const { id, class: cls, banner = false } = Astro.props;
+const done = NEWSLETTER_DOUBLE_OPTIN
+  ? 'Check your inbox: open the link we sent to confirm your address.'
+  : "You're in. Weekly updates are on their way.";
+---
+{NEWSLETTER_ENABLED && (
+  <form class:list={['nl', banner && 'nl-banner', cls]} method="post" action="/api/subscribe" data-nl data-nl-done={done}>
+    {banner
+      ? <><h2 id={`nl-${id}-h`} class="nl-head font-serif text-h2">Get the latest every week</h2><p class="nl-sub font-body text-body">Read what's changed and where the plan stands.</p></>
+      : <p class="nl-lede font-body text-small">Get the latest every week</p>}
+    <div class="nl-row">
+      <input id={`nl-${id}`} class="nl-email font-body text-small" type="email" name="email" aria-label="Email address" required autocomplete="email" placeholder="you@example.org" />
+      <button type="submit" class:list={['pq-btn accent nl-btn', banner && 'lg']}><span class="nl-btn-label">Subscribe</span><span class="nl-btn-ok" aria-hidden="true" set:html={icon('checkmark-outline', { size: 24 })} /></button>
+    </div>
+    <input class="nl-nonce" type="text" name="nonce" value="" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <p class="nl-status font-body text-small" role="status" aria-live="polite" data-nl-status hidden></p>
+    <p class="nl-fine font-body">{NEWSLETTER_DOUBLE_OPTIN ? 'Confirm by email, and unsubscribe' : 'Unsubscribe'} at any time. No tracking pixels.</p>
+  </form>
+)}
+
+<script>
+  // The proof of work (see netlify/lib/subscribe.ts): find n so that SHA-256(salt + n) is the
+  // challenge. Fetched and started the first time the reader focuses the form, so it is usually done
+  // by the time they press Subscribe. A challenge lasts 10 minutes; an older one is replaced.
+  type Challenge = { salt: string; challenge: string; maxnumber: number; signature: string };
+  const TTL_MS = 9 * 60_000;
+  const MIN_MS = 2_200; // the server refuses a solution sent within 2 s of the challenge
+  const DONE_MS = 4_000; // how long the button shows its check after a sign-up
+
+  async function solve(c: Challenge) {
+    const enc = new TextEncoder();
+    const target = c.challenge;
+    for (let n = 0; n <= c.maxnumber; n++) {
+      const buf = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(c.salt + n)));
+      let hex = '';
+      for (const b of buf) hex += b.toString(16).padStart(2, '0');
+      if (hex === target) return btoa(JSON.stringify({ salt: c.salt, number: n, challenge: c.challenge, signature: c.signature }));
+    }
+    throw new Error('unsolved');
+  }
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-nl]')) {
+    const status = form.querySelector<HTMLElement>('[data-nl-status]');
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    let work: { at: number; pow: Promise<string> } | null = null;
+    const start = () => {
+      if (work && Date.now() - work.at < TTL_MS) return work;
+      const at = Date.now();
+      const pow = fetch(form.action, { headers: { accept: 'application/json' } })
+        .then((r) => (r.ok ? (r.json() as Promise<Challenge>) : Promise.reject(new Error(String(r.status)))))
+        .then(solve);
+      pow.catch(() => { work = null; });
+      return (work = { at, pow });
+    };
+    form.addEventListener('focusin', () => void start(), { once: true });
+
+    /** The button shows its check, then its label again. */
+    let doneTimer: number | undefined;
+    const celebrate = () => {
+      if (!button) return;
+      button.dataset.done = '';
+      window.clearTimeout(doneTimer);
+      doneTimer = window.setTimeout(() => delete button.dataset.done, DONE_MS);
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!status || !button) return;
+      const show = (text: string, ok: boolean) => {
+        status.textContent = text;
+        status.dataset.ok = String(ok);
+        status.hidden = false;
+      };
+      button.disabled = true;
+      try {
+        const { at, pow } = start();
+        const solution = await pow;
+        const wait = at + MIN_MS - Date.now();
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+        const body = new FormData(form);
+        body.set('pow', solution);
+        const res = await fetch(form.action, { method: 'POST', body, headers: { accept: 'application/json' } });
+        const reply = (await res.json()) as { ok: boolean; message: string };
+        work = null; // a challenge is used once
+        if (reply.ok) {
+          show(form.dataset.nlDone ?? '', true);
+          celebrate();
+          form.reset();
+        } else show(reply.message, false);
+      } catch {
+        show("Sign-up isn't working right now. Try again later.", false);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .nl { display: grid; gap: 8px; max-width: 480px; }
+  .nl p { margin: 0; max-width: none; }
+  .nl-lede { font-weight: 700; color: var(--text-secondary); }
+  /* The field and the button side by side; below 480px the button takes its own row. */
+  .nl-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .nl-email { flex: 1 1 220px; min-width: 0; height: 40px; padding: 0 12px; background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 0; }
+  .nl-email::placeholder { color: var(--text-secondary); }
+  /* In focus, by pointer or keyboard: the field's own border in the accent, and no ring around it. */
+  .nl-email:focus { outline: none; border-color: var(--accent); }
+  .nl-btn { position: relative; height: 40px; justify-content: center; }
+  /* After a sign-up: the label blurs and shrinks away and the check blurs in over it, then back. The
+     label keeps its place, so the button keeps its width. */
+  .nl-btn-label, .nl-btn-ok { transition: opacity 200ms ease-out, filter 200ms ease-out, transform 200ms ease-out; }
+  .nl-btn-ok { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; filter: blur(6px); transform: scale(0.6); }
+  .nl-btn[data-done] .nl-btn-label { opacity: 0; filter: blur(6px); transform: scale(0.9); }
+  .nl-btn[data-done] .nl-btn-ok { opacity: 1; filter: blur(0); transform: scale(1); }
+  @media (prefers-reduced-motion: reduce) { .nl-btn-label, .nl-btn-ok { transition: none; } }
+  @media (max-width: 479px) { .nl-email, .nl-btn { height: 44px; flex-basis: 100%; } }
+  .nl-status { color: var(--text); }
+  .nl-status[data-ok='true'] { color: var(--live); }
+  /* An error is the "Acting now" status's red. */
+  .nl-status[data-ok='false'] { color: var(--urg-act); }
+  .nl-fine { font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+  /* In a closing banner: centred, the heading over a wider and taller field and button (48px). */
+  .nl-banner { max-width: 560px; margin-inline: auto; justify-items: center; text-align: center; gap: 12px; }
+  .nl-banner .nl-head { margin: 0; text-wrap: balance; }
+  .nl-banner .nl-sub { margin-bottom: 20px; color: var(--text-secondary); text-wrap: balance; }
+  .nl-banner .nl-row { width: 100%; margin-top: 0; }
+  .nl-banner :is(.nl-email, .nl-btn) { height: 48px; }
+  .nl-banner .nl-email { padding: 0 16px; font-size: var(--fs-body); }
+  /* listmonk's bot trap: out of sight and out of the tab order. */
+  .nl-nonce { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+</style>

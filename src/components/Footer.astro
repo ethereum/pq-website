@@ -1,8 +1,9 @@
 ---
-// Footer: on the left the name and one line on the mission; on the right the sitemap (every page, in three columns; names only). Under a rule, when the
+// Footer: on the left the name, one line on the mission and the sign-up for the update emails; on the right the sitemap (every page, in three columns; names only). Under a rule, when the
 // site was last updated. The footer is filled with the page's background color (no dot pattern),
 // with a picture of a night sky behind it and no rule above it: the rule the layouts put before it is hidden.
 import { NAV_GROUPS, LAST_UPDATED_DISPLAY, SHOW_COUNTDOWN, titleCase } from '../config/site';
+import Subscribe from './pqai/Subscribe.astro';
 
 ---
 
@@ -14,6 +15,8 @@ import { NAV_GROUPS, LAST_UPDATED_DISPLAY, SHOW_COUNTDOWN, titleCase } from '../
     <div class="foot-brand">
       <a href="/" class="font-serif text-h3 no-underline text-text whitespace-nowrap">PQAI<span style="color: var(--accent)">27</span></a>
       <p class="font-body text-small text-text-secondary mt-4 max-md:mt-3">Futureproofing Ethereum for the post-quantum and post-AI era.</p>
+      <!-- Sign-up for the update emails, once the list exists (src/config/newsletter.ts). -->
+      <Subscribe id="foot" class="mt-8 max-md:mt-6" />
     </div>
     <nav aria-label="Sitemap" class="foot-cols">
       {NAV_GROUPS.map((g) => (

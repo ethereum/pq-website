@@ -8,25 +8,16 @@
 // The cards are in order and say nothing about how far apart things are.
 // Below 1024px the bar stands upright down the left edge, a row to a card, with "Today" a row of
 // its own after the first.
-import { ordered } from '../../lib/pqai';
+import { progress } from '../../lib/progress';
 
-/** The latest thing done: where the bar starts. As on the homepage's bar (HomeProgress, RECENT). */
-const NOW = { when: 'Dec 2026', label: 'Three PQ devnets launched', tags: ['pq-devnet-1', 'hegota-devnet-0', 'Daisugi'] };
-/** Expected after the next milestone, before the target. As on the homepage's bar (HomeProgress, AHEAD). */
-const AHEAD = [{ when: 'Q1 2027', label: 'Hegotá on Mainnet: opt-in PQ accounts, frame transactions' }];
-
-const dates = await ordered('dates');
-const review = dates.find((d) => d.id === 'date-5')?.data.hero;
-const target = dates.find((d) => d.data.state === 'Target')?.data.hero;
-if (!review || !target) throw new Error('dates.json: the plan hero needs the timeline review (date-5) and the Target, each with a `hero` field');
-/** What the target is, in words. As on the homepage's bar (HomeProgress, TARGET_LABEL). */
-const TARGET_LABEL = 'Post-quantum execution on Mainnet, consensus ready';
+// The steps, in order (src/lib/progress.ts; the update emails show the same).
+const { done: NOW, next: review, ahead: AHEAD, target } = await progress();
 ---
 <div class="pp fade-in">
   <div class="pp-track" aria-hidden="true"><div class="pp-fill"></div></div>
   <ol class="pp-list list-none">
     <li class="pp-item pp-done">
-      <div class="pp-card"><span class="pq-label">{NOW.when}</span><span class="pp-name">{NOW.label}</span><span class="pp-tags">{NOW.tags.map((t) => <span>{t}</span>)}</span></div>
+      <div class="pp-card"><span class="pq-label">{NOW.when}</span><span class="pp-name">{NOW.label}</span><span class="pp-tags">{(NOW.tags ?? []).map((t) => <span>{t}</span>)}</span></div>
     </li>
     <li class="pp-now pq-label">Today</li>
     <li class="pp-item">
@@ -36,7 +27,7 @@ const TARGET_LABEL = 'Post-quantum execution on Mainnet, consensus ready';
       <li class="pp-item"><div class="pp-card"><span class="pq-label">{d.when}</span><span class="pp-name">{d.label}</span></div></li>
     ))}
     <li class="pp-item pp-target">
-      <div class="pp-card"><span class="pq-label">Target: {target.when}</span><span class="pp-name">{TARGET_LABEL}</span></div>
+      <div class="pp-card"><span class="pq-label">Target: {target.when}</span><span class="pp-name">{target.label}</span></div>
     </li>
   </ol>
 </div>
