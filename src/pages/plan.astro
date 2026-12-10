@@ -15,7 +15,7 @@ import DevnetTable from '../components/pqai/DevnetTable.astro';
 // "The path to a post-quantum L1" (the strawmap's post-quantum line) takes the place the gate graph had.
 const sections = [
   { id: 'path', label: 'The path' },
-  { id: 'debate', label: 'Open debates' },
+  { id: 'debate', label: 'Proposals' },
 ];
 ---
 
@@ -51,8 +51,8 @@ const sections = [
   <section class="sec" id="debate" aria-labelledby="h-debate">
     <div class="wrap">
       <div class="sp-head fade-in">
-        <h2 id="h-debate" class="font-serif text-h2 text-balance mb-6">Open debates</h2>
-        <p class="font-body text-body measure">Everyone agrees on the goal. The debate is about order and risk. Six published views, oldest first.</p>
+        <h2 id="h-debate" class="font-serif text-h2 text-balance mb-6">Proposals</h2>
+        <p class="font-body text-body measure">Everyone agrees on the goal. The discussion is about order and risk.</p>
       </div>
       <Positions />
       <Settle title="What would settle parts of it" />

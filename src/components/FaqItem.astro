@@ -25,8 +25,14 @@ const paragraphs = answer.split(/\n{2,}/);
   </h4>
   <div class="faq-answer" id={`${id}-panel`} role="region" aria-labelledby={`${id}-btn`}>
     <div class="faq-answer-in">
- <div class="pb-7 font-body text-small text-text-secondary measure">{paragraphs.map((t) => <p set:html={t} />)}</div>
+ <div class="pb-7 font-body text-small text-text-secondary faq-prose">{paragraphs.map((t) => <p set:html={t} />)}</div>
       {Astro.slots.has('default') && <div class="-mt-3 pb-7 flex flex-wrap gap-3"><slot /></div>}
     </div>
   </div>
 </div>
+
+<style>
+  /* The answer's lines: about 70 characters. Figtree's "0" (the ch unit) is wider than its average
+     letter, so 52ch holds about 70; the site's 68ch measure holds about 90. */
+  .faq-prose, .faq-prose p { max-width: 52ch; }
+</style>
