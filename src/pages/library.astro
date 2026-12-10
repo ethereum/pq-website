@@ -39,7 +39,10 @@ const sections = [
   <!-- BRIEFS: the searchable index -->
   <section class="sec" id="index" aria-labelledby="h-index">
     <div class="wrap">
-      <h2 id="h-index" class="font-serif text-h2 text-balance sp-head fade-in">{briefs.length} briefs</h2>
+      <div class="sp-head fade-in">
+        <h2 id="h-index" class="font-serif text-h2 text-balance mb-6">Briefs ({briefs.length})</h2>
+        <p class="font-body text-body measure">Short, dated notes on one decision, position or checkpoint, each with its sources.</p>
+      </div>
       <div class="fade-in"><ResourceIndex /></div>
       <EndNote class="not-italic">Your saved briefs stay in this browser only. The site sends them nowhere, and clearing site data removes them.</EndNote>
     </div>

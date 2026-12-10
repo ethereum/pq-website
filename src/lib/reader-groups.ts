@@ -12,9 +12,9 @@ export const GROUPS = [
 ] as const;
 
 export const URGENCY = {
-  act: { label: 'Act now', note: 'work you can start today' },
-  prepare: { label: 'Prepare', note: 'plan before a fork is scheduled' },
-  watch: { label: 'Follow', note: 'nothing to do yet' },
+  act: { label: 'Acting now', note: 'work you can start today' },
+  prepare: { label: 'Preparing', note: 'plan before a fork is scheduled' },
+  watch: { label: 'Following', note: 'nothing to do yet' },
 } as const;
 export type Urgency = keyof typeof URGENCY;
 /** Most urgent first. */
@@ -23,7 +23,7 @@ export const URGENCIES = Object.keys(URGENCY) as Urgency[];
 /** The most urgent label among a group's roles. */
 export const mostUrgent = (us: Urgency[]): Urgency => URGENCIES.find((u) => us.includes(u)) ?? 'watch';
 
-/** The status mark: solid (act now), half (prepare), outline (watch). */
+/** The status mark: solid (acting now), half (preparing), outline (following). */
 export const urgencyMark = (u: Urgency) =>
   `<svg class="urg-mark" viewBox="0 0 10 10" aria-hidden="true" focusable="false">${
     u === 'act'

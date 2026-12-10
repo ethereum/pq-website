@@ -16,7 +16,6 @@
     "@astrojs/sitemap": "^3.7.1",
     "@astrojs/tailwind": "^6.0.2",
     "@carbon/icons": "^11.92.0",
-    "@resvg/resvg-js": "^2.6.2",
     "astro": "^5.18.1",
     "katex": "^0.16.47",
     "rehype-katex": "^7.0.1",

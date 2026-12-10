@@ -1,6 +1,5 @@
-// The data behind the site, as JSON: the brief index's export (the "Export JSON" button on /library/
-// and /api/briefs.json) and the feeds under /api/ (src/pages/api/[feed].json.ts). Dated snapshots,
-// built with the site; nothing here is live.
+// The data behind the site, as JSON: the feeds under /api/ (src/pages/api/[feed].json.ts), linked
+// from llms.txt. Dated snapshots, built with the site; nothing here is live.
 import { faqCategories } from '../data/faq';
 import { LAST_UPDATED } from '../config/site';
 import { ordered, pqai, BUILD_NOW } from './pqai';
@@ -8,13 +7,14 @@ import { timeState } from './event-time';
 import { faqSlug } from './faq-slug';
 import { plain } from './page-md';
 import { SITE } from './seo';
+import { upcomingEvents, pastEvents, type EventRow } from './event-lists';
 
-/** The brief index's export: briefs, claim types, the record, the gates and the recheck log. */
+/** Every brief, with the claim types, the record, the gates and the recheck log. */
 export async function briefsExport() {
   const { resources, claims, chronology, gates, research } = await pqai();
   const log = await ordered('log');
   return {
-    publication: 'Mission PQAI, pq.ethereum.org',
+    publication: 'PQAI27, pq.ethereum.org',
     last_updated: LAST_UPDATED,
     checked: research.checked,
     note: 'Dated snapshot, not a live monitor. Fork-stage and document status are separate fields.',
@@ -56,7 +56,7 @@ const timed = (d: { when: string; state: string; start?: string; outcome?: { lab
 };
 
 const envelope = (name: string, page: string, data: Record<string, unknown>) => ({
-  publication: 'Mission PQAI, pq.ethereum.org',
+  publication: 'PQAI27, pq.ethereum.org',
   feed: `${SITE}/api/${name}.json`,
   page: `${SITE}${page}`,
   built_at: new Date(BUILD_NOW).toISOString(),
@@ -76,28 +76,22 @@ export const FEEDS = {
       dates: dates.map((d) => ({ ...timed(d.data), claim: d.data.claim, text: d.data.text, ref: d.data.ref, ...(d.data.outcome ? { outcome: d.data.outcome } : {}) })),
     });
   },
-  gates: async () => {
-    const { gates, ends } = await pqai();
-    return envelope('gates', '/roadmap/', {
-      note: 'Editorial synthesis from the cited sources, not an official activation sequence.',
-      gates: gates.map((g) => ({ id: g.id, ...g.data, url: `${SITE}/roadmap/#gate-${g.id}` })),
-      ends: ends.map((e) => ({ id: e.id, ...e.data })),
-    });
-  },
   events: async () => {
-    const events = await ordered('events');
+    // As /events/ lists them (src/lib/event-lists.ts), with every call still to come, not just the next month's.
+    const row = (e: EventRow) => ({ id: e.id, title: e.data.title, ...timed(e.data), text: e.data.text, url: e.data.url, ...(e.data.forkcast ? { forkcast: e.data.forkcast } : {}), ...(e.data.ref ? { ref: e.data.ref } : {}), ...(e.data.outcome ? { outcome: e.data.outcome } : {}) });
     return envelope('events', '/events/', {
       calendar: `${SITE}/events.ics`,
-      events: events.map((e) => ({ id: e.id, title: e.data.title, ...timed(e.data), text: e.data.text, url: e.data.url, ...(e.data.forkcast ? { forkcast: e.data.forkcast } : {}), ref: e.data.ref, ...(e.data.outcome ? { outcome: e.data.outcome } : {}) })),
+      upcoming: (await upcomingEvents(Infinity)).map(row),
+      past: (await pastEvents()).map(row),
     });
   },
   faq: async () => {
     const pq = await ordered('faq');
-    const q = (question: string, answer: string, group: string, refs: string[] = []) => ({ group, question, answer: plain(answer), url: `${SITE}/faq/#q-${faqSlug(question)}`, ...(refs.length ? { refs } : {}) });
+    const q = (question: string, answer: string, group: string, refs: string[] = [], was?: string) => ({ group, question, answer: plain(answer), url: `${SITE}/faq/#q-${faqSlug(was ?? question)}`, ...(refs.length ? { refs } : {}) });
     return envelope('faq', '/faq/', {
       questions: [
-        ...pq.map((x) => q(x.data.question, x.data.answer, 'Post-quantum and AI', x.data.refs)),
-        ...faqCategories.flatMap((c) => c.questions.map((x) => q(x.question, x.answer, c.title))),
+        ...pq.map((x) => q(x.data.question, x.data.answer, 'Post-quantum and AI', x.data.refs, x.data.was)),
+        ...faqCategories.flatMap((c) => c.questions.map((x) => q(x.question, x.answer, c.title, [], x.was))),
       ],
     });
   },

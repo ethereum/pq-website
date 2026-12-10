@@ -4,9 +4,9 @@ export const resources = [
   { label: 'leanVM', href: 'https://github.com/leanEthereum/leanVM', description: 'The minimal zkVM for aggregating post-quantum signatures.' },
   { label: 'Hash-Based Multi-Signatures for Post-Quantum Ethereum (paper)', href: 'https://eprint.iacr.org/2025/055.pdf', description: 'eprint.iacr.org/2025/055.pdf' },
   { label: 'Securing Elliptic Curve Cryptocurrencies Against Quantum (Google × EF)', href: 'https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf', description: 'quantumai.google' },
-  { label: 'PQ-CL Breakout', href: 'https://youtube.com/playlist?list=PLQhQJmWcNH2k', description: 'YouTube playlist' },
-  { label: 'PQ transaction signatures', href: 'https://youtube.com/playlist?list=PLJqWcTqh_zKEOum3uR0odkH59fmGUYuZB', description: 'YouTube playlist' },
-  { label: 'PQ interop', href: 'https://youtube.com/playlist?list=PLJqWcTqh_zKF_Q9HNXBLW_AtktsjToTIu', description: 'YouTube playlist' },
+  { label: 'Post-quantum consensus calls', href: 'https://youtube.com/playlist?list=PLQhQJmWcNH2k', description: 'YouTube playlist' },
+  { label: 'Post-quantum transaction signatures', href: 'https://youtube.com/playlist?list=PLJqWcTqh_zKEOum3uR0odkH59fmGUYuZB', description: 'YouTube playlist' },
+  { label: 'Post-quantum interoperability', href: 'https://youtube.com/playlist?list=PLJqWcTqh_zKF_Q9HNXBLW_AtktsjToTIu', description: 'YouTube playlist' },
   { label: 'lean Ethereum', href: 'https://youtube.com/playlist?list=PLJqWcTqh_zKGGuO_q1dgYLsfUoX1sNhWM', description: 'YouTube playlist' },
   { label: 'EF Protocol L1 roadmap', href: 'https://strawmap.org', description: 'strawmap.org' },
   { label: 'Forkcast', href: 'https://forkcast.org', description: "Summaries and agendas for Ethereum's core dev calls." },
@@ -30,12 +30,12 @@ export const resourceCards = () =>
 /** The playlists as cards: those in the list above, then the Cambridge workshop recordings. Each
  *  shows the thumbnail of its first video (public/thumbs/, 640 x 360, saved from YouTube). */
 const THUMB: Record<string, string> = {
-  'PQ transaction signatures': '/thumbs/pq-transaction-signatures.jpg',
-  'PQ-CL Breakout': '/thumbs/pq-cl-breakout.jpg',
-  'PQ interop': '/thumbs/pq-interop.jpg',
+  'Post-quantum transaction signatures': '/thumbs/pq-transaction-signatures.jpg',
+  'Post-quantum consensus calls': '/thumbs/pq-cl-breakout.jpg',
+  'Post-quantum interoperability': '/thumbs/pq-interop.jpg',
   'lean Ethereum': '/thumbs/lean-ethereum.jpg',
-  'Cambridge workshop recordings': '/thumbs/cambridge-workshop.jpg',
+  'Cambridge workshop': '/thumbs/cambridge-workshop.jpg',
 };
 export const playlistCards = () =>
-  [...resources.filter((r) => r.description === 'YouTube playlist'), { label: 'Cambridge workshop recordings', href: RECORDINGS_URL }]
+  [...resources.filter((r) => r.description === 'YouTube playlist'), { label: 'Cambridge workshop', href: RECORDINGS_URL }]
     .map((r) => ({ title: r.label, meta: 'YouTube', href: r.href, image: THUMB[r.label] }));
