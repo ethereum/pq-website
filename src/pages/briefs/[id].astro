@@ -76,6 +76,7 @@ const go = icon('arrow-right', { size: 16, class: 'bd-go' });
   description={describe(d.summary)}
   markdown={`/briefs/${id}.md`}
   structuredData={schema}
+  noindex={d.kind === 'Media'}
   activeNav="library"
   rail={false}
 >
