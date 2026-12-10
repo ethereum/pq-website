@@ -10,5 +10,17 @@
     "date": "2026-11-24",
     "url": "https://blog.ethereum.org/2026/11/24/pqai-1",
     "summary": "We recommend Keccak-256 as the hash function for Ethereum's hash-based cryptography."
+  },
+  {
+    "title": "A security warning about the BN254 curve",
+    "date": "2026-12-06",
+    "url": "https://blog.ethereum.org/2026/12/06/bn254-security-warning",
+    "summary": "The Ethereum Foundation warns that systems relying on BN254 should treat the curve as insecure against classical attackers. The warning says Ethereum's base layer and ordinary wallets are unaffected."
+  },
+  {
+    "title": "PQAI #2: Cryptographic War Mode",
+    "date": "2026-12-08",
+    "url": "https://blog.ethereum.org/2026/12/08/pqai-2",
+    "summary": "The Ethereum Foundation favors a Hegotá release on Mainnet in Q1 2027 and is exploring ways to secure the consensus layer against quantum attacks in the same quarter."
   }
 ]

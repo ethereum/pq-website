@@ -225,7 +225,7 @@
     "claim": "target",
     "title": "PQAI #0: a target",
     "key": "PQAI #0",
-    "text": "December 2028 put forward as a target. PQAI #0 on the EF blog reports that Justin Drake put forward the target at Devcon, and that a timeline review is planned for January. The target is now H1 2027.",
+    "text": "PQAI #0 reports that Justin Drake proposed December 2028 at Devcon and that a timeline review is planned for January 2027.",
     "refs": [
       "pqai0"
     ]
@@ -338,12 +338,19 @@
     "date": "2026-12-10",
     "label": "10 Dec 2026",
     "claim": "decision",
-    "title": "FOCIL leaves Hegotá; key registration is scheduled",
-    "text": "All Core Devs Consensus (ACDC) call #193 declines fork-choice enforced inclusion lists (FOCIL) for Hegotá, and schedules validator post-quantum key registration (EIP-8483) and EIP-8365, which stops new BLS withdrawal credentials.",
+    "title": "Hegotá drops FOCIL and schedules key registration",
+    "text": "All Core Devs Consensus (ACDC) #193 declines fork-choice enforced inclusion lists (FOCIL) for Hegotá and schedules post-quantum key registration (EIP-8483) and a stop to new validators with BLS withdrawal credentials (EIP-8365). The call agrees in principle to limit attester slashings alongside Glamsterdam, with a cap still to be set.",
     "refs": [
       "eip7805",
       "eip8483",
       "eip8365"
+    ],
+    "calls": [
+      {
+        "label": "ACDC #193",
+        "forkcast": "https://forkcast.org/calls/acdc/193/",
+        "agenda": "https://github.com/ethereum/pm/issues/2322"
+      }
     ]
   },
   {
@@ -359,6 +366,13 @@
     "refs": [
       "acde250"
     ],
-    "start": "2026-12-17T14:00:00Z"
+    "start": "2026-12-17T14:00:00Z",
+    "calls": [
+      {
+        "label": "ACDE #251",
+        "forkcast": "https://forkcast.org/calls/acde/",
+        "agenda": "https://github.com/ethereum/pm/issues/2336"
+      }
+    ]
   }
 ]

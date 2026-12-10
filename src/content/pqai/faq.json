@@ -26,7 +26,7 @@
     "id": "target-date",
     "order": 3,
     "question": "Is there a target date?",
-    "answer": "The target is H1 2027. At Devcon, Justin Drake put forward December 2028, and the new target is earlier. A timeline review is planned for January 2027. PQAI #0, on the EF blog, reports the Devcon target and the review.\n\nEarlier, the EF Protocol priorities of 7 September 2026 set December 2029 for quantum resistance across execution, consensus and data. No fork on the roadmap has a date.",
+    "answer": "The PQAI site uses H1 2027 as its planning target. The Ethereum Foundation favors Hegotá on Mainnet in Q1 2027. PQAI #0 reports that Justin Drake proposed December 2028 at Devcon and that a timeline review is planned for January 2027.\n\nEarlier, the EF Protocol priorities of 7 September 2026 set December 2029 for quantum resistance across execution, consensus and data. No fork on the roadmap has a date.",
     "refs": [
       "pqai0",
       "priorities"

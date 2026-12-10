@@ -96,9 +96,9 @@ export const NO_FORK = 'Continuous, not tied to any fork';
 export const SIZES = [
   { name: 'ECDSA', detail: 'secp256k1: r, s and v, as in transactions today', bytes: 65, source: 'Ethereum transactions' },
   { name: 'BLS', detail: 'BLS12-381, a compressed G2 point', bytes: 96, source: 'the consensus specifications' },
-  // leanXMSS: the proof-of-possession signature in EIP-8483 (Bytes1894). TODO(verify): that the
-  // attestation signature in the consensus specs uses the same parameter set and size.
-  { name: 'leanXMSS', detail: 'Hash-based, stateful', bytes: 1894, source: 'the EIP-8483 draft' },
+  // leanXMSS: the proof-of-possession signature in EIP-8483 (Bytes1894). EIP-8530 leaves the
+  // attestation signature size unspecified.
+  { name: 'leanXMSS', detail: 'Hash-based registration proof', bytes: 1894, source: 'the EIP-8483 draft' },
   // leanSPHINCS: the published parameters in github.com/ethereum/lean-sphincs (December 2026).
   { name: 'leanSPHINCS', detail: 'Stateless, after SPHINCS+ (FIPS 205)', bytes: 5646, source: 'the leanSPHINCS repository' },
 ] as const;

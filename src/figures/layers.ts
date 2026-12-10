@@ -82,8 +82,8 @@ export const layerAccountsAlt: Figure = {
 };
 
 // Consensus: vote tiles on the floor, and a press that turns many votes into one slab. The tiles grow
-// from BLS (96 bytes) to post-quantum signatures (1,894 bytes, the leanXMSS signature in EIP-8483;
-// TODO(verify): the attestation signature size in the consensus specs), then flow into the press row by row,
+// from BLS (96 bytes) to post-quantum signatures (illustrated with the leanXMSS registration proof size
+// from EIP-8483), then flow into the press row by row,
 // and one small dense slab, the proof, comes out the other side.
 const COLS = 3, ROWS = 4, PITCH = 1.1;
 const cells = Array.from({ length: COLS * ROWS }, (_, i) => ({ id: i, x: (i % COLS) * PITCH, y: Math.floor(i / COLS) * PITCH }));
@@ -99,10 +99,10 @@ export const layerConsensus: Figure = {
   readout: {},
   focus: 'b0',
   title: 'Consensus: votes grow, then go through the press',
-  desc: 'Twelve vote tiles lie on the floor, each a validator signature, with a press beside them. At first each tile is a Boneh–Lynn–Shacham (BLS) signature of 96 bytes. Then each grows into a post-quantum leanXMSS signature of 1,894 bytes, the size in the EIP-8483 draft (the tiles are not to scale). The tiles flow into the press row by row, and one small, dense slab comes out. It is one leanVM proof that stands for all of them; this aggregation is still under development.',
+  desc: 'Twelve vote tiles lie on the floor, each a validator signature, with a press beside them. At first each tile is a Boneh–Lynn–Shacham (BLS) signature of 96 bytes. Then each grows to illustrate a post-quantum leanXMSS signature. For scale, the EIP-8483 draft uses a 1,894-byte signature to prove possession of the registered key. The tiles flow into the press row by row, and one small, dense slab comes out. It is one leanVM proof that stands for all of them; this aggregation is still under development.',
   parts: [
     ...cells.map((c): Part => ({ id: `s${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.12), label: 'A vote: a BLS signature, 96 bytes' })),
-    ...cells.map((c): Part => ({ id: `b${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.7), label: 'A vote: a leanXMSS signature, 1,894 bytes in the EIP-8483 draft' })),
+    ...cells.map((c): Part => ({ id: `b${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.7), label: 'A post-quantum vote at the illustrative scale of an EIP-8483 registration signature' })),
     { id: 'press', faces: P.frame, label: 'Aggregation: a leanVM proof' },
     { id: 'head', faces: P.head },
     { id: 'proof', faces: box(OUTX - 1.2, PY + PD / 2 - 0.6, 0, 1.2, 1.2, 0.5), label: 'One proof for all the votes' },
@@ -110,13 +110,13 @@ export const layerConsensus: Figure = {
   rest: { label: '96 bytes each: BLS votes today', hide: [...bigIds, 'proof'], lit: [smallIds[0]] },
   play: [
     { label: '96 bytes each: BLS votes today', hide: [...bigIds, 'proof'], lit: [smallIds[0]], ms: 450 },
-    { label: '1,894 bytes each: leanXMSS votes, per the EIP-8483 draft', hide: [...smallIds, 'proof'], lit: [bigIds[0]], ms: 600 },
+    { label: 'leanXMSS size example: 1,894 bytes in EIP-8483', hide: [...smallIds, 'proof'], lit: [bigIds[0]], ms: 600 },
     { label: 'leanVM aggregates the votes', move: gather, hide: [...smallIds, ...bigIds, 'proof'], stagger: true, ms: 600 },
     { label: 'One proof stands for all of them', move: { ...gather, head: [0, 0, -0.5], proof: [0, 0, 0] }, hide: [...smallIds, ...bigIds], lit: ['proof'], ms: 500 },
   ],
   stages: [
     { label: '96 bytes each', state: 0 },
-    { label: '1,894 bytes each', state: 1 },
+    { label: 'leanXMSS size example', state: 1 },
     { label: 'One proof', state: 3 },
   ],
 };

@@ -47,3 +47,15 @@ current text, the suggested text and the reason.
 - **Current:** "the verifier accepts with probability at most $2^{-125}$, however the prover cheats" (part1.mdx, line 33) and "The result is 125 bits of security in the random-oracle model ... Against a quantum attacker with oracle access, the usual square-root loss gives about 62 bits." (part2.mdx, line 298)
 - **Suggested:** "leanVM's formal analysis proves a classical soundness bound with Keccak-f modeled as an ideal permutation. Quantum soundness is not yet established: a 9 December 2026 analysis proves about 58 bits in a simplified two-oracle model, and about 62 bits is a ceiling, not a proof." In part 1, say the 2^-125 is the budget per challenge, with grinding.
 - **Reason:** Content audit, 9 Dec 2026: leanVM's formal/LIMITATIONS.md says "Classical adversaries only, no quantum security" and that the bounds are proved "with an ideal random permutation". Sources: https://github.com/leanEthereum/leanVM/blob/main/formal/LIMITATIONS.md, https://ethresear.ch/t/post-quantum-soundness-of-leanvm-a-58-bit-bound-in-a-two-oracle-qrom-and-what-is-still-open/26382
+
+## /faq/, transition date (src/data/faq.ts)
+
+- **Current:** “No single fixed date. The target is H1 2027.”
+- **Suggested:** “The PQAI site uses H1 2027 as its planning target. The Ethereum Foundation favors Hegotá on Mainnet in Q1 2027. Hegotá has no activation date.”
+- **Reason:** Attribute targets to their sources. PQAI #0 reports the earlier Devcon proposal and a January timeline review. PQAI #2 gives the EF's Q1 preference for Hegotá.
+
+## /learn/leanvm/ (src/content/explainers/_leanvm/part2.mdx), explainer draft
+
+- **Current:** The comparison table uses the 1,894-byte leanXMSS signature from EIP-8483.
+- **Suggested:** Call it a registration proof-of-possession signature. Keep the attestation size and verification call count open until an attestation spec gives those figures.
+- **Reason:** Attribute the measured value to the right operation. EIP-8483 and the Heze specification use the new 144-bit single-tree set for registration. Draft EIP-8530 does not give an attestation size.

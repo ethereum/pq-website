@@ -87,12 +87,12 @@ AI tools find implementation flaws faster every year, for attackers and defender
 
 ${await targetLines()}
 
-No fork has a date. Source: PQAI #0 on the EF blog (https://blog.ethereum.org/2026/11/23/pqai-0).
+PQAI #2 explains the EF's Hegotá target (https://blog.ethereum.org/2026/12/08/pqai-2). PQAI #0 reports the planned timeline review (https://blog.ethereum.org/2026/11/23/pqai-0).
 
 ## Key projects
 
 - **leanVM**: The minimal zkVM for aggregating post-quantum signatures, for consensus (leanXMSS) and execution (leanSPHINCS)
-- **EthLib**: a formally verified Lean 4 version of Ethereum's consensus, execution and cryptographic primitives, converted from the consensus-specs and execution-specs with the help of AI. The specifications, written and hardened by protocol experts, are the source, and getting the consensus-specs production-ready is the bottleneck. Passes the consensus-specs and execution-specs test suites. Replaces leanSpec, which is no longer used
+- **EthLib**: a formally verified Lean 4 version of Ethereum's consensus, execution and cryptographic primitives, converted from the consensus-specs and execution-specs with the help of AI. The specifications, written and hardened by protocol experts, are the source, and getting the consensus-specs production-ready is the bottleneck. Passes the consensus-specs and execution-specs test suites. The archived leanSpec repository is a historical reference
 - **EIP-8530 (PQ Gasper)**: replaces BLS with XMSS in the consensus layer, aggregated in STARK proofs (leanVM); validators that have not registered through EIP-8483 are exited at the fork
 - **PQ Orbit** (first presented as FastPath): proposed path to post-quantum consensus without leanVM: 7K validators with the largest balances and 1K uniformly sampled validators attest each epoch (numbers not final)
 - **EIP-8051**: ML-DSA (Dilithium) precompile for execution layer
@@ -107,7 +107,7 @@ ${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).jo
 ## Protocol layers
 
 ### Execution Layer
-Frame transactions (EIP-8141, scheduled for Hegotá) let accounts set their own validation rules and leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: stateless, hash-based over Keccak-256, carried in proof frames so they can later be aggregated (EIP-8288). The published leanSPHINCS parameters (github.com/ethereum/lean-sphincs) give a 36-byte public key and a 5,646-byte signature; the scheme is under audit. The route for retiring existing ECDSA keys is still open.
+Frame transactions (EIP-8141, scheduled for Hegotá) let accounts set their own validation rules and leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: stateless, hash-based over Keccak-256, carried in proof frames. EIP-8288 separately proposes a frame mode for aggregation. The published leanSPHINCS parameters (github.com/ethereum/lean-sphincs) give a 36-byte public key and a 5,646-byte signature; the scheme is under audit. The route for retiring existing ECDSA keys is still open.
 
 ### Consensus Layer
 Replacing BLS with hash-based signatures (leanXMSS). SNARK-based aggregation via leanVM to restore scalability lost without BLS native aggregation.
