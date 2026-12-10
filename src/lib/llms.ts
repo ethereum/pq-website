@@ -119,7 +119,7 @@ No fork has a date. Source: PQAI #0 on the EF blog (https://blog.ethereum.org/20
 
 ## Roadmap milestones
 
-Post-quantum milestones on strawmap.org, updated 20 Nov 2026:
+Post-quantum milestones on strawmap.org, updated 27 Nov 2026:
 
 ${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).join('\n')}
 
@@ -224,7 +224,7 @@ The EF Protocol Architecture team maintains a living roadmap reflecting rough di
 
 ${await forkTable()}
 
-Post-quantum milestones as shown on strawmap.org, updated 20 Nov 2026.
+Post-quantum milestones as shown on strawmap.org, updated 27 Nov 2026.
 
 The roadmap reflects rough consensus within EF Architecture and is subject to change. Final protocol direction is determined through Ethereum's open governance processes (e.g., All Core Devs). Full roadmap: https://strawmap.org
 

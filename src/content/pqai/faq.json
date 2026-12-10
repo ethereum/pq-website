@@ -36,7 +36,7 @@
     "id": "hegota",
     "order": 4,
     "question": "What has actually been decided for Hegotá?",
-    "answer": "As of 9 December 2026, Frame transactions are scheduled for Hegotá. Fork-choice enforced inclusion lists (FOCIL) are on their way out: their champions withdrew them as the headliner on 3 December and every execution-layer client backed removing them, with the formal decision due at the consensus call on 10 December. Final scope is due on 17 December. Validator post-quantum (PQ) key registration, Ethereum Improvement Proposal (EIP) 8483, is proposed, not scheduled. It is for validators, not user wallets. The consensus design is still open. The Hegotá meta-EIP lags the call records and still lists FOCIL as scheduled."
+    "answer": "As of 9 December 2026, Frame transactions are scheduled for Hegotá. Fork-choice enforced inclusion lists (FOCIL) are on their way out: their champions withdrew them as the headliner on 3 December and every execution-layer client backed removing them, with the formal decision due at the consensus call on 10 December. Final scope is due on 17 December. Validator post-quantum (PQ) key registration, Ethereum Improvement Proposal (EIP) 8483, is proposed, not scheduled. It is for validators and builders, not user wallets. The consensus design is still open. The Hegotá meta-EIP lags the call records and still lists FOCIL as scheduled."
   },
   {
     "id": "account-safe",

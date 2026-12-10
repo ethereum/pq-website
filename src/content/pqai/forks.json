@@ -3,21 +3,21 @@
     "id": "fork-0",
     "order": 0,
     "fork": "H*",
-    "milestone": "PQ key registry",
-    "layer": "Consensus"
+    "milestone": "leanXMSS registrations, leanSPHINCS frames, leanVM proofs (offchain)",
+    "layer": "Execution + consensus"
   },
   {
     "id": "fork-1",
     "order": 1,
     "fork": "I*",
-    "milestone": "leanVM PQ proofs, leanSPHINCS PQ transactions",
-    "layer": "Execution + cross-layer"
+    "milestone": "leanXMSS attestations, leanDA sampling, leanSPHINCS aggregation",
+    "layer": "All layers"
   },
   {
     "id": "fork-2",
     "order": 2,
     "fork": "J*",
-    "milestone": "leanXMSS PQ attestations, leanDA PQ sampling, hash-based PQ L1",
+    "milestone": "PQAI L1",
     "layer": "All layers"
   }
 ]
