@@ -63,7 +63,7 @@ const webSiteSchema = {
   "name": SITE_NAME,
   "alternateName": "PQAI27",
   "url": SITE_URL,
-  "description": "The Ethereum Foundation's work to make Ethereum quantum resistant and secure in the age of AI.",
+  "description": "The Ethereum Foundation's work to make Ethereum quantum resistant and more resilient in the age of AI.",
   "inLanguage": "en",
   "publisher": { "@id": `${SITE_URL}/#organization` },
 };
@@ -90,18 +90,17 @@ const webSiteSchema = {
     })();
   </script>
 
-  <!-- HERO: one screen tall from 1024px. The text on the left: the headline ("Ethereum will be"
-       on one line and, under it, a word that changes, in the accent, before "-proof": quantum, AI,
-       future, over and over) and two lines of copy. The padlock drawing on the right, out to the
+  <!-- HERO: one screen tall from 1024px. The text on the left: the headline (preparation, not a
+       promise: the FAQ's "post-AI" is a resilience ambition, not a guarantee) and two lines of copy. The padlock drawing on the right, out to the
        wrap's right edge, in line with the nav's button. Under both, across the width, the progress
        bar. Below 1024px the drawing comes first, then the text, then the bar. The drawing's stars
        run on down behind the calls. -->
   <section class="hero wrap" id="start">
     <div class="hero-head" data-hero-world data-hero-world-to="#calls">
       <div class="hero-copy">
-        <h1 class="hero-title font-serif" aria-label="Ethereum will be quantum-proof, AI-proof and future-proof."><span aria-hidden="true"><span class="hero-w" style="--i:0">Ethereum</span> <span class="hero-w" style="--i:1">will</span> <span class="hero-w" style="--i:2">be</span><br /><span class="hero-w hero-swap" style="--i:3" data-hero-swap><span class="hero-slot"><span class="hero-word is-on">quantum</span><span class="hero-word">AI</span><span class="hero-word">future</span></span><span class="hero-proof">-proof</span></span></span></h1>
+        <h1 class="hero-title font-serif" aria-label="Preparing Ethereum for quantum computing and AI."><span aria-hidden="true"><span class="hero-w" style="--i:0">Preparing</span> <span class="hero-w" style="--i:1">Ethereum</span> <span class="hero-w" style="--i:2">for</span> <span class="hero-w" style="--i:3">quantum</span> <span class="hero-w" style="--i:4">computing</span> <span class="hero-w" style="--i:5">and</span> <span class="hero-w" style="--i:6">AI.</span></span></h1>
         <div class="hero-sub">
-          <p class="hero-lead hero-l font-body">AI and quantum computing are changing the security <br class="hero-br" />assumptions of the digital world, from banks to browsers.<br /><strong>Ethereum will be ready.</strong></p>
+          <p class="hero-lead hero-l font-body">AI and quantum computing are changing the security <br class="hero-br" />assumptions of the digital world, from banks to browsers.<br /><strong>Ethereum is upgrading its cryptography and hardening its software <br class="hero-br" />to strengthen security against emerging threats.</strong></p>
           <div class="cta-row">
             <a href="/roadmap/" class="pq-btn lg">The plan</a>
             <a href="/updates/" class="pq-btn lg">Updates</a>
@@ -233,197 +232,6 @@ const webSiteSchema = {
     </div>
   </section>
 
-  <script>
-    // The headline's changing word: quantum, AI, future, and round again, each on screen for HOLD.
-    // A word changes through hash bits, a letter at a time. The old word blurs away into cells on
-    // a small grid, in its own shape. A band of hashed bits (cells flickering on and off, in the
-    // accent) then stops at each letter of the new word in turn, and leaves that letter's shape
-    // behind it in the purples; the moment a letter's cells have landed, its type
-    // sharpens over them. Where the old word is longer than the new, its letters past the new
-    // word's end break up first, the last first. "-proof" answers the letters: it closes up as
-    // the old word's last letter breaks up, or is pushed out as the band reaches the first new
-    // letter that needs the room. WASH_AT after a change begins, the new word fades from the
-    // purples to the text's color. Not run under reduced motion ("quantum-proof" stays), and it waits while the tab
-    // is hidden.
-    const swap = document.querySelector<HTMLElement>('[data-hero-swap]');
-    const slot = swap?.querySelector<HTMLElement>('.hero-slot');
-    const proof = swap?.querySelector<HTMLElement>('.hero-proof');
-    const bits = document.createElement('canvas');
-    const bctx = bits.getContext('2d');
-    if (swap && slot && proof && bctx && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const words = [...slot.querySelectorAll<HTMLElement>('.hero-word')];
-      const HOLD = 2500; // ms a word is on screen
-      const FIRST = 1300; // ms: the headline's own entrance
-      const WASH_AT = 1000; // ms after a change begins
-      // The times of a change, in ms: the band reaches the first letter after AT0 and each next
-      // one STEP later, and stays on a cell for twice HALF; the old word's letters past the new
-      // word's end break up OUT apart; the band's edge is ragged by RAG; a letter's cells are gone
-      // within FADE of its type taking over. SPEED: how much faster than that each change runs,
-      // by the word it goes to (quantum, AI, future). To AI is the quickest: seven letters go and
-      // only two arrive.
-      const BASE = { AT0: 120, STEP: 70, HALF: 90, OUT: 45, RAG: 50, FADE: 160 };
-      const SPEED = [1.2, 1.5, 1.2];
-      // LINGER: ms more that the hashed bits past the new word's end stay, by the word the change
-      // goes to. AI is two letters, and without it the bits are gone before they are seen.
-      const LINGER = [0, 280, 0];
-      const pace = (to: number) => Object.fromEntries(Object.entries(BASE).map(([k, ms]) => [k, ms / SPEED[to]])) as typeof BASE;
-
-      // Each word's letters, each in a box of its own (.hero-ch): the first word's are in place,
-      // and wash after the headline's entrance.
-      swap.dataset.live = '';
-      const letters = words.map((w, n) => {
-        const out = [...(w.textContent ?? '')].map((c) => {
-          const e = document.createElement('span');
-          e.className = n === 0 ? 'hero-ch is-in' : 'hero-ch'; e.textContent = c;
-          if (n === 0) e.style.setProperty('--wd', `${FIRST + WASH_AT}ms`);
-          return e;
-        });
-        w.replaceChildren(...out);
-        return out;
-      });
-      bits.className = 'hero-bits'; bits.setAttribute('aria-hidden', 'true'); slot.append(bits);
-
-      let i = 0, timer = 0;
-      // In ems of the headline, so they hold at every size: each word's width, and where each of
-      // its letters ends.
-      let widths: number[] = [], ends: number[][] = [];
-      // Each word as cells (its letters drawn where they are on the page and read off on a grid
-      // of `pitch` px), and the canvas they are drawn on: as wide as the longest word.
-      let masks: Uint8Array[] = [], cols = 0, rows = 0, pitch = 4, cw = 0, ch = 0, dpr = 1;
-      const frac = (a: number, b: number, c: number) => { let h = Math.imul(a * 7919 + b * 104729 + c * 1299709 + 13, 2654435761); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 8) / 16777216; };
-      const measure = () => {
-        const fs = parseFloat(getComputedStyle(slot).fontSize) || 1;
-        const sr = slot.getBoundingClientRect();
-        if (!sr.width) return;
-        widths = words.map((w) => w.getBoundingClientRect().width / fs);
-        slot.style.setProperty('--w', `${widths[i]}em`);
-        ends = words.map((w, n) => {
-          const left = w.getBoundingClientRect().left;
-          return letters[n].map((e) => {
-            const r = e.getBoundingClientRect();
-            // For the word's colors, seen through each letter: the word's width, and where the letter starts in it.
-            e.style.setProperty('--ww', `${widths[n]}em`); e.style.setProperty('--l', `${(r.left - left) / fs}em`);
-            return (r.right - left) / fs;
-          });
-        });
-        pitch = Math.max(3, Math.round(fs / 17));
-        cw = Math.ceil(Math.max(...widths) * fs) + pitch; ch = Math.ceil(sr.height + fs * 0.25);
-        cols = Math.ceil(cw / pitch); rows = Math.ceil(ch / pitch);
-        const off = document.createElement('canvas'); off.width = cw; off.height = ch;
-        const o = off.getContext('2d', { willReadFrequently: true });
-        if (!o) return;
-        const cs = getComputedStyle(words[0]);
-        o.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; o.textBaseline = 'alphabetic'; o.fillStyle = '#000';
-        masks = words.map((w, n) => {
-          o.clearRect(0, 0, cw, ch);
-          // The baseline: the foot of an empty inline box put on the word's line.
-          const probe = document.createElement('span'); probe.style.cssText = 'display:inline-block;width:0;height:0';
-          w.append(probe); const base = probe.getBoundingClientRect().bottom - sr.top; probe.remove();
-          for (const e of letters[n]) o.fillText(e.textContent ?? '', e.getBoundingClientRect().left - sr.left, base);
-          const d = o.getImageData(0, 0, cw, ch).data, m = new Uint8Array(cols * rows);
-          for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-            const px = Math.min(cw - 1, Math.round(x * pitch + pitch / 2)), py = Math.min(ch - 1, Math.round(y * pitch + pitch / 2));
-            m[y * cols + x] = +(d[(py * cw + px) * 4 + 3] > 110);
-          }
-          return m;
-        });
-        dpr = Math.min(2, window.devicePixelRatio || 1);
-        bits.width = Math.round(cw * dpr); bits.height = Math.round(ch * dpr);
-        bits.style.width = `${cw}px`; bits.style.height = `${ch}px`;
-      };
-
-      // The cells of one change. A column of cells belongs to the letter of the new word it is
-      // under; a column past the new word's end, to the old word's letter there. A cell shows the
-      // old word (in the text's color) until the band reaches it, a hashed bit (in the accent)
-      // while the band is on it, and the new word (in the purples) after.
-      const letterAt = (of: number[], em: number) => of.findIndex((x) => x > em);
-      const through = (from: number, to: number, T: typeof BASE, linger: number) => {
-        const old = letters[from], next = letters[to];
-        const land = (e: HTMLElement) => { e.classList.remove('is-gone'); e.classList.add('is-in'); };
-        if (!masks.length) { next.forEach(land); return; }
-        const A = masks[from], B = masks[to], t0 = performance.now();
-        const st = getComputedStyle(swap), v = (n: string, d: string) => st.getPropertyValue(n).trim() || d;
-        const fs = parseFloat(st.fontSize) || 1;
-        const tones = bctx.createLinearGradient(0, 0, widths[to] * fs, 0);
-        tones.addColorStop(0, v('--purple-300', '#E5B0F3')); tones.addColorStop(0.55, v('--accent', '#D587EA')); tones.addColorStop(1, v('--purple-500', '#BE51DA'));
-        const fills = [v('--text', '#e8e4dc'), v('--accent', '#D587EA'), tones] as const;
-        const size = pitch * 0.72;
-        // Each column: its letter in the new word (-1 past its end) and when the band reaches it.
-        const own: number[] = [], when: number[] = [];
-        for (let x = 0; x < cols; x++) {
-          const em = (x * pitch + pitch / 2) / fs, k = letterAt(ends[to], em);
-          own.push(k);
-          if (k >= 0) when.push(T.AT0 + k * T.STEP);
-          else { const o = letterAt(ends[from], em); when.push((old.length - 1 - (o < 0 ? old.length - 1 : o)) * T.OUT); }
-        }
-        const shown: number[] = next.map(() => -1);
-        const last = Math.max(T.AT0 + (next.length - 1) * T.STEP, (old.length - 1) * T.OUT) + T.HALF + T.RAG / 2 + T.FADE + linger;
-        bits.classList.add('is-on');
-        const frame = (now: number) => {
-          const t = now - t0, beat = Math.floor(now / 70);
-          next.forEach((e, k) => { if (shown[k] < 0 && t >= T.AT0 + k * T.STEP + T.HALF + T.RAG / 2) { shown[k] = t; land(e); } });
-          bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          bctx.clearRect(0, 0, cw, ch);
-          // Bits that linger stop at "-proof" as it closes up: it sweeps them away.
-          const edge = linger ? proof.getBoundingClientRect().left - slot.getBoundingClientRect().left : Infinity;
-          for (let pass = 0; pass < 3; pass++) {
-            bctx.fillStyle = fills[pass];
-            for (let x = 0; x < cols; x++) {
-              const k = own[x];
-              bctx.globalAlpha = k >= 0 && shown[k] >= 0 ? Math.max(0, 1 - (t - shown[k]) / T.FADE) : 1;
-              if (bctx.globalAlpha <= 0 || (k < 0 && x * pitch + size > edge)) continue;
-              for (let y = 0; y < rows; y++) {
-                const c = y * cols + x;
-                const at = when[x] + T.RAG * (frac(x, y, 7) - 0.5);
-                // Past the new word's end the bits thin out over the linger, each cell at its own time.
-                const stay = k < 0 ? linger * (0.4 + 0.6 * frac(x, y, 5)) : 0;
-                const state = t < at - T.HALF ? 0 : t < at + T.HALF + stay ? 1 : 2;
-                if (state !== pass) continue;
-                const on = state === 0 ? A[c] : state === 2 ? B[c] : +((A[c] || B[c] || frac(x, y, 3) < 0.15) && frac(x, y, 11 + beat) < 0.5);
-                if (on) bctx.fillRect(x * pitch, y * pitch, size, size);
-              }
-            }
-          }
-          bctx.globalAlpha = 1;
-          if (t < last) { requestAnimationFrame(frame); return; }
-          bctx.clearRect(0, 0, cw, ch);
-          bits.classList.remove('is-on');
-        };
-        requestAnimationFrame(frame);
-      };
-
-      const go = () => {
-        const to = (i + 1) % words.length, T = pace(to), q = SPEED[to];
-        const old = letters[i], next = letters[to];
-        const delta = widths[i] - widths[to]; // how far "-proof" has to come: left if above 0, right if below
-        for (const e of old) e.classList.replace('is-in', 'is-gone');
-        // The wash starts WASH_AT after the change began, on every letter at once, however long ago each landed.
-        next.forEach((e, k) => e.style.setProperty('--wd', `${Math.max(0, WASH_AT - (T.AT0 + k * T.STEP + T.HALF + T.RAG / 2))}ms`));
-        words[i].classList.remove('is-on'); words[to].classList.add('is-on');
-        through(i, to, T, LINGER[to]);
-        slot.style.setProperty('--w', `${widths[to]}em`);
-        // "-proof": closing up, it goes as the old word's last letter breaks up; making room, as
-        // the band reaches the first new letter that passes the old word's end.
-        const first = Math.max(0, ends[to]?.findIndex((x) => x > widths[i] + 0.02) ?? 0);
-        const timing = delta > 0
-          ? { delay: 40 / q, duration: (old.length - 1) * T.OUT + 380 / q, easing: 'cubic-bezier(0.4, 0, 0.15, 1)' }
-          : { delay: Math.max(0, T.AT0 + first * T.STEP - 20), duration: (next.length - 1 - first) * T.STEP + T.HALF + 300 / q, easing: 'cubic-bezier(0.25, 0.7, 0.2, 1)' };
-        proof.animate([{ transform: `translateX(${delta}em)` }, { transform: 'none' }], { ...timing, fill: 'backwards' });
-        // Where the headline is centred, the line's new width moves its left edge by half the
-        // difference at once: the whole line starts from where it was and travels with "-proof",
-        // so the word's left edge and "-proof" each go half the way, towards or away from the middle.
-        if (getComputedStyle(swap).textAlign === 'center') swap.animate([{ transform: `translateX(${-delta / 2}em)` }, { transform: 'none' }], { ...timing, fill: 'backwards' });
-        i = to;
-        timer = window.setTimeout(go, HOLD);
-      };
-      const start = (wait: number) => { clearTimeout(timer); timer = window.setTimeout(go, wait); };
-      measure();
-      document.fonts?.ready.then(measure);
-      addEventListener('resize', measure);
-      document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else start(HOLD); });
-      start(FIRST + HOLD);
-    }
-  </script>
 
   <style is:global>
     /* The homepage only: a tighter section space than the long pages, 96px at most, above and below
@@ -488,50 +296,10 @@ const webSiteSchema = {
     .hero-art :global(.hl-box) { transform: scale(1.1); }
     /* On a phone it is shown 25% larger than its box. */
     @media (max-width: 639px) { .hero-art :global(.hl-box) { transform: scale(1.25); } }
-    /* The headline's second line: the word that changes, then "-proof". The words share one
-       place (a grid cell), as wide as the word that is on (--w, in ems, set by the script; until
-       it runs, as wide as the longest, "quantum", which is the first). The place is cut off at
-       its top and open to the right. "-proof" is moved by the script. */
-    .hero-w.hero-swap { display: inline-flex; align-items: baseline; white-space: nowrap; }
-    .hero-slot { position: relative; display: inline-grid; justify-items: start; width: var(--w, auto); clip-path: inset(0 -6em -0.3em -0.2em); }
-    /* With no script, or under reduced motion: the first word, whole, in the purples (cut to its
-       letters; the padding makes room for the descenders in the cut), and the others unseen. */
-    .hero-word {
-      grid-area: 1 / 1; white-space: nowrap; opacity: 0;
-      padding-bottom: 0.22em; margin-bottom: -0.22em; color: transparent;
-      background: linear-gradient(115deg, var(--purple-300), var(--accent) 55%, var(--purple-500)) 0 0 / 100% 100% no-repeat;
-      -webkit-background-clip: text; background-clip: text;
-    }
-    .hero-word.is-on { opacity: 1; }
-    /* With the script (data-live): a word only holds its letters, each in a box of its own
-       (.hero-ch). A letter's color is two layers cut to its shape. Under: the word's purples (the
-       progress bar's, light to strong), one gradient across the whole word (--ww wide, set back
-       by where the letter starts, --l; both in ems from the script). Over: the text's color, as
-       strong as --wash says (0, clear, to 1). A letter arrives with it clear: the purples show.
-       After --wd it fades up, evenly, over the whole word: the word turns to the text's color.
-       A letter is clear and deeply blurred until its cells have landed; then (.is-in) it sharpens
-       over them at once. When its word leaves (.is-gone) it blurs away in the text's color. */
-    .hero-swap[data-live] .hero-word { opacity: 1; background: none; padding-bottom: 0; margin-bottom: 0; }
-    .hero-slot :global(.hero-ch) {
-      display: inline-block; opacity: 0; filter: blur(12px); transition: opacity 0.2s ease-in, filter 0.2s ease-in;
-      padding-bottom: 0.22em; margin-bottom: -0.22em; color: transparent;
-      --wash: 0; background: linear-gradient(color-mix(in srgb, var(--text) calc(var(--wash) * 100%), transparent) 0 0), linear-gradient(115deg, var(--purple-300), var(--accent) 55%, var(--purple-500)) calc(var(--l, 0em) * -1) 0 / var(--ww, 1em) 100% no-repeat;
-      -webkit-background-clip: text; background-clip: text;
-    }
-    .hero-slot :global(.hero-ch.is-in) { opacity: 1; filter: none; transition: opacity 0.16s ease-out, filter 0.4s cubic-bezier(0.3, 0.6, 0.3, 1); animation: hero-wash 0.5s ease-in-out var(--wd, 1s) forwards; }
-    .hero-slot :global(.hero-ch.is-gone) { --wash: 1; }
-    @property --wash { syntax: '<number>'; inherits: false; initial-value: 0; }
-    @keyframes hero-wash { to { --wash: 1; } }
-    /* The cells: a canvas the script puts in the words' place. They come out of a blur as the old
-       word blurs away, and are gone, letter by letter, as the type takes over. */
-    .hero-slot :global(.hero-bits) { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; filter: blur(14px); transition: opacity 0.22s ease-in, filter 0.22s ease-in; }
-    .hero-slot :global(.hero-bits.is-on) { opacity: 1; filter: none; transition: none; animation: hero-bits-in 0.28s ease-out backwards; }
-    @keyframes hero-bits-in { from { opacity: 0; filter: blur(14px); } }
-    .hero-proof { display: inline-block; will-change: transform; }
     /* The progress bar, under the text and the drawing, over the drawing's stars. */
     .hero-progress { position: relative; z-index: 2; min-width: 0; }
     /* The headline comes in a word at a time: each word rises half its height out of a blur and
-       sharpens, over 0.6s, 62.5ms after the word before it: the twelfth and last is in place at 1.3s. */
+       sharpens, over 0.6s, 62.5ms after the word before it: the seventh and last is in place at 1s. */
     .hero-w { display: inline-block; animation: hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 62.5ms); }
     @keyframes hero-rise { from { opacity: 0; transform: translateY(0.5em); filter: blur(6px); } }
     @media (prefers-reduced-motion: reduce) { .hero-w { animation: none; } }
