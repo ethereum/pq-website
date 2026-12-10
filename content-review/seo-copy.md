@@ -45,3 +45,20 @@ carries the words people search for.
   computing break bitcoin" 250 at KD 0). An answer needs a sourced statement of Bitcoin's current
   proposals (BIP-360 and others), which the site does not have. Worth a brief and an FAQ entry if the PQ
   team wants to make the comparison.
+
+## Outcome (10 Dec 2026)
+
+Reviewed on this branch after merging `main`. The page at /roadmap/ is now /plan/ (/roadmap/ redirects
+to it), so "/roadmap/" above means /plan/.
+
+| Page | Suggestion | Outcome | Why |
+| --- | --- | --- | --- |
+| /plan/ | H1 "The post-quantum roadmap" | Not taken: stays "The post-quantum plan" | The nav, the URL and the footer all say "plan", and a heading that disagrees with them is visible to every reader. The page's `<title>`, meta description and share card already say "post-quantum roadmap", and the title carries more weight in search than the heading, so the term is covered. |
+| /plan/ | Lead | Taken, with "upgrades" for "forks" | "PQAI" out and the page described as it is now, as suggested. "Forks" is protocol jargon in the first sentence a general reader meets; the path diagram itself says "upgrade". The lead now reads: "The target for Ethereum's post-quantum transition is H1 2027. Here is the progress so far, the upgrades still to come and the open debates." |
+| /for-you/ | H1 "What to do about quantum computers" | Taken | |
+| /for-you/ | Lead | Taken, with the second sentence reworded | The opening answer is kept. "What each role should do now, and what the transition changes for it" became "What to do now, and what the transition changes for you": the page speaks to the reader directly, as its sections do. |
+| /events/ | H1 "Post-quantum events and calls" | Taken | |
+| /videos/ | H1 "Post-quantum videos" | Taken | |
+| /faq/ | H1 "Questions on Ethereum and quantum computing" | Taken | Long for the header, but /faq/ is a secondary page and does not have to match the main pages' headers. |
+
+The comparison with Bitcoin's plan ("Not drafted") is still not drafted.
