@@ -54,7 +54,7 @@ const RESOURCES = [
   ["Forkcast, summaries and agendas for Ethereum's core dev calls", 'https://forkcast.org'],
 ];
 
-/** The target and the review, from the target collection (the /roadmap/ target band). */
+/** The target and the review, from the target collection (the /plan/ target band). */
 async function targetLines() {
   return (await ordered('target')).map((t) => `- ${t.data.term}: ${t.data.text}`).join('\n');
 }

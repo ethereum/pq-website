@@ -2,7 +2,6 @@
 // Where the work stands, lane by lane. Grid on desktop, stacked lanes under 900px.
 import ClaimMark from './ClaimMark.astro';
 import { pqai, ordered } from '../../lib/pqai';
-import { icon } from '../../lib/icons';
 import { explainerLink } from '../../config/explainers';
 
 // `compact` (design version 2) leaves the lane's cell with its name and layer alone: now, aim and the
@@ -54,7 +53,7 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
               ))}</p>
             )}
             {d.learn && ((l) => l && (
-              <a href={l.href} target={/^https?:/.test(l.href) ? '_blank' : undefined} rel={/^https?:/.test(l.href) ? 'noopener' : undefined} class="pq-link"><span>{l.label}</span><Fragment set:html={icon(/^https?:/.test(l.href) ? 'arrow-up-right' : 'arrow-right', { size: 16, class: 'ln-go' })} /></a>
+              <a href={l.href} target={/^https?:/.test(l.href) ? '_blank' : undefined} rel={/^https?:/.test(l.href) ? 'noopener' : undefined} class="pq-link"><span>{l.label}</span></a>
             ))(explainerLink(d.learn))}
             {d.declined.length > 0 && (
               <p class="dead">Paths not taken: {d.declined.map((id, i) => (
@@ -113,7 +112,6 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
   .ln p.ln-layer { margin-top: 4px; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
   .ln p.ln-layer span { display: block; }
   .ln .ln-link { color: var(--accent); }
-  .ln :global(.ln-go) { flex: none; margin-left: 8px; }
   .ln .dead a { text-decoration: line-through; color: var(--text-secondary); }
   .ln .dead a:hover { color: var(--text); }
   /* Each mark and gate is a target of its own, 32px tall at least (44px for a finger), with no gap

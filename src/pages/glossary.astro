@@ -9,7 +9,6 @@ import PageHeader from '../components/pqai/PageHeader.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
 import { ordered, pqai } from '../lib/pqai';
 import { SITE } from '../lib/seo';
-import { icon } from '../lib/icons';
 
 const terms = await ordered('glossary');
 const { R } = await pqai();
@@ -28,7 +27,6 @@ const termSet = {
     inDefinedTermSet: `${SITE}/glossary/#terms`,
   })),
 };
-const go = icon('arrow-right', { size: 16 });
 ---
 
 <MissionLayout page="glossary" structuredData={termSet} activeNav="glossary" rail={false}>
@@ -45,7 +43,7 @@ const go = icon('arrow-right', { size: 16 });
               <p>{t.data.text}</p>
               {(t.data.see || t.data.refs.length > 0) && (
                 <div class="mt-4 flex flex-wrap items-center gap-2">
-                  {t.data.see && <a href={t.data.see.href} class="pq-link body mr-2"><span>{t.data.see.label}</span><Fragment set:html={go} /></a>}
+                  {t.data.see && <a href={t.data.see.href} class="pq-link body mr-2"><span>{t.data.see.label}</span></a>}
                   {t.data.refs.map((id) => <BriefChip id={id} />)}
                 </div>
               )}

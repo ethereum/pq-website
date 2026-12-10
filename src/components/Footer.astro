@@ -2,11 +2,7 @@
 // Footer: on the left the name and one line on the mission; on the right the sitemap (every page, in three columns; names only). Under a rule, when the
 // site was last updated. The footer is filled with the page's background color (no dot pattern),
 // with a picture of a night sky behind it and no rule above it: the rule the layouts put before it is hidden.
-import { NAV_GROUPS, LAST_UPDATED_DISPLAY, SHOW_COUNTDOWN } from '../config/site';
-
-/** The footer's links in title case ("What To Do", "All Resources"); the nav keeps sentence case.
- *  Words already in capitals (FAQ, EF) stay as they are. */
-const titleCase = (s: string) => s.replace(/(^|\s)(\p{Ll})/gu, (_, sp, c) => sp + c.toUpperCase());
+import { NAV_GROUPS, LAST_UPDATED_DISPLAY, SHOW_COUNTDOWN, titleCase } from '../config/site';
 
 ---
 

@@ -1,4 +1,4 @@
-// Markdown versions of the pages, for coding agents and answer engines: /index.md, /roadmap.md and so
+// Markdown versions of the pages, for coding agents and answer engines: /index.md, /plan.md and so
 // on (src/pages/[page].md.ts), served in place of the HTML when a request prefers text/markdown
 // (netlify/edge-functions/markdown.ts). Each is built from the same collections and data files as its
 // page, in the page's order. Nothing new is written here; the few lines of homepage copy that live in
@@ -69,9 +69,9 @@ async function home() {
   const latest = (await updateRows([...chronology].reverse(), await feedPosts())).filter((r) => !r.future).slice(0, 3);
   const calls = (await upcomingEvents(Infinity)).slice(0, 4);
   return [
-    '# Preparing Ethereum for quantum computing and AI',
+    '# Ethereum will be quantum-proof, AI-proof and future-proof',
     '',
-    '> AI and quantum computing are changing the security assumptions of the digital world, from banks to browsers. Ethereum is upgrading its cryptography and hardening its software to strengthen security against emerging threats.',
+    '> AI and quantum computing are changing the security assumptions of the digital world, from banks to browsers. Ethereum will be ready.',
     '',
     `- Page: ${SITE}/`,
     `- Last updated: ${LAST_UPDATED_DISPLAY}`,
@@ -93,18 +93,18 @@ async function home() {
     '',
     '### Users',
     '',
-    'For most individual holders, no migration action is needed today. There is no known practical attack arising from these developments that compromises Ethereum. Custodians, exchanges, bridge operators, organizations managing critical keys and individuals holding large amounts should [review their exposure and migration plans](https://x.com/drakefjustin/status/2128545577956782355) with their security teams.',
+    'For most individual holders, there is nothing you need to do today. If you hold a significant amount of assets, you should [review best practices](https://x.com/drakefjustin/status/2128545577956782355). There is no known practical attack arising from these developments that compromises Ethereum.',
     '',
-    '- **Your wallet:** Post-quantum smart accounts are in development. Follow your wallet provider\'s announcements about post-quantum support. Specialist setups available today carry operational risks, such as being locked out of your own account, and are not recommended for most users.',
-    '- **Your keys:** Do not share private keys or seed phrases with anyone claiming to migrate or register your wallet. Nobody working on this upgrade will ask for them.',
+    '- **Your wallet:** Post-quantum accounts are being tested now. When they are ready, the upgrade will come through the wallets you already use.',
+    '- **Your keys:** Ignore anyone asking you to “migrate” or “register” your wallet keys. Nobody working on this upgrade will ask for them.',
     '',
-    `More: [What to do](${SITE}/for-you/)`,
+    `[More details](${SITE}/for-you/)`,
     '',
     '### Developers',
     '',
     'The work is public, and you can follow it or join it. Wallets, apps, rollups and clients all have changes ahead. The first post-quantum devnets have launched, and the specs and calls are open to everyone.',
     '',
-    `More: [What to do](${SITE}/for-you/), [The plan](${SITE}/roadmap/), [Updates](${SITE}/updates/)`,
+    `More: [What to do](${SITE}/for-you/), [The plan](${SITE}/plan/), [Updates](${SITE}/updates/)`,
     '',
     "## We've done this before",
     '',
@@ -122,7 +122,7 @@ async function home() {
     '',
     'New cryptography, hardened code and no one left behind, built in the open by everyone who wants Ethereum to last for centuries.',
     '',
-    `More: [What to do](${SITE}/for-you/), [The plan](${SITE}/roadmap/), [Updates](${SITE}/updates/).`,
+    `More: [What to do](${SITE}/for-you/), [The plan](${SITE}/plan/), [Updates](${SITE}/updates/).`,
   ].join('\n');
 }
 

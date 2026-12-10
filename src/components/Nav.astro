@@ -7,7 +7,7 @@
 // The pages come from src/config/site.ts.
 // Over an inverted band ([data-surface="inverse"]) the header takes that band's colors through the
 // shared .surface-inverse class, except while the mobile sheet is open.
-import { NAV_LINKS, RESOURCES_PAGE, RESOURCES_IDS, NAV_ALIAS, FOR_YOU, navIcon } from '../config/site';
+import { NAV_LINKS, RESOURCES_PAGE, RESOURCES_IDS, NAV_ALIAS, FOR_YOU, navIcon, titleCase } from '../config/site';
 
 interface Props {
   activeNav?: string;
@@ -55,7 +55,7 @@ const forYou = activeNav === FOR_YOU.id;
           <li class="border-b border-line">
             <a href={it.href} class="nav-row" aria-current={here === it.id ? 'page' : undefined}>
               <Fragment set:html={navIcon(it.icon)} />
-              <span class="nav-row-text"><span class="nav-row-name">{it.label}</span><span class="nav-row-desc">{it.desc}</span></span>
+              <span class="nav-row-text"><span class="nav-row-name">{titleCase(it.label)}</span><span class="nav-row-desc">{it.desc}</span></span>
               {here === it.id && <span class="nav-here" aria-hidden="true"></span>}
             </a>
           </li>
@@ -63,7 +63,7 @@ const forYou = activeNav === FOR_YOU.id;
         <li>
           <a href={RESOURCES_PAGE.href} class="nav-row" aria-current={activeNav === RESOURCES_PAGE.id ? 'page' : undefined}>
             <Fragment set:html={navIcon('book')} />
-            <span class="nav-row-text"><span class="nav-row-name">{RESOURCES_PAGE.label}</span><span class="nav-row-desc">Events, documents and videos</span></span>
+            <span class="nav-row-text"><span class="nav-row-name">{titleCase(RESOURCES_PAGE.label)}</span><span class="nav-row-desc">Events, documents and videos</span></span>
             {inResources && <span class="nav-here" aria-hidden="true"></span>}
           </a>
         </li>

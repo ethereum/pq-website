@@ -1,4 +1,4 @@
-// Time-based state for scheduled items: the home timeline, /events/, the /roadmap/ upcoming dates and
+// Time-based state for scheduled items: the home timeline, /events/, the /plan/ upcoming dates and
 // the scheduled entries in the /updates/ record. Used at build time (the pages) and again in the
 // browser on load (src/lib/event-time-client.ts), so a page stays right between builds.
 //

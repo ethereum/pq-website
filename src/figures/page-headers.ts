@@ -22,7 +22,7 @@ function railsOn(pts: [number, number][], gauge = 0.8, kind: 'detail' | 'draw' =
 }
 
 // ---------------------------------------------------------------------------------------------
-// /roadmap/: rails leave on one line, split into two tracks, each through a gantry, and rejoin at a
+// /plan/: rails leave on one line, split into two tracks, each through a gantry, and rejoin at a
 // platform carrying the Ethereum mark. A token takes one track to the platform.
 const SPLIT = 2, GX = 5.5, JOIN = 9, PX = 10.5, TA = 0, TB = 3.6, MID = (TA + TB) / 2;
 const roadmapParts: Part[] = [

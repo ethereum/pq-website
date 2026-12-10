@@ -64,7 +64,7 @@ export const PAGES: Record<PageId, PageMeta> = {
     description: "Holding ETH? For most holders, there's nothing to do today. What Ethereum's quantum resistance work means for holders, developers, node operators, stakers and custodians.",
   },
   roadmap: {
-    path: '/roadmap/',
+    path: '/plan/',
     name: 'The plan',
     card: { title: `Ethereum's post-quantum roadmap`, line: `Target: ${TARGET}. The forks ahead and the open debates.` },
     title: `Ethereum post-quantum roadmap to ${TARGET}`,
@@ -143,11 +143,12 @@ export const PAGES: Record<PageId, PageMeta> = {
 
 export const PAGE_IDS = Object.keys(PAGES) as PageId[];
 
-/** /roadmap/ -> /roadmap.md, / -> /index.md */
+/** /plan/ -> /plan.md, / -> /index.md */
 export const markdownPath = (id: PageId) => (id === 'home' ? '/index.md' : `${PAGES[id].path.replace(/\/$/, '')}.md`);
 /** The page's share image (src/pages/og/[page].png.ts). */
 export const ogImage = (id: PageId) => `/og/${id}.png`;
-/** The share image's alt text: the words on it, and what the drawing shows. */
+/** The share image's alt text: the subject ("Post-quantum and AI security", which the image itself no
+ *  longer carries), the words on it, and what the drawing shows. */
 export const ogAlt = (id: PageId) =>
   `Post-quantum and AI security. ${PAGES[id].card.title}. ${PAGES[id].card.line} pq.ethereum.org${PAGES[id].path.replace(/\/$/, '')}. Beside it, a padlock with the Ethereum mark as its keyhole, inside an Ethereum-shaped field of hash bits.`;
 
