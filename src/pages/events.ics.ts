@@ -1,9 +1,11 @@
-// A calendar feed of the public calls with a start time (src/content/pqai/events.json), for any
-// calendar app: subscribe to https://pq.ethereum.org/events.ics. Entries with only a day (approximate
-// dates and deadlines) and recurring breakouts with no fixed time are left out; /events/ lists them.
-// Calls carry no end time, as the source gives none. No METHOD: a subscription feed, not an iTIP message.
+// A calendar feed of the public calls still to come, for any calendar app: subscribe to
+// https://pq.ethereum.org/events.ics. The calls are the ones /events/ lists (src/lib/event-lists.ts:
+// ethereum/pm's agenda issues, or the events set by hand when those can't be read), as far ahead as
+// the issues go. Entries with only a day (approximate dates and deadlines) are left out. Calls carry
+// no end time, as the source gives none. No METHOD: a subscription feed, not an iTIP message.
 import type { APIRoute } from 'astro';
-import { ordered, BUILD_NOW } from '../lib/pqai';
+import { BUILD_NOW } from '../lib/pqai';
+import { upcomingEvents } from '../lib/event-lists';
 import { SITE } from '../lib/seo';
 import { hasTime } from '../lib/schema';
 
@@ -24,14 +26,14 @@ const fold = (line: string) => {
 const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
 export const GET: APIRoute = async () => {
-  const events = (await ordered('events')).filter((e) => hasTime(e.data.start));
+  const events = (await upcomingEvents(Infinity)).filter((e) => hasTime(e.data.start));
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Ethereum Foundation//Mission PQAI//EN',
+    'PRODID:-//Ethereum Foundation//pq.ethereum.org//EN',
     'CALSCALE:GREGORIAN',
-    'X-WR-CALNAME:Post-quantum Ethereum calls',
-    'X-WR-CALDESC:Public calls and events on post-quantum Ethereum\\, from pq.ethereum.org',
+    'X-WR-CALNAME:Ethereum protocol calls (pq.ethereum.org)',
+    'X-WR-CALDESC:Upcoming public Ethereum protocol calls\\, including the post-quantum breakouts\\, from pq.ethereum.org',
     'REFRESH-INTERVAL;VALUE=DURATION:PT12H',
     ...events.flatMap((e) => {
       const d = e.data;
@@ -43,7 +45,7 @@ export const GET: APIRoute = async () => {
         `DTSTAMP:${stamp(BUILD_NOW)}`,
         start,
         `SUMMARY:${esc(d.title)}`,
-        `DESCRIPTION:${esc(`${d.text}\nAgenda: ${d.url}${d.forkcast ? `\nForkcast: ${d.forkcast}` : ''}\nMore: ${SITE}/events/`)}`,
+        `DESCRIPTION:${esc(`${/^\d{2}:\d{2} UTC$/.test(d.text) ? 'A public Ethereum protocol call.' : d.text}\nAgenda: ${d.url}${d.forkcast ? `\nForkcast: ${d.forkcast}` : ''}\nMore: ${SITE}/events/`)}`,
         `URL:${url}`,
         `LOCATION:${esc(url)}`,
         'END:VEVENT',

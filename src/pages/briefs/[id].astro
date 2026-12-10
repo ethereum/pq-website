@@ -8,7 +8,7 @@ import type { GetStaticPaths } from 'astro';
 import MissionLayout from '../../layouts/MissionLayout.astro';
 import ClaimMark from '../../components/pqai/ClaimMark.astro';
 import { pqai, fmtDate } from '../../lib/pqai';
-import { SITE, PAGES } from '../../lib/seo';
+import { SITE, SITE_IMAGE, PAGES } from '../../lib/seo';
 import { EXPLAINERS_ENABLED } from '../../config/explainers';
 import { icon } from '../../lib/icons';
 
@@ -54,6 +54,7 @@ const schema = [
     publisher: { '@id': `${SITE}/#organization` },
     inLanguage: 'en',
     dateModified: research.checked,
+    primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE}${SITE_IMAGE}`, width: 1200, height: 630 },
     isBasedOn: d.url,
     ...(d.discussion ? { citation: d.discussion } : {}),
     breadcrumb: { '@id': `${url}#breadcrumb` },
@@ -71,10 +72,8 @@ const go = icon('arrow-right', { size: 16, class: 'bd-go' });
 ---
 
 <MissionLayout
-  title={`${d.title} | Mission PQAI`}
+  title={d.title}
   description={describe(d.summary)}
-  image="/og/library.png"
-  imageAlt="Library: Specs, code, papers. Mission PQAI, Futureproof Ethereum. pq.ethereum.org/library"
   markdown={`/briefs/${id}.md`}
   structuredData={schema}
   activeNav="library"

@@ -33,7 +33,8 @@ const ORIGINAL = [
   'Consensus Layer',
   'Data Layer',
   'Protocol layers',
-  "Enabling users to transition to quantum-safe authentication through account abstraction, without a disruptive 'flag day.' This includes standardizing post-quantum signature verification via a vector math precompile and supporting gradual, opt-in migration paths.",
+  // The Execution Layer's text, reworked on 9 Dec 2026 on feedback from the protocol team.
+  'Frame transactions (EIP-8141, scheduled for Hegotá) let an account set its own validation rules, so it can leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: a stateless hash-based scheme over Keccak-256, with a 32-byte public key, a 7,740-byte signature and a fixed 13,200 gas to verify. A signature travels in a proof frame, so a block-level aggregate proof (EIP-8288) can later stand in for it. Still open: the parameter set, which is not yet frozen and decides the signature size, and how existing accounts retire their ECDSA key. SETSELFDELEGATE (EIP-7851) is the current candidate for that, with EIP-8151 restricting ecRecover.',
   "Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability.",
   'Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored.',
   // The three roadmap notes: fork letters and milestones updated from strawmap.org (20 Nov 2026) at the

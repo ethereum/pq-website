@@ -76,7 +76,7 @@
     "n": 6,
     "track": "shared",
     "title": "Decide Hegotá's scope",
-    "show": "Quantify FOCIL coverage, proof bandwidth, and the hardening burden each extra feature adds against the chosen PQ design.",
+    "show": "Confirm FOCIL's removal, then quantify proof bandwidth and the hardening burden each remaining feature adds against the chosen PQ design.",
     "deps": [],
     "refs": [
       "debate-focil",
@@ -84,6 +84,7 @@
       "eip8497",
       "neuder",
       "acde249",
+      "acde250",
       "pqai0"
     ]
   },

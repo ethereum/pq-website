@@ -3,7 +3,6 @@
 import ClaimMark from './ClaimMark.astro';
 import { pqai, fmtDate } from '../../lib/pqai';
 import { icon } from '../../lib/icons';
-import { briefsExport } from '../../lib/export';
 
 const { resources, claims, layers, research, C, L } = await pqai();
 
@@ -12,13 +11,10 @@ const usedClaims = claims.filter((c) => resources.some((r) => r.data.claim === c
 const REAL = ['live', 'decision', 'specified', 'prototype', 'proposal', 'session', 'position', 'target', 'reference', 'declined'];
 const rows = [...resources].sort((a, b) => b.data.date.localeCompare(a.data.date) || a.data.title.localeCompare(b.data.title));
 
-// The "Export JSON" button's data, also published as /api/briefs.json (src/lib/export.ts).
-const exportObj = await briefsExport();
 const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary';
 ---
 
 <div class="pq-index" data-checked={research.checked} data-checked-label={fmtDate(research.checked)}>
-  <script type="application/json" id="pqai-export" set:html={JSON.stringify(exportObj)} />
 
   <!-- One row of controls: the search field, the Filters button (with how many are set) and the
        order. The filters themselves (type, lane, claim) are in a panel the button opens: over the
@@ -66,10 +62,7 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
   <div class="flex flex-wrap items-center justify-between gap-3 py-3 border-y border-line mb-2">
  <span id="briefCount" class="font-mono text-mono-label uppercase" aria-live="polite">Showing {rows.length} of {rows.length}</span>
     <div class="flex flex-wrap gap-1.5">
-      <button class="pq-btn quiet" type="button" id="onlySaved" aria-pressed="false">Saved only (<span data-saved-count>0</span>)</button>
-      <button class="pq-btn quiet" type="button" id="exportBtn">Copy source index (JSON)</button>
-      <button class="pq-btn quiet" type="button" id="viewJson">View JSON</button>
-      <button class="pq-btn quiet" type="button" id="dlJson">Download .json</button>
+      <button class="pq-btn quiet" type="button" id="onlySaved" aria-pressed="false">Saved (<span data-saved-count>0</span>)</button>
     </div>
   </div>
 
@@ -116,7 +109,8 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
   /* How many filters are set: a filled square on the button. */
   .ri-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; background: var(--text); color: var(--bg); font-size: 11px; letter-spacing: 0; }
   .ri-sort { display: flex; align-items: center; gap: 12px; }
-  .ri-sort select { height: 40px; }
+  /* The order: no native arrow (it sits against the edge); a chevron of our own, 12px in, as far as the text is from the left. */
+  .ri-sort select { height: 40px; padding: 0 36px 0 12px; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23999' stroke-width='1.5'%3E%3Cpath d='M2 4.5 6 8.5 10 4.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
   /* The filters: in the page's flow below 768px; from there, a panel over the list. */
   .ri-panel { flex: 1 1 100%; display: grid; gap: 20px; padding: 20px; background: var(--bg); border: 1px solid var(--text); }
   .ri-panel[hidden] { display: none; }
@@ -132,6 +126,8 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
   @media (min-width: 900px) {
     .brief-row { grid-template-columns: 16px minmax(0, 2.6fr) minmax(0, 1.3fr) 90px 100px 76px; }
     .brief-row > :nth-child(n + 3) { grid-column: auto; }
+    /* More room between the brief and the column after it. */
+    .brief-row > :nth-child(2) { padding-right: 28px; }
   }
 </style>
 
@@ -141,7 +137,6 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
   const root = document.querySelector<HTMLElement>('.pq-index');
   if (root) {
     const PAGE = 12;
-    const exportJson = document.getElementById('pqai-export')?.textContent || '{}';
     const list = document.getElementById('briefList')!;
     const rows = [...list.querySelectorAll<HTMLLIElement>('.brief-row')];
     const ids = new Set(rows.map((r) => r.dataset.id!));
@@ -275,40 +270,6 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
     });
     document.addEventListener(SAVED_EVENT, () => { syncSaved(); if (state.saved) render(false); });
 
-    // Export
-    const pretty = () => JSON.stringify(JSON.parse(exportJson), null, 2);
-    const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
-    function viewJson() {
-      const dlg = (window as unknown as { pqaiDialog?: { openHtml: (h: string) => void } }).pqaiDialog;
- const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary';
-      dlg?.openHtml(`
-        <div class="flex items-start justify-between gap-4 mb-6"><span class="${lbl}">Source index</span><button class="pq-btn" type="button" data-close>Close</button></div>
- <h2 id="briefTitle" class="font-serif text-h2 mb-4">Source index</h2>
- <p class="font-body text-small text-text-secondary mb-4">Every brief with its dated status, claim type, caveat, next gate and links. Checked ${esc(root!.dataset.checkedLabel!)}.</p>
-        <label class="sr-only" for="jsonOut">Source index JSON</label>
- <textarea id="jsonOut" readonly class="pq-focus w-full h-[50vh] bg-transparent border border-line p-3 font-mono text-mono-data text-text">${esc(pretty())}</textarea>`);
-      const t = document.getElementById('jsonOut') as HTMLTextAreaElement | null;
-      t?.focus();
-      t?.select();
-    }
-    document.getElementById('viewJson')!.addEventListener('click', viewJson);
-    document.getElementById('exportBtn')!.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(pretty());
-        toast(`Copied ${rows.length} briefs as JSON`);
-      } catch {
-        viewJson();
-        toast('Your browser blocked the copy. Select the text to copy it.');
-      }
-    });
-    document.getElementById('dlJson')!.addEventListener('click', () => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([pretty()], { type: 'application/json' }));
-      a.download = `mission-pqai-sources-${root.dataset.checked}.json`;
-      document.body.appendChild(a);
-      a.click();
-      window.setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    });
 
     syncSaved();
     render();

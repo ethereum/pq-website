@@ -20,7 +20,7 @@ const faqPage = {
   "mainEntity": allFaqEntries.map(q => ({
     "@type": "Question",
     "name": q.question,
-    "url": `${SITE_URL}/faq/#q-${faqSlug(q.question)}`,
+    "url": `${SITE_URL}/faq/#q-${faqSlug(('was' in q && q.was) || q.question)}`,
     "acceptedAnswer": {
       "@type": "Answer",
       "text": q.answer.replace(/<[^>]*>/g, ''),
@@ -49,7 +49,7 @@ const faqPage = {
         <div class="faq-a min-w-0">
           <FaqCategory title="Post-quantum and AI" first />
           {pqaiFaq.map(q => (
-            <FaqItem question={q.data.question} answer={q.data.answer}>
+            <FaqItem question={q.data.question} answer={q.data.answer} slug={q.data.was ? faqSlug(q.data.was) : undefined}>
               {q.data.refs.map((id) => <BriefChip id={id} />)}
             </FaqItem>
           ))}
@@ -60,7 +60,7 @@ const faqPage = {
             <>
               <FaqCategory title={cat.title} />
               {cat.questions.map(q => (
-                <FaqItem question={q.question} answer={q.answer} />
+                <FaqItem question={q.question} answer={q.answer} slug={q.was ? faqSlug(q.was) : undefined} />
               ))}
             </>
           ))}

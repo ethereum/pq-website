@@ -92,7 +92,7 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
             </svg>
           )}
           {d.gates.map((id) => (
-            <a class="gchip pq-focus" href={`/roadmap/#gate-${id}`}><b>G{G[id].n}</b><span>{G[id].title}{lanesOf(id).length > 1 && <em class="also">Also under {lanesOf(id).filter((l) => l !== d.lane).map((l) => L[l].name).join(', ')}</em>}</span></a>
+            <span class="gchip"><b>G{G[id].n}</b><span>{G[id].title}{lanesOf(id).length > 1 && <em class="also">Also under {lanesOf(id).filter((l) => l !== d.lane).map((l) => L[l].name).join(', ')}</em>}</span></span>
           ))}
         </div>
       </div>
@@ -126,7 +126,6 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
   .cell.gates { border-left: 1px dashed var(--line); padding-left: 14px; }
   .gchip { display: inline-flex; gap: 8px; align-items: baseline; padding: 4px 0; text-decoration: none; font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); }
   .gchip b { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 600; letter-spacing: var(--ls-mono-label); border: 1px solid var(--text); padding: 1px 5px; flex: none; }
-  .gchip:hover span { text-decoration: underline; text-underline-offset: 3px; }
   .gchip .also { display: block; font-style: normal; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); margin-top: 2px; }
   @media (pointer: coarse) { .node { padding: 12px 0; } .gchip { padding: 10px 0; } }
   .forkviz { width: 100%; max-width: 280px; margin: 2px 0 8px; }

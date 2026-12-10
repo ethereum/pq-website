@@ -22,9 +22,9 @@ async function pageSummaries() {
     transition: 'Why the cryptography has to change, layer by layer: overview, the four things that change (accounts, validators, data, code), and where the work stands',
     learn: 'How each piece works, with interactive figures. Drafts under review: EIP-8141 Frame transactions (https://pq.ethereum.org/learn/frame-transactions/) and leanVM, a proof system built from zero (https://pq.ethereum.org/learn/leanvm/). An explainer on hash-based signatures is coming.',
     faq: `Plain answers on quantum risk and AI-era security, ${words[faqCount] ?? faqCount} in all`,
-    roadmap: "The H1 2027 target, upcoming dates, the fork sequence, and what has to be done (gates G1 to G9)",
-    updates: 'Official announcements, listed from the Ethereum Foundation blog, and the record of decisions since 7 September 2026',
-    events: 'Public calls and workshops, including Cambridge (archive: https://pq.ethereum.org/cambridge/, 10–12 October 2026)',
+    roadmap: 'The H1 2027 target, progress toward it, the post-quantum fork sequence, and the open debates on order and risk',
+    updates: 'The record of decisions, research and ecosystem news since 7 September 2026, with the PQAI posts on the Ethereum Foundation blog',
+    events: 'Upcoming public calls from the ethereum/pm agendas, past post-quantum calls from Forkcast, and workshops, including Cambridge (archive: https://pq.ethereum.org/cambridge/, 10–12 October 2026)',
     library: `Specifications, repositories and papers, searchable: a filterable index of ${Object.keys(R).length} briefs, ways to get involved by role, and the sources last verified`,
   } as Record<string, string>;
 }
@@ -35,7 +35,7 @@ async function pages() {
   /** The page's Markdown twin, after its description. */
   const md = (h: string) => { const id = h.startsWith('/') ? pageFromPath(h) : undefined; return id ? ` Markdown: ${SITE}${markdownPath(id)}` : ''; };
   const out = [
-    `- [Home](${SITE}/): Mission PQAI in brief: Ethereum is safe today and the target is H1 2027, whether you need to do anything, where each layer stands, why now, we've done this before, latest decisions.${md('/')}`,
+    `- [Home](${SITE}/): PQAI27 in brief: Ethereum is safe today and the target is H1 2027, whether you need to do anything, where each layer stands, why now, we've done this before, latest decisions.${md('/')}`,
     `- [${FOR_YOU.label}](${SITE}${FOR_YOU.href}): What the transition means for ETH holders, app and wallet developers, rollups, tooling providers, node operators, stakers, staking pools, client developers, DAOs, custodians, researchers, auditors and the public.${md(FOR_YOU.href)}`,
   ];
   for (const g of NAV_GROUPS) {
@@ -65,7 +65,7 @@ async function targetLines() {
 
 export async function llmsShort() {
   const forks = await ordered('forks');
-  return `# Mission PQAI: Futureproof Ethereum
+  return `# PQAI27: Futureproof Ethereum
 
 > ${TAGLINE}
 
@@ -105,7 +105,7 @@ ${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).jo
 ## Protocol layers
 
 ### Execution Layer
-Enabling quantum-safe authentication through account abstraction and a vector math precompile. Gradual, opt-in migration without a flag day.
+Frame transactions (EIP-8141, scheduled for Hegotá) let accounts set their own validation rules and leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: stateless, hash-based over Keccak-256, with 7,740-byte signatures, carried in proof frames so they can later be aggregated (EIP-8288). The parameter set and the route for retiring existing ECDSA keys are still open.
 
 ### Consensus Layer
 Replacing BLS with hash-based signatures (leanXMSS). SNARK-based aggregation via leanVM to restore scalability lost without BLS native aggregation.
@@ -139,7 +139,7 @@ ${RESOURCES.map(([l, u]) => `- ${l.split(',')[0]}: ${u}`).join('\n')}
 
 - Each page listed above with a Markdown link has a Markdown twin, also served at the page's own address to requests that send \`Accept: text/markdown\`.
 - Every brief has its own page, ${SITE}/briefs/<id>/, and Markdown twin, ${SITE}/briefs/<id>.md. The ids are in ${SITE}/api/briefs.json.
-- JSON feeds: ${SITE}/api/briefs.json (every brief, the record, the gates), ${SITE}/api/dates.json, ${SITE}/api/gates.json, ${SITE}/api/events.json, ${SITE}/api/faq.json
+- JSON feeds: ${SITE}/api/briefs.json (every brief and the record), ${SITE}/api/dates.json, ${SITE}/api/events.json, ${SITE}/api/faq.json
 - Calendar of public calls: ${SITE}/events.ics
 
 ## Links
@@ -153,7 +153,7 @@ ${RESOURCES.map(([l, u]) => `- ${l.split(',')[0]}: ${u}`).join('\n')}
 /** Every page's Markdown twin (src/lib/page-md.ts), joined, each one heading level down. */
 export async function llmsFull() {
   const pages = await Promise.all(PAGE_IDS.map(async (id) => (await pageMarkdown(id)).replace(/^(#{1,5}) /gm, '#$1 ').trimEnd()));
-  return `# Mission PQAI: Futureproof Ethereum, full content
+  return `# PQAI27: Futureproof Ethereum, full content
 
 > ${TAGLINE}
 > Website: ${SITE}

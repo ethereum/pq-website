@@ -13,7 +13,7 @@
     "order": 1,
     "heading": "Where it stands",
     "statement": "The first post-quantum pieces are entering fork scope. Two consensus paths are being developed in parallel.",
-    "text": "As of 23 November 2026, Frame transactions are scheduled for Hegotá. Client teams are weighing how much else the fork should carry, and the consensus calls are deciding where inclusion lists (FOCIL) fit. Validator post-quantum (PQ) key registration (EIP-8483) is proposed, for validators, not user wallets. Two consensus paths are being developed in parallel, and the account signature scheme is still open.",
+    "text": "As of 9 December 2026, Frame transactions are scheduled for Hegotá. Inclusion lists (FOCIL) are on their way out of it: their champions withdrew them on 3 December, and the formal decision is due on 10 December. Final scope is due on 17 December. Validator post-quantum (PQ) key registration (EIP-8483) is proposed, for validators, not user wallets. Two consensus paths are being developed in parallel, and the signature parameters are being frozen.",
     "linkLabel": "Updates",
     "href": "/updates/"
   },
@@ -33,7 +33,7 @@
     "heading": "What comes next",
     "statement": "Nine things still need proof, starting with what the network can carry.",
     "text": "Each one is open work in public calls, specifications and repositories.",
-    "linkLabel": "What has to be done",
-    "href": "/roadmap/#gates"
+    "linkLabel": "The plan",
+    "href": "/roadmap/"
   }
 ]
