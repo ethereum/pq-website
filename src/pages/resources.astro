@@ -89,7 +89,7 @@ const sections = [
               <li class="border-b border-line fade-in">
                 <a href={p.url} target="_blank" rel="noopener" class="grid grid-cols-[40px_minmax(0,1fr)] md:grid-cols-[120px_minmax(0,1fr)_auto] gap-x-3 md:gap-x-4 gap-y-1 items-baseline py-4 no-underline group">
                   <span class="font-mono text-mono-label font-medium uppercase">{p.n !== null ? `#${p.n}` : 'PQAI'}</span>
-                  <span class="font-body text-body font-semibold"><span class="link-draw">{p.title}</span><span aria-hidden="true"> &nearr;</span></span>
+                  <span class="font-body text-body font-semibold"><span class="link-draw">{p.title}</span><span class="arrow-ext ml-[0.3em]" aria-hidden="true"></span></span>
                   <span class="font-mono text-mono-label uppercase text-text-secondary col-start-2 md:col-start-auto">{fmtDate(p.date)}</span>
                 </a>
               </li>

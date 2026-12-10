@@ -24,7 +24,7 @@ if (process.env.PQAI_FEED !== 'off') {
   {!bare && <h3 id="h-coming-up" class="cu-title font-serif">{label}</h3>}
   <ol class="cu-list list-none">
     {calls.slice(0, SHOWN).map((c) => (
-      <li><a class="cu-item no-underline" href={c.href} target="_blank" rel="noopener"><span class="cu-name"><span class="link-draw">{c.name}</span><span aria-hidden="true"> &nearr;</span></span><span class="cu-when">{callWhen(c.start)}</span></a></li>
+      <li><a class="cu-item no-underline" href={c.href} target="_blank" rel="noopener"><span class="cu-name"><span class="link-draw">{c.name}</span><span class="cu-go" aria-hidden="true"></span></span><span class="cu-when">{callWhen(c.start)}</span></a></li>
     ))}
   </ol>
   {!bare && <p class="cu-more"><a href="https://forkcast.org/calls/" target="_blank" rel="noopener" class="pq-link"><span>See all calls on Forkcast</span></a></p>}
@@ -53,6 +53,9 @@ if (process.env.PQAI_FEED !== 'off') {
   .cu-when { font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; line-height: 1.35; color: var(--text-secondary); }
   .cu-name { font-family: 'Figtree', system-ui, sans-serif; font-size: 17px; line-height: 1.35; font-weight: 600; }
   .cu-item:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+  /* The arrow after a call's name: the text links' own (--arrow-up-right, global.css), at the name's
+     size. */
+  .cu-name .cu-go { display: inline-block; width: 0.8em; height: 0.8em; margin-left: 0.3em; vertical-align: -0.06em; background: currentColor; -webkit-mask: var(--arrow-up-right) center / contain no-repeat; mask: var(--arrow-up-right) center / contain no-repeat; }
 </style>
 
 <script>
@@ -68,7 +71,7 @@ if (process.env.PQAI_FEED !== 'off') {
       list.replaceChildren(...next.map((c) => {
         const a = el('a', 'cu-item no-underline') as HTMLAnchorElement;
         a.href = c.href; a.target = '_blank'; a.rel = 'noopener';
-        const name = el('span', 'cu-name'), arrow = el('span', '', ' ↗'); arrow.setAttribute('aria-hidden', 'true');
+        const name = el('span', 'cu-name'), arrow = el('span', 'cu-go'); arrow.setAttribute('aria-hidden', 'true');
         name.append(el('span', 'link-draw', c.name), arrow);
         a.append(name, el('span', 'cu-when', callWhen(c.start)));
         const li = document.createElement('li'); li.append(a); return li;
