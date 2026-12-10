@@ -1,5 +1,6 @@
 // A small client for the listmonk API calls the release makes, with an API user's token
-// (Settings > Users in listmonk). Only what release.ts needs.
+// (Settings > Users in listmonk). Only what release.ts needs; setup.ts makes its other calls through
+// request().
 
 export type Campaign = {
   id: number;
@@ -18,7 +19,8 @@ export class Listmonk {
     this.#auth = `token ${user}:${token}`;
   }
 
-  async #call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  /** Any API call: the response's `data`. Throws with the HTTP status (and listmonk's message) on failure. */
+  async request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const res = await fetch(`${this.base}${path}`, {
       method,
       headers: { Authorization: this.#auth, 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -41,34 +43,34 @@ export class Listmonk {
     const out: Campaign[] = [];
     for (let page = 1; ; page++) {
       const q = new URLSearchParams({ tag, page: String(page), per_page: '100', order_by: 'created_at', order: 'desc' });
-      const d = await this.#call<{ results: Campaign[] | null; total: number }>('GET', `/api/campaigns?${q}`);
+      const d = await this.request<{ results: Campaign[] | null; total: number }>('GET', `/api/campaigns?${q}`);
       out.push(...(d.results ?? []));
       if (!d.results?.length || out.length >= d.total) return out;
     }
   }
 
   template(id: number) {
-    return this.#call<{ id: number; name: string; body: string }>('GET', `/api/templates/${id}`);
+    return this.request<{ id: number; name: string; body: string }>('GET', `/api/templates/${id}`);
   }
 
   list(id: number) {
-    return this.#call<{ id: number; name: string; subscriber_count: number; subscriber_statuses?: Record<string, number> }>('GET', `/api/lists/${id}`);
+    return this.request<{ id: number; name: string; subscriber_count: number; subscriber_statuses?: Record<string, number> }>('GET', `/api/lists/${id}`);
   }
 
   createCampaign(c: Record<string, unknown>) {
-    return this.#call<{ id: number; status: string }>('POST', '/api/campaigns', c);
+    return this.request<{ id: number; status: string }>('POST', '/api/campaigns', c);
   }
 
   archive(id: number, a: { archive: boolean; archive_template_id: number; archive_meta: Record<string, unknown>; archive_slug: string }) {
-    return this.#call<unknown>('PUT', `/api/campaigns/${id}/archive`, a);
+    return this.request<unknown>('PUT', `/api/campaigns/${id}/archive`, a);
   }
 
   /** Sends the campaign to these addresses now. They must be subscribers in listmonk. */
   test(id: number, c: Record<string, unknown>, emails: string[]) {
-    return this.#call<boolean>('POST', `/api/campaigns/${id}/test`, { ...c, subscribers: emails });
+    return this.request<boolean>('POST', `/api/campaigns/${id}/test`, { ...c, subscribers: emails });
   }
 
   status(id: number, status: 'scheduled' | 'running') {
-    return this.#call<unknown>('PUT', `/api/campaigns/${id}/status`, { status });
+    return this.request<unknown>('PUT', `/api/campaigns/${id}/status`, { status });
   }
 }

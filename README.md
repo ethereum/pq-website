@@ -225,6 +225,17 @@ reviewed on its way into `chronology.json` (or comes from the EF blog or Ethlabs
   either. Links to this site carry Matomo campaign parameters (`mtm_campaign=pqai-updates`), so visits
   from an email are counted with the site's other visits, cookieless. listmonk reports the list's size.
 - **Template:** `scripts/newsletter/campaign-template.html`, installed in listmonk once.
+- **Setup (once):** `scripts/newsletter/setup.ts`, with an admin's listmonk API user and token in a
+  file outside the repository (`chmod 600`). Read-only by default; `--apply` makes the list (and a
+  private one for the reviewers' test copies), installs the template, and creates an API user that
+  can only run the release (its token goes to `~/.config/pq-website/listmonk-newsletter.env`, never
+  to the terminal). It prints the ids for Netlify and GitHub.
+
+```bash
+node --env-file=$HOME/.config/pq-website/listmonk.env scripts/newsletter/setup.ts           # check
+node --env-file=$HOME/.config/pq-website/listmonk.env scripts/newsletter/setup.ts --apply   # make
+```
+
 - **Preview:** `/dev/newsletter/` shows the email built from the current data. Or build one locally:
 
 ```bash
