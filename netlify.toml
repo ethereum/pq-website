@@ -33,6 +33,19 @@
   to = "/transition/"
   status = 301
 
+# The brief pages are listed on /library/; /briefs/ itself is the library.
+[[redirects]]
+  from = "/briefs"
+  to = "/library/#index"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/briefs/"
+  to = "/library/#index"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "/404"
@@ -114,9 +127,19 @@
   [headers.values]
     Vary = "Accept"
 
+[[headers]]
+  for = "/briefs/*"
+  [headers.values]
+    Vary = "Accept"
+
 # The Markdown twins and the llms files are for agents; the HTML page is the one to index.
 [[headers]]
   for = "/*.md"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/briefs/*.md"
   [headers.values]
     X-Robots-Tag = "noindex"
 
