@@ -320,18 +320,21 @@ Section 1 started from a problem: post-quantum signatures are big, and Ethereum 
 </Fragment>
 
 {/* leanSPHINCS: github.com/ethereum/lean-sphincs (5,646-byte signature, 812 Keccak-256 calls in the EVM verifier).
-    TODO(verify): the leanXMSS row (2,404 B, 186 calls, two layers) predates the single-layer tree adopted for pq-devnet-3
-    and EIP-8483's 1,894-byte signature; re-derive it, and the benchmark in part 1, before the explainers are turned on. */}
+    leanXMSS: 1,894 bytes is the proof-of-possession signature in EIP-8483. The call count is the leanVM repository's
+    (leanXMSS.pdf, checked 10 Dec 2026), for its own set of 1,556 bytes: one layer, 100 permutations.
+    TODO(verify): the call count for the EIP-8483 set, once the parameters are frozen. */}
 <div class="ex-html">
 <table>
 <thead><tr><th>today</th><th>post-quantum</th><th>size</th><th>Keccak calls to verify</th></tr></thead>
 <tbody>
-<tr><td>BLS (consensus)</td><td>leanXMSS: two layers of XMSS, a stateful hash signature</td><td>2,404 B</td><td>186</td></tr>
+<tr><td>BLS (consensus)</td><td>leanXMSS: one layer of XMSS, a stateful hash signature</td><td>1,894 B</td><td>100</td></tr>
 <tr><td>ECDSA (transactions)</td><td>leanSPHINCS: stateless, after SPHINCS+ / FIPS 205</td><td>5,646 B</td><td>812</td></tr>
 <tr><td>KZG (blob data)</td><td>LeanDA: Reed-Solomon encoding committed by Merkle roots</td><td>128 KiB / blob</td><td>n/a</td></tr>
 </tbody>
 </table>
 </div>
+
+The leanXMSS size is the one in EIP-8483. Its call count is for the repository's current parameter set, whose signatures are 1,556 bytes. Neither set is final.
 
 One <dfn>guest program</dfn>, written in the zkDSL, does all three. It checks raw signatures, checks blob encodings, and verifies child proofs of itself. Its public input is a single 32-byte hash of the statement: the version IV, a digest of the sorted leanXMSS claims (public key, message), a digest of the leanSPHINCS claims, a digest of the data-availability claim, and one deferred evaluation claim explained below.
 
@@ -363,11 +366,11 @@ The repository's benchmark, on an M4 Max laptop with the experimental prover:
 <table>
 <thead><tr><th>workload</th><th>machine steps</th><th>prove</th><th>proof</th><th>verify</th></tr></thead>
 <tbody>
-<tr><td>1,400 leanXMSS signatures (rate 1/4)</td><td>1,147,761</td><td>0.89 s</td><td>209 KiB</td><td>4.5 ms</td></tr>
-<tr><td>500 leanSPHINCS signatures (rate 1/2)</td><td>2,757,351</td><td>0.99 s</td><td>294 KiB</td><td>5.3 ms</td></tr>
-<tr><td>32 blobs, LeanDA (rate 1/2)</td><td>2,602,234</td><td>0.64 s</td><td>290 KiB</td><td>5.5 ms</td></tr>
-<tr><td>2-to-1 recursion</td><td>431,087</td><td>0.15 s</td><td>271 KiB</td><td>6.9 ms</td></tr>
-<tr><td>Keccak GKR alone, $2^{20}$ permutations</td><td>n/a</td><td>1.26 s</td><td>281 KiB</td><td>2.7 ms</td></tr>
+<tr><td>1,300 leanXMSS signatures (rate 1/4)</td><td>693,523</td><td>0.38 s</td><td>204 KiB</td><td>5.2 ms</td></tr>
+<tr><td>500 leanSPHINCS signatures (rate 1/2)</td><td>2,749,129</td><td>0.72 s</td><td>283 KiB</td><td>6.2 ms</td></tr>
+<tr><td>32 blobs, LeanDA (rate 1/2)</td><td>2,567,358</td><td>0.56 s</td><td>289 KiB</td><td>6.0 ms</td></tr>
+<tr><td>2-to-1 recursion</td><td>392,178</td><td>0.12 s</td><td>247 KiB</td><td>7.9 ms</td></tr>
+<tr><td>Keccak GKR alone, $2^{20}$ permutations</td><td>n/a</td><td>1.18 s</td><td>280 KiB</td><td>2.7 ms</td></tr>
 </tbody>
 </table>
 </div>

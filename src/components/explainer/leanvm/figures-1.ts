@@ -60,12 +60,12 @@ const readout = fig => {
 /* ===== Figure 1: sizes to scale ===== */
 (() => {
   if (!document.getElementById('fig-scale')) return;
-  const N = 1400, PROOF = 89.2;
+  const N = 1300, PROOF = 134.5; // 204.4 KiB / 1,556 bytes: the proof's size in squares
   const sc = new Scene('#fig-scale', n => n ? { x: [0, 60], y: [0, 69], pad: 10 } : { x: [0, 100], y: [0, 50], pad: 14 }, sc => {
     const nw = sc.narrow, cols = 50, c = nw ? 1 : .9;
     const gx = nw ? 5 : 3, gy = nw ? 62 : 44;                    // top-left of the signature grid
     const px = nw ? 5 : 68, py = nw ? 14 : 30;                   // top-left of the proof block
-    const pcols = nw ? 10 : 10;
+    const pcols = 15;
     const grid = sc.add(Shape({ n: 0, fade: 1, tag: 'sig', paint(ctx, s, S) {
       ctx.fillStyle = paintColor('muted');   // signatures: prover's data, drawn in the secondary ink so the proof stands out
       for (let i = 0; i < Math.round(s.n); i++) {
@@ -73,8 +73,8 @@ const readout = fig => {
         ctx.globalAlpha = s.fade * .85; ctx.fillRect(S.X(x), S.Y(y), c * S.sx - 1, c * S.sy - 1);
       }
     } }));
-    const gl = sc.add(T({ x: gx, y: gy + 2.4, align: 'left', text: '1,400 leanXMSS signatures · 3.37 MB', size: 15, opacity: 0 }));
-    const prover = sc.add(Box({ x: nw ? 30 : 59, y: nw ? 22 : 42, w: nw ? 50 : 18, h: nw ? 5 : 7, text: nw ? 'prover · 1,147,761 machine steps · 0.9 s' : 'prover\n1,147,761 steps\n0.9 s', size: 13, fill: 'bg-3', stroke: 'blue', opacity: 0 }));
+    const gl = sc.add(T({ x: gx, y: gy + 2.4, align: 'left', text: '1,300 leanXMSS signatures · 2.02 MB', size: 15, opacity: 0 }));
+    const prover = sc.add(Box({ x: nw ? 30 : 59, y: nw ? 22 : 42, w: nw ? 50 : 18, h: nw ? 5 : 7, text: nw ? 'prover · 693,523 machine steps · 0.38 s' : 'prover\n693,523 steps\n0.38 s', size: 13, fill: 'bg-3', stroke: 'blue', opacity: 0 }));
     const arrow = sc.add(Arr({ x1: nw ? 52 : 50, y1: nw ? 33 : 33, x2: nw ? 52 : 66, y2: nw ? 25.5 : 28, draw: 0, color: 'muted' }));
     const proof = sc.add(Shape({ n: 0, tag: 'proof', paint(ctx, s, S) {
       ctx.fillStyle = fillStyle(ctx, 'green');   // the proof, accepted: inverted (solid) squares
@@ -84,16 +84,16 @@ const readout = fig => {
         ctx.globalAlpha = .9; ctx.fillRect(S.X(x), S.Y(y), (c * S.sx - 1) * fr, c * S.sy - 1);
       }
     } }));
-    const pl = sc.add(T({ x: px, y: py + 2.2, align: 'left', text: 'one proof · 209 KiB', size: 15, color: 'green', opacity: 0 }));
-    const ver = sc.add(Box({ x: nw ? 40 : 84, y: nw ? 7 : 12, w: nw ? 30 : 26, h: nw ? 6 : 8, text: 'verifier\naccepts in 4.5 ms', size: 13, stroke: 'green', opacity: 0 }));
-    const varr = sc.add(Arr({ x1: nw ? 18 : 74, y1: nw ? 7 : py - 9.6, x2: nw ? 25 : 77, y2: nw ? 7 : 15, draw: 0, color: 'muted' }));
-    sc.play('Each square is one signature of 2,404 bytes. 1,400 of them make 3.37 MB.', [lagged([to(grid, { n: N }, { n: 0 }), fadeIn(gl)], .6)], 1.6, ease.linear);
-    sc.play('The prover runs a signature-checking program on leanVM: 1,147,761 machine steps, 0.9 s.', [fadeIn(prover), create(arrow)], 1.1);
-    sc.play('Out comes one proof of 209 KiB, drawn to the same scale: 89 squares.', [to(proof, { n: PROOF }, { n: 0 }), fadeIn(pl), to(grid, { fade: .35 })], 1.4, ease.linear);
-    sc.play('The verifier reads only the proof and accepts in 4.5 ms. Checking every signature would cost 260,400 Keccak permutations.', [fadeIn(ver), create(varr), indicate(ver)], 1.1);
+    const pl = sc.add(T({ x: px, y: py + 2.2, align: 'left', text: 'one proof · 204 KiB', size: 15, color: 'green', opacity: 0 }));
+    const ver = sc.add(Box({ x: nw ? 40 : 84, y: nw ? 7 : 12, w: nw ? 30 : 26, h: nw ? 6 : 8, text: 'verifier\naccepts in 5.2 ms', size: 13, stroke: 'green', opacity: 0 }));
+    const varr = sc.add(Arr({ x1: nw ? 21 : 74, y1: nw ? 7 : py - 9.6, x2: nw ? 25 : 77, y2: nw ? 7 : 15, draw: 0, color: 'muted' }));
+    sc.play('Each square is one signature of 1,556 bytes. 1,300 of them make 2.02 MB.', [lagged([to(grid, { n: N }, { n: 0 }), fadeIn(gl)], .6)], 1.6, ease.linear);
+    sc.play('The prover runs a signature-checking program on leanVM: 693,523 machine steps, 0.38 s.', [fadeIn(prover), create(arrow)], 1.1);
+    sc.play('Out comes one proof of 204 KiB, drawn to the same scale: about 135 squares.', [to(proof, { n: PROOF }, { n: 0 }), fadeIn(pl), to(grid, { fade: .35 })], 1.4, ease.linear);
+    sc.play('The verifier reads only the proof and accepts in 5.2 ms. Checking every signature would cost 130,000 Keccak permutations.', [fadeIn(ver), create(varr), indicate(ver)], 1.1);
   });
   const out = readout(sc.fig);
-  sc.onFrame = s => { const g = s.get(sc.objs[0]), p = s.get(sc.objs[4]); out.textContent = `${Math.round(g.n)} signatures · ${(p.n * 2404 / 1024).toFixed(0)} KiB of proof`; };
+  sc.onFrame = s => { const g = s.get(sc.objs[0]), p = s.get(sc.objs[4]); out.textContent = `${Math.round(g.n)} signatures · ${(p.n * 1556 / 1024).toFixed(0)} KiB of proof`; };
 })();
 
 /* ===== Figure 2: the map ===== */
