@@ -50,7 +50,7 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
             <p><b>Aim</b> {d.to}.</p>
             {d.spec.length > 0 && (
               <p><b>Spec</b> {d.spec.map((id, i) => (
-                <>{i > 0 && ', '}<a href={`/library/#brief-${id}`} data-brief={id} class="ln-link link-draw pq-focus">{R[id].short}</a></>
+                <>{i > 0 && ', '}<a href={`/briefs/${id}/`} data-brief={id} class="ln-link link-draw pq-focus">{R[id].short}</a></>
               ))}</p>
             )}
             {d.learn && ((l) => l && (
@@ -58,7 +58,7 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
             ))(explainerLink(d.learn))}
             {d.declined.length > 0 && (
               <p class="dead">Paths not taken: {d.declined.map((id, i) => (
-                <>{i > 0 && ', '}<a href={`/library/#brief-${id}`} data-brief={id} class="pq-focus" aria-label={`${R[id].short}, declined`}>{R[id].short}</a></>
+                <>{i > 0 && ', '}<a href={`/briefs/${id}/`} data-brief={id} class="pq-focus" aria-label={`${R[id].short}, declined`}>{R[id].short}</a></>
               ))}</p>
             )}
           </>)}
@@ -67,7 +67,7 @@ const lanesOf = (id: string) => map.filter((m) => m.data.gates.includes(id)).map
           <div class:list={['cell', { none: d[k].filter(keep).length === 0 }]}>
             <span class="lbl">{n}</span>
             {d[k].filter(keep).map((id) => (
-              <a class="node pq-focus" href={`/library/#brief-${id}`} data-brief={id} data-claim={R[id].claim}><ClaimMark claim={k === 'proto' ? R[id].claim : 'decision'} /><span>{R[id].short}</span></a>
+              <a class="node pq-focus" href={`/briefs/${id}/`} data-brief={id} data-claim={R[id].claim}><ClaimMark claim={k === 'proto' ? R[id].claim : 'decision'} /><span>{R[id].short}</span></a>
             ))}
           </div>
         ))}
