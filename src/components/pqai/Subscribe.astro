@@ -112,6 +112,7 @@ const done = NEWSLETTER_DOUBLE_OPTIN
   .nl-btn { height: 40px; justify-content: center; }
   @media (max-width: 479px) { .nl-email, .nl-btn { height: 44px; flex-basis: 100%; } }
   .nl-status { color: var(--text); }
+  .nl-status[data-ok='true'] { color: var(--live); }
   .nl-status[data-ok='false'] { color: var(--accent); }
   .nl-fine { font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
   /* listmonk's bot trap: out of sight and out of the tab order. */
