@@ -57,5 +57,5 @@ current text, the suggested text and the reason.
 ## /learn/leanvm/ (src/content/explainers/_leanvm/part2.mdx), explainer draft
 
 - **Current:** The comparison table uses the 1,894-byte leanXMSS signature from EIP-8483.
-- **Suggested:** Call it a registration proof-of-possession signature. For current XMSS signatures, ACDC #193 reported about 1.8 KiB at 01:08:38. Draft EIP-8530 leaves the final attestation parameters open.
+- **Suggested:** Keep 1,894 bytes, and name it the 144-bit single-tree leanXMSS signature (leanVM bindings-v0.23.0-beta.3), which EIP-8483 also uses for the proof of possession. ACDC #193 reported about 1.8 KiB at 01:08:38. Draft EIP-8530 leaves the final attestation parameters open.
 - **Reason:** The Heze spec pins the EIP-8483 revision. [EIPs pull request #12888](https://github.com/ethereum/EIPs/pull/12888) names the 144-bit single-tree set. [Pull request #12896](https://github.com/ethereum/EIPs/pull/12896) and the [hegota-devnet-0 spec](https://notes.ethereum.org/@ethpandaops/hegota-devnet-0) name leanVM bindings-v0.23.0-beta.3.

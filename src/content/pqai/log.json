@@ -225,7 +225,7 @@
     "source": "ethereum/lean-sphincs at 28e21de4 (10 Dec), leanVM bindings-v0.23.0-beta.3 and EIP-8141",
     "checked": "2026-12-10",
     "state": "confirmed",
-    "note": "The leanSPHINCS repository gives 5,646-byte signatures for its 143-bit set. The leanVM prerelease from the unmerged pull request #1076 uses 9,930-byte signatures. EIP-8141 still specifies the earlier 7,740-byte signatures. The final set is open.",
+    "note": "The leanSPHINCS repository and the leanVM bindings-v0.23.0-beta.3 prerelease use the 143-bit set with 5,646-byte signatures. EIP-8141 still specifies 7,740-byte signatures. The final set is open.",
     "url": "https://github.com/ethereum/lean-sphincs"
   },
   {
@@ -365,13 +365,13 @@
     "source": "Ethereum Foundation blog, 6 Dec publication",
     "checked": "2026-12-10",
     "state": "confirmed",
-    "note": "The warning says “Ethereum L1 is not at risk” and “Most Ethereum applications remain unaffected”. Apps that rely on BN254 precompiles to verify proofs are affected.",
+    "note": "The warning says “Ethereum L1 is not at risk” and “Most Ethereum applications remain unaffected”. It says BN254 “should now be treated as insecure”, and that rollups, bridges and applications using BN254 proofs, on any chain, should re-examine their defence in depth.",
     "url": "https://blog.ethereum.org/2026/12/06/bn254-security-warning"
   },
   {
     "id": "log-37",
     "order": 37,
-    "what": "The EF states its support for reaching post-quantum security by the end of 2027",
+    "what": "The EF states its support for reaching post-quantum security before the end of 2027",
     "source": "Ethereum Foundation statement on X, 2 Dec",
     "checked": "2026-12-10",
     "state": "confirmed",

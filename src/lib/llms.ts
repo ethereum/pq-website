@@ -107,7 +107,7 @@ ${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).jo
 ## Protocol layers
 
 ### Execution Layer
-Frame transactions (EIP-8141, scheduled for Hegotá) let accounts set their own validation rules and leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: stateless, hash-based over Keccak-256, carried in proof frames. EIP-8288 separately proposes a frame mode for aggregation. The leanSPHINCS repository gives a 5,646-byte signature for its 143-bit set. The leanVM bindings-v0.23.0-beta.3 prerelease uses a 9,930-byte signature, and the EIP-8141 draft specifies 7,740 bytes. The final parameters are open. The route for retiring existing ECDSA keys is still open.
+Frame transactions (EIP-8141, scheduled for Hegotá) let accounts set their own validation rules and leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: stateless, hash-based over Keccak-256, carried in proof frames. EIP-8288 separately proposes a frame mode for aggregation. The leanSPHINCS repository and the leanVM bindings-v0.23.0-beta.3 prerelease give a 5,646-byte signature for the 143-bit set, and the EIP-8141 draft specifies 7,740 bytes. The final parameters are open. The route for retiring existing ECDSA keys is still open.
 
 ### Consensus Layer
 Replacing BLS with hash-based signatures (leanXMSS). SNARK-based aggregation via leanVM to restore scalability lost without BLS native aggregation.

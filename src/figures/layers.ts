@@ -99,10 +99,10 @@ export const layerConsensus: Figure = {
   readout: {},
   focus: 'b0',
   title: 'Consensus: votes grow, then go through the press',
-  desc: 'Twelve vote tiles lie on the floor, each a validator signature, with a press beside them. At first each tile is a Boneh–Lynn–Shacham (BLS) signature of 96 bytes. Then each grows to illustrate a post-quantum leanXMSS signature. ACDC #193 reported that current XMSS signatures are about 1.8 KiB, down from 2.2 KiB. EIP-8483 specifies 1,894 bytes for the registration proof of possession. The tiles flow into the press row by row, and one small, dense slab comes out. It is one leanVM proof that stands for all of them; this aggregation is still under development.',
+  desc: 'Twelve vote tiles lie on the floor, each a validator signature, with a press beside them. At first each tile is a Boneh–Lynn–Shacham (BLS) signature of 96 bytes. Then each grows to illustrate a post-quantum leanXMSS signature. The current 144-bit single-tree leanXMSS signature is 1,894 bytes, the same size EIP-8483 uses for the proof of possession; ACDC #193 reported it as about 1.8 KiB, down from 2.2 KiB. Final attestation parameters are open. The tiles flow into the press row by row, and one small, dense slab comes out. It is one leanVM proof that stands for all of them; this aggregation is still under development.',
   parts: [
     ...cells.map((c): Part => ({ id: `s${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.12), label: 'A vote: a BLS signature, 96 bytes' })),
-    ...cells.map((c): Part => ({ id: `b${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.7), label: 'A post-quantum vote at the current leanXMSS size reported at ACDC #193' })),
+    ...cells.map((c): Part => ({ id: `b${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.7), label: 'A post-quantum vote: a leanXMSS signature, 1,894 bytes' })),
     { id: 'press', faces: P.frame, label: 'Aggregation: a leanVM proof' },
     { id: 'head', faces: P.head },
     { id: 'proof', faces: box(OUTX - 1.2, PY + PD / 2 - 0.6, 0, 1.2, 1.2, 0.5), label: 'One proof for all the votes' },
@@ -110,7 +110,7 @@ export const layerConsensus: Figure = {
   rest: { label: '96 bytes each: BLS votes today', hide: [...bigIds, 'proof'], lit: [smallIds[0]] },
   play: [
     { label: '96 bytes each: BLS votes today', hide: [...bigIds, 'proof'], lit: [smallIds[0]], ms: 450 },
-    { label: 'Current leanXMSS: about 1.8 KiB (ACDC #193)', hide: [...smallIds, 'proof'], lit: [bigIds[0]], ms: 600 },
+    { label: '1,894 bytes each: current leanXMSS', hide: [...smallIds, 'proof'], lit: [bigIds[0]], ms: 600 },
     { label: 'leanVM aggregates the votes', move: gather, hide: [...smallIds, ...bigIds, 'proof'], stagger: true, ms: 600 },
     { label: 'One proof stands for all of them', move: { ...gather, head: [0, 0, -0.5], proof: [0, 0, 0] }, hide: [...smallIds, ...bigIds], lit: ['proof'], ms: 500 },
   ],
