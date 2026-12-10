@@ -68,10 +68,10 @@
     "urgency": "act",
     "name": "Wallet & multisig teams",
     "who": "You build the wallets, smart accounts or multisigs people sign with.",
-    "changes": "Frame transactions (EIP-8141), scheduled for Hegotá, let an account adopt a new signature scheme, but they do not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths. Hash-based keys are stateful: restoring a seed is not the same as safely resuming signing, and reusing a one-time signature can compromise the key.",
+    "changes": "Frame transactions (EIP-8141), scheduled for Hegotá, let an account adopt a new signature scheme, but they do not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths. Key management depends on the signature scheme. The current Frames proposal uses stateless leanSPHINCS. Stateful schemes such as XMSS require additional safeguards: restoring a seed alone does not ensure safe signing, and reusing a one-time signing index can compromise the key.",
     "actions": [
       "Prototype account migration on Frame transactions now, so users can move without a flag day.",
-      "Design recovery and backups for stateful keys before shipping them (EIP-8310).",
+      "If supporting stateful schemes, design recovery and backups for their keys before shipping them (EIP-8310).",
       "Join the public transaction-signature breakout calls."
     ],
     "learn": [
