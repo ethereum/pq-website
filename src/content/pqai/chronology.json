@@ -361,21 +361,5 @@
       "acde250"
     ],
     "start": "2026-12-17T14:00:00Z"
-  },
-  {
-    "id": "rec-14",
-    "category": "announcements",
-    "order": 23,
-    "date": "2027-01-15",
-    "label": "Jan 2027",
-    "claim": "checkpoint",
-    "future": true,
-    "title": "Timeline review",
-    "key": "Timeline review",
-    "text": "PQAI #0 says a timeline review is planned for January. The 7 September priorities had set January 2027 as the date to reassess the target with outside experts.",
-    "refs": [
-      "pqai0",
-      "priorities"
-    ]
   }
 ]

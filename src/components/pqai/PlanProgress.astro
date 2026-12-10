@@ -3,7 +3,7 @@
 // a row of cards of one width, a card to each thing, each on a short dashed line over its middle: the latest thing
 // done (NOW, set here), the next milestone (the timeline review; its card links to the updates),
 // what is expected after it (AHEAD, set here) and the target, on the dark purple of the banner on
-// /for-you/. The forks are not named, as on the homepage. The bar is filled as far as today, which
+// /for-you/. Hegotá is named on this page (the homepage names no fork); the devnets are tagged under the latest thing done. The bar is filled as far as today, which
 // stands half-way between the latest thing done and the next milestone, with "Today" over it.
 // The cards are in order and say nothing about how far apart things are.
 // Below 1024px the bar stands upright down the left edge, a row to a card, with "Today" a row of
@@ -11,22 +11,22 @@
 import { ordered } from '../../lib/pqai';
 
 /** The latest thing done: where the bar starts. As on the homepage's bar (HomeProgress, RECENT). */
-const NOW = { when: 'Dec 2026', label: 'Three PQ devnets launched' };
+const NOW = { when: 'Dec 2026', label: 'Three PQ devnets launched', tags: ['pq-devnet-1', 'hegota-devnet-0', 'Daisugi'] };
 /** Expected after the next milestone, before the target. As on the homepage's bar (HomeProgress, AHEAD). */
-const AHEAD = [{ when: 'Q1 2027', label: 'First PQAI protocol upgrade' }];
+const AHEAD = [{ when: 'Q1 2027', label: 'Hegotá on Mainnet: opt-in PQ accounts, frame transactions' }];
 
 const dates = await ordered('dates');
 const review = dates.find((d) => d.id === 'date-5')?.data.hero;
 const target = dates.find((d) => d.data.state === 'Target')?.data.hero;
 if (!review || !target) throw new Error('dates.json: the plan hero needs the timeline review (date-5) and the Target, each with a `hero` field');
 /** What the target is, in words. As on the homepage's bar (HomeProgress, TARGET_LABEL). */
-const TARGET_LABEL = 'Ethereum is post-quantum';
+const TARGET_LABEL = 'Post-quantum execution on Mainnet, consensus ready';
 ---
 <div class="pp fade-in">
   <div class="pp-track" aria-hidden="true"><div class="pp-fill"></div></div>
   <ol class="pp-list list-none">
     <li class="pp-item pp-done">
-      <div class="pp-card"><span class="pq-label">{NOW.when}</span><span class="pp-name">{NOW.label}</span></div>
+      <div class="pp-card"><span class="pq-label">{NOW.when}</span><span class="pp-name">{NOW.label}</span><span class="pp-tags">{NOW.tags.map((t) => <span>{t}</span>)}</span></div>
     </li>
     <li class="pp-now pq-label">Today</li>
     <li class="pp-item">
@@ -54,6 +54,9 @@ const TARGET_LABEL = 'Ethereum is post-quantum';
   .pp-card { flex: 1; padding: 12px 14px 14px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; }
   .pp-card .pq-label { color: var(--text-secondary); }
   .pp-name { font-family: 'Figtree', system-ui, sans-serif; font-size: 20px; line-height: 1.15; font-weight: 900; letter-spacing: -0.015em; text-wrap: balance; }
+  /* The devnets under the latest thing done: small mono tags. */
+  .pp-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+  .pp-tags span { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 11px; line-height: 1; padding: 3px 5px; border: 1px solid var(--line); color: var(--text-secondary); }
   .pp-link:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
   .pp-link { transition: border-color 150ms ease-out; }
   @media (hover: hover) and (pointer: fine) { .pp-link:hover { border-color: var(--text-secondary); } }
