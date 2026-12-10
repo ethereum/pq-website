@@ -141,7 +141,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
                       <div class="role-links">
                         {rm.main && (
                           <a href={rm.main.href} class="pq-link body" target={external(rm.main.href) ? '_blank' : undefined} rel={external(rm.main.href) ? 'noopener' : undefined}>
-                            <span>{rm.main.learn ? `How it works: ${rm.main.label}` : rm.main.label}</span><Fragment set:html={go(rm.main.href)} />
+                            <span>{rm.main.learn ? `How it works: ${rm.main.label}` : rm.main.label}</span>
                           </a>
                         )}
                         <div class="role-chips">
@@ -372,7 +372,6 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   .role-links .pq-link { margin: -7px 0; }
   .role-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .more-links[open] > summary { display: none; }
-  .pq-link .fy-go { flex: none; margin-left: 8px; }
   .pq-btn .fy-go { flex: none; width: 14px; height: 14px; }
   @media (min-width: 1024px) {
     .role-sum { padding: 20px 24px 24px; }
