@@ -2,7 +2,7 @@
 
 PQAI27: Futureproof Ethereum. The website of the Ethereum Foundation's Post-Quantum team (formerly "Post-Quantum Ethereum"), covering post-quantum and AI-era Ethereum. Built with Astro and Tailwind CSS, and deployed on Netlify.
 
-**Live:** https://pq-website-designs.netlify.app
+**Live:** https://pq.ethereum.org
 
 ## Setup
 
@@ -23,7 +23,7 @@ npm run preview
 npm run check
 ```
 
-Requires **Node.js 20+**.
+Requires **Node.js 24** (see `.nvmrc`).
 
 Dev server runs at `http://localhost:4321`.
 
@@ -365,3 +365,15 @@ Config in `netlify.toml`:
 - [Tailwind CSS](https://tailwindcss.com) v3: utility-first CSS
 - [Netlify](https://netlify.com): hosting and CDN
 - No client-side framework: all JS is vanilla TypeScript islands
+
+## Contributing
+
+Corrections, briefs, bug reports and code are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first,
+and follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately, as
+[SECURITY.md](SECURITY.md) describes.
+
+## License
+
+[MIT](LICENSE). Third-party material keeps its own license: the fonts (Figtree and JetBrains Mono, SIL
+Open Font License, in `src/assets/og/`) and the Matomo tracker code
+(`netlify/lib/LICENSE-matomo-tracker-cloudflare.txt`).
