@@ -6,7 +6,7 @@
 import { GROUPS, URGENCY } from './reader-groups';
 import { faqCategories, faqDisclaimer } from '../data/faq';
 import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS } from '../data/transition';
-import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_DISCLAIMER, PATH_SOURCE } from '../data/pq-path';
+import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE } from '../data/pq-path';
 import { resourceCards, playlistCards } from '../data/resources';
 import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
@@ -164,7 +164,7 @@ async function roadmap() {
       out.push(`- **${n.long ?? n.title}** (${marks}): ${n.text}${fed}`);
     }
   }
-  out.push('', PATH_DISCLAIMER, '', PATH_CONTEXT, '', `Sources: [${PATH_SOURCE.label}](${PATH_SOURCE.url}) (EF Protocol, revision of 27 Nov 2026) and [${PATH_SOURCE.label2}](${PATH_SOURCE.url2}) (8 Dec 2026)${PATH_SOURCE.rest}`);
+  out.push('', PATH_CONTEXT, '', `Sources: [${PATH_SOURCE.label}](${PATH_SOURCE.url}) (EF Protocol, revision of 27 Nov 2026) and [${PATH_SOURCE.label2}](${PATH_SOURCE.url2}) (8 Dec 2026)${PATH_SOURCE.rest}`);
   out.push('', '## Open debates', '', 'Everyone agrees on the goal. The debate is about order and risk.', '');
   for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${p.data.when} 2026): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);
   out.push('', '### What would settle parts of it', '', ...settle.map((s) => `- ${s.data.text}`));

@@ -31,11 +31,11 @@ export const PATH_ROWS: { id: PathRowId; label: string }[] = [
 /** What kind of step a box is: shown as a badge and in the box's outline. */
 export type PathKind = 'devnet' | 'scoped' | 'opt-in' | 'cutover' | 'research' | 'ongoing' | 'north-star' | 'contingency';
 export const PATH_KINDS: Record<PathKind, { label: string; legend?: string }> = {
-  devnet: { label: 'On devnets', legend: 'Running on devnets today' },
+  devnet: { label: 'On devnets', legend: 'On devnets' },
   scoped: { label: 'Scoped', legend: 'Scoped for Hegotá' },
-  'opt-in': { label: 'Opt-in', legend: 'Opt-in or additive: changes nothing until used' },
-  cutover: { label: 'Cutover', legend: 'Protocol cutover, still in research' },
-  research: { label: 'Offchain R&D', legend: 'Offchain research and tooling' },
+  'opt-in': { label: 'Opt-in', legend: 'Opt-in or additive' },
+  cutover: { label: 'Cutover', legend: 'Protocol cutover, in research' },
+  research: { label: 'Offchain R&D', legend: 'Offchain research' },
   ongoing: { label: 'Ongoing' },
   'north-star': { label: 'North star' },
   contingency: { label: 'Contingency' },
@@ -50,7 +50,7 @@ export type PathNode = {
   /** For the north star: the last row it reaches. */
   down?: PathRowId;
   kind: PathKind;
-  /** Marks on the box's top right: whether it has an EIP, whether it is the fork's headliner. */
+  /** Marks on the box: "EIP" (it has one), set opposite its kind; "Headliner" (the fork's), on a line under them. */
   marks?: string[];
   title: string;
   /** The box's second line. */
@@ -94,14 +94,8 @@ export const PATH_NODES: PathNode[] = [
   { id: 'fv', col: 'now', until: 'j', row: 'fv', kind: 'ongoing', title: 'Formal verification and hardening', sub: 'zkEVM Formal Verification Project · EthLib', text: 'The EF\'s $20M, three-year zkEVM Formal Verification Project formally verifies critical cryptographic components, including the SNARK primitives behind post-quantum signature aggregation. EthLib specifies the consensus and execution primitives and the leanXMSS and leanSPHINCS signature schemes in Lean 4, as one formally verified library. Not tied to any fork.', from: [], see: [{ href: '#debate', label: 'Open debates' }] },
 ];
 
-/** The box selected when the page loads. */
-export const PATH_START = 'pqai-l1';
-
 /** What sits either side of the forks shown. */
 export const PATH_CONTEXT = 'Before: Glamsterdam (penciled in for Mainnet on 26 January 2027, ahead of Hegotá) carries no PQ work. After: data and execution keep moving, such as removing blob transactions in K*, with proofs of custody and an encrypted mempool further out and still uncertain.';
-
-/** How far to trust the timings: shown under the drawing. */
-export const PATH_DISCLAIMER = 'Hegotá in Q1 2027 is the release the EF favours (PQAI #2). Fork timings beyond Hegotá are rough strawmap estimates, subject to client benchmarks and AI-accelerated research.';
 
 /** Where it comes from. The source links are added where it is shown. */
 export const PATH_SOURCE = {

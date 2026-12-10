@@ -70,18 +70,20 @@ const sections = [
 </MissionLayout>
 
 <script>
-  // The brighter dots behind the path drawing: where the drawing is in its section, with 88px above it
-  // and 40px below, and where a row of the page's dot grid (24px, from 12px) falls there. Measured again
-  // whenever the page's height changes.
+  // The brighter dots behind the path drawing: from the first row of boxes, under the column heads'
+  // rule, to 40px below the graph, and where a row of the page's dot grid (24px, from 12px) falls
+  // there. The legend and the column heads stay on the page's own faint dots, so they read clearly;
+  // the bright dots fade in from the rule down. Measured again whenever the page's height changes.
   const path = document.getElementById('path');
+  const diagram = path?.querySelector<HTMLElement>('.pp-rowline');
   const graph = path?.querySelector<HTMLElement>('.pp-graph');
-  if (path && graph) {
-    const ABOVE = 88, BELOW = 40;
+  if (path && diagram && graph) {
+    const ABOVE = 0, BELOW = 40;
     const set = () => {
-      const s = path.getBoundingClientRect(), g = graph.getBoundingClientRect();
-      const top = g.top - s.top - ABOVE;
+      const s = path.getBoundingClientRect(), d = diagram.getBoundingClientRect(), g = graph.getBoundingClientRect();
+      const top = d.top - s.top - ABOVE;
       path.style.setProperty('--lit-top', `${top.toFixed(2)}px`);
-      path.style.setProperty('--lit-h', `${(g.height + ABOVE + BELOW).toFixed(2)}px`);
+      path.style.setProperty('--lit-h', `${(g.bottom - d.top + ABOVE + BELOW).toFixed(2)}px`);
       path.style.setProperty('--dots-y', `${(12 - ((s.top + scrollY + top) % 24)).toFixed(2)}px`);
     };
     set();
@@ -98,15 +100,15 @@ const sections = [
   @media (max-width: 639px) { #main-content:has(> #debate) { --sp-head: 40px; --fs-body: 16px; } }
   #main-content:has(> #debate) + hr { display: none; }
   /* The path: the page's dot grid much brighter behind the drawing alone, across the
-     screen's full width, from 88px above the graph to 40px below it and fading out over the first
-     and last 72px. The heading, its text and the details stay on the page's own dots. The script measures where
+     screen's full width, from the first row of boxes (under the column heads' rule) to 40px below
+     the graph, fading in over its first 72px and out over its last 72px. The heading, its text, the legend and the column heads stay on the page's own dots. The script measures where
      the graph is in the section (--lit-top, --lit-h) and where a row of the page's dots falls there
      (--dots-y), so the bright dots sit on the dots already there. Until it has run, nothing is lit. */
   /* The section is its own stacking context, for the dots behind its content. */
   #path { position: relative; isolation: isolate; }
   #path::before {
     content: ''; position: absolute; left: 0; right: 0; top: var(--lit-top, 0px); height: var(--lit-h, 0px); z-index: -1; pointer-events: none;
-    background-image: radial-gradient(circle, color-mix(in srgb, var(--text) 34%, var(--bg)) 1px, transparent 1px);
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--text) 20%, var(--bg)) 1px, transparent 1px);
     background-size: 24px 24px; background-position: 12px var(--dots-y, 12px);
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 72px, #000 calc(100% - 72px), transparent);
     mask-image: linear-gradient(to bottom, transparent, #000 72px, #000 calc(100% - 72px), transparent);
