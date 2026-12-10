@@ -18,7 +18,9 @@ export const LAYERS = {
   execution: {
     label: 'Execution Layer: user accounts',
     // Reworked on 9 Dec 2026 on feedback from the protocol team: leanSPHINCS as EIP-8141 specifies it.
-    description: 'Frame transactions (EIP-8141, scheduled for Hegotá) let an account set its own validation rules, so it can leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: a stateless hash-based scheme over Keccak-256, with a 32-byte public key, a 7,740-byte signature and a fixed 13,200 gas to verify. A signature travels in a proof frame, so a block-level aggregate proof (EIP-8288) can later stand in for it. Still open: the parameter set, which is not yet frozen and decides the signature size, and how existing accounts retire their ECDSA key. SETSELFDELEGATE (EIP-7851) is the current candidate for that, with EIP-8151 restricting ecRecover.',
+    // Updated 10 Dec 2026 on the PQ team's request: draft figures qualified, the 13,200 gas as a native
+    // verification charge only, the candidate status of EIP-7851 and the scope of EIP-8151.
+    description: 'Frame transactions (EIP-8141, scheduled for Hegotá) let an account set its own validation rules, so it can leave ECDSA without a flag day. The EIP-8141 draft has the protocol verify leanSPHINCS natively: a stateless hash-based scheme over Keccak-256, with a 32-byte public key and a 7,740-byte signature. The current Frames draft specifies a proposed native verification charge of 13,200 gas. This charge is only one part of the total transaction cost. A signature travels in a proof frame, so a block-level aggregate proof (EIP-8288) can later stand in for it. Still open: the parameter set, which decides the signature size and was due to be frozen on 11 December, and how existing accounts retire their ECDSA key. SETSELFDELEGATE (EIP-7851) was chosen on 8 December as the candidate for the next devnet; it was declined for Hegotá in September and still needs ratifying. EIP-8151, considered for Hegotá, would restrict the ecRecover precompile for accounts that have disabled their ECDSA key, except for single signatures the account authorizes; contracts that verify ECDSA in their own code are not covered.',
     roadmap: 'Roadmap: leanSPHINCS frames (H*) → leanSPHINCS aggregation (I*) → PQAI L1 (J*)',
   },
   consensus: {
@@ -26,7 +28,7 @@ export const LAYERS = {
     description: "Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability.",
     roadmap: 'Roadmap: leanXMSS registrations (H*) → leanXMSS attestations (I*) → PQAI L1 (J*)',
     /** Added under the original text, which stays as written. */
-    update: 'PQAI #1 recommends Keccak-256 for the hash-based parts.',
+    update: 'PQAI #1 recommends Keccak-256 for the hash-based parts. leanXMSS is stateful: each one-time leaf of a key may sign only once, so signers must keep their signing state safe (EIP-8310). leanSPHINCS, on the execution layer, is stateless. leanVM aggregation is a scaling approach still under development. FastPath, proposed at PQ-CL #8 on 8 December, would launch without it and have only the largest validators attest; its trade-offs are unresolved, and PQ Gasper remains the default.',
   },
   data: {
     label: 'Data Layer',
@@ -66,6 +68,13 @@ export const AFFECTS: Record<string, { id: string; label: string }[]> = {
   ],
 };
 
+/** Planning status, under "Layer by layer": how far to trust the fork placement and the dates, and when it was checked. */
+export const PLANNING = [
+  'Fork placement (Hegotá, I*, J*) follows the EF Protocol strawmap and is provisional. The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2), and the final Hegotá scope is due at ACDE #251 on 17 December. Ethlabs\' pqai27 sets a broader ambition: an Ethereum that is post-quantum, and plausibly post-AI, in 2027.',
+  'PQAI #0 announced a timeline review for January. Work is not waiting on it: devnets are already running.',
+];
+export const STATUS_CHECKED = '10 Dec 2026';
+
 /** The fork path of the one change that has none. */
 export const NO_FORK = 'Continuous, not tied to any fork';
 
@@ -73,8 +82,8 @@ export const NO_FORK = 'Continuous, not tied to any fork';
 export const SIZES = [
   { name: 'ECDSA', detail: 'secp256k1: r, s and v, as in transactions today', bytes: 65, source: 'Ethereum transactions' },
   { name: 'BLS', detail: 'BLS12-381, a compressed G2 point', bytes: 96, source: 'the consensus specifications' },
-  { name: 'leanXMSS', detail: 'Two layers of XMSS, stateful', bytes: 2404, source: 'the leanVM repository benchmarks' },
-  { name: 'leanSPHINCS', detail: 'Stateless, after SPHINCS+ (FIPS 205)', bytes: 7740, source: 'the leanVM repository benchmarks' },
+  { name: 'leanXMSS', detail: 'Hash-based, stateful', bytes: 2404, source: 'the EIP-8450 draft' },
+  { name: 'leanSPHINCS', detail: 'Stateless, after SPHINCS+ (FIPS 205)', bytes: 7740, source: 'the EIP-8141 draft' },
 ] as const;
 /** A size with its thousands separator, and against ECDSA's ("37×"; one decimal below ten). */
 export const bytes = (n: number) => n.toLocaleString('en-US');

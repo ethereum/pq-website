@@ -6,7 +6,7 @@ import PageHeader from '../components/pqai/PageHeader.astro';
 import LaneMap from '../components/pqai/LaneMap.astro';
 import { pqai, ordered } from '../lib/pqai';
 import { icon } from '../lib/icons';
-import { LAYERS_INTRO, LAYERS, AFFECTS, NO_FORK } from '../data/transition';
+import { LAYERS_INTRO, LAYERS, AFFECTS, NO_FORK, PLANNING, STATUS_CHECKED } from '../data/transition';
 
 const { layers } = await pqai();
 
@@ -94,6 +94,12 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
         <div class="col-span-12 lg:col-span-7 fade-in">
           <p class="font-body text-body">{LAYERS_INTRO}</p>
           <a href="https://strawmap.org" target="_blank" rel="noopener" class="tr-layers-map pq-link body"><span>View EF Protocol Roadmap</span></a>
+          <!-- Planning status: the fork placement is provisional; the EF's Hegotá target and Ethlabs' wider
+               ambition kept apart; the January review; when the page's statuses were last checked. -->
+          <div class="tr-planning">
+            {PLANNING.map((t) => <p class="font-body text-small text-text-secondary">{t}</p>)}
+            <p class="tr-checked font-mono text-mono-label uppercase text-text-secondary">Status checked {STATUS_CHECKED}</p>
+          </div>
         </div>
       </div>
       <!-- One name per layer. Closed, a card shows the layer's small drawing, its name, its plan in
@@ -178,6 +184,9 @@ const UPDATE: Record<string, string | undefined> = { bls: LAYERS.consensus.updat
      layer cards' surface and border, with the layer's name over its plan. */
   .tr-plans { display: grid; gap: 12px; }
   .tr-plans li { --bg: var(--card); padding: 20px 20px 24px; background: var(--bg); border: 1px solid var(--line); }
+  .tr-planning { display: grid; gap: 8px; margin-top: 24px; padding-left: 12px; border-left: 2px solid var(--line); }
+  .tr-planning p { margin: 0; }
+  .tr-checked { letter-spacing: var(--ls-mono-label); }
   .tr-plans h2 { font-size: var(--fs-lead); line-height: 1.3; margin-bottom: 10px; }
   .tr-plans p { margin: 0; max-width: none; }
   @media (min-width: 640px) { .tr-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

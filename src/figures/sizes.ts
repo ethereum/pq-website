@@ -1,6 +1,6 @@
 // /transition/, "What it will cost" (round 7 redraw): signature sizes as sheets, drawn to scale, standing
 // side by side. ECDSA 65 and BLS 96 bytes are standard sizes; leanXMSS 2,404 and leanSPHINCS 7,740 bytes
-// come from the leanVM repository's benchmarks (as quoted in the leanVM explainer draft). All four are
+// come from the EIP-8450 and EIP-8141 drafts respectively. All four are
 // per-signature sizes; the per-batch proof size stays out of this comparison (source line on /transition/). The tallest sheet is capped with a break mark. Playing it raises the
 // sheets out of the floor to their sizes, smallest first.
 import { sheetUp } from '../lib/iso-objects';

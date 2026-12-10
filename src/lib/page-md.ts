@@ -5,7 +5,7 @@
 // src/pages/index.astro are repeated below and must move with it. llms-full.txt is these pages joined.
 import { GROUPS, URGENCY } from './reader-groups';
 import { faqCategories, faqDisclaimer } from '../data/faq';
-import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS } from '../data/transition';
+import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, PLANNING, STATUS_CHECKED } from '../data/transition';
 import { resourceCards, playlistCards } from '../data/resources';
 import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
@@ -158,7 +158,7 @@ async function roadmap() {
 }
 
 async function transition() {
-  const { layers, map, L } = await pqai();
+  const { layers, map, L, R } = await pqai();
   const ai = (await ordered('threats')).find((t) => t.id === 'ai')!.data.text;
   const locks = await ordered('locks');
   const out = [await head('transition', 'Transition'), '', '## Overview', '', OVERVIEW.map((p) => (typeof p === 'string' ? p : ai)).join('\n\n'), '', OVERVIEW_NOTE];
@@ -167,7 +167,7 @@ async function transition() {
     const lane = layers.find((x) => x.data.lock === l.data.name);
     out.push('', `### ${l.data.name}: ${l.data.lane}`, '', `- Today: ${l.data.guards}`, `- Risk: ${l.data.risk}`, `- Plan: ${l.data.replacement}`, ...(lane ? [`- Lane: ${SITE}/transition/#row4-${lane.id}`] : []), `- Sources: ${await briefLinks(l.data.refs)}`);
   }
-  out.push('', '## Protocol layers', '', LAYERS_INTRO);
+  out.push('', '## Protocol layers', '', LAYERS_INTRO, '', ...PLANNING.flatMap((t) => [t, '']), `Status checked ${STATUS_CHECKED}.`);
   for (const [name, layer] of [['Execution Layer', LAYERS.execution], ['Consensus Layer', LAYERS.consensus], ['Data Layer', LAYERS.data]] as const) {
     out.push('', `### ${name}`, '', layer.description, '', layer.roadmap);
     const update = (layer as { update?: string }).update;
@@ -180,6 +180,7 @@ async function transition() {
     out.push('', `### ${L[d.lane].name} lane`, '', `From "${d.from}" to "${d.to}".`, '');
     if (d.spec.length) out.push(`- Specification: ${await briefLinks(d.spec)}`);
     for (const [k, label] of STAGES) if (d[k].length) out.push(`- ${label}: ${await briefLinks(d[k])}`);
+    if (d.scope.length) out.push(`- Hegotá status: ${d.scope.map((id) => `${R[id].short}: ${R[id].status ?? 'no status'}`).join('; ')}`);
   }
   return out.join('\n');
 }
