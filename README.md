@@ -212,8 +212,9 @@ reviewed on its way into `chronology.json` (or comes from the EF blog or Ethlabs
 - **Mailing list:** [listmonk](https://listmonk.app) (FLOSS, self-hosted by the EF at
   `listmonk.ethereum.org`), with double opt-in. The site holds no listmonk credentials.
 - **Sign-up:** `src/components/pqai/Subscribe.astro`, in the footer and on `/updates/`. It posts
-  straight to listmonk's subscription form, then listmonk sends the reader to `/subscribed/`. Hidden
-  until `NEWSLETTER_LIST_UUID` is set in Netlify; see `src/config/newsletter.ts` for the other settings.
+  straight to listmonk's subscription form for the "PQAI27 updates" list (`src/config/newsletter.ts`;
+  `NEWSLETTER_LIST_UUID=off` in Netlify hides it). listmonk sends the reader to `/subscribed/` once
+  that address is among its trusted URLs, and shows its own "check your inbox" page until then.
 - **Data:** `/api/updates.json` (every row of `/updates/`) and `/api/progress.json` (the steps on
   the `/roadmap/` bar), built with the site. An entry reaches subscribers only once it is live.
 - **Release:** `.github/workflows/newsletter.yml` runs `scripts/newsletter/release.ts` every Tuesday. It

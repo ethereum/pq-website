@@ -126,7 +126,8 @@ async function main() {
   const templates = (await soft(get<Template[]>('/api/templates'))) ?? [];
   let template = templates.find((t) => t.name === TEMPLATE_NAME && t.type === 'campaign');
   const tpl = { name: TEMPLATE_NAME, type: 'campaign', subject: '', body };
-  if (!template) {
+  if (!can('templates:get') || !can('templates:manage')) warn(`template "${TEMPLATE_NAME}": skipped, this token cannot read and install templates`);
+  else if (!template) {
     todo(`campaign template "${TEMPLATE_NAME}"`);
     if (apply) template = await lm.request<Template>('POST', '/api/templates', tpl);
   } else {
@@ -151,7 +152,7 @@ async function main() {
       if (extra.length || lacking.length) warn(`its permissions differ: ${[...lacking.map((p) => `+${p}`), ...extra.map((p) => `-${p}`)].join(' ')}`);
     } else {
       todo(`user role "${USER_ROLE}": ${PERMISSIONS.join(', ')}`);
-      if (apply) userRole = await lm.request<Role>('POST', '/api/roles/users', { name: USER_ROLE, permissions: PERMISSIONS });
+      if (apply && can('roles:manage')) userRole = await lm.request<Role>('POST', '/api/roles/users', { name: USER_ROLE, permissions: PERMISSIONS });
     }
 
     let listRole = listRoles.find((r) => r.name === LIST_ROLE);
@@ -160,7 +161,7 @@ async function main() {
       for (const l of [list, reviewList]) if (l && !listRole.lists?.some((x) => x.id === l.id)) warn(`it does not cover "${l.name}" (id ${l.id})`);
     } else {
       todo(`list role "${LIST_ROLE}": ${LIST_PERMISSIONS.join(', ')} on both lists`);
-      if (apply && list && reviewList) {
+      if (apply && list && reviewList && can('roles:manage')) {
         listRole = await lm.request<Role>('POST', '/api/roles/lists', { name: LIST_ROLE, lists: [list, reviewList].map((l) => ({ id: l.id, permissions: LIST_PERMISSIONS })) });
       }
     }
@@ -170,7 +171,7 @@ async function main() {
     if (existing) ok(`API user "${USER}" (id ${existing.id}, ${existing.status}); its token was shown when it was made`);
     else {
       todo(`API user "${USER}"; its token goes to ${NEW_CREDS}`);
-      if (apply && userRole && listRole) {
+      if (apply && userRole && listRole && can('users:manage')) {
         // Refuse before making the user, not after: listmonk shows the token only once.
         if (await readFile(NEW_CREDS).then(() => true, () => false)) throw new Error(`${NEW_CREDS} exists: move it away first`);
         const made = await lm.request<User & { password?: string }>('POST', '/api/users', {
@@ -186,7 +187,8 @@ async function main() {
 
   // 4. Reviewers, confirmed on their own list (for the test copy).
   const reviewers = (env.NEWSLETTER_REVIEWERS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-  for (const email of reviewers) {
+  if (reviewers.length && !can('subscribers:manage')) warn('reviewers: skipped, this token cannot manage subscribers');
+  else for (const email of reviewers) {
     // listmonk's plain search, not its SQL query (which needs subscribers:sql_query), then the exact address.
     const found = (await get<{ results: Subscriber[] }>(`/api/subscribers?per_page=50&search=${encodeURIComponent(email)}`)).results ?? [];
     const sub = found.find((f) => f.email.toLowerCase() === email);
