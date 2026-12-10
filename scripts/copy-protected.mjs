@@ -11,11 +11,12 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 export const EXCLUDED_PAGES = ['cambridge', 'learn/frame-transactions', 'learn/leanvm', 'design', 'dev'];
 
 /** The 14 original FAQ questions and answers, their category titles and the disclaimer, read from
- *  src/data/faq.ts so the list can never drift from the source. */
+ *  src/data/faq.ts so the list can never drift from the source. An answer's paragraphs (a blank
+ *  line apart) are listed one by one, as the page shows them. */
 function faqStrings() {
   const src = read('src/data/faq.ts');
   const out = [];
-  for (const m of src.matchAll(/\b(?:question|answer|title):\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)) out.push(m[2].replace(/\\(.)/g, '$1'));
+  for (const m of src.matchAll(/\b(?:question|answer|title):\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)) out.push(...m[2].replace(/\\n/g, '\n').replace(/\\(.)/g, '$1').split(/\n{2,}/));
   const d = src.match(/faqDisclaimer\s*=\s*`([\s\S]*?)`/);
   if (d) out.push(d[1]);
   return out;
@@ -33,10 +34,16 @@ const ORIGINAL = [
   'Consensus Layer',
   'Data Layer',
   'Protocol layers',
-  // The Execution Layer's text, reworked on 9 Dec 2026 on feedback from the protocol team.
-  'Frame transactions (EIP-8141, scheduled for Hegotá) let an account set its own validation rules, so it can leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: a stateless hash-based scheme over Keccak-256, with a 32-byte public key, a 7,740-byte signature and a fixed 13,200 gas to verify. A signature travels in a proof frame, so a block-level aggregate proof (EIP-8288) can later stand in for it. Still open: the parameter set, which is not yet frozen and decides the signature size, and how existing accounts retire their ECDSA key. SETSELFDELEGATE (EIP-7851) is the current candidate for that, with EIP-8151 restricting ecRecover.',
-  "Replacing the validator signature scheme (BLS) with post-quantum alternatives — specifically hash-based signatures (leanXMSS) — while preserving block production, gossip efficiency, and finality under increasingly tight timing constraints. Because post-quantum signatures are larger and lack BLS's native aggregation properties, a SNARK-based aggregation approach using a minimal zkVM (leanVM) is being developed to restore scalability.",
-  'Securing data availability with post-quantum cryptography for post-quantum blob handling. The role of aggregation at the data layer is still being explored.',
+  // The three layers' text inside the expandable boxes, simplified on 10 Dec 2026 at the PQ team's
+  // request: the paragraphs and status lines, as in src/data/transition.ts.
+  'Frame transactions let accounts use new signature schemes, including post-quantum signatures. Users can upgrade gradually.',
+  'Wallets need to retire old keys safely. Apps must also address places where those old signatures would still be accepted.',
+  'Frames is scheduled for Hegotá. The migration proposals are still being tested.',
+  'The plan replaces today’s validator signatures with post-quantum signatures. These larger signatures need new ways to keep the network efficient.',
+  'leanVM would combine many signatures into one proof. Another proposal explores launching without it. Stateful validator keys also need safeguards against reusing one-time signatures.',
+  'The consensus design is still under discussion.',
+  'Ethereum plans to replace today’s blob commitments with post-quantum alternatives. This would protect how the network checks that blob data is available.',
+  'The design and rollout are still being developed.',
   // The three roadmap notes: fork letters and milestones updated from strawmap.org (27 Nov 2026) at the
   // PQ team's request; the rest of each layer's text is the original.
   'Roadmap: leanSPHINCS frames (H*) → leanSPHINCS aggregation (I*) → PQAI L1 (J*)',

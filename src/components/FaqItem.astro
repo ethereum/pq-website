@@ -1,5 +1,5 @@
 ---
-// One question and its answer. The question is a button that controls its panel (aria-controls,
+// One question and its answer (a blank line in the answer's text starts a new paragraph). The question is a button that controls its panel (aria-controls,
 // aria-expanded); the item has a stable link, #q-<slug>, from the question's words, or `slug` when
 // given. Opening an answer updates the address; loading one opens it and scrolls to it (the script
 // is in MissionLayout).
@@ -10,19 +10,23 @@ interface Props {
 }
 
 import { faqSlug } from '../lib/faq-slug';
+import { icon } from '../lib/icons';
 const { question, answer } = Astro.props;
 const id = `q-${Astro.props.slug ?? faqSlug(question)}`;
+const paragraphs = answer.split(/\n{2,}/);
 ---
 
 <div class="faq-item border-b border-line fade-in scroll-mt-28" id={id}>
   <h4 class="m-0">
- <button id={`${id}-btn`} class="faq-question flex justify-between items-start gap-5 py-5 cursor-pointer font-body text-body bg-transparent border-none w-full text-left text-text hover:text-text-secondary" type="button" aria-expanded="false" aria-controls={`${id}-panel`}>
+ <button id={`${id}-btn`} class="faq-question flex justify-between items-start gap-5 py-5 cursor-pointer font-body text-body bg-transparent border-none w-full text-left text-text hover:text-accent" type="button" aria-expanded="false" aria-controls={`${id}-panel`}>
       <span>{question}</span>
- <span class="faq-toggle font-mono text-mono-data shrink-0 w-6 text-center transition-transform select-none" aria-hidden="true">+</span>
+ <span class="faq-toggle shrink-0 inline-flex" aria-hidden="true" set:html={icon('chevron-down', { size: 20 })} />
     </button>
   </h4>
   <div class="faq-answer" id={`${id}-panel`} role="region" aria-labelledby={`${id}-btn`}>
- <div class="pb-7 font-body text-small text-text-secondary measure" set:html={answer} />
-    {Astro.slots.has('default') && <div class="-mt-3 pb-7 flex flex-wrap gap-3"><slot /></div>}
+    <div class="faq-answer-in">
+ <div class="pb-7 font-body text-small text-text-secondary measure">{paragraphs.map((t) => <p set:html={t} />)}</div>
+      {Astro.slots.has('default') && <div class="-mt-3 pb-7 flex flex-wrap gap-3"><slot /></div>}
+    </div>
   </div>
 </div>
