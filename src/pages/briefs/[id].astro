@@ -121,6 +121,9 @@ const label = 'font-mono text-mono-label font-medium uppercase text-text-seconda
 <style>
   /* The brief reads at the dialog's width. */
   .brief-col { max-width: 760px; }
+  /* No header above it: the trail starts close under the navigation bar, not a section's gap below it. */
+  .brief-page { padding-top: 32px; }
+  @media (min-width: 640px) { .brief-page { padding-top: 48px; } }
   /* The trail is set as one mono label: the links keep the accent and the 44px target, but not the
      body face and size of a standalone link, so every crumb sits on the same line. */
   .bp-crumbs .pq-link { font-family: inherit; font-size: inherit; line-height: inherit; letter-spacing: inherit; }
