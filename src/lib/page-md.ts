@@ -6,6 +6,7 @@
 import { GROUPS, URGENCY } from './reader-groups';
 import { faqCategories, faqDisclaimer } from '../data/faq';
 import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS } from '../data/transition';
+import { PATH_COLUMNS, PATH_NODES, PATH_CONTEXT, PATH_SOURCE } from '../data/pq-path';
 import { resourceCards, playlistCards } from '../data/resources';
 import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
@@ -151,6 +152,17 @@ async function roadmap() {
   const forks = await ordered('forks');
   const out = [await head('roadmap', 'The plan'), '', '## The target', '', await targetLines()];
   out.push('', '## Fork sequence', '', 'Post-quantum milestones on the EF Protocol roadmap (https://strawmap.org). No fork has a date.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
+  out.push('', '## The path to a post-quantum L1', '', 'The post-quantum line of the EF Protocol strawmap. Two forks of work meet in one outcome: an Ethereum secured by hash-based cryptography.');
+  const title = (id: string) => PATH_NODES.find((n) => n.id === id)!.title;
+  for (const c of PATH_COLUMNS) {
+    out.push('', `### ${[c.fork, c.when, c.tag].filter(Boolean).join(' · ')}`, '');
+    for (const n of PATH_NODES.filter((x) => x.col === c.id)) {
+      const marks = [n.layer, ...(n.marks ?? [])].join(', ');
+      const fed = n.from.length ? ` Fed by: ${n.from.map(title).join(', ')}.` : '';
+      out.push(`- **${n.long ?? n.title}** (${marks}): ${n.text}${fed}`);
+    }
+  }
+  out.push('', PATH_CONTEXT, '', `Source: [${PATH_SOURCE.label}](${PATH_SOURCE.url})${PATH_SOURCE.rest}`);
   out.push('', '## Open debates', '', 'Everyone agrees on the goal. The debate is about order and risk.', '');
   for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${p.data.when} 2026): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);
   out.push('', '### What would settle parts of it', '', ...settle.map((s) => `- ${s.data.text}`));
