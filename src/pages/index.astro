@@ -598,6 +598,8 @@ const webSiteSchema = {
     /* The first sentence stands on a line of its own, above the reasoning in grey. */
     .aud-lead strong { display: block; margin-bottom: 12px; font-weight: 600; color: var(--text); }
     .aud-lead a { color: var(--accent); }
+    /* On a phone the lead is 18px. */
+    @media (max-width: 639px) { .aud-lead { font-size: 18px; } }
     /* The practical points: each under a rule, two side by side from 640px. The warning's mark is
        the orange of the "Preparing" status. */
     .aud-points { display: grid; gap: 24px 32px; margin: 32px 0 0; padding: 0; }
