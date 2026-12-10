@@ -401,7 +401,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
 </style>
 
 <script>
-  import { toast } from '../lib/saved';
+  import { toast } from '../lib/toast';
 
   const roles = [...document.querySelectorAll<HTMLDetailsElement>('details.role')];
   const byId = new Map(roles.map((d) => [d.id, d]));
