@@ -8,7 +8,7 @@ export const LAST_UPDATED_DISPLAY = '9 Dec 2026';
 
 /** The site's second version: a small countdown to the target, fixed at the bottom right of every page
  *  (src/components/pqai/Countdown.astro). `false` is the first version, without it. */
-export const SHOW_COUNTDOWN = true;
+export const SHOW_COUNTDOWN = false;
 
 /** One page in the navigation: what the reader gets there, and its icon (a Carbon icon, by name). */
 export type NavItem = { id: string; label: string; desc: string; href: string; icon: IconName; external?: boolean };
