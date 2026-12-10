@@ -188,7 +188,7 @@ const webSiteSchema = {
           {latest.map((c) => (
             <li class="border-b border-line fade-in">
               <a href={`/updates/#${c.id}`} class="latest-item grid md:grid-cols-[132px_minmax(0,1fr)] gap-x-6 gap-y-1 items-baseline py-4 no-underline group pq-focus">
-                <span class="flex flex-wrap gap-x-4 md:grid md:gap-y-1">
+                <span class="grid gap-y-1">
                   <span class="font-mono text-mono-data">{fmtDate(c.date)}</span>
                   <span class="font-mono text-mono-label font-medium uppercase text-text-secondary">{CATS[c.cat]}</span>
                 </span>
@@ -203,7 +203,8 @@ const webSiteSchema = {
   </section>
 
   <!-- THE MISSION: a callout in deep purple: the mission in a heading and a paragraph, and the
-       mission badge (a placeholder for now) to the right, turned a little to the right.
+       mission badge to the right, turned a little to the right, and under the text a button that
+       downloads the badge as a square image.
        Below 768px the badge comes first, above the text. -->
   <section class="sec" id="mission" aria-labelledby="h-mission">
     <div class="wrap fade-in">
@@ -213,6 +214,7 @@ const webSiteSchema = {
           <h2 id="h-mission" class="font-serif text-h2">PQAI<span style="color: var(--accent)">27</span>: The Mission</h2>
           <p class="font-body">To carry Ethereum safely into the age of quantum computing and AI.</p>
           <p class="font-body">New cryptography, hardened code and no one left behind, built in the open by everyone who wants Ethereum to last for centuries.</p>
+          <p class="mission-get"><a href="/pqai27-mission-badge.png" download="pqai27-mission-badge.png" class="pq-btn lg">Download badge</a></p>
         </div>
         <div class="mission-fig"><img class="mission-badge" src="/mission-badge.webp" width="640" height="641" alt="An embroidered mission patch: the Ethereum mark on a shield with a ring around it, and the words Mission PQAI27." loading="lazy" decoding="async" /></div>
       </div>
@@ -598,6 +600,8 @@ const webSiteSchema = {
     /* The first sentence stands on a line of its own, above the reasoning in grey. */
     .aud-lead strong { display: block; margin-bottom: 12px; font-weight: 600; color: var(--text); }
     .aud-lead a { color: var(--accent); }
+    /* On a phone the lead is 18px. */
+    @media (max-width: 639px) { .aud-lead { font-size: 18px; } }
     /* The practical points: each under a rule, two side by side from 640px. The warning's mark is
        the orange of the "Preparing" status. */
     .aud-points { display: grid; gap: 24px 32px; margin: 32px 0 0; padding: 0; }
@@ -619,7 +623,7 @@ const webSiteSchema = {
        (HashField), swelling and hashed again as it is there: its bits thin out towards the text. The text on the left
        and the badge on the right, inside the box, turned 8 degrees to the right as a patch sewn on
        by hand would sit, breathing. Below 768px the badge is first, then the text. */
-    .mission { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; padding: 32px 24px 40px; background: color-mix(in srgb, var(--purple-950) 50%, black); outline: 1px solid var(--accent); color: var(--purple-50); }
+    .mission { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; padding: 32px 24px 32px; background: color-mix(in srgb, var(--purple-950) 50%, black); outline: 1px solid var(--accent); color: var(--purple-50); }
     .mission > :not(.mission-bg) { position: relative; }
     .mission-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
     .mission-bg i { position: absolute; width: 55%; aspect-ratio: 1; border-radius: 50%; opacity: 0.25; background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 55%, transparent) 45%, transparent); animation: mission-drift var(--t) ease-in-out infinite; will-change: transform; }
@@ -638,7 +642,14 @@ const webSiteSchema = {
     .mission-bits { position: absolute; inset: 0; opacity: 0.3; }
     .mission-copy h2 { margin-bottom: 16px; font-size: clamp(28px, calc(22px + 1vw), 36px); line-height: 1.1; }
     .mission-copy p { margin: 0; max-width: 40em; font-size: 18px; line-height: 1.5; }
-    .mission-copy p + p { margin-top: 16px !important; }
+    .mission-copy p + p { margin-top: 12px !important; }
+    /* The download: the badge as a square image (src/pages/pqai27-mission-badge.png.ts). */
+    .mission-copy p + p.mission-get { margin-top: 24px !important; }
+    /* No fill of its own: the box's purple shows through; under the pointer, a light wash. */
+    .mission-get .pq-btn { background: transparent; }
+    .mission-get .pq-btn:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
+    /* On a phone the button is as wide as the text. */
+    @media (max-width: 639px) { .mission-get .pq-btn { display: flex; width: 100%; justify-content: center; } }
     .mission-fig { order: -1; }
     .mission-badge { display: block; width: 160px; height: auto; rotate: 8deg; filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.35)); animation: mission-breathe 4.8s ease-in-out infinite; }
     /* The badge breathes: 4% larger and back, once every 4.8s (the bits' own beat), and its shadow
