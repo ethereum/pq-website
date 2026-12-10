@@ -142,7 +142,7 @@ export const markdownPath = (id: PageId) => (id === 'home' ? '/index.md' : `${PA
 export const ogImage = (id: PageId) => `/og/${id}.png`;
 /** The share image's alt text: the words on it, and what the drawing shows. */
 export const ogAlt = (id: PageId) =>
-  `${PAGES[id].card.title}. ${PAGES[id].card.line} Ethereum Foundation, pq.ethereum.org${PAGES[id].path.replace(/\/$/, '')}. Beside it, a padlock with the Ethereum mark as its keyhole, inside an Ethereum-shaped field of hash bits.`;
+  `Post-quantum and AI security. ${PAGES[id].card.title}. ${PAGES[id].card.line} pq.ethereum.org${PAGES[id].path.replace(/\/$/, '')}. Beside it, a padlock with the Ethereum mark as its keyhole, inside an Ethereum-shaped field of hash bits.`;
 
 /** The page's id from its path, for pages that render outside MissionLayout. */
 export const pageFromPath = (pathname: string) => PAGE_IDS.find((id) => PAGES[id].path === pathname.replace(/\/?$/, '/'));

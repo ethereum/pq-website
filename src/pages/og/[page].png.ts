@@ -6,7 +6,7 @@ import { cardPng } from '../../lib/og-card';
 
 export const getStaticPaths = (() => PAGE_IDS.map((id) => ({ params: { page: id } }))) satisfies GetStaticPaths;
 
-export const GET: APIRoute = ({ params }) => {
+export const GET: APIRoute = async ({ params }) => {
   const p = PAGES[params.page as PageId];
-  return new Response(new Uint8Array(cardPng({ ...p.card, path: p.path })), { headers: { 'Content-Type': 'image/png' } });
+  return new Response(new Uint8Array(await cardPng({ ...p.card, path: p.path })), { headers: { 'Content-Type': 'image/png' } });
 };

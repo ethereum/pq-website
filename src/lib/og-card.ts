@@ -7,6 +7,7 @@
 // depend on the build machine's fonts.
 import { resolve } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
+import sharp from 'sharp';
 import { heroLock as L } from '../figures/hero-lock';
 import type { Face } from './iso';
 
@@ -35,7 +36,7 @@ function measure(text: string, size: number, family: 'Figtree' | 'JetBrains Mono
   return new Resvg(svg, { font: FONT }).getBBox()?.width ?? 0;
 }
 
-/** Words into lines no wider than `max`. */
+/** Words into lines no wider than `max`; two lines are balanced, so neither ends on a stray word. */
 function wrap(text: string, size: number, max: number, family: 'Figtree' | 'JetBrains Mono', weight: number, spacing: number) {
   const lines: string[] = [];
   let cur = '';
@@ -44,7 +45,16 @@ function wrap(text: string, size: number, max: number, family: 'Figtree' | 'JetB
     if (cur && measure(next, size, family, weight, spacing) > max) { lines.push(cur); cur = w; } else cur = next;
   }
   if (cur) lines.push(cur);
-  return lines;
+  if (lines.length !== 2) return lines;
+  // The split that leaves the longer line shortest.
+  const words = text.split(' ');
+  let best = lines, bestW = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+    const w = Math.max(measure(a, size, family, weight, spacing), measure(b, size, family, weight, spacing));
+    if (w <= max && w < bestW) { best = [a, b]; bestW = w; }
+  }
+  return best;
 }
 
 /** The largest size, from `sizes`, at which the title fits in `maxLines` lines. */
@@ -123,6 +133,9 @@ function drawing() {
 const DRAWING = drawing();
 const STARS = stars();
 
+/** The small line at the top of every card: both halves of the work. */
+export const KICKER = 'POST-QUANTUM AND AI SECURITY';
+
 export type Card = { title: string; line: string; path: string };
 
 /** The image's SVG. */
@@ -141,14 +154,17 @@ export function cardSvg({ title, line, path }: Card) {
   <rect width="${W}" height="${H}" fill="${BG}"/>
   ${STARS}
   ${DRAWING}
-  <text font-family="JetBrains Mono" font-size="17" fill="${MUTED}" letter-spacing="2.5"><tspan x="${TEXT_X + 2}" y="76">ETHEREUM FOUNDATION</tspan></text>
+  <text font-family="JetBrains Mono" font-size="17" fill="${MUTED}" letter-spacing="2.5"><tspan x="${TEXT_X + 2}" y="76">${esc(KICKER)}</tspan></text>
   <text font-family="Figtree" font-weight="900" font-size="${t.size}" fill="${TEXT}" letter-spacing="${r2(-0.025 * t.size)}">${titleText}</text>
   <text font-family="JetBrains Mono" font-size="23" fill="${MUTED}">${subText}</text>
   <text font-family="JetBrains Mono" font-size="17" fill="${TEXT}" letter-spacing="2.5"><tspan x="${TEXT_X + 2}" y="${H - 64}">${esc(address)}</tspan></text>
 </svg>`;
 }
 
-/** The image as a PNG. */
-export function cardPng(card: Card) {
-  return new Resvg(cardSvg(card), { font: FONT, fitTo: { mode: 'width', value: W } }).render().asPng();
+/** The image as a PNG, in a palette of 64 colours: about a quarter of the size of a full-colour PNG
+ *  (roughly 25 KB against 100 KB), with no visible difference on this flat, dark drawing. Small
+ *  images load in every link preview; WhatsApp is widely reported to drop ones over about 300 KB. */
+export async function cardPng(card: Card) {
+  const png = new Resvg(cardSvg(card), { font: FONT, fitTo: { mode: 'width', value: W } }).render().asPng();
+  return sharp(png).png({ palette: true, colors: 64, compressionLevel: 9 }).toBuffer();
 }
