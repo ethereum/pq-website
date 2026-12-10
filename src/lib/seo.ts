@@ -11,10 +11,10 @@ import { LAST_UPDATED } from '../config/site';
 
 export const SITE = 'https://pq.ethereum.org';
 /** The site's name for search engines and link previews (WebSite structured data, og:site_name).
- *  Google shows it above every result from the site. What it is about, in the words people search:
- *  "PQAI" is a patent-search tool's name in search, and "PQAI27" has no searches. The program's
- *  name is the WebSite node's alternateName (src/pages/index.astro). */
-export const SITE_NAME = 'Post-Quantum Ethereum';
+ *  Google shows it above every result from the site. What it is about, both halves of it, in plain
+ *  words: "PQAI" is a patent-search tool's name in search, and "PQAI27" has no searches. The
+ *  program's name is the WebSite node's alternateName (src/pages/index.astro). */
+export const SITE_NAME = 'Ethereum Post-Quantum and AI';
 /** The share image for every page, and what it shows. */
 export const SITE_IMAGE = '/og-pqai27.jpg';
 export const SITE_IMAGE_ALT = 'PQAI27: a padlock with the Ethereum mark on it, inside a diamond of hash bits.';
@@ -53,8 +53,8 @@ export const PAGES: Record<PageId, PageMeta> = {
     path: '/',
     name: 'Home',
     card: { title: `Ethereum's plan for quantum computers and AI`, line: `No known quantum computer can break Ethereum today. Target: ${TARGET}.` },
-    title: "Ethereum quantum resistance: the Ethereum Foundation's plan",
-    description: `No known quantum computer can break Ethereum's cryptography today. How the Ethereum Foundation is preparing: the ${TARGET} target, the roadmap and what to do now.`,
+    title: 'Ethereum quantum resistance and AI security',
+    description: `No known quantum computer can break Ethereum today, and AI is speeding up bug finding. How the Ethereum Foundation is preparing, with an ${TARGET} target.`,
   },
   'for-you': {
     path: '/for-you/',
@@ -73,7 +73,7 @@ export const PAGES: Record<PageId, PageMeta> = {
   transition: {
     path: '/transition/',
     name: 'Transition',
-    card: { title: "Ethereum's move to post-quantum cryptography", line: 'Replacing ECDSA, BLS and KZG, layer by layer.' },
+    card: { title: "Ethereum's move to post-quantum cryptography", line: 'Replacing ECDSA, BLS and KZG, and hardening code for the AI era.' },
     title: "Ethereum's move to post-quantum cryptography",
     description: 'How Ethereum plans to replace ECDSA, BLS and KZG with post-quantum cryptography and harden its code for the AI era, layer by layer, and where the work stands.',
   },
@@ -118,8 +118,8 @@ export const PAGES: Record<PageId, PageMeta> = {
   faq: {
     path: '/faq/',
     name: 'FAQ',
-    card: { title: 'Ethereum and quantum computing: questions and answers', line: 'When could a quantum computer break ECDSA? What is at risk?' },
-    title: 'Ethereum and quantum computing: FAQ',
+    card: { title: 'Questions on Ethereum, quantum computing and AI', line: 'When could a quantum computer break ECDSA? How does AI change security?' },
+    title: 'Ethereum, quantum computing and AI: FAQ',
     description: `Answers on Ethereum and quantum computing: when a quantum computer could break ECDSA, what is at risk, the ${TARGET} target and how AI changes security.`,
   },
   // Protected page: its title and description are set in src/pages/cambridge.astro and repeated here
