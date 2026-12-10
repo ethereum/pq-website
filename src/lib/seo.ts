@@ -125,6 +125,7 @@ export const PAGES: Record<PageId, PageMeta> = {
   glossary: {
     path: '/glossary/',
     name: 'Glossary',
+    card: { title: 'Post-quantum and AI security glossary', line: "Shor's algorithm, Q-day, ECDSA, ML-DSA, leanVM and more, in plain words." },
     title: 'Post-quantum cryptography glossary',
     description: "Plain definitions of the terms behind Ethereum's post-quantum and AI-era security: CRQC, Shor's algorithm, Q-day, ECDSA, ML-DSA, leanVM and more.",
   },
