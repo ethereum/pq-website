@@ -13,9 +13,9 @@ export type PathRowId = 'cl' | 'dl' | 'el' | 'off' | 'users' | 'fv';
 export const PATH_COLUMNS: { id: PathColumnId; fork: string; when?: string; tag?: string }[] = [
   { id: 'now', fork: 'Today', when: 'Dec 2026', tag: 'Devnets' },
   { id: 'h', fork: 'Hegotá', when: 'Q1 2027', tag: 'PQ execution' },
-  { id: 'i', fork: 'I*', when: 'Late 2027', tag: 'Full PQAI' },
-  { id: 'j', fork: 'J*', when: '2028+' },
-  { id: 'out', fork: 'North star' },
+  { id: 'i', fork: 'I* upgrade', when: 'H1 2027', tag: 'Full PQAI' },
+  { id: 'j', fork: 'J* upgrade' },
+  { id: 'out', fork: 'North star', when: 'H1 2027' },
 ];
 
 /** The rows, top to bottom: the strawmap's layers (C, D, E, then offchain), then users, then verification. */
