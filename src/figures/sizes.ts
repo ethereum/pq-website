@@ -39,4 +39,5 @@ export const sizes: Figure = {
   parts: sheets,
   rest: { label: 'Signature sizes: 65, 96, 2,404 and 7,740 bytes', move: below(0) },
   play: [...SIGS.map((_, k) => rise(k)).slice(0, -1), { ...rise(SIGS.length - 1), label: 'Signature sizes: 65, 96, 2,404 and 7,740 bytes' }],
+  stages: SIGS.map((s, k) => ({ label: `${s.name}: ${fmt(s.bytes)} bytes`, state: k })),
 };
