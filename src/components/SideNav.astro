@@ -8,6 +8,8 @@
 // the lines show alone and the label appears on hover or keyboard focus, on a small --bg panel with a
 // 1px --line border. Over an
 // inverted band (the viewport's middle inside [data-surface="inverse"]) it takes the band's colors.
+// It shows only over the content: hidden at the top of the page, it fades in once the reader starts
+// scrolling and fades out again when the footer comes into view. Keyboard focus shows it at any point.
 interface Props {
   /** This page's sections, in order. Each id must match an element id on the page. */
   sections: { id: string; label: string }[];
@@ -31,7 +33,7 @@ const { sections } = Astro.props;
     /* The rail's lines end at 56px: keep every container's content at least 16px clear of them. */
     html:has(.side-rail) .wrap { padding-left: max(var(--gutter), calc(72px - max(0px, (100vw - var(--wrap) - 2 * var(--gutter)) / 2))); }
   }
-  .side-rail-list { position: fixed; left: 24px; top: 50%; z-index: 98; display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; transform: translateY(calc(-50% + var(--rail-off, 0px))); transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+  .side-rail-list { position: fixed; left: 24px; top: 50%; z-index: 98; display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; transform: translateY(calc(-50% + var(--rail-off, 0px))); transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease; }
   .side-rail-list li { height: 2px; display: flex; align-items: center; }
   .side-line { position: relative; display: block; width: 14px; height: 1px; background: var(--text); opacity: 0.15; transition: width 0.2s ease, height 0.2s ease, opacity 0.2s ease, background-color 0.15s ease; }
   /* A larger target than the line itself. */
@@ -39,13 +41,15 @@ const { sections } = Astro.props;
   .side-line:hover { opacity: 0.4; width: 20px; }
   .side-line[aria-current='true'] { width: 32px; height: 2px; opacity: 0.6; }
   .side-line:focus-visible { opacity: 1; outline: 2px solid var(--text); outline-offset: 5px; }
-  .side-rail-label { position: fixed; left: 64px; top: 50%; z-index: 99; transform: translateY(-50%); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; line-height: var(--lh-mono-label); white-space: nowrap; color: var(--text); pointer-events: none; overflow: hidden; transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+  .side-rail-label { position: fixed; left: 64px; top: 50%; z-index: 99; transform: translateY(-50%); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; line-height: var(--lh-mono-label); white-space: nowrap; color: var(--text); pointer-events: none; overflow: hidden; transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.3s ease; }
   .side-rail-label .side-indicator-text { opacity: 0.6; }
   .side-rail[data-fit] .side-rail-label { max-width: var(--label-max, 120px); }
   .side-rail[data-fit] .side-indicator-text { overflow: hidden; text-overflow: ellipsis; }
   /* Narrow gutter: the label only on hover or focus, on its own panel so it never sits over text. */
   .side-rail:not([data-fit]) .side-rail-label { visibility: hidden; padding: 4px 8px; background: var(--bg); border: 1px solid var(--line); }
   .side-rail:not([data-fit]):is(:hover, :focus-within) .side-rail-label { visibility: visible; }
+  /* Off at the top of the page and over the footer ([data-shown] while the reader is in the content). */
+  .side-rail:not([data-shown]):not(:focus-within) :is(.side-rail-list, .side-rail-label) { opacity: 0; pointer-events: none; }
   html.surface-instant .side-rail * { transition: none !important; }
   @media (prefers-reduced-motion: reduce) {
     .side-rail-list, .side-line, .side-rail-label, .side-rail-label .side-indicator-text { transition: none !important; }
@@ -103,7 +107,18 @@ const { sections } = Astro.props;
     // Over an inverted band, the rail and its label take the band's colors.
     const bands = inverseBands();
     const inv = watchLine({ y: mid, targets: bands, onChange: (hits) => rail.classList.toggle('surface-inverse', hits.length > 0) });
+    // Shown in the content only: past the first SHOW_AFTER px of scroll and until the footer comes into view.
+    const SHOW_AFTER = 120;
+    const footer = document.querySelector<HTMLElement>('footer');
+    const show = () => {
+      const footerIn = !!footer && footer.getBoundingClientRect().top < window.innerHeight;
+      rail.toggleAttribute('data-shown', window.scrollY > SHOW_AFTER && !footerIn);
+    };
+    let st = 0;
+    addEventListener('scroll', () => { if (!st) st = requestAnimationFrame(() => { st = 0; show(); }); }, { passive: true });
+    addEventListener('resize', show);
     onLand(() => {
+      show();
       sec.now();
       inv.now();
       // Above the first section, the first one is current.
