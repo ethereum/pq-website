@@ -10,7 +10,7 @@
     "actions": [
       "Nothing to do today. The migration paths are still being built, and the aim is to make them easy, inexpensive and widely supported.",
       "Be careful with anything sold as making your account quantum-safe now. Ethereum Improvement Proposal (EIP) 7702 delegation alone does not do it.",
-      "Follow your wallet provider's announcements about post-quantum support. Work includes ERC-4337 smart accounts that could provide support before Hegotá, alongside the in-protocol route planned through Frame transactions."
+      "Follow your wallet provider's announcements about post-quantum support. Work includes ERC-4337 smart accounts that could provide support before Hegotá, alongside the in-protocol route planned through Frame transactions. A smart account is a new address: moving to one means moving your funds to a new account."
     ],
     "learn": [
       {
