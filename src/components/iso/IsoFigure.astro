@@ -215,19 +215,23 @@ const scoped = `#${uid} .f-left{fill:url(#${uid}-hv)}#${uid} .f-right{fill:url(#
         </g></g>
       ))}
     </svg>
-    {interactive && !playButton && (
+    {interactive && !playButton && !fig.stages && (
       <button type="button" class="iso-replay" aria-label="Replay" title="Replay">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.6h2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
     )}
   </div>
   {interactive && (fig.readout || forceReadout) && <p class="iso-readout" aria-live="polite">{rest.label}</p>}
-  {interactive && playButton && (
+  {interactive && playButton && !fig.stages && (
     <button type="button" class="iso-play"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor" stroke="none" /></svg>Play diagram</button>
   )}
   {interactive && fig.stages && (
     <div class="iso-dots" role="group" aria-label="Stages">
-      {fig.stages.map((st, i) => <button type="button" class="iso-dot" data-stage={i} aria-label={`Stage ${i + 1}: ${st.label}`} aria-current="false"><span></span></button>)}
+      <button type="button" class="iso-toggle" aria-label="Pause diagram" aria-pressed="false">
+        <svg class="i-play" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor" stroke="none" /></svg>
+        <svg class="i-pause" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" fill="currentColor" /><rect x="7" y="1.5" width="3" height="9" fill="currentColor" /></svg>
+      </button>
+      {fig.stages.map((st, i) => <button type="button" class="iso-dot" data-stage={i} aria-label={`Stage ${i + 1}: ${st.label}`} aria-current="false"><span aria-hidden="true">{i + 1}</span></button>)}
     </div>
   )}
   {interactive && fig.toggle && (
@@ -300,9 +304,18 @@ const scoped = `#${uid} .f-left{fill:url(#${uid}-hv)}#${uid} .f-right{fill:url(#
   /* Stage dots, for staged figures. */
   .iso-dots { display: flex; gap: 2px; margin-top: 12px; }
   .iso-dot { width: 24px; height: 24px; display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
-  .iso-dot span { width: 8px; height: 8px; border: 1px solid var(--text); }
-  .iso-dot[aria-current='true'] span { background: var(--text); }
+  .iso-dot span { display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--text); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 10px; line-height: 1; color: var(--text); transition: background-color 150ms ease-out, color 150ms ease-out; }
+  .iso-dot[aria-current='true'] span { background: var(--text); color: var(--bg); }
   .iso-dot:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
+  @media (prefers-reduced-motion: reduce) { .iso-dot span { transition: none; } }
+  /* The play/pause toggle sits before the dots, grey like a secondary control; it reads black-on-light
+     or white-on-dark on hover/focus, same as a dot's current state. */
+  .iso-toggle { width: 24px; height: 24px; display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; color: var(--text-secondary); transition: color 150ms ease-out; }
+  .iso-toggle .i-play { display: none; }
+  .iso-toggle[aria-pressed='true'] .i-play { display: block; }
+  .iso-toggle[aria-pressed='true'] .i-pause { display: none; }
+  .iso-toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
+  @media (hover: hover) and (pointer: fine) { .iso-toggle:hover { color: var(--text); } }
   /* The one figure with a switch of its own. */
   .iso-switch { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; background: none; border: 0; padding: 4px 0; cursor: pointer; color: var(--text); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
   .iso-switch-box { width: 28px; height: 14px; border: 1px solid var(--text); position: relative; }

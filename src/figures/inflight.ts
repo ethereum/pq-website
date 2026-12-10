@@ -41,4 +41,9 @@ export const inflight: Figure = {
     { label: 'The new lock comes down', move: { ...ride(2), old: at(2, 3.2), new: at(2, 1.2) }, lit: ['new'], hide: ['old'], ms: 700 },
     { label: 'No blocks stopped', move: { ...ride(3), old: at(3, 3.2), new: at(3, 0) }, lit: ['new'], hide: ['old'], ms: 700 },
   ],
+  stages: [
+    { label: 'The old lock lifts out', state: 0 },
+    { label: 'The new lock comes down', state: 1 },
+    { label: 'No blocks stopped', state: 2 },
+  ],
 };
