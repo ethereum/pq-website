@@ -12,7 +12,7 @@ has the expertise to answer them and today has no page that does.
 
 ## What it adds
 
-21 terms in `src/content/pqai/glossary.json`, each with its own link (`/glossary/#shor`) and a few
+22 terms in `src/content/pqai/glossary.json`, each with its own link (`/glossary/#shor`) and a few
 plain sentences; 17 also link a page here that says more or the briefs they rest on. The page carries the
 terms as a DefinedTermSet; the homepage's three-term set moves there. Listed in the footer under More,
 and in llms.txt. Targets: Shor's algorithm (2,500 a month), ECDSA (2,000), Dilithium (450), harvest now
@@ -25,7 +25,7 @@ derived from CRYSTALS-Dilithium; ECDSA applying to externally owned accounts, no
 ERC-4337 and EIP-7702 for account abstraction; public keys recoverable from published signatures; the
 Beam Chain as the former name of the lean consensus effort (lean Ethereum blog post, 31 Jul 2025);
 leanSig implementing an XMSS-like construction; EIP-8141 scheduled for Hegotá; EIP-8479 a draft.
-The PQ team should still read the glossary as a whole before it ships.
+Added 10 Dec 2026, from the briefs: leanSPHINCS for accounts in "Hash-based signatures" and "Frame transactions" (PQTS #19, PQAI #0), and a new entry, "AI-assisted bug finding" (PQAI #0). The PQ team should still read the glossary as a whole before it ships.
 
 Content: `src/content/pqai/glossary.json` (one entry per term: `term`, `text`, an optional `see` link and
 the brief ids in `refs`). Page: `src/pages/glossary.astro`. The build fails if an entry cites an

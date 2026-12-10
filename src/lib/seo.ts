@@ -113,7 +113,7 @@ export const PAGES: Record<PageId, PageMeta> = {
     path: '/glossary/',
     name: 'Glossary',
     title: 'Post-quantum cryptography glossary',
-    description: "Plain definitions of the terms behind Ethereum's post-quantum transition: CRQC, Shor's algorithm, Q-day, ECDSA, ML-DSA, hash-based signatures, leanVM and more.",
+    description: "Plain definitions of the terms behind Ethereum's post-quantum and AI-era security: CRQC, Shor's algorithm, Q-day, ECDSA, ML-DSA, leanVM and more.",
   },
   // Protected page: its title and description are set in src/pages/cambridge.astro and repeated here
   // as written. Changes are suggested in content-review/suggestions.md.
