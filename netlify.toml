@@ -128,6 +128,11 @@
     Vary = "Accept"
 
 [[headers]]
+  for = "/glossary/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
   for = "/briefs/*"
   [headers.values]
     Vary = "Accept"

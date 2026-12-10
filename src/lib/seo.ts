@@ -33,7 +33,7 @@ const latest = (...d: string[]) => [...d].sort().at(-1)!;
 export const modified = (id: PageId) =>
   id === 'updates' ? latest(LAST_UPDATED, LATEST_ENTRY, LATEST_POST) : id === 'resources' ? latest(LAST_UPDATED, LATEST_POST) : LAST_UPDATED;
 
-export type PageId = 'home' | 'for-you' | 'roadmap' | 'updates' | 'transition' | 'resources' | 'events' | 'library' | 'videos' | 'faq' | 'cambridge';
+export type PageId = 'home' | 'for-you' | 'roadmap' | 'updates' | 'transition' | 'resources' | 'events' | 'library' | 'videos' | 'faq' | 'glossary' | 'cambridge';
 
 export type PageMeta = {
   path: string;
@@ -108,6 +108,12 @@ export const PAGES: Record<PageId, PageMeta> = {
     name: 'FAQ',
     title: 'Ethereum, quantum computing and AI: FAQ',
     description: `Answers on Ethereum and quantum computing: when a quantum computer could break ECDSA, what is at risk, the ${TARGET} target and how AI changes security.`,
+  },
+  glossary: {
+    path: '/glossary/',
+    name: 'Glossary',
+    title: 'Post-quantum cryptography glossary',
+    description: "Plain definitions of the terms behind Ethereum's post-quantum and AI-era security: CRQC, Shor's algorithm, Q-day, ECDSA, ML-DSA, leanVM and more.",
   },
   // Protected page: its title and description are set in src/pages/cambridge.astro and repeated here
   // as written. Changes are suggested in content-review/suggestions.md.

@@ -288,8 +288,18 @@ async function cambridge() {
   return out.join('\n');
 }
 
+async function glossary() {
+  const out = [await head('glossary', 'Glossary')];
+  for (const t of await ordered('glossary')) {
+    out.push('', `## ${t.data.term}`, '', t.data.text, '', `- Link: ${SITE}/glossary/#${t.id}`);
+    if (t.data.see) out.push(`- More: [${t.data.see.label}](${abs(t.data.see.href)})`);
+    if (t.data.refs.length) out.push(`- Sources: ${await briefLinks(t.data.refs)}`);
+  }
+  return out.join('\n');
+}
+
 const BUILDERS: Record<PageId, () => Promise<string>> = {
-  home, 'for-you': forYou, roadmap, updates, transition, resources, events, library, videos, faq, cambridge,
+  home, 'for-you': forYou, roadmap, updates, transition, resources, events, library, videos, faq, glossary, cambridge,
 };
 
 /** The Markdown of one page, ending in a newline. */

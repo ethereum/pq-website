@@ -68,39 +68,12 @@ const webSiteSchema = {
   "publisher": { "@id": `${SITE_URL}/#organization` },
 };
 
-// Glossary of core terms — highly extractable by AI answer engines.
-const definedTermSetSchema = {
-  "@context": "https://schema.org",
-  "@type": "DefinedTermSet",
-  "@id": `${SITE_URL}/#glossary`,
-  "name": "Post-quantum Ethereum glossary",
-  "hasDefinedTerm": [
-    {
-      "@type": "DefinedTerm",
-      "name": "Cryptographic agility",
-      "description": "The ability to upgrade Ethereum's core cryptographic primitives without destabilizing the network.",
-      "inDefinedTermSet": `${SITE_URL}/#glossary`,
-    },
-    {
-      "@type": "DefinedTerm",
-      "name": "Hash-based signatures",
-      "description": "Post-quantum digital signatures whose security relies only on the properties of hash functions, such as leanXMSS, used to replace BLS at the consensus layer.",
-      "inDefinedTermSet": `${SITE_URL}/#glossary`,
-    },
-    {
-      "@type": "DefinedTerm",
-      "name": "SNARK-based aggregation",
-      "description": "Compressing many post-quantum signatures into a single succinct proof to restore the scalability lost without BLS's native aggregation.",
-      "inDefinedTermSet": `${SITE_URL}/#glossary`,
-    },
-  ],
-};
 ---
 
 <MissionLayout
   page="home"
   activeNav="home"
-  structuredData={[webSiteSchema, orgSchema, definedTermSetSchema]}
+  structuredData={[webSiteSchema, orgSchema]}
   webPage={{ about: aboutEntities, datePublished }}
 >
   <script is:inline slot="head">
