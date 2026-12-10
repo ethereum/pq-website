@@ -1,12 +1,12 @@
 ---
-// Attributed positions in the open debate, sorted by date. Each: its title, "by" and who holds it,
+// Attributed positions in the discussion, newest first. Each: its title, "by" and who holds it,
 // with its date beside, the text, then its links.
 import BriefChip from './BriefChip.astro';
 import { pqai, ordered } from '../../lib/pqai';
 const { R } = await pqai();
 // By date: day and month ("9 Nov", "10 Dec"), all in 2026.
 const when = (w: string) => Date.parse(`${w} 2026`);
-const positions = (await ordered('positions')).sort((a, b) => when(a.data.when) - when(b.data.when));
+const positions = (await ordered('positions')).sort((a, b) => when(b.data.when) - when(a.data.when));
 ---
 <ol class="list-none border-t border-text">
   {positions.map((p) => {

@@ -6,7 +6,7 @@ const items = await ordered('settle');
 ---
 <div class="sp-group grid gap-6 fade-in">
  <h3 class="font-serif text-h3">{title}</h3>
-  <ul class="list-none grid">
+  <ul class="list-disc pl-6 grid">
     {items.map((s) => (
  <li class="font-body text-body">{s.data.text}</li>
     ))}
