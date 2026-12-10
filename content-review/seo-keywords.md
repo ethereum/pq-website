@@ -46,8 +46,11 @@ the H1 and body suggestions on `pqai-seo-copy` (suggestions only, for review).
    rank for these; today they exist only inside a dialog.
 7. **No demand for the brand or the AI angle:** "PQAI" has no volume, "ethereum ai security" 0, "ai
    smart contract security" 0, "formal verification ethereum" 0 ("formal verification smart contracts"
-   30, "ai smart contract audit" 50). Keep "Mission PQAI" as the brand suffix and AI in the copy, but
-   lead titles with the quantum terms.
+   30, "ai smart contract audit" 50). Lead titles with the quantum terms and
+   carry AI as the second term where the page covers it. "PQAI" is an open-source patent-search tool's
+   name in search (80 US / 800 global a month, every top result theirs) and "PQAI27" has no searches,
+   so neither goes in titles or the site name; the site name is "Ethereum Post-Quantum and AI", with
+   PQAI27 as its alternate name.
 8. **Where pq.ethereum.org stands:** Ahrefs shows no US organic rankings for the subdomain. Its AI
    responses count gives 1 citation in total across all platforms it tracks, and 0 on each of the six
    it breaks out (ChatGPT, AI Overviews, AI Mode, Gemini, Perplexity, Copilot), so the one citation is
@@ -71,8 +74,8 @@ subdomain of ethereum.org can compete; it does not guarantee it.
 
 ## Keyword map by page
 
-Titles: descriptive keyword first, "| Mission PQAI" second, no "| pq.ethereum.org" suffix, 60 characters
-or fewer where possible. Descriptions: 150 to 160 characters at most, answer first.
+Titles: the descriptive keyword, with no brand or "| pq.ethereum.org" suffix (the search engine shows
+the site name on its own), 60 characters or fewer where possible. Descriptions: 150 to 160 characters at most, answer first.
 
 | Page | Primary | Secondaries |
 | --- | --- | --- |
