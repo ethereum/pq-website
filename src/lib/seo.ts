@@ -1,7 +1,8 @@
 // Search and sharing metadata for every indexable page, in one place: the <title>, the meta
 // description, the share image and its alt text, the breadcrumb trail, and the Markdown twin
-// (/<page>.md). Titles lead with the search terms people use (content-review/seo-keywords.md)
-// and end with the brand. Descriptions stay under 160 characters and answer first. Follow docs/content-style.md.
+// (/<page>.md). Titles are the search terms people use (content-review/seo-keywords.md), in about 60
+// characters, with no brand suffix: the site's name is shown by the search engine on its own (see
+// SITE_NAME). Descriptions stay under 160 characters and answer first. Follow docs/content-style.md.
 import targetFile from '../content/pqai/target.json';
 import resourcesFile from '../content/pqai/resources.json';
 import chronologyFile from '../content/pqai/chronology.json';
@@ -9,8 +10,11 @@ import postsFile from '../content/pqai/posts.json';
 import { LAST_UPDATED } from '../config/site';
 
 export const SITE = 'https://pq.ethereum.org';
-/** The site's name for link previews (og:site_name). */
-export const SITE_NAME = 'PQAI27';
+/** The site's name for search engines and link previews (WebSite structured data, og:site_name).
+ *  Google shows it above every result from the site. What it is about, in the words people search:
+ *  "PQAI" is a patent-search tool's name in search, and "PQAI27" has no searches. The program's
+ *  name is the WebSite node's alternateName (src/pages/index.astro). */
+export const SITE_NAME = 'Post-Quantum Ethereum';
 /** The share image for every page, and what it shows. */
 export const SITE_IMAGE = '/og-pqai27.jpg';
 export const SITE_IMAGE_ALT = 'PQAI27: a padlock with the Ethereum mark on it, inside a diamond of hash bits.';
@@ -45,64 +49,64 @@ export const PAGES: Record<PageId, PageMeta> = {
   home: {
     path: '/',
     name: 'Home',
-    title: "Ethereum quantum resistance: the Ethereum Foundation's plan | PQAI27",
+    title: "Ethereum quantum resistance: the Ethereum Foundation's plan",
     description: `No known quantum computer can break Ethereum's cryptography today. How the Ethereum Foundation is preparing: the ${TARGET} target, the roadmap and what to do now.`,
   },
   'for-you': {
     path: '/for-you/',
     name: 'What to do',
-    title: 'Is your ETH quantum safe? What to do now | PQAI27',
+    title: 'Is your ETH quantum safe? What to do now',
     description: "Holding ETH? There's nothing to do today. What Ethereum's quantum resistance work means for holders, developers, node operators, stakers and custodians.",
   },
   roadmap: {
     path: '/roadmap/',
     name: 'The plan',
-    title: `Ethereum post-quantum roadmap to ${TARGET} | PQAI27`,
+    title: `Ethereum post-quantum roadmap to ${TARGET}`,
     description: `Ethereum's post-quantum roadmap: the ${TARGET} target, progress toward it, the fork sequence to quantum resistance and the open debates, with sources.`,
   },
   transition: {
     path: '/transition/',
     name: 'Transition',
-    title: "Ethereum's move to post-quantum cryptography | PQAI27",
+    title: "Ethereum's move to post-quantum cryptography",
     description: 'How Ethereum plans to replace ECDSA, BLS and KZG with post-quantum cryptography and harden its code for the AI era, layer by layer, and where the work stands.',
   },
   updates: {
     path: '/updates/',
     name: 'Updates',
-    title: 'Post-quantum Ethereum updates and decisions | PQAI27',
+    title: 'Post-quantum Ethereum updates and decisions',
     description: 'Post-quantum Ethereum news since 7 September 2026, newest first: decisions, research, announcements and ecosystem updates, each with its sources.',
   },
   resources: {
     path: '/resources/',
     name: 'Resources',
-    title: 'Post-quantum Ethereum resources: calls, papers, videos | PQAI27',
+    title: 'Post-quantum Ethereum resources: calls, papers, videos',
     description: 'Post-quantum Ethereum resources on one page: upcoming public calls, official announcements, repositories and papers, and call recordings.',
   },
   events: {
     path: '/events/',
     name: 'Events',
     parent: 'resources',
-    title: 'Post-quantum Ethereum events and public calls | PQAI27',
+    title: 'Post-quantum Ethereum events and public calls',
     description: 'Upcoming Ethereum protocol calls, every post-quantum call held, and past events such as the Cambridge research workshop, with a calendar feed.',
   },
   library: {
     path: '/library/',
     name: 'Library',
     parent: 'resources',
-    title: 'Post-quantum Ethereum specs, code and papers | PQAI27',
+    title: 'Post-quantum Ethereum specs, code and papers',
     description: `Search ${BRIEFS} dated briefs on post-quantum Ethereum, from EIP-8141 to hash-based signatures and leanVM, plus the repositories and papers behind them.`,
   },
   videos: {
     path: '/videos/',
     name: 'Videos',
     parent: 'resources',
-    title: 'Post-quantum Ethereum videos and recordings | PQAI27',
+    title: 'Post-quantum Ethereum videos and recordings',
     description: 'Recordings of the post-quantum Ethereum working calls (PQ-CL, transaction signatures, interop, lean Ethereum) and of the Cambridge workshop talks.',
   },
   faq: {
     path: '/faq/',
     name: 'FAQ',
-    title: 'Ethereum and quantum computing: FAQ | PQAI27',
+    title: 'Ethereum and quantum computing: FAQ',
     description: `Answers on Ethereum and quantum computing: when a quantum computer could break ECDSA, what is at risk, the ${TARGET} target and how AI changes security.`,
   },
   // Protected page: its title and description are set in src/pages/cambridge.astro and repeated here

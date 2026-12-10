@@ -48,7 +48,7 @@ const orgSchema = {
     "url": "https://ethereum.foundation",
     "sameAs": "https://www.wikidata.org/wiki/Q114736857",
   },
-  "description": "The Ethereum Foundation team behind PQAI27. It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.",
+  "description": "The Ethereum Foundation team making Ethereum quantum resistant (PQAI27). It is replacing the cryptography that keeps Ethereum honest and hardening the code that runs it.",
   "sameAs": [
     "https://github.com/leanEthereum",
   ],
@@ -58,10 +58,12 @@ const webSiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
+  // The name Google shows above every result from the site: the subject, in the words people
+  // search (src/lib/seo.ts, SITE_NAME). The program's name is the alternate.
   "name": SITE_NAME,
-  "alternateName": "Post-Quantum Ethereum",
+  "alternateName": "PQAI27",
   "url": SITE_URL,
-  "description": "Futureproofing Ethereum for the post-quantum and AI era.",
+  "description": "The Ethereum Foundation's work to make Ethereum quantum resistant and secure in the age of AI.",
   "inLanguage": "en",
   "publisher": { "@id": `${SITE_URL}/#organization` },
 };
@@ -71,7 +73,7 @@ const definedTermSetSchema = {
   "@context": "https://schema.org",
   "@type": "DefinedTermSet",
   "@id": `${SITE_URL}/#glossary`,
-  "name": "PQAI27 glossary",
+  "name": "Post-quantum Ethereum glossary",
   "hasDefinedTerm": [
     {
       "@type": "DefinedTerm",
