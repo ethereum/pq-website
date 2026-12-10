@@ -6,6 +6,7 @@ import arrowRight from '@carbon/icons/svg/32/arrow--right.svg?raw';
 import arrowUpRight from '@carbon/icons/svg/32/arrow--up-right.svg?raw';
 import book from '@carbon/icons/svg/32/book.svg?raw';
 import calendar from '@carbon/icons/svg/32/calendar.svg?raw';
+import checkmarkOutline from '@carbon/icons/svg/32/checkmark--outline.svg?raw';
 import chevronDown from '@carbon/icons/svg/32/chevron--down.svg?raw';
 import cube from '@carbon/icons/svg/32/cube.svg?raw';
 import email from '@carbon/icons/svg/32/email.svg?raw';
@@ -22,7 +23,7 @@ import task from '@carbon/icons/svg/32/task.svg?raw';
 import video from '@carbon/icons/svg/32/video.svg?raw';
 
 const ICONS = {
-  'arrow-right': arrowRight, 'arrow-up-right': arrowUpRight, book, calendar, 'chevron-down': chevronDown, cube, email, github, help, link, list, locked, map, roadmap,
+  'arrow-right': arrowRight, 'arrow-up-right': arrowUpRight, book, calendar, 'checkmark-outline': checkmarkOutline, 'chevron-down': chevronDown, cube, email, github, help, link, list, locked, map, roadmap,
   search, table, task, video,
 } as const;
 export type IconName = keyof typeof ICONS;

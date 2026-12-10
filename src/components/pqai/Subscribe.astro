@@ -5,8 +5,11 @@
 // Two guards against bots run in the page: `nonce` is a trap (hidden, it must stay empty), and a
 // small proof of work is fetched and solved in the background once the reader focuses the form. The
 // form needs JavaScript for that; without it, the function answers with a plain-text note.
+// On success the button's label blurs out and a check blurs in in its place, for DONE_MS, then the
+// label returns; the reply under the field says the same in words.
 // Nothing is rendered until NEWSLETTER_LIST_UUID is set.
 import { NEWSLETTER_ENABLED, NEWSLETTER_DOUBLE_OPTIN } from '../../config/newsletter';
+import { icon } from '../../lib/icons';
 
 interface Props {
   /** Unique per page: the field's id is built from it. */
@@ -28,7 +31,7 @@ const done = NEWSLETTER_DOUBLE_OPTIN
       : <p class="nl-lede font-body text-small">Get the latest every week</p>}
     <div class="nl-row">
       <input id={`nl-${id}`} class="nl-email font-body text-small" type="email" name="email" aria-label="Email address" required autocomplete="email" placeholder="you@example.org" />
-      <button type="submit" class:list={['pq-btn accent nl-btn', banner && 'lg']}>Subscribe</button>
+      <button type="submit" class:list={['pq-btn accent nl-btn', banner && 'lg']}><span class="nl-btn-label">Subscribe</span><span class="nl-btn-ok" aria-hidden="true" set:html={icon('checkmark-outline', { size: 24 })} /></button>
     </div>
     <input class="nl-nonce" type="text" name="nonce" value="" tabindex="-1" autocomplete="off" aria-hidden="true" />
     <p class="nl-status font-body text-small" role="status" aria-live="polite" data-nl-status hidden></p>
@@ -43,6 +46,7 @@ const done = NEWSLETTER_DOUBLE_OPTIN
   type Challenge = { salt: string; challenge: string; maxnumber: number; signature: string };
   const TTL_MS = 9 * 60_000;
   const MIN_MS = 2_200; // the server refuses a solution sent within 2 s of the challenge
+  const DONE_MS = 4_000; // how long the button shows its check after a sign-up
 
   async function solve(c: Challenge) {
     const enc = new TextEncoder();
@@ -71,6 +75,15 @@ const done = NEWSLETTER_DOUBLE_OPTIN
     };
     form.addEventListener('focusin', () => void start(), { once: true });
 
+    /** The button shows its check, then its label again. */
+    let doneTimer: number | undefined;
+    const celebrate = () => {
+      if (!button) return;
+      button.dataset.done = '';
+      window.clearTimeout(doneTimer);
+      doneTimer = window.setTimeout(() => delete button.dataset.done, DONE_MS);
+    };
+
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!status || !button) return;
@@ -92,6 +105,7 @@ const done = NEWSLETTER_DOUBLE_OPTIN
         work = null; // a challenge is used once
         if (reply.ok) {
           show(form.dataset.nlDone ?? '', true);
+          celebrate();
           form.reset();
         } else show(reply.message, false);
       } catch {
@@ -113,7 +127,14 @@ const done = NEWSLETTER_DOUBLE_OPTIN
   .nl-email::placeholder { color: var(--text-secondary); }
   /* In focus, by pointer or keyboard: the field's own border in the accent, and no ring around it. */
   .nl-email:focus { outline: none; border-color: var(--accent); }
-  .nl-btn { height: 40px; justify-content: center; }
+  .nl-btn { position: relative; height: 40px; justify-content: center; }
+  /* After a sign-up: the label blurs and shrinks away and the check blurs in over it, then back. The
+     label keeps its place, so the button keeps its width. */
+  .nl-btn-label, .nl-btn-ok { transition: opacity 200ms ease-out, filter 200ms ease-out, transform 200ms ease-out; }
+  .nl-btn-ok { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; filter: blur(6px); transform: scale(0.6); }
+  .nl-btn[data-done] .nl-btn-label { opacity: 0; filter: blur(6px); transform: scale(0.9); }
+  .nl-btn[data-done] .nl-btn-ok { opacity: 1; filter: blur(0); transform: scale(1); }
+  @media (prefers-reduced-motion: reduce) { .nl-btn-label, .nl-btn-ok { transition: none; } }
   @media (max-width: 479px) { .nl-email, .nl-btn { height: 44px; flex-basis: 100%; } }
   .nl-status { color: var(--text); }
   .nl-status[data-ok='true'] { color: var(--live); }
