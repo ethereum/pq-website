@@ -33,6 +33,19 @@
   to = "/transition/"
   status = 301
 
+# The blog was hidden in June 2026 (its posts are still in src/content/blog/), but its old addresses
+# are still linked and cited, by AI assistants among others. They go to /updates/, where the work is
+# now recorded. Not forced: if the blog pages are built again, Netlify serves them instead.
+[[redirects]]
+  from = "/blog"
+  to = "/updates/"
+  status = 301
+
+[[redirects]]
+  from = "/blog/*"
+  to = "/updates/"
+  status = 301
+
 # The brief pages are listed on /library/; /briefs/ itself is the library.
 [[redirects]]
   from = "/briefs"
