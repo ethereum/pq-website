@@ -55,3 +55,8 @@ export const NAV_ALIAS: Record<string, string> = { cambridge: 'events' };
 
 /** A menu row's icon as inline SVG: a Carbon icon at 20px (1.25px lines), currentColor. */
 export const navIcon = (name: IconName, cls = 'nav-ic') => icon(name, { size: 20, class: cls });
+
+/** A label in title case ("The Plan", "What To Do", "All Resources"), for the footer's links and the
+ *  mobile menu's rows; the top bar keeps sentence case. Words already in capitals (FAQ, EF) stay as
+ *  they are. */
+export const titleCase = (s: string) => s.replace(/(^|\s)(\p{Ll})/gu, (_, sp, c) => sp + c.toUpperCase());
