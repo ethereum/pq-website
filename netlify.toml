@@ -48,3 +48,91 @@
   for = "/_astro/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# AI assistants fetching pages for a user, recorded in Matomo (netlify/edge-functions/matomo-ai-tracker.ts).
+# Off unless MATOMO_AI_TRACKER_ENABLED = "true" is set for the deploy context in Netlify. Declared here,
+# not inline, so it runs before the Markdown function and records the page's own address.
+[[edge_functions]]
+  function = "matomo-ai-tracker"
+  path = "/*"
+  excludedPath = ["/_astro/*", "/fonts/*", "/og/*", "/api/*", "/thumbs/*", "/*.png", "/*.jpg", "/*.svg", "/*.xml", "/*.json", "/*.ics", "/*.js", "/*.webmanifest", "/robots.txt"]
+
+# Pages can also be served as Markdown to requests that prefer it (netlify/edge-functions/markdown.ts),
+# so their responses vary on Accept. Listed one by one so assets keep a single cache entry.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/for-you/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/roadmap/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/updates/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/transition/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/resources/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/events/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/library/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/videos/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/faq/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
+  for = "/cambridge/"
+  [headers.values]
+    Vary = "Accept"
+
+# The Markdown twins and the llms files are for agents; the HTML page is the one to index.
+[[headers]]
+  for = "/*.md"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/llms-full.txt"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+# Tell IndexNow search engines about the pages after each production deploy (plugins/indexnow/).
+[[plugins]]
+  package = "./plugins/indexnow"
+  [plugins.inputs]
+    key = "ee34283a20e84b3bbcbe534711f344b3"
+

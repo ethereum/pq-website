@@ -16,6 +16,7 @@ import { timeState } from '../lib/event-time';
 import { announcements } from '../lib/announcements';
 import { icon } from '../lib/icons';
 import { latestCall } from '../lib/forkcast-calls';
+import { modified } from '../lib/seo';
 import { upcomingCallRows } from '../lib/call-rows';
 
 const events = await ordered('events');
@@ -25,6 +26,8 @@ const upcoming = events.filter((e) => e.data.state !== 'Held' && timeState(e.dat
 // (src/lib/call-rows.ts). If the issues can't be read, the recurring calls above are shown instead.
 const nextCalls = await upcomingCallRows({ limit: 3 });
 const posts = await announcements();
+// The page changes when a post is published, as read from the blog's feed at build time.
+const dateModified = [modified('resources'), posts[0]?.date ?? ''].sort().at(-1);
 const { resources: briefs } = await pqai();
 // The playlists as cards: those from the resource links, then the Cambridge workshop recordings.
 const playlists = playlistCards();
@@ -51,8 +54,8 @@ const sections = [
 ---
 
 <MissionLayout
-  title="Resources | PQAI27 | pq.ethereum.org"
-  description="Post-quantum Ethereum resources on one page: the public calls coming up, the official announcements, repositories and papers, and the recordings."
+  page="resources"
+  webPage={{ dateModified }}
   activeNav="resources"
   sections={sections}
 >

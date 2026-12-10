@@ -5,13 +5,14 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import LinkCards from '../components/pqai/LinkCards.astro';
 import { playlistCards } from '../data/resources';
+import { playlistSchema } from '../lib/schema';
 
 const playlists = playlistCards();
 ---
 
 <MissionLayout
-  title="Videos | PQAI27 | pq.ethereum.org"
-  description="Post-quantum Ethereum videos: playlists of the working calls and the Cambridge workshop recordings."
+  page="videos"
+  structuredData={playlistSchema(playlists)}
   activeNav="videos"
   rail={false}
 >

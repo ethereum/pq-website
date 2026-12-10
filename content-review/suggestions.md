@@ -21,6 +21,15 @@ current text, the suggested text and the reason.
 - **Suggested:** "a minimal zkVM for aggregation (leanVM)"
 - **Reason:** Review feedback, 4 Dec 2026: leanMultisig is outdated; the machine is leanVM.
 
+## /cambridge/, title and meta description (src/pages/cambridge.astro)
+
+- **Current title:** "Post-Quantum Research Workshop, Cambridge 2026 | pq.ethereum.org"
+- **Suggested title:** "Post-quantum research workshop, Cambridge 2026"
+- **Reason:** The other pages now carry no brand or "| pq.ethereum.org" suffix: the search engine shows the site name on its own (content-review/seo-keywords.md). Sentence case, as the headings rule asks.
+- **Current description (212 characters):** "Agenda for the 2nd Annual Post-Quantum Research Workshop in Cambridge, UK, 10 to 12 October 2026: three days of talks and workshops on hash-based signatures, SNARKs, formal verification and post-quantum Ethereum."
+- **Suggested description:** "Agenda and recordings of the 2nd Annual Post-Quantum Research Workshop, Cambridge, UK, 10–12 October 2026: hash-based signatures, proofs, formal verification."
+- **Reason:** Search results often shorten long descriptions to fit the screen, so the shorter one keeps the agenda and recordings in view. The workshop is over and the page now links the recordings, which the suggestion says. Date range in the style the guide asks for; "proofs" in place of the unexplained acronym SNARKs.
+
 ## /learn/frame-transactions/ (src/content/explainers/frame-transactions.mdx), explainer draft
 
 - **Current:** "Where do signatures go? In the transaction's `signatures` list. Each entry is `[scheme, signer, msg, signature]`..." (line 150; the same list in the payload table, line 97, and Figures 3 and 4), and "plus 2,800 per ECDSA signature" in the gas sum (line 177, Figure 6).

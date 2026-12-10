@@ -6,6 +6,9 @@ import UpdatesFeed from '../components/pqai/UpdatesFeed.astro';
 import { pqai, fmtDate } from '../lib/pqai';
 import { announcements } from '../lib/announcements';
 import { feedPosts } from '../lib/feeds';
+import { recordSchema } from '../lib/schema';
+import { updateRows } from '../lib/updates';
+import { modified } from '../lib/seo';
 
 const { chronology } = await pqai();
 // The PQAI series is published on the EF blog. Read from its feed at build time (src/lib/announcements.ts).
@@ -16,11 +19,14 @@ const latestName = latest
   ? (latest.n !== null && chronology.find((c) => c.data.title.startsWith(`PQAI #${latest.n}:`))?.data.title) || latest.title
   : 'PQAI';
 const [day, month, year] = latest ? fmtDate(latest.date).split(' ') : [];
+// The page changes when a post is published, as read from the blog's feed at build time.
+const dateModified = [modified('updates'), latest?.date ?? ''].sort().at(-1);
 ---
 
 <MissionLayout
-  title="Updates | PQAI27 | pq.ethereum.org"
-  description="What has happened in post-quantum Ethereum since 7 September 2026, entry by entry: announcements, research and ecosystem decisions."
+  page="updates"
+  webPage={{ dateModified }}
+  structuredData={recordSchema((await updateRows([...chronology].reverse(), await feedPosts())).filter((r) => !r.future))}
   activeNav="updates"
 >
   <!-- The header, tall, as on the plan: the title and the statement, then the latest announcement on a card. -->

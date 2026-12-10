@@ -55,6 +55,6 @@ export const OFFICIAL_TITLES = JSON.parse(read('src/content/pqai/posts.json')).m
 /** Sections of llms.txt and llms-full.txt that mirror protected text (by heading): the original
  *  Overview and three layers, the original FAQ categories, and the /cambridge/ workshop. */
 export const LLMS_MIRRORS = [
-  'Overview', 'Execution Layer', 'Consensus Layer', 'Data Layer', '2nd Annual Post-Quantum Research Workshop',
+  'Overview', 'Execution Layer', 'Consensus Layer', 'Data Layer', '2nd Annual Post-Quantum Research Workshop', 'Disclaimer',
   ...[...readFileSync(new URL('src/data/faq.ts', root), 'utf8').matchAll(/\btitle:\s*(['"])((?:(?!\1).)*)\1/g)].map((m) => m[2]),
 ];

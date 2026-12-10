@@ -8,12 +8,13 @@ interface Props {
   description?: string;
   activeNav?: string;
   showSideNav?: boolean;
+  noindex?: boolean;
 }
 
-const { title, description, activeNav, showSideNav = false } = Astro.props;
+const { title, description, activeNav, showSideNav = false, noindex = false } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} noindex={noindex}>
   <Nav activeNav={activeNav} />
   <main id="main-content">
     <slot />
