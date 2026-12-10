@@ -83,11 +83,11 @@ const go = icon('arrow-right', { size: 16, class: 'bd-go' });
   <article class="sec brief-page" aria-labelledby="briefPageTitle">
     <div class="wrap">
       <div class="brief-col">
-        <nav aria-label="Breadcrumb" class="mb-8">
-          <ol class="flex flex-wrap gap-x-2 list-none font-mono text-mono-label uppercase text-text-secondary">
-            <li><a href="/resources/" class="pq-link">Resources</a> /</li>
-            <li><a href="/library/#index" class="pq-link">Library</a> /</li>
-            <li aria-current="page">{d.short}</li>
+        <nav aria-label="Breadcrumb" class="bp-crumbs mb-8">
+          <ol class="flex flex-wrap items-center gap-x-2 list-none font-mono text-mono-label uppercase text-text-secondary">
+            <li class="inline-flex items-center gap-x-2"><a href="/resources/" class="pq-link">Resources</a><span aria-hidden="true">/</span></li>
+            <li class="inline-flex items-center gap-x-2"><a href="/library/#index" class="pq-link">Library</a><span aria-hidden="true">/</span></li>
+            <li class="inline-flex items-center min-h-[44px]" aria-current="page">{d.short}</li>
           </ol>
         </nav>
         <span class="pq-claim mb-6 inline-flex"><ClaimMark claim={d.claim} />{C[d.claim].label}</span>
@@ -125,4 +125,7 @@ const go = icon('arrow-right', { size: 16, class: 'bd-go' });
   /* The brief reads at the dialog's width. */
   .brief-col { max-width: 760px; }
   .brief-page .bd-go { flex: none; margin-left: 6px; }
+  /* The trail is set as one mono label: the links keep the accent and the 44px target, but not the
+     body face and size of a standalone link, so every crumb sits on the same line. */
+  .bp-crumbs .pq-link { font-family: inherit; font-size: inherit; line-height: inherit; letter-spacing: inherit; }
 </style>

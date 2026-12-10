@@ -14,7 +14,8 @@ the PQ team's agreement before it merges.
   `href` now points at the brief's page instead of `/library/#brief-<id>`, so a new tab, a reader
   without JavaScript, a search crawler or an AI agent lands on a real page. Existing `#brief-<id>` links
   still open the dialog when JavaScript runs.
-- **The dialog gains a "Page" button** beside Save and Close, the permanent link to share.
+- **The dialog ends on a "See full page" button** (bottom right), the permanent link to share. Save is
+  out of the dialog; briefs are still saved from their rows in the library index.
 - Each page has its own title (the brief's title), a meta description from the summary, structured data
   (WebPage, with the brief's source as `isBasedOn`, and a breadcrumb trail), and a Markdown twin at
   `/briefs/<id>.md` that the edge function serves to agents asking for Markdown.
@@ -32,7 +33,7 @@ these pages.
 
 ## Decided (10 Dec 2026)
 
-- **No Save button on the page.** The dialog keeps it; the page is the permanent link.
+- **No Save button on the page or in the dialog.** Briefs are saved from their rows in the library index.
 - **No per-brief share image.** Brief pages use the site image (`og-pqai27.jpg`).
 - **The four Media briefs** (`yt-pqts`, `yt-interop`, `yt-lean`, `pq-video`: a playlist or a video
   each) keep their pages for the links that lead to them, but are `noindex` and left out of the

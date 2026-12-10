@@ -61,7 +61,6 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
 
 <script>
   import { CLAIM_MARKS } from '../../lib/glyphs';
-  import { getSaved, toggleSaved, toast, SAVED_EVENT } from '../../lib/saved';
 
   type Brief = {
     id: string; title: string; short: string; kind: string; layerName: string; claim: string; claimLabel: string;
@@ -79,18 +78,12 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
   const mark = (claim: string) => `<svg class="claim-mark" data-claim="${esc(claim)}" viewBox="0 0 20 20" aria-hidden="true">${CLAIM_MARKS[claim] ?? ''}</svg>`;
  const label = 'font-mono text-mono-label font-medium uppercase text-text-secondary';
 
-  function setSaveButton(btn: HTMLElement, id: string) {
-    const on = getSaved().has(id);
-    btn.setAttribute('aria-pressed', String(on));
-    btn.textContent = on ? 'Saved' : 'Save';
-  }
-
   function render(r: Brief) {
     if (!body) return;
     body.innerHTML = `
       <div class="flex items-start justify-between gap-4 mb-6">
         <span class="pq-claim">${mark(r.claim)}${esc(r.claimLabel)}</span>
-        <div class="flex gap-2"><a class="pq-btn quiet" href="/briefs/${esc(r.id)}/" data-where>Page</a><button class="pq-btn quiet" type="button" data-save></button><button class="pq-btn" type="button" data-close>Close</button></div>
+        <button class="pq-btn" type="button" data-close>Close</button>
       </div>
  <h2 id="briefTitle" class="font-serif text-h2 mb-6">${esc(r.title)}</h2>
       <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-line py-4 mb-6">
@@ -107,14 +100,8 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
         <div class="bd-links flex flex-wrap gap-x-6">${r.links.map(([t, u]) => `<a class="pq-link" href="${esc(u)}" target="_blank" rel="noopener"><span>${esc(t)}</span>${data.out}</a>`).join('')}</div>
       </div>
       ${r.learn ? `<p class="mb-4"><a class="pq-btn" href="${esc(r.learn)}">How it works &rarr;</a></p>` : ''}
-      ${r.where.length ? `<h3 class="${label} mb-2">Appears in</h3><ul class="bd-where list-none font-body text-small text-text-secondary">${r.where.map((w) => `<li>${w.href ? `<a class="pq-link" href="${esc(w.href)}" data-where><span>${esc(w.label)}</span>${data.go}</a>` : esc(w.label)}</li>`).join('')}</ul>` : ''}`;
-    const save = body.querySelector<HTMLElement>('[data-save]')!;
-    setSaveButton(save, r.id);
-    save.setAttribute('aria-label', `Save ${r.short}`);
-    save.addEventListener('click', () => {
-      const on = toggleSaved(r.id);
-      toast(on ? 'Saved to this browser' : 'Removed from saved');
-    });
+      ${r.where.length ? `<h3 class="${label} mb-2">Appears in</h3><ul class="bd-where list-none font-body text-small text-text-secondary">${r.where.map((w) => `<li>${w.href ? `<a class="pq-link" href="${esc(w.href)}" data-where><span>${esc(w.label)}</span>${data.go}</a>` : esc(w.label)}</li>`).join('')}</ul>` : ''}
+      <div class="flex justify-end mt-6"><a class="pq-btn" href="/briefs/${esc(r.id)}/" data-where>See full page</a></div>`;
   }
 
   function openBrief(id: string, updateHash = true) {
@@ -149,11 +136,6 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
   dialog?.addEventListener('close', () => {
     if (location.hash.startsWith('#brief-')) history.replaceState(null, '', location.pathname + location.search);
     if (lastFocus instanceof HTMLElement && document.contains(lastFocus)) lastFocus.focus();
-  });
-  document.addEventListener(SAVED_EVENT, () => {
-    const save = dialog?.querySelector<HTMLElement>('[data-save]');
-    const id = location.hash.startsWith('#brief-') ? location.hash.slice(7) : '';
-    if (save && id) setSaveButton(save, id);
   });
 
   document.addEventListener('click', (e) => {
