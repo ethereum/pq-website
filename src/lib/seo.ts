@@ -41,6 +41,9 @@ export type PageMeta = {
   description: string;
   /** The page's name in breadcrumbs. */
   name: string;
+  /** Its share image's text (src/lib/og-card.ts): the page's question or subject, as people search
+   *  it, and one line on what the page answers. */
+  card: { title: string; line: string };
   /** Where the page sits: the trail from Home, not counting the page itself. */
   parent?: PageId;
 };
@@ -49,42 +52,49 @@ export const PAGES: Record<PageId, PageMeta> = {
   home: {
     path: '/',
     name: 'Home',
+    card: { title: `Ethereum's plan for quantum computers and AI`, line: `No known quantum computer can break Ethereum today. Target: ${TARGET}.` },
     title: "Ethereum quantum resistance: the Ethereum Foundation's plan",
     description: `No known quantum computer can break Ethereum's cryptography today. How the Ethereum Foundation is preparing: the ${TARGET} target, the roadmap and what to do now.`,
   },
   'for-you': {
     path: '/for-you/',
     name: 'What to do',
+    card: { title: 'Is your ETH quantum safe?', line: 'Nothing to do today. What changes for holders, developers and stakers.' },
     title: 'Is your ETH quantum safe? What to do now',
     description: "Holding ETH? There's nothing to do today. What Ethereum's quantum resistance work means for holders, developers, node operators, stakers and custodians.",
   },
   roadmap: {
     path: '/roadmap/',
     name: 'The plan',
+    card: { title: `Ethereum's post-quantum roadmap`, line: `Target: ${TARGET}. The forks ahead and the open debates.` },
     title: `Ethereum post-quantum roadmap to ${TARGET}`,
     description: `Ethereum's post-quantum roadmap: the ${TARGET} target, progress toward it, the fork sequence to quantum resistance and the open debates, with sources.`,
   },
   transition: {
     path: '/transition/',
     name: 'Transition',
+    card: { title: "Ethereum's move to post-quantum cryptography", line: 'Replacing ECDSA, BLS and KZG, layer by layer.' },
     title: "Ethereum's move to post-quantum cryptography",
     description: 'How Ethereum plans to replace ECDSA, BLS and KZG with post-quantum cryptography and harden its code for the AI era, layer by layer, and where the work stands.',
   },
   updates: {
     path: '/updates/',
     name: 'Updates',
+    card: { title: 'Post-quantum Ethereum updates', line: 'Decisions, research and announcements, newest first.' },
     title: 'Post-quantum Ethereum updates and decisions',
     description: 'Post-quantum Ethereum news since 7 September 2026, newest first: decisions, research, announcements and ecosystem updates, each with its sources.',
   },
   resources: {
     path: '/resources/',
     name: 'Resources',
+    card: { title: 'Post-quantum Ethereum resources', line: 'Public calls, papers, code and recordings.' },
     title: 'Post-quantum Ethereum resources: calls, papers, videos',
     description: 'Post-quantum Ethereum resources on one page: upcoming public calls, official announcements, repositories and papers, and call recordings.',
   },
   events: {
     path: '/events/',
     name: 'Events',
+    card: { title: 'Post-quantum Ethereum calls and events', line: 'Upcoming protocol calls, with a calendar feed.' },
     parent: 'resources',
     title: 'Post-quantum Ethereum events and public calls',
     description: 'Upcoming Ethereum protocol calls, every post-quantum call held, and past events such as the Cambridge research workshop, with a calendar feed.',
@@ -92,6 +102,7 @@ export const PAGES: Record<PageId, PageMeta> = {
   library: {
     path: '/library/',
     name: 'Library',
+    card: { title: `Post-quantum Ethereum specs, code and papers`, line: `${BRIEFS} dated briefs, each with its sources.` },
     parent: 'resources',
     title: 'Post-quantum Ethereum specs, code and papers',
     description: `Search ${BRIEFS} dated briefs on post-quantum Ethereum, from EIP-8141 to hash-based signatures and leanVM, plus the repositories and papers behind them.`,
@@ -99,6 +110,7 @@ export const PAGES: Record<PageId, PageMeta> = {
   videos: {
     path: '/videos/',
     name: 'Videos',
+    card: { title: 'Post-quantum Ethereum videos', line: 'Working calls and workshop talks.' },
     parent: 'resources',
     title: 'Post-quantum Ethereum videos and recordings',
     description: 'Recordings of the post-quantum Ethereum working calls (PQ-CL, transaction signatures, interop, lean Ethereum) and of the Cambridge workshop talks.',
@@ -106,6 +118,7 @@ export const PAGES: Record<PageId, PageMeta> = {
   faq: {
     path: '/faq/',
     name: 'FAQ',
+    card: { title: 'Ethereum and quantum computing: questions and answers', line: 'When could a quantum computer break ECDSA? What is at risk?' },
     title: 'Ethereum and quantum computing: FAQ',
     description: `Answers on Ethereum and quantum computing: when a quantum computer could break ECDSA, what is at risk, the ${TARGET} target and how AI changes security.`,
   },
@@ -114,6 +127,7 @@ export const PAGES: Record<PageId, PageMeta> = {
   cambridge: {
     path: '/cambridge/',
     name: 'Cambridge workshop',
+    card: { title: 'Post-Quantum Research Workshop, Cambridge', line: '10–12 October 2026: the agenda and the recordings.' },
     parent: 'events',
     title: 'Post-Quantum Research Workshop, Cambridge 2026 | pq.ethereum.org',
     description: 'Agenda for the 2nd Annual Post-Quantum Research Workshop in Cambridge, UK, 10 to 12 October 2026: three days of talks and workshops on hash-based signatures, SNARKs, formal verification and post-quantum Ethereum.',
@@ -124,10 +138,11 @@ export const PAGE_IDS = Object.keys(PAGES) as PageId[];
 
 /** /roadmap/ -> /roadmap.md, / -> /index.md */
 export const markdownPath = (id: PageId) => (id === 'home' ? '/index.md' : `${PAGES[id].path.replace(/\/$/, '')}.md`);
-/** The page's share image. One for every page for now. */
-export const ogImage = (_id: PageId) => SITE_IMAGE;
-/** The share image's alt text. */
-export const ogAlt = (_id: PageId) => SITE_IMAGE_ALT;
+/** The page's share image (src/pages/og/[page].png.ts). */
+export const ogImage = (id: PageId) => `/og/${id}.png`;
+/** The share image's alt text: the words on it, and what the drawing shows. */
+export const ogAlt = (id: PageId) =>
+  `${PAGES[id].card.title}. ${PAGES[id].card.line} Ethereum Foundation, pq.ethereum.org${PAGES[id].path.replace(/\/$/, '')}. Beside it, a padlock with the Ethereum mark as its keyhole, inside an Ethereum-shaped field of hash bits.`;
 
 /** The page's id from its path, for pages that render outside MissionLayout. */
 export const pageFromPath = (pathname: string) => PAGE_IDS.find((id) => PAGES[id].path === pathname.replace(/\/?$/, '/'));
