@@ -97,7 +97,9 @@ async function main() {
   // What the admin token may do.
   const me = await get<User>('/api/profile');
   const perms = me.user_role?.permissions ?? [];
-  log(`signed in as "${me.username}" (${me.type}), role "${me.user_role?.name ?? 'none'}": ${perms.length} permissions`);
+  log(`signed in as "${me.username}" (${me.type}), role "${me.user_role?.name ?? 'none'}": ${perms.join(', ') || 'no permissions'}`);
+  const lr = (me as { list_role?: { name: string; lists?: { name: string; permissions: string[] }[] } | null }).list_role;
+  if (lr) log(`list role "${lr.name}": ${(lr.lists ?? []).map((l) => `${l.name} (${l.permissions.join(', ')})`).join('; ') || 'no lists'}`);
   const can = (p: string) => perms.includes(p);
   const needed = ['lists:manage_all', 'templates:manage', 'roles:manage', 'users:manage', ...(env.NEWSLETTER_REVIEWERS ? ['subscribers:manage'] : [])];
   const missing = needed.filter((p) => !can(p));
