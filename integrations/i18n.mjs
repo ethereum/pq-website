@@ -8,10 +8,19 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { processPage } from '../scripts/i18n/segment.mjs';
 import { loadTM } from '../scripts/i18n/tm.mjs';
+import { parse as parseToml } from 'smol-toml';
 import { LOCALES, EXCLUDE, PUBLISH, MIN_COVERAGE } from '../i18n/config.mjs';
 
 const SITE = 'https://pq.ethereum.org';
 const CODES = LOCALES.map((l) => l.code);
+
+/** netlify.toml's internal page redirects with the locale prefix, in _redirects syntax ('!' forces).
+ * Markdown twins are English only, so their redirects are not copied. */
+export function localeRedirects(code, toml = readFileSync(fileURLToPath(new URL('../netlify.toml', import.meta.url)), 'utf8')) {
+  return (parseToml(toml).redirects ?? [])
+    .filter((r) => r.from.startsWith('/') && r.to.startsWith('/') && r.from !== '/*' && !r.from.endsWith('.md') && r.status >= 300 && r.status < 400)
+    .map((r) => `/${code}${r.from} /${code}${r.to} ${r.status}${r.force ? '!' : ''}`);
+}
 
 /** Every English page that gets translated, as its URL path ('/', '/plan/', '/404.html'). */
 export function pagePaths(dist) {
@@ -118,10 +127,12 @@ export default function i18n() {
           logger.info(`sitemap: ${added.length} translated pages`);
         }
 
-        // A 404 page per locale (Netlify serves the nearest one for a missing path).
-        if (pages.includes('/404.html')) {
-          appendFileSync(path.join(dist, '_redirects'), LOCALES.map((l) => `/${l.code}/* /${l.code}/404.html 404`).join('\n') + '\n');
-        }
+        // The renamed-page redirects in netlify.toml, once per locale, then a 404 page per locale (Netlify
+        // serves the nearest one for a missing path). _redirects rules run before netlify.toml's, so the
+        // locale's catch-all has to come after its redirects.
+        const lines = LOCALES.flatMap((l) => localeRedirects(l.code));
+        if (pages.includes('/404.html')) lines.push(...LOCALES.map((l) => `/${l.code}/* /${l.code}/404.html 404`));
+        if (lines.length) appendFileSync(path.join(dist, '_redirects'), lines.join('\n') + '\n');
       },
     },
   };

@@ -30,6 +30,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "parse5": "^7.3.0",
+    "smol-toml": "^1.9.1",
     "typescript": "^5.9.3"
   }
 }
