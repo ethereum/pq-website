@@ -1,379 +1,192 @@
 # pq.ethereum.org
 
-PQAI27: Futureproof Ethereum. The website of the Ethereum Foundation's Post-Quantum team (formerly "Post-Quantum Ethereum"), covering post-quantum and AI-era Ethereum. Built with Astro and Tailwind CSS, and deployed on Netlify.
+**PQAI27: Futureproof Ethereum.** The source of [pq.ethereum.org](https://pq.ethereum.org), the Ethereum Foundation's website on making Ethereum post-quantum secure and ready for the AI era: the plan, the progress, what changes for each kind of user, and the sources behind it all.
 
-**Live:** https://pq.ethereum.org
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Built with Astro](https://img.shields.io/badge/built%20with-Astro-BC52EE.svg)](https://astro.build)
+[![Good first issues](https://img.shields.io/github/issues/ethereum/pq-website/good%20first%20issue?label=good%20first%20issues)](https://github.com/ethereum/pq-website/labels/good%20first%20issue)
 
-## Setup
+Contributions are welcome, whether you fix a typo, correct an outdated date, suggest a source or improve the code.
+
+> **Looking for the protocol work itself?** This repository is only the website. The research and code live in [leanEthereum](https://github.com/leanEthereum), [ethereum/lean-sphincs](https://github.com/ethereum/lean-sphincs), the [EIPs](https://eips.ethereum.org) and the call records in [ethereum/pm](https://github.com/ethereum/pm).
+
+## Contents
+
+- [What is on the site](#what-is-on-the-site)
+- [Ways to contribute](#ways-to-contribute)
+- [Quick start](#quick-start)
+- [How the content works](#how-the-content-works)
+- [Making a change](#making-a-change)
+- [Project structure](#project-structure)
+- [For maintainers](#for-maintainers)
+- [Review and credit](#review-and-credit)
+- [Security, conduct and license](#security-conduct-and-license)
+
+## What is on the site
+
+| Page | What it covers |
+|---|---|
+| [Home](https://pq.ethereum.org/) | The short answer: where things stand, whether you need to do anything, why now |
+| [The plan](https://pq.ethereum.org/plan/) | The target, upcoming dates, the fork sequence and what has to be done |
+| [Updates](https://pq.ethereum.org/updates/) | Official announcements from the EF blog and a dated record of progress |
+| [Transition](https://pq.ethereum.org/transition/) | What changes at each protocol layer, what it costs, how the lanes fit together |
+| [What to do](https://pq.ethereum.org/for-you/) | Guidance by role: holders, wallets, apps, rollups, client teams and more |
+| [Resources](https://pq.ethereum.org/resources/) | [Events](https://pq.ethereum.org/events/), [Library](https://pq.ethereum.org/library/) (briefs, repositories, papers) and [Videos](https://pq.ethereum.org/videos/) |
+| [FAQ](https://pq.ethereum.org/faq/) and [Glossary](https://pq.ethereum.org/glossary/) | Plain answers and definitions |
+
+Every brief also has its own page at `/briefs/<id>/`. Machine-readable versions are at [`/llms.txt`](https://pq.ethereum.org/llms.txt), [`/api/updates.json`](https://pq.ethereum.org/api/updates.json) and [`/events.ics`](https://pq.ethereum.org/events.ics).
+
+## Ways to contribute
+
+| You want to | Do this |
+|---|---|
+| Fix something wrong or out of date | [Open a content correction](https://github.com/ethereum/pq-website/issues/new?template=content-correction.yml) with the page, the text and a source. Small sourced fixes can go straight to a pull request |
+| Suggest a brief, paper, repository or page | [Open a request](https://github.com/ethereum/pq-website/issues/new?template=feature-request.yml) |
+| Report something broken | [Open a bug report](https://github.com/ethereum/pq-website/issues/new?template=bug-report.yml) |
+| Write code or improve the design | Pick a [good first issue](https://github.com/ethereum/pq-website/labels/good%20first%20issue) or any open issue. For anything large, comment first and agree the approach |
+| Report a security problem | Not in a public issue. See [SECURITY.md](SECURITY.md) |
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first pull request. It is short.
+
+## Quick start
+
+You need [Node.js 24](.nvmrc) and npm. No accounts, secrets or environment variables.
 
 ```bash
-# Install dependencies
+git clone https://github.com/<your-username>/pq-website.git
+cd pq-website
 npm install
-
-# Start dev server
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
-
-# Type-check (also run as `npm run lint`)
-npm run check
+npm run dev            # http://localhost:4321
 ```
 
-Requires **Node.js 24** (see `.nvmrc`).
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the dev server |
+| `npm run build` | Builds the site into `dist/`. Fails on an unknown brief, gate or claim id |
+| `npm run preview` | Serves the production build |
+| `npm run check` | Type-checks (also `npm run lint`) |
+| `npm run lint:copy` | Checks the built copy against the style guide. Run it after `build` |
+| `npm run test:edge` | Tests the Netlify edge functions. Only needed if you change `netlify/` |
 
-Dev server runs at `http://localhost:4321`.
+The build reads a few public feeds (the EF blog, call records). To build offline, set `PQAI_FEED=off`. The email sign-up needs production secrets, so the form does not work locally.
+
+## How the content works
+
+**Content is data, not markup.** Almost everything a reader sees comes from JSON files in [`src/content/pqai/`](src/content/pqai/), validated by the schemas in [`src/content.config.ts`](src/content.config.ts). Edit the data, and the pages update.
+
+| To change | Edit |
+|---|---|
+| Briefs (the library, brief pages, brief counts) | `resources.json` |
+| The dated record on /updates/ and the home timeline | `chronology.json` |
+| Upcoming dates and the target | `dates.json`, `target.json` |
+| Events | `events.json` |
+| Roles on /for-you/ | `personas.json` |
+| The plan's gates | `gates.json`, `ends.json` |
+| FAQ and glossary | `faq.json`, `glossary.json` |
+| EF blog announcements (fallback when the feed is down) | `posts.json` |
+| Navigation and the "Last updated" date | `src/config/site.ts` (maintainers bump the date) |
+
+All copy follows [docs/content-style.md](docs/content-style.md), based on the [ethereum.org style guide](https://ethereum.org/contributing/style-guide/): plain and objective, sentence-case headings, day-first dates, no em dashes.
+
+**Sourced facts only.** The site records what has been decided, published or scheduled. Every factual change needs a primary source: an EIP, a call record, a specification, a paper or an Ethereum Foundation blog post. Some text is protected (the original FAQ answers, the Cambridge archive and others). The list is in the style guide under "Scope".
+
+## Making a change
+
+1. **Fork** the repository and create a branch.
+2. **Make one change** per pull request. Keep unrelated edits out.
+3. **Run the checks:**
+   ```bash
+   npm run check && npm run build && npm run lint:copy
+   ```
+4. **Open a pull request** and fill in the template: summary, linked issue, sources for facts, screenshots for UI.
+5. **Check the preview.** Netlify builds a preview of every pull request and links it in a comment. Previews from forks may wait for a maintainer to approve them.
+6. **Review.** A maintainer may push small fixes to your branch. Once merged, `main` deploys to pq.ethereum.org automatically.
+
+**Code conventions:** Astro 5, vanilla TypeScript islands (no client-side framework), Tailwind CSS 3. Use the design tokens in [`src/styles/global.css`](src/styles/global.css) rather than hard-coded colours or sizes. The site has one dark theme.
 
 ## Project structure
 
-```
+```text
 src/
-├── assets/svg/          # Animated SVG illustration components
-│   ├── OrbitalHero      # Hero orbital animation (CSS keyframes)
-│   ├── LockIllustration  # Scroll-driven lock closing animation (JS)
-│   ├── TimelineSvg      # Fork sequence timeline on /plan/ (CSS + SMIL)
-│   └── MeshNetwork      # Traveling node scanner (JS interval)
-├── components/          # Reusable Astro components
-│   ├── BaseHead         # <head> meta, OG, fonts, structured data
-│   ├── Nav              # Top bar: The plan, Updates, Transition, Resources, FAQ and the "What to do" button,
-│   │                    # and a full-screen sheet below 1024px; pages in src/config/site.ts
-│   ├── SideNav          # Fixed left section indicators (desktop)
-│   ├── Footer           # Sitemap (every page, in three columns), then external links
-│   ├── SectionLabel     # Mono uppercase section label
-│   ├── FadeIn           # Scroll fade-in wrapper
-│   ├── FaqItem          # Accordion FAQ item
-│   ├── FaqCategory      # FAQ category heading
-│   ├── LayerItem        # Protocol layer block
-│   ├── ResourceItem     # Resource link row
-│   ├── BlogPostCard     # Blog listing card
-│   ├── Redirect         # Stub for a moved page (keeps the #fragment)
-│   └── pqai/            # PQAI27 components: page header, hero timeline, why-now band,
-│                        # record, lane map, gates, dates, brief index and brief dialog (vanilla TS islands)
-├── config/
-│   ├── site.ts          # "Last updated" date; NAV_GROUPS (menus, rows, descriptions, icons), FOR_YOU
-│   └── cambridge.ts     # Cambridge workshop settings
-├── content/blog/        # Markdown blog posts (6 posts, currently hidden)
-├── content/pqai/        # PQAI27 content as JSON collections (schemas in content.config.ts)
-├── content/explainers/  # Explainers in MDX (long ones split into _<slug>/ partials)
-├── data/                # Static typed data (the 14 original FAQ answers, resource links, nav)
-├── lib/                 # pqai.ts (collection loader), glyphs.ts (claim marks), saved.ts (saved briefs)
-├── layouts/
-│   ├── BaseLayout       # HTML shell + theme init script
-│   ├── PageLayout       # Nav + Footer + fade-in observer
-│   ├── MissionLayout    # Nav + side section indicator + Last updated + Footer + brief dialog
-│   └── BlogPostLayout   # Blog post with back nav + prose styles
-├── pages/
-│   ├── index.astro      # Homepage: verdict hero, do I need to do anything, layer status, why now, done before, latest, closing action
-│   ├── for-you.astro    # What it means for each kind of reader (14 personas in 6 groups)
-│   ├── learn/           # Explainers: [...index].astro and [slug].astro, built only with EXPLAINERS_ENABLED
-│   ├── transition.astro # Overview, protocol layers, what it will cost, lane map
-│   ├── plan.astro       # H1 2027 target, upcoming dates, fork sequence, what has to be done
-│   ├── updates.astro    # Official announcements (EF blog feed), record since 7 Sep 2026, trade-offs
-│   ├── events.astro     # Cambridge workshop, calls and talks
-│   ├── videos.astro     # Playlists, Cambridge recordings
-│   ├── library.astro    # Brief index, repositories and papers, sources last verified
-│   ├── record.astro     # Redirects to /updates/
-│   ├── resources.astro  # Events, documents and videos on one page
-│   ├── faq.astro        # Six PQAI answers + the fourteen original answers
-│   ├── cambridge.astro  # Workshop archive
-│   └── 404.astro
-└── styles/global.css    # CSS variables (design tokens) + Tailwind directives
+├── content/pqai/      # All site content as JSON (see "How the content works")
+├── content.config.ts  # Content schemas (zod)
+├── pages/             # One file per route: index, plan, updates, transition, for-you,
+│                      # resources, events, library, videos, faq, glossary, briefs/, api/
+├── components/        # Astro components; pqai/ holds the timeline, lane map, gates, briefs
+├── layouts/           # Page shells: base, page, mission
+├── config/            # site.ts (nav, "Last updated"), feature flags
+├── lib/               # Content loaders and helpers
+├── assets/            # SVG illustrations, fonts
+└── styles/global.css  # Design tokens and Tailwind directives
+netlify/               # Edge functions (email sign-up, Markdown negotiation, analytics) and tests
+scripts/               # Copy linter, newsletter release, maintenance scripts
+docs/content-style.md  # The style guide
+netlify.toml           # Build, redirects and headers
 ```
 
-## Design tokens
+<details>
+<summary><strong>Design tokens</strong></summary>
 
-All colors are CSS variables on `:root`, referenced by Tailwind config. One style: there is no light
-theme and no theme switch.
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | `#171717` | Background |
+| `--text` | `#e8e4dc` | Body text |
+| `--text-secondary` | `#9a9590` | Secondary text |
+| `--line` | `#302e2b` | Rules and borders |
+| `--accent` | `#D587EA` | Accent |
 
-| Token | Value |
-|-------|-------|
-| `--bg` | `#171717` |
-| `--text` | `#e8e4dc` |
-| `--text-secondary` | `#9a9590` |
-| `--line` | `#302e2b` |
-| `--dot` | `#232120` |
-| `--accent` | `#D587EA` |
+Fonts: **Figtree** for headings and body, **JetBrains Mono** for labels, navigation and code.
 
-### Fonts
-
-- **Figtree**: headings (900) and body text
-- **JetBrains Mono**: labels, nav, code
-
-## Pages
-
-| Route | Menu / name | Contents |
-|-------|-------------|----------|
-| `/` | Home | Verdict hero with three dated facts, "Do I need to do anything?" (the holder answer and the six reader groups), "Where each layer stands", the "Why now" band, "We've done this before", the three latest entries, a closing action |
-| `/for-you/` | For you (the solid button in the top bar) | A picker of six groups (filterable by urgency: Act now, Prepare, Watch), a sticky bar of group names, then one collapsible row per role: what changes, what to do now, how it works and what to read. `/for-you/#<role>` opens a role |
-| `/transition/` | Learn / What is changing | Overview, protocol layers (execution, consensus, data, code) with brief chips, what it will cost, lane map |
-| `/plan/` | The plan | H1 2027 target, upcoming dates, fork sequence, what has to be done (G1 to G9) |
-| `/updates/` | Progress / Updates | Official announcements (the PQAI series on the EF blog, read from its feed), record from 7 September 2026 with a density strip, trade-offs being worked through (attributed views) |
-| `/events/` | Progress / Events | Cambridge workshop, then calls and talks (upcoming before past) |
-| `/videos/` | Resources / Videos | Three playlists, Cambridge workshop recordings |
-| `/learn/` | Learn / Explainers | Explainers: one row per explainer with its figure, what you need first and reading time. `/learn/frame-transactions/` and `/learn/leanvm/` are drafts under review (noindex). Built only with `EXPLAINERS_ENABLED=true`; until then `/learn/*` redirects to `/transition/` |
-| `/library/` | Resources / Library | Resource links, brief index, ways to get involved by role, sources last verified (collapsed) |
-| `/faq/` | Learn / FAQ | Disclaimer, six PQAI answers, the fourteen original answers |
-| `/cambridge/` | Progress / Events (archive) | Workshop archive |
-
-Old homepage anchors (`/#overview`, `/#layers`, `/#roadmap`, `/#resources`, `/#faq`) redirect to
-these pages, as do `/#brief-<id>` and `/#gate-<id>`. `/record/` 301s to `/updates/`
-(netlify.toml), keeping the fragment.
-
-Deep links: `/library/#brief-<id>` opens a brief. (`/plan/#gate-<id>` selected a gate; the gates are off the plan page while they are reworked.)
-
-## Editing PQAI27 content
-
-All new content is JSON in `src/content/pqai/`, validated by the zod schemas in
-`src/content.config.ts`. Edit the data, not the components. The build fails if a brief, gate or
-claim id doesn't exist.
-
-- **Briefs:** `resources.json`. The brief count shown on the site is computed from this file.
-- **Record, dates, events:** `chronology.json`, `dates.json`, `events.json`.
-- **Homepage timeline:** drawn from the same files at build time. A record entry with a `key` label is
-  marked and labeled under "So far"; dated events (with their `short` label) sit under "Ahead" until
-  they pass. The H1 2027 target is the `Target` row in `dates.json`.
-- **For you roles:** `personas.json`. Each role has an `urgency` (act, prepare, watch), brief ids (an
-  unknown id fails the build) and optional explainer links. Drawings are in `src/lib/role-glyphs.ts`.
-- **Official announcements:** read from the EF blog feed at build time (`src/lib/announcements.ts`).
-  `posts.json` is the fallback used when the feed can't be read: list published posts only, each with
-  a `title`, `date` (YYYY-MM-DD) and `url`; the build fails on a malformed entry. Set `PQAI_FEED=off` to build without the network.
-- **Gates:** `gates.json` and `ends.json`. Graph edges are computed from `deps`.
-- **Progress bar:** the steps on `/plan/` (latest done, next milestone, what is expected after it,
-  target) are in `src/lib/progress.ts`; the next milestone and the target's date come from `dates.json`.
-  The update emails show the same steps.
-- **Research check date:** `research.json`. It stays as is until someone rechecks the research.
-- **"Last updated":** `src/config/site.ts`. Bump it on material content edits only.
-- **Original FAQ answers:** these stay in `src/data/faq.ts`, unchanged.
-
-## Content style
-
-All reader-facing copy follows [docs/content-style.md](docs/content-style.md), which is based on the
-ethereum.org style guide. `npm run lint:copy` checks the rules a script can check. It reads the built
-pages in `dist/`, so run it after `npm run build`:
-
-```bash
-npm run build
-npm run lint:copy
-```
-
-## Explainers
-
-The explainers are hidden until the EF blog announces them. They build only when
-`EXPLAINERS_ENABLED=true` is set at build time (`netlify.toml` sets it to `"false"`); the source,
-figures and tests stay in the repo. While the flag is off, `/learn/` and both explainer pages are not
-built or listed in the sitemap, "Explainers" leaves the menus, the footer and the homepage, and each
-"How it works" link points at its source instead (`src/config/explainers.ts`). `netlify.toml` sends
-`/learn/*` to `/transition/` with a 301 that is not forced, so it stops applying once the pages are
-built again.
-
-To turn them on:
-
-1. Set `EXPLAINERS_ENABLED = "true"` in `netlify.toml` (or the Netlify site settings).
-
-`llms.txt` and `llms-full.txt` are built from the page sources (`src/lib/llms.ts`), so the
-Explainers line comes back with the menu.
-
-Each explainer is one MDX file in `src/content/explainers/`. The frontmatter holds the title,
-statement, "You need" / "You will learn", reading time, header figure, status and the keywords that
-match a PQAI post on the EF blog (`announce`). The body uses a few components from
-`src/components/explainer/`:
-
-- `<Section n={1} id="today" title="…">`: numbered sections. Write the three attributes in that order;
-  the section nav is read from them. `collapsed` folds a section under its heading.
-- `<Figure id="fig-…" n={1} label="…">caption</Figure>`: a numbered figure. Its drawing comes from
-  `src/components/explainer/<slug>/figures*.ts`, which find figures by id.
-- `<Box kind="definition|rule|theorem|example|warning">`, `<Check q="…">answer</Check>`, `<InkKey>`, `<FurtherReading>`.
-
-Math is written as `$…$` and `$$…$$` and rendered at build time by KaTeX. The figures run on
-`src/lib/explainer-runtime.ts`, ported from the authors' drafts. There is one ink, and each draft
-colour is mapped to a line treatment with `setInk()` at the top of the explainer's figure script.
-
-The isometric figures (explainer headers, the `/transition/` header) are SVG built at build time in
-`src/components/explainer/iso/IsoFigure.astro` with the helpers in `src/lib/iso.ts`.
-
-## How this site stays current
-
-Official announcements come from the Ethereum Foundation blog. The PQAI series is published there,
-and `/updates/` lists and links each post from the blog's feed (`https://blog.ethereum.org/en/feed.xml`),
-read at build time. The site never reprints a post. When a post changes a fact (a date, a target, a
-decision), the matching copy on this site is updated in the same week and cites the post. Netlify
-rebuilds on every deploy, so trigger a deploy when a new post goes out.
-
-## Update emails
-
-Readers can sign up for a weekly email with the new entries from `/updates/` and where the
-plan stands. Each issue is built automatically and left as a draft in listmonk until someone reads
-the test copy and starts it. Every entry has already been reviewed on its way into `chronology.json`
-(or comes from the EF blog or Ethlabs feeds, as on `/updates/`), and the copy around the entries is
-fixed.
-
-- **Mailing list:** [listmonk](https://listmonk.app) (FLOSS, self-hosted by the EF at
-  `listmonk.ethereum.org`). The "PQAI27 updates" list is private, with single opt-in: readers are
-  subscribed at once, with no confirmation email (`NEWSLETTER_DOUBLE_OPTIN` in
-  `src/config/newsletter.ts` must match the list).
-- **Sign-up:** `src/components/pqai/Subscribe.astro`, in the footer and on `/updates/`
-  (`NEWSLETTER_LIST_UUID=off` in Netlify hides it). The form posts to `/api/subscribe`
-  (`netlify/edge-functions/subscribe.ts`, logic in `netlify/lib/subscribe.ts`), which adds the
-  reader through listmonk's API and answers on the page. The list being private, listmonk's own
-  public sign-up can't be used to go around it. Against scripted sign-ups: a proof-of-work
-  challenge the browser solves while the reader types (so the form needs JavaScript), a minimum of
-  2 seconds between loading the challenge and sending, a hidden trap field, and a Netlify rate
-  limit of 10 requests a minute per IP. Netlify secrets: `SUBSCRIBE_POW_KEY` (any long random
-  string), `LISTMONK_SUBSCRIBE_USER` and `LISTMONK_SUBSCRIBE_TOKEN` (a listmonk API user that can
-  add subscribers to the list). Without them the form answers that sign-up isn't working.
-- **Data:** `/api/updates.json` (every row of `/updates/`) and `/api/progress.json` (the steps on
-  the `/plan/` bar), built with the site. An entry reaches subscribers only once it is live.
-- **Release:** `.github/workflows/newsletter.yml` runs `scripts/newsletter/release.ts` every Tuesday. It
-  makes at most one issue every 7 days, and none when nothing is new. It creates the campaign in
-  listmonk as a draft and sends a test copy to the reviewers. Someone reads it and starts it in
-  listmonk, or deletes it (the next weekly run makes it again); no new issue is made while a draft
-  waits. With the repository variable `NEWSLETTER_AUTO_SEND=true`, the release instead schedules the
-  send 12 hours later, and an issue goes out unless someone unschedules or deletes it during the
-  hold.
-- **Privacy:** no tracking pixel and no redirected links; the release refuses a template that has
-  either. Links to this site carry Matomo campaign parameters (`mtm_campaign=pqai-updates`), so visits
-  from an email are counted with the site's other visits, cookieless. listmonk reports the list's size.
-- **Template:** `scripts/newsletter/campaign-template.html`, installed in listmonk once.
-- **Setup (once):** `scripts/newsletter/setup.ts`, with an admin's listmonk API user and token in a
-  file outside the repository (`chmod 600`). Read-only by default; `--apply` makes the list (and a
-  private one for the reviewers' test copies), installs the template, and creates an API user that
-  can only run the release (its token goes to `~/.config/pq-website/listmonk-newsletter.env`, never
-  to the terminal). It prints the ids for Netlify and GitHub.
-
-```bash
-node --env-file=$HOME/.config/pq-website/listmonk.env scripts/newsletter/setup.ts           # check
-node --env-file=$HOME/.config/pq-website/listmonk.env scripts/newsletter/setup.ts --apply   # make
-```
-
-- **Preview:** `/dev/newsletter/` shows the email built from the current data. Or build one locally:
-
-```bash
-npm run build
-node scripts/newsletter/release.ts --dry-run --from dist   # writes newsletter-out/preview.html
-```
-
-## Blog
-
-The blog is hidden for now. There are no published posts yet, and the `/blog`
-routes and the nav link have been removed.
-
-Draft posts still live in `src/content/blog/` as markdown with frontmatter:
-
-```yaml
-title: "Post Title"
-date: "2026-03-15"
-excerpt: "Short description."
-tags: ["Tag1", "Tag2"]
-draft: false
-```
-
-To re-enable the blog, restore the route pages under `src/pages/blog/`
-(`index.astro` listing + `[...slug].astro` post pages) and add the `Blog`
-link back to `src/data/nav.ts` and `src/components/Nav.astro`. The
-`BlogPostCard`, `BlogPostLayout`, and content collection config are still in
-place.
-
-## Cambridge workshop agenda
-
-The workshop ran 10 to 12 October 2026 and is over. `/cambridge` is now a static archive: the
-agenda lives in `src/data/cambridge-agenda.ts` and the build reads nothing from the network.
-
-- The committed data is the final state of the organisers' sheet, frozen on 13 October 2026 from
-  sheet hash `219bd7bd0106` (52 sessions). Edit that file to change the published agenda.
-- Event dates and the header button flag are in `src/config/cambridge.ts`.
-- `/cambridge` still links out to the source spreadsheet, read-only via `sheetViewUrl`. That link is
-  the page's only remaining external dependency; it breaks if the sheet is ever deleted or unshared.
-
-### Re-importing from a sheet
-
-`src/lib/sheet-agenda.ts` still holds the CSV parser, now used on demand rather than at build time:
-
-```
-npx tsx scripts/freeze-agenda.ts
-```
-
-That fetches the sheet named in `src/config/cambridge.ts`, parses it, and rewrites
-`src/data/cambridge-agenda.ts` in place. Review the diff and commit it. The sheet must be shared as
-"anyone with the link can view", and the script refuses to write if the fetch or parse fails, so a
-bad run can't silently blank the agenda.
-
-Sheet conventions the parser relies on: one row per 30 minutes with a time range in the first
-column; "welcome", "keynote", "workshop" or "debriefs" start a session, with its speakers and title
-on the same or following rows; "—" means nothing runs in that room; "(idea)" before a title marks an
-idea talk; a name alone in the first room ("lunch", "coffee", "dinner (Venue)") is a break; untimed
-rows after a dinner are dinner keynotes.
-
-### Live-sync machinery (removed)
-
-While the workshop was running, three things could rebuild the site from the sheet: a "Refresh
-agenda" button on `/cambridge`, a `Website > Publish agenda` menu item inside the sheet, and a
-GitHub Actions cron job. All three went through a Netlify build hook. They were removed on
-13 October 2026 along with the hook, its Netlify environment variable and the `NETLIFY_BUILD_HOOK`
-repository secret. If the workshop runs again, rebuild them from this file's history rather than
-leaving a long-lived build hook in place.
-
-## Responsive breakpoints
-
-| Width | Tailwind | Behavior |
-|-------|----------|----------|
-| < 480px | default | Stacked CTAs, smaller type |
+| Width | Tailwind | Behaviour |
+|---|---|---|
+| < 480px | default | Stacked actions, smaller type |
 | 768px+ | `md:` | Wider padding |
-| 900px+ | none | Lane map and gate graph switch from stacked lists to grids |
-| 1024px+ | `lg:` | Full nav (below this, the hamburger menu); side section dots appear |
+| 900px+ | none | Lane map and gate graph switch to grids |
+| 1024px+ | `lg:` | Full navigation, side section dots |
 
-## Offline
+</details>
 
-A service worker (`src/sw/sw.js`, built by `integrations/service-worker.mjs`) precaches the
-homepage, the site's pages (including `/for-you/`, and `/learn/` with both explainers while they are
-built) and `/cambridge/` with their assets, so any visit makes them available
-offline.
+## For maintainers
 
-- HTML is network-first: online visitors always get the deployed page. The cached copy is used
-  offline, or when the network takes more than 4 seconds and a copy exists.
-- Hashed assets in `/_astro/` and the fonts are cache-first.
-- Cache names carry a generation (`v2`) and the build hash. On activate, every other `pq-` cache
-  is deleted. Bump `GENERATION` when the caching strategy changes.
-- A new worker takes over at once (`skipWaiting`, `clients.claim`). When it replaces a pre-v2
-  worker, which served pages stale-while-revalidate, it reloads open tabs once so they show the
-  current deploy on that visit.
+<details>
+<summary><strong>Deploys</strong></summary>
 
-## Deploy
+Hosted on Netlify. `main` deploys to production. Every pull request gets a preview at `https://deploy-preview-<PR>--pq-website.netlify.app`. Build settings are in `netlify.toml` (`npm run build`, publish `dist`). Trigger a deploy when a new PQAI post goes out on the EF blog, so /updates/ picks it up.
 
-Hosted on Netlify. Deploys automatically from the `main` branch, with a deploy preview for every pull
-request (`https://deploy-preview-<PR>--pq-website.netlify.app`), or manually:
+</details>
 
-```bash
-# Build and deploy to production
-npm run build
-npx netlify-cli deploy --prod --dir=dist
-```
+<details>
+<summary><strong>Explainers (hidden)</strong></summary>
 
-Config in `netlify.toml`:
+Long-form explainers live in `src/content/explainers/` (MDX) but are not built until the EF blog announces them. Set `EXPLAINERS_ENABLED=true` in `netlify.toml` to build `/learn/`. While the flag is off, `/learn/*` redirects to /transition/ and explainer links point at their sources (`src/config/explainers.ts`).
 
-```toml
-[build]
-  command = "npm run build"
-  publish = "dist"
-```
+</details>
 
-## Tech stack
+<details>
+<summary><strong>Update emails</strong></summary>
 
-- [Astro](https://astro.build) v5: static site generator
-- [Tailwind CSS](https://tailwindcss.com) v3: utility-first CSS
-- [Netlify](https://netlify.com): hosting and CDN
-- No client-side framework: all JS is vanilla TypeScript islands
+A weekly email with new /updates/ entries is built by `.github/workflows/newsletter.yml` and `scripts/newsletter/`, and sent through the EF's self-hosted listmonk. The sign-up form posts to the edge function in `netlify/edge-functions/subscribe.ts`. Secrets live only in Netlify and in GitHub settings, never in the repository. Issues are left as drafts for a person to review before sending. Setup and release details are in the header comments of those files.
 
-## Contributing
+</details>
 
-Corrections, briefs, bug reports and code are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first,
-and follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately, as
-[SECURITY.md](SECURITY.md) describes.
+<details>
+<summary><strong>Offline support</strong></summary>
 
-## License
+A service worker (`src/sw/sw.js`, built by `integrations/service-worker.mjs`) precaches the main pages. HTML is network-first; hashed assets and fonts are cache-first. Bump `GENERATION` when the caching strategy changes.
 
-[MIT](LICENSE), for the code and the content alike. Third-party material keeps its own license: the fonts (Figtree and JetBrains Mono, SIL
-Open Font License, in `src/assets/og/`) and the Matomo tracker code
-(`netlify/lib/LICENSE-matomo-tracker-cloudflare.txt`).
+</details>
+
+## Review and credit
+
+| Area | Reviewed by |
+|---|---|
+| Facts, briefs, the record, dates | The EF Post-Quantum team |
+| Design, components, code | The EF [Digital Studio](https://github.com/ethereum/pq-website/blob/main/.github/CODEOWNERS) |
+
+Reviews can take a few days. Everyone who has contributed is listed on the [contributors graph](https://github.com/ethereum/pq-website/graphs/contributors). Thank you.
+
+## Security, conduct and license
+
+- **Security:** report vulnerabilities privately through [GitHub](https://github.com/ethereum/pq-website/security/advisories/new). See [SECURITY.md](SECURITY.md). Protocol and client bugs go to the [Ethereum bug bounty](https://ethereum.org/bug-bounty/).
+- **Conduct:** everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+- **License:** [MIT](LICENSE), for the code and the content alike. Third-party material keeps its own license: the fonts (SIL Open Font License) and the Matomo tracker code (`netlify/lib/LICENSE-matomo-tracker-cloudflare.txt`).
