@@ -1,9 +1,10 @@
 ---
-// Footer: on the left the name, one line on the mission and the sign-up for the update emails; on the right the sitemap (every page, in three columns; names only). Under a rule, when the
+// Footer: on the left the name, one line on the mission, the site's GitHub repository as an icon and the sign-up for the update emails; on the right the sitemap (every page, in three columns; names only). Under a rule, when the
 // site was last updated. The footer is filled with the page's background color (no dot pattern),
 // with a picture of a night sky behind it and no rule above it: the rule the layouts put before it is hidden.
 import { NAV_GROUPS, LAST_UPDATED_DISPLAY, SHOW_COUNTDOWN, titleCase } from '../config/site';
 import Subscribe from './pqai/Subscribe.astro';
+import { icon } from '../lib/icons';
 
 ---
 
@@ -15,6 +16,7 @@ import Subscribe from './pqai/Subscribe.astro';
     <div class="foot-brand">
       <a href="/" class="font-serif text-h3 no-underline text-text whitespace-nowrap">PQAI<span style="color: var(--accent)">27</span></a>
       <p class="font-body text-small text-text-secondary mt-4 max-md:mt-3">Futureproofing Ethereum for the post-quantum and post-AI era.</p>
+      <a href="https://github.com/ethereum/pq-website" target="_blank" rel="noopener" class="foot-ic pq-focus mt-2" aria-label="GitHub"><Fragment set:html={icon('github', { size: 24 })} /></a>
       <!-- Sign-up for the update emails, once the list exists (src/config/newsletter.ts). -->
       <Subscribe id="foot" class="mt-8 max-md:mt-6" />
     </div>
@@ -82,6 +84,9 @@ import Subscribe from './pqai/Subscribe.astro';
   /* The line under the name: 16px, on one line where there is room, and balanced where there is not. */
   .foot-brand p { max-width: none; margin-bottom: 0; text-wrap: balance; }
   @media (min-width: 480px) { .foot-brand p { white-space: nowrap; } }
+  /* The GitHub icon: 24px in a 44px target, pulled left so the icon lines up with the name. */
+  .foot-ic { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -10px; color: var(--text); }
+  @media (hover: hover) and (pointer: fine) { .foot-ic:hover { color: var(--accent); } }
   .foot-cols { display: grid; gap: 24px 32px; }
   @media (min-width: 640px) { .foot-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (min-width: 1024px) {
