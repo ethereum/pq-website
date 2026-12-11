@@ -27,8 +27,9 @@
     "id": "target-date",
     "order": 3,
     "question": "Is there a target date?",
-    "answer": "The target is H1 2027. The Ethereum Foundation favors Hegotá on Mainnet in Q1 2027. PQAI #0 reports that Justin Drake proposed December 2028 at Devcon. The Devcon 8 recap places the planned timeline review in January 2027.\n\nEarlier, the EF Protocol priorities of 7 September 2026 set December 2029 for quantum resistance across execution, consensus and data. No fork on the roadmap has a date.",
+    "answer": "The target is H1 2027, the date Ethlabs gave on 8 December. The Ethereum Foundation favors Hegotá on Mainnet in Q1 2027. PQAI #0 reports that Justin Drake proposed December 2028 at Devcon. The Devcon 8 recap places the planned timeline review in January 2027.\n\nEarlier, the EF Protocol priorities of 7 September 2026 set December 2029 for quantum resistance across execution, consensus and data. No fork on the roadmap has a date.",
     "refs": [
+      "ethlabs-futureproof",
       "pqai0",
       "pqai2",
       "devcon-wrap",

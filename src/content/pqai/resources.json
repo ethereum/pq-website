@@ -1020,6 +1020,25 @@
     "short": "Ethlabs: pqai27"
   },
   {
+    "id": "ethlabs-futureproof",
+    "kind": "Discussions",
+    "layer": "governance",
+    "title": "Making Ethereum future-proof",
+    "summary": "Ethlabs: “Ethereum's singular priority is to deliver the PQAI transition ASAP. We believe Ethereum will be PQAI by H1 2027.”",
+    "detail": "A statement Ethlabs posted on X as an image on 8 December. It says there is no known practical attack that compromises Ethereum, that ordinary users and ETH holders do not need to take action today, and that developers have made the post-quantum and post-AI (PQAI) transition their singular priority. Post-quantum accounts are already possible without a network upgrade, but not yet a recommended path, and the priority over the coming weeks is to make them accessible. Ethereum is targeting PQAI-secure consensus over the coming months, and core developers are testing these upgrades on development networks.",
+    "url": "https://x.com/ethlabs_org/status/2130347698826125795",
+    "status": "Author position, 8 Dec",
+    "document": "",
+    "claim": "position",
+    "date": "2026-12-08",
+    "author": "Ethlabs",
+    "discussion": "",
+    "evidence": "",
+    "next": "The timeline review planned for January 2027.",
+    "caveat": "A team's stated belief and target, not a fork date or an adopted network decision.",
+    "short": "Ethlabs, 8 Dec"
+  },
+  {
     "id": "acdc192",
     "kind": "Discussions",
     "layer": "governance",

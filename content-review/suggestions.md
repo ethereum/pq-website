@@ -51,8 +51,8 @@ current text, the suggested text and the reason.
 ## /faq/, transition date (src/data/faq.ts)
 
 - **Current:** “No single fixed date. The target is H1 2027.”
-- **Suggested:** Keep the H1 2027 wording pending confirmation by the PQ team.
-- **Reason:** No public primary source was found for H1 2027. PQAI #0 reports the earlier Devcon proposal and a January timeline review. PQAI #2 gives the EF's Q1 preference for Hegotá.
+- **Suggested:** “No single fixed date. Ethlabs gave H1 2027 as its target on 8 December.”
+- **Reason:** H1 2027 comes from [Ethlabs' 8 December statement on X](https://x.com/ethlabs_org/status/2130347698826125795) (“We believe Ethereum will be PQAI by H1 2027”). PQAI #0 reports the earlier Devcon proposal and a January timeline review. PQAI #2 gives the EF's Q1 preference for Hegotá.
 
 ## /learn/leanvm/ (src/content/explainers/_leanvm/part2.mdx), explainer draft
 

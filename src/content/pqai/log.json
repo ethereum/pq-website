@@ -116,7 +116,7 @@
     "checked": "2026-12-10",
     "state": "confirmed",
     "url": "https://blog.ethereum.org/2026/11/23/pqai-0",
-    "note": "23 November post. It reports December 2028 and the January review. H1 2027 is the site's planning target."
+    "note": "23 November post. It reports December 2028 and the January review. H1 2027 comes from Ethlabs (8 Dec)."
   },
   {
     "id": "log-12",
@@ -387,5 +387,15 @@
     "state": "confirmed",
     "note": "Historical reference. EthLib continues work on formal specifications.",
     "url": "https://github.com/leanEthereum/leanSpec"
+  },
+  {
+    "id": "log-39",
+    "order": 39,
+    "what": "Ethlabs states that it believes Ethereum will be PQAI by H1 2027",
+    "source": "Ethlabs on X, 8 Dec (statement posted as an image)",
+    "checked": "2026-12-10",
+    "state": "confirmed",
+    "note": "“Ethereum's singular priority is to deliver the PQAI transition ASAP. We believe Ethereum will be PQAI by H1 2027.” An organizational position, not a fork date.",
+    "url": "https://x.com/ethlabs_org/status/2130347698826125795"
   }
 ]
