@@ -22,8 +22,7 @@
 //      at once, as a hash's output does when its input changes. Threats keep arriving, and now
 //      glance off the field instead; each one that strikes it sends two echoes of its outline
 //      outwards and a wave through the bits. The first strikes 0.6s after the field comes up.
-// The padlock and the field breathe (a very slight scale, in and out) and the field's light swells
-// and fades the whole time. The pointer: the stars near it move aside; a click sends a shockwave out from the field that throws back every threat on
+// The field's light swells and fades the whole time. The pointer: the stars near it move aside; a click sends a shockwave out from the field that throws back every threat on
 // screen and ripples through the stars. The stars blink now and then, gently.
 // With no data-stage (no script, or reduced motion) the drawing shows finished, and nothing moves.
 // It plays once, the first time it is on screen, and the end state keeps running while it is in view.
@@ -49,31 +48,29 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         <clipPath id={`${uid}-mark`}><path d={L.field.outline} /></clipPath>
       </defs>
 
-      <g class="hl-all">
-        {/* Before the field is up: the mark, small, in grey dots that blink (its outline and its fold lines), with short lines shooting along it; around and behind the small padlock. */}
-        <g class="hl-ghost">
-          {/* Today's cryptography, as a pattern inside the mark: the secp256k1 curve, repeated, cut to the mark's outline. Its dots, once it breaks up, are as far apart as the hash bits (4px). */}
-          <g clip-path={`url(#${uid}-mark)`}><path d={L.curves} class="hl-curve" style={`stroke-width:${r3(k)};--dot:${r3(4 * k)}`} /></g>
-          <path d={L.field.outline + L.field.crease + L.field.folds} class="hl-ghost-dots" style={`stroke-width:${r3(2 * k)};stroke-dasharray:0 ${r3(7 * k)}`} />
-          <path d={L.field.outline} class="hl-ghost-zip" pathLength="100" style={`stroke-width:${r3(1.2 * k)}`} />
-        </g>
+      {/* Before the field is up: the mark, small, in grey dots that blink (its outline and its fold lines), with short lines shooting along it; around and behind the small padlock. */}
+      <g class="hl-ghost">
+        {/* Today's cryptography, as a pattern inside the mark: the secp256k1 curve, repeated, cut to the mark's outline. Its dots, once it breaks up, are as far apart as the hash bits (4px). */}
+        <g clip-path={`url(#${uid}-mark)`}><path d={L.curves} class="hl-curve" style={`stroke-width:${r3(k)};--dot:${r3(4 * k)}`} /></g>
+        <path d={L.field.outline + L.field.crease + L.field.folds} class="hl-ghost-dots" style={`stroke-width:${r3(2 * k)};stroke-dasharray:0 ${r3(7 * k)}`} />
+        <path d={L.field.outline} class="hl-ghost-zip" pathLength="100" style={`stroke-width:${r3(1.2 * k)}`} />
+      </g>
 
-        {/* The field's inner lines (its far edges and its fold lines), all behind the padlock. */}
-        <g class="hl-field hl-field-back"><path d={L.field.crease + L.field.folds} class="hl-fold" /></g>
+      {/* The field's inner lines (its far edges and its fold lines), all behind the padlock. */}
+      <g class="hl-field hl-field-back"><path d={L.field.crease + L.field.folds} class="hl-fold" /></g>
 
-        {/* The padlock: thin, and the same at full weight over it. One group, so it grows as one. */}
-        <g class="hl-press"><g class="hl-grow">
-          <g class="hl-thin">{L.coreBody.map((f) => <path d={f.d} class:list={faceClass(f)} />)}<path d={L.keyhole} class="f-line" /></g>
-          <g class="hl-full">{L.coreBody.map((f) => <path d={f.d} class:list={faceClass(f)} />)}<path d={L.keyhole} class="hl-key-back" /><path d={L.keyhole} class="f-solid hl-key" /></g>
-          <g class="hl-thin">{L.coreShackle.map((f) => <path d={f.d} class:list={faceClass(f)} />)}</g>
-          <g class="hl-full">{L.coreShackle.map((f) => <path d={f.d} class:list={faceClass(f)} />)}</g>
-        </g></g>
+      {/* The padlock: thin, and the same at full weight over it. One group, so it grows as one. */}
+      <g class="hl-press"><g class="hl-grow">
+        <g class="hl-thin">{L.coreBody.map((f) => <path d={f.d} class:list={faceClass(f)} />)}<path d={L.keyhole} class="f-line" /></g>
+        <g class="hl-full">{L.coreBody.map((f) => <path d={f.d} class:list={faceClass(f)} />)}<path d={L.keyhole} class="hl-key-back" /><path d={L.keyhole} class="f-solid hl-key" /></g>
+        <g class="hl-thin">{L.coreShackle.map((f) => <path d={f.d} class:list={faceClass(f)} />)}</g>
+        <g class="hl-full">{L.coreShackle.map((f) => <path d={f.d} class:list={faceClass(f)} />)}</g>
+      </g></g>
 
-        {/* The field's near faces and edges, in front, and the echoes that leave it on each pulse. */}
-        <g class="hl-field hl-field-front">
-          <path d={L.field.outline} class="hl-edge" />
-          {[0, 1, 2].map(() => <path d={L.field.outline} class="hl-echo" />)}
-        </g>
+      {/* The field's near faces and edges, in front, and the echoes that leave it on each pulse. */}
+      <g class="hl-field hl-field-front">
+        <path d={L.field.outline} class="hl-edge" />
+        {[0, 1, 2].map(() => <path d={L.field.outline} class="hl-echo" />)}
       </g>
     </svg>
   </div>
@@ -138,9 +135,6 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
   /* The keyhole's light, once the field is up: it swells and fades, 2.4s each way, without a rest. */
   .hero-lock:not([data-stage='0'], [data-stage='1']) .hl-key { animation: hl-glow-key 2.4s ease-in-out infinite alternate; }
   @keyframes hl-glow-key { from { opacity: 0.45; } to { opacity: 1; } }
-  /* Breathing: the padlock and the field together, a very slight scale in and out. */
-  .hl-all { transform-origin: 0 var(--hl-cy); animation: hl-breathe 6.5s ease-in-out infinite alternate; }
-  @keyframes hl-breathe { from { transform: scale(0.985); } to { transform: scale(1.015); } }
   .hl-box { cursor: pointer; }
   .hl-press { transform-origin: 0 var(--hl-cy); }
   /* Stages. The padlock starts small and grows to full size, about 5% past it and back; the field
@@ -165,11 +159,14 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
   @keyframes hl-blink { 0%, 38% { opacity: 0.85; } 41% { opacity: 0.25; } 44%, 70% { opacity: 0.85; } 73% { opacity: 0.4; } 76% { opacity: 0.85; } 79% { opacity: 0.2; } 83%, 100% { opacity: 0.85; } }
   @keyframes hl-zip { to { stroke-dashoffset: 25; } }
   @media (prefers-reduced-motion: reduce) {
-    .hero-lock .hl-field :is(.hl-edge, .hl-fold), .hero-lock .hl-key, .hl-all { animation: none !important; }
+    .hero-lock .hl-field :is(.hl-edge, .hl-fold), .hero-lock .hl-key { animation: none !important; }
     .hl-full, .hl-grow, .hl-field, .hl-ghost, .hl-svg .hl-curve { transition: none; }
     .hl-svg .hl-ghost path { animation: none; }
     .hl-box { cursor: auto; }
   }
+
+  /* The dotted mark's blink and running lines stop once the mark has faded out under the field. */
+  .hero-lock:not([data-stage='0'], [data-stage='1']) :is(.hl-ghost-dots, .hl-ghost-zip) { animation: none; }
 </style>
 
 <script>
@@ -188,7 +185,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
   // `blink` is when a star's next blink starts (ms, on the frame clock).
   type Speck = { x: number; y: number; vx: number; vy: number; r: number; a: number; blink: number };
   // (bx, by) is a threat's place on its straight course and s how far it has come along it.
-  type Threat = { q: boolean; bx: number; by: number; vx: number; vy: number; s: number; hit: number };
+  type Threat = { q: boolean; bx: number; by: number; vx: number; vy: number; s: number; hit: number; born?: number };
   type Ring = { x: number; y: number; t: number; q: boolean };
 
   const fig = document.querySelector<HTMLElement>('[data-hero-lock]');
@@ -201,7 +198,6 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
     // the world to that element's foot. The threats and the rest still keep to the world itself.
     const below = world.dataset.heroWorldTo ? document.querySelector<HTMLElement>(world.dataset.heroWorldTo) : null;
     const scene: { targets: number[]; vb: number[]; lock: number[][]; field: number[][]; cy: number; grow0: number } = JSON.parse(fig.dataset.scene!);
-    const all = fig.querySelector<SVGGElement>('.hl-all')!;
     const box = fig.querySelector<HTMLElement>('.hl-box')!;
     const fieldEl = fig.querySelector<SVGGElement>('.hl-field-front')!;
     const bitsCanvas = fig.querySelector<HTMLCanvasElement>('.hl-bits')!;
@@ -209,8 +205,9 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
     const animated = fig.dataset.stage === '0';
 
     // Timings, in ms from the start of the play.
-    const RAID = [100, 1200]; // the first threats set off, one every RAID_EVERY
-    const RAID_EVERY = 190;
+    // The first threats, three: each is timed by when it lands, not when it sets off, so the last
+    // has struck and gone before the padlock grows. None flies for longer than RAID_FLY.
+    const RAID_LAND = [1000, 1300, 1600], RAID_FLY = 700, BORN_MS = 150;
     // The settlers: when they set off, and how long each one's flight is. They set off almost at
     // once, while the raid is still on.
     const SETTLE = [120, 780], FLY = [780, 1100];
@@ -220,7 +217,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
     const LAYER_AT = 1780;
     const SHIELD_AFTER = 200; // the field starts to rise this long after, close behind the padlock
     const DOTS_OUT = [150, 600]; // the ring's dots fade as the padlock reaches them: from and to, after it starts
-    const LATER = [1950, 4050]; // once the field is up: the wait between threats
+    const LATER = 4000; // once the field is up: the wait between threats
     const RING_MS = 520, FADE_MS = 750;
     const PULSE_AT = 1850 + 0.12 * 4800; // from the field coming up to its first pulse (the echoes' delay, and where they leave in their cycle)
 
@@ -290,8 +287,8 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         }
       }
       if (dirty) paintLayer();
-      // Through the field's outline, at the field's size this frame (its rise and the breathing).
-      const size = breath * (new DOMMatrixReadOnly(getComputedStyle(fieldEl).transform).a || 1);
+      // Through the field's outline, at the field's size this frame (its rise).
+      const size = new DOMMatrixReadOnly(getComputedStyle(fieldEl).transform).a || 1;
       bctx.save();
       bctx.translate(bcx, bcy); bctx.scale(size, size); bctx.translate(-bcx, -bcy);
       bctx.beginPath();
@@ -354,8 +351,8 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       const [vx, vy, vw] = scene.vb;
       if (!bw) return;
       const s = bw / vw;
-      // From the main canvas back to the drawing's units (undoing the breathing), then to the bits' own px.
-      const ux = (hx - ox) / (sc * breath), uy = scene.cy + ((hy - oy) / sc - scene.cy) / breath;
+      // From the main canvas back to the drawing's units, then to the bits' own px.
+      const ux = (hx - ox) / sc, uy = (hy - oy) / sc;
       const x = (ux - vx) * s, y = (uy - vy) * s;
       waves.push({ x, y, t: now });
       for (const b of blocks) {
@@ -383,11 +380,8 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         specks = Array.from({ length: n }, () => { const big = Math.random() < 0.1; return { x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 8, vy: (Math.random() - 0.5) * 8, r: big ? 1.4 + Math.random() * 0.6 : 0.5 + Math.random() * 0.8, a: big ? 0.55 + Math.random() * 0.3 : 0.12 + Math.random() * 0.4, blink: performance.now() + Math.random() * BLINK_EVERY[1] }; });
       }
     };
-    // The drawing breathes (a scale about (0, cy), see .hl-all): `breath` is that scale this frame,
-    // read from the drawing, so what is drawn on the canvas stays on its edges.
-    let breath = 1;
-    const X = (x: number) => ox + x * breath * sc;
-    const Y = (y: number) => oy + (scene.cy + (y - scene.cy) * breath) * sc;
+    const X = (x: number) => ox + x * sc;
+    const Y = (y: number) => oy + y * sc;
     const toPx = (pts: number[]) => pts.map((v, i) => (i % 2 ? Y(v) : X(v)));
     const centre = () => [ox, oy + scene.cy * sc]; // the middle of the padlock and the field
 
@@ -407,6 +401,37 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
     let threats: Threat[] = [];
     let rings: Ring[] = [];
     let quantumNext = true; // the two kinds take turns
+    // The raid: each threat's direction and speed from the seeded generator (the play is the same
+    // each time), and when it sets off, worked back from when it is to land. It starts at the
+    // canvas's edge, or as far out as RAID_FLY allows, where it fades in.
+    let plan: { at: number; a: number; speed: number; dist: number }[] = [];
+    const makeRaid = () => {
+      const [cx, cy] = centre();
+      const g0 = scene.grow0;
+      const hulls = scene.lock.map((pts) => toPx(pts.map((v, i) => (i % 2 ? scene.cy + (v - scene.cy) * g0 : v * g0))));
+      plan = RAID_LAND.map((land, n) => {
+        const a = rnd() * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a);
+        const speed = (520 + rnd() * 160) * (n % 2 ? 1 : 0.8); // the first and third are quantum, which fly at 0.8
+        // How far the small padlock's outline is from its centre in that direction.
+        let r = 0;
+        while (r < 400 && hulls.some((h) => strike(h, cx + dx * r, cy + dy * r))) r += 3;
+        const edge = Math.min(dx > 0 ? (W - cx) / dx : dx < 0 ? -cx / dx : Infinity, dy > 0 ? (H - cy) / dy : dy < 0 ? -cy / dy : Infinity, 900) + 24;
+        const lead = n % 2 ? LEAD.ai : LEAD.q;
+        const dist = Math.max(r + lead + 40, Math.min(edge, r + lead + (speed * RAID_FLY) / 1000));
+        return { at: land - ((dist - r - lead) / speed) * 1000, a, speed, dist };
+      }).sort((x, y) => x.at - y.at);
+    };
+    const spawnRaid = (r: { a: number; speed: number; dist: number }, now: number) => {
+      const [cx, cy] = centre();
+      const dx = Math.cos(r.a), dy = Math.sin(r.a), x = cx + dx * r.dist, y = cy + dy * r.dist, ux = -dx, uy = -dy;
+      const q = quantumNext;
+      quantumNext = !quantumNext;
+      if (q) threats.push({ q, bx: x, by: y, vx: ux * r.speed, vy: uy * r.speed, s: 0, hit: 0, born: now });
+      else for (let j = 0; j < 3; j++) {
+        const i = j - 1;
+        threats.push({ q, bx: x - uy * i * 9 - ux * Math.abs(i) * 12, by: y + ux * i * 9 - uy * Math.abs(i) * 12, vx: ux * r.speed, vy: uy * r.speed, s: 0, hit: 0, born: now });
+      }
+    };
     const spawn = (speed: number) => {
       const [cx, cy] = centre();
       const a = Math.random() * Math.PI * 2;
@@ -462,13 +487,17 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
     const LEAD = { q: 7.5, ai: 2.2 }; // from a threat's centre to its leading edge, px
 
     let colour = getComputedStyle(fig).color;
-    let frames = 0, last = 0, start = 0, nextThreat = 0, raid = RAID[0];
+    let frames = 0, last = 0, start = 0, nextThreat = 0;
     let running = false, started = false, visible = false;
     // The pointer, in canvas px (far away when it is not over the hero), and the last shockwave.
     const NEAR = 90, SHOCK_MS = 1000;
     const STAR_REACH = 3.6; // how far its front travels through the stars, on the same measure
     const SHOCK_REACH = 2.6; // how far a click's shockwave goes: the size of its furthest echo, against the field's
     let mouse = [-9999, -9999];
+    // The stars follow an eased pointer (`mouse` trails `aim`), and their push fades in and out
+    // (`pull`) as the pointer comes and goes, so none snaps home.
+    let aim = [-9999, -9999], over = false, pull = 0;
+    let accent = '', raf = 0;
     let shock = -1e9;
     const stage = () => fig.dataset.stage ?? '2';
 
@@ -477,7 +506,10 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       const dt = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
       const t = now - start;
-      if (frames++ % 30 === 0) colour = getComputedStyle(fig).color;
+      if (frames++ % 30 === 0) { const cs = getComputedStyle(fig); colour = cs.color; accent = cs.getPropertyValue('--accent').trim() || colour; }
+      const k = 1 - Math.exp(-dt * 14);
+      mouse[0] += (aim[0] - mouse[0]) * k; mouse[1] += (aim[1] - mouse[1]) * k;
+      pull += ((over ? 1 : 0) - pull) * (1 - Math.exp(-dt * 8));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = colour; ctx.strokeStyle = colour;
@@ -496,7 +528,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         // shockwave's front passes it.
         let px = s.x, py = (s.y + scrolled * (0.4 - 0.25 * Math.min(1, (s.r - 0.5) / 1.5))) % H;
         const md = Math.hypot(px - mouse[0], py - mouse[1]);
-        if (md < NEAR && md > 0) { const g = (1 - md / NEAR) ** 2 * 26; px += ((px - mouse[0]) / md) * g; py += ((py - mouse[1]) / md) * g; }
+        if (md < NEAR && md > 0) { const g = (1 - md / NEAR) ** 2 * 26 * pull; px += ((px - mouse[0]) / md) * g; py += ((py - mouse[1]) / md) * g; }
         if (wave > 0 && wave < 1) {
           const cd = Math.hypot(px - cx0, py - cy0) || 1, g = 1 - Math.abs(cd - wave * reach) / 120;
           if (g > 0) { const push = g * (1 - wave) * 24; px += ((px - cx0) / cd) * push; py += ((py - cy0) / cd) * push; }
@@ -513,10 +545,11 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       }
 
       // New threats: a raid on the bare padlock at first, then a steady few once the field is up.
-      if (stage() === '0') { while (t >= raid && raid <= RAID[1]) { spawn(520 + Math.random() * 160); raid += RAID_EVERY; } }
-      else if (stage() === '2' && now >= nextThreat) { spawn(210 + Math.random() * 110); nextThreat = now + LATER[0] + Math.random() * (LATER[1] - LATER[0]); }
+      // (The raid is planned by when each lands, see makeRaid. And no threat sets off while the
+      // drawing itself is off screen and only the stars below it are seen.)
+      if (stage() === '0') { while (plan.length && t >= plan[0].at) spawnRaid(plan.shift()!, now); }
+      else if (stage() === '2' && now >= nextThreat) { if (seen.has(svg)) spawn(210 + Math.random() * 110); nextThreat = now + LATER; }
 
-      breath = new DOMMatrixReadOnly(getComputedStyle(all).transform).a || 1;
       // What a threat bounces off: the field once it is up; before that the padlock, small at first.
       const g0 = scene.grow0;
       const small = (pts: number[]) => pts.map((v, i) => (i % 2 ? scene.cy + (v - scene.cy) * g0 : v * g0));
@@ -558,8 +591,9 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
             x = p.bx; y = p.by;
           }
         }
-        const fade = p.hit ? 1 - (now - p.hit) / FADE_MS : 1;
-        if (fade <= 0 || x < -60 || x > W + 60 || y < -60 || y > H + 60) return false;
+        const left = p.hit ? 1 - (now - p.hit) / FADE_MS : 1;
+        if (left <= 0 || x < -60 || x > W + 60 || y < -60 || y > H + 60) return false;
+        const fade = left * (p.born ? Math.min(1, (now - p.born) / BORN_MS) : 1); // one of the raid's fades in
         ctx.globalAlpha = 0.85 * fade;
         if (p.q) {
           // An atom: two orbits crossed at 60 degrees either side of upright, turning with the
@@ -575,8 +609,8 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
             // Each is plain a little over half the time and faint the rest, on beats that drift
             // against each other: now one, now the other, now both.
             const beat = p.bx * 0.013 + p.by * 0.007;
-            atom(x + px * apart, y + py * apart, Math.sin(now / 130 + beat) > -0.2 ? 1 : 0.2);
-            atom(x - px * apart, y - py * apart, Math.sin(now / 173 + beat * 2.3 + 1.7) > -0.2 ? 1 : 0.2);
+            atom(x + px * apart, y + py * apart, (Math.sin(now / 130 + beat) > -0.2 ? 1 : 0.2) * fade);
+            atom(x - px * apart, y - py * apart, (Math.sin(now / 173 + beat * 2.3 + 1.7) > -0.2 ? 1 : 0.2) * fade);
           } else atom(x, y, fade);
         } else {
           // A dashed line behind it, and a square for its head.
@@ -590,7 +624,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       });
       // The ring (or square) an impact leaves: in the accent.
       ctx.lineWidth = 1;
-      ctx.strokeStyle = getComputedStyle(fig).getPropertyValue('--accent').trim() || colour;
+      ctx.strokeStyle = accent;
       rings = rings.filter((r) => {
         const v = (now - r.t) / RING_MS;
         if (v >= 1) return false;
@@ -609,7 +643,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         const out = t <= grow + DOTS_OUT[0] ? 1 : Math.max(0, 1 - (t - grow - DOTS_OUT[0]) / (DOTS_OUT[1] - DOTS_OUT[0]));
         // The settlers are the accent, the primary button's colour: the upgrade and the call to act
         // on it are one thing.
-        ctx.fillStyle = getComputedStyle(fig).getPropertyValue('--accent').trim() || colour;
+        ctx.fillStyle = accent;
         for (const p of settlers) {
           const u = Math.min(1, Math.max(0, (t - p.delay) / p.dur));
           if (u <= 0) continue;
@@ -627,13 +661,14 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       // The bits: in once the field is up, swelling and fading with its light (2.4s each way), and
       // hashed again on every pulse (every 4.8s, as the field's lines show).
       if (fieldUp) {
-        if (now >= nextHash) { rehash(now); while (nextHash <= now) nextHash += 4800; }
+        // (Each pulse is announced, 'hero-pulse': the headline's word changes on it.)
+        if (now >= nextHash) { rehash(now); while (nextHash <= now) nextHash += 4800; document.dispatchEvent(new CustomEvent('hero-pulse')); }
         const up = Math.min(1, (now - fieldUp) / 900), swell = 0.5 - 0.5 * Math.cos((Math.PI * (now - fieldUp)) / 2400);
         // There is no tint behind the bits, so they swell from faint to nearly solid.
         const [low, high] = [0.24, 0.62];
         drawBits(now, up * (low + (high - low) * swell));
       }
-      requestAnimationFrame(draw);
+      raf = requestAnimationFrame(draw);
     };
 
     const still = () => {
@@ -651,24 +686,42 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       if (!animated) { if (on) { layout(); still(); } return; }
       if (on && !running) {
         layout();
-        if (!started) { started = true; makeSettlers(); start = performance.now() + 300; }
+        if (!started) { started = true; makeSettlers(); makeRaid(); start = performance.now() + 300; }
         running = true; last = performance.now();
-        requestAnimationFrame(draw);
-      } else if (!on) running = false;
+        // (A frame still queued from before a pause is dropped, so two loops never run at once.)
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(draw);
+      } else if (!on) { running = false; cancelAnimationFrame(raf); }
     };
     // The pointer. Over the hero, the stars near it move aside. A click presses the padlock and, once
     // the field is up, sends out a shockwave: echoes from the field, every threat thrown back.
     if (animated) {
-      const box = fig.querySelector<HTMLElement>('.hl-box')!;
-      world.addEventListener('pointermove', (e) => { mouse = [e.clientX, e.clientY - world.getBoundingClientRect().top]; });
-      world.addEventListener('pointerleave', () => { mouse = [-9999, -9999]; });
+      world.addEventListener('pointermove', (e) => {
+        const at = [e.clientX, e.clientY - world.getBoundingClientRect().top];
+        // Coming in, the eased pointer starts where the real one is; after that it trails it.
+        if (!over && pull < 0.02) mouse = [...at];
+        aim = at; over = true;
+      });
+      world.addEventListener('pointerleave', () => { over = false; });
+      // The padlock goes down as it is pressed and comes back as it is let go; the click that
+      // follows sends the shockwave.
+      const press = fig.querySelector<SVGGElement>('.hl-press');
+      if (press) {
+        const to = (scale: number, ms: number) => press.animate([{ transform: `scale(${scale})` }], { duration: ms, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' });
+        box.addEventListener('pointerdown', () => to(0.97, 160));
+        for (const up of ['pointerup', 'pointerleave', 'pointercancel']) box.addEventListener(up, () => to(1, 200));
+      }
       box.addEventListener('click', () => {
-        fig.querySelector('.hl-press')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.95)', offset: 0.25 }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
         if (stage() !== '2') return;
         const far = SHOCK_REACH;
-        // The last of the echoes goes as far as the reach.
-        const echoes = [...fig.querySelectorAll('.hl-echo')];
-        echoes.forEach((el, i) => el.animate([{ opacity: 0.95, transform: 'scale(1)' }, { opacity: 0, transform: `scale(${1.3 + i * ((far - 1.3) / Math.max(1, echoes.length - 1))})` }], { duration: 900, delay: i * 80, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }));
+        // The last of the echoes goes as far as the reach. Each click's echoes are copies, removed
+        // when they have gone, so a second click does not cut the first one's short.
+        const echoes = [...fig.querySelectorAll<SVGPathElement>('.hl-echo:not(.hl-echo-live)')];
+        echoes.forEach((from, i) => {
+          const el = from.cloneNode() as SVGPathElement;
+          el.classList.add('hl-echo-live'); el.style.pointerEvents = 'none'; from.parentNode!.append(el);
+          el.animate([{ opacity: 0.95, transform: 'scale(1)' }, { opacity: 0, transform: `scale(${1.3 + i * ((far - 1.3) / Math.max(1, echoes.length - 1))})` }], { duration: 900, delay: i * 80, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).finished.then(() => el.remove(), () => el.remove());
+        });
         const now = performance.now();
         shock = now;
         rehash(now);
