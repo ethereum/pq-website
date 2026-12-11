@@ -195,7 +195,7 @@
     "source": "Forkcast decision artifact and ethereum/pm issue 2322 (10 Dec)",
     "checked": "2026-12-11",
     "state": "confirmed",
-    "note": "The call left PQ Gasper and PQ Orbit open. It agreed in principle on a limit for Glamsterdam attester slashings. The cap and a written proposal are still due before year-end.",
+    "note": "The call left PQ Gasper and PQ Orbit open. It agreed in principle on a limit for Glamsterdam attester slashings. The call targeted a cap by year-end and called for a written proposal.",
     "url": "https://forkcast.org/artifacts/acdc/2026-12-10_193/key_decisions.json"
   },
   {
