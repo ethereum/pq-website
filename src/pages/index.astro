@@ -256,7 +256,7 @@ const webSiteSchema = {
   </script>
 
   <script>
-    // The headline's changing word: quantum, AI, future, and round again, each on screen for HOLD.
+    // The headline's changing word: quantum, AI, future, and round again, one change to each pulse of the hero drawing's field.
     // A word changes through hash bits, a letter at a time. The old word blurs away into cells on
     // a small grid, in its own shape. A band of hashed bits (cells flickering on and off, in the
     // accent) then stops at each letter of the new word in turn, and leaves that letter's shape
@@ -265,18 +265,37 @@ const webSiteSchema = {
     // word's end break up first, the last first. "-proof" answers the letters: it closes up as
     // the old word's last letter breaks up, or is pushed out as the band reaches the first new
     // letter that needs the room. WASH_AT after a change begins, the new word fades from the
-    // purples to the text's color. Not run under reduced motion ("quantum-proof" stays), and it waits while the tab
-    // is hidden.
+    // purples to the text's color. It waits while the tab is hidden or the headline is off screen.
     const swap = document.querySelector<HTMLElement>('[data-hero-swap]');
     const slot = swap?.querySelector<HTMLElement>('.hero-slot');
     const proof = swap?.querySelector<HTMLElement>('.hero-proof');
     const bits = document.createElement('canvas');
     const bctx = bits.getContext('2d');
-    if (swap && slot && proof && bctx && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // The word changes on the field's pulse, every 4.8s (the drawing announces each, 'hero-pulse'),
+    // and only while the headline is on screen. Under reduced motion the words still take turns,
+    // by a plain fade.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (swap && slot && still) {
       const words = [...slot.querySelectorAll<HTMLElement>('.hero-word')];
-      const HOLD = 2500; // ms a word is on screen
-      const FIRST = 1300; // ms: the headline's own entrance
-      const WASH_AT = 1000; // ms after a change begins
+      const HOLD = 4800, FADE = 200;
+      let i = 0, seen = true;
+      const fit = () => { const fs = parseFloat(getComputedStyle(slot).fontSize) || 1; slot.style.setProperty('--w', `${words[i].getBoundingClientRect().width / fs}em`); };
+      fit();
+      document.fonts?.ready.then(fit);
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(swap);
+      setInterval(() => {
+        if (!seen || document.hidden) return;
+        words[i].classList.remove('is-on');
+        i = (i + 1) % words.length;
+        setTimeout(() => { fit(); words[i].classList.add('is-on'); }, FADE);
+      }, HOLD);
+    }
+    if (swap && slot && proof && bctx && !still) {
+      const words = [...slot.querySelectorAll<HTMLElement>('.hero-word')];
+      // ms before the first word's wash: the headline's entrance (its last word is in place at
+      // 0.64s) and a second more, so the wash is over before the padlock grows.
+      const FIRST_WASH = 1650;
+      const WASH_AT = 1500; // ms after a change begins
       // The times of a change, in ms: the band reaches the first letter after AT0 and each next
       // one STEP later, and stays on a cell for twice HALF; the old word's letters past the new
       // word's end break up OUT apart; the band's edge is ragged by RAG; a letter's cells are gone
@@ -297,7 +316,7 @@ const webSiteSchema = {
         const out = [...(w.textContent ?? '')].map((c) => {
           const e = document.createElement('span');
           e.className = n === 0 ? 'hero-ch is-in' : 'hero-ch'; e.textContent = c;
-          if (n === 0) e.style.setProperty('--wd', `${FIRST + WASH_AT}ms`);
+          if (n === 0) e.style.setProperty('--wd', `${FIRST_WASH}ms`);
           return e;
         });
         w.replaceChildren(...out);
@@ -305,7 +324,7 @@ const webSiteSchema = {
       });
       bits.className = 'hero-bits'; bits.setAttribute('aria-hidden', 'true'); slot.append(bits);
 
-      let i = 0, timer = 0;
+      let i = 0;
       // In ems of the headline, so they hold at every size: each word's width, and where each of
       // its letters ends.
       let widths: number[] = [], ends: number[][] = [];
@@ -436,14 +455,15 @@ const webSiteSchema = {
         // so the word's left edge and "-proof" each go half the way, towards or away from the middle.
         if (getComputedStyle(swap).textAlign === 'center') swap.animate([{ transform: `translateX(${-delta / 2}em)` }, { transform: 'none' }], { ...timing, fill: 'backwards' });
         i = to;
-        timer = window.setTimeout(go, HOLD);
       };
-      const start = (wait: number) => { clearTimeout(timer); timer = window.setTimeout(go, wait); };
       measure();
       document.fonts?.ready.then(measure);
       addEventListener('resize', measure);
-      document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else start(HOLD); });
-      start(FIRST + HOLD);
+      // One change to each pulse of the field, while the headline is on screen. (The drawing
+      // pulses only while it runs: not in a hidden tab, nor scrolled away.)
+      let seen = true;
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(swap);
+      document.addEventListener('hero-pulse', () => { if (seen && !document.hidden) go(); });
     }
   </script>
 
@@ -460,25 +480,22 @@ const webSiteSchema = {
     /* The header is clear at the top of a page (see Nav), and here the hero runs up behind it, so the
        drawing and its stars show through. */
     #main-content > .hero { margin-top: calc(-1 * var(--head-h)); }
-    /* The copy under the headline and the buttons wait for the upgrade. While the
-       hero drawing is in its first stage they are held back, clear; the rule lifts when the padlock
-       starts to grow. */
-    .hero-head:has(.hero-lock[data-stage='0']) :is(.hero-sub .hero-l, .hero-sub .pq-btn, .hero-progress) { opacity: 0; }
-    /* The two paragraphs come out of the same blur as the headline's words; the rest do not. */
-    .hero-sub .hero-l { --fall-blur: 6px; }
-    /* When it lifts they come down into place one after another: the first paragraph, the second
-       0.12s later, then the buttons, 0.1s apart (--fall-after is each one's
-       wait). (`translate`, not `transform`, so a button's own hover scale is left alone; and the
+    /* The copy under the headline and the buttons come in with the headline, as the page loads. */
+    /* The paragraph comes out of the same blur as the headline's words; the rest do not. */
+    .hero-sub .hero-l { --up-blur: 6px; }
+    /* They come up into place one after another, close behind the headline's last word (which sets
+       off at 0.19s): the paragraph at 0.35s, then the buttons, 0.08s
+       apart, then the progress bar. Each takes 0.45s, as a word of the headline does (--up-after
+       is each one's wait). (`translate`, not `transform`, so a button's own hover scale is left alone; and the
        animation holds nothing once it has ended, so their hover styles are left alone too.) */
-    .hero-head:not(:has(.hero-lock[data-stage='0'])) :is(.hero-sub .hero-l, .hero-sub .pq-btn, .hero-progress) { animation: hero-fall 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--fall-after, 0s) backwards; }
-    .hero-sub .hero-more { --fall-after: 0.12s; }
-    /* The progress bar comes down the same way, just after the copy. */
-    .hero-head .hero-progress { --fall-after: 0.12s; }
-    .hero-sub .pq-btn:nth-child(1) { --fall-after: 0.26s; }
-    .hero-sub .pq-btn:nth-child(2) { --fall-after: 0.36s; }
-    .hero-sub .pq-btn:nth-child(3) { --fall-after: 0.46s; }
-    @keyframes hero-fall { from { opacity: 0; translate: 0 -24px; filter: blur(var(--fall-blur, 0px)); } }
-    @media (prefers-reduced-motion: reduce) { :is(.hero-sub .hero-l, .hero-sub .pq-btn, .hero-progress) { animation: none !important; } }
+    :is(.hero-sub .hero-l, .hero-sub .pq-btn, .hero-progress) { animation: hero-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) var(--up-after, 0s) backwards; }
+    .hero-sub .hero-l { --up-after: 0.35s; }
+    .hero-sub .pq-btn:nth-child(1) { --up-after: 0.5s; }
+    .hero-sub .pq-btn:nth-child(2) { --up-after: 0.58s; }
+    /* The progress bar comes up the same way, 0.17s after the last button, and more slowly: 0.75s. */
+    .hero-head .hero-progress { --up-after: 0.75s; animation-duration: 0.75s; }
+    @keyframes hero-up { from { opacity: 0; translate: 0 24px; filter: blur(var(--up-blur, 0px)); } }
+    @media (prefers-reduced-motion: reduce) { :is(.hero-sub .hero-l, .hero-sub .pq-btn, .hero-progress) { animation: hero-fade 0.2s ease backwards !important; } }
   </style>
 
   <style>
@@ -501,8 +518,7 @@ const webSiteSchema = {
     .hero-sub .cta-row { margin-top: 28px; }
     /* The break in the first sentence is used from 1024px only. */
     .hero-br { display: none; }
-    .hero-more { max-width: 34em; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 400; margin-bottom: 28px; }
-    @media (min-width: 768px) { .hero-title { margin-bottom: 28px; } .hero-more { font-size: 18px; margin-bottom: 40px; } }
+    @media (min-width: 768px) { .hero-title { margin-bottom: 28px; } }
     /* The drawing is sized by its height (--hl-h), and shown 10% larger than its box: it grows into
        the space around it, and the layout stays as it is. */
     .hero-copy { position: relative; z-index: 2; width: 100%; }
@@ -535,7 +551,7 @@ const webSiteSchema = {
        over them at once. When its word leaves (.is-gone) it blurs away in the text's color. */
     .hero-swap[data-live] .hero-word { opacity: 1; background: none; padding-bottom: 0; margin-bottom: 0; }
     .hero-slot :global(.hero-ch) {
-      display: inline-block; opacity: 0; filter: blur(12px); transition: opacity 0.2s ease-in, filter 0.2s ease-in;
+      display: inline-block; opacity: 0; filter: blur(12px); transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), filter 0.2s cubic-bezier(0.23, 1, 0.32, 1);
       padding-bottom: 0.22em; margin-bottom: -0.22em; color: transparent;
       --wash: 0; background: linear-gradient(color-mix(in srgb, var(--text) calc(var(--wash) * 100%), transparent) 0 0), linear-gradient(115deg, var(--purple-300), var(--accent) 55%, var(--purple-500)) calc(var(--l, 0em) * -1) 0 / var(--ww, 1em) 100% no-repeat;
       -webkit-background-clip: text; background-clip: text;
@@ -546,17 +562,23 @@ const webSiteSchema = {
     @keyframes hero-wash { to { --wash: 1; } }
     /* The cells: a canvas the script puts in the words' place. They come out of a blur as the old
        word blurs away, and are gone, letter by letter, as the type takes over. */
-    .hero-slot :global(.hero-bits) { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; filter: blur(14px); transition: opacity 0.22s ease-in, filter 0.22s ease-in; }
+    .hero-slot :global(.hero-bits) { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; filter: blur(14px); transition: opacity 0.22s cubic-bezier(0.23, 1, 0.32, 1), filter 0.22s cubic-bezier(0.23, 1, 0.32, 1); }
     .hero-slot :global(.hero-bits.is-on) { opacity: 1; filter: none; transition: none; animation: hero-bits-in 0.28s ease-out backwards; }
     @keyframes hero-bits-in { from { opacity: 0; filter: blur(14px); } }
     .hero-proof { display: inline-block; will-change: transform; }
     /* The progress bar, under the text and the drawing, over the drawing's stars. */
     .hero-progress { position: relative; z-index: 2; min-width: 0; }
     /* The headline comes in a word at a time: each word rises half its height out of a blur and
-       sharpens, over 0.6s, 62.5ms after the word before it: the twelfth and last is in place at 1.3s. */
-    .hero-w { display: inline-block; animation: hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 62.5ms); }
+       sharpens, over 0.45s, 62.5ms after the word before it: the fourth and last is in place at 0.64s. */
+    .hero-w { display: inline-block; animation: hero-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 62.5ms); }
     @keyframes hero-rise { from { opacity: 0; transform: translateY(0.5em); filter: blur(6px); } }
-    @media (prefers-reduced-motion: reduce) { .hero-w { animation: none; } }
+    /* Under reduced motion the hero fades in, without moving, and the headline's words take
+       turns by a fade (the script changes .is-on). */
+    @keyframes hero-fade { from { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-w { animation: hero-fade 0.2s ease both; }
+      .hero-word { transition: opacity 0.2s ease; }
+    }
     /* The calls are over the hero drawing's stars, which run on down behind them. */
     #calls { position: relative; z-index: 2; }
     /* Below 1024px the drawing comes first, then the text, then the bar, each as tall as it is.
