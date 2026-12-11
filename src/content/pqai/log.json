@@ -68,7 +68,7 @@
     "id": "log-08",
     "order": 8,
     "what": "Positions in the Hegotá and FOCIL threads",
-    "source": "Ethereum Magicians threads",
+    "source": "Ethereum Magicians, “Thoughts on pqai, Hegota, and FOCIL”",
     "checked": "2026-12-09",
     "state": "confirmed",
     "note": "Read to its last post, 28 Nov.",
@@ -87,11 +87,11 @@
     "id": "log-10",
     "order": 10,
     "what": "Four attributed views, and a fifth from Ethlabs",
-    "source": "Toni Wahrstätter’s summary on X, 18 Nov",
+    "source": "Toni Wahrstätter’s reply on Ethereum Magicians, 18 Nov",
     "checked": "2026-12-09",
     "state": "unverified",
     "note": "The threads it links are unverified.",
-    "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
+    "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421/2"
   },
   {
     "id": "log-11",
