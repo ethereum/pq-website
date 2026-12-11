@@ -119,20 +119,6 @@
     "start": "2026-12-17T14:00:00Z"
   },
   {
-    "id": "date-5",
-    "order": 12,
-    "when": "Jan 2027",
-    "state": "Scheduled",
-    "claim": "checkpoint",
-    "text": "Timeline review, planned for January, as PQAI #0 says.",
-    "ref": "pqai0",
-    "hero": {
-      "date": "2027-01-15",
-      "when": "Jan 2027",
-      "label": "Timeline review"
-    }
-  },
-  {
     "id": "date-12",
     "order": 13,
     "when": "H1 2027",

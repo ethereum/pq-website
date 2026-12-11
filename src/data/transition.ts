@@ -85,7 +85,6 @@ export const AFFECTS: Record<string, { id: string; label: string }[]> = {
 /** Planning status, under "Layer by layer": how far to trust the fork placement and the dates, and when it was checked. */
 export const PLANNING = [
   'Fork placement (Hegotá, Izar, J*) follows the EF Protocol strawmap and is provisional. The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2), and the final Hegotá scope is due at ACDE #251 on 17 December. Ethlabs\' pqai27 sets a broader ambition: an Ethereum that is post-quantum, and plausibly post-AI, in 2027.',
-  'PQAI #0 announced a timeline review for January. Work is not waiting on it: devnets are already running.',
 ];
 export const STATUS_CHECKED = '10 Dec 2026';
 
