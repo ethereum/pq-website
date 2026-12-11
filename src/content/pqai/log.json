@@ -393,9 +393,9 @@
     "order": 39,
     "what": "Ethlabs states that it believes Ethereum will be PQAI by H1 2027",
     "source": "Ethlabs on X, 8 Dec (statement posted as an image)",
-    "checked": "2026-12-10",
+    "checked": "2026-12-11",
     "state": "confirmed",
-    "note": "“Ethereum's singular priority is to deliver the PQAI transition ASAP. We believe Ethereum will be PQAI by H1 2027.” An organizational position, not a fork date.",
+    "note": "The original statement image gives H1 2027 as Ethlabs’ target. This is an organizational position.",
     "url": "https://x.com/ethlabs_org/status/2130347698826125795"
   },
   {
