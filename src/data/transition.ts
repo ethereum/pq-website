@@ -27,7 +27,7 @@ export const LAYERS = {
       { id: 'eip7851', label: 'Retiring an account’s old key (EIP-7851)' },
       { id: 'eip8151', label: 'Old signatures in apps (EIP-8151)' },
     ],
-    roadmap: 'Roadmap: leanSPHINCS frames (H*) → leanSPHINCS aggregation (I*) → PQAI L1 (J*)',
+    roadmap: 'Roadmap: leanSPHINCS frames (H*) → leanSPHINCS aggregation (Izar) → PQAI L1 (J*)',
   },
   consensus: {
     label: 'Consensus Layer',
@@ -39,7 +39,7 @@ export const LAYERS = {
       { id: 'pq-orbit', label: 'PQ Orbit, launching without leanVM' },
       { id: 'leanvm', label: 'leanVM' },
     ],
-    roadmap: 'Roadmap: leanXMSS registrations (H*) → leanXMSS attestations (I*) → PQAI L1 (J*)',
+    roadmap: 'Roadmap: leanXMSS registrations (H*) → leanXMSS attestations (Izar) → PQAI L1 (J*)',
   },
   data: {
     label: 'Data Layer',
@@ -49,7 +49,7 @@ export const LAYERS = {
       { id: 'eip8479', label: 'Post-quantum data availability (EIP-8479)' },
       { id: 'pqai1', label: 'The hash for these parts (PQAI #1)' },
     ],
-    roadmap: 'Roadmap: leanDA sampling (I*) → PQAI L1 (J*)',
+    roadmap: 'Roadmap: leanDA sampling (Izar) → PQAI L1 (J*)',
   },
 } as const;
 
@@ -84,7 +84,7 @@ export const AFFECTS: Record<string, { id: string; label: string }[]> = {
 
 /** Planning status, under "Layer by layer": how far to trust the fork placement and the dates, and when it was checked. */
 export const PLANNING = [
-  'Fork placement (Hegotá, I*, J*) follows the EF Protocol strawmap and is provisional. The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2), and the final Hegotá scope is due at ACDE #251 on 17 December. Ethlabs\' pqai27 sets a broader ambition: an Ethereum that is post-quantum, and plausibly post-AI, in 2027.',
+  'Fork placement (Hegotá, Izar, J*) follows the EF Protocol strawmap and is provisional. The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2), and the final Hegotá scope is due at ACDE #251 on 17 December. Ethlabs\' pqai27 sets a broader ambition: an Ethereum that is post-quantum, and plausibly post-AI, in 2027.',
   'PQAI #0 announced a timeline review for January. Work is not waiting on it: devnets are already running.',
 ];
 export const STATUS_CHECKED = '10 Dec 2026';
