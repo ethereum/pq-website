@@ -27,7 +27,7 @@ const done = NEWSLETTER_DOUBLE_OPTIN
 {NEWSLETTER_ENABLED && (
   <form class:list={['nl', banner && 'nl-banner', cls]} method="post" action="/api/subscribe" data-nl data-nl-done={done}>
     {banner
-      ? <><h2 id={`nl-${id}-h`} class="nl-head font-serif text-h2">Get the latest every week</h2><p class="nl-sub font-body text-body">Read what's changed and where the plan stands.</p></>
+      ? <><h2 id={`nl-${id}-h`} class="nl-head font-serif text-h2">Get the latest every week</h2><p class="nl-sub font-body text-body">Read what's changed and where the plan stands</p></>
       : <p class="nl-lede font-body text-small">Get the latest every week</p>}
     <div class="nl-row">
       <input id={`nl-${id}`} class="nl-email font-body text-small" type="email" name="email" aria-label="Email address" required autocomplete="email" placeholder="you@example.org" />

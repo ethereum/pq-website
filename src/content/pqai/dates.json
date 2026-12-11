@@ -119,20 +119,6 @@
     "start": "2026-12-17T14:00:00Z"
   },
   {
-    "id": "date-5",
-    "order": 12,
-    "when": "Jan 2027",
-    "state": "Scheduled",
-    "claim": "checkpoint",
-    "text": "The Devcon 8 recap places the planned timeline review in January 2027.",
-    "ref": "devcon-wrap",
-    "hero": {
-      "date": "2027-01-15",
-      "when": "Jan 2027",
-      "label": "Timeline review"
-    }
-  },
-  {
     "id": "date-12",
     "order": 13,
     "when": "H1 2027",

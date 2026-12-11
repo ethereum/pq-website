@@ -10,12 +10,11 @@ export type Step = { when: string; label: string; tags?: string[] };
 
 /** The latest thing done: where the bar starts. As on the homepage's bar (HomeProgress, RECENT). */
 const DONE: Step = { when: 'Dec 2026', label: 'Post-quantum devnets live on consensus and execution', tags: ['pq-devnet-3', 'Daisugi'] };
-/** Expected after the next milestone, before the target. As on the homepage's bar (HomeProgress, AHEAD). */
-const AHEAD: Step[] = [{ when: 'Q1 2027', label: 'EF target for Hegotá on Mainnet' }];
-/** The next milestone: the dates.json entry of this id (the timeline review). */
-const NEXT_ID = 'date-5';
+/** The next milestone, and what is expected after it, before the target. As on the homepage's bar (HomeProgress, AHEAD). */
+const NEXT: Step = { when: 'Q1 2027', label: 'Hegotá on Mainnet: opt-in PQ accounts, frame transactions' };
+const AHEAD: Step[] = [{ when: 'Q1/Q2 2027', label: 'Izar on Mainnet: PQ Gasper or PQ Orbit, TBD' }];
 /** What the target is, in words. As on the homepage's bar (HomeProgress, TARGET_LABEL). */
-const TARGET_LABEL = 'Post-quantum execution on Mainnet, consensus ready';
+const TARGET_LABEL = 'PQAI L1: post-quantum and post-AI Ethereum';
 
 export type Progress = { done: Step; next: Step; ahead: Step[]; target: Step };
 
@@ -23,10 +22,9 @@ let cache: Promise<Progress> | undefined;
 
 async function load(): Promise<Progress> {
   const dates = await ordered('dates');
-  const next = dates.find((d) => d.id === NEXT_ID)?.data.hero;
   const target = dates.find((d) => d.data.state === 'Target')?.data.hero;
-  if (!next || !target) throw new Error(`dates.json: the plan's bar needs the next milestone (${NEXT_ID}) and the Target, each with a \`hero\` field`);
-  return { done: DONE, next: { when: next.when, label: next.label }, ahead: AHEAD, target: { when: target.when, label: TARGET_LABEL } };
+  if (!target) throw new Error('dates.json: the plan\'s bar needs the Target, with a `hero` field');
+  return { done: DONE, next: NEXT, ahead: AHEAD, target: { when: target.when, label: TARGET_LABEL } };
 }
 
 export function progress() {

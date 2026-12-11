@@ -13,7 +13,7 @@ export type PathRowId = 'cl' | 'dl' | 'el' | 'off' | 'users' | 'fv';
 export const PATH_COLUMNS: { id: PathColumnId; fork: string; when?: string; tag?: string }[] = [
   { id: 'now', fork: 'Today', when: 'Dec 2026', tag: 'Devnets' },
   { id: 'h', fork: 'Hegotá', when: 'Q1 2027', tag: 'PQ execution' },
-  { id: 'i', fork: 'I* upgrade', tag: 'Izar on consensus' },
+  { id: 'i', fork: 'Izar', when: 'H1 2027', tag: 'Full PQAI' },
   { id: 'j', fork: 'J* upgrade' },
   { id: 'out', fork: 'North star', when: 'H1 2027' },
 ];
@@ -29,24 +29,40 @@ export const PATH_ROWS: { id: PathRowId; label: string }[] = [
 ];
 
 /** What kind of step a box is: shown as a badge and in the box's outline. */
-export type PathKind = 'devnet' | 'scoped' | 'opt-in' | 'cutover' | 'research' | 'ongoing' | 'north-star' | 'contingency';
+export type PathKind = 'devnet' | 'scoped' | 'opt-in' | 'cutover' | 'unpinned' | 'research' | 'ongoing' | 'north-star' | 'contingency';
 export const PATH_KINDS: Record<PathKind, { label: string; legend?: string }> = {
   devnet: { label: 'On devnets', legend: 'On devnets' },
   scoped: { label: 'Scoped', legend: 'Scoped for Hegotá' },
   'opt-in': { label: 'Opt-in', legend: 'Opt-in or additive' },
   cutover: { label: 'Cutover', legend: 'Protocol cutover, in research' },
+  unpinned: { label: 'Fork not chosen', legend: 'Timing set, fork not chosen' },
   research: { label: 'Offchain R&D', legend: 'Offchain research' },
   ongoing: { label: 'Ongoing' },
   'north-star': { label: 'North star' },
   contingency: { label: 'Contingency' },
 };
 
+/** The two paths left to the first post-quantum consensus after ACDC #193 (10 Dec 2026), not yet chosen
+ *  between. The drawing shows one at a time, with a switch over it; a box that belongs to one path only
+ *  says which (`only`), and the lines to it are drawn only while that path is shown. */
+export type PathScenario = 'gasper' | 'orbit';
+export const PATH_SCENARIOS: { id: PathScenario; label: string; note: string }[] = [
+  { id: 'gasper', label: 'PQ Gasper', note: 'Aggregates the new signatures with leanVM, so every validator keeps attesting, and consensus waits on leanVM being ready.' },
+  { id: 'orbit', label: 'PQ Orbit', note: 'Does without leanVM, so it does not wait on it: fewer validators attest each epoch until leanVM lets every validator attest again.' },
+];
+export const PATH_SCENARIO_INTRO = 'First post-quantum consensus';
+export const PATH_SCENARIO_STATUS = 'Not chosen yet. ACDC #193 left these two paths on 10 December.';
+
 export type PathNode = {
   id: string;
+  /** On one consensus path only. */
+  only?: PathScenario;
   col: PathColumnId;
   row: PathRowId;
-  /** For a track across columns: the last column it reaches. */
+  /** For a track across columns, or a step not tied to one fork (`unpinned`): the last column it reaches. */
   until?: PathColumnId;
+  /** When it is due, where that is not a fork's date (shown in its details). */
+  when?: string;
   /** For the north star: the last row it reaches. */
   down?: PathRowId;
   kind: PathKind;
@@ -77,17 +93,18 @@ export const PATH_NODES: PathNode[] = [
   { id: 'leanvm', col: 'h', row: 'off', kind: 'research', title: 'leanVM proofs', text: 'A minimal zkVM that aggregates hash-based signatures (leanXMSS and leanSPHINCS) and data proofs into one SNARK proof, so post-quantum signatures stay cheap to verify onchain. Offchain work that feeds leanXMSS attestations, leanDA sampling and leanSPHINCS aggregation, so it serves both the consensus and the execution layer. PQ Gasper (EIP-8530) depends on it for consensus; PQ Orbit would ship the first post-quantum consensus without it.', from: ['pq-devnet-1'], see: [{ href: '/briefs/leanvm/', label: 'leanVM brief' }] },
   { id: 'users-frames', col: 'h', row: 'users', kind: 'opt-in', title: 'Frame transaction wallets', text: 'With frame transactions on Mainnet, wallets can offer accounts that sign with post-quantum signatures natively. Follow your wallet provider\'s announcements about post-quantum support.', from: ['users-now', 'sphincs-frame'] },
 
-  // I*: the rest of the strawmap's PQ line; timing is a rough estimate.
-  { id: 'decoupled', col: 'i', row: 'cl', kind: 'cutover', marks: ['Headliner'], title: 'Decoupled consensus', text: 'PQ decoupled consensus (PQ DC): the redesigned consensus that post-quantum attestations run on in the long term, named the leading candidate for I*. It is expected to follow the first post-quantum consensus, PQ Gasper or PQ Orbit, rather than be the first step.', from: [], see: [{ href: '/glossary/#pq-dc', label: 'PQ DC in the glossary' }] },
-  { id: 'xmss-att', col: 'i', row: 'cl', kind: 'cutover', title: 'leanXMSS attestations', text: 'Validators attest with hash-based signatures. Under PQ Gasper (EIP-8530) they are aggregated with leanVM proofs in place of BLS aggregation; under PQ Orbit they are not aggregated, and fewer validators attest each epoch until leanVM is ready. Consensus signatures protect the chain\'s finality and liveness; users\' funds are secured by their accounts on the execution layer.', from: ['xmss-reg', 'leanvm'], see: [{ href: '/briefs/eip8530/', label: 'PQ Gasper (EIP-8530)' }, { href: '/briefs/pq-orbit/', label: 'PQ Orbit' }] },
+  // Izar (I*): the rest of the strawmap's PQ line; timing is a rough estimate.
+  { id: 'xmss-att', only: 'gasper', col: 'i', row: 'cl', kind: 'cutover', marks: ['EIP'], title: 'PQ Gasper attestations', sub: 'EIP-8530 · aggregated by leanVM', long: 'PQ Gasper: leanXMSS attestations aggregated by leanVM', text: 'Validators attest with hash-based leanXMSS signatures, and leanVM proofs aggregate them in place of BLS aggregation, so every validator keeps attesting each epoch. Today\'s consensus protocol, Gasper, stays. Validators that have not registered a leanXMSS key through EIP-8483 are exited at the fork. This path depends on leanVM being ready. Consensus signatures protect the chain\'s finality and liveness; users\' funds are secured by their accounts on the execution layer.', from: ['xmss-reg', 'leanvm'], see: [{ href: '/briefs/eip8530/', label: 'PQ Gasper (EIP-8530)' }] },
+  { id: 'orbit-att', only: 'orbit', col: 'h', until: 'i', row: 'cl', kind: 'unpinned', title: 'PQ Orbit attestations', sub: 'no leanVM · target Q1 2027', when: 'Target Q1 2027 · Hegotá or Izar, not chosen yet', long: 'PQ Orbit: leanXMSS attestations, not aggregated', text: 'Validators attest with hash-based leanXMSS signatures that are not aggregated, so this path does not need leanVM. To keep the signatures to a size the network can carry, each epoch has a fixed number of attester seats: the 7K validators with the largest balances and 1K sampled at random (numbers not final). Proposers are still drawn from all validators. Economic security is lower until stake consolidates. It has no EIP yet. Because it does not wait on leanVM, Ethlabs targets Mainnet in Q1 2027: it could ship in Hegotá or in Izar, and no fork has been chosen. Consensus signatures protect the chain\'s finality and liveness; users\' funds are secured by their accounts on the execution layer.', from: ['xmss-reg'], see: [{ href: '/briefs/pq-orbit/', label: 'PQ Orbit' }] },
   { id: 'leanda', col: 'i', row: 'dl', kind: 'cutover', marks: ['EIP'], title: 'leanDA sampling', sub: 'post-quantum blobs', text: 'Data availability sampling with hash-based commitments, replacing the elliptic-curve (KZG) commitments used for blobs today. It depends on leanVM proofs.', from: ['leanvm'] },
   { id: 'sphincs-agg', col: 'i', row: 'el', kind: 'cutover', marks: ['EIP', 'Headliner'], title: 'leanSPHINCS aggregation', text: 'Many hash-based transaction signatures proven together in one leanVM proof, so large post-quantum signatures do not crowd out the block. This prepares the way to retire ECDSA.', from: ['leanvm', 'sphincs-frame'] },
 
   // J*: where the strawmap places the outcome.
+  { id: 'orbit-agg', only: 'orbit', col: 'j', row: 'cl', kind: 'cutover', title: 'Aggregated attestations', sub: 'every validator attests again', long: 'After PQ Orbit: attestations aggregated by leanVM', text: 'PQ Orbit is a stepping stone: once leanVM is ready, its proofs aggregate the leanXMSS signatures and every validator attests again, as under PQ Gasper. No fork has been named for this; J* is a placeholder.', from: ['orbit-att', 'leanvm'], see: [{ href: '/briefs/leanvm/', label: 'leanVM brief' }] },
   { id: 'users-default', col: 'j', row: 'users', kind: 'cutover', title: 'Post-quantum by default', sub: 'ECDSA retired', text: 'Post-quantum accounts become the default and ECDSA is retired. How existing accounts retire their ECDSA key is still open: SETSELFDELEGATE (EIP-7851) is the current candidate, with EIP-8151 restricting ecRecover.', from: ['users-frames', 'sphincs-agg'] },
 
   // The north star and the contingency.
-  { id: 'pqai-l1', col: 'out', row: 'cl', down: 'el', kind: 'north-star', title: 'PQAI L1', sub: 'hash-based', long: 'PQAI L1 (hash-based)', text: 'Consensus, data and execution all secured by hash-based cryptography. The strawmap places this in J*.', from: ['decoupled', 'xmss-att', 'leanda', 'sphincs-agg', 'users-default'] },
+  { id: 'pqai-l1', col: 'out', row: 'cl', down: 'el', kind: 'north-star', title: 'PQAI L1', sub: 'hash-based', long: 'PQAI L1 (hash-based)', text: 'Consensus, data and execution all secured by hash-based cryptography. The strawmap places this in J*.', from: ['xmss-att', 'orbit-agg', 'leanda', 'sphincs-agg', 'users-default'] },
   { id: 'mv-pq', col: 'out', row: 'users', kind: 'contingency', title: 'MV-PQ', sub: 'minimum viable contingency', long: 'MV-PQ: the minimum viable contingency', text: 'The published 2029 baseline adds a minimum viable contingency (MV-PQ) to keep Ethereum running through Q-day with reduced guarantees. It is a fallback if the full path is not ready in time, not a step on it.', from: [] },
 
   // Across the whole timeline.

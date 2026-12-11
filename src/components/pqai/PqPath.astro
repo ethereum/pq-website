@@ -18,32 +18,43 @@
 // The drawing keeps its shape at every width and is panned sideways (by touch, by trackpad, or by
 // dragging with a mouse) where it is wider than its space: on a phone, and under the open panel.
 // /plan/#path-<id> selects a box on load.
-import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE } from '../../data/pq-path';
+// Over the drawing, a switch between the two paths left to the first post-quantum consensus (PQ Gasper,
+// PQ Orbit). The drawing shows one at a time: the other's boxes, the lines to them and the links to
+// them in the details are hidden. PQ Gasper shows first; /plan/#path-<id> of an Orbit box shows Orbit.
+import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS } from '../../data/pq-path';
 import type { PathKind } from '../../data/pq-path';
 
 const byId = Object.fromEntries(PATH_NODES.map((n) => [n.id, n]));
 const col = Object.fromEntries(PATH_COLUMNS.map((c) => [c.id, c]));
 const row = Object.fromEntries(PATH_ROWS.map((r) => [r.id, r]));
 const ci = (id: string) => PATH_COLUMNS.findIndex((c) => c.id === id) + 2;
-const ri = (id: string) => PATH_ROWS.findIndex((r) => r.id === id) + 2;
+// The grid's rows: the column heads take the first, then each layer one, and a layer with a step not
+// tied to one fork (`unpinned`) a second, under its other boxes, the step spanning the forks it could land in.
+const lanes = new Set<string>(PATH_NODES.filter((n) => n.kind === 'unpinned').map((n) => n.row));
+const rowAt: Record<string, number> = {};
+PATH_ROWS.reduce((at, r) => { rowAt[r.id] = at; return at + (lanes.has(r.id) ? 2 : 1); }, 2);
+const ri = (id: string) => rowAt[id];
+const rows = (id: string) => `${ri(id)} / span ${lanes.has(id) ? 2 : 1}`;
 const to = (id: string) => PATH_NODES.filter((n) => n.from.includes(id)).map((n) => n.id);
 const kicker = (id: string) => {
   const n = byId[id], c = col[n.col];
   if (n.kind === 'north-star') return 'North star · strawmap: J*';
   if (n.kind === 'contingency') return 'Contingency · published 2029 baseline';
+  if (n.when) return [n.when, row[n.row].label].join(' · ');
   const when = n.until ? `${c.when} to ${[col[n.until].fork, col[n.until].when].filter(Boolean).join(' ')}` : [c.fork, c.when].filter(Boolean).join(' · ');
   return [when, row[n.row].label].join(' · ');
 };
 const graph = Object.fromEntries(PATH_NODES.map((n) => [n.id, n.from]));
 // The boxes grouped into cells: one cell to each place in the grid, its boxes stacked.
-const cells: { key: string; style: string; ids: string[] }[] = [];
+const cells: { key: string; lane: boolean; style: string; ids: string[] }[] = [];
 for (const n of PATH_NODES) {
-  const key = `${n.row}-${n.col}`;
+  const lane = n.kind === 'unpinned';
+  const key = `${n.row}-${n.col}${lane ? '-lane' : ''}`;
   let cell = cells.find((c) => c.key === key);
   if (!cell) {
     const c1 = ci(n.col), c2 = n.until ? ci(n.until) + 1 : c1 + 1;
-    const r1 = ri(n.row), r2 = n.down ? ri(n.down) + 1 : r1 + 1;
-    cell = { key, style: `grid-column: ${c1} / ${c2}; grid-row: ${r1} / ${r2};`, ids: [] };
+    const r1 = ri(n.row) + (lane ? 1 : 0), r2 = n.down ? ri(n.down) + (lanes.has(n.down) ? 2 : 1) : r1 + 1;
+    cell = { key, lane, style: `grid-column: ${c1} / ${c2}; grid-row: ${r1} / ${r2};`, ids: [] };
     cells.push(cell);
   }
   cell.ids.push(n.id);
@@ -52,14 +63,24 @@ for (const n of PATH_NODES) {
 const placed = (id: string) => {
   const n = byId[id], c = col[n.col];
   if (n.kind === 'contingency') return 'Outside this path · published 2029 baseline';
+  if (n.when) return n.when;
   if (n.until) return `${c.fork} to ${col[n.until].fork}`;
   return [c.fork, c.when].filter(Boolean).join(' · ');
 };
-const LEGEND: PathKind[] = ['devnet', 'scoped', 'opt-in', 'cutover', 'research'];
+const LEGEND: PathKind[] = ['devnet', 'scoped', 'opt-in', 'cutover', 'unpinned', 'research'];
 const h4 = 'pq-label mb-2';
 ---
 
-<div class="pq-path" data-path={JSON.stringify(graph)}>
+<div class="pq-path" data-path={JSON.stringify(graph)} data-consensus={PATH_SCENARIOS[0].id}>
+  <div class="pp-switch">
+    <p class="pq-label" id="ppSwitchLabel">{PATH_SCENARIO_INTRO}</p>
+    <div class="pp-switch-btns" role="group" aria-labelledby="ppSwitchLabel">
+      {PATH_SCENARIOS.map((sc, i) => <button type="button" class="pq-btn" data-consensus-pick={sc.id} aria-pressed={i === 0 ? 'true' : 'false'}>{sc.label}</button>)}
+    </div>
+    <p class="pp-switch-note font-body text-small text-text-secondary" aria-live="polite">
+      {PATH_SCENARIOS.map((sc) => <span data-only={sc.id}>{sc.note}</span>)} <span>{PATH_SCENARIO_STATUS}</span>
+    </p>
+  </div>
   <ul class="pp-legend list-none" aria-label="Kinds of step">
     {LEGEND.map((k) => <li><span class:list={['pp-swatch', `k-${k}`]} aria-hidden="true"></span>{PATH_KINDS[k].legend}</li>)}
   </ul>
@@ -72,16 +93,16 @@ const h4 = 'pq-label mb-2';
     ))}
     {PATH_ROWS.map((r) => (
       <>
-        <span class="pp-rowline" style={`grid-row: ${ri(r.id)};`} aria-hidden="true"></span>
-        <p class="pp-row" style={`grid-row: ${ri(r.id)};`}>{r.label}</p>
+        <span class="pp-rowline" style={`grid-row: ${rows(r.id)};`} aria-hidden="true"></span>
+        <p class="pp-row" style={`grid-row: ${rows(r.id)};`}>{r.label}</p>
       </>
     ))}
     {cells.map((cell) => (
-      <ul class="pp-cell list-none" style={cell.style}>
+      <ul class:list={['pp-cell list-none', cell.lane && 'pp-lane']} style={cell.style} data-only={new Set(cell.ids.map((id) => byId[id].only)).size === 1 ? byId[cell.ids[0]].only : undefined}>
         {cell.ids.map((id) => {
           const n = byId[id];
           return (
-            <li>
+            <li data-only={n.only}>
               <button type="button" class:list={['pp-box pq-focus', `k-${n.kind}`]} id={`path-${n.id}`} data-node={n.id} aria-expanded="false" aria-controls="pathPanel" aria-label={`${n.long ?? n.title}: ${PATH_KINDS[n.kind].label}, ${kicker(n.id)}`}>
                 <span class="pp-meta"><span>{PATH_KINDS[n.kind].label}</span>{n.marks?.includes('EIP') && <em>EIP</em>}</span>
                 {n.marks?.filter((m) => m !== 'EIP').map((m) => <span class="pp-meta pp-meta-under"><em>{m}</em></span>)}
@@ -121,14 +142,14 @@ const h4 = 'pq-label mb-2';
             <div>
               <h4 class={h4}>Fed by</h4>
               <p class="font-body text-small">
-                {n.from.length ? n.from.map((d, j) => <>{j > 0 && <br />}<a href={`#path-${d}`} data-goto={d} class="pp-link link-draw pq-focus">{byId[d].title}</a></>) : n.kind === 'contingency' ? 'A fallback, outside this path.' : 'Nothing upstream in this view.'}
+                {n.from.length ? n.from.map((d) => <span class="pp-ln" data-only={byId[d].only}><a href={`#path-${d}`} data-goto={d} class="pp-link link-draw pq-focus">{byId[d].title}</a></span>) : n.kind === 'contingency' ? 'A fallback, outside this path.' : 'Nothing upstream in this view.'}
               </p>
             </div>
             <div>
               <h4 class={h4}>Leads to</h4>
               <p class="font-body text-small">
-                {down.map((d, j) => <>{j > 0 && <br />}<a href={`#path-${d}`} data-goto={d} class="pp-link link-draw pq-focus">{byId[d].title}</a></>)}
-                {n.see?.map((s, j) => <>{(down.length > 0 || j > 0) && <br />}<a href={s.href} class="pp-link link-draw pq-focus">{s.label}</a></>)}
+                {down.map((d) => <span class="pp-ln" data-only={byId[d].only}><a href={`#path-${d}`} data-goto={d} class="pp-link link-draw pq-focus">{byId[d].title}</a></span>)}
+                {n.see?.map((s) => <span class="pp-ln"><a href={s.href} class="pp-link link-draw pq-focus">{s.label}</a></span>)}
                 {!down.length && !n.see && (n.kind === 'north-star' ? 'End state.' : 'Nothing downstream in this view.')}
               </p>
             </div>
@@ -141,6 +162,16 @@ const h4 = 'pq-label mb-2';
 </div>
 
 <style>
+  /* The consensus switch: what it chooses between, the two buttons (the one shown filled), and a line on
+     what the shown path means and that neither is chosen yet. What belongs to the other path is hidden. */
+  .pq-path[data-consensus='gasper'] [data-only='orbit'], .pq-path[data-consensus='orbit'] [data-only='gasper'] { display: none !important; }
+  .pp-switch { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px 20px; margin: 0 0 28px; padding: 0 0 24px; border-bottom: 1px solid var(--line); }
+  .pp-switch .pq-label { margin: 0; grid-column: 1 / -1; }
+  .pp-switch-btns { display: flex; }
+  .pp-switch-btns .pq-btn + .pq-btn { margin-left: -1px; }
+  .pp-switch-note { margin: 0; max-width: 62ch; }
+  @media (max-width: 767px) { .pp-switch { grid-template-columns: 1fr; } }
+  .pp-ln { display: block; }
   /* The drawing in its pan area: never narrower than 1180px, so on a narrow screen it runs past the
      right edge (the pan area reaches both edges of the screen, past the page gutters) and is panned
      sideways. More of the drawing to a side: that edge fades out over 64px. */
@@ -180,6 +211,8 @@ const h4 = 'pq-label mb-2';
   .pp-row { grid-column: 1; width: 104px; margin: 0; padding-top: 28px; font-family: 'Figtree', system-ui, sans-serif; font-size: 17px; line-height: 1.25; font-weight: 600; color: var(--text); align-self: start; }
   .pp-cell { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 12px; margin: 0; padding: 28px 0; }
   .pp-cell li { display: grid; }
+  /* The second line of a layer: no room above it, it sits under the boxes of the forks it spans. */
+  .pp-graph .pp-cell.pp-lane { padding-top: 0; }
 
   /* A box: a native button. Its kind and marks, small and in the secondary color, over its title,
      which leads. */
@@ -203,15 +236,17 @@ const h4 = 'pq-label mb-2';
      off are the quietest. Offchain work: a grey fill, no outline. The contingency: dotted. */
   .k-devnet { border-color: var(--accent); }
   .k-opt-in { --edge: var(--text-secondary); --dash: 6px; --gap: 6px; border-color: transparent; }
-  .k-opt-in::after { content: ''; position: absolute; inset: -1px; pointer-events: none; background: repeating-linear-gradient(90deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 100% / 100% 1px no-repeat, repeating-linear-gradient(0deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 0 / 1px 100% no-repeat, repeating-linear-gradient(0deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 100% 0 / 1px 100% no-repeat; }
-  .pp-graph.focus .pp-box.k-opt-in:not(.near, .picked) { --edge: var(--line); border-color: transparent; }
-  .pp-box.k-opt-in.picked::after { content: none; }
+  /* A step not tied to one fork: the opt-in's dashes, longer and as faint as a cutover's outline. */
+  .k-unpinned { --edge: color-mix(in srgb, var(--text) 38%, var(--bg)); --dash: 14px; --gap: 6px; border-color: transparent; }
+  :is(.k-opt-in, .k-unpinned)::after { content: ''; position: absolute; inset: -1px; pointer-events: none; background: repeating-linear-gradient(90deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 100% / 100% 1px no-repeat, repeating-linear-gradient(0deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 0 / 1px 100% no-repeat, repeating-linear-gradient(0deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 100% 0 / 1px 100% no-repeat; }
+  .pp-graph.focus .pp-box:is(.k-opt-in, .k-unpinned):not(.near, .picked) { --edge: var(--line); border-color: transparent; }
+  .pp-box:is(.k-opt-in, .k-unpinned).picked::after { content: none; }
   .k-cutover { border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
   .k-research, .k-ongoing { --box: color-mix(in srgb, var(--text) 5%, var(--bg)); border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
   /* Offchain work and the ongoing track: the grey fill alone, no outline. */
   .pp-box:is(.k-research, .k-ongoing), .pp-graph.focus .pp-box:is(.k-research, .k-ongoing):not(.near, .picked) { border-color: transparent; }
   .k-contingency { border-style: dotted; border-color: var(--text-secondary); }
-  :is(.k-cutover, .k-research, .k-ongoing, .k-contingency) .pp-title { font-weight: 400; }
+  :is(.k-cutover, .k-unpinned, .k-research, .k-ongoing, .k-contingency) .pp-title { font-weight: 400; }
   /* The north star: the one large thing in the drawing, in the heading face, on the dark purple of
      the target's card in the bar above (PlanProgress), with its border and its label's color. */
   .pp-box.k-north-star { --box: color-mix(in srgb, var(--purple-950) 50%, black); border-color: color-mix(in srgb, white 10%, transparent); color: var(--purple-50); padding: 18px 16px; }
@@ -243,6 +278,7 @@ const h4 = 'pq-label mb-2';
   .pp-swatch { width: 18px; height: 12px; border: 1px solid var(--text); background: var(--bg); }
   .pp-swatch.k-devnet { border-color: var(--accent); }
   .pp-swatch.k-opt-in { --dash: 3px; --gap: 2px; position: relative; border-color: transparent; }
+  .pp-swatch.k-unpinned { --dash: 7px; --gap: 3px; position: relative; border-color: transparent; }
   .pp-swatch.k-cutover { border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
   .pp-swatch.k-research { background: color-mix(in srgb, var(--text) 9%, var(--bg)); border-color: transparent; }
 
@@ -300,6 +336,20 @@ const h4 = 'pq-label mb-2';
     const near = (id: string) => new Set([...(graph[id] ?? []), ...Object.keys(graph).filter((k) => graph[k].includes(id))]);
     const side = matchMedia('(min-width: 1280px)');
     let picked = '';
+    // The consensus path shown, and the switch between them.
+    const shown = (id: string) => !!document.getElementById(`path-${id}`)?.offsetParent;
+    function consensus(sc: string) {
+      if (root!.dataset.consensus === sc) return;
+      root!.dataset.consensus = sc;
+      root!.querySelectorAll<HTMLElement>('[data-consensus-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.consensusPick === sc)));
+      if (picked && !shown(picked)) close();
+      draw();
+      if (picked) select(picked);
+    }
+    root.querySelector('.pp-switch-btns')!.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-consensus-pick]');
+      if (b) consensus(b.dataset.consensusPick!);
+    });
 
     // A line leaves the middle of a box's right edge and meets the next box's left edge at the same
     // height where it can, kept 18px inside the box's top and bottom, so lines into one box fan in.
@@ -307,8 +357,10 @@ const h4 = 'pq-label mb-2';
       const g = box.getBoundingClientRect();
       let p = '';
       for (const [id, from] of Object.entries(graph)) {
+        if (!shown(id)) continue;
         const b = document.getElementById(`path-${id}`)!.getBoundingClientRect();
         for (const f of from) {
+          if (!shown(f)) continue;
           const a = document.getElementById(`path-${f}`)!.getBoundingClientRect();
           // Two boxes in one column: the line leaves the upper box's right edge and comes back into
           // the lower one's right edge, bowing out into the gap, so it passes no box in between.
@@ -367,6 +419,8 @@ const h4 = 'pq-label mb-2';
 
     function select(id: string) {
       if (!graph[id]) return;
+      const only = document.getElementById(`path-${id}`)?.closest<HTMLElement>('[data-only]')?.dataset.only;
+      if (only && only !== root!.dataset.consensus) consensus(only);
       picked = id;
       const n = near(id);
       box.classList.add('focus');
@@ -446,7 +500,7 @@ const h4 = 'pq-label mb-2';
     // A press anywhere outside the panel closes it: not on a box (which selects or closes for itself).
     document.addEventListener('click', (e) => {
       const t = e.target as Element;
-      if (!picked || dropClick || panel.contains(t) || t.closest('[data-node], dialog, #pqToast')) return;
+      if (!picked || dropClick || panel.contains(t) || t.closest('[data-node], [data-consensus-pick], dialog, #pqToast')) return;
       close();
     });
     // Escape closes the panel, unless a dialog is open over it.

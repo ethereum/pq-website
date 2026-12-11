@@ -51,7 +51,7 @@
   {
     "id": "log-05",
     "order": 5,
-    "what": "A timeline review is planned for January 2027",
+    "what": "Devcon 8 recap reports a January 2027 timeline review",
     "source": "EF blog, Protocol priorities (7 Sep), PQAI #0 and the Devcon 8 recap",
     "checked": "2026-12-10",
     "state": "confirmed",
@@ -102,11 +102,11 @@
     "id": "log-10",
     "order": 10,
     "what": "Four attributed views, and a fifth from Ethlabs",
-    "source": "Toni Wahrstätter’s summary on X, 18 Nov",
-    "checked": "2026-12-10",
+    "source": "Toni Wahrstätter’s reply on Ethereum Magicians, 18 Nov",
+    "checked": "2026-12-09",
     "state": "unverified",
-    "note": "Only one linked X reply was readable through its metadata. The attributed summaries remain partly unverified.",
-    "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
+    "note": "The threads it links are unverified.",
+    "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421/2"
   },
   {
     "id": "log-11",

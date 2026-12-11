@@ -6,8 +6,9 @@
 import { GROUPS, URGENCY } from './reader-groups';
 import { faqCategories } from '../data/faq';
 import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, PLANNING, STATUS_CHECKED } from '../data/transition';
-import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE, DEVNETS } from '../data/pq-path';
+import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS, DEVNETS } from '../data/pq-path';
 import { resourceCards, playlistCards } from '../data/resources';
+import { UPDATE_SOURCES } from '../data/update-sources';
 import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
 import { LAST_UPDATED_DISPLAY } from '../config/site';
@@ -154,15 +155,18 @@ async function roadmap() {
   const out = [await head('roadmap', 'The plan'), '', '## The target', '', await targetLines()];
   out.push('', '## Fork sequence', '', 'Post-quantum milestones on the EF Protocol roadmap (https://strawmap.org). The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2); later forks have only rough estimates.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
   out.push('', '## The path to a post-quantum L1', '', 'The post-quantum line of the EF Protocol strawmap, with the timing in PQAI #2, layer by layer from today\'s devnets to the north star: an Ethereum secured by hash-based cryptography.');
+  out.push('', `${PATH_SCENARIO_INTRO}: ${PATH_SCENARIOS.map((sc) => `**${sc.label}** (${sc.note.charAt(0).toLowerCase()}${sc.note.slice(1, -1)})`).join(' or ')}. ${PATH_SCENARIO_STATUS} Steps on one path only are marked "If PQ Gasper" or "If PQ Orbit".`);
+  const scenario = (id?: string) => PATH_SCENARIOS.find((sc) => sc.id === id)?.label;
   const title = (id: string) => PATH_NODES.find((n) => n.id === id)!.title;
   for (const c of PATH_COLUMNS) {
     out.push('', `### ${[c.fork, c.when, c.tag].filter(Boolean).join(' · ')}`, '');
     for (const n of PATH_NODES.filter((x) => x.col === c.id)) {
-      const until = n.until ? `, to ${PATH_COLUMNS.find((x) => x.id === n.until)!.fork}` : '';
+      const until = n.when ? `, ${n.when}` : n.until ? `, to ${PATH_COLUMNS.find((x) => x.id === n.until)!.fork}` : '';
       const layer = n.kind === 'north-star' || n.kind === 'contingency' ? [] : [PATH_ROWS.find((r) => r.id === n.row)!.label + until];
-      const marks = [...layer, PATH_KINDS[n.kind].label, ...(n.marks ?? [])].join(', ');
+      const marks = [...layer, ...(n.when ? [] : [PATH_KINDS[n.kind].label]), ...(n.marks ?? [])].join(', ');
       const fed = n.from.length ? ` Fed by: ${n.from.map(title).join(', ')}.` : '';
-      out.push(`- **${n.long ?? n.title}** (${marks}): ${n.text}${fed}`);
+      const only = n.only ? `If ${scenario(n.only)}: ` : '';
+      out.push(`- ${only}**${n.long ?? n.title}** (${marks}): ${n.text}${fed}`);
     }
   }
   out.push('', PATH_CONTEXT, '', `Sources: [${PATH_SOURCE.label}](${PATH_SOURCE.url}) (EF Protocol, revision of 27 Nov 2026) and [${PATH_SOURCE.label2}](${PATH_SOURCE.url2}) (8 Dec 2026)${PATH_SOURCE.rest}`);
@@ -213,6 +217,7 @@ async function updates() {
     // The record's own entries, in full; a post read from a feed is linked, not reprinted.
     if (ids.has(r.id)) out.push('', plain(r.text));
   }
+  out.push('', '## Sources', '', ...UPDATE_SOURCES.map((s) => `- [${s.label}](${s.href})`));
   return out.join('\n');
 }
 
@@ -274,7 +279,7 @@ async function library() {
   const out = [await head('library', 'Library'), '', `## ${briefs.length} briefs`, '', `Each brief is a dated snapshot, last checked ${fmtDate(research.checked)}, not a live monitor. Fork stage and document status are separate fields. JSON: ${SITE}/api/briefs.json`];
   for (const r of rows) out.push('', briefBlock(r.id, '###', { R, C, L }));
   out.push('', '## Repositories and papers', '', ...resourceCards().map((c) => `- [${c.title}](${c.href})${c.text ? `: ${c.text}` : ''}`));
-  out.push('', '## Sources last verified', '', table(['Claim', 'Source', 'Checked', 'State'], log.map((l) => [l.data.what + (l.data.note ? ` (${l.data.note})` : ''), `[${l.data.source}](${l.data.url})`, fmtDate(l.data.checked), l.data.state])));
+  out.push('', '## Sources', '', ...UPDATE_SOURCES.map((s) => `- [${s.label}](${s.href})`), '', table(['Claim', 'Source', 'Checked', 'State'], log.map((l) => [l.data.what + (l.data.note ? ` (${l.data.note})` : ''), `[${l.data.source}](${l.data.url})`, fmtDate(l.data.checked), l.data.state])));
   return out.join('\n');
 }
 

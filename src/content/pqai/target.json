@@ -1,4 +1,3 @@
 [
-  {"id": "target", "order": 0, "term": "Target", "text": "H1 2027, the date Ethlabs gave on 8 December. A new target, earlier than the December 2028 that Justin Drake put forward at Devcon.", "refs": ["ethlabs-futureproof"]},
-  {"id": "review", "order": 1, "term": "Timeline review", "text": "A timeline review is planned for January 2027.", "refs": ["devcon-wrap"]}
+  {"id": "target", "order": 0, "term": "Target", "text": "H1 2027, the date Ethlabs gave on 8 December. A new target, earlier than the December 2028 that Justin Drake put forward at Devcon.", "refs": ["ethlabs-futureproof"]}
 ]

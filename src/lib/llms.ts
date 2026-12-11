@@ -87,7 +87,7 @@ AI tools find implementation flaws faster every year, for attackers and defender
 
 ${await targetLines()}
 
-PQAI #2 explains the EF's Hegotá target (https://blog.ethereum.org/2026/12/08/pqai-2). The Devcon 8 recap dates the planned timeline review to January 2027 (https://blog.ethereum.org/2026/11/25/devcon-mumbai-wrap).
+PQAI #2 explains the EF's Hegotá target (https://blog.ethereum.org/2026/12/08/pqai-2). Hegotá has no activation date.
 
 ## Key projects
 
@@ -107,7 +107,7 @@ ${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).jo
 ## Protocol layers
 
 ### Execution Layer
-Frame transactions (EIP-8141, scheduled for Hegotá) let accounts set their own validation rules and leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: stateless, hash-based over Keccak-256, carried in proof frames. EIP-8288 separately proposes a frame mode for aggregation. The leanSPHINCS repository and the leanVM bindings-v0.23.0-beta.3 prerelease give a 5,646-byte signature for the 143-bit set, and the EIP-8141 draft specifies 7,740 bytes. The final parameters are open. The route for retiring existing ECDSA keys is still open.
+Frame transactions (EIP-8141, scheduled for Hegotá) let accounts set their own validation rules and leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: stateless, hash-based over Keccak-256, carried in proof frames so they can later be aggregated (EIP-8288). The published leanSPHINCS parameters (github.com/ethereum/lean-sphincs) give a 36-byte public key and a 5,646-byte signature; the scheme is under audit. The route for retiring existing ECDSA keys is still open.
 
 ### Consensus Layer
 Replacing BLS with hash-based signatures (leanXMSS). SNARK-based aggregation via leanVM to restore scalability lost without BLS native aggregation.

@@ -3,6 +3,7 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import HeroCard from '../components/pqai/HeroCard.astro';
 import UpdatesFeed from '../components/pqai/UpdatesFeed.astro';
+import Sources from '../components/pqai/Sources.astro';
 import Subscribe from '../components/pqai/Subscribe.astro';
 import { pqai, fmtDate } from '../lib/pqai';
 import { announcements } from '../lib/announcements';
@@ -42,6 +43,13 @@ const dateModified = [modified('updates'), latest?.date ?? ''].sort().at(-1);
     <div class="wrap">
       <h2 id="h-record" class="sr-only">All updates</h2>
       <UpdatesFeed entries={[...chronology].reverse()} posts={await feedPosts()} />
+    </div>
+  </section>
+
+  <!-- SOURCES: where the updates come from and the recheck log, as on /library/. -->
+  <section class="sec" id="sources" aria-labelledby="h-sources">
+    <div class="wrap">
+      <Sources />
     </div>
   </section>
 

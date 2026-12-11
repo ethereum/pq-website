@@ -1,4 +1,4 @@
-// /plan/, fork sequence (round 7 redraw): one plate per fork in forks.json, stacked in order (H*, I*,
+// /plan/, fork sequence (round 7 redraw): one plate per fork in forks.json, stacked in order (H*, Izar,
 // J* per strawmap.org, 27 Nov 2026), each carrying miniatures of what it adds, on the front ledge the
 // plate above leaves open: key registrations as a small cabinet, leanVM proofs and aggregation as a
 // press, frames and transactions as a rack unit, attestations as tiles, sampling as cells. A "Longer term" plate, if one is
