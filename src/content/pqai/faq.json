@@ -6,7 +6,6 @@
     "answer": "Not yet. No publicly known quantum computer can break Ethereum’s cryptography today. A large enough one would expose three schemes: the signatures on accounts (ECDSA) and validators (BLS), and the commitments for data (KZG).\n\nWork to replace each is under way, at different stages; the <a href=\"/transition/\">transition page</a> shows where each stands. The target is H1 2027.",
     "refs": [
       "pqai0",
-      "devcon-wrap",
       "eip8141"
     ]
   },

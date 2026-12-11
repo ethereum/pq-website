@@ -49,16 +49,6 @@
     "url": "https://pq.ethereum.org/"
   },
   {
-    "id": "log-05",
-    "order": 5,
-    "what": "Devcon 8 recap reports a January 2027 timeline review",
-    "source": "EF blog, Protocol priorities (7 Sep), PQAI #0 and the Devcon 8 recap",
-    "checked": "2026-12-11",
-    "state": "confirmed",
-    "url": "https://blog.ethereum.org/2026/11/25/devcon-mumbai-wrap",
-    "note": "PQAI #0 reports plans for a January review. The 25 November recap specifies 2027. No meeting date was found on the public agenda."
-  },
-  {
     "id": "log-06",
     "order": 6,
     "what": "EIP-8497: pull request closed on 23 Nov, not merged",
@@ -116,7 +106,7 @@
     "checked": "2026-12-11",
     "state": "confirmed",
     "url": "https://blog.ethereum.org/2026/11/23/pqai-0",
-    "note": "23 November post. It reports December 2028 and the January review. H1 2027 comes from Ethlabs (8 Dec)."
+    "note": "23 November post. It reports December 2028. H1 2027 comes from Ethlabs (8 Dec)."
   },
   {
     "id": "log-12",
