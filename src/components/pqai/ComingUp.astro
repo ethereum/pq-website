@@ -4,7 +4,8 @@
 // face (none with `bare`, where the section it is in has the heading, and no rule above), and under it one row of four, each the call's name, as a link, with its date and time under it. The calls are read from ethereum/pm's open agenda issues, as Forkcast reads
 // them (src/lib/upcoming-calls.ts), at build time; on load the script drops any that have finished
 // since the build and reads the issues again, so the four stay current between builds. If nothing
-// could be read, or none is left, the block is not shown.
+// could be read, or none is left, the block is not shown. With `bare` the cards come up one after
+// another as they scroll in (.rise-group, global.css), left to right, in place of the block's fade.
 import { fetchUpcoming, callWhen, type UpcomingCall } from '../../lib/upcoming-calls';
 import { BUILD_NOW } from '../../lib/pqai';
 
@@ -20,9 +21,9 @@ if (process.env.PQAI_FEED !== 'off') {
   }
 }
 ---
-<aside class:list={['cu fade-in', { 'cu-bare': bare }]} {...(bare ? { 'aria-label': label } : { 'aria-labelledby': 'h-coming-up' })} data-coming-up={JSON.stringify(calls)} data-shown={SHOWN} hidden={calls.length === 0}>
+<aside class:list={['cu', { 'fade-in': !bare, 'cu-bare': bare }]} {...(bare ? { 'aria-label': label } : { 'aria-labelledby': 'h-coming-up' })} data-coming-up={JSON.stringify(calls)} data-shown={SHOWN} hidden={calls.length === 0}>
   {!bare && <h3 id="h-coming-up" class="cu-title font-serif">{label}</h3>}
-  <ol class="cu-list list-none">
+  <ol class:list={['cu-list list-none', { 'rise-group': bare }]}>
     {calls.slice(0, SHOWN).map((c) => (
       <li><a class="cu-item no-underline" href={c.href} target="_blank" rel="noopener"><span class="cu-name"><span class="link-draw">{c.name}</span><span class="cu-go" aria-hidden="true"></span></span><span class="cu-when">{callWhen(c.start)}</span></a></li>
     ))}
