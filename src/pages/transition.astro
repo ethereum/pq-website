@@ -53,7 +53,7 @@ const FORKS = ['H*', 'Izar', 'J*'];
 const NAMES: Record<string, string> = { ecdsa: 'Execution Layer', bls: 'Consensus Layer', kzg: 'Data Layer', code: 'All Layers' };
 const LANE_NAMES = Object.fromEntries(changes.map((x) => [x.laneLink.href.slice('#lane-'.length), NAMES[x.id]]));
 // The forks' names where they have one.
-const FORK_NAMES: Record<string, string> = { 'H*': 'Hegotá' };
+const FORK_NAMES: Record<string, string> = { 'H*': 'Hegotá', 'I*': 'Izar' };
 const FIGURE = { ecdsa: 'layer-accounts', bls: 'layer-consensus', kzg: 'layer-data', code: 'layer-code' } as const;
 // Each layer's status line and its supporting links (the briefs that carry the technical detail).
 const STATUS: Record<string, string | undefined> = { ecdsa: LAYERS.execution.status, bls: LAYERS.consensus.status, kzg: LAYERS.data.status };
