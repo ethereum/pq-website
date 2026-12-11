@@ -36,12 +36,6 @@ current text, the suggested text and the reason.
 - **Suggested:** Follow the current EIP-8141: the payload is `[chain_id, nonce_keys, nonce, sender, frames, fees, blob_versioned_hashes]`, with no `signatures` list. A signature travels in a `PROOF` frame, which comes before all other frames, and a `VERIFY` frame checks its claim with `HASCLAIM` and calls `APPROVE`. Alice's transfer is three frames: `PROOF` (`SECP256K1_VERIFIER`), then `VERIFY`, then `SENDER`. The secp256k1 verifier costs 3,000 gas, and a proof frame is charged its full `limits.execution`. Rework the payload table, Figures 3 to 6 and the gas sums together.
 - **Reason:** Content audit, 9 Dec 2026: EIP-8141 replaced the signature list with proof frames ("Proof frames instead of a signature list"; verifiers charge "200 gas more than the signature list did"). Source: https://eips.ethereum.org/EIPS/eip-8141
 
-## /learn/leanvm/ (src/content/explainers/_leanvm/part1.mdx, part2.mdx), explainer draft: leanXMSS numbers
-
-- **Current:** "one leanXMSS signature takes 2,404 bytes, and checking it costs 186 calls of the Keccak permutation" (part1.mdx, line 9; Figure 1 and its caption are drawn from 2,404 bytes), and "leanXMSS: two layers of XMSS ... 2,404 B ... 186" (part2.mdx, line 326).
-- **Suggested:** Use the current leanXMSS draft (one tree of height 32, 1,556-byte signatures, 100 permutations to verify), or name the revision the numbers and Figure 1 come from.
-- **Reason:** Content audit, 9 Dec 2026: the leanXMSS specification draft gives "Signature: 1556 bytes" and "Verification: 100 permutations", from "a Merkle tree of height h=32". EIP-8483 still uses the older 2,404-byte proof of possession, so the two drafts differ for now. Source: https://github.com/leanEthereum/leanVM/blob/main/doc/lean_xmss/main.tex
-
 ## /learn/leanvm/ (src/content/explainers/_leanvm/part1.mdx, part2.mdx), explainer draft: soundness
 
 - **Current:** "the verifier accepts with probability at most $2^{-125}$, however the prover cheats" (part1.mdx, line 33) and "The result is 125 bits of security in the random-oracle model ... Against a quantum attacker with oracle access, the usual square-root loss gives about 62 bits." (part2.mdx, line 298)
@@ -54,8 +48,14 @@ current text, the suggested text and the reason.
 - **Suggested:** “No single fixed date. Ethlabs gave H1 2027 as its target on 8 December.”
 - **Reason:** H1 2027 comes from [Ethlabs' 8 December statement on X](https://x.com/ethlabs_org/status/2130347698826125795) (“We believe Ethereum will be PQAI by H1 2027”). PQAI #0 reports the earlier Devcon proposal and a January timeline review. PQAI #2 gives the EF's Q1 preference for Hegotá.
 
-## /learn/leanvm/ (src/content/explainers/_leanvm/part2.mdx), explainer draft
+## /learn/leanvm/, signature size and verification cost
 
-- **Current:** The comparison table uses the 1,894-byte leanXMSS signature from EIP-8483.
-- **Suggested:** Keep 1,894 bytes, and name it the 144-bit single-tree leanXMSS signature (leanVM bindings-v0.23.0-beta.3), which EIP-8483 also uses for the proof of possession. ACDC #193 reported about 1.8 KiB at 01:08:38. Draft EIP-8530 leaves the final attestation parameters open.
-- **Reason:** The Heze spec pins the EIP-8483 revision. [EIPs pull request #12888](https://github.com/ethereum/EIPs/pull/12888) names the 144-bit single-tree set. [Pull request #12896](https://github.com/ethereum/EIPs/pull/12896) and the [hegota-devnet-0 spec](https://notes.ethereum.org/@ethpandaops/hegota-devnet-0) name leanVM bindings-v0.23.0-beta.3.
+- **Current text.** Part 2 pairs the 1,894-byte leanXMSS signature with 100 permutations and attributes the call count to the older 1,556-byte set.
+- **Suggested text.** The single-tree leanXMSS set in leanVM bindings v0.23.0 uses 1,894-byte signatures and 112 permutations for signature verification. The same signature size applies to the EIP-8483 proof of possession. Check Part 1 and Figure 1 against the same revision before updating them.
+- **Reason.** The current row combines numbers from different parameter sets. The [tagged leanXMSS specification](https://github.com/leanEthereum/leanVM/blob/bindings-v0.23.0/doc/lean_xmss/main.tex) released on 11 December gives both numbers for one set. [EIP-8483](https://eips.ethereum.org/EIPS/eip-8483) specifies the proof-of-possession size.
+
+## /learn/frame-transactions/, proof frame verifier
+
+- **Current text.** The draft explains signature placement and verification using an earlier Frames revision.
+- **Suggested text.** When updating the examples to proof frames, describe leanSPHINCS proofs as carrying a 36-byte public key and a 5,646-byte signature. The claim uses the public key hash. Native leanSPHINCS verification costs 21,200 gas in the draft. The protocol's native P-256 verifier was removed. Contract verifiers can still use the existing P256VERIFY precompile.
+- **Reason.** [EIP-8141's 11 December revision](https://github.com/ethereum/EIPs/pull/12912) and the [joint Hegotá devnet execution fixtures](https://github.com/ethereum/execution-specs/releases/tag/tests-hegota-devnet%40v0.1.0) record those changes. The fixtures release counts 829 permutations for signature verification in that implementation and one for the public key hash. Distinguish the protocol verifier from the standalone EVM verifier when comparing costs.

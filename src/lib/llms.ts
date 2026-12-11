@@ -94,7 +94,7 @@ PQAI #2 explains the EF's Hegotá target (https://blog.ethereum.org/2026/12/08/p
 - **leanVM**: The minimal zkVM for aggregating post-quantum signatures, for consensus (leanXMSS) and execution (leanSPHINCS)
 - **EthLib**: a formally verified Lean 4 version of Ethereum's consensus, execution and cryptographic primitives, converted from the consensus-specs and execution-specs with the help of AI. The specifications, written and hardened by protocol experts, are the source, and getting the consensus-specs production-ready is the bottleneck. The EthLib README documents a test suite for the bindings. The archived leanSpec repository is a historical reference
 - **EIP-8530 (PQ Gasper)**: replaces BLS with XMSS in the consensus layer, aggregated in STARK proofs (leanVM); validators that have not registered through EIP-8483 are exited at the fork
-- **PQ Orbit** (first presented as FastPath): proposed path to post-quantum consensus without leanVM: 7K validators with the largest balances and 1K uniformly sampled validators attest each epoch (numbers not final)
+- **PQ Orbit** (first presented as FastPath): proposed path to post-quantum consensus without leanVM. The open EIP-8558 draft uses up to 6,144 core seats and 2,048 sampled seats
 - **EIP-8051**: ML-DSA (Dilithium) precompile for execution layer
 - **EIP-8052**: Falcon precompile for execution layer
 

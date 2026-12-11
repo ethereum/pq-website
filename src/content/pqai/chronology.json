@@ -21,7 +21,7 @@
     "label": "1 Oct",
     "claim": "decision",
     "title": "No new BLS withdrawal credentials",
-    "text": "The dated tracker records Ethereum Improvement Proposal (EIP) 8365, which stops new Boneh–Lynn–Shacham (BLS) withdrawal credentials, as considered for Hegotá. The meta-EIP still shows it as proposed.",
+    "text": "The dated tracker records Ethereum Improvement Proposal (EIP) 8365, which stops new Boneh–Lynn–Shacham (BLS) withdrawal credentials, as considered for Hegotá. At the time, the meta-EIP still showed it as proposed.",
     "refs": [
       "eip8365",
       "metafork"
@@ -106,15 +106,24 @@
   },
   {
     "id": "rec-23",
-    "category": "ecosystem",
-    "order": 7,
-    "date": "2026-11-11",
-    "label": "11 Nov",
-    "claim": "position",
-    "title": "Ethlabs proposes pqai27",
-    "text": "Ethlabs argues that Ethereum can become post-quantum and (plausibly) post-AI in 2027, and that anything not on the critical path to pqai should be reconsidered, Hegotá included. It withdraws its Quick Slots proposal from Hegotá to free up engineering time.",
+    "category": "research",
+    "order": 22,
+    "date": "2026-12-11",
+    "label": "11 Dec 2026",
+    "claim": "session",
+    "title": "Two consensus devnets and a registration checkpoint",
+    "text": "The post-quantum consensus breakout aims to test PQ Gasper and PQ Orbit on separate devnets the week of 14 December. It sets a 15 December decision target for whether to add stake consolidation fields to the registration contract or use a separate withdrawal sweep threshold.",
     "refs": [
-      "pqai27"
+      "pqcl9",
+      "eip8483",
+      "pq-orbit"
+    ],
+    "calls": [
+      {
+        "label": "PQ-CL #9",
+        "forkcast": "https://forkcast.org/calls/pqcl/009/",
+        "agenda": "https://github.com/ethereum/pm/issues/2339"
+      }
     ]
   },
   {
@@ -355,9 +364,23 @@
     ]
   },
   {
+    "id": "rec-24",
+    "category": "research",
+    "order": 23,
+    "date": "2026-12-11",
+    "label": "11 Dec 2026",
+    "claim": "proposal",
+    "title": "Frames adopts the published leanSPHINCS set",
+    "text": "The Frames draft and the joint Hegotá devnet execution test release use 5,646-byte leanSPHINCS signatures and remove the native P-256 protocol verifier. The leanSPHINCS scheme is under audit.",
+    "refs": [
+      "eip8141",
+      "leanvm"
+    ]
+  },
+  {
     "id": "rec-22",
     "category": "ecosystem",
-    "order": 22,
+    "order": 24,
     "date": "2026-12-17",
     "label": "17 Dec 2026",
     "claim": "checkpoint",

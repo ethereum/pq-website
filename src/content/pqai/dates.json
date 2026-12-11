@@ -51,7 +51,7 @@
     "when": "23 Nov 2026",
     "state": "Done",
     "claim": "target",
-    "text": "PQAI #0 reports that Justin Drake proposed December 2028 at Devcon.",
+    "text": "PQAI #0 reports the December 2028 target put forward at Devcon.",
     "ref": "pqai0"
   },
   {
@@ -109,8 +109,18 @@
     "ref": "acdc193"
   },
   {
-    "id": "date-16",
+    "id": "date-pqcl10",
     "order": 11,
+    "when": "15 Dec 2026",
+    "state": "Scheduled",
+    "claim": "checkpoint",
+    "text": "Post-quantum consensus breakout #10. The previous session set this date to choose a key registration contract design.",
+    "ref": "pqcl9",
+    "start": "2026-12-15T14:00:00Z"
+  },
+  {
+    "id": "date-16",
+    "order": 12,
     "when": "17 Dec 2026",
     "state": "Scheduled",
     "claim": "checkpoint",
