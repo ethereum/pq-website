@@ -63,5 +63,50 @@
     "text": "Frame transaction engineering sessions.",
     "url": "https://ethereum-magicians.org/t/frame-transaction-breakout-8-nov-17-2026/30274",
     "ref": "frames8"
+  },
+  {
+    "id": "event-pqcl9",
+    "order": 6,
+    "when": "11 Dec 2026",
+    "state": "Held",
+    "title": "PQ-CL breakout #9",
+    "text": "The consensus breakout compared two options for the key registration contract and set a 15 December decision target.",
+    "url": "https://github.com/ethereum/pm/issues/2339",
+    "ref": "pqcl9",
+    "start": "2026-12-11T14:00:00Z",
+    "forkcast": "https://forkcast.org/calls/pqcl/009/"
+  },
+  {
+    "id": "event-pqai-app-wallet",
+    "order": 7,
+    "when": "15 Dec 2026",
+    "state": "Scheduled",
+    "title": "PQAI community call for apps and wallets",
+    "text": "The 14:00 UTC call covers account migration, the proposed ecRecover changes and what Frame transactions mean for apps and wallets.",
+    "url": "https://github.com/ethereum/pm/issues/2343",
+    "ref": "eip8151",
+    "start": "2026-12-15T14:00:00Z"
+  },
+  {
+    "id": "event-pqcl10",
+    "order": 8,
+    "when": "15 Dec 2026",
+    "state": "Scheduled",
+    "title": "PQ-CL breakout #10",
+    "text": "The consensus breakout meets at 14:00 UTC. The previous session set this date to choose a registration contract design.",
+    "url": "https://github.com/ethereum/pm/issues/2344",
+    "ref": "pqcl9",
+    "start": "2026-12-15T14:00:00Z"
+  },
+  {
+    "id": "event-acde251",
+    "order": 9,
+    "when": "17 Dec 2026",
+    "state": "Scheduled",
+    "title": "ACDE #251",
+    "text": "All Core Devs Execution (ACDE) meets at 14:00 UTC to settle Hegotá scope.",
+    "url": "https://github.com/ethereum/pm/issues/2336",
+    "ref": "acde250",
+    "start": "2026-12-17T14:00:00Z"
   }
 ]

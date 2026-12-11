@@ -86,7 +86,7 @@ export const AFFECTS: Record<string, { id: string; label: string }[]> = {
 export const PLANNING = [
   'Fork placement (Hegotá, Izar, J*) follows the EF Protocol strawmap and is provisional. The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2), and the final Hegotá scope is due at ACDE #251 on 17 December. Ethlabs\' pqai27 sets a broader ambition: an Ethereum that is post-quantum, and plausibly post-AI, in 2027.',
 ];
-export const STATUS_CHECKED = '10 Dec 2026';
+export const STATUS_CHECKED = '11 Dec 2026';
 
 /** The fork path of the one change that has none. */
 export const NO_FORK = 'Continuous, not tied to any fork';
@@ -95,11 +95,8 @@ export const NO_FORK = 'Continuous, not tied to any fork';
 export const SIZES = [
   { name: 'ECDSA', detail: 'secp256k1: r, s and v, as in transactions today', bytes: 65, source: 'Ethereum transactions' },
   { name: 'BLS', detail: 'BLS12-381, a compressed G2 point', bytes: 96, source: 'the consensus specifications' },
-  // leanXMSS: the proof-of-possession signature in EIP-8483 (Bytes1894). TODO(verify): that the
-  // attestation signature in the consensus specs uses the same parameter set and size.
-  { name: 'leanXMSS', detail: 'Hash-based, stateful', bytes: 1894, source: 'the EIP-8483 draft' },
-  // leanSPHINCS: the published parameters in github.com/ethereum/lean-sphincs (December 2026).
-  { name: 'leanSPHINCS', detail: 'Stateless, after SPHINCS+ (FIPS 205)', bytes: 5646, source: 'the leanSPHINCS repository' },
+  { name: 'leanXMSS', detail: '144-bit single-tree set, also the EIP-8483 proof of possession. ACDC #193 reported about 1.8 KiB, down from 2.2 KiB. Final attestation parameters are open', bytes: 1894, source: 'the leanVM bindings-v0.23.0-beta.3 prerelease, the EIP-8483 draft and ACDC #193 (01:08:38)' },
+  { name: 'leanSPHINCS', detail: 'Stateless set specified in the 11 December Frames draft. The leanSPHINCS project reports 143-bit single-user security. The scheme is under audit', bytes: 5646, source: 'the leanSPHINCS repository and the EIP-8141 draft' },
 ] as const;
 /** A size with its thousands separator, and against ECDSA's ("37×"; one decimal below ten). */
 export const bytes = (n: number) => n.toLocaleString('en-US');

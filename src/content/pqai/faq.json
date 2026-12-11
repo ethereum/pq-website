@@ -26,9 +26,11 @@
     "id": "target-date",
     "order": 3,
     "question": "Is there a target date?",
-    "answer": "The target is H1 2027. At Devcon, Justin Drake put forward December 2028, and the new target is earlier. PQAI #0, on the EF blog, reports the Devcon target.\n\nEarlier, the EF Protocol priorities of 7 September 2026 set December 2029 for quantum resistance across execution, consensus and data. No fork on the roadmap has a date.",
+    "answer": "The target is H1 2027, the date Ethlabs gave on 8 December. The Ethereum Foundation favors Hegotá on Mainnet in Q1 2027. PQAI #0 reports that Justin Drake proposed December 2028 at Devcon.\n\nEarlier, the EF Protocol priorities of 7 September 2026 set December 2029 for quantum resistance across execution, consensus and data. No fork on the roadmap has a date.",
     "refs": [
+      "ethlabs-futureproof",
       "pqai0",
+      "pqai2",
       "priorities"
     ]
   },
@@ -36,7 +38,7 @@
     "id": "hegota",
     "order": 4,
     "question": "What has actually been decided for Hegotá?",
-    "answer": "As of 10 December 2026, Frame transactions are scheduled for Hegotá. Fork-choice enforced inclusion lists (FOCIL) are out: their champions withdrew them as the headliner on 3 December, and the consensus call on 10 December removed them from Hegotá. Final scope is due on 17 December.\n\nValidator post-quantum (PQ) key registration, Ethereum Improvement Proposal (EIP) 8483, was scheduled on 10 December. It lets validators and builders register a 36-byte leanXMSS public key ahead of time, accepted only with a proof of possession; validator registrations also carry 32 bytes intended for future RANDAO contributions. It is for validators and builders, not user wallets. The consensus design is still open.\n\nThe Hegotá meta-EIP lags the call records and still lists FOCIL as scheduled."
+    "answer": "As of 11 December 2026, Frame transactions are scheduled for Hegotá. Fork-choice enforced inclusion lists (FOCIL) are out: their champions withdrew them as the headliner on 3 December, and the consensus call on 10 December removed them from Hegotá. Final scope is due on 17 December.\n\nValidator post-quantum (PQ) key registration, Ethereum Improvement Proposal (EIP) 8483, was scheduled on 10 December. It lets validators and builders register a 36-byte leanXMSS public key ahead of time with a proof of possession. Validator registrations also carry 36 bytes reserved for a future randomness function. The consensus design is still open.\n\nThe 11 December Hegotá meta-EIP records these scope changes."
   },
   {
     "id": "account-safe",

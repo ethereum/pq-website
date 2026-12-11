@@ -51,7 +51,7 @@
     "when": "23 Nov 2026",
     "state": "Done",
     "claim": "target",
-    "text": "PQAI #0: at Devcon, Justin Drake put forward December 2028 as a target. The target is now H1 2027.",
+    "text": "PQAI #0 reports the December 2028 target put forward at Devcon.",
     "ref": "pqai0"
   },
   {
@@ -106,15 +106,25 @@
     "state": "Done",
     "claim": "decision",
     "text": "All Core Devs Consensus (ACDC) #193 removes fork-choice enforced inclusion lists (FOCIL) from Hegotá, and schedules validator key registration (EIP-8483) and EIP-8365.",
-    "ref": "eip7805"
+    "ref": "acdc193"
+  },
+  {
+    "id": "date-pqcl10",
+    "order": 11,
+    "when": "15 Dec 2026",
+    "state": "Scheduled",
+    "claim": "checkpoint",
+    "text": "Post-quantum consensus breakout #10. The previous session set this date to choose a key registration contract design.",
+    "ref": "pqcl9",
+    "start": "2026-12-15T14:00:00Z"
   },
   {
     "id": "date-16",
-    "order": 11,
+    "order": 12,
     "when": "17 Dec 2026",
     "state": "Scheduled",
     "claim": "checkpoint",
-    "text": "All Core Devs Execution (ACDE) #251, 14:00 UTC, where Hegotá's final scope is due to be decided.",
+    "text": "All Core Devs Execution (ACDE) #251, 14:00 UTC. The call is due to settle Hegotá scope.",
     "ref": "acde250",
     "start": "2026-12-17T14:00:00Z"
   },
@@ -126,7 +136,7 @@
     "claim": "target",
     "text": "The new target, earlier than the December 2028 put forward at Devcon.",
     "key": "Target",
-    "ref": "pqai0",
+    "ref": "ethlabs-futureproof",
     "hero": {
       "date": "2027-06-30",
       "when": "H1 2027",

@@ -9,7 +9,7 @@ import { ordered } from './pqai';
 export type Step = { when: string; label: string; tags?: string[] };
 
 /** The latest thing done: where the bar starts. As on the homepage's bar (HomeProgress, RECENT). */
-const DONE: Step = { when: 'Dec 2026', label: 'PQ devnets running on CL and EL', tags: ['pq-devnet-1', 'pq-devnet-2', 'Daisugi'] };
+const DONE: Step = { when: 'Dec 2026', label: 'Post-quantum devnets live on consensus and execution', tags: ['pq-devnet-3', 'Daisugi'] };
 /** The next milestone, and what is expected after it, before the target. As on the homepage's bar (HomeProgress, AHEAD). */
 const NEXT: Step = { when: 'Q1 2027', label: 'Hegotá on Mainnet: opt-in PQ accounts, frame transactions' };
 const AHEAD: Step[] = [{ when: 'Q1/Q2 2027', label: 'Izar on Mainnet: PQ Gasper or PQ Orbit, TBD' }];
