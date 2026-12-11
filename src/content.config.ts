@@ -346,7 +346,7 @@ const why = defineCollection({
   schema: z.object({ order: z.number(), title: z.string(), text: z.string() }),
 });
 
-/** The target block on /plan/: the H1 2027 target and the timeline review. Each
+/** The target block on /plan/: the H1 2027 target. Each
  *  fact carries its source briefs. */
 const target = defineCollection({
   loader: file(`${PQAI}/target.json`),

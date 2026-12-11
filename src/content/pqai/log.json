@@ -46,15 +46,6 @@
     "url": "https://pq.ethereum.org/"
   },
   {
-    "id": "log-05",
-    "order": 5,
-    "what": "Timeline review planned for January",
-    "source": "EF blog, Protocol priorities (7 Sep) and PQAI #0",
-    "checked": "2026-12-09",
-    "state": "confirmed",
-    "url": "https://blog.ethereum.org/2026/09/07/protocol-priorities"
-  },
-  {
     "id": "log-06",
     "order": 6,
     "what": "EIP-8497: pull request closed on 23 Nov, not merged",
