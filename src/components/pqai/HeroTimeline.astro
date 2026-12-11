@@ -145,6 +145,7 @@ const ariaLabel = [
 </style>
 
 <script>
+  import { ui, pageLang } from '../../lib/ui-text';
   // Place labels so none overlap: walk them left to right and give each the first row, in the order
   // natural side, other side, natural side further out, other side further out, whose last label ends
   // before this one starts. Pins stretch from the line to the label.
@@ -198,7 +199,7 @@ const ariaLabel = [
   function today(tl: HTMLElement, list: HTMLElement | null) {
     const now = Date.now();
     const iso = new Date(now).toISOString().slice(0, 10);
-    const text = `Today, ${new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
+    const text = ui('today', { date: new Date(`${iso}T00:00:00Z`).toLocaleDateString(pageLang(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) });
     [tl, list].forEach((root) => root?.querySelectorAll<HTMLElement>('[data-today]').forEach((b) => { b.textContent = text; }));
     const t0 = Date.parse(tl.dataset.t0 ?? '');
     const split = Number(tl.dataset.split);

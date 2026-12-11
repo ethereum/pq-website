@@ -56,6 +56,7 @@ const rows = await updateRows(entries, posts);
 </div>
 
 <script>
+  import { ui } from '../../lib/ui-text';
   // The feed's filters, its order and its pages. The rows are kept in the order they were built in
   // (newest first); what is shown is worked out from the filter, the order and the page each time.
   const feed = document.querySelector<HTMLElement>('[data-feed]');
@@ -105,14 +106,14 @@ const rows = await updateRows(entries, posts);
       nav.replaceChildren();
       nav.hidden = pages < 2;
       if (pages < 2) return;
-      nav.append(button('Prev', page - 1, { disabled: page === 1, name: 'Previous page' }));
+      nav.append(button(ui('prev'), page - 1, { disabled: page === 1, name: ui('previousPage') }));
       const nums = document.createElement('span');
       nums.className = 'uf-nums';
       for (const n of numbers(pages)) {
-        if (n) nums.append(button(String(n), n, { current: n === page, name: `Page ${n}` }));
+        if (n) nums.append(button(String(n), n, { current: n === page, name: ui('page', { n }) }));
         else { const gap = document.createElement('span'); gap.className = 'uf-gap'; gap.setAttribute('aria-hidden', 'true'); gap.textContent = '·'; nums.append(gap); }
       }
-      nav.append(nums, button('Next', page + 1, { disabled: page === pages, name: 'Next page' }));
+      nav.append(nums, button(ui('nextButton'), page + 1, { disabled: page === pages, name: ui('nextPage') }));
     };
 
     cats.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.feedCat!; page = 1; render(); }));

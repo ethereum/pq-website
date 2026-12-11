@@ -1,0 +1,258 @@
+{
+  "_about": "Terms this site needs that ETHGlossary (glossary.ethereum.org) does not have. ETHGlossary wins for every term it has; when it adds one of these, drop the entry here. 'keep': the English form, unchanged, in every language. 'override': this form wins over ETHGlossary's on this site, because ETHGlossary's form misleads here (raise it upstream: if the glossary is wrong, fix it there).",
+  "terms": [
+    {
+      "en": "blob",
+      "zh": "Blob",
+      "es": "blob",
+      "override": true,
+      "note": "zh: ETHGlossary's 斑点 reads as 'spots'; Chinese Ethereum writing uses Blob (blob 数据, Blob 交易)."
+    },
+    {
+      "en": "event",
+      "zh": "活动",
+      "es": "evento",
+      "override": true,
+      "note": "Calendar events (calls, workshops). ETHGlossary's 事件 is the smart-contract sense."
+    },
+    {
+      "en": "claim",
+      "zh": "声明",
+      "es": "afirmación",
+      "override": true,
+      "note": "The kind of statement a brief makes (Live, Proposal, Position...). ETHGlossary's 申领/reclamo is claiming tokens."
+    },
+    {
+      "en": "verifier",
+      "zh": "验证器",
+      "es": "verificador",
+      "override": true,
+      "note": "Code or a contract that checks a proof or signature. Not 验证者 (validator)."
+    },
+    {
+      "en": "index",
+      "zh": "索引",
+      "es": "índice",
+      "override": true,
+      "note": "A position or a search index, never 指数 (the financial sense)."
+    },
+    {
+      "en": "Glamsterdam",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Pectra",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Fusaka",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Hegotá",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Geth",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Nethermind",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Besu",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Erigon",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Reth",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Prysm",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Lighthouse",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Teku",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Nimbus",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Lodestar",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Grandine",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Hoodi",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Sepolia",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "Holesky",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
+      "en": "quantum computer",
+      "zh": "量子计算机",
+      "es": "computadora cuántica"
+    },
+    {
+      "en": "hash-based",
+      "zh": "基于哈希",
+      "es": "basado en hash",
+      "note": "es agrees in gender and number (basadas en hash)."
+    },
+    {
+      "en": "lattice-based",
+      "zh": "基于格",
+      "es": "basado en retículos"
+    },
+    {
+      "en": "frame transaction",
+      "zh": "框架交易",
+      "es": "transacción de marco",
+      "note": "EIP-8141. 'Frames' as a short name for the proposal stays 'Frames'."
+    },
+    {
+      "en": "headliner",
+      "zh": "核心提案",
+      "es": "propuesta principal",
+      "note": "The main proposal chosen for a fork."
+    },
+    {
+      "en": "fork scope",
+      "zh": "分叉范围",
+      "es": "alcance de la bifurcación"
+    },
+    {
+      "en": "breakout call",
+      "zh": "专题会议",
+      "es": "llamada temática"
+    },
+    {
+      "en": "leanXMSS",
+      "keep": true
+    },
+    {
+      "en": "leanSPHINCS",
+      "keep": true
+    },
+    {
+      "en": "leanMultisig",
+      "keep": true
+    },
+    {
+      "en": "leanSpec",
+      "keep": true
+    },
+    {
+      "en": "FN-DSA",
+      "keep": true
+    },
+    {
+      "en": "SLH-DSA",
+      "keep": true
+    },
+    {
+      "en": "Poseidon2",
+      "keep": true
+    },
+    {
+      "en": "PQAI",
+      "keep": true
+    },
+    {
+      "en": "PQAI27",
+      "keep": true
+    },
+    {
+      "en": "PQ Gasper",
+      "keep": true
+    },
+    {
+      "en": "PQ Orbit",
+      "keep": true
+    },
+    {
+      "en": "FOCIL",
+      "keep": true
+    },
+    {
+      "en": "EthLib",
+      "keep": true
+    },
+    {
+      "en": "Forkcast",
+      "keep": true
+    },
+    {
+      "en": "strawmap",
+      "keep": true
+    },
+    {
+      "en": "ACDE",
+      "keep": true
+    },
+    {
+      "en": "ACDC",
+      "keep": true
+    },
+    {
+      "en": "ACDT",
+      "keep": true
+    }
+  ]
+}

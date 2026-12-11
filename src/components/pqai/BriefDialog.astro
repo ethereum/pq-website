@@ -21,6 +21,8 @@ const briefs = Object.fromEntries(
         title: d.title,
         short: d.short,
         kind: d.kind,
+        // Shown in the dialog's "Lane and type" (Discussions: discussion). Copy, so it is translated with the page.
+        kindLabel: d.kind.replace(/s$/, '').toLowerCase(),
         layer: d.layer,
         layerName: L[d.layer].name,
         claim: d.claim,
@@ -40,6 +42,7 @@ const briefs = Object.fromEntries(
         evidence: d.evidence,
         links,
         flag: d.flag ?? '',
+        flagLabel: d.flag ?? '',
         flagLink: d.flagLink ?? null,
         calls: callLinks(d.summary, d.detail, d.update, d.caveat, d.next),
         where: where(r.id),
@@ -64,12 +67,13 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
 
 <script>
   import { CLAIM_MARKS } from '../../lib/glyphs';
+  import { ui, localPath } from '../../lib/ui-text';
 
   type Brief = {
-    id: string; title: string; short: string; kind: string; layerName: string; claim: string; claimLabel: string;
+    id: string; title: string; short: string; kind: string; kindLabel: string; layerName: string; claim: string; claimLabel: string;
     status: string; document: string; dateLabel: string; author: string; detail: string; summary: string;
     caveat: string; update: string; next: string; links: [string, string][]; where: { label: string; href?: string }[]; learn: string;
-    flag: string; flagLink: { label: string; href: string } | null; calls: { label: string; href: string }[];
+    flag: string; flagLabel: string; flagLink: { label: string; href: string } | null; calls: { label: string; href: string }[];
   };
 
   const data = JSON.parse(document.getElementById('pqai-briefs')?.textContent || '{}');
@@ -86,28 +90,28 @@ const payload = { checked: research.checked, checkedLabel: fmtDate(research.chec
     if (!body) return;
     body.innerHTML = `
       <div class="flex items-start justify-between gap-4 mb-6">
-        <span class="flex flex-wrap items-center gap-x-4 gap-y-2"><span class="pq-claim">${mark(r.claim)}${esc(r.claimLabel)}</span>${r.flag ? `<span class="pq-flag" data-flag="${esc(r.flag)}">${esc(r.flag)}</span>` : ''}</span>
-        <button class="pq-btn" type="button" data-close>Close</button>
+        <span class="flex flex-wrap items-center gap-x-4 gap-y-2"><span class="pq-claim">${mark(r.claim)}${esc(r.claimLabel)}</span>${r.flag ? `<span class="pq-flag" data-flag="${esc(r.flag)}">${esc(r.flagLabel)}</span>` : ''}</span>
+        <button class="pq-btn" type="button" data-close>${esc(ui('close'))}</button>
       </div>
  <h2 id="briefTitle" class="font-serif text-h2 mb-6">${esc(r.title)}</h2>
       ${r.flagLink ? `<p class="font-body text-body mb-6"><a class="pq-link" href="${esc(r.flagLink.href)}"><span>${esc(r.flagLink.label)}</span></a></p>` : ''}
       <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-line py-4 mb-6">
- <div><dt class="${label} mb-1">Status, ${esc(data.checkedLabel)}</dt><dd class="font-body text-small">${esc(r.status)}</dd></div>
- <div><dt class="${label} mb-1">Lane and type</dt><dd class="font-body text-small">${esc(r.layerName)}, ${esc(r.kind.replace(/s$/, '').toLowerCase())}${r.document ? `<br><span class="text-text-secondary">Document: ${esc(r.document)}</span>` : ''}</dd></div>
- <div><dt class="${label} mb-1">Dated</dt><dd class="font-body text-small">${esc(r.dateLabel)}</dd></div>
+ <div><dt class="${label} mb-1">${esc(ui('statusAsOf', { date: data.checkedLabel }))}</dt><dd class="font-body text-small">${esc(r.status)}</dd></div>
+ <div><dt class="${label} mb-1">${esc(ui('laneAndType'))}</dt><dd class="font-body text-small">${esc(r.layerName)}, ${esc(r.kindLabel)}${r.document ? `<br><span class="text-text-secondary">${esc(ui('documentLabel', { value: r.document }))}</span>` : ''}</dd></div>
+ <div><dt class="${label} mb-1">${esc(ui('dated'))}</dt><dd class="font-body text-small">${esc(r.dateLabel)}</dd></div>
       </dl>
  <p class="font-body text-body mb-6">${esc(r.detail || r.summary)}</p>
-      ${r.update ? `<div class="border border-line p-4 mb-3"><h3 class="${label} mb-2">Update</h3><p class="font-body text-small">${esc(r.update)}</p></div>` : ''}
- ${r.caveat ? `<div class="border border-line p-4 mb-3"><h3 class="${label} mb-2">Caveat</h3><p class="font-body text-small">${esc(r.caveat)}</p></div>` : ''}
- <div class="border border-line p-4 mb-6"><h3 class="${label} mb-2">What would move it forward</h3><p class="font-body text-small">${esc(r.next)}</p></div>
+      ${r.update ? `<div class="border border-line p-4 mb-3"><h3 class="${label} mb-2">${esc(ui('update'))}</h3><p class="font-body text-small">${esc(r.update)}</p></div>` : ''}
+ ${r.caveat ? `<div class="border border-line p-4 mb-3"><h3 class="${label} mb-2">${esc(ui('caveat'))}</h3><p class="font-body text-small">${esc(r.caveat)}</p></div>` : ''}
+ <div class="border border-line p-4 mb-6"><h3 class="${label} mb-2">${esc(ui('moveForward'))}</h3><p class="font-body text-small">${esc(r.next)}</p></div>
       <div class="bd-by mb-4">
-        ${r.author ? `<p class="${label} normal-case tracking-[0.05em]">By ${esc(r.author)}</p>` : ''}
+        ${r.author ? `<p class="${label} normal-case tracking-[0.05em]">${esc(ui('byAuthor', { author: r.author }))}</p>` : ''}
         <div class="bd-links flex flex-wrap gap-x-6">${r.links.map(([t, u]) => `<a class="pq-link" href="${esc(u)}" target="_blank" rel="noopener"><span>${esc(t)}</span></a>`).join('')}</div>
       </div>
-      ${r.calls.length ? `<h3 class="${label} mb-2">Calls on Forkcast</h3><ul class="list-none font-body text-small mb-4">${r.calls.map((c) => `<li><a class="pq-link" href="${esc(c.href)}" target="_blank" rel="noopener"><span>${esc(c.label)}</span></a></li>`).join('')}</ul>` : ''}
-      ${r.learn ? `<p class="mb-4"><a class="pq-btn" href="${esc(r.learn)}">How it works &rarr;</a></p>` : ''}
-      ${r.where.length ? `<h3 class="${label} mb-2">Appears in</h3><ul class="bd-where list-none font-body text-small text-text-secondary">${r.where.map((w) => `<li>${w.href ? `<a class="pq-link" href="${esc(w.href)}" data-where><span>${esc(w.label)}</span></a>` : esc(w.label)}</li>`).join('')}</ul>` : ''}
-      <div class="flex justify-end mt-6"><a class="pq-btn" href="/briefs/${esc(r.id)}/" data-where>See full page</a></div>`;
+      ${r.calls.length ? `<h3 class="${label} mb-2">${esc(ui('forkcastCalls'))}</h3><ul class="list-none font-body text-small mb-4">${r.calls.map((c) => `<li><a class="pq-link" href="${esc(c.href)}" target="_blank" rel="noopener"><span>${esc(c.label)}</span></a></li>`).join('')}</ul>` : ''}
+      ${r.learn ? `<p class="mb-4"><a class="pq-btn" href="${esc(r.learn)}">${esc(ui('howItWorks'))} &rarr;</a></p>` : ''}
+      ${r.where.length ? `<h3 class="${label} mb-2">${esc(ui('appearsIn'))}</h3><ul class="bd-where list-none font-body text-small text-text-secondary">${r.where.map((w) => `<li>${w.href ? `<a class="pq-link" href="${esc(w.href)}" data-where><span>${esc(w.label)}</span></a>` : esc(w.label)}</li>`).join('')}</ul>` : ''}
+      <div class="flex justify-end mt-6"><a class="pq-btn" href="${esc(localPath(`/briefs/${r.id}/`))}" data-where>${esc(ui('fullPage'))}</a></div>`;
   }
 
   function openBrief(id: string, updateHash = true) {

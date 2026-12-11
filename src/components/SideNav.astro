@@ -20,7 +20,7 @@ const { sections } = Astro.props;
 <nav class="side-rail" aria-label="On this page" data-rail>
   <ul class="side-rail-list" role="list">
     {sections.map((s, i) => (
-      <li><a href={`#${s.id}`} class="side-line" data-section={s.id} data-label={s.label} aria-current={i === 0 ? 'true' : undefined}><span class="sr-only">{s.label}</span></a></li>
+      <li><a href={`#${s.id}`} class="side-line" data-section={s.id} data-t-label={s.label} aria-current={i === 0 ? 'true' : undefined}><span class="sr-only">{s.label}</span></a></li>
     ))}
   </ul>
   <div class="side-rail-label" aria-hidden="true"><span class="side-indicator-text">{sections[0]?.label}</span></div>
@@ -67,7 +67,7 @@ const { sections } = Astro.props;
     const sections = links.map((a) => document.getElementById(a.dataset.section!)).filter((s): s is HTMLElement => !!s);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     let current = links[0]?.dataset.section ?? '';
-    let shown = links[0]?.dataset.label ?? '';
+    let shown = links[0]?.dataset.tLabel ?? '';
 
     // The label: the current section's name, or the name of the line under the pointer or focus.
     let swap = 0;
@@ -89,15 +89,15 @@ const { sections } = Astro.props;
       current = id;
       links.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
       centre(i);
-      if (!rail.matches(':hover, :focus-within')) showLabel(links[i].dataset.label!);
+      if (!rail.matches(':hover, :focus-within')) showLabel(links[i].dataset.tLabel!);
     };
     centre(0);
 
     links.forEach((a) => {
-      a.addEventListener('pointerenter', () => showLabel(a.dataset.label!));
-      a.addEventListener('focus', () => showLabel(a.dataset.label!));
+      a.addEventListener('pointerenter', () => showLabel(a.dataset.tLabel!));
+      a.addEventListener('focus', () => showLabel(a.dataset.tLabel!));
     });
-    const back = () => showLabel(links.find((a) => a.dataset.section === current)?.dataset.label ?? '');
+    const back = () => showLabel(links.find((a) => a.dataset.section === current)?.dataset.tLabel ?? '');
     rail.addEventListener('pointerleave', back);
     rail.addEventListener('focusout', (e) => { if (!rail.contains(e.relatedTarget as Node)) back(); });
 

@@ -10,7 +10,9 @@
     "check": "astro check",
     "lint": "astro check",
     "lint:copy": "node scripts/lint-copy.mjs",
-    "test:edge": "node --test netlify/lib/negotiate.test.ts netlify/lib/matomo-ai.test.ts netlify/lib/subscribe.test.ts"
+    "test:edge": "node --test netlify/lib/negotiate.test.ts netlify/lib/matomo-ai.test.ts netlify/lib/subscribe.test.ts",
+    "i18n": "node scripts/i18n/cli.mjs",
+    "test:i18n": "node --test scripts/i18n/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "parse5": "^7.3.0",
     "typescript": "^5.9.3"
   }
 }
