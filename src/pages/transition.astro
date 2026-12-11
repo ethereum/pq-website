@@ -48,7 +48,7 @@ const changes = (await ordered('locks')).map((l) => {
   };
 });
 // The forks the paths run through, in order.
-const FORKS = ['H*', 'I*', 'J*'];
+const FORKS = ['H*', 'Izar', 'J*'];
 // One name per layer, used in the four changes, the cards and "Where the work stands".
 const NAMES: Record<string, string> = { ecdsa: 'Execution Layer', bls: 'Consensus Layer', kzg: 'Data Layer', code: 'All Layers' };
 const LANE_NAMES = Object.fromEntries(changes.map((x) => [x.laneLink.href.slice('#lane-'.length), NAMES[x.id]]));
