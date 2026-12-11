@@ -14,7 +14,7 @@ const ON = "Once a large quantum computer exists, an attacker could use a reveal
   <div class="exp-grid">
     <div class="exp-fig"><IsoFigure name="exposure" /></div>
     <div class="exp-text">
- <p class="exp-say font-body text-body" aria-live="polite" data-off={OFF} data-on={ON}>{OFF}</p>
+ <p class="exp-say font-body text-body" aria-live="polite" data-t-off={OFF} data-t-on={ON}>{OFF}</p>
  {href && <a href={href} class="font-mono text-mono-label uppercase underline underline-offset-4">What to do now &rarr;</a>}
     </div>
   </div>
@@ -45,7 +45,7 @@ const ON = "Once a large quantum computer exists, an attacker could use a reveal
     sw.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') byUser = true; });
     sw.addEventListener('click', () => (byUser = true), { capture: true });
     const sync = () => {
-      const text = sw.getAttribute('aria-checked') === 'true' ? say.dataset.on! : say.dataset.off!;
+      const text = sw.getAttribute('aria-checked') === 'true' ? say.dataset.tOn! : say.dataset.tOff!;
       if (say.textContent === text) { byUser = false; return; }
       say.setAttribute('aria-live', byUser ? 'polite' : 'off');
       say.textContent = text;

@@ -153,6 +153,7 @@ const forYou = activeNav === FOR_YOU.id;
 </style>
 
 <script>
+  import { ui } from '../lib/ui-text';
   import { watchLine, onLand, inverseBands } from '../lib/onpage';
   // Whether the page has been scrolled at all (html.is-scrolled): the header is clear until it has.
   const markScrolled = () => document.documentElement.classList.toggle('is-scrolled', window.scrollY > 8);
@@ -206,7 +207,7 @@ const forYou = activeNav === FOR_YOU.id;
       sheetTimer = window.setTimeout(() => { sheet.hidden = true; sheet.removeAttribute('data-state'); surface(); }, instant ? 0 : SHEET_OUT_MS);
     }
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    toggle.setAttribute('aria-label', ui(open ? 'closeMenu' : 'menu'));
     document.documentElement.classList.toggle('nav-locked', open);
     behind.forEach((el) => el?.toggleAttribute('inert', open));
     if (open) sheet.scrollTop = 0;

@@ -54,8 +54,8 @@ export async function fetchUpcoming(now = Date.now()): Promise<UpcomingCall[]> {
 }
 
 /** "2026-12-10T14:00:00.000Z" -> "10 Dec 2026, 14:00 UTC" */
-export function callWhen(start: string) {
+export function callWhen(start: string, lang = 'en-GB') {
   const d = new Date(start);
-  const day = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const day = d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   return `${day}, ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`;
 }

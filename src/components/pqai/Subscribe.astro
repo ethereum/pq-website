@@ -25,7 +25,7 @@ const done = NEWSLETTER_DOUBLE_OPTIN
   : "You're in. Weekly updates are on their way.";
 ---
 {NEWSLETTER_ENABLED && (
-  <form class:list={['nl', banner && 'nl-banner', cls]} method="post" action="/api/subscribe" data-nl data-nl-done={done}>
+  <form class:list={['nl', banner && 'nl-banner', cls]} method="post" action="/api/subscribe" data-nl data-t-nl-done={done}>
     {banner
       ? <><h2 id={`nl-${id}-h`} class="nl-head font-serif text-h2">Get the latest every week</h2><p class="nl-sub font-body text-body">Read what's changed and where the plan stands.</p></>
       : <p class="nl-lede font-body text-small">Get the latest every week</p>}
@@ -40,6 +40,7 @@ const done = NEWSLETTER_DOUBLE_OPTIN
 )}
 
 <script>
+  import { ui } from '../../lib/ui-text';
   // The proof of work (see netlify/lib/subscribe.ts): find n so that SHA-256(salt + n) is the
   // challenge. Fetched and started the first time the reader focuses the form, so it is usually done
   // by the time they press Subscribe. A challenge lasts 10 minutes; an older one is replaced.
@@ -104,12 +105,12 @@ const done = NEWSLETTER_DOUBLE_OPTIN
         const reply = (await res.json()) as { ok: boolean; message: string };
         work = null; // a challenge is used once
         if (reply.ok) {
-          show(form.dataset.nlDone ?? '', true);
+          show(form.dataset.tNlDone ?? '', true);
           celebrate();
           form.reset();
         } else show(reply.message, false);
       } catch {
-        show("Sign-up isn't working right now. Try again later.", false);
+        show(ui('subscribeError'), false);
       } finally {
         button.disabled = false;
       }

@@ -24,7 +24,7 @@ if (process.env.PQAI_FEED !== 'off') {
   {!bare && <h3 id="h-coming-up" class="cu-title font-serif">{label}</h3>}
   <ol class="cu-list list-none">
     {calls.slice(0, SHOWN).map((c) => (
-      <li><a class="cu-item no-underline" href={c.href} target="_blank" rel="noopener"><span class="cu-name"><span class="link-draw">{c.name}</span><span class="cu-go" aria-hidden="true"></span></span><span class="cu-when">{callWhen(c.start)}</span></a></li>
+      <li><a class="cu-item no-underline" href={c.href} target="_blank" rel="noopener"><span class="cu-name"><span class="link-draw" translate="no">{c.name}</span><span class="cu-go" aria-hidden="true"></span></span><span class="cu-when">{callWhen(c.start)}</span></a></li>
     ))}
   </ol>
   {!bare && <p class="cu-more"><a href="https://forkcast.org/calls/" target="_blank" rel="noopener" class="pq-link"><span>See all calls on Forkcast</span></a></p>}
@@ -60,6 +60,7 @@ if (process.env.PQAI_FEED !== 'off') {
 
 <script>
   import { fetchUpcoming, stillToCome, callWhen, type UpcomingCall } from '../../lib/upcoming-calls';
+  import { pageLang } from '../../lib/ui-text';
 
   const box = document.querySelector<HTMLElement>('[data-coming-up]');
   const list = box?.querySelector('.cu-list');
@@ -73,7 +74,7 @@ if (process.env.PQAI_FEED !== 'off') {
         a.href = c.href; a.target = '_blank'; a.rel = 'noopener';
         const name = el('span', 'cu-name'), arrow = el('span', 'cu-go'); arrow.setAttribute('aria-hidden', 'true');
         name.append(el('span', 'link-draw', c.name), arrow);
-        a.append(name, el('span', 'cu-when', callWhen(c.start)));
+        a.append(name, el('span', 'cu-when', callWhen(c.start, pageLang())));
         const li = document.createElement('li'); li.append(a); return li;
       }));
       box.hidden = next.length === 0;

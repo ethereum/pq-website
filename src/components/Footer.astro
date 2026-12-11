@@ -36,6 +36,9 @@ import { icon } from '../lib/icons';
   <!-- The last line: when the site was last updated. -->
   <div class="font-mono text-mono-label uppercase text-text-secondary mt-6">
     <p class="whitespace-nowrap">Last updated: {LAST_UPDATED_DISPLAY}</p>
+    <!-- The languages of this page. Filled in after the build by integrations/i18n.mjs, and left hidden
+         while translations are not published. -->
+    <nav class="foot-langs mt-3" aria-label="Languages" data-i18n-langs hidden></nav>
   </div>
 </div>
 </footer>
@@ -88,6 +91,11 @@ import { icon } from '../lib/icons';
   .foot-ic { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -10px; color: var(--text); }
   @media (hover: hover) and (pointer: fine) { .foot-ic:hover { color: var(--accent); } }
   .foot-cols { display: grid; gap: 24px 32px; }
+  /* The languages of the page, in a row; the current one plain, the others links. */
+  .foot-langs { display: flex; flex-wrap: wrap; gap: 4px 20px; text-transform: none; letter-spacing: 0; }
+  .foot-langs :global(a) { color: var(--text-secondary); text-decoration: none; }
+  .foot-langs :global(a:hover) { color: var(--text); text-decoration: underline; }
+  .foot-langs :global(a[aria-current]) { color: var(--text); pointer-events: none; }
   @media (min-width: 640px) { .foot-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (min-width: 1024px) {
     .foot-top { grid-template-columns: minmax(0, 1fr) auto; gap: 64px; align-items: start; }

@@ -128,11 +128,17 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
 </style>
 
 <script>
+  import { ui, pageLang } from '../../lib/ui-text';
   const root = document.querySelector<HTMLElement>('.pq-index');
   if (root) {
     const PAGE = 12;
     const list = document.getElementById('briefList')!;
     const rows = [...list.querySelectorAll<HTMLLIElement>('.brief-row')];
+    // Search the English index and the row's own words (translated on a translated page); sort by the
+    // title as shown, in the page's language.
+    const hay = new Map(rows.map((r) => [r, `${r.dataset.search ?? ''} ${r.textContent ?? ''}`.toLowerCase()]));
+    const title = (r: HTMLElement) => r.querySelector('[data-brief]')?.textContent?.trim() ?? r.dataset.title ?? '';
+    const lang = pageLang();
     const empty = document.getElementById('briefEmpty')!;
     const more = document.getElementById('briefMore')!;
     const count = document.getElementById('briefCount')!;
@@ -149,10 +155,10 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
         return (state.kind === 'All' || d.kind === state.kind)
           && (state.layer === 'all' || d.layer === state.layer)
           && (state.claim === 'all' || d.claim === state.claim)
-          && terms.every((t) => d.search!.includes(t));
+          && terms.every((t) => hay.get(r)!.includes(t));
       });
       const cmp: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
-        az: (a, b) => a.dataset.title!.localeCompare(b.dataset.title!),
+        az: (a, b) => title(a).localeCompare(title(b), lang),
         real: (a, b) => Number(a.dataset.real) - Number(b.dataset.real) || b.dataset.date!.localeCompare(a.dataset.date!),
         new: (a, b) => b.dataset.date!.localeCompare(a.dataset.date!) || a.dataset.title!.localeCompare(b.dataset.title!),
       };
@@ -161,12 +167,12 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
       rows.forEach((r) => (r.hidden = !shown.has(r)));
       match.forEach((r) => list.insertBefore(r, empty));
       count.textContent = match.length
-        ? `Showing ${shown.size} of ${match.length}${match.length < rows.length ? ` (from ${rows.length})` : ''}`
-        : 'No briefs match';
+        ? ui(match.length < rows.length ? 'showingFrom' : 'showing', { shown: shown.size, total: match.length, all: rows.length })
+        : ui('noBriefs');
       empty.hidden = match.length > 0;
-      empty.textContent = 'No briefs match these filters. Clear the search or choose All.';
+      empty.textContent = ui('noBriefsHelp');
       more.hidden = match.length <= state.limit;
-      more.textContent = `Show ${Math.min(PAGE, match.length - state.limit)} more`;
+      more.textContent = ui('showMore', { n: Math.min(PAGE, match.length - state.limit) });
       showFilters();
     }
 
@@ -198,19 +204,19 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
     const label = (sel: string) => document.querySelector<HTMLElement>(sel)?.textContent?.trim() ?? '';
     function showFilters() {
       const on: { key: 'kind' | 'layer' | 'claim'; text: string }[] = [];
-      if (state.kind !== NONE.kind) on.push({ key: 'kind', text: `Type: ${state.kind}` });
-      if (state.layer !== NONE.layer) on.push({ key: 'layer', text: `Lane: ${label(`#fLayer [data-layer="${state.layer}"]`)}` });
-      if (state.claim !== 'all') on.push({ key: 'claim', text: `Claim: ${fClaim.selectedOptions[0]?.textContent ?? ''}` });
+      if (state.kind !== NONE.kind) on.push({ key: 'kind', text: ui('filterType', { value: label(`#fKind [data-kind="${state.kind}"]`) || state.kind }) });
+      if (state.layer !== NONE.layer) on.push({ key: 'layer', text: ui('filterLane', { value: label(`#fLayer [data-layer="${state.layer}"]`) }) });
+      if (state.claim !== 'all') on.push({ key: 'claim', text: ui('filterClaim', { value: fClaim.selectedOptions[0]?.textContent ?? '' }) });
       filterCount.hidden = on.length === 0;
       filterCount.textContent = String(on.length);
-      filterBtn.setAttribute('aria-label', on.length ? `Filters, ${on.length} set` : 'Filters');
+      filterBtn.setAttribute('aria-label', on.length ? ui('filtersSet', { n: on.length }) : ui('filters'));
       filterActive.hidden = on.length === 0;
       filterActive.replaceChildren(...on.map(({ key, text }) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'pq-btn quiet';
         b.dataset.unset = key;
-        b.setAttribute('aria-label', `Remove filter: ${text}`);
+        b.setAttribute('aria-label', ui('removeFilter', { filter: text }));
         b.textContent = `${text} \u00d7`;
         return b;
       }));

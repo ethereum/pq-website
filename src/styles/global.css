@@ -604,3 +604,11 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 #main-content:has(> [data-page='plain']) { --sp-section: clamp(64px, 7vw, 96px); }
 @media (max-width: 639px) { #main-content:has(> [data-page='plain']) { --sp-head: 40px; --fs-body: 16px; } }
 #main-content:has(> [data-page='plain']) + hr { display: none; }
+
+/* Translated pages (docs/i18n.md). Chinese: the Latin faces have no Han glyphs, so name the system
+   Chinese faces after them (the Latin still shows in Figtree and JetBrains Mono). Han characters need
+   no tracking and have no case, and read better a little looser. */
+:lang(zh) { --ls-mono-label: 0.04em; }
+:lang(zh) body, :lang(zh) .font-body, :lang(zh) .font-serif { font-family: 'Figtree', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', system-ui, sans-serif; }
+:lang(zh) .font-mono, :lang(zh) .pq-label, :lang(zh) .pq-btn, :lang(zh) .pq-claim, :lang(zh) .pq-flag, :lang(zh) .pq-chip { font-family: 'JetBrains Mono', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', monospace; }
+:lang(zh) p, :lang(zh) li, :lang(zh) dd { line-height: 1.75; }

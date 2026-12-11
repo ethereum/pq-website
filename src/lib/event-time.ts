@@ -56,7 +56,8 @@ export function nextIndex(items: Timed[], now: number): number {
 /** Data attributes for the browser to recompute the state (see event-time-client.ts). */
 export const timeAttrs = (item: Timed, base: string) => ({
   'data-when-start': item.start,
-  'data-when-base': base,
+  // data-t-*: copy, translated with the page (src/lib/ui-text.ts).
+  'data-t-when-base': base,
   'data-when-outcome': item.outcome?.url,
-  'data-when-outcome-label': item.outcome?.label,
+  'data-t-when-outcome-label': item.outcome?.label,
 });
