@@ -29,12 +29,13 @@ export const PATH_ROWS: { id: PathRowId; label: string }[] = [
 ];
 
 /** What kind of step a box is: shown as a badge and in the box's outline. */
-export type PathKind = 'devnet' | 'scoped' | 'opt-in' | 'cutover' | 'research' | 'ongoing' | 'north-star' | 'contingency';
+export type PathKind = 'devnet' | 'scoped' | 'opt-in' | 'cutover' | 'unpinned' | 'research' | 'ongoing' | 'north-star' | 'contingency';
 export const PATH_KINDS: Record<PathKind, { label: string; legend?: string }> = {
   devnet: { label: 'On devnets', legend: 'On devnets' },
   scoped: { label: 'Scoped', legend: 'Scoped for Hegotá' },
   'opt-in': { label: 'Opt-in', legend: 'Opt-in or additive' },
   cutover: { label: 'Cutover', legend: 'Protocol cutover, in research' },
+  unpinned: { label: 'Fork not chosen', legend: 'Timing set, fork not chosen' },
   research: { label: 'Offchain R&D', legend: 'Offchain research' },
   ongoing: { label: 'Ongoing' },
   'north-star': { label: 'North star' },
@@ -58,8 +59,10 @@ export type PathNode = {
   only?: PathScenario;
   col: PathColumnId;
   row: PathRowId;
-  /** For a track across columns: the last column it reaches. */
+  /** For a track across columns, or a step not tied to one fork (`unpinned`): the last column it reaches. */
   until?: PathColumnId;
+  /** When it is due, where that is not a fork's date (shown in its details). */
+  when?: string;
   /** For the north star: the last row it reaches. */
   down?: PathRowId;
   kind: PathKind;
@@ -92,7 +95,7 @@ export const PATH_NODES: PathNode[] = [
 
   // Izar (I*): the rest of the strawmap's PQ line; timing is a rough estimate.
   { id: 'xmss-att', only: 'gasper', col: 'i', row: 'cl', kind: 'cutover', marks: ['EIP'], title: 'PQ Gasper attestations', sub: 'EIP-8530 · aggregated by leanVM', long: 'PQ Gasper: leanXMSS attestations aggregated by leanVM', text: 'Validators attest with hash-based leanXMSS signatures, and leanVM proofs aggregate them in place of BLS aggregation, so every validator keeps attesting each epoch. Today\'s consensus protocol, Gasper, stays. Validators that have not registered a leanXMSS key through EIP-8483 are exited at the fork. This path depends on leanVM being ready. Consensus signatures protect the chain\'s finality and liveness; users\' funds are secured by their accounts on the execution layer.', from: ['xmss-reg', 'leanvm'], see: [{ href: '/briefs/eip8530/', label: 'PQ Gasper (EIP-8530)' }] },
-  { id: 'orbit-att', only: 'orbit', col: 'i', row: 'cl', kind: 'cutover', title: 'PQ Orbit attestations', sub: 'no leanVM · ~8K attesters an epoch', long: 'PQ Orbit: leanXMSS attestations, not aggregated', text: 'Validators attest with hash-based leanXMSS signatures that are not aggregated, so this path does not need leanVM. To keep the signatures to a size the network can carry, each epoch has a fixed number of attester seats: the 7K validators with the largest balances and 1K sampled at random (numbers not final). Proposers are still drawn from all validators. Economic security is lower until stake consolidates. It has no EIP yet. Consensus signatures protect the chain\'s finality and liveness; users\' funds are secured by their accounts on the execution layer.', from: ['xmss-reg'], see: [{ href: '/briefs/pq-orbit/', label: 'PQ Orbit' }] },
+  { id: 'orbit-att', only: 'orbit', col: 'h', until: 'i', row: 'cl', kind: 'unpinned', title: 'PQ Orbit attestations', sub: 'no leanVM · target Q1 2027', when: 'Target Q1 2027 · Hegotá or Izar, not chosen yet', long: 'PQ Orbit: leanXMSS attestations, not aggregated', text: 'Validators attest with hash-based leanXMSS signatures that are not aggregated, so this path does not need leanVM. To keep the signatures to a size the network can carry, each epoch has a fixed number of attester seats: the 7K validators with the largest balances and 1K sampled at random (numbers not final). Proposers are still drawn from all validators. Economic security is lower until stake consolidates. It has no EIP yet. Because it does not wait on leanVM, Ethlabs targets Mainnet in Q1 2027: it could ship in Hegotá or in Izar, and no fork has been chosen. Consensus signatures protect the chain\'s finality and liveness; users\' funds are secured by their accounts on the execution layer.', from: ['xmss-reg'], see: [{ href: '/briefs/pq-orbit/', label: 'PQ Orbit' }] },
   { id: 'leanda', col: 'i', row: 'dl', kind: 'cutover', marks: ['EIP'], title: 'leanDA sampling', sub: 'post-quantum blobs', text: 'Data availability sampling with hash-based commitments, replacing the elliptic-curve (KZG) commitments used for blobs today. It depends on leanVM proofs.', from: ['leanvm'] },
   { id: 'sphincs-agg', col: 'i', row: 'el', kind: 'cutover', marks: ['EIP', 'Headliner'], title: 'leanSPHINCS aggregation', text: 'Many hash-based transaction signatures proven together in one leanVM proof, so large post-quantum signatures do not crowd out the block. This prepares the way to retire ECDSA.', from: ['leanvm', 'sphincs-frame'] },
 
