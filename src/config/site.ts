@@ -36,6 +36,7 @@ export const FAQ_PAGE: NavItem = { id: 'faq', label: 'FAQ', desc: 'Answers on qu
 const NAV_MORE: NavItem[] = [
   FAQ_PAGE,
   { id: 'glossary', label: 'Glossary', desc: 'The terms behind the transition, in plain sentences', href: '/glossary/', icon: 'book' },
+  { id: 'sources', label: 'Sources', desc: 'Where the updates come from, and when each source was last checked', href: '/library/#sources', icon: 'list' },
   ...(EXPLAINERS_ENABLED ? [{ id: 'learn', label: 'Explainers', desc: 'How each piece works, with interactive figures', href: '/learn/', icon: 'cube' as const }] : []),
   { id: 'strawmap', label: 'EF Protocol Roadmap', desc: 'The full Ethereum roadmap at strawmap.org', href: 'https://strawmap.org', external: true, icon: 'map' },
 ];
