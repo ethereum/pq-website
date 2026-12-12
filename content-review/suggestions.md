@@ -46,7 +46,7 @@ current text, the suggested text and the reason.
 
 - **Current:** “No single fixed date. The target is H1 2027.”
 - **Suggested:** “No single fixed date. Ethlabs gave H1 2027 as its target on 8 December.”
-- **Reason:** H1 2027 comes from [Ethlabs' 8 December statement on X](https://x.com/ethlabs_org/status/2130347698826125795) (“We believe Ethereum will be PQAI by H1 2027”). PQAI #0 reports the earlier Devcon proposal and a January timeline review. PQAI #2 gives the EF's Q1 preference for Hegotá.
+- **Reason:** H1 2027 comes from [Ethlabs' 8 December statement on X](https://x.com/ethlabs_org/status/2130347698826125795) (“We believe Ethereum will be PQAI by H1 2027”). PQAI #0 reports the earlier Devcon proposal. PQAI #2 gives the EF's Q1 preference for Hegotá.
 
 ## /learn/leanvm/, signature size and verification cost
 

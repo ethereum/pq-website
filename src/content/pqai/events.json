@@ -77,8 +77,19 @@
     "forkcast": "https://forkcast.org/calls/pqcl/009/"
   },
   {
-    "id": "event-pqai-app-wallet",
+    "id": "event-acdt107",
     "order": 7,
+    "when": "14 Dec 2026",
+    "state": "Scheduled",
+    "title": "ACDT #107",
+    "text": "All Core Devs Testing (ACDT) meets at 14:00 UTC. The agenda includes the status of the joint Hegotá devnet.",
+    "url": "https://github.com/ethereum/pm/issues/2342",
+    "ref": "pqel1",
+    "start": "2026-12-14T14:00:00Z"
+  },
+  {
+    "id": "event-pqai-app-wallet",
+    "order": 8,
     "when": "15 Dec 2026",
     "state": "Scheduled",
     "title": "PQAI community call for apps and wallets",
@@ -89,7 +100,7 @@
   },
   {
     "id": "event-pqcl10",
-    "order": 8,
+    "order": 9,
     "when": "15 Dec 2026",
     "state": "Scheduled",
     "title": "PQ-CL breakout #10",
@@ -100,7 +111,7 @@
   },
   {
     "id": "event-acde251",
-    "order": 9,
+    "order": 10,
     "when": "17 Dec 2026",
     "state": "Scheduled",
     "title": "ACDE #251",
@@ -108,5 +119,16 @@
     "url": "https://github.com/ethereum/pm/issues/2336",
     "ref": "acde250",
     "start": "2026-12-17T14:00:00Z"
+  },
+  {
+    "id": "event-acdc194",
+    "order": 11,
+    "when": "24 Dec 2026",
+    "state": "Scheduled",
+    "title": "ACDC #194",
+    "text": "All Core Devs Consensus (ACDC) meets at 14:00 UTC. Glamsterdam and Hegotá are on the agenda.",
+    "url": "https://github.com/ethereum/pm/issues/2346",
+    "ref": "acdc193",
+    "start": "2026-12-24T14:00:00Z"
   }
 ]
