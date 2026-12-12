@@ -1153,7 +1153,7 @@
     "author": "Caspar, Francesco and Barnabé (Ethlabs)",
     "discussion": "https://github.com/ethereum/EIPs/pull/12904",
     "evidence": "https://ethlabs.org/writings/pq-orbit.html",
-    "next": "The 11 December consensus breakout targeted the week of 14 December for a PQ Orbit devnet and a separate PQ Gasper devnet. All Core Devs Consensus #194 is scheduled for 24 December. The agenda gives no date for a consensus choice.",
+    "next": "The 11 December consensus breakout targeted the week of 14 December for a PQ Orbit devnet and a separate PQ Gasper devnet. ACDC #193 agreed to hold All Core Devs Consensus #194 on 22 December; its agenda still lists 24 December. The agenda gives no date for a consensus choice.",
     "caveat": "The draft parameters can change. The choice between PQ Orbit and PQ Gasper and their fork placement are open. Q1 2027 is the authors’ target for PQ Orbit.",
     "claim": "position",
     "short": "PQ Orbit (no leanVM)",
@@ -1176,7 +1176,7 @@
     "discussion": "https://github.com/ethereum/pm/issues/2322",
     "document": "",
     "evidence": "https://forkcast.org/artifacts/acdc/2026-12-10_193/key_decisions.json",
-    "next": "All Core Devs Execution meets on 17 December to settle Hegotá scope. The public agenda for All Core Devs Consensus #194 lists 24 December at 14:00 UTC. ACDC #193 aimed to agree on the Glamsterdam attester slashing cap before year-end.",
+    "next": "All Core Devs Execution meets on 17 December to settle Hegotá scope. This call agreed to move All Core Devs Consensus #194 to 22 December; its automatically created agenda still lists 24 December. ACDC #193 aimed to agree on the Glamsterdam attester slashing cap before year-end.",
     "caveat": "A decision in principle leaves the slashing cap and implementation open. A fork name sets no activation date.",
     "claim": "decision",
     "short": "ACDC #193"

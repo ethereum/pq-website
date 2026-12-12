@@ -123,12 +123,12 @@
   {
     "id": "event-acdc194",
     "order": 11,
-    "when": "24 Dec 2026",
-    "state": "Scheduled",
+    "when": "22 Dec 2026",
+    "state": "Date unconfirmed",
     "title": "ACDC #194",
-    "text": "All Core Devs Consensus (ACDC) meets at 14:00 UTC. Glamsterdam and Hegotá are on the agenda.",
+    "text": "All Core Devs Consensus (ACDC) #193 agreed to move this call to Tuesday 22 December. The automatically created agenda still lists 24 December at 14:00 UTC. Glamsterdam and Hegotá are on the agenda.",
     "url": "https://github.com/ethereum/pm/issues/2346",
     "ref": "acdc193",
-    "start": "2026-12-24T14:00:00Z"
+    "start": "2026-12-22"
   }
 ]

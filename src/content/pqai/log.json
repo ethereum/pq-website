@@ -312,7 +312,7 @@
     "id": "log-32",
     "order": 32,
     "what": "pq-devnet-3 launches and replaces pq-devnet-2",
-    "source": "ethPandaOps pq-devnet-3 explorer and PQ-CL #9 (11 Dec), deployment commits (10 Dec)",
+    "source": "ethPandaOps pq-devnet-3 spec, deployment commits (10 Dec), PQ-CL #9 (11 Dec) and its archive in pq-devnets #96 (12 Dec)",
     "checked": "2026-12-12",
     "state": "confirmed",
     "note": "pq-devnet-3 used Woof on the same hosts as the gossipsub run. ethPandaOps archived it when pq-devnet-4 replaced it on 12 December.",
@@ -404,9 +404,9 @@
     "checked": "2026-12-12",
     "state": "new",
     "what": "A draft for PQ Orbit proposes 6,144 core seats and 2,048 sampled seats",
-    "source": "ethereum/EIPs pull request 12904 at 6157a947 (12 Dec)",
-    "url": "https://github.com/ethereum/EIPs/pull/12904/commits/6157a947ea869a85a1ffbae7b02fe5c579e48509",
-    "note": "The open EIP-8558 revision keeps the seat counts and proposes up to 64 attester slashings and 128 attester slashing signatures per block. These are PQ Orbit draft parameters. Glamsterdam's proposed cap remains open."
+    "source": "ethereum/EIPs pull request 12904 at 7dc0f412 (11 Dec)",
+    "url": "https://github.com/ethereum/EIPs/pull/12904",
+    "note": "Open draft for EIP-8558. The numbers can change and no fork has been assigned."
   },
   {
     "id": "log-42",
@@ -461,11 +461,11 @@
   {
     "id": "log-47",
     "order": 47,
-    "what": "ACDC #194 is scheduled for 24 December",
-    "source": "ethereum/pm issue 2346 (12 Dec agenda)",
+    "what": "ACDC #194 date unconfirmed: 22 December agreed, agenda lists 24 December",
+    "source": "ACDC #193 transcript (10 Dec) and ethereum/pm issue 2346 (12 Dec, created automatically)",
     "checked": "2026-12-12",
-    "state": "new",
-    "note": "The published agenda gives 14:00 UTC on 24 December. PQ-CL #9 had discussed 22 December. The agenda lists Glamsterdam and Hegotá.",
+    "state": "unverified",
+    "note": "At ACDC #193 the chair proposed moving ACDC #194 to Tuesday 22 December, and participants agreed. The automatically created agenda issue lists 24 December at 14:00 UTC. The date is unconfirmed until the agenda is updated.",
     "url": "https://github.com/ethereum/pm/issues/2346"
   },
   {
@@ -507,5 +507,15 @@
     "state": "new",
     "note": "The commit updates the formal signature security statement. The released signature set and devnet pins stay the same.",
     "url": "https://github.com/leanEthereum/leanVM/commit/ea9bd41f"
+  },
+  {
+    "id": "log-52",
+    "order": 52,
+    "what": "The PQ Orbit draft proposes slashing limits per block",
+    "source": "ethereum/EIPs pull request 12904 at 6157a947 (12 Dec)",
+    "checked": "2026-12-12",
+    "state": "new",
+    "note": "The open EIP-8558 revision keeps 6,144 core and 2,048 sampled seats, and proposes up to 64 attester slashings and 128 attester slashing signatures per block. These are PQ Orbit draft parameters, and no fork has been assigned. Glamsterdam's proposed cap remains open.",
+    "url": "https://github.com/ethereum/EIPs/pull/12904/commits/6157a947ea869a85a1ffbae7b02fe5c579e48509"
   }
 ]

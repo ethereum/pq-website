@@ -409,8 +409,8 @@
     "date": "2026-12-12",
     "label": "12 Dec 2026",
     "claim": "proposal",
-    "title": "Key registration draft clarifies block limits",
-    "text": "Ethereum Improvement Proposal (EIP) 8483 now explains how clearing queued registrations counts toward the block access list limit. The registration interface is still open.",
+    "title": "Key registration draft flags a block limit risk",
+    "text": "Ethereum Improvement Proposal (EIP) 8483 notes that clearing a backlog of queued registrations can approach the EIP-7928 block access list limit, which builders and clients need to allow for. The registration interface is still open.",
     "refs": [
       "eip8483"
     ]
