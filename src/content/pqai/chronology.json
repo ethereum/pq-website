@@ -436,7 +436,7 @@
     "label": "12 Dec 2026",
     "claim": "proposal",
     "title": "PQ Orbit revises its fork transition",
-    "text": "The open draft for Ethereum Improvement Proposal (EIP) 8558 drops registrations that have yet to finalize at the upgrade and updates how early votes are weighed. The consensus choice and fork placement are open.",
+    "text": "The open draft for Ethereum Improvement Proposal (EIP) 8558 drops validator registrations that have yet to finalize at the upgrade and updates how fork choice weighs votes around the upgrade. The consensus choice and fork placement are open.",
     "refs": [
       "pq-orbit"
     ]

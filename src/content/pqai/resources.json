@@ -133,7 +133,7 @@
     "caveat": "Registration is preparation; a later fork activates use of PQ material.",
     "claim": "decision",
     "short": "Validator PQ key registration (EIP-8483)",
-    "update": "The 13 December draft proposes a fixed fee of 0.0005 ETH for each validator or builder registration, before and after fork activation. The amount is provisional. The draft also accepts a proof of possession from any leaf of the leanXMSS key. Each leaf is a one-time signing key. Registration and consensus signing tools need to track which leaves have been used. The joint Hegotá devnet fixtures still pin the earlier registration draft."
+    "update": "The 13 December draft proposes a fixed fee of 0.0005 ETH for each validator or builder registration, before and after fork activation. The amount is provisional. The draft also accepts a proof of possession from any leaf of the leanXMSS key. Each leaf is a one-time signing key: the draft says a key must never sign twice at one leaf, and that signing tools should track used leaves, including across registration and consensus signing. The joint Hegotá devnet fixtures still pin the earlier registration draft."
   },
   {
     "id": "eip8292",
@@ -184,7 +184,7 @@
     "url": "https://github.com/leanEthereum/leanVM",
     "status": "Not production ready, work in progress",
     "author": "leanEthereum contributors",
-    "date": "2026-12-11",
+    "date": "2026-12-13",
     "update": "On 13 December, leanVM merged a proof protocol update that uses a 192-bit field and targets 128-bit classical soundness in the random-oracle model. Formal proofs for this revision are in progress. The change is on the main branch and has no bindings release yet.",
     "next": "Review proof statements, implementation correspondence, soundness assumptions, and representative-hardware performance.",
     "caveat": "The bindings release is available for testing. The leanVM README describes the project as work in progress.",
@@ -1163,7 +1163,7 @@
       "label": "First presented as FastPath at PQ-CL #8",
       "href": "/briefs/pqcl8/"
     },
-    "update": "A later 12 December draft revision proposes dropping registrations that have yet to finalize at the upgrade. It also specifies how fork choice weighs votes until the justified checkpoint reaches the fork epoch. The seat counts and per-block slashing limits stay the same in this draft."
+    "update": "A later 12 December draft revision proposes dropping validator registrations that have yet to finalize at the upgrade; builder registrations are not checked. It also specifies how fork choice weighs votes until the justified checkpoint reaches the fork epoch. The seat counts and per-block slashing limits stay the same in this draft."
   },
   {
     "id": "acdc193",

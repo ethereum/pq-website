@@ -535,7 +535,7 @@
     "source": "ethereum/EIPs at c0a4ab4c (13 Dec)",
     "checked": "2026-12-13",
     "state": "new",
-    "note": "A proof of possession may use any leaf of a leanXMSS key. Signing tools must prevent reuse of a one-time leaf across registration and consensus. Validator and builder field sizes and the validator 0x02 credential rule stay the same in the draft.",
+    "note": "A proof of possession may use any leaf of a leanXMSS key. The draft says a key must never sign twice at one leaf, and that signing tools should track used leaves, including across registration and consensus signing. Validator and builder field sizes and the validator 0x02 credential rule stay the same in the draft.",
     "url": "https://github.com/ethereum/EIPs/commit/c0a4ab4c1b25230ed5325e41b2d664dbd8296d38"
   },
   {
@@ -545,7 +545,7 @@
     "source": "ethereum/EIPs pull request 12904 at e1e6594e (12 Dec)",
     "checked": "2026-12-13",
     "state": "new",
-    "note": "The open EIP-8558 revision drops registrations that have yet to finalize at the upgrade, revises fork-choice vote weights around the fork and encodes attestation signatures as a list. The seat counts and slashing limits remain draft parameters.",
+    "note": "The open EIP-8558 revision drops validator registrations that have yet to finalize at the upgrade (builder registrations are not checked), revises fork-choice vote weights around the fork and encodes attestation signatures as a list, among other changes. The seat counts and slashing limits remain draft parameters.",
     "url": "https://github.com/ethereum/EIPs/pull/12904/commits/e1e6594e0f54282b192dbace7e75fb0884619f5f"
   },
   {
