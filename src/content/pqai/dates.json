@@ -109,8 +109,18 @@
     "ref": "acdc193"
   },
   {
-    "id": "date-pqcl10",
+    "id": "date-17",
     "order": 11,
+    "when": "15 Dec 2026",
+    "state": "Scheduled",
+    "claim": "session",
+    "text": "PQAI community call on the impact on apps and wallets, 14:00 UTC: the migration EIPs, EIP-8151 breaking changes and frame transactions.",
+    "ref": "eip8151",
+    "start": "2026-12-15T14:00:00Z"
+  },
+  {
+    "id": "date-pqcl10",
+    "order": 12,
     "when": "15 Dec 2026",
     "state": "Scheduled",
     "claim": "checkpoint",
@@ -120,7 +130,7 @@
   },
   {
     "id": "date-16",
-    "order": 12,
+    "order": 13,
     "when": "17 Dec 2026",
     "state": "Scheduled",
     "claim": "checkpoint",
@@ -130,7 +140,7 @@
   },
   {
     "id": "date-12",
-    "order": 13,
+    "order": 14,
     "when": "H1 2027",
     "state": "Target",
     "claim": "target",
