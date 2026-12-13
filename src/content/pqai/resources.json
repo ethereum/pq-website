@@ -101,7 +101,7 @@
     "layer": "accounts",
     "title": "EIP-8141 / Frame Transaction",
     "summary": "Native programmable validation lets accounts adopt new signature schemes. It does not choose a universal PQ algorithm or migrate existing accounts.",
-    "detail": "The 11 December draft uses the published leanSPHINCS scheme for native verification in proof frames. It specifies a 36-byte public key and a 5,646-byte signature. The proof carries both, and the claim identifies the key by its hash. Native verification costs 21,200 gas in the draft, one part of the total transaction cost. This revision removes the native P-256 protocol verifier. Contracts can still use the existing P256VERIFY precompile. EIP-8288 separately proposes a frame mode for aggregation.",
+    "detail": "The 11 December draft uses the published leanSPHINCS scheme for native verification in proof frames. It specifies a 36-byte public key and a 5,646-byte signature. The proof carries both, and the claim identifies the key by its hash. Native verification costs 21,200 gas in the draft, one part of the total transaction cost. This revision removes the native P-256 protocol verifier. Contracts can still use the existing P256VERIFY precompile. EIP-8288 separately proposes a frame mode for aggregation. The leanSPHINCS repository gives the scheme's parameters: 143-bit security and up to 340,000 signing requests per key in standard use. The scheme is under audit and may change.",
     "status": "Scheduled for Hegotá",
     "document": "Draft",
     "date": "2026-12-11",
@@ -113,7 +113,11 @@
     "caveat": "Frames is scheduled for Hegotá. The verifier and gas figures come from a draft and devnet fixtures. The audit may lead to changes.",
     "claim": "decision",
     "short": "8141 Frames",
-    "learn": "/learn/frame-transactions/"
+    "learn": "/learn/frame-transactions/",
+    "flagLink": {
+      "label": "leanSPHINCS parameters and sizes: ethereum/lean-sphincs",
+      "href": "https://github.com/ethereum/lean-sphincs"
+    }
   },
   {
     "id": "eip8483",
@@ -121,7 +125,7 @@
     "layer": "consensus",
     "title": "EIP-8483 / Post-Quantum Material Registration",
     "summary": "Validators and builders can register a 36-byte leanXMSS public key with a proof of possession. Validators also register 36 bytes reserved for future randomness, for a total of 72 bytes. All Core Devs Consensus (ACDC) #193 scheduled registration for Hegotá on 10 December 2026.",
-    "detail": "A validator's withdrawal address registers its 36-byte leanXMSS key and 36 bytes reserved for a verifiable random function (VRF). A builder's execution address registers the 36-byte key alone. The contract checks a 1,894-byte leanXMSS proof of possession. The EIP draft limits validator registration to compounding (0x02) withdrawal credentials. The Heze spec in consensus-specs v1.7.0-beta.6 also accepts execution withdrawal credentials with prefix 0x01. ACDC #193 scheduled the proposal for Hegotá on 10 December 2026. The 12 December draft clarifies that clearing queued registrations counts toward the block access list limit under EIP-7928. The registration fields stay the same. A later upgrade would activate the keys.",
+    "detail": "A validator's withdrawal address registers its 36-byte leanXMSS key and 36 bytes reserved for a verifiable random function (VRF). A builder's execution address registers the 36-byte key alone. The contract checks a 1,894-byte leanXMSS proof of possession. The EIP draft limits validator registration to compounding (0x02) withdrawal credentials. The Heze spec in consensus-specs v1.7.0-beta.6 also accepts execution withdrawal credentials with prefix 0x01. ACDC #193 scheduled the proposal for Hegotá on 10 December 2026. The 12 December draft clarifies that clearing queued registrations counts toward the block access list limit under EIP-7928. The registration fields stay the same. A later upgrade would activate the keys. The EIP requires EIP-7002, EIP-7251, EIP-7685 and EIP-7732.",
     "status": "Scheduled for Hegotá",
     "document": "Draft",
     "date": "2026-12-12",
@@ -179,7 +183,7 @@
     "layer": "consensus",
     "title": "leanVM / The proof machinery",
     "summary": "The minimal zkVM for aggregating post-quantum signatures.",
-    "detail": "leanVM would aggregate validator signatures under PQ Gasper (EIP-8530) and later aggregate transaction signatures on the execution layer. PQ Orbit proposes a first consensus upgrade without leanVM aggregation. The 11 December bindings release updates the leanXMSS and leanSPHINCS implementations. The project remains under development.",
+    "detail": "leanVM would aggregate validator signatures under PQ Gasper (EIP-8530) and later aggregate transaction signatures on the execution layer. PQ Orbit, first presented as FastPath at the post-quantum consensus breakout (PQ-CL) #8 on 8 December, proposes a first consensus upgrade without leanVM aggregation. The 11 December bindings release updates the leanXMSS and leanSPHINCS implementations. The project remains under development.",
     "url": "https://github.com/leanEthereum/leanVM",
     "status": "Not production ready, work in progress",
     "author": "leanEthereum contributors",
@@ -191,7 +195,11 @@
     "evidence": "https://github.com/leanEthereum/leanVM/releases/tag/bindings-v0.23.0",
     "claim": "prototype",
     "short": "leanVM",
-    "learn": "/learn/leanvm/"
+    "learn": "/learn/leanvm/",
+    "flagLink": {
+      "label": "PQ Orbit was first presented as FastPath at PQ-CL #8",
+      "href": "/briefs/pqcl8/"
+    }
   },
   {
     "id": "eip8479",
@@ -1107,7 +1115,7 @@
     "status": "Working session, 8 Dec",
     "author": "PQ consensus participants",
     "date": "2026-12-08",
-    "next": "The post-quantum consensus breakout on 11 December will discuss the next round of devnets. The first joint Hegotá devnet targets the same day.",
+    "next": "Post-quantum consensus breakout (PQ-CL) #9 on 11 December aimed to launch a PQ Gasper devnet and a PQ Orbit devnet the week of 14 December. The first joint Hegotá devnet targeted 11 December; its launch was unconfirmed at the 12 December check.",
     "caveat": "Working-session directions are not Mainnet commitments. PQ Orbit (FastPath at this call) is a proposal under evaluation, not the chosen design.",
     "discussion": "https://github.com/ethereum/pm/issues/2335",
     "document": "",
