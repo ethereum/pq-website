@@ -74,7 +74,7 @@ async function home() {
   return [
     '# Ethereum will be quantum-proof, AI-proof and future-proof',
     '',
-    '> Ethereum is preparing for advances in quantum computing and AI by upgrading its cryptography and strengthening the software that runs the network. For most ETH holders, no migration is needed today.',
+    "> AI and quantum computing are changing the security assumptions of the digital world, from banks to browsers. Most ETH holders don't need to do anything today.",
     '',
     `- Page: ${SITE}/`,
     `- Last updated: ${LAST_UPDATED_DISPLAY}`,
