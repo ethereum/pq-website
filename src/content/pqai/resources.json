@@ -124,7 +124,7 @@
     "detail": "A validator's withdrawal address registers its 36-byte leanXMSS key and 36 bytes reserved for a verifiable random function (VRF). A builder's execution address registers the 36-byte key alone. The contract checks a 1,894-byte leanXMSS proof of possession. The EIP draft limits validator registration to compounding (0x02) withdrawal credentials. The Heze spec in consensus-specs v1.7.0-beta.6 also accepts execution withdrawal credentials with prefix 0x01. ACDC #193 scheduled the proposal for Hegotá on 10 December 2026. The 12 December draft clarifies that clearing queued registrations counts toward the block access list limit under EIP-7928. The registration fields stay the same. A later upgrade would activate the keys.",
     "status": "Scheduled for Hegotá",
     "document": "Draft",
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "author": "EIP authors & reviewers",
     "url": "https://eips.ethereum.org/EIPS/eip-8483",
     "discussion": "https://ethereum-magicians.org/t/eip-8483-post-quantum-material-registration/30186",
@@ -132,7 +132,8 @@
     "next": "The 15 December consensus breakout aims to settle whether the registration contract adds fields for stake consolidation or stays simple alongside a separate sweep-threshold proposal (EIP-8148). The 0x01 credential discrepancy is still open. A later fork needs to specify how it uses registered keys.",
     "caveat": "Registration is preparation; a later fork activates use of PQ material.",
     "claim": "decision",
-    "short": "Validator PQ key registration (EIP-8483)"
+    "short": "Validator PQ key registration (EIP-8483)",
+    "update": "The 13 December draft proposes a fixed fee of 0.0005 ETH for each validator or builder registration, before and after fork activation. The amount is provisional. The draft also accepts a proof of possession from any leaf of the leanXMSS key. Each leaf is a one-time signing key. Registration and consensus signing tools need to track which leaves have been used. The joint Hegotá devnet fixtures still pin the earlier registration draft."
   },
   {
     "id": "eip8292",
@@ -184,6 +185,7 @@
     "status": "Not production ready, work in progress",
     "author": "leanEthereum contributors",
     "date": "2026-12-11",
+    "update": "On 13 December, leanVM merged a proof protocol update that uses a 192-bit field and targets 128-bit classical soundness in the random-oracle model. Formal proofs for this revision are in progress. The change is on the main branch and has no bindings release yet.",
     "next": "Review proof statements, implementation correspondence, soundness assumptions, and representative-hardware performance.",
     "caveat": "The bindings release is available for testing. The leanVM README describes the project as work in progress.",
     "discussion": "",
@@ -1160,7 +1162,8 @@
     "flagLink": {
       "label": "First presented as FastPath at PQ-CL #8",
       "href": "/briefs/pqcl8/"
-    }
+    },
+    "update": "A later 12 December draft revision proposes dropping registrations that have yet to finalize at the upgrade. It also specifies how fork choice weighs votes until the justified checkpoint reaches the fork epoch. The seat counts and per-block slashing limits stay the same in this draft."
   },
   {
     "id": "acdc193",

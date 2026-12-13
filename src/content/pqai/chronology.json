@@ -429,9 +429,48 @@
     ]
   },
   {
+    "id": "rec-29",
+    "category": "research",
+    "order": 27,
+    "date": "2026-12-12",
+    "label": "12 Dec 2026",
+    "claim": "proposal",
+    "title": "PQ Orbit revises its fork transition",
+    "text": "The open draft for Ethereum Improvement Proposal (EIP) 8558 drops registrations that have yet to finalize at the upgrade and updates how early votes are weighed. The consensus choice and fork placement are open.",
+    "refs": [
+      "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-30",
+    "category": "research",
+    "order": 28,
+    "date": "2026-12-13",
+    "label": "13 Dec 2026",
+    "claim": "proposal",
+    "title": "Key registration draft revises fees and proofs",
+    "text": "Ethereum Improvement Proposal (EIP) 8483 proposes a fixed fee of 0.0005 ETH per request and lets the registrant prove key ownership using any one-time leaf of the leanXMSS key. The fee is provisional. The registration interface is due for discussion on 15 December.",
+    "refs": [
+      "eip8483"
+    ]
+  },
+  {
+    "id": "rec-31",
+    "category": "research",
+    "order": 29,
+    "date": "2026-12-13",
+    "label": "13 Dec 2026",
+    "claim": "prototype",
+    "title": "leanVM updates its proof protocol",
+    "text": "The leanVM main branch moves to a 192-bit field and targets 128-bit classical soundness. Formal proofs for this revision are in progress. There is no new bindings release.",
+    "refs": [
+      "leanvm"
+    ]
+  },
+  {
     "id": "rec-22",
     "category": "ecosystem",
-    "order": 27,
+    "order": 30,
     "date": "2026-12-17",
     "label": "17 Dec 2026",
     "claim": "checkpoint",

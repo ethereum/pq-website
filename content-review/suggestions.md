@@ -39,8 +39,8 @@ current text, the suggested text and the reason.
 ## /learn/leanvm/ (src/content/explainers/_leanvm/part1.mdx, part2.mdx), explainer draft: soundness
 
 - **Current:** "the verifier accepts with probability at most $2^{-125}$, however the prover cheats" (part1.mdx, line 33) and "The result is 125 bits of security in the random-oracle model ... Against a quantum attacker with oracle access, the usual square-root loss gives about 62 bits." (part2.mdx, line 298)
-- **Suggested:** "leanVM's formal analysis proves a classical soundness bound with Keccak-f modeled as an ideal permutation. Quantum soundness is not yet established: a 9 December 2026 analysis proves about 58 bits in a simplified two-oracle model, and about 62 bits is a ceiling, not a proof." In part 1, say the 2^-125 is the budget per challenge, with grinding.
-- **Reason:** Content audit, 9 Dec 2026: leanVM's formal/LIMITATIONS.md says "Classical adversaries only, no quantum security" and that the bounds are proved "with an ideal random permutation". Sources: https://github.com/leanEthereum/leanVM/blob/main/formal/LIMITATIONS.md, https://ethresear.ch/t/post-quantum-soundness-of-leanvm-a-58-bit-bound-in-a-two-oracle-qrom-and-what-is-still-open/26382
+- **Suggested:** Name the leanVM revision used by both parts and the soundness budget figure. If the explainer follows the 13 December main-branch revision, show the 192-bit field and the 128-bit classical soundness target. The formal proofs for that revision are in progress. Attribute the 58-bit result to the 9 December analysis of a simplified model and state which protocol revision it analyzes.
+- **Reason:** The [13 December leanVM protocol change](https://github.com/leanEthereum/leanVM/pull/1160) updates the soundness parameters. The [formal limitations](https://github.com/leanEthereum/leanVM/blob/main/formal/LIMITATIONS.md) describe proofs for classical adversaries. The [9 December analysis](https://ethresear.ch/t/post-quantum-soundness-of-leanvm-a-58-bit-bound-in-a-two-oracle-qrom-and-what-is-still-open/26382) describes its quantum model and assumptions.
 
 ## /faq/, transition date (src/data/faq.ts)
 
