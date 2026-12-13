@@ -19,3 +19,6 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run lint:copy
+      # Warns about expected dates that have passed (scripts/check-dates.mjs). Advisory: never fails the job.
+      - run: npm run test:dates && npm run check:dates
+        continue-on-error: true
