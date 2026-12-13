@@ -6,7 +6,7 @@ import HeroLock from '../components/pqai/HeroLock.astro';
 import HashField from '../components/pqai/HashField.astro';
 import ComingUp from '../components/pqai/ComingUp.astro';
 import { pqai, fmtDate } from '../lib/pqai';
-import { SITE_NAME, SITE_ALT_NAME } from '../lib/seo';
+import { SITE_NAME } from '../lib/seo';
 import { feedPosts } from '../lib/feeds';
 import { updateRows, CATS } from '../lib/updates';
 
@@ -58,10 +58,10 @@ const webSiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
-  // The name Google shows above every result from the site: the program's name (src/lib/seo.ts,
-  // SITE_NAME). The subject, in plain words, is the alternate.
+  // The name Google shows above every result from the site: the subject, in the words people
+  // search (src/lib/seo.ts, SITE_NAME). The program's name is the alternate.
   "name": SITE_NAME,
-  "alternateName": SITE_ALT_NAME,
+  "alternateName": "PQAI27",
   "url": SITE_URL,
   "description": "The Ethereum Foundation's work to make Ethereum quantum resistant and more resilient in the age of AI.",
   "inLanguage": "en",

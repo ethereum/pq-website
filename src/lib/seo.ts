@@ -10,11 +10,11 @@ import postsFile from '../content/pqai/posts.json';
 import { LAST_UPDATED } from '../config/site';
 
 export const SITE = 'https://pq.ethereum.org';
-/** The site's name for search engines and link previews (WebSite structured data, og:site_name):
- *  the program's name. What it is about, in plain words, is the WebSite node's alternateName
- *  (SITE_ALT_NAME, src/pages/index.astro). Page <title>s stay descriptive, with no brand suffix. */
-export const SITE_NAME = 'PQAI27';
-export const SITE_ALT_NAME = 'Ethereum Post-Quantum and AI';
+/** The site's name for search engines and link previews (WebSite structured data, og:site_name).
+ *  Google shows it above every result from the site. What it is about, both halves of it, in plain
+ *  words: "PQAI" is a patent-search tool's name in search, and "PQAI27" has no searches. The
+ *  program's name is the WebSite node's alternateName (src/pages/index.astro). */
+export const SITE_NAME = 'Ethereum Post-Quantum and AI';
 /** The share image for every page, and what it shows. */
 export const SITE_IMAGE = '/og-pqai27.jpg';
 export const SITE_IMAGE_ALT = 'PQAI27: a padlock with the Ethereum mark on it, inside a diamond of hash bits.';
