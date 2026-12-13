@@ -109,8 +109,18 @@
     "ref": "eip7805"
   },
   {
-    "id": "date-16",
+    "id": "date-17",
     "order": 11,
+    "when": "15 Dec 2026",
+    "state": "Scheduled",
+    "claim": "session",
+    "text": "PQAI community call on the impact on apps and wallets, 14:00 UTC: the migration EIPs, EIP-8151 breaking changes and frame transactions.",
+    "ref": "eip8151",
+    "start": "2026-12-15T14:00:00Z"
+  },
+  {
+    "id": "date-16",
+    "order": 12,
     "when": "17 Dec 2026",
     "state": "Scheduled",
     "claim": "checkpoint",

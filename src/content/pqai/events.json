@@ -55,8 +55,20 @@
     "forkcast": "https://forkcast.org/calls/acdc/192/"
   },
   {
-    "id": "event-4",
+    "id": "event-6",
     "order": 5,
+    "when": "15 Dec 2026",
+    "state": "Scheduled",
+    "title": "PQAI community call: app and wallet impact",
+    "short": "App and wallet call",
+    "text": "One-time call, 14:00 UTC, 90 minutes. Agenda: an overview of the PQAI migration EIPs and the general plan, EIP-8151 breaking changes, the ecosystem impact of frame transactions, and Q&A.",
+    "url": "https://github.com/ethereum/pm/issues/2343",
+    "ref": "eip8151",
+    "start": "2026-12-15T14:00:00Z"
+  },
+  {
+    "id": "event-4",
+    "order": 6,
     "when": "Weekly",
     "state": "Recurring",
     "title": "Frames breakouts",
