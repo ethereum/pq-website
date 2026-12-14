@@ -6,7 +6,7 @@
 import { GROUPS, URGENCY } from './reader-groups';
 import { faqCategories } from '../data/faq';
 import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, PLANNING, STATUS_CHECKED } from '../data/transition';
-import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS, DEVNETS } from '../data/pq-path';
+import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS, PATH_READY, DEVNETS } from '../data/pq-path';
 import { resourceCards, playlistCards } from '../data/resources';
 import { UPDATE_SOURCES } from '../data/update-sources';
 import { days, event as workshop } from '../data/cambridge-agenda';
@@ -162,8 +162,8 @@ async function roadmap() {
     out.push('', `### ${[c.fork, c.when, c.tag].filter(Boolean).join(' · ')}`, '');
     for (const n of PATH_NODES.filter((x) => x.col === c.id)) {
       const until = n.when ? `, ${n.when}` : n.until ? `, to ${PATH_COLUMNS.find((x) => x.id === n.until)!.fork}` : '';
-      const layer = n.kind === 'north-star' || n.kind === 'contingency' ? [] : [PATH_ROWS.find((r) => r.id === n.row)!.label + until];
-      const marks = [...layer, ...(n.when ? [] : [PATH_KINDS[n.kind].label]), ...(n.marks ?? [])].join(', ');
+      const layer = n.kind === 'north-star' ? [] : [PATH_ROWS.find((r) => r.id === n.row)!.label + until];
+      const marks = [...layer, ...(n.when ? [] : [PATH_KINDS[n.kind].label]), ...(n.marks ?? []), ...(n.ready ? [`${PATH_READY} ${n.ready}`] : [])].join(', ');
       const fed = n.from.length ? ` Fed by: ${n.from.map(title).join(', ')}.` : '';
       const only = n.only ? `If ${scenario(n.only)}: ` : '';
       out.push(`- ${only}**${n.long ?? n.title}** (${marks}): ${n.text}${fed}`);
