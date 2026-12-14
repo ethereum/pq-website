@@ -66,16 +66,14 @@ async function fromFeed(): Promise<Announcement[]> {
 }
 
 async function load(): Promise<Announcement[]> {
-  const local: Announcement[] = z.array(LocalPost).parse(postsFile)
-    .filter((p) => new URL(p.url).hostname === 'blog.ethereum.org')
-    .map((p) => ({
-      n: number(p.title),
-      title: p.title,
-      date: p.date,
-      url: p.url,
-      summary: p.summary ?? '',
-      text: `${p.title} ${p.summary ?? ''}`.toLowerCase(),
-    }));
+  const local: Announcement[] = z.array(LocalPost).parse(postsFile).map((p) => ({
+    n: number(p.title),
+    title: p.title,
+    date: p.date,
+    url: p.url,
+    summary: p.summary ?? '',
+    text: `${p.title} ${p.summary ?? ''}`.toLowerCase(),
+  }));
   let feed: Announcement[] = [];
   try {
     feed = await fromFeed();

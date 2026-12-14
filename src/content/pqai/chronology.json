@@ -470,7 +470,7 @@
   {
     "id": "rec-22",
     "category": "ecosystem",
-    "order": 30,
+    "order": 34,
     "date": "2026-12-17",
     "label": "17 Dec 2026",
     "claim": "checkpoint",
@@ -492,7 +492,7 @@
   {
     "id": "rec-32",
     "category": "announcements",
-    "order": 31,
+    "order": 30,
     "date": "2026-12-13",
     "label": "13 Dec 2026",
     "claim": "position",
@@ -506,12 +506,12 @@
   {
     "id": "rec-33",
     "category": "ecosystem",
-    "order": 34,
+    "order": 33,
     "date": "2026-12-14",
     "label": "14 Dec 2026",
     "claim": "prototype",
     "title": "The first joint Hegotá devnet launches",
-    "text": "All Core Devs Testing (ACDT) confirms the launch of hegota-devnet-0. The network tests Frame transactions, account migration and post-quantum key registration across the execution and consensus layers. Teams target 18 December for a follow-up devnet.",
+    "text": "All Core Devs Testing (ACDT) confirms the launch of hegota-devnet-0. The network tests Frame transactions, account migration and post-quantum key registration across the execution and consensus layers. Teams target 18 December for a follow-up devnet, subject to specifications and client releases.",
     "refs": [
       "eip8141",
       "eip8483"
@@ -527,7 +527,7 @@
   {
     "id": "rec-34",
     "category": "research",
-    "order": 33,
+    "order": 32,
     "date": "2026-12-14",
     "label": "14 Dec 2026",
     "claim": "proposal",
@@ -541,7 +541,7 @@
   {
     "id": "rec-35",
     "category": "research",
-    "order": 32,
+    "order": 31,
     "date": "2026-12-14",
     "label": "14 Dec 2026",
     "claim": "prototype",

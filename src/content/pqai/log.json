@@ -203,7 +203,7 @@
     "order": 21,
     "what": "Frames draft aligns with the published leanSPHINCS set",
     "source": "EIP-8141 at 2a8d5a46 and execution-specs tests-hegota-devnet@v0.1.0 (11 Dec)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-13",
     "state": "confirmed",
     "note": "The draft specifies 5,646-byte signatures, a 36-byte public key identified by its hash in a claim and 21,200 gas for native verification. It removes the native P-256 protocol verifier. The proposed SSZ encoding is open.",
     "url": "https://eips.ethereum.org/EIPS/eip-8141"
@@ -575,7 +575,7 @@
     "source": "ethPandaOps hegota-devnets #5 at 932e19dd and the Dora explorer (14 Dec)",
     "checked": "2026-12-14",
     "state": "new",
-    "note": "Genesis was 14 December at 11:20 UTC. The published allocation contains both registration contracts at the earlier provisional addresses. It uses the devnet's earlier bytecode. System-contract pull request #60 remains open and the proposed vanity addresses were not used at genesis.",
+    "note": "Genesis was 14 December at 11:20 UTC. The published allocation contains both registration contracts at the earlier provisional addresses. It uses the devnet's earlier bytecode. System-contract pull request #60 remains open.",
     "url": "https://github.com/ethpandaops/hegota-devnets/blob/932e19dda3e72d6db196b9fec68432c4b2d73ff0/network-configs/devnet-0/metadata/genesis.json"
   },
   {
@@ -685,7 +685,7 @@
     "source": "ethereum/pm ACDT #107 consensus breakout transcript at a340863d (14 Dec)",
     "checked": "2026-12-14",
     "state": "new",
-    "note": "Teams aim for a PQ Orbit devnet from genesis the week of 14 December and a Hegotá-to-Izar transition test in early January. No launch was confirmed for either pq-devnet-5 or pq-devnet-6. The group favored leaving EIP-8148 out of Hegotá, with the scope decision due on 17 December.",
+    "note": "ethPandaOps offered to launch a PQ Orbit devnet from genesis the week of 14 December, while others favored local tests first. A Hegotá-to-Izar transition test targets early January. No launch was confirmed for either pq-devnet-5 or pq-devnet-6. The group favored leaving EIP-8148 out of Hegotá, with the scope decision due on 17 December.",
     "url": "https://github.com/ethereum/pm/blob/a340863da3776f3671515ca64ca3bedbe7e67f90/.github/ACDbot/artifacts/acdt/2026-12-14_107/transcript_cl.vtt"
   },
   {
@@ -722,7 +722,7 @@
     "id": "log-73",
     "order": 73,
     "what": "Testing call confirms Glamsterdam dates",
-    "source": "ethereum/pm ACDT #107 joint transcript at a340863d (14 Dec)",
+    "source": "ethereum/pm ACDT #107 joint transcript and chat.txt at a340863d (14 Dec)",
     "checked": "2026-12-14",
     "state": "confirmed",
     "note": "Hoodi is scheduled for 15 December at 19:12:24 UTC. Mainnet is scheduled for 26 January 2027 at 14:40:23 UTC. The Glamsterdam attester slashing cap remains open.",
@@ -765,7 +765,7 @@
     "source": "Ethereum Institutional announcement on X (11 Dec) and Ethlabs week 25 (13 Dec)",
     "checked": "2026-12-14",
     "state": "new",
-    "note": "The organizer lists 16 December at 14:00 UTC and a one-hour duration.",
+    "note": "Ethlabs week 25 gives Wednesday 16 December at 9am ET (14:00 UTC). The organizer's X post could not be read.",
     "url": "https://x.com/ethereuminsti/status/2131429762971107769"
   }
 ]

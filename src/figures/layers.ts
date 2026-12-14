@@ -110,7 +110,7 @@ export const layerConsensus: Figure = {
   rest: { label: '96 bytes each: BLS votes today', hide: [...bigIds, 'proof'], lit: [smallIds[0]] },
   play: [
     { label: '96 bytes each: BLS votes today', hide: [...bigIds, 'proof'], lit: [smallIds[0]], ms: 450 },
-    { label: '1,894 bytes each in the first Hegotá devnet', hide: [...smallIds, 'proof'], lit: [bigIds[0]], ms: 600 },
+    { label: '1,894 bytes each: earlier leanXMSS parameters', hide: [...smallIds, 'proof'], lit: [bigIds[0]], ms: 600 },
     { label: 'leanVM aggregates the votes', move: gather, hide: [...smallIds, ...bigIds, 'proof'], stagger: true, ms: 600 },
     { label: 'One proof stands for all of them', move: { ...gather, head: [0, 0, -0.5], proof: [0, 0, 0] }, hide: [...smallIds, ...bigIds], lit: ['proof'], ms: 500 },
   ],

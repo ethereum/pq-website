@@ -62,7 +62,7 @@ current text, the suggested text and the reason.
 
 ## /learn/leanvm/, signature parameter versions
 
-- **Current:** The comparison table gives leanXMSS as “1,894 B” and leanSPHINCS as “5,646 B” in part 2.
+- **Current:** `<td>1,894 B</td>` (leanXMSS) and `<td>5,646 B</td>` (leanSPHINCS) in the comparison table (`src/content/explainers/_leanvm/part2.mdx`, lines 330 and 331).
 - **Suggested:** Label those sizes as the versions tested on the first joint Hegotá devnet. Add that the 14 December revisions specify 2,260 bytes for leanXMSS and 6,772 bytes for leanSPHINCS. Tie the verification counts and benchmarks to the versions they measured.
 - **Reason:** The 14 December revisions changed the signature sizes. ACDT #107 confirmed that the first joint Hegotá devnet uses the earlier bindings. [leanXMSS revision](https://github.com/ethereum/lean-xmss/blob/5856693ec1e5c07dab91dc6ec0325c71898e652d/README.md), [leanSPHINCS revision](https://github.com/ethereum/lean-sphincs/blob/b8baf1bfaf5037632236cad4cb3479dfc36985fb/README.md), [ACDT #107](https://forkcast.org/calls/acdt/107/).
 

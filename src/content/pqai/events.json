@@ -110,7 +110,7 @@
     "when": "15 Dec 2026",
     "state": "Scheduled",
     "title": "PQ-CL breakout #10",
-    "text": "The consensus breakout meets at 14:00 UTC. It aims to settle the key registration contract design. Participants have also raised a proposed format for moving leanXMSS signing records between clients.",
+    "text": "The consensus breakout meets at 14:00 UTC. It aims to settle the key registration contract design. The draft's author has also asked to discuss a proposed format for moving leanXMSS signing records between clients.",
     "url": "https://github.com/ethereum/pm/issues/2344",
     "ref": "pqcl9",
     "start": "2026-12-15T14:00:00Z"
