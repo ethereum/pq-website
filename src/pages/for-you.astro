@@ -203,18 +203,18 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
      Its text is the lightest purples, whatever the page's own colors. The question and the answer
      side by side from 768px, then what to do under a rule. */
   .fy-use {
-    --text: var(--purple-50); --text-secondary: var(--purple-200); --line: color-mix(in srgb, var(--purple-200) 30%, transparent);
+    --text: var(--feature-text); --text-secondary: var(--feature-text-secondary); --line: var(--feature-line);
     position: relative; margin-top: 40px; padding: 20px; color: var(--text); scroll-margin-top: 96px;
-    outline: 1px solid color-mix(in srgb, white 10%, transparent);
-    background: color-mix(in srgb, var(--purple-950) 50%, black);
+    outline: 1px solid var(--feature-edge);
+    background: var(--feature);
   }
   /* Behind its text (and behind what to do now in each card, .role-do), soft discs of the range's two darkest purples drift slowly over that color,
      each round a path of its own, and blend into it at their edges. Still under reduced motion. */
   .fy-use-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0.25; }
   .fy-use-bg i { position: absolute; width: 55%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 55%, transparent) 45%, transparent); animation: fy-drift var(--t) ease-in-out infinite; will-change: transform; }
-  .fy-use-bg i:nth-child(1) { --c: var(--purple-950); --t: 26s; top: -60%; left: -10%; --x1: 0.4; --y1: 0.25; --x2: -0.2; --y2: 0.4; --x3: 0.45; --y3: -0.1; --x4: -0.3; --y4: -0.2; }
-  .fy-use-bg i:nth-child(2) { --c: var(--purple-900); --t: 32s; top: -10%; left: 45%; width: 44%; opacity: 0.6; --x1: -0.45; --y1: -0.3; --x2: 0.2; --y2: -0.4; --x3: -0.3; --y3: 0.2; --x4: 0.3; --y4: 0.3; }
-  .fy-use-bg i:nth-child(3) { --c: var(--purple-950); --t: 38s; top: 10%; left: 20%; width: 48%; --x1: 0.35; --y1: -0.35; --x2: -0.4; --y2: -0.15; --x3: 0.25; --y3: 0.3; --x4: -0.25; --y4: 0.2; }
+  .fy-use-bg i:nth-child(1) { --c: var(--feature-blob-a); --t: 26s; top: -60%; left: -10%; --x1: 0.4; --y1: 0.25; --x2: -0.2; --y2: 0.4; --x3: 0.45; --y3: -0.1; --x4: -0.3; --y4: -0.2; }
+  .fy-use-bg i:nth-child(2) { --c: var(--feature-blob-b); --t: 32s; top: -10%; left: 45%; width: 44%; opacity: 0.6; --x1: -0.45; --y1: -0.3; --x2: 0.2; --y2: -0.4; --x3: -0.3; --y3: 0.2; --x4: 0.3; --y4: 0.3; }
+  .fy-use-bg i:nth-child(3) { --c: var(--feature-blob-a); --t: 38s; top: 10%; left: 20%; width: 48%; --x1: 0.35; --y1: -0.35; --x2: -0.4; --y2: -0.15; --x3: 0.25; --y3: 0.3; --x4: -0.25; --y4: 0.2; }
   @keyframes fy-drift {
     0%, 100% { transform: translate(0, 0); }
     20% { transform: translate(calc(100% * var(--x1)), calc(100% * var(--y1))); }
@@ -339,7 +339,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
     .role-sum:focus-visible .role-ctl-label { opacity: 1; }
   }
   @media (hover: hover) and (pointer: fine) {
-    .role:not([open]):hover::after { border-color: var(--text); }
+    .role:not([open]):hover::after { border-color: var(--hover-edge, var(--text)); }
     .role-sum:hover .role-ctl { color: var(--text); }
     .role-sum:hover .role-ctl-label { opacity: 1; }
   }
@@ -361,7 +361,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   .role-actions li::marker { color: var(--text-secondary); }
   /* What to do now comes first and stands out: a box of its own, filled with a dark purple of the
      range, with its heading a size up and its text in the lightest purples. */
-  .role-do { position: relative; outline: 1px solid color-mix(in srgb, white 10%, transparent); --bg: color-mix(in srgb, var(--purple-950) 60%, black); --text: var(--purple-50); --text-secondary: var(--purple-200); padding: 20px; background: var(--bg); color: var(--text); }
+  .role-do { position: relative; outline: 1px solid var(--feature-edge); --bg: var(--feature-strong); --text: var(--feature-text); --text-secondary: var(--feature-text-secondary); padding: 20px; background: var(--bg); color: var(--text); }
   .role-body .role-do h4 { margin-bottom: 12px; font-size: var(--fs-lead); line-height: 1.3; }
   /* A task icon above the box's heading. */
   .role-do-ic { display: block; margin-bottom: 16px; color: var(--text-secondary); }

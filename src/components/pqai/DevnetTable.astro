@@ -4,7 +4,7 @@
 // "Sources last verified" table is (RecheckLog), so the two read alike.
 import { DEVNETS, type Devnet } from '../../data/pq-path';
 const statusClass: Record<Devnet['status'], string> = {
-  Live: 'border-[var(--live)] text-[var(--live)]',
+  Live: 'tag-live border-[var(--live)] text-[var(--live)]',
   Launched: 'border-line text-text-secondary',
   Retired: 'border-line text-text-secondary',
   Upcoming: 'border-line border-dashed text-text-secondary',

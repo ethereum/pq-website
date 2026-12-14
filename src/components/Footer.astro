@@ -14,7 +14,7 @@ import { icon } from '../lib/icons';
 <div class:list={['wrap pt-12 max-md:pt-8 pb-10', SHOW_COUNTDOWN && 'max-md:pb-24']}>
   <div class="foot-top pb-12 max-md:pb-8 border-b border-line">
     <div class="foot-brand">
-      <a href="/" class="font-serif text-h3 no-underline text-text whitespace-nowrap">PQAI<span style="color: var(--accent)">27</span></a>
+      <a href="/" class="font-serif text-h3 no-underline text-text whitespace-nowrap">PQAI<span style="color: var(--logo-accent)">27</span></a>
       <p class="font-body text-small text-text-secondary mt-4 max-md:mt-3">Futureproofing Ethereum for the post-quantum and post-AI era.</p>
       <a href="https://github.com/ethereum/pq-website" target="_blank" rel="noopener" class="foot-ic pq-focus mt-2" aria-label="GitHub"><Fragment set:html={icon('github', { size: 24 })} /></a>
       <!-- Sign-up for the update emails, once the list exists (src/config/newsletter.ts). -->
@@ -71,15 +71,18 @@ import { icon } from '../lib/icons';
      reaches it as the footer comes fully into view (--foot-p, 0 to 1, set by the script below; 1
      without it, and where reduced motion is asked for). The footer clips it at its top edge. */
   .foot { position: relative; isolation: isolate; overflow: clip; padding-bottom: clamp(184px, calc(20vw + 64px), 357px); background: var(--bg); --foot-travel: clamp(56px, 9vw, 140px); }
-  .foot::before { content: ''; position: absolute; inset: 0; z-index: -2; background: url('/footer-sky.webp') center bottom / cover no-repeat; transform: translate3d(0, calc((var(--foot-p, 1) - 1) * var(--foot-travel)), 0); will-change: transform; }
+  .foot::before { content: ''; position: absolute; inset: 0; z-index: -2; background: var(--foot-img) center bottom / cover no-repeat; transform: translate3d(0, calc((var(--foot-p, 1) - 1) * var(--foot-travel)), 0); will-change: transform; }
   /* Below 768px the picture is cut to its right-hand side, where the moon is. */
   @media (max-width: 767px) { .foot::before { background-position: 88% bottom; } }
   /* From 768px the picture sits 64px below the footer's centre, top to bottom. */
   @media (min-width: 768px) { .foot::before { background-position: center calc(50% + 64px); } }
-  .foot::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 98%, transparent), color-mix(in srgb, var(--bg) 80%, transparent) 20%, color-mix(in srgb, var(--bg) 40%, transparent) 43%, transparent 65%); }
+  .foot::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--foot-floor, none), linear-gradient(to bottom, color-mix(in srgb, var(--bg) 98%, transparent), color-mix(in srgb, var(--bg) 80%, transparent) 20%, color-mix(in srgb, var(--bg) 40%, transparent) 43%, transparent 65%); }
   /* Over the picture the quieter text (the line, the links, when it was last updated) is white at
-     75%, and the rule over the last line white at 15%, where the page has greys. */
-  .foot > div { --text-secondary: rgb(255 255 255 / 0.75); --line: rgb(255 255 255 / 0.15); }
+     75%, and the rule over the last line white at 15%, where the page has greys. In a light theme
+     the picture is a day sky (public/footer-sky-light.webp, --foot-img) and the text keeps the
+     page's own colors (--foot-secondary, --foot-line; src/styles/global.css). There, below 768px,
+     a second veil of the page's color rises from the footer's foot (--foot-floor). */
+  .foot > div { --text-secondary: var(--foot-secondary); --line: var(--foot-line); }
   :global(hr:has(+ .foot)) { display: none; }
   /* The line under the name: 16px, on one line where there is room, and balanced where there is not. */
   .foot-brand p { max-width: none; margin-bottom: 0; text-wrap: balance; }

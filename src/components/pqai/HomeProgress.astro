@@ -80,7 +80,7 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
   .hp-name { font-family: 'Figtree', system-ui, sans-serif; font-size: 15px; line-height: 1.3; font-weight: 400; text-wrap: balance; }
   .hp-done .hp-name { color: var(--text-secondary); }
   .hp-target .hp-when { color: var(--accent); }
-  .hp-now { color: var(--purple-200); }
+  .hp-now { color: var(--now-ink); }
 
   /* Below 1024px: upright. Every row carries its own stretch of the bar down the left edge (the
      plan's cells, 6px and 2px apart): in the accent for what has happened, grey for what has not,
@@ -91,7 +91,7 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
   .hp-done::after { background: var(--accent); }
   .hp-now::after { background: linear-gradient(var(--along), var(--accent) 50%, var(--rest) 50%); }
   .hp-item::before { content: ''; position: absolute; left: -15px; top: 17px; width: 9px; height: 0; border-top: 1px dashed var(--text-secondary); }
-  .hp-now::before { content: ''; position: absolute; z-index: 1; left: -32px; top: 50%; width: 16px; height: 2px; background: var(--purple-200); box-shadow: 0 0 12px 2px var(--accent); animation: hp-head 2.4s ease-in-out infinite alternate; }
+  .hp-now::before { content: ''; position: absolute; z-index: 1; left: -32px; top: 50%; width: 16px; height: 2px; background: var(--prog-head); box-shadow: 0 0 12px 2px var(--prog-glow); animation: hp-head 2.4s ease-in-out infinite alternate; }
   @keyframes hp-head { from { opacity: 0.55; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .hp-now::before, .hp-fill::after { animation: none; } }
 
@@ -119,8 +119,8 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
     .hp-track { display: block; position: relative; height: 12px; }
     .hp-track::before { content: ''; position: absolute; inset: 0; background: var(--rest); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
     .hp-fill { position: relative; width: var(--today); height: 100%; }
-    .hp-fill::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--along), var(--purple-600), var(--accent) 70%, var(--purple-300)); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
-    .hp-fill::after { content: ''; position: absolute; right: -1px; top: -5px; bottom: -5px; width: 2px; background: var(--purple-200); box-shadow: 0 0 12px 2px var(--accent); animation: hp-head 2.4s ease-in-out infinite alternate; }
+    .hp-fill::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--along), var(--prog-from), var(--prog-mid) 70%, var(--prog-to)); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
+    .hp-fill::after { content: ''; position: absolute; right: -1px; top: -5px; bottom: -5px; width: 2px; background: var(--prog-head); box-shadow: 0 0 12px 2px var(--prog-glow); animation: hp-head 2.4s ease-in-out infinite alternate; }
     .hp-list { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding: 0; }
     .hp-item { padding: 32px 16px 0 0; }
     :is(.hp-item, .hp-now)::after, .hp-now::before { content: none; }
