@@ -40,7 +40,6 @@ const done = NEWSLETTER_DOUBLE_OPTIN
 )}
 
 <script>
-  import { ui } from '../../lib/ui-text';
   // The proof of work (see netlify/lib/subscribe.ts): find n so that SHA-256(salt + n) is the
   // challenge. Fetched and started the first time the reader focuses the form, so it is usually done
   // by the time they press Subscribe. A challenge lasts 10 minutes; an older one is replaced.
@@ -110,7 +109,7 @@ const done = NEWSLETTER_DOUBLE_OPTIN
           form.reset();
         } else show(reply.message, false);
       } catch {
-        show(ui('subscribeError'), false);
+        show(pqUi('subscribeError'), false);
       } finally {
         button.disabled = false;
       }

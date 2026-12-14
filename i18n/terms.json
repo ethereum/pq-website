@@ -61,6 +61,12 @@
       "note": "Fork, client and network names stay as in English on this site."
     },
     {
+      "en": "Izar",
+      "keep": true,
+      "override": true,
+      "note": "Fork, client and network names stay as in English on this site."
+    },
+    {
       "en": "Geth",
       "keep": true,
       "override": true,

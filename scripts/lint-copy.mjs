@@ -43,7 +43,7 @@ function pageCopy(html) {
   // Structured data and embedded JSON (brief data, figure data): their string values.
   for (const m of html.matchAll(/<script[^>]*type="application\/(?:ld\+)?json"[^>]*>([\s\S]*?)<\/script>/g)) { try { runs.push(...strings(JSON.parse(m[1]))); } catch { /* not JSON */ } }
   for (const m of html.matchAll(/\sdata-fig="([^"]*)"/g)) { try { const d = JSON.parse(decode(m[1])); runs.push(...strings([d.rest?.label, d.play?.map((s) => s.label), Object.values(d.named ?? {}).map((s) => s.label), Object.values(d.labels ?? {})])); } catch { /* skip */ } }
-  for (const m of html.matchAll(/\s(?:alt|aria-label|title|placeholder|content|data-label|data-on|data-off)="([^"]*)"/g)) runs.push(decode(m[1]));
+  for (const m of html.matchAll(/\s(?:alt|aria-label|title|placeholder|content|data-label|data-on|data-off|data-t-[\w-]+)="([^"]*)"/g)) runs.push(decode(m[1]));
   // Titles of published works (EF blog posts, read from the feed at build time) stay as their authors
   // wrote them: the page marks them with data-work-title.
   const body = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<span data-work-title[^>]*>[^<]*<\/span>/g, ' ');

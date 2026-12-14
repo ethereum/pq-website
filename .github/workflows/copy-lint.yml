@@ -1,5 +1,8 @@
 # Copy lint (docs/content-style.md): builds the site and checks the rendered copy, the content
-# collections and llms.txt for the rules a script can check.
+# collections and llms.txt for the rules a script can check. Then the translations (docs/i18n.md):
+# the i18n unit tests, and every translation the built pages use checked against its English
+# (placeholders, markup, links, numbers, names that stay English). Offline: the glossary checks use
+# i18n/terms.json only, not ETHGlossary.
 name: Copy lint
 on:
   pull_request:
@@ -19,3 +22,5 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run lint:copy
+      - run: npm run test:i18n
+      - run: npm run i18n -- check --offline

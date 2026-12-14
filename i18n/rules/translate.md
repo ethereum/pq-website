@@ -120,7 +120,8 @@ would write, not a word-for-word copy.
 - tú, never usted. "computadora", not "ordenador". No regionalisms.
 - Spanish inflects: agree glossary terms in gender and number (firmas poscuánticas).
 - Sentence case for headings; month names lowercase (dates are `{D0}` anyway). Write `el {D0}` for a
-  day; the build drops the article when the date is only a month (`en {D0}` reads well for both).
+  day; when the date is only a month the build fixes the article (`en enero de 2027`, `desde enero`,
+  `antes de enero`, `a enero`).
 - Masculine for EIPs, meta-EIPs and FOCIL (they take the state labels: Programado, Propuesto).
 - One word per term: hardening is refuerzo (reforzar), champions impulsores, breakout llamada temática,
   keynote conferencia principal, attest emitir atestaciones (attesters: atestadores).

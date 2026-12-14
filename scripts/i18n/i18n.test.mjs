@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { processPage, sameSlots } from './segment.mjs';
+import { processPage, sameSlots, esMonthArticle } from './segment.mjs';
 import { liftDates, formatDate } from './dates.mjs';
 import { checkEntry } from './check.mjs';
 import { publish } from '../../i18n/config.mjs';
@@ -108,7 +108,7 @@ test('es: a month date drops the article a day date needs', () => {
   const tm = { 'Review on {D0}.': 'Revisión el {D0}.', 'Review in {D0}.': 'Revisión el {D0}.' };
   const out = processPage(html, { locale: es, translate: (s) => tm[s] ?? null }).html;
   assert.match(out, /Revisión el 9 de enero de 2027\./);
-  assert.match(out, /Revisión enero de 2027\./);
+  assert.match(out, /Revisión en enero de 2027\./);
 });
 
 test('netlify.toml redirects get a locale copy; the catch-all 404 does not', () => {
@@ -122,4 +122,9 @@ test('I18N_PUBLISH: unset is off in production only; true and false override', (
   assert.equal(publish({}), true);
   assert.equal(publish({ CONTEXT: 'production', I18N_PUBLISH: 'true' }), true);
   assert.equal(publish({ CONTEXT: 'deploy-preview', I18N_PUBLISH: 'false' }), false);
+});
+
+test('es: the article before a month-only date', () => {
+  const cases = { 'Revisión el ': 'Revisión en ', 'El ': 'En ', 'antes del ': 'antes de ', 'Al ': 'A ', 'desde el ': 'desde ', 'a partir del ': 'a partir de ' };
+  for (const [before, after] of Object.entries(cases)) assert.equal(esMonthArticle(before), after);
 });

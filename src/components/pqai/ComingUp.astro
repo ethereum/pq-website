@@ -61,7 +61,6 @@ if (process.env.PQAI_FEED !== 'off') {
 
 <script>
   import { fetchUpcoming, stillToCome, callWhen, type UpcomingCall } from '../../lib/upcoming-calls';
-  import { pageLang } from '../../lib/ui-text';
 
   const box = document.querySelector<HTMLElement>('[data-coming-up]');
   const list = box?.querySelector('.cu-list');
@@ -75,7 +74,7 @@ if (process.env.PQAI_FEED !== 'off') {
         a.href = c.href; a.target = '_blank'; a.rel = 'noopener';
         const name = el('span', 'cu-name'), arrow = el('span', 'cu-go'); arrow.setAttribute('aria-hidden', 'true');
         name.append(el('span', 'link-draw', c.name), arrow);
-        a.append(name, el('span', 'cu-when', callWhen(c.start, pageLang())));
+        a.append(name, el('span', 'cu-when', callWhen(c.start, pqLang())));
         const li = document.createElement('li'); li.append(a); return li;
       }));
       box.hidden = next.length === 0;

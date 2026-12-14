@@ -62,6 +62,18 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
       (function() {
         document.documentElement.classList.add('js');
       })();
+      // UI text for client scripts (src/ui-globals.d.ts): read from the page's [data-ui-text] blocks,
+      // which the translated pages carry in their own language.
+      (function(d) {
+        window.pqUi = function(key, values) {
+          var name = 't' + key[0].toUpperCase() + key.slice(1), s;
+          var els = d.querySelectorAll('[data-ui-text]');
+          for (var i = 0; i < els.length && s === undefined; i++) s = els[i].dataset[name];
+          return (s === undefined ? key : s).replace(/\{(\w+)\}/g, function(m, k) { return values && k in values ? String(values[k]) : m; });
+        };
+        window.pqLang = function() { var l = d.documentElement.lang; return l === 'en' ? 'en-GB' : l; };
+        window.pqPath = function(path) { var l = d.documentElement.lang; return l && l !== 'en' ? '/' + l.split('-')[0].toLowerCase() + path : path; };
+      })(document);
     </script>
     {trackAnalytics && (
       <script is:inline>

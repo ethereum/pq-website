@@ -57,6 +57,16 @@ const isAtomic = (n) => ATOMIC.has(n.tagName) || noTranslate(n);
  * ctx.rewrite(tag, attrs, name, value) -> new value | undefined (links, lang, canonical)
  * Returns { html, segments: [{ src, kind, words, done }] } with segments in page order.
  */
+/** Spanish text before a month-only date, with the day-date article fixed: "del" and "al" lose theirs
+ *  ("antes de enero", "a enero"), "el" after a preposition goes ("desde enero"), and a bare "el"
+ *  becomes "en" ("Revisión en enero de 2027", "En enero de 2027 se decide"). */
+export function esMonthArticle(before) {
+  return before
+    .replace(/\b(?:(d)el|(a)l) $/i, (m) => (m.length === 4 ? `${m[0]}e ` : `${m[0]} `))
+    .replace(/\b(desde|hasta|para|por|entre|sobre|tras|partir de|antes de|después de) el $/i, '$1 ')
+    .replace(/(^|[^\p{L}])(el) $/iu, (m, pre, el) => `${pre}${el[0] === 'E' ? 'En' : 'en'} `);
+}
+
 export function processPage(html, ctx = {}) {
   const doc = parse(html, { sourceCodeLocationInfo: true });
   const edits = [];
@@ -91,7 +101,7 @@ export function processPage(html, ctx = {}) {
         const d = dates[+m[4]];
         // Spanish: "el 9 de diciembre", but "en enero de 2027" (a month takes no article). A sentence
         // written around a day date may get a month date later, so the article is fixed here.
-        if (locale?.code === 'es' && !/\d{1,2}[ –-]/.test(d)) out = out.replace(/\b(d)?el $/i, (a, de) => (de ? 'de ' : ''));
+        if (locale?.code === 'es' && !/\d{1,2}[ –-]/.test(d)) out = esMonthArticle(out);
         out += escapeText(locale ? formatDate(d, locale) : d);
       }
     }
