@@ -245,6 +245,17 @@ const webSiteSchema = {
   </section>
 
   <script>
+    // The hero's arrow (below 1024px) is there when the page is at its top, and fades out once the
+    // reader has begun to scroll (the copy beside the timeline stays in place, and would pass over it).
+    const more = document.querySelector<HTMLElement>('.hero-more');
+    if (more) {
+      const set = () => more.classList.toggle('is-gone', window.scrollY > 8);
+      addEventListener('scroll', set, { passive: true });
+      set();
+    }
+  </script>
+
+  <script>
     // The mission badge tilts towards the pointer while it is over it. Mouse only, and not under
     // reduced motion. The badge's box is read as the pointer enters, so the tilt does not move the
     // box it is measured against.
@@ -615,11 +626,13 @@ const webSiteSchema = {
     .hero-note { display: none; }
     /* The arrow at the hero's bottom right, below 1024px: in the copy's column, at the foot of the
        grid (where the timeline ends, the foot of the first screen). It fades in after the rest,
-       then moves down 8px and back, without end; still under reduced motion. */
+       then moves down 8px and back, without end; still under reduced motion. Once the page is
+       scrolled it fades out (.is-gone, set by the script). */
     .hero-more { display: none; }
     @media (max-width: 1023px) {
       .hero-more { display: block; position: relative; z-index: 2; grid-column: 2; grid-row: 2; align-self: end; justify-self: end; color: var(--text); pointer-events: none; animation: hero-fade 0.45s ease 1.5s backwards; }
-      .hero-more :global(svg) { display: block; animation: hero-more 1.4s ease-in-out infinite alternate; }
+      .hero-more :global(svg) { display: block; transition: opacity 0.3s ease; animation: hero-more 1.4s ease-in-out infinite alternate; }
+      .hero-more.is-gone :global(svg) { opacity: 0; }
     }
     @keyframes hero-more { to { translate: 0 8px; } }
     @media (prefers-reduced-motion: reduce) { .hero-more :global(svg) { animation: none; } }
