@@ -2,8 +2,9 @@
 // "The path to a post-quantum L1": the strawmap's post-quantum line, reconciled with PQAI #2, as a
 // grid: a column to each fork (today's devnets first; the north star before J*, its column tinted
 // in the dark purple of its box) and a row to each layer
-// (consensus, data, execution, offchain), then wallets and users, then the formal verification
-// track across the whole timeline. Each box is a button, with lines drawn after layout from each
+// (consensus, data, execution), then wallets and users, then offchain work, then the formal verification
+// track across the whole timeline. In Izar, a callout (user and app PQAI ready) sits on the line
+// between execution and wallets and users; those two rows are tinted from Izar to the north star's column. Each box is a button, with lines drawn after layout from each
 // box's `from` (between two boxes in one column, a line bowing out to the right).
 // Nothing is selected until a box is pressed. Then it is filled, the boxes it is joined to directly
 // keep full strength and are shaded, the lines between them are lit, everything else steps back, and
@@ -22,7 +23,7 @@
 // PQ Orbit): two tabs side by side, each with what its path means, the shown one joined to the
 // drawing under it. The drawing shows one at a time: the other's boxes, the lines to them and the links to
 // them in the details are hidden. PQ Gasper shows first; /plan/#path-<id> of an Orbit box shows Orbit.
-import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS, PATH_READY } from '../../data/pq-path';
+import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS } from '../../data/pq-path';
 import type { PathKind } from '../../data/pq-path';
 
 const byId = Object.fromEntries(PATH_NODES.map((n) => [n.id, n]));
@@ -32,10 +33,19 @@ const ci = (id: string) => PATH_COLUMNS.findIndex((c) => c.id === id) + 2;
 // The grid's rows: the column heads take the first, then each layer one, and a layer with a step not
 // tied to one fork (`unpinned`) a second, under its other boxes, the step spanning the forks it could land in.
 const lanes = new Set<string>(PATH_NODES.filter((n) => n.kind === 'unpinned').map((n) => n.row));
+// A callout (`milestone`) sits on the line over its row. The layer over it has a second line too: the
+// boxes in the callout's column keep to the first, clear of the callout and of the purple band behind
+// it, which starts at the second; the layer's other boxes span both.
+const callouts = PATH_NODES.filter((n) => n.kind === 'milestone');
+const straddles = new Set(callouts.map((n) => `${n.row}-${n.col}`));
+const over = (n: { row: string }) => PATH_ROWS[PATH_ROWS.findIndex((r) => r.id === n.row) - 1]?.id;
+const overs = new Set(callouts.map((n) => `${over(n)}-${n.col}`));
+const split = new Set<string | undefined>(callouts.map((n) => over(n)));
+const span = (id: string) => (lanes.has(id) || split.has(id) ? 2 : 1);
 const rowAt: Record<string, number> = {};
-PATH_ROWS.reduce((at, r) => { rowAt[r.id] = at; return at + (lanes.has(r.id) ? 2 : 1); }, 2);
+PATH_ROWS.reduce((at, r) => { rowAt[r.id] = at; return at + span(r.id); }, 2);
 const ri = (id: string) => rowAt[id];
-const rows = (id: string) => `${ri(id)} / span ${lanes.has(id) ? 2 : 1}`;
+const rows = (id: string) => `${ri(id)} / span ${span(id)}`;
 const to = (id: string) => PATH_NODES.filter((n) => n.from.includes(id)).map((n) => n.id);
 const kicker = (id: string) => {
   const n = byId[id], c = col[n.col];
@@ -47,6 +57,8 @@ const kicker = (id: string) => {
 const graph = Object.fromEntries(PATH_NODES.map((n) => [n.id, n.from]));
 // The boxes grouped into cells: one cell to each place in the grid, its boxes stacked.
 const cells: { key: string; lane: boolean; style: string; ids: string[] }[] = [];
+// The grid's last row line, for the north star's column band.
+const endRow = PATH_ROWS.reduce((at, r) => at + span(r.id), 2);
 for (const n of PATH_NODES) {
   const lane = n.kind === 'unpinned';
   const key = `${n.row}-${n.col}${lane ? '-lane' : ''}`;
@@ -55,7 +67,7 @@ for (const n of PATH_NODES) {
     const last = PATH_COLUMNS[PATH_COLUMNS.length - 1].id;
     // To the last column: the grid's last line, so a track holds when that column is not shown.
     const c1 = ci(n.col), c2 = n.until === last ? -1 : n.until ? ci(n.until) + 1 : c1 + 1;
-    const r1 = ri(n.row) + (lane ? 1 : 0), r2 = n.down ? ri(n.down) + (lanes.has(n.down) ? 2 : 1) : r1 + 1;
+    const r1 = ri(n.row) + (lane ? 1 : 0), r2 = n.down ? ri(n.down) + span(n.down) : r1 + (split.has(n.row) && !overs.has(key) ? 2 : 1);
     cell = { key, lane, style: `grid-column: ${c1} / ${c2}; grid-row: ${r1} / ${r2};`, ids: [] };
     cells.push(cell);
   }
@@ -68,8 +80,6 @@ const placed = (id: string) => {
   if (n.until) return `${c.fork} to ${col[n.until].fork}`;
   return [c.fork, c.when].filter(Boolean).join(' · ');
 };
-// The grid's last row line, for the north star's column band.
-const endRow = PATH_ROWS.reduce((at, r) => at + (lanes.has(r.id) ? 2 : 1), 2);
 // The same, where it differs by consensus path: a track that runs to a column shown on one path only
 // ends, on the other paths, at the last column they show.
 const placedBy = (id: string): { only?: string; text: string }[] => {
@@ -102,6 +112,8 @@ const h4 = 'pq-label mb-2';
   </ul>
   <div class="pp-pan"><div class="pp-room"><div class="pp-graph">
     <div class="pp-star-band" style={`grid-column: ${ci('out')}; grid-row: 2 / ${endRow};`} aria-hidden="true"></div>
+    <div class="pp-ready-band" style={`grid-column: ${ci('i')}; grid-row: ${ri('el') + 1} / ${ri('users') + 1};`} aria-hidden="true"></div>
+    <div class="pp-under" style={`grid-column: ${ci('i')}; grid-row: ${ri('el') + 1};`} aria-hidden="true"></div>
     <svg class="pp-edges" aria-hidden="true"></svg>
     {PATH_COLUMNS.map((c) => (
       <p class:list={['pp-head pq-label', c.id === 'out' && 'is-star']} data-only={c.only} style={`grid-column: ${ci(c.id)}; grid-row: 1;`}>
@@ -115,22 +127,16 @@ const h4 = 'pq-label mb-2';
       </>
     ))}
     {cells.map((cell) => (
-      <ul class:list={['pp-cell list-none', cell.lane && 'pp-lane']} style={cell.style} data-only={new Set(cell.ids.map((id) => byId[id].only)).size === 1 ? byId[cell.ids[0]].only : undefined}>
+      <ul class:list={['pp-cell list-none', cell.lane && 'pp-lane', straddles.has(cell.key) && 'pp-straddle', overs.has(cell.key) && 'pp-over']} style={cell.style} data-only={new Set(cell.ids.map((id) => byId[id].only)).size === 1 ? byId[cell.ids[0]].only : undefined}>
         {cell.ids.map((id) => {
           const n = byId[id];
           return (
             <li data-only={n.only}>
-              <button type="button" class:list={['pp-box pq-focus', `k-${n.kind}`]} id={`path-${n.id}`} data-node={n.id} aria-expanded="false" aria-controls="pathPanel" aria-label={`${n.long ?? n.title}: ${PATH_KINDS[n.kind].label}, ${kicker(n.id)}${n.ready ? `, ${PATH_READY} ${n.ready.replace('/', ' of ')}` : ''}`}>
+              <button type="button" class:list={['pp-box pq-focus', `k-${n.kind}`]} id={`path-${n.id}`} data-node={n.id} aria-expanded="false" aria-controls="pathPanel" aria-label={`${n.long ?? n.title}: ${PATH_KINDS[n.kind].label}, ${kicker(n.id)}`}>
                 <span class="pp-meta"><span>{PATH_KINDS[n.kind].label}</span>{n.marks?.includes('EIP') && <em>EIP</em>}</span>
                 {n.marks?.filter((m) => m !== 'EIP').map((m) => <span class="pp-meta pp-meta-under"><em>{m}</em></span>)}
                 <span class="pp-title">{n.title}</span>
                 {n.sub && <span class="pp-sub">{n.sub}</span>}
-                {n.ready && (
-                  <span class="pp-ready">
-                    <svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true"><circle cx="6" cy="3.25" r="2.25" /><path d="M1.5 11.5a4.5 4.5 0 0 1 9 0z" /></svg>
-                    <span>{PATH_READY} <span class="pp-ready-n">{n.ready}</span></span>
-                  </span>
-                )}
               </button>
             </li>
           );
@@ -251,6 +257,12 @@ const h4 = 'pq-label mb-2';
      last row, reaching 16px into the gap either side, and its head in purple. Not positioned, so the rules, the lines
      and the boxes all draw over it. */
   .pp-star-band { margin-inline: -16px; background: color-mix(in srgb, var(--purple-950) 22%, transparent); pointer-events: none; }
+  /* The same band behind the callout, from Izar's column on: from execution's second line, under the
+     boxes of its first, to the foot of wallets and users. It starts 16px into the gap before Izar and
+     ends where the north star's band begins, so the two join as one fill. That second line is as tall
+     as the room the callout's upper half needs (.pp-under). */
+  .pp-under { height: 88px; pointer-events: none; }
+  .pp-ready-band { margin: 0 -24px 0 -16px; background: color-mix(in srgb, var(--purple-950) 22%, transparent); pointer-events: none; }
   .pp-head.is-star { border-bottom-color: var(--purple-700); }
   .pp-head.is-star :is(b, .pp-date) { color: var(--purple-300); }
   .pp-head.is-star .pp-date { border-left-color: var(--purple-700); }
@@ -264,6 +276,11 @@ const h4 = 'pq-label mb-2';
   .pp-cell li { display: grid; }
   /* The second line of a layer: no room above it, it sits under the boxes of the forks it spans. */
   .pp-graph .pp-cell.pp-lane { padding-top: 0; }
+  /* A callout's cell: no room of its own, the callout centred on the line over its row. The cell over
+     it holds its boxes at the top, with a little room under them before the band starts. */
+  .pp-graph .pp-cell.pp-straddle { justify-content: flex-start; padding: 0; }
+  .pp-straddle li { transform: translateY(-50%); }
+  .pp-graph .pp-cell.pp-over { justify-content: flex-start; padding-bottom: 20px; }
 
   /* A box: a native button. Its kind and marks, small and in the secondary color, over its title,
      which leads. */
@@ -297,17 +314,11 @@ const h4 = 'pq-label mb-2';
   /* Offchain work and the ongoing track: the grey fill alone, no outline. */
   .pp-box:is(.k-research, .k-ongoing), .pp-graph.focus .pp-box:is(.k-research, .k-ongoing):not(.near, .picked) { border-color: transparent; }
   :is(.k-cutover, .k-unpinned, .k-research, .k-ongoing) .pp-title { font-weight: 400; }
-  /* The north star: the one large thing in the drawing, in the heading face, on a dark purple a step
-     brighter than its column's band, with a purple outline. */
-  .pp-box.k-north-star { --box: var(--purple-950); border-color: var(--purple-700); color: var(--purple-50); padding: 18px 16px; }
-  .pp-box.k-north-star:not(.picked) :is(.pp-meta, .pp-meta span, .pp-sub) { color: var(--purple-200); }
-  .pp-box.k-north-star .pp-title { font-size: var(--fs-h3, 1.5rem); line-height: 1.15; font-weight: 900; letter-spacing: -0.025em; }
-  /* Users protected: a small tag under a box's text, on each of the steps that together protect
-     users: a person, the words, and the step's place in the count, a pixel smaller than the labels, on
-     a purple tint. Never wider than its box: in a narrow column its words wrap onto a second line. Its text is the box's own color, so it follows the box when it is selected or dimmed. */
-  .pp-ready { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 3px 7px; border: 1px solid color-mix(in srgb, var(--purple-500) 45%, transparent); background: color-mix(in srgb, var(--purple-500) 22%, transparent); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: calc(var(--fs-mono-label) - 1px); line-height: 1.35; font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; max-width: 100%; }
-  .pp-ready svg { flex: none; }
-  .pp-ready-n { opacity: 0.7; }
+  /* The north star and the callout before it: the large things in the drawing, in the heading face,
+     on a dark purple a step brighter than the bands behind them, with a purple outline. */
+  .pp-box:is(.k-north-star, .k-milestone) { --box: var(--purple-950); border-color: var(--purple-700); color: var(--purple-50); padding: 18px 16px; }
+  .pp-box:is(.k-north-star, .k-milestone):not(.picked) :is(.pp-meta, .pp-meta span, .pp-sub) { color: var(--purple-200); }
+  .pp-box:is(.k-north-star, .k-milestone) .pp-title { font-size: var(--fs-h3, 1.5rem); line-height: 1.15; font-weight: 900; letter-spacing: -0.025em; }
   .pp-cell:has(.k-ongoing) { justify-content: stretch; }
   .pp-box.k-ongoing { grid-template-columns: auto 1fr; column-gap: 16px; align-items: baseline; }
   .pp-box.k-ongoing .pp-meta { grid-column: 1; grid-row: 1 / 3; }

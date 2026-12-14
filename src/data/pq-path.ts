@@ -2,7 +2,7 @@
 // (strawmap.org, revision of 27 Nov 2026), reconciled with PQAI #2 (8 Dec 2026), as a grid: a column
 // to each fork (today's devnets first; the north star before J*, as both consensus paths reach it
 // before that upgrade, and J* shown on PQ Orbit alone, the one path with a step in it) and a row to each layer, in the
-// strawmap's order (consensus, data, execution, then offchain), with a row for wallets and users and
+// strawmap's order (consensus, data, execution), then a row for wallets and users, then offchain work, and
 // a track for formal verification under them. Shared by the page (src/components/pqai/PqPath.astro)
 // and its Markdown version (src/lib/page-md.ts), so the two never drift. Lines are throughlines,
 // not hard dependencies. Fork placement follows forks.json; timings past Hegotá are rough estimates.
@@ -19,18 +19,18 @@ export const PATH_COLUMNS: { id: PathColumnId; fork: string; when?: string; tag?
   { id: 'j', fork: 'J* upgrade', only: 'orbit' },
 ];
 
-/** The rows, top to bottom: the strawmap's layers (C, D, E, then offchain), then users, then verification. */
+/** The rows, top to bottom: the strawmap's layers (C, D, E), then users, then offchain work, then verification. */
 export const PATH_ROWS: { id: PathRowId; label: string }[] = [
   { id: 'cl', label: 'Consensus' },
   { id: 'dl', label: 'Data' },
   { id: 'el', label: 'Execution' },
-  { id: 'off', label: 'Offchain' },
   { id: 'users', label: 'Wallets and users' },
+  { id: 'off', label: 'Offchain' },
   { id: 'fv', label: 'Verification' },
 ];
 
 /** What kind of step a box is: shown as a badge and in the box's outline. */
-export type PathKind = 'devnet' | 'scoped' | 'opt-in' | 'cutover' | 'unpinned' | 'research' | 'ongoing' | 'north-star';
+export type PathKind = 'devnet' | 'scoped' | 'opt-in' | 'cutover' | 'unpinned' | 'research' | 'ongoing' | 'milestone' | 'north-star';
 export const PATH_KINDS: Record<PathKind, { label: string; legend?: string }> = {
   devnet: { label: 'On devnets', legend: 'On devnets' },
   scoped: { label: 'Scoped', legend: 'Scoped for Hegotá' },
@@ -39,6 +39,7 @@ export const PATH_KINDS: Record<PathKind, { label: string; legend?: string }> = 
   unpinned: { label: 'Fork not chosen', legend: 'Timing set, fork not chosen' },
   research: { label: 'Offchain R&D', legend: 'Offchain research' },
   ongoing: { label: 'Ongoing' },
+  milestone: { label: 'Milestone' },
   'north-star': { label: 'North star' },
 };
 
@@ -53,9 +54,6 @@ export const PATH_SCENARIOS: { id: PathScenario; label: string; note: string }[]
 export const PATH_SCENARIO_INTRO = 'Two paths to post-quantum consensus';
 export const PATH_SCENARIO_STATUS = 'Neither is chosen yet. ACDC #193 left both open on 10 December.';
 
-/** The tag on the steps that together protect users, before each one's count. */
-export const PATH_READY = 'Users protected';
-
 export type PathNode = {
   id: string;
   /** On one consensus path only. */
@@ -69,8 +67,6 @@ export type PathNode = {
   /** For the north star: the last row it reaches. */
   down?: PathRowId;
   kind: PathKind;
-  /** A tag in the box: one of the steps that together protect users, as its place in the count ("1/2"). */
-  ready?: string;
   /** Marks on the box: "EIP" (it has one), set opposite its kind; "Headliner" (the fork's), on a line under them. */
   marks?: string[];
   title: string;
@@ -94,9 +90,9 @@ export const PATH_NODES: PathNode[] = [
 
   // Hegotá: favoured by the EF for Mainnet in Q1 2027.
   { id: 'xmss-reg', col: 'h', row: 'cl', kind: 'opt-in', marks: ['EIP'], title: 'leanXMSS registrations', sub: 'EIP-8483', text: 'Validators register hash-based (leanXMSS) keys alongside their BLS keys ahead of the switch, through EIP-8483, scheduled for Hegotá on 10 December. Registering is additive and activates nothing on its own. EIPs pull request #12888 updated registration to 144-bit single-tree leanXMSS. Pull request #12896 aligned the validator contract with leanVM bindings-v0.23.0-beta.3, which the joint devnet spec names for testing. All Core Devs is still evaluating the paths to post-quantum consensus.', from: ['pq-devnet-1'], see: [{ href: '/briefs/eip8483/', label: 'EIP-8483 brief' }, { href: 'https://eips.ethereum.org/EIPS/eip-8483', label: 'EIP-8483 on eips.ethereum.org' }] },
-  { id: 'sphincs-frame', col: 'h', row: 'el', kind: 'scoped', ready: '1/2', marks: ['EIP'], title: 'leanSPHINCS frame', sub: 'on frame transactions (EIP-8141)', text: 'Lets an account sign with a hash-based (SPHINCS-family) signature inside a frame transaction. Frame transactions (EIP-8141), scheduled for Hegotá, let each account set its own validation rules. PQAI #2 says Hegotá “effectively provides full in-protocol PQAI security on the Execution Layer”. It protects the accounts that opt in, which matters most for accounts that have already exposed their public key by sending a transaction, and for high-value custody and bridges. The EF estimates that long-dormant, likely abandoned ETH is closer to 0.1% of supply.', from: ['daisugi'] },
+  { id: 'sphincs-frame', col: 'h', row: 'el', kind: 'scoped', marks: ['EIP'], title: 'leanSPHINCS frame', sub: 'on frame transactions (EIP-8141)', text: 'Lets an account sign with a hash-based (SPHINCS-family) signature inside a frame transaction. Frame transactions (EIP-8141), scheduled for Hegotá, let each account set its own validation rules. PQAI #2 says Hegotá “effectively provides full in-protocol PQAI security on the Execution Layer”. It protects the accounts that opt in, which matters most for accounts that have already exposed their public key by sending a transaction, and for high-value custody and bridges. The EF estimates that long-dormant, likely abandoned ETH is closer to 0.1% of supply.', from: ['daisugi'] },
   { id: 'leanvm', col: 'h', row: 'off', kind: 'research', title: 'leanVM proofs', text: 'A minimal zkVM that aggregates hash-based signatures (leanXMSS and leanSPHINCS) and data proofs into one SNARK proof, so post-quantum signatures stay cheap to verify onchain. Offchain work that feeds leanXMSS attestations, leanDA sampling and leanSPHINCS aggregation, so it serves both the consensus and the execution layer. PQ Gasper (EIP-8530) depends on it for consensus; PQ Orbit would ship the first post-quantum consensus without it.', from: ['pq-devnet-1'], see: [{ href: '/briefs/leanvm/', label: 'leanVM brief' }] },
-  { id: 'users-frames', col: 'h', row: 'users', kind: 'opt-in', ready: '2/2', title: 'Frame transaction wallets', text: 'With frame transactions on Mainnet, wallets can offer accounts that sign with post-quantum signatures natively. Follow your wallet provider\'s announcements about post-quantum support.', from: ['users-now', 'sphincs-frame'] },
+  { id: 'users-frames', col: 'h', row: 'users', kind: 'opt-in', title: 'Frame transaction wallets', text: 'With frame transactions on Mainnet, wallets can offer accounts that sign with post-quantum signatures natively. Follow your wallet provider\'s announcements about post-quantum support.', from: ['users-now', 'sphincs-frame'] },
 
   // Izar (I*): the rest of the strawmap's PQ line; timing is a rough estimate.
   { id: 'xmss-att', only: 'gasper', col: 'i', row: 'cl', kind: 'cutover', marks: ['EIP'], title: 'PQ Gasper attestations', sub: 'EIP-8530 · aggregated by leanVM', long: 'PQ Gasper: leanXMSS attestations aggregated by leanVM', text: 'Validators attest with hash-based leanXMSS signatures, and leanVM proofs aggregate them in place of BLS aggregation, so every validator keeps attesting each epoch. Today\'s consensus protocol, Gasper, stays. Validators that have not registered a leanXMSS key through EIP-8483 are exited at the fork. This path depends on leanVM being ready. Consensus signatures protect the chain\'s finality and liveness; users\' funds are secured by their accounts on the execution layer.', from: ['xmss-reg', 'leanvm'], see: [{ href: '/briefs/eip8530/', label: 'PQ Gasper (EIP-8530)' }] },
@@ -104,9 +100,13 @@ export const PATH_NODES: PathNode[] = [
   { id: 'leanda', col: 'i', row: 'dl', kind: 'cutover', marks: ['EIP'], title: 'leanDA sampling', sub: 'post-quantum blobs', text: 'Data availability sampling with hash-based commitments, replacing the elliptic-curve (KZG) commitments used for blobs today. It depends on leanVM proofs.', from: ['leanvm'] },
   { id: 'sphincs-agg', col: 'i', row: 'el', kind: 'cutover', marks: ['EIP', 'Headliner'], title: 'leanSPHINCS aggregation', text: 'Many hash-based transaction signatures proven together in one leanVM proof, so large post-quantum signatures do not crowd out the block. This prepares the way to retire ECDSA.', from: ['leanvm', 'sphincs-frame'] },
 
+  // User and app PQAI ready: a callout in Izar, on the line between execution and wallets and users,
+  // fed by the two Hegotá steps that protect accounts.
+  { id: 'users-ready', col: 'i', row: 'users', kind: 'milestone', title: 'User & app PQAI ready', long: 'User and app PQAI ready', text: 'Users and apps can secure their accounts with post-quantum signatures: the leanSPHINCS frame lets an account sign with a hash-based signature inside a frame transaction, and frame transaction wallets offer those accounts.', from: ['sphincs-frame', 'users-frames'] },
+
   // The north star: reached before J* on both paths. Post-quantum by default sits in its column.
-  { id: 'users-default', col: 'out', row: 'users', kind: 'cutover', title: 'Post-quantum by default', sub: 'ECDSA retired', text: 'Post-quantum accounts become the default and ECDSA is retired. How existing accounts retire their ECDSA key is still open: SETSELFDELEGATE (EIP-7851) is the current candidate, with EIP-8151 restricting ecRecover.', from: ['users-frames', 'sphincs-agg'] },
-  { id: 'pqai-l1', col: 'out', row: 'cl', down: 'el', kind: 'north-star', title: 'PQAI L1', sub: 'hash-based', long: 'PQAI L1 (hash-based)', text: 'Consensus, data and execution all secured by hash-based cryptography. The strawmap places this in J*.', from: ['xmss-att', 'orbit-att', 'leanda', 'sphincs-agg'] },
+  { id: 'users-default', col: 'out', row: 'users', kind: 'cutover', title: 'Post-quantum by default', sub: 'ECDSA retired', text: 'Post-quantum accounts become the default and ECDSA is retired. How existing accounts retire their ECDSA key is still open: SETSELFDELEGATE (EIP-7851) is the current candidate, with EIP-8151 restricting ecRecover.', from: ['users-ready', 'sphincs-agg'] },
+  { id: 'pqai-l1', col: 'out', row: 'cl', down: 'el', kind: 'north-star', title: 'Full PQAI ready', sub: 'hash-based', text: 'Consensus, data and execution all secured by hash-based cryptography. The strawmap places this in J*.', from: ['xmss-att', 'orbit-att', 'leanda', 'sphincs-agg'] },
 
   // J*: on PQ Orbit, work is left after the north star. On PQ Gasper the column is not shown.
   { id: 'orbit-agg', only: 'orbit', col: 'j', row: 'cl', kind: 'cutover', title: 'Aggregated attestations', sub: 'every validator attests again', long: 'After PQ Orbit: attestations aggregated by leanVM', text: 'PQ Orbit is a stepping stone: once leanVM is ready, its proofs aggregate the leanXMSS signatures and every validator attests again, as under PQ Gasper. No fork has been named for this; J* is a placeholder.', from: ['pqai-l1', 'leanvm'], see: [{ href: '/briefs/leanvm/', label: 'leanVM brief' }] },
