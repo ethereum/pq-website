@@ -4,6 +4,7 @@ import PageHeader from '../components/pqai/PageHeader.astro';
 import FaqItem from '../components/FaqItem.astro';
 import FaqCategory from '../components/FaqCategory.astro';
 import SectionBar from '../components/SectionBar.astro';
+import FaqToc from '../components/FaqToc.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
 import { assertUniqueSlugs, faqSlug } from '../lib/faq-slug';
 import { faqGroups } from '../lib/faq-groups';
@@ -35,16 +36,17 @@ const faqPage = {
   webPage={faqPage}
 >
   <PageHeader page="faq" />
-  <!-- The groups, as a bar of links that stays under the nav at every width. -->
-  <SectionBar sections={groups.map((g) => ({ id: g.id, label: g.short }))} wide />
+  <!-- The groups: a bar of links under the nav below 1024px, a table of contents beside the answers from 1024px. -->
+  <SectionBar sections={groups.map((g) => ({ id: g.id, label: g.short }))} fades />
 
   <!-- FAQ -->
   <section class="sec" id="faq" data-page="plain">
-    <div class="wrap">
+    <div class="wrap faq-layout">
+      <FaqToc sections={groups.map((g) => ({ id: g.id, label: g.short }))} />
       <!-- One column: 40px wider than an answer's lines. -->
       <div class="faq-grid" id="faq-list">
         {groups.map((g, i) => (
-          <div class="min-w-0">
+          <div class="min-w-0" data-faq-group>
             <FaqCategory title={g.title} id={g.id} first={i === 0} />
             {g.entries.map((q) => (
               <FaqItem question={q.question} answer={q.answer} slug={q.was ? faqSlug(q.was) : undefined}>
@@ -63,9 +65,17 @@ const faqPage = {
     .faq-grid { display: grid; grid-template-columns: minmax(0, calc(52ch + 40px)); }
     /* The first group starts close under the page's header. */
     #faq { padding-top: 48px; }
-    /* The group bar shows at every width here, so links to a group or an answer land below it
-       (the nav and the bar) at every width too, not only below 1024px. */
+    /* Below 1024px links to a group or an answer land below the nav and the group bar (SectionBar).
+       From 1024px, with no bar, they land at the line the table of contents sticks to. */
     :global(html.has-secbar) #faq :global([id]) { scroll-margin-top: 112px; }
+    /* From 1024px: the table of contents in a left column, the answers beside it at their own width. */
+    @media (min-width: 1024px) {
+      #faq :global([id]), :global(html.has-secbar) #faq :global([id]) { scroll-margin-top: calc(var(--head-h) + 32px); }
+      .faq-layout { display: grid; grid-template-columns: 200px minmax(0, calc(52ch + 40px)); column-gap: 48px; align-items: start; }
+    }
+    @media (min-width: 1280px) {
+      .faq-layout { grid-template-columns: 232px minmax(0, calc(52ch + 40px)); column-gap: 64px; }
+    }
   </style>
 
 </MissionLayout>

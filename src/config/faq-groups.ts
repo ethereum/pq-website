@@ -6,7 +6,7 @@ export const FAQ_GROUPS = [
   { id: 'your-eth', title: 'Your ETH and wallet', short: 'Your ETH' },
   { id: 'transition', title: "Ethereum's transition and timeline", short: 'Timeline' },
   { id: 'validators', title: 'Validators and staking', short: 'Validators' },
-  { id: 'infrastructure', title: 'Applications, rollups and infrastructure', short: 'Rollups, apps' },
+  { id: 'infrastructure', title: 'Applications, rollups and infrastructure', short: 'Rollups and apps' },
   { id: 'cryptography', title: 'Cryptography and research', short: 'Cryptography' },
   { id: 'ai', title: 'AI and Ethereum security', short: 'AI' },
   { id: 'follow', title: 'Following the work', short: 'Follow the work' },

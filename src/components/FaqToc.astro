@@ -1,0 +1,131 @@
+---
+// The FAQ's groups as a table of contents in a left column, from 1024px (below that, the page's
+// section bar). It sticks under the main nav at the same offset as the site's other sticky columns
+// (.stick), and stops with the FAQ, before the footer. Beside the links runs a thin track; an accent
+// mark on it sits beside the current group, sized to its link, so a wrapped label is covered whole.
+// The current group is the one under a line just below where a group heading lands (no scroll
+// listener, src/lib/onpage). It is the reader's place, not a percentage: answers opening and closing
+// change the page's height, not which group is current. Without JavaScript the links still work;
+// there is no mark and no current group.
+interface Props { sections: { id: string; label: string }[] }
+const { sections } = Astro.props;
+---
+<nav class="faq-toc" aria-label="On this page" data-toc>
+  <p class="faq-toc-head font-mono text-mono-label uppercase text-text-secondary">On this page</p>
+  <ol class="faq-toc-list" role="list">
+    {sections.map((s) => (
+      <li><a href={`#${s.id}`} data-toc-link={s.id} class="faq-toc-link font-body text-small no-underline">{s.label}</a></li>
+    ))}
+    <li class="faq-toc-mark" aria-hidden="true"></li>
+  </ol>
+</nav>
+
+<style is:global>
+  .faq-toc { display: none; }
+  @media (min-width: 1024px) {
+    .faq-toc {
+      display: block; position: sticky; top: calc(var(--head-h) + 32px); align-self: start;
+      /* Taller than the screen (a short laptop, or zoomed in): the list scrolls on its own. */
+      max-height: calc(100vh - var(--head-h) - 64px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    }
+  }
+  .faq-toc-head { margin: 0 0 12px; }
+  .faq-toc-list { position: relative; list-style: none; margin: 0; padding: 0 0 0 2px; }
+  /* The track. */
+  .faq-toc-list::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .faq-toc-link { display: block; padding: 6px 4px 6px 16px; color: var(--text-secondary); transition: color 150ms ease-out; }
+  .faq-toc-link:hover { color: var(--text); }
+  .faq-toc-link:focus-visible { color: var(--text); outline: 2px solid var(--text); outline-offset: -2px; }
+  .faq-toc-link[aria-current='location'] { color: var(--accent); font-weight: 600; }
+  /* The mark: on the track, beside the current link (top and height set by the script). */
+  .faq-toc-mark { position: absolute; left: 0; top: 0; width: 2px; height: var(--mark-h, 0px); transform: translate(-0.5px, var(--mark-y, 0px)); background: var(--accent); opacity: 0; transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), height 250ms cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
+  .faq-toc[data-current] .faq-toc-mark { opacity: 1; }
+  html.surface-instant .faq-toc * { transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { .faq-toc-link, .faq-toc-mark { transition: none; } }
+</style>
+
+<script>
+  import { watchLine, onLand } from '../lib/onpage';
+  const toc = document.querySelector<HTMLElement>('[data-toc]');
+  if (toc) {
+    const list = toc.querySelector<HTMLElement>('.faq-toc-list')!;
+    const mark = toc.querySelector<HTMLElement>('.faq-toc-mark')!;
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+    // A group is its heading and its answers: the element holding both.
+    const groups = links.map((a) => document.getElementById(a.dataset.tocLink!)?.closest<HTMLElement>('[data-faq-group]')).filter((g): g is HTMLElement => !!g);
+    let cur: HTMLAnchorElement | null = null;
+
+    const place = () => {
+      if (!cur || !toc.offsetParent) return;
+      mark.style.setProperty('--mark-y', `${cur.offsetTop}px`);
+      mark.style.setProperty('--mark-h', `${cur.offsetHeight}px`);
+      // A list taller than its column keeps the current link in view (the list only, never the page).
+      const y = list.offsetTop + cur.offsetTop, h = cur.offsetHeight;
+      if (y < toc.scrollTop || y + h > toc.scrollTop + toc.clientHeight) toc.scrollTop = Math.max(0, y + h / 2 - toc.clientHeight / 2);
+    };
+    const set = (id: string) => {
+      const a = links.find((l) => l.dataset.tocLink === id) ?? null;
+      if (!a || a === cur) return;
+      cur?.removeAttribute('aria-current');
+      a.setAttribute('aria-current', 'location');
+      cur = a;
+      toc.setAttribute('data-current', id);
+      place();
+    };
+
+    // The line: just below where a group heading lands (its scroll margin, under the nav).
+    const line = () => (groups[0] ? parseFloat(getComputedStyle(document.getElementById(links[0].dataset.tocLink!)!).scrollMarginTop) || 0 : 0) + 8;
+    const ids = new Map(groups.map((g, i) => [g, links[i].dataset.tocLink!]));
+    const lastId = links[links.length - 1]?.dataset.tocLink ?? '';
+    // Once the end of the FAQ is on screen, the last group is current, however short it is.
+    const faqEnd = groups[groups.length - 1]?.parentElement;
+    const atEnd = () => !!faqEnd && faqEnd.getBoundingClientRect().bottom <= innerHeight;
+    // A group reached by a link (this list, the bar, a shared URL, back and forward) stays current
+    // while the page scrolls to it and once it lands there, even where the end of the FAQ is then on
+    // screen, until the reader scrolls 24px or more away from where it landed.
+    let pin: string | null = null, landedAt: number | null = null, pinTimer = 0;
+    const unpin = () => { pin = null; landedAt = null; clearTimeout(pinTimer); };
+    const pinned = () => {
+      if (!pin) return false;
+      const top = document.getElementById(pin)!.getBoundingClientRect().top;
+      if (landedAt === null) {
+        const target = parseFloat(getComputedStyle(document.getElementById(pin)!).scrollMarginTop) || 0;
+        const bottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+        if (Math.abs(top - target) < 3 || bottom) { landedAt = top; clearTimeout(pinTimer); }
+        return true;
+      }
+      if (Math.abs(top - landedAt) < 24) return true;
+      unpin();
+      return false;
+    };
+    const fromHash = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (!links.some((l) => l.dataset.tocLink === id)) return;
+      unpin();
+      pin = id;
+      set(id);
+      // A scroll that never arrives (the reader took over) lets go after a moment.
+      pinTimer = window.setTimeout(() => { if (landedAt === null) { unpin(); w.now(); end(); } }, 1500);
+    };
+    const pick = (hits: Element[]) => { if (pinned()) set(pin!); else if (atEnd()) set(lastId); else if (hits.length) set(ids.get(hits[hits.length - 1] as HTMLElement)!); };
+    const w = watchLine({ y: line, targets: groups, onChange: pick });
+    // Checked once a frame while scrolling: entering the end sets the last group, leaving it hands
+    // back to the line.
+    let ended = false, raf = 0;
+    const end = () => { if (pinned()) { set(pin!); return; } const e = atEnd(); if (e) set(lastId); else if (ended) w.now(); ended = e; };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; end(); }); }, { passive: true });
+    // Before onLand's own hashchange handler, so a new hash is pinned first.
+    addEventListener('hashchange', fromHash);
+    fromHash();
+
+    onLand(() => {
+      w.now();
+      // Above the first group, the first one is current.
+      if (!pin && groups[0] && groups[0].getBoundingClientRect().top > line()) set(links[0].dataset.tocLink!);
+      end();
+    });
+    // The mark follows its link when the column changes size (the window, zoom, the web fonts).
+    new ResizeObserver(() => place()).observe(toc);
+    document.fonts?.ready.then(place);
+  }
+</script>
