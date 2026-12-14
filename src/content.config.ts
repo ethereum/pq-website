@@ -356,12 +356,6 @@ const target = defineCollection({
   schema: z.object({ order: z.number(), term: z.string(), text: z.string(), refs: z.array(z.string()).default([]) }),
 });
 
-/** "What would settle parts of it", linked to gates. */
-const settle = defineCollection({
-  loader: file(`${PQAI}/settle.json`),
-  schema: z.object({ order: z.number(), gate: z.string(), text: z.string() }),
-});
-
 /** New PQAI FAQ entries. The fourteen existing answers stay in src/data/faq.ts, unchanged. */
 const faq = defineCollection({
   loader: file(`${PQAI}/faq.json`),
@@ -386,5 +380,5 @@ const glossary = defineCollection({
 export const collections = {
   blog, explainers,
   research, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
-  locks, threats, tldr, target, settle, faq, headers, why, personas, glossary,
+  locks, threats, tldr, target, faq, headers, why, personas, glossary,
 };

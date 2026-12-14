@@ -150,7 +150,6 @@ async function forYou() {
 
 async function roadmap() {
   const positions = (await ordered('positions')).sort((a, b) => positionDate(b.data.when).localeCompare(positionDate(a.data.when)));
-  const settle = await ordered('settle');
   const forks = await ordered('forks');
   const out = [await head('roadmap', 'The plan'), '', '## The target', '', await targetLines()];
   out.push('', '## Fork sequence', '', 'Post-quantum milestones on the EF Protocol roadmap (https://strawmap.org). The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2); later forks have only rough estimates.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
@@ -173,7 +172,6 @@ async function roadmap() {
   out.push('', '### Devnets', '', table(['Devnet', 'Layer', 'Status', 'Launched', 'What it tests', 'Link'], DEVNETS_SHOWN.map((d) => [d.name, d.layer === 'Both' ? 'Consensus and execution' : d.layer, d.status, d.launched ?? 'Not yet', d.tests, `[${d.source}](${d.href})`])));
   out.push('', '## Proposals', '', 'Everyone agrees on the goal. The discussion is about order and risk.', '');
   for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${fmtDate(positionDate(p.data.when))}): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);
-  out.push('', '### What would settle parts of it', '', ...settle.map((s) => `- ${s.data.text}`));
   return out.join('\n');
 }
 
