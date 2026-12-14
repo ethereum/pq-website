@@ -25,10 +25,8 @@
     "refs": [
       "eip8530",
       "pq-orbit",
-      "pqcl8",
-      "pqcl1",
-      "pqcl2",
-      "acdc191"
+      "pqcl9",
+      "acdc193"
     ]
   },
   {
@@ -36,13 +34,13 @@
     "n": 3,
     "track": "consensus",
     "title": "Make registration compatible",
-    "show": "Registration contracts and schemas must match the chosen signature direction before operators register at scale. Registering does not activate anything.",
+    "show": "Set the contract fields and how they work before operators register at scale. The 15 December consensus breakout is the next checkpoint. A later upgrade would activate the keys.",
     "deps": [
       "g2"
     ],
     "refs": [
       "eip8483",
-      "pqai0"
+      "pqcl9"
     ]
   },
   {

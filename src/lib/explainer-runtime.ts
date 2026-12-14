@@ -52,6 +52,8 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 // Every figure registers a redraw, so a change of inks repaints the canvases.
 const redrawers = new Set();
 const redrawAll = () => redrawers.forEach(f => f());
+// The theme changed: every figure reads the page's colors again.
+addEventListener('themechange', redrawAll);
 
 // Hi-DPI canvas that tracks its CSS width; height = width * data-aspect
 // (data-aspect-narrow below 560px, so a figure stays large on a phone).

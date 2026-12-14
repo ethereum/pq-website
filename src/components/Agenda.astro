@@ -424,7 +424,7 @@ const stateCss = [
     transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
   }
   /* Subtle hover tint, mixed from the site tokens so it works in both themes */
-  .ag-card:hover { background: color-mix(in srgb, var(--text) 4%, var(--bg)); }
+  .ag-card:hover { background: color-mix(in srgb, var(--hover-tint, var(--text)) var(--hover-amt, 4%), var(--bg)); }
 
   .ag-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 8px; padding-right: 28px; }
   .ag-kind {

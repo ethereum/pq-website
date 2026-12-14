@@ -117,6 +117,8 @@ const { fill = false } = Astro.props;
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(canvas);
     document.addEventListener('visibilitychange', run);
     still.addEventListener('change', run);
+    // The theme changed: paint the bits in the new color.
+    addEventListener('themechange', kick);
     let rt = 0;
     addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => { layout(); kick(); }, 100); });
   });

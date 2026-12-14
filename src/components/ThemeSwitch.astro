@@ -1,0 +1,47 @@
+---
+// The theme switch: in the header after the primary action from 1024px (class in-head), and in the
+// mobile menu below that. One button showing the choice that is
+// on, system (the default), light or dark. A press goes to the next: system, light, dark, system.
+// The icon is drawn from html[data-theme-pref], which is set before first paint, so it is right
+// from the first frame; src/lib/theme.ts keeps the button's label in step and stores the choice.
+const ICONS = [
+  { id: 'system', icon: '<rect x="1.75" y="2.75" width="12.5" height="8.5" /><path d="M5.5 13.75h5M8 11.25v2.5" />' },
+  { id: 'light', icon: '<circle cx="8" cy="8" r="2.75" /><path d="M8 1.25v1.5M8 13.25v1.5M1.25 8h1.5M13.25 8h1.5M3.23 3.23l1.06 1.06M11.71 11.71l1.06 1.06M3.23 12.77l1.06-1.06M11.71 4.29l1.06-1.06" />' },
+  { id: 'dark', icon: '<path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1z" />' },
+];
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<button type="button" class:list={['theme-switch', cls]} data-theme-cycle aria-label="Theme: system">
+  {ICONS.map((o) => (
+    <svg data-theme-icon={o.id} viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" set:html={o.icon} />
+  ))}
+</button>
+
+<style is:global>
+  /* An outlined square as tall as the primary button beside it (34px), in a 44px-tall target; in
+     the mobile menu, 44px. */
+  .theme-switch { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; background: var(--bg); border: 1px solid var(--line); color: var(--text); cursor: pointer; transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, transform 150ms ease-out; }
+  @media (min-width: 1024px) {
+    .theme-switch { width: 34px; height: 34px; }
+    .theme-switch::after { content: ''; position: absolute; inset: -5px; }
+  }
+  /* The header's own is not shown below 1024px: there the switch is in the menu. */
+  @media (max-width: 1023px) { .theme-switch.in-head { display: none; } }
+  /* The three icons share one cell; only the one for the choice that is on is shown. */
+  .theme-switch svg { grid-area: 1 / 1; display: none; }
+  html[data-theme-pref='system'] .theme-switch svg[data-theme-icon='system'],
+  html[data-theme-pref='light'] .theme-switch svg[data-theme-icon='light'],
+  html[data-theme-pref='dark'] .theme-switch svg[data-theme-icon='dark'],
+  html:not([data-theme-pref]) .theme-switch svg[data-theme-icon='system'] { display: block; }
+  @media (hover: hover) and (pointer: fine) { .theme-switch:hover { border-color: var(--text); } }
+  .theme-switch:active { transform: scale(0.96); }
+  .theme-switch:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .theme-switch { transition: none; } }
+</style>
+
+<script>
+  import { setThemePref, themePref, type ThemePref } from '../lib/theme';
+  const ORDER: ThemePref[] = ['system', 'light', 'dark'];
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-cycle]').forEach((b) => b.addEventListener('click', () => setThemePref(ORDER[(ORDER.indexOf(themePref()) + 1) % ORDER.length])));
+</script>
