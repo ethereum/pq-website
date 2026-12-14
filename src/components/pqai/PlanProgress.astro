@@ -46,9 +46,9 @@ const AHEAD = [next, ...ahead];
   .pp-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
   .pp-tags span { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 11px; line-height: 1; padding: 3px 5px; border: 1px solid var(--line); color: var(--text-secondary); }
   /* The target: the dark purple of the banner on /for-you/, its label in a light grey-purple. */
-  .pp-target .pp-card { background: color-mix(in srgb, var(--purple-950) 50%, black); border-color: color-mix(in srgb, white 10%, transparent); color: var(--purple-50); }
-  .pp-target .pq-label { color: var(--purple-200); }
-  .pp-now { padding: 10px 0; color: var(--purple-200); }
+  .pp-target .pp-card { background: var(--feature); border-color: var(--feature-edge); color: var(--feature-text); }
+  .pp-target .pq-label { color: var(--feature-text-secondary); }
+  .pp-now { padding: 10px 0; color: var(--now-ink); }
 
   /* Below 1024px: upright. Every row carries its own stretch of the bar down the left edge (cells
      6px and 2px apart, like the hash bits): in the accent for what is done, grey for what is not,
@@ -59,7 +59,7 @@ const AHEAD = [next, ...ahead];
   .pp-done::after { background: var(--accent); }
   .pp-now::after { background: linear-gradient(var(--along), var(--accent) 50%, var(--rest) 50%); }
   .pp-item::before { content: ''; position: absolute; left: -15px; top: 28px; width: 9px; height: 0; border-top: 1px dashed var(--text-secondary); }
-  .pp-now::before { content: ''; position: absolute; z-index: 1; left: -32px; top: 50%; width: 16px; height: 2px; background: var(--purple-200); box-shadow: 0 0 12px 2px var(--accent); animation: pp-head 2.4s ease-in-out infinite alternate; }
+  .pp-now::before { content: ''; position: absolute; z-index: 1; left: -32px; top: 50%; width: 16px; height: 2px; background: var(--prog-head); box-shadow: 0 0 12px 2px var(--prog-glow); animation: pp-head 2.4s ease-in-out infinite alternate; }
   @keyframes pp-head { from { opacity: 0.55; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .pp-now::before, .pp-fill::after { animation: none; } }
 
@@ -77,8 +77,8 @@ const AHEAD = [next, ...ahead];
     .pp-track { display: block; position: relative; height: 16px; }
     .pp-track::before { content: ''; position: absolute; inset: 0; background: var(--rest); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
     .pp-fill { position: relative; width: var(--today); height: 100%; }
-    .pp-fill::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--along), var(--purple-600), var(--accent) 70%, var(--purple-300)); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
-    .pp-fill::after { content: ''; position: absolute; right: -1px; top: -5px; bottom: -5px; width: 2px; background: var(--purple-200); box-shadow: 0 0 12px 2px var(--accent); animation: pp-head 2.4s ease-in-out infinite alternate; }
+    .pp-fill::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--along), var(--prog-from), var(--prog-mid) 70%, var(--prog-to)); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
+    .pp-fill::after { content: ''; position: absolute; right: -1px; top: -5px; bottom: -5px; width: 2px; background: var(--prog-head); box-shadow: 0 0 12px 2px var(--prog-glow); animation: pp-head 2.4s ease-in-out infinite alternate; }
     .pp-list { display: flex; gap: var(--gap); padding: 0; }
     .pp-item { flex: none; width: var(--w); padding: 32px 0 0; }
     .pp-target { margin-left: auto; }

@@ -120,7 +120,7 @@ const h4 = 'pq-label mb-2';
      buttons do; it shrinks when pressed. The selected gate keeps its solid fill. */
   @media (hover: hover) and (pointer: fine) {
     .gate:hover { z-index: 2; transform: scale(1.03); }
-    .gate:not(.picked):hover { --bg: color-mix(in srgb, var(--text) 6%, var(--card)); }
+    .gate:not(.picked):hover { --bg: color-mix(in srgb, var(--hover-tint, var(--text)) var(--hover-amt, 6%), var(--card)); }
   }
   .gate:active { transform: scale(0.97); }
   @media (prefers-reduced-motion: reduce) { .gate { transition: none; } .gate:is(:hover, :active) { transform: none; } }

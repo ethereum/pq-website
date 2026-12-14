@@ -219,7 +219,7 @@ const h4 = 'pq-label mb-2';
   .pp-box { position: relative; z-index: 1; width: 100%; display: grid; gap: 6px; align-content: start; text-align: left; padding: 12px 14px 14px; border: 1px solid var(--text); background: var(--box, var(--bg)); color: var(--text); cursor: pointer; transition: border-color 0.2s, color 0.2s, background-color 150ms ease-out, transform 150ms ease-out; }
   @media (hover: hover) and (pointer: fine) {
     .pp-box:hover { z-index: 2; transform: scale(1.03); }
-    .pp-box:not(.picked):hover { --box: color-mix(in srgb, var(--text) 6%, var(--card)); }
+    .pp-box:not(.picked):hover { --box: color-mix(in srgb, var(--hover-tint, var(--text)) var(--hover-amt, 6%), var(--card)); }
   }
   .pp-box:active { transform: scale(0.97); }
   @media (prefers-reduced-motion: reduce) { .pp-box { transition: none; } .pp-box:is(:hover, :active) { transform: none; } }
@@ -249,8 +249,8 @@ const h4 = 'pq-label mb-2';
   :is(.k-cutover, .k-unpinned, .k-research, .k-ongoing, .k-contingency) .pp-title { font-weight: 400; }
   /* The north star: the one large thing in the drawing, in the heading face, on the dark purple of
      the target's card in the bar above (PlanProgress), with its border and its label's color. */
-  .pp-box.k-north-star { --box: color-mix(in srgb, var(--purple-950) 50%, black); border-color: color-mix(in srgb, white 10%, transparent); color: var(--purple-50); padding: 18px 16px; }
-  .pp-box.k-north-star:not(.picked) :is(.pp-meta, .pp-meta span, .pp-sub) { color: var(--purple-200); }
+  .pp-box.k-north-star { --box: var(--feature); border-color: var(--feature-edge); color: var(--feature-text); padding: 18px 16px; }
+  .pp-box.k-north-star:not(.picked) :is(.pp-meta, .pp-meta span, .pp-sub) { color: var(--feature-text-secondary); }
   .pp-box.k-north-star .pp-title { font-size: var(--fs-h3, 1.5rem); line-height: 1.15; font-weight: 900; letter-spacing: -0.025em; }
   .pp-cell:has(.k-ongoing) { justify-content: stretch; }
   .pp-box.k-ongoing { grid-template-columns: auto 1fr; column-gap: 16px; align-items: baseline; }
