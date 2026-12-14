@@ -149,7 +149,7 @@
   },
   {
     "id": "hash",
-    "order": 6,
+    "order": 9,
     "question": "Which hash function will post-quantum Ethereum use?",
     "answer": "EF researchers recommend Keccak-256, already used across Ethereum, as the single hash for its hash-based cryptography (<a href=\"https://blog.ethereum.org/2026/11/24/pqai-1\" target=\"_blank\" rel=\"noopener\">PQAI #1</a>). They chose it for its long record of cryptanalysis and its security margin, now that proofs handle standard hashes efficiently. It's a recommendation, not a fork decision.",
     "refs": [
@@ -159,9 +159,48 @@
   },
   {
     "id": "contribute",
-    "order": 7,
+    "order": 10,
     "question": "How can I follow the work or contribute?",
     "group": "follow",
     "answer": "<a href=\"/updates/\">Updates</a> follows the work as it happens and links each entry to its specification, call or repository. The breakout calls are public, including the next transaction-signature call, with agendas on ethereum/pm."
+  },
+  {
+    "id": "quantum-break",
+    "group": "transition",
+    "order": 6,
+    "question": "Will quantum computers break Ethereum?",
+    "answer": "No publicly known quantum computer can break Ethereum’s cryptography today, but a large enough one could break the signatures that protect accounts and validators and the commitments used for blob data.\n\nEthereum is moving all three to hash-based cryptography, in separate pieces of work at different stages. For accounts, the next upgrade, Hegotá, is scheduled to include Frame transactions (EIP-8141), which let an account use post-quantum signatures. Existing accounts still have to adopt them: the upgrade does not move anyone automatically. Hegotá also lets validators register post-quantum keys ahead of time (EIP-8483), but the switch for validators and the change to blob data are still being designed and tested on devnets.\n\nThe <a href=\"/transition/\">transition page</a> shows where each part stands, and <a href=\"/plan/\">the plan</a> has the current dates.",
+    "refs": [
+      "google-ef",
+      "pqai0",
+      "pqai2",
+      "metafork",
+      "eip8141",
+      "eip8483",
+      "eip8479"
+    ]
+  },
+  {
+    "id": "move-eth",
+    "group": "your-eth",
+    "order": 7,
+    "question": "Do I need to move my ETH because of quantum computers?",
+    "answer": "Most ETH holders don’t need to move their ETH or change wallets because of quantum computing today.\n\nEthereum developers and wallet teams are building ways for accounts to use post-quantum signatures. What you will need to do depends on your wallet and the kind of account you have, and your wallet should tell you when an option is ready.\n\nBe wary of unsolicited messages asking you to migrate your ETH, register your wallet or connect to a site that claims to offer quantum protection. Nobody working on this upgrade will ask for your keys. Never share your private keys or seed phrase.\n\nIf you manage large amounts or hold keys for others, read the guidance for <a href=\"/for-you/#custody\">custodians and key holders</a>. Guidance for everyone else is under <a href=\"/for-you/#holders\">ETH holders</a>.",
+    "refs": [
+      "pqai0",
+      "pqai2",
+      "eip8141"
+    ]
+  },
+  {
+    "id": "rollups",
+    "group": "infrastructure",
+    "order": 8,
+    "question": "Are Ethereum layer 2 rollups post-quantum secure?",
+    "answer": "Ethereum’s post-quantum upgrades will not make every layer 2 (L2) rollup quantum-resistant on their own: each rollup also has to upgrade the parts it runs itself.\n\nRollups rely on Ethereum for part of their security, and also on their own signatures, proof systems, bridges and admin keys. What has to change depends on how each rollup is built.\n\nRollups that post data to Ethereum as blobs also depend on its blob commitments (KZG), which rely on elliptic-curve assumptions that a large enough quantum computer would break. EIP-8479 proposes hash-based commitments in their place, checked with proofs, and keeps data availability sampling as it is. It is an open draft, not scheduled for any upgrade.\n\nSee the guidance for <a href=\"/for-you/#rollups\">rollup, L2 and bridge teams</a>.",
+    "refs": [
+      "eip8479",
+      "pqai0"
+    ]
   }
 ]
