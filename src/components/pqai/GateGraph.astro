@@ -137,7 +137,7 @@ const h4 = 'pq-label mb-2';
      border and text at full strength, and the lines that feed into the selected gate are lit. */
   .gate.picked { background: var(--text); color: var(--bg); }
   .gate.picked .n em { color: var(--bg); }
-  .gate.down:not(.picked) { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px), var(--bg); }
+  .gate.down:not(.picked) { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--hatch, var(--line)) 6px 7px), var(--bg); }
 
   /* The details of the selected gate, fixed beside the page: a sheet along the bottom of the screen,
      at most half of its height and scrolling inside itself; from 1280px a panel down the right, under

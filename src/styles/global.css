@@ -184,6 +184,9 @@
   --field-focus: #ffffff;
   /* Under the pointer a card or an outlined button takes a tint of the accent, not of the ink:
      7% on a card, 10% on a button. (Unset in the dark theme: there it is the text color, at 4 to 10%.) */
+  /* The hatching on a box of the plan's diagram and the gate graph: fainter than a rule, so it sits
+     behind the box's text as the dark theme's does (1.2:1 against the page; a rule is 1.5:1). */
+  --hatch: oklch(90.5% 0.011 85);          /* #E3DFD7 */
   --hover-tint: var(--purple-700);
   --hover-amt: 7%;
   /* And a card's border under the pointer is the accent, where the dark theme's is the text color. */
@@ -653,6 +656,7 @@ main [id] { scroll-margin-top: 72px; }
   --hover-tint: var(--night-text);
   --hover-amt: 5%;
   --hover-edge: var(--night-text);
+  --hatch: var(--night-line);
   --live: #5CBF75;
   --urg-act: #FF6B5E;
   --urg-prepare: #FFA24A;

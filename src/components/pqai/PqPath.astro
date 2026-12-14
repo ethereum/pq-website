@@ -288,7 +288,7 @@ const h4 = 'pq-label mb-2';
   .pp-graph.focus .pp-box:not(.near, .picked) .pp-meta :is(em, span) { color: color-mix(in srgb, var(--text-secondary) 70%, var(--bg)); }
   .pp-box.picked { background: var(--text); border-color: var(--text); color: var(--bg); }
   .pp-box.picked :is(.pp-meta, .pp-meta em, .pp-meta span, .pp-sub) { color: color-mix(in srgb, var(--bg) 72%, var(--text)); }
-  .pp-box.near:not(.picked) { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px), var(--box, var(--bg)); }
+  .pp-box.near:not(.picked) { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--hatch, var(--line)) 6px 7px), var(--box, var(--bg)); }
 
 
   /* The details of the selected box, fixed beside the page: a sheet along the bottom of the screen,
