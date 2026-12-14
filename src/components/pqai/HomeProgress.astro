@@ -20,8 +20,10 @@ import { ordered, BUILD_TODAY } from '../../lib/pqai';
 type Item = { when: string; label: string; href?: string; ref?: string };
 // `from`: the `ref` of the dates.json entry the bar starts at, leaving out what came before it.
 // `note`: whether the footnote is shown under the bar.
-interface Props { from?: string; note?: boolean }
-const { from, note = true } = Astro.props;
+// `beside`: on a phone the timeline is a narrow column beside other text (the homepage's hero), and
+// is set smaller for it. Where it has the full width (the plan's header), it keeps its larger size.
+interface Props { from?: string; note?: boolean; beside?: boolean }
+const { from, note = true, beside = true } = Astro.props;
 const EARLIER: Item[] = [
   { when: 'Mar 2014', label: 'Quantum-safe accounts proposed', href: 'https://blog.ethereum.org/2014/03/20/the-latest-evm-ethereum-is-a-trust-free-closure-system' },
   { when: 'Mar 2024', label: 'Quantum emergency plan', href: 'https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901' },
@@ -55,7 +57,7 @@ if (!target) throw new Error('dates.json: the homepage progress bar needs the Ta
 const columns = done.length + next.length + 1;
 const today = (Math.max(0, done.length - 0.5) / columns) * 100;
 ---
-<div class="hp" style={`--n: ${columns}; --today: ${today}%`}>
+<div class:list={['hp', { 'hp-beside': beside }]} style={`--n: ${columns}; --today: ${today}%`}>
   <div class="hp-track" aria-hidden="true"><div class="hp-fill"></div></div>
   <ol class="hp-list list-none">
     {done.map((d) => (
@@ -123,18 +125,18 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
     .hp-list > .hp-target { flex: none; padding-bottom: 0; }
     .hp-target::before { top: auto; bottom: 11px; }
   }
-  /* On a phone the timeline is a narrow column beside the hero's text: the bar closer to the
-     items, and smaller text. */
+  /* On a phone, where the timeline is a narrow column beside the hero's text (.hp-beside): the bar
+     closer to the items, and smaller text. */
   @media (max-width: 639px) {
-    .hp-list { padding-left: 22px; }
-    :is(.hp-item, .hp-now)::after { left: -22px; }
-    .hp-item::before { left: -11px; top: 15px; width: 7px; }
-    .hp-now::before { left: -26px; }
-    .hp-when { font-size: 14px; }
-    .hp-name { font-size: 13px; }
-    .hp-item, .hp-now { padding: 7px 0; }
-    .hp-target { padding-bottom: 0; }
-    .hp-target::before { top: auto; bottom: 8px; }
+    .hp-beside .hp-list { padding-left: 22px; }
+    .hp-beside :is(.hp-item, .hp-now)::after { left: -22px; }
+    .hp-beside .hp-item::before { left: -11px; top: 15px; width: 7px; }
+    .hp-beside .hp-now::before { left: -26px; }
+    .hp-beside .hp-when { font-size: 14px; }
+    .hp-beside .hp-name { font-size: 13px; }
+    .hp-beside :is(.hp-item, .hp-now) { padding: 7px 0; }
+    .hp-beside .hp-list > .hp-target { padding-bottom: 0; }
+    .hp-beside .hp-target::before { top: auto; bottom: 8px; }
     .hp-note { font-size: 13px; }
   }
 

@@ -43,10 +43,11 @@ const words = title.split(' ');
   .page-hero-title { font-size: clamp(34px, calc(27.31px + 1.7143vw), 52px); text-wrap: balance; }
   /* The tall header: the title a step larger. */
   .page-hero-tall .page-hero-title { font-size: var(--fs-h1); }
-  /* The tall header's bits: a radial fade from the top right corner, gone before the `wide` slot
-     (which starts lower in the header from 1024px, where it lies across it). */
-  .page-hero-tall :global(.hash-field) { --fade: radial-gradient(ellipse 100% 40% at 100% 0, #000 30%, transparent 100%); -webkit-mask-image: var(--fade); mask-image: var(--fade); }
-  @media (min-width: 1024px) { .page-hero-tall :global(.hash-field) { --fade: radial-gradient(ellipse 100% 58% at 100% 0, #000 30%, transparent 100%); } }
+  /* The tall header's bits: wider than the other headers' (over half the header, 60% from 1024px),
+     in a radial fade from the top right corner, gone before the `wide` slot (which starts lower
+     in the header from 1024px, where it lies across it). */
+  .page-hero-tall :global(.hash-field) { --fade: radial-gradient(ellipse 100% 52% at 100% 0, #000 45%, transparent 100%); width: 52%; -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+  @media (min-width: 1024px) { .page-hero-tall :global(.hash-field) { --fade: radial-gradient(ellipse 100% 62% at 100% 0, #000 50%, transparent 100%); width: 60%; } }
   /* From 1024px the statement is set narrower, so it ends before the hash bits begin (the screen's middle). */
   @media (min-width: 1024px) { .page-hero-text { max-width: 44ch; } }
   /* Below 1024px the bits are behind the header's right edge (36% of its width on a phone, 44% from
