@@ -81,6 +81,7 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
         _paq.push(['disableCookies']);
         _paq.push(['trackPageView']);
         _paq.push(['enableLinkTracking']);
+        _paq.push(['enableHeartBeatTimer']);
         (function () {
           var u = 'https://ethereumfoundation.matomo.cloud/';
           _paq.push(['setTrackerUrl', u + 'matomo.php']);
@@ -98,6 +99,10 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
     <!-- The words page scripts show, in the page's language (src/lib/ui-text.ts). -->
     {uiBlocks().map((b) => <div data-ui-text data-i18n-ctx={b.ctx} hidden {...b.attrs}></div>)}
     {SHOW_COUNTDOWN && <Countdown />}
+    <script>
+      // Matomo events (src/lib/analytics.ts): a no-op where the snippet above is not on the page.
+      import '../lib/analytics';
+    </script>
     <script>
       // Register the service worker site-wide so a visit to any page makes /cambridge/ available offline.
       if (import.meta.env.PROD && 'serviceWorker' in navigator) {
