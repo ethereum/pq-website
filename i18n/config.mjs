@@ -3,9 +3,11 @@
 // (i18n/tm/<code>.json) and writes the translated page to dist/<code>/. Text with no translation yet stays
 // English, so a translation can never be out of date. docs/i18n.md explains the whole loop.
 
-/** Publish the translated pages in production. Until then they are built for deploy previews, branch
- *  deploys and local builds only. */
-export const PUBLISH = false;
+/** Whether this build writes the translated pages, from the I18N_PUBLISH environment variable (set per
+ *  deploy context in Netlify): 'true' on, 'false' off. Unset: on everywhere except production
+ *  (CONTEXT=production), so deploy previews, branch deploys and local builds have them. */
+export const publish = (env = process.env) =>
+  env.I18N_PUBLISH === 'true' || (env.I18N_PUBLISH !== 'false' && env.CONTEXT !== 'production');
 
 /** A translated page with less than this share of its words translated is noindexed and left out of the
  *  sitemap and hreflang. */

@@ -9,7 +9,7 @@ import path from 'node:path';
 import { processPage } from '../scripts/i18n/segment.mjs';
 import { loadTM } from '../scripts/i18n/tm.mjs';
 import { parse as parseToml } from 'smol-toml';
-import { LOCALES, EXCLUDE, PUBLISH, MIN_COVERAGE } from '../i18n/config.mjs';
+import { LOCALES, EXCLUDE, publish, MIN_COVERAGE } from '../i18n/config.mjs';
 
 const SITE = 'https://pq.ethereum.org';
 const CODES = LOCALES.map((l) => l.code);
@@ -32,15 +32,13 @@ export function pagePaths(dist) {
 }
 const fileOf = (dist, p) => path.join(dist, p.endsWith('/') ? `${p}index.html` : p);
 
-/** Is translation on for this build? Production waits for PUBLISH; previews and local builds have it. */
-export const enabled = () => PUBLISH || process.env.CONTEXT !== 'production';
 
 export default function i18n() {
   return {
     name: 'pq-i18n',
     hooks: {
       'astro:build:done': async ({ dir, logger }) => {
-        if (!enabled()) { logger.info('translations are not published yet (i18n/config.mjs PUBLISH)'); return; }
+        if (!publish()) { logger.info('translations off for this build (I18N_PUBLISH, i18n/config.mjs)'); return; }
         const dist = fileURLToPath(dir);
         const pages = pagePaths(dist);
         const known = new Set(pages);

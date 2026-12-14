@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { processPage, sameSlots } from './segment.mjs';
 import { liftDates, formatDate } from './dates.mjs';
 import { checkEntry } from './check.mjs';
+import { publish } from '../../i18n/config.mjs';
 import { localeRedirects } from '../../integrations/i18n.mjs';
 
 const zh = { code: 'zh', lang: 'zh-Hans', intl: 'zh-Hans-CN' };
@@ -113,4 +114,12 @@ test('es: a month date drops the article a day date needs', () => {
 test('netlify.toml redirects get a locale copy; the catch-all 404 does not', () => {
   const toml = `[[redirects]]\nfrom = "/briefs/"\nto = "/library/#index"\nstatus = 301\nforce = true\n\n[[redirects]]\nfrom = "/blog/*"\nto = "/updates/"\nstatus = 301\n\n[[redirects]]\nfrom = "/*"\nto = "/404"\nstatus = 404\n`;
   assert.deepEqual(localeRedirects('zh', toml), ['/zh/briefs/ /zh/library/#index 301!', '/zh/blog/* /zh/updates/ 301']);
+});
+
+test('I18N_PUBLISH: unset is off in production only; true and false override', () => {
+  assert.equal(publish({ CONTEXT: 'production' }), false);
+  assert.equal(publish({ CONTEXT: 'deploy-preview' }), true);
+  assert.equal(publish({}), true);
+  assert.equal(publish({ CONTEXT: 'production', I18N_PUBLISH: 'true' }), true);
+  assert.equal(publish({ CONTEXT: 'deploy-preview', I18N_PUBLISH: 'false' }), false);
 });
