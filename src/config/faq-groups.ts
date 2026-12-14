@@ -15,3 +15,13 @@ export const FAQ_GROUPS = [
 export type FaqGroupId = (typeof FAQ_GROUPS)[number]['id'];
 export const FAQ_GROUP_IDS = FAQ_GROUPS.map((g) => g.id) as [FaqGroupId, ...FaqGroupId[]];
 export const FAQ_OTHER = { id: 'more', title: 'More questions', short: 'More' } as const;
+
+/** Bar labels for the original groups (src/data/faq.ts), whose titles are too long for the bar.
+ *  The titles themselves are protected and stay as they are. */
+export const ORIGINAL_SHORT: Record<string, string> = {
+  'Understanding the threat': 'The threat',
+  "Ethereum's approach": 'Approach',
+  'Attack surface and risk': 'Risk',
+  'Implementation and timeline': 'Implementation',
+  'Ecosystem & Broader Context': 'Ecosystem',
+};

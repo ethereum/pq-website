@@ -2,7 +2,7 @@
 // (src/config/faq-groups.ts), then the original answers (src/data/faq.ts) by their own groups.
 import { ordered } from './pqai';
 import { faqCategories } from '../data/faq';
-import { FAQ_GROUPS, FAQ_OTHER } from '../config/faq-groups';
+import { FAQ_GROUPS, FAQ_OTHER, ORIGINAL_SHORT } from '../config/faq-groups';
 import { faqSlug } from './faq-slug';
 
 export interface FaqEntry { question: string; answer: string; was?: string; refs: string[] }
@@ -15,7 +15,7 @@ export async function faqGroups(): Promise<FaqGroup[]> {
     entries: pq.filter((e) => (e.group ?? FAQ_OTHER.id) === g.id).map(({ question, answer, was, refs }) => ({ question, answer, was, refs })),
   }));
   const original = faqCategories.map((c) => ({
-    id: `g-${faqSlug(c.title)}`, title: c.title, short: c.title,
+    id: `g-${faqSlug(c.title)}`, title: c.title, short: ORIGINAL_SHORT[c.title] ?? c.title,
     entries: c.questions.map(({ question, answer, was }) => ({ question, answer, was, refs: [] })),
   }));
   return [...newer, ...original].filter((g) => g.entries.length > 0);

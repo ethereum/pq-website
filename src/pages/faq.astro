@@ -63,6 +63,9 @@ const faqPage = {
     .faq-grid { display: grid; grid-template-columns: minmax(0, calc(52ch + 40px)); }
     /* The first group starts close under the page's header. */
     #faq { padding-top: 48px; }
+    /* The group bar shows at every width here, so links to a group or an answer land below it
+       (the nav and the bar) at every width too, not only below 1024px. */
+    :global(html.has-secbar) #faq :global([id]) { scroll-margin-top: 112px; }
   </style>
 
 </MissionLayout>
