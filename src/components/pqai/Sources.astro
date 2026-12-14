@@ -1,0 +1,32 @@
+---
+// Sources: where the updates come from (src/data/update-sources.ts), as text links that open in a new
+// tab, under the date the research was last checked, then the recheck log, closed until opened (the
+// FAQ's question control). On /library/ and under the feed on /updates/.
+import FaqItem from '../FaqItem.astro';
+import RecheckLog from './RecheckLog.astro';
+import { UPDATE_SOURCES } from '../../data/update-sources';
+import { pqai, fmtDate } from '../../lib/pqai';
+const { research } = await pqai();
+---
+<h2 id="h-sources" class="font-serif text-h2 text-balance mb-6 fade-in">Sources</h2>
+<p class="pq-label mb-6 fade-in">Last checked: {fmtDate(research.checked, 'long')}</p>
+<ul class="flex flex-wrap gap-x-8 list-none p-0 mb-6 fade-in">
+  {UPDATE_SOURCES.map((s) => <li><a class="pq-link" href={s.href} target="_blank" rel="noopener"><span>{s.label}</span></a></li>)}
+</ul>
+<div id="sources-log">
+  <FaqItem as="h3" slug="log" question="Verification log" answer="Each row gives a claim, its source, the date checked and its state.">
+    <RecheckLog slot="panel" />
+  </FaqItem>
+</div>
+
+<script>
+  // Opening #sources from a link or the section bar opens the log.
+  const item = document.querySelector('#sources-log .faq-item');
+  const openIfTarget = () => {
+    if (!item || location.hash !== '#sources') return;
+    item.classList.add('open');
+    item.querySelector('.faq-question')?.setAttribute('aria-expanded', 'true');
+  };
+  openIfTarget();
+  window.addEventListener('hashchange', openIfTarget);
+</script>

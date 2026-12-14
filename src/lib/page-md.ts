@@ -8,6 +8,7 @@ import { faqCategories } from '../data/faq';
 import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, PLANNING, STATUS_CHECKED } from '../data/transition';
 import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS, DEVNETS } from '../data/pq-path';
 import { resourceCards, playlistCards } from '../data/resources';
+import { UPDATE_SOURCES } from '../data/update-sources';
 import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
 import { LAST_UPDATED_DISPLAY } from '../config/site';
@@ -216,6 +217,7 @@ async function updates() {
     // The record's own entries, in full; a post read from a feed is linked, not reprinted.
     if (ids.has(r.id)) out.push('', plain(r.text));
   }
+  out.push('', '## Sources', '', ...UPDATE_SOURCES.map((s) => `- [${s.label}](${s.href})`));
   return out.join('\n');
 }
 
@@ -277,7 +279,7 @@ async function library() {
   const out = [await head('library', 'Library'), '', `## ${briefs.length} briefs`, '', `Each brief is a dated snapshot, last checked ${fmtDate(research.checked)}, not a live monitor. Fork stage and document status are separate fields. JSON: ${SITE}/api/briefs.json`];
   for (const r of rows) out.push('', briefBlock(r.id, '###', { R, C, L }));
   out.push('', '## Repositories and papers', '', ...resourceCards().map((c) => `- [${c.title}](${c.href})${c.text ? `: ${c.text}` : ''}`));
-  out.push('', '## Sources last verified', '', table(['Claim', 'Source', 'Checked', 'State'], log.map((l) => [l.data.what + (l.data.note ? ` (${l.data.note})` : ''), `[${l.data.source}](${l.data.url})`, fmtDate(l.data.checked), l.data.state])));
+  out.push('', '## Sources', '', ...UPDATE_SOURCES.map((s) => `- [${s.label}](${s.href})`), '', table(['Claim', 'Source', 'Checked', 'State'], log.map((l) => [l.data.what + (l.data.note ? ` (${l.data.note})` : ''), `[${l.data.source}](${l.data.url})`, fmtDate(l.data.checked), l.data.state])));
   return out.join('\n');
 }
 

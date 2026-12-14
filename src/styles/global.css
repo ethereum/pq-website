@@ -130,6 +130,22 @@ hr {
   opacity: 1;
 }
 
+/* Rise. As the fade-in, but each element comes up 16px into place as it fades in (src/lib/fade.ts
+   arms what is below the fold and sets --rise-d, each one's wait). `.rise` is one element;
+   `.rise-group` is a row or grid whose children come in one after another, 70ms apart. An
+   animation, not a transition, and of `translate`, not `transform`: an element's own transitions
+   and hover transform are left alone, and nothing is held once it has ended. Under reduced motion
+   they fade in without moving. */
+.rise.rise-armed, .rise-group.rise-armed > * { opacity: 0; }
+.rise.rise-armed.visible, .rise-group.rise-armed.visible > * { opacity: 1; animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rise-d, 0ms) + var(--rise-n, 0) * 70ms) backwards; }
+.rise-group > :nth-child(2) { --rise-n: 1; }
+.rise-group > :nth-child(3) { --rise-n: 2; }
+.rise-group > :nth-child(4) { --rise-n: 3; }
+@keyframes rise-in { from { opacity: 0; translate: 0 16px; } }
+@keyframes rise-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rise.rise-armed.visible, .rise-group.rise-armed.visible > * { animation-name: rise-fade; } }
+@media print { .rise.rise-armed, .rise-group.rise-armed > * { opacity: 1; animation: none; } }
+
 /* Mesh scanner transition */
 #meshScanner, #meshGlow {
   transition: cx 0.8s cubic-bezier(0.22, 1, 0.36, 1), cy 0.8s cubic-bezier(0.22, 1, 0.36, 1);

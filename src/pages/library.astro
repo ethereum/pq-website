@@ -2,22 +2,22 @@
 // The library, set as the roadmap and the Resources page are: a serif heading opens each section with
 // no label above it, space alone separates the sections, and the sections are in the section bar at
 // every width (no side rail). The index of briefs, then the repositories and papers as cards (the
-// playlists are on /videos/), then the log of when each source was last checked, closed until opened.
+// playlists are on /videos/), then the sources: where the updates come from, as text links, and the
+// log of when each claim's source was last checked, closed until opened.
 import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionBar from '../components/SectionBar.astro';
 import ResourceIndex from '../components/pqai/ResourceIndex.astro';
-import RecheckLog from '../components/pqai/RecheckLog.astro';
 import LinkCards from '../components/pqai/LinkCards.astro';
 import { resourceCards } from '../data/resources';
-import { pqai, fmtDate } from '../lib/pqai';
+import Sources from '../components/pqai/Sources.astro';
+import { pqai } from '../lib/pqai';
 
-const { resources: briefs, research } = await pqai();
-const checked = fmtDate(research.checked, 'long');
+const { resources: briefs } = await pqai();
 const sections = [
   { id: 'index', label: 'Briefs' },
   { id: 'resources', label: 'Repositories and papers' },
-  { id: 'sources', label: 'Sources last verified' },
+  { id: 'sources', label: 'Sources' },
 ];
 ---
 
@@ -54,28 +54,12 @@ const sections = [
     </div>
   </section>
 
-  <!-- SOURCES LAST VERIFIED (collapsed) -->
+  <!-- SOURCES: where the updates come from, then the recheck log (collapsed) -->
   <section class="sec" id="sources" aria-labelledby="h-sources">
     <div class="wrap">
-      <h2 id="h-sources" class="font-serif text-h2 text-balance mb-6 fade-in">Sources last verified</h2>
-      <p class="pq-label mb-6 fade-in">Checked {checked}</p>
-      <details class="pq-disclosure pq-disclosure-pm fade-in" id="sources-details">
-        <summary class="font-mono text-mono-label font-medium uppercase"><span class="pm-closed">Show the log</span><span class="pm-open">Hide the log</span></summary>
-        <div class="mt-8">
-          <p class="font-body text-body text-text-secondary measure mb-[var(--sp-group)]">Each row gives a claim, its source, the date it was last checked and its state. Unverified claims say so.</p>
-          <RecheckLog />
-        </div>
-      </details>
+      <Sources />
     </div>
   </section>
-
-  <script>
-    // Opening #sources from a link or the section bar expands the log.
-    const details = document.getElementById('sources-details') as HTMLDetailsElement | null;
-    const openIfTarget = () => { if (details && location.hash === '#sources') details.open = true; };
-    openIfTarget();
-    window.addEventListener('hashchange', openIfTarget);
-  </script>
 </MissionLayout>
 
 <style is:global>

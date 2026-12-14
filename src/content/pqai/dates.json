@@ -109,28 +109,24 @@
     "ref": "eip7805"
   },
   {
-    "id": "date-16",
+    "id": "date-17",
     "order": 11,
+    "when": "15 Dec 2026",
+    "state": "Scheduled",
+    "claim": "session",
+    "text": "PQAI community call on the impact on apps and wallets, 14:00 UTC: the migration EIPs, EIP-8151 breaking changes and frame transactions.",
+    "ref": "eip8151",
+    "start": "2026-12-15T14:00:00Z"
+  },
+  {
+    "id": "date-16",
+    "order": 12,
     "when": "17 Dec 2026",
     "state": "Scheduled",
     "claim": "checkpoint",
     "text": "All Core Devs Execution (ACDE) #251, 14:00 UTC, where Hegotá's final scope is due to be decided.",
     "ref": "acde250",
     "start": "2026-12-17T14:00:00Z"
-  },
-  {
-    "id": "date-5",
-    "order": 12,
-    "when": "Jan 2027",
-    "state": "Scheduled",
-    "claim": "checkpoint",
-    "text": "Timeline review, planned for January, as PQAI #0 says.",
-    "ref": "pqai0",
-    "hero": {
-      "date": "2027-01-15",
-      "when": "Jan 2027",
-      "label": "Timeline review"
-    }
   },
   {
     "id": "date-12",

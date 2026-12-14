@@ -3,8 +3,7 @@
 // One bar, an item to a column, each under the bar on a short dashed line (the plan's): first the
 // earlier history (EARLIER, set here), then the dated events so far (each dates.json entry marked
 // Done that has a `hero` field, and RECENT, set here), then what is scheduled next, then what is expected after that
-// (AHEAD, set here) and, at the bar's far end, the target, ranged right. The forks are not named:
-// their names mean little to most readers (they are on the plan). The bar is filled as far as today, which stands half-way between the last
+// (AHEAD, set here) and, at the bar's far end, the target, ranged right. The bar is filled as far as today, which stands half-way between the last
 // event and the next thing scheduled: no nearer to either. Nothing past today has a place in time:
 // the columns are even, in order, and say nothing about how far apart things are.
 // Below 1024px the bar stands upright down the left edge, a row to an item, with "Today" a row of
@@ -28,7 +27,7 @@ const BACKING: Record<string, string> = {
 /** Since the record's last dated event, and not in dates.json. */
 const RECENT: Item[] = [{ when: 'Dec 2026', label: 'PQ devnets running on CL and EL', href: '/plan/#devnets' }];
 /** Expected after what is scheduled, before the target. */
-const AHEAD = [{ when: 'Q1 2027', label: 'First PQAI protocol upgrade' }];
+const AHEAD = [{ when: 'Q1 2027', label: 'Hegotá: first PQAI upgrade' }, { when: 'Q1/Q2 2027', label: 'Izar: PQ Gasper or PQ Orbit, TBD' }];
 /** What the target is, in words. */
 const TARGET_LABEL = 'Ethereum is post-quantum';
 

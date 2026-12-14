@@ -1,22 +1,27 @@
 ---
 // Sources last verified: one row of provenance per claim (claim, source, date checked, state). A short
-// note sits under the claim only where it adds something; an unverified claim says so there.
+// note sits under the claim only where it adds something; an unverified claim says so there. Most
+// recently checked first; rows checked on the same day keep the order of log.json. The claim column
+// takes the width that is left, so the source sits beside the date; every source opens in a new tab
+// and carries the up-and-right arrow, kept on a line with the source's last word.
 import { ordered, fmtDate } from '../../lib/pqai';
-const log = await ordered('log');
+const log = (await ordered('log')).sort((a, b) => b.data.checked.localeCompare(a.data.checked));
 const STATE: Record<string, string> = { confirmed: 'Confirmed', new: 'Added', unverified: 'Unverified' };
 const th = 'font-mono text-mono-label font-medium uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary';
 const td = 'py-3.5 px-4 border-b border-line align-top';
+/** A source's text up to its last word, and that word. */
+const split = (s: string) => { const i = s.lastIndexOf(' '); return [s.slice(0, i + 1), s.slice(i + 1)]; };
 ---
 <div class="overflow-x-auto fade-in">
- <table class="w-full border-collapse font-body text-small min-w-[640px]">
-    <thead><tr><th scope="col" class={th}>Claim</th><th scope="col" class={th}>Source</th><th scope="col" class={th}>Checked</th><th scope="col" class={th}>State</th></tr></thead>
+ <table class="w-full border-collapse font-body text-small min-w-[760px]">
+    <thead><tr><th scope="col" class={`${th} w-full`}>Claim</th><th scope="col" class={`${th} pl-10`}>Source</th><th scope="col" class={th}>Checked</th><th scope="col" class={th}>State</th></tr></thead>
     <tbody>
       {log.map((l) => (
         <tr>
- <td class={td}><span class="font-semibold">{l.data.what}</span>{l.data.note && <span class="block mt-1 text-small text-text-secondary">{l.data.note}</span>}</td>
-          <td class={`${td} leading-[1.5]`}><a href={l.data.url} target="_blank" rel="noopener">{l.data.source}</a></td>
+ <td class={`${td} w-full`}><div class="max-w-[44ch]"><span class="font-semibold">{l.data.what}</span>{l.data.note && <span class="block mt-1 text-small text-text-secondary">{l.data.note}</span>}</div></td>
+          <td class={`${td} pl-10 leading-[1.5]`}><div class="w-[26ch]"><a class="link-draw text-accent" href={l.data.url} target="_blank" rel="noopener">{split(l.data.source)[0]}<span class="whitespace-nowrap">{split(l.data.source)[1]}<span class="arrow-ext ml-1.5" aria-hidden="true"></span></span></a></div></td>
  <td class={`${td} font-mono text-mono-label uppercase whitespace-nowrap`}>{fmtDate(l.data.checked)}</td>
- <td class={`${td} whitespace-nowrap`}><span class:list={['font-mono text-mono-label uppercase px-1.5 py-0.5 border', l.data.state === 'confirmed' ? 'border-text' : l.data.state === 'new' ? 'border-text border-double border-[3px]' : 'border-line border-dashed text-text-secondary']}>{STATE[l.data.state]}</span></td>
+ <td class={`${td} whitespace-nowrap`}><span class:list={['font-mono text-mono-label uppercase px-1.5 py-0.5 border', l.data.state === 'confirmed' ? 'border-text' : l.data.state === 'new' ? 'border-line' : 'border-line border-dashed text-text-secondary']}>{STATE[l.data.state]}</span></td>
         </tr>
       ))}
     </tbody>
