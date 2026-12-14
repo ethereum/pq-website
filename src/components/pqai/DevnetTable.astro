@@ -4,8 +4,12 @@
 // (DEVNETS_SHOWN in src/data/pq-path.ts). A row leads with the devnet's name, its layer under it; then
 // its status, with the day it launched under that; then what it tests, held to a reading
 // measure (46ch, about 60 characters to a line) in the column that takes the width that is left, so
-// any spare width falls between it and the last column; then where it is recorded. The heads and rules are the "Sources last verified" table's
-// (RecheckLog), so the two read alike.
+// any spare width falls between it and the last column; then where it is recorded. The heads and
+// rules are the "Sources last verified" table's (RecheckLog), so the two read alike.
+// Below 768px there is nothing to scroll sideways: each devnet is a block down the page, with its
+// name and layer on the left, its status and launch day on the right, what it tests under them across
+// the full width, then its link. The column heads stay for screen readers alone, and the roles keep
+// the table a table for them once its parts are laid out as blocks.
 import { DEVNETS_SHOWN, type Devnet } from '../../data/pq-path';
 const statusClass: Record<Devnet['status'], string> = {
   Live: 'border-[var(--live)] text-[var(--live)]',
@@ -14,22 +18,41 @@ const statusClass: Record<Devnet['status'], string> = {
   Upcoming: 'border-line border-dashed text-text-secondary',
 };
 const th = 'font-mono text-mono-label font-medium uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary';
-const td = 'py-3.5 px-4 border-b border-line align-top';
+const td = 'dv-cell py-3.5 px-4 border-b border-line align-top';
 const sub = 'block mt-1.5 font-body text-small font-normal text-text-secondary';
 ---
-<div class="overflow-x-auto fade-in">
-  <table class="w-full border-collapse font-body text-small min-w-[680px]">
+<div class="dv overflow-x-auto fade-in">
+  <table role="table" class="w-full border-collapse font-body text-small min-w-[680px]">
     <caption class="sr-only">Post-quantum devnets</caption>
-    <thead><tr><th scope="col" class={th}>Devnet</th><th scope="col" class={th}>Status</th><th scope="col" class={`${th} w-full`}>What it tests</th><th scope="col" class={th}>Link</th></tr></thead>
-    <tbody>
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col" class={th}>Devnet</th><th role="columnheader" scope="col" class={th}>Status</th><th role="columnheader" scope="col" class={`${th} w-full`}>What it tests</th><th role="columnheader" scope="col" class={th}>Link</th></tr></thead>
+    <tbody role="rowgroup">
       {DEVNETS_SHOWN.map((d) => (
-        <tr>
-          <th scope="row" class={`${td} text-left whitespace-nowrap`}><span class="font-mono text-small font-medium">{d.name}</span><span class={sub}>{d.layer === 'Both' ? 'Consensus and execution' : d.layer}</span></th>
-          <td class={`${td} whitespace-nowrap`}><span class:list={['font-mono text-mono-label uppercase px-1.5 py-0.5 border', statusClass[d.status]]}>{d.status}</span>{d.launched && <span class={sub}>{d.launched}</span>}</td>
-          <td class={`${td} w-full`}><div class="max-w-[46ch] text-pretty">{d.tests}</div></td>
-          <td class={`${td} whitespace-nowrap`}><a class="pq-link" href={d.href} target="_blank" rel="noopener"><span>{d.source}</span></a></td>
+        <tr role="row">
+          <th role="rowheader" scope="row" class={`${td} dv-name text-left whitespace-nowrap`}><span class="font-mono text-small font-medium">{d.name}</span><span class={sub}>{d.layer === 'Both' ? 'Consensus and execution' : d.layer}</span></th>
+          <td role="cell" class={`${td} dv-status whitespace-nowrap`}><span class:list={['font-mono text-mono-label uppercase px-1.5 py-0.5 border', statusClass[d.status]]}>{d.status}</span>{d.launched && <span class={sub}>{d.launched}</span>}</td>
+          <td role="cell" class={`${td} dv-tests w-full`}><div class="max-w-[46ch] text-pretty">{d.tests}</div></td>
+          <td role="cell" class={`${td} dv-link whitespace-nowrap`}><a class="pq-link" href={d.href} target="_blank" rel="noopener"><span>{d.source}</span></a></td>
         </tr>
       ))}
     </tbody>
   </table>
 </div>
+
+<style>
+  @media (max-width: 767px) {
+    .dv { overflow-x: visible; }
+    .dv table { display: block; min-width: 0; }
+    /* The column heads: read out, not shown. */
+    .dv thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .dv tbody { display: block; border-top: 2px solid var(--text); }
+    /* A devnet: its name and its status side by side, then what it tests, then its link. */
+    .dv tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; padding: 20px 0 12px; border-bottom: 1px solid var(--line); }
+    .dv .dv-cell { display: block; width: auto; padding: 0; border: 0; }
+    .dv .dv-name { white-space: normal; overflow-wrap: anywhere; }
+    .dv .dv-status { text-align: right; }
+    .dv .dv-tests, .dv .dv-link { grid-column: 1 / -1; }
+    .dv .dv-tests > div { max-width: none; }
+    /* The link's own target is 44px tall, so it sits closer under the text. */
+    .dv .dv-link { margin-top: -4px; }
+  }
+</style>
