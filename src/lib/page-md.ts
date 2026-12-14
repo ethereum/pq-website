@@ -74,7 +74,7 @@ async function home() {
   return [
     '# Ethereum will be quantum-proof, AI-proof and future-proof',
     '',
-    '> AI and quantum computing are changing the security assumptions of the digital world, from banks to browsers. Ethereum will be ready.',
+    '> AI and quantum computing are changing the security assumptions of the digital world, from banks to browsers. Most ETH holders don\'t need to do anything today.',
     '',
     `- Page: ${SITE}/`,
     `- Last updated: ${LAST_UPDATED_DISPLAY}`,

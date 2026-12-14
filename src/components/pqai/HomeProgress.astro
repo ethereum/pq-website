@@ -9,7 +9,9 @@
 // Below 1024px the bar stands upright down the left edge, a row to an item, with "Today" a row of
 // its own between the last event and the next thing scheduled; it is at least 64% of the screen
 // tall (or --hp-min, where the place it is used sets one), its rows sharing the height, so the whole of it shows on the first screen beside the hero's
-// text. Under the bar, a one-line footnote.
+// text. Brief (`brief`, the homepage's hero), the upright bar is down the right edge instead and
+// carries only the last event before today, "Today" under it, the next two things after today and
+// the target at the foot, all ranged right against it. Under the bar, a one-line footnote.
 // It has no reveal of its own: the homepage's hero brings it in with its copy.
 // The plan's header shows it too, from a later start (`from`) and without the footnote (`note`).
 import { ordered, BUILD_TODAY } from '../../lib/pqai';
@@ -20,10 +22,12 @@ import { ordered, BUILD_TODAY } from '../../lib/pqai';
 type Item = { when: string; label: string; href?: string; ref?: string };
 // `from`: the `ref` of the dates.json entry the bar starts at, leaving out what came before it.
 // `note`: whether the footnote is shown under the bar.
-// `beside`: on a phone the timeline is a narrow column beside other text (the homepage's hero), and
-// is set smaller for it. Where it has the full width (the plan's header), it keeps its larger size.
-interface Props { from?: string; note?: boolean; beside?: boolean }
-const { from, note = true, beside = true } = Astro.props;
+// `brief`: below 1024px the timeline is a narrow column to the right of other text (the homepage's
+// hero): the bar down its right edge, with the last event, today, the next two things and the
+// target only, set smaller on a phone.
+// Without it (the plan's header) every item is shown there, at the full width and the larger size.
+interface Props { from?: string; note?: boolean; brief?: boolean }
+const { from, note = true, brief = true } = Astro.props;
 const EARLIER: Item[] = [
   { when: 'Mar 2014', label: 'Quantum-safe accounts proposed', href: 'https://blog.ethereum.org/2014/03/20/the-latest-evm-ethereum-is-a-trust-free-closure-system' },
   { when: 'Mar 2024', label: 'Quantum emergency plan', href: 'https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901' },
@@ -57,19 +61,19 @@ if (!target) throw new Error('dates.json: the homepage progress bar needs the Ta
 const columns = done.length + next.length + 1;
 const today = (Math.max(0, done.length - 0.5) / columns) * 100;
 ---
-<div class:list={['hp', { 'hp-beside': beside }]} style={`--n: ${columns}; --today: ${today}%`}>
+<div class:list={['hp', { 'hp-brief': brief }]} style={`--n: ${columns}; --today: ${today}%`}>
   <div class="hp-track" aria-hidden="true"><div class="hp-fill"></div></div>
   <ol class="hp-list list-none">
-    {done.map((d) => (
-      <li class="hp-item hp-done">
+    {done.map((d, i) => (
+      <li class:list={['hp-item hp-done', { 'hp-last': i === done.length - 1 }]}>
         {d.href
           ? <a class="hp-link" href={d.href} {...(d.href.startsWith('/') ? {} : { target: '_blank', rel: 'noopener' })}><span class="hp-when">{d.when}</span><span class="hp-name"><span class="link-draw">{d.label}</span></span></a>
           : <><span class="hp-when">{d.when}</span><span class="hp-name">{d.label}</span></>}
       </li>
     ))}
     <li class="hp-now pq-label">Today</li>
-    {next.map((d) => (
-      <li class="hp-item"><span class="hp-when">{d.when}</span><span class="hp-name">{d.label}</span></li>
+    {next.map((d, i) => (
+      <li class:list={['hp-item', { 'hp-next': i < 2 }]}><span class="hp-when">{d.when}</span><span class="hp-name">{d.label}</span></li>
     ))}
     <li class="hp-item hp-target"><span class="hp-when">Target: {target.when}</span><span class="hp-name">{TARGET_LABEL}</span></li>
   </ol>
@@ -125,18 +129,34 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
     .hp-list > .hp-target { flex: none; padding-bottom: 0; }
     .hp-target::before { top: auto; bottom: 11px; }
   }
-  /* On a phone, where the timeline is a narrow column beside the hero's text (.hp-beside): the bar
-     closer to the items, and smaller text. */
+  /* Brief, below 1024px (the homepage's hero): the upright bar, mirrored: down the right edge, its
+     items to its left, across the full width, ranged right. Five rows only: the last event before
+     today (.hp-last), "Today", the next two things after today (.hp-next) and the target, at the
+     foot. The other items are not shown. The rows above the target are the same height, so the
+     five are evenly spaced, top to top: where they are says nothing about time. "Today"'s bright
+     line, and the bar's change of color, are level with the word (--now-y). */
+  @media (max-width: 1023px) {
+    .hp-brief { --pad: 44px; --now-y: calc(10px + 0.5lh); display: grid; }
+    .hp-brief .hp-list { padding: 0 var(--pad) 0 0; }
+    .hp-brief .hp-item:not(.hp-last, .hp-next, .hp-target) { display: none; }
+    .hp-brief .hp-list > li { flex: 1 0 0; text-align: right; }
+    .hp-brief .hp-list > .hp-target { flex: none; }
+    .hp-brief :is(.hp-item, .hp-link) { justify-items: end; }
+    .hp-brief :is(.hp-item, .hp-now)::after { left: auto; right: calc(-1 * var(--pad)); }
+    .hp-brief .hp-item::before { left: auto; right: -28px; }
+    .hp-brief .hp-now::before { left: auto; right: -48px; top: calc(var(--now-y) - 1px); }
+    .hp-brief .hp-now::after { background: linear-gradient(var(--along), var(--accent) var(--now-y), var(--rest) var(--now-y)); }
+  }
+  /* Brief, on a phone: the bar closer to the items, and the dates smaller. */
   @media (max-width: 639px) {
-    .hp-beside .hp-list { padding-left: 22px; }
-    .hp-beside :is(.hp-item, .hp-now)::after { left: -22px; }
-    .hp-beside .hp-item::before { left: -11px; top: 15px; width: 7px; }
-    .hp-beside .hp-now::before { left: -26px; }
-    .hp-beside .hp-when { font-size: 14px; }
-    .hp-beside .hp-name { font-size: 13px; }
-    .hp-beside :is(.hp-item, .hp-now) { padding: 7px 0; }
-    .hp-beside .hp-list > .hp-target { padding-bottom: 0; }
-    .hp-beside .hp-target::before { top: auto; bottom: 8px; }
+    .hp-brief { --pad: 22px; --now-y: calc(7px + 0.5lh); }
+    .hp-brief .hp-item::before { right: -11px; top: 15px; width: 7px; }
+    .hp-brief .hp-now::before { right: -26px; }
+    .hp-brief .hp-when { font-size: 14px; }
+    .hp-brief .hp-name { font-size: 15px; }
+    .hp-brief :is(.hp-item, .hp-now) { padding-block: 7px; }
+    .hp-brief .hp-list > .hp-target { padding-bottom: 0; }
+    .hp-brief .hp-target::before { top: auto; bottom: 8px; }
     .hp-note { font-size: 13px; }
   }
 
