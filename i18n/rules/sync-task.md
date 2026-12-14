@@ -1,8 +1,21 @@
 # Daily translation sync: runbook for the orchestrator
 
-The scheduled task runs this once a day. You orchestrate: you run the commands, start the translator
+The scheduled task runs this every few hours (step 0 ends most runs early). You orchestrate: you run the commands, start the translator
 and reviewer delegates, apply their work and open the pull request. Follow each delegate's `next`; do
 not poll. Never merge. Never start a dev or preview server.
+
+## 0. Gate
+
+The task runs every few hours; most runs end here, after a fetch and a comparison.
+
+- In the project root: `git fetch -q origin`. The state file is
+  `$(git rev-parse --git-common-dir)/pq-i18n-sync-last-main` (outside every worktree, never committed).
+- If the state file holds the current `origin/main` SHA: reply `No change (<short SHA>)` and stop.
+- If nothing that can change the pages' text changed since that SHA
+  (`git diff --quiet <state> origin/main -- src i18n integrations astro.config.mjs netlify.toml public`):
+  write the new SHA to the state file, reply `No page changes (<short SHA>)` and stop.
+- Otherwise go on. Write the `origin/main` SHA you built from to the state file only once the run
+  has finished (pull request opened or updated, or nothing to translate), so a failed run is retried.
 
 ## 1. Set up
 
