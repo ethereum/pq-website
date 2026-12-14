@@ -2,6 +2,7 @@
 // artwork and drawn in currentColor. Add an icon by importing its SVG here and naming it in ICONS.
 // The isometric group drawings, the claim marks and the status marks are the site's own drawings
 // (src/lib/group-icons.ts, src/lib/glyphs.ts, src/lib/reader-groups.ts), not icons from this set.
+import arrowDown from '@carbon/icons/svg/32/arrow--down.svg?raw';
 import arrowRight from '@carbon/icons/svg/32/arrow--right.svg?raw';
 import arrowUpRight from '@carbon/icons/svg/32/arrow--up-right.svg?raw';
 import book from '@carbon/icons/svg/32/book.svg?raw';
@@ -23,7 +24,7 @@ import task from '@carbon/icons/svg/32/task.svg?raw';
 import video from '@carbon/icons/svg/32/video.svg?raw';
 
 const ICONS = {
-  'arrow-right': arrowRight, 'arrow-up-right': arrowUpRight, book, calendar, 'checkmark-outline': checkmarkOutline, 'chevron-down': chevronDown, cube, email, github, help, link, list, locked, map, roadmap,
+  'arrow-down': arrowDown, 'arrow-right': arrowRight, 'arrow-up-right': arrowUpRight, book, calendar, 'checkmark-outline': checkmarkOutline, 'chevron-down': chevronDown, cube, email, github, help, link, list, locked, map, roadmap,
   search, table, task, video,
 } as const;
 export type IconName = keyof typeof ICONS;
