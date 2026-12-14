@@ -619,8 +619,6 @@ const webSiteSchema = {
     /* The first sentence stands on a line of its own, above the reasoning in grey. */
     .aud-lead strong { display: block; margin-bottom: 12px; font-weight: 600; color: var(--text); }
     .aud-lead a { color: var(--accent); }
-    /* On a phone the lead is 18px. */
-    @media (max-width: 639px) { .aud-lead { font-size: 18px; } }
     /* The practical points: each under a rule, two side by side from 640px. The warning's mark is
        the orange of the "Preparing" status. */
     .aud-points { display: grid; gap: 24px 32px; margin: 32px 0 0; padding: 0; }
@@ -630,6 +628,21 @@ const webSiteSchema = {
     @media (min-width: 640px) { .aud-points { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     /* The ways on, in a row. */
     .aud-links { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 28px 0 0; max-width: none; }
+    /* On a phone the whole section fits one screen: less space throughout, the verdict at 17px
+       over the reasoning at 14px, and the two points side by side in 13px. */
+    @media (max-width: 639px) {
+      #h-what-to-do { margin-bottom: 20px; }
+      .aud { gap: 8px; padding: 16px 0 20px; }
+      .aud-who { font-size: 22px; }
+      .aud-lead { font-size: 14px; line-height: 1.4; }
+      .aud-lead strong { margin-bottom: 6px; font-size: 17px; line-height: 1.3; }
+      .aud-points { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+      .aud-points li { gap: 4px; padding-top: 10px; }
+      .aud-points li > span { font-size: 13px; line-height: 1.4; }
+      .aud-k { font-size: 16px; }
+      .aud-k svg { width: 16px; height: 16px; }
+      .aud-links { gap: 4px 20px; margin-top: 12px; }
+    }
     @media (min-width: 1024px) {
       .aud { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; padding: 32px 0 56px; }
       .aud-who { grid-column: 1 / span 5; }
