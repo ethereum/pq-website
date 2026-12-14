@@ -113,18 +113,25 @@ export const PATH_NODES: PathNode[] = [
 
 /** The post-quantum devnets, for the table under the path on /plan/ (#devnets). From Forkcast's records
  *  of the PQ-CL and PQTS calls, devnet specifications and deployment records, checked 11 Dec 2026.
- *  “Launched” confirms a past launch. “Live” reflects current network evidence. */
-export type Devnet = { name: string; layer: 'Consensus' | 'Execution' | 'Both'; status: 'Live' | 'Launched' | 'Retired' | 'Upcoming'; launched: string; tests: string; href: string; source: string };
+ *  “Launched” confirms a past launch. “Live” reflects current network evidence. `launched` is left out
+ *  for a devnet that has not launched. A retired devnet stays here with the status “Retired”, and is
+ *  left out of the table (DEVNETS_SHOWN). */
+export type Devnet = { name: string; layer: 'Consensus' | 'Execution' | 'Both'; status: 'Live' | 'Launched' | 'Retired' | 'Upcoming'; launched?: string; tests: string; href: string; source: string };
 export const DEVNETS: Devnet[] = [
   { name: 'pq-devnet-1', layer: 'Consensus', status: 'Launched', launched: '27 Nov 2026', tests: 'Validators sign with leanXMSS in place of BLS, and leanVM aggregates the signatures, across all eight consensus clients.', href: 'https://forkcast.org/calls/pqcl/005/', source: 'PQ-CL #5' },
   { name: 'pq-devnet-2', layer: 'Consensus', status: 'Retired', launched: '8 Dec 2026', tests: 'Ran with 65,536 validators and gossipsub as the baseline for relaying aggregation proofs. pq-devnet-3 replaced it on 10 December.', href: 'https://notes.ethereum.org/@ethpandaops/pq-devnet-2', source: 'Devnet spec' },
   { name: 'pq-devnet-3', layer: 'Consensus', status: 'Retired', launched: '10 Dec 2026', tests: 'Tested Woof on the same setup as pq-devnet-2. pq-devnet-4 replaced it on 12 December.', href: 'https://notes.ethereum.org/@ethpandaops/pq-devnet-3', source: 'Devnet spec' },
   { name: 'pq-devnet-4', layer: 'Consensus', status: 'Live', launched: '12 Dec 2026', tests: 'Adds announce and pull to Woof so peers can request proofs. It uses the same 65,536 validators as the previous two runs.', href: 'https://dora.pq-devnet-4.ethpandaops.io/', source: 'Devnet explorer' },
-  { name: 'pq-devnet-5', layer: 'Consensus', status: 'Upcoming', launched: 'Not yet', tests: 'The next PQ Gasper devnet, built on Heze with single-layer leanXMSS. PQ-CL #9 aimed to launch it the week of 14 December; the name was proposed there and is not final.', href: 'https://forkcast.org/calls/pqcl/009/', source: 'PQ-CL #9' },
-  { name: 'pq-devnet-6', layer: 'Consensus', status: 'Upcoming', launched: 'Not yet', tests: 'A PQ Orbit devnet with 65,536 validators. PQ-CL #9 aimed to launch it the week of 14 December; the name was proposed there and is not final.', href: 'https://forkcast.org/calls/pqcl/009/', source: 'PQ-CL #9' },
+  { name: 'pq-devnet-5', layer: 'Consensus', status: 'Upcoming', tests: 'The next PQ Gasper devnet, built on Heze with single-layer leanXMSS. PQ-CL #9 aimed to launch it the week of 14 December; the name was proposed there and is not final.', href: 'https://forkcast.org/calls/pqcl/009/', source: 'PQ-CL #9' },
+  { name: 'pq-devnet-6', layer: 'Consensus', status: 'Upcoming', tests: 'A PQ Orbit devnet with 65,536 validators. PQ-CL #9 aimed to launch it the week of 14 December; the name was proposed there and is not final.', href: 'https://forkcast.org/calls/pqcl/009/', source: 'PQ-CL #9' },
   { name: 'Daisugi', layer: 'Execution', status: 'Live', launched: '18 Nov 2026 (relaunch)', tests: 'Tests leanSPHINCS signatures for quantum-safe transactions. The 28 October PQTS breakout recorded a demo of one proof covering 20 signatures (EIP-8288).', href: 'https://daisugi.fyi/', source: 'daisugi.fyi' },
   { name: 'hegota-devnet-0', layer: 'Both', status: 'Upcoming', launched: 'Unconfirmed', tests: 'The 11 December execution test release covers unaggregated leanSPHINCS in Frame transactions (EIP-8141), account migration (EIP-7851 and EIP-8151) and key registration (EIP-8483).', href: 'https://notes.ethereum.org/@ethpandaops/hegota-devnet-0', source: 'Devnet spec' },
 ];
+
+/** The devnets as the table lists them: those running now first, then those to come, then those that
+ *  launched earlier; each group in the order above. Retired devnets are left out. */
+const DEVNET_ORDER: Devnet['status'][] = ['Live', 'Upcoming', 'Launched'];
+export const DEVNETS_SHOWN = DEVNET_ORDER.flatMap((s) => DEVNETS.filter((d) => d.status === s));
 
 /** What sits either side of the forks shown. */
 export const PATH_CONTEXT = 'Before: Glamsterdam (penciled in for Mainnet on 26 January 2027, ahead of Hegotá) carries no PQ work. After: data and execution keep moving, such as removing blob transactions in K*, with proofs of custody and an encrypted mempool further out and still uncertain.';

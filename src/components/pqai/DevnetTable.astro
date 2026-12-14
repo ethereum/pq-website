@@ -1,8 +1,11 @@
 ---
-// The post-quantum devnets, under the path on /plan/ (#devnets): one row each, with its layer, whether it
-// is live, launched, retired or upcoming, when it launched, what it tests and where it is recorded. Set as the
-// "Sources last verified" table is (RecheckLog), so the two read alike.
-import { DEVNETS, type Devnet } from '../../data/pq-path';
+// The post-quantum devnets, under the path on /plan/ (#devnets): one row each. Those running now come
+// first, then those to come, then those that launched earlier; a retired devnet is left out
+// (DEVNETS_SHOWN in src/data/pq-path.ts). A row leads with the devnet's name, its layer under it; then
+// its status, with the day it launched under that; then what it tests, which takes the width that is
+// left; then where it is recorded. The heads and rules are the "Sources last verified" table's
+// (RecheckLog), so the two read alike.
+import { DEVNETS_SHOWN, type Devnet } from '../../data/pq-path';
 const statusClass: Record<Devnet['status'], string> = {
   Live: 'border-[var(--live)] text-[var(--live)]',
   Launched: 'border-line text-text-secondary',
@@ -11,19 +14,18 @@ const statusClass: Record<Devnet['status'], string> = {
 };
 const th = 'font-mono text-mono-label font-medium uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary';
 const td = 'py-3.5 px-4 border-b border-line align-top';
+const sub = 'block mt-1.5 font-body text-small font-normal text-text-secondary';
 ---
 <div class="overflow-x-auto fade-in">
-  <table class="w-full border-collapse font-body text-small min-w-[760px]">
+  <table class="w-full border-collapse font-body text-small min-w-[680px]">
     <caption class="sr-only">Post-quantum devnets</caption>
-    <thead><tr><th scope="col" class={th}>Devnet</th><th scope="col" class={th}>Layer</th><th scope="col" class={th}>Status</th><th scope="col" class={th}>Launched</th><th scope="col" class={th}>What it tests</th><th scope="col" class={th}>Link</th></tr></thead>
+    <thead><tr><th scope="col" class={th}>Devnet</th><th scope="col" class={th}>Status</th><th scope="col" class={`${th} w-full`}>What it tests</th><th scope="col" class={th}>Link</th></tr></thead>
     <tbody>
-      {DEVNETS.map((d) => (
+      {DEVNETS_SHOWN.map((d) => (
         <tr>
-          <th scope="row" class={`${td} font-mono text-mono-data font-medium text-left whitespace-nowrap`}>{d.name}</th>
-          <td class={td}>{d.layer === 'Both' ? 'Consensus and execution' : d.layer}</td>
-          <td class={`${td} whitespace-nowrap`}><span class:list={['font-mono text-mono-label uppercase px-1.5 py-0.5 border', statusClass[d.status]]}>{d.status}</span></td>
-          <td class={`${td} whitespace-nowrap`}>{d.launched}</td>
-          <td class={td}>{d.tests}</td>
+          <th scope="row" class={`${td} text-left whitespace-nowrap`}><span class="font-mono text-mono-data font-medium">{d.name}</span><span class={sub}>{d.layer === 'Both' ? 'Consensus and execution' : d.layer}</span></th>
+          <td class={`${td} whitespace-nowrap`}><span class:list={['font-mono text-mono-label uppercase px-1.5 py-0.5 border', statusClass[d.status]]}>{d.status}</span>{d.launched && <span class={sub}>{d.launched}</span>}</td>
+          <td class={`${td} w-full`}><div class="max-w-[60ch]">{d.tests}</div></td>
           <td class={`${td} whitespace-nowrap`}><a class="pq-link" href={d.href} target="_blank" rel="noopener"><span>{d.source}</span></a></td>
         </tr>
       ))}

@@ -6,7 +6,7 @@
 import { GROUPS, URGENCY } from './reader-groups';
 import { faqCategories } from '../data/faq';
 import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, PLANNING, STATUS_CHECKED } from '../data/transition';
-import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS, DEVNETS } from '../data/pq-path';
+import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS, DEVNETS_SHOWN } from '../data/pq-path';
 import { resourceCards, playlistCards } from '../data/resources';
 import { UPDATE_SOURCES } from '../data/update-sources';
 import { days, event as workshop } from '../data/cambridge-agenda';
@@ -170,7 +170,7 @@ async function roadmap() {
     }
   }
   out.push('', PATH_CONTEXT, '', `Sources: [${PATH_SOURCE.label}](${PATH_SOURCE.url}) (EF Protocol, revision of 27 Nov 2026) and [${PATH_SOURCE.label2}](${PATH_SOURCE.url2}) (8 Dec 2026)${PATH_SOURCE.rest}`);
-  out.push('', '### Devnets', '', table(['Devnet', 'Layer', 'Status', 'Launched', 'What it tests', 'Link'], DEVNETS.map((d) => [d.name, d.layer === 'Both' ? 'Consensus and execution' : d.layer, d.status, d.launched, d.tests, `[${d.source}](${d.href})`])));
+  out.push('', '### Devnets', '', table(['Devnet', 'Layer', 'Status', 'Launched', 'What it tests', 'Link'], DEVNETS_SHOWN.map((d) => [d.name, d.layer === 'Both' ? 'Consensus and execution' : d.layer, d.status, d.launched ?? 'Not yet', d.tests, `[${d.source}](${d.href})`])));
   out.push('', '## Proposals', '', 'Everyone agrees on the goal. The discussion is about order and risk.', '');
   for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${fmtDate(positionDate(p.data.when))}): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);
   out.push('', '### What would settle parts of it', '', ...settle.map((s) => `- ${s.data.text}`));
