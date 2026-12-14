@@ -73,6 +73,13 @@ export function isoFromWhen(when: string): string | null {
   return `${m[3]}-${String(mo).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
 }
 
+/** A position's day ("9 Nov", or with its year, "5 Jan 2027") -> 2026-11-09. Without a year it is in 2026. */
+export function positionDate(when: string): string {
+  const iso = isoFromWhen(/\d{4}$/.test(when) ? when : `${when} 2026`);
+  if (!iso) throw new Error(`A position's date must read like "9 Nov" or "5 Jan 2027": ${when}`);
+  return iso;
+}
+
 /** The build's clock, in ms. PQ_NOW (an ISO timestamp) fixes it, for tests; otherwise the build time.
  *  Scheduled items use it for their time-based state (src/lib/event-time.ts). */
 export const BUILD_NOW = process.env.PQ_NOW ? Date.parse(process.env.PQ_NOW) : Date.now();

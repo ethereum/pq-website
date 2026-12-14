@@ -12,7 +12,7 @@ import { UPDATE_SOURCES } from '../data/update-sources';
 import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
 import { LAST_UPDATED_DISPLAY } from '../config/site';
-import { ordered, pqai, fmtDate } from './pqai';
+import { ordered, pqai, fmtDate, positionDate } from './pqai';
 import { announcements } from './announcements';
 import { faqSlug } from './faq-slug';
 import { feedPosts } from './feeds';
@@ -149,7 +149,7 @@ async function forYou() {
 }
 
 async function roadmap() {
-  const positions = (await ordered('positions')).sort((a, b) => Date.parse(`${b.data.when} 2026`) - Date.parse(`${a.data.when} 2026`));
+  const positions = (await ordered('positions')).sort((a, b) => positionDate(b.data.when).localeCompare(positionDate(a.data.when)));
   const settle = await ordered('settle');
   const forks = await ordered('forks');
   const out = [await head('roadmap', 'The plan'), '', '## The target', '', await targetLines()];
@@ -172,7 +172,7 @@ async function roadmap() {
   out.push('', PATH_CONTEXT, '', `Sources: [${PATH_SOURCE.label}](${PATH_SOURCE.url}) (EF Protocol, revision of 27 Nov 2026) and [${PATH_SOURCE.label2}](${PATH_SOURCE.url2}) (8 Dec 2026)${PATH_SOURCE.rest}`);
   out.push('', '### Devnets', '', table(['Devnet', 'Layer', 'Status', 'Launched', 'What it tests', 'Link'], DEVNETS.map((d) => [d.name, d.layer === 'Both' ? 'Consensus and execution' : d.layer, d.status, d.launched, d.tests, `[${d.source}](${d.href})`])));
   out.push('', '## Proposals', '', 'Everyone agrees on the goal. The discussion is about order and risk.', '');
-  for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${p.data.when} 2026): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);
+  for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${fmtDate(positionDate(p.data.when))}): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);
   out.push('', '### What would settle parts of it', '', ...settle.map((s) => `- ${s.data.text}`));
   return out.join('\n');
 }

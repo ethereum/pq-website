@@ -1,34 +1,83 @@
 ---
-// Attributed positions in the discussion, newest first. Each: its title, "by" and who holds it,
-// with its date beside, the text, then its links.
+// Attributed positions in the discussion, a month to a tab, the newest month first and open. A month
+// with no positions has no tab, so the latest month that has any stays open until a newer one does.
+// In a month, newest first. Each: its title, "by" and who holds it, with its date beside, the text,
+// then its links. With one month there are no tabs; with no script every month is listed.
 import BriefChip from './BriefChip.astro';
-import { pqai, ordered } from '../../lib/pqai';
+import { pqai, ordered, fmtDate, positionDate } from '../../lib/pqai';
 const { R } = await pqai();
-// By date: day and month ("9 Nov", "10 Dec"), all in 2026.
-const when = (w: string) => Date.parse(`${w} 2026`);
-const positions = (await ordered('positions')).sort((a, b) => when(b.data.when) - when(a.data.when));
+const positions = (await ordered('positions'))
+  .map((p) => ({ ...p.data, date: positionDate(p.data.when) }))
+  .sort((a, b) => b.date.localeCompare(a.date));
+// The months, newest first: "2026-12" -> "December 2026".
+const months = [...new Set(positions.map((p) => p.date.slice(0, 7)))].map((id) => ({
+  id,
+  label: new Date(`${id}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
+  items: positions.filter((p) => p.date.startsWith(id)),
+}));
+const tabbed = months.length > 1;
 ---
-<ol class="list-none border-t border-text">
-  {positions.map((p) => {
-    const r = R[p.data.ref];
-    return (
-      <li class="py-7 border-b border-line fade-in">
-        <div>
- <h3 class="font-serif text-h3">{p.data.head}</h3>
- <p class="pos-by font-body text-body"><span><span class="text-text-secondary">by</span> {p.data.who}</span><span class="pos-when text-text-secondary">{p.data.when} 2026</span></p>
- <p class="pos-text font-body text-body text-text-secondary">{p.data.text}</p>
-          <div class="mt-4 flex flex-wrap gap-4 items-center">
- <a href={r.url} target="_blank" rel="noopener" class="pq-link"><span>Read the source</span></a>
-            <BriefChip id={p.data.ref} label="Open brief" />
-            {p.data.also.map((id) => <BriefChip id={id} />)}
-          </div>
-        </div>
-      </li>
-    );
-  })}
-</ol>
+<div class="pos" data-positions>
+  {tabbed && (
+    <div class="pos-tabs fade-in" role="tablist" aria-label="Proposals by month">
+      {months.map((m, i) => (
+        <button type="button" role="tab" class:list={['pq-btn quiet', { solid: i === 0 }]} id={`pos-tab-${m.id}`} aria-controls={`pos-${m.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{m.label}</button>
+      ))}
+    </div>
+  )}
+  {months.map((m, i) => (
+    <div class="pos-panel" id={`pos-${m.id}`} role={tabbed ? 'tabpanel' : undefined} aria-labelledby={tabbed ? `pos-tab-${m.id}` : undefined} data-off={tabbed && i > 0 ? '' : undefined}>
+      <ol class="list-none border-t border-text">
+        {m.items.map((p) => (
+          <li class="py-7 border-b border-line fade-in">
+            <h3 class="font-serif text-h3">{p.head}</h3>
+            <p class="pos-by font-body text-body"><span><span class="text-text-secondary">by</span> {p.who}</span><span class="pos-when text-text-secondary">{fmtDate(p.date)}</span></p>
+            <p class="pos-text font-body text-body text-text-secondary">{p.text}</p>
+            <div class="mt-4 flex flex-wrap gap-4 items-center">
+              <a href={R[p.ref].url} target="_blank" rel="noopener" class="pq-link"><span>Read the source</span></a>
+              <BriefChip id={p.ref} label="Open brief" />
+              {p.also.map((id) => <BriefChip id={id} />)}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  ))}
+</div>
+
+<script>
+  // The month tabs: a press, or the arrow keys, Home and End, opens a month and closes the others.
+  document.querySelectorAll<HTMLElement>('[data-positions]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.classList.toggle('solid', on);
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)?.toggleAttribute('data-off', !on);
+      });
+      if (focus) tab.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        select(tabs[(to + tabs.length) % tabs.length], true);
+      });
+    });
+  });
+</script>
 
 <style>
+  /* The months, over the list. With no script they would do nothing, so they are not shown, and
+     every month is listed. */
+  .pos-tabs { display: none; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  :global(html.js) .pos-tabs { display: flex; }
+  :global(html.js) .pos-panel[data-off] { display: none; }
+  @media (pointer: coarse) { .pos-tabs .pq-btn { min-height: 44px; } }
   /* An entry: its title, who it is by under that with its date beside, the text, then its links.
      (The site's paragraph spacing is !important, so these are too.) */
   ol li p { max-width: 65ch; }

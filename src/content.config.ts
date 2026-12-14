@@ -193,7 +193,8 @@ const personas = defineCollection({
   }),
 });
 
-/** Attributed positions in the open debate. `when` is a day in 2026, e.g. "9 Nov". */
+/** Attributed positions in the open debate. `when` is a day, e.g. "9 Nov": in 2026 unless it carries
+ *  its year ("5 Jan 2027"). /plan/ shows them a month to a tab (src/components/pqai/Positions.astro). */
 const positions = defineCollection({
   loader: file(`${PQAI}/positions.json`),
   /** `also`: further briefs the view relies on, shown as chips after the source. */
