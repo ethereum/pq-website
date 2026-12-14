@@ -28,25 +28,33 @@ const byId = Object.fromEntries(PATH_NODES.map((n) => [n.id, n]));
 const col = Object.fromEntries(PATH_COLUMNS.map((c) => [c.id, c]));
 const row = Object.fromEntries(PATH_ROWS.map((r) => [r.id, r]));
 const ci = (id: string) => PATH_COLUMNS.findIndex((c) => c.id === id) + 2;
-const ri = (id: string) => PATH_ROWS.findIndex((r) => r.id === id) + 2;
+// The grid's rows: the column heads take the first, then each layer one, and a layer with a step not
+// tied to one fork (`unpinned`) a second, under its other boxes, the step spanning the forks it could land in.
+const lanes = new Set<string>(PATH_NODES.filter((n) => n.kind === 'unpinned').map((n) => n.row));
+const rowAt: Record<string, number> = {};
+PATH_ROWS.reduce((at, r) => { rowAt[r.id] = at; return at + (lanes.has(r.id) ? 2 : 1); }, 2);
+const ri = (id: string) => rowAt[id];
+const rows = (id: string) => `${ri(id)} / span ${lanes.has(id) ? 2 : 1}`;
 const to = (id: string) => PATH_NODES.filter((n) => n.from.includes(id)).map((n) => n.id);
 const kicker = (id: string) => {
   const n = byId[id], c = col[n.col];
   if (n.kind === 'north-star') return 'North star · strawmap: J*';
   if (n.kind === 'contingency') return 'Contingency · published 2029 baseline';
+  if (n.when) return [n.when, row[n.row].label].join(' · ');
   const when = n.until ? `${c.when} to ${[col[n.until].fork, col[n.until].when].filter(Boolean).join(' ')}` : [c.fork, c.when].filter(Boolean).join(' · ');
   return [when, row[n.row].label].join(' · ');
 };
 const graph = Object.fromEntries(PATH_NODES.map((n) => [n.id, n.from]));
 // The boxes grouped into cells: one cell to each place in the grid, its boxes stacked.
-const cells: { key: string; style: string; ids: string[] }[] = [];
+const cells: { key: string; lane: boolean; style: string; ids: string[] }[] = [];
 for (const n of PATH_NODES) {
-  const key = `${n.row}-${n.col}`;
+  const lane = n.kind === 'unpinned';
+  const key = `${n.row}-${n.col}${lane ? '-lane' : ''}`;
   let cell = cells.find((c) => c.key === key);
   if (!cell) {
     const c1 = ci(n.col), c2 = n.until ? ci(n.until) + 1 : c1 + 1;
-    const r1 = ri(n.row), r2 = n.down ? ri(n.down) + 1 : r1 + 1;
-    cell = { key, style: `grid-column: ${c1} / ${c2}; grid-row: ${r1} / ${r2};`, ids: [] };
+    const r1 = ri(n.row) + (lane ? 1 : 0), r2 = n.down ? ri(n.down) + (lanes.has(n.down) ? 2 : 1) : r1 + 1;
+    cell = { key, lane, style: `grid-column: ${c1} / ${c2}; grid-row: ${r1} / ${r2};`, ids: [] };
     cells.push(cell);
   }
   cell.ids.push(n.id);
@@ -55,10 +63,11 @@ for (const n of PATH_NODES) {
 const placed = (id: string) => {
   const n = byId[id], c = col[n.col];
   if (n.kind === 'contingency') return 'Outside this path · published 2029 baseline';
+  if (n.when) return n.when;
   if (n.until) return `${c.fork} to ${col[n.until].fork}`;
   return [c.fork, c.when].filter(Boolean).join(' · ');
 };
-const LEGEND: PathKind[] = ['devnet', 'scoped', 'opt-in', 'cutover', 'research'];
+const LEGEND: PathKind[] = ['devnet', 'scoped', 'opt-in', 'cutover', 'unpinned', 'research'];
 const h4 = 'pq-label mb-2';
 ---
 
@@ -66,7 +75,7 @@ const h4 = 'pq-label mb-2';
   <div class="pp-switch">
     <p class="pq-label" id="ppSwitchLabel">{PATH_SCENARIO_INTRO}</p>
     <div class="pp-switch-btns" role="group" aria-labelledby="ppSwitchLabel">
-      {PATH_SCENARIOS.map((sc, i) => <button type="button" class="pq-btn" data-consensus-pick={sc.id} aria-pressed={String(i === 0)}>{sc.label}</button>)}
+      {PATH_SCENARIOS.map((sc, i) => <button type="button" class="pq-btn" data-consensus-pick={sc.id} aria-pressed={i === 0 ? 'true' : 'false'}>{sc.label}</button>)}
     </div>
     <p class="pp-switch-note font-body text-small text-text-secondary" aria-live="polite">
       {PATH_SCENARIOS.map((sc) => <span data-only={sc.id}>{sc.note}</span>)} <span>{PATH_SCENARIO_STATUS}</span>
@@ -84,12 +93,12 @@ const h4 = 'pq-label mb-2';
     ))}
     {PATH_ROWS.map((r) => (
       <>
-        <span class="pp-rowline" style={`grid-row: ${ri(r.id)};`} aria-hidden="true"></span>
-        <p class="pp-row" style={`grid-row: ${ri(r.id)};`}>{r.label}</p>
+        <span class="pp-rowline" style={`grid-row: ${rows(r.id)};`} aria-hidden="true"></span>
+        <p class="pp-row" style={`grid-row: ${rows(r.id)};`}>{r.label}</p>
       </>
     ))}
     {cells.map((cell) => (
-      <ul class="pp-cell list-none" style={cell.style}>
+      <ul class:list={['pp-cell list-none', cell.lane && 'pp-lane']} style={cell.style} data-only={new Set(cell.ids.map((id) => byId[id].only)).size === 1 ? byId[cell.ids[0]].only : undefined}>
         {cell.ids.map((id) => {
           const n = byId[id];
           return (
@@ -202,6 +211,8 @@ const h4 = 'pq-label mb-2';
   .pp-row { grid-column: 1; width: 104px; margin: 0; padding-top: 28px; font-family: 'Figtree', system-ui, sans-serif; font-size: 17px; line-height: 1.25; font-weight: 600; color: var(--text); align-self: start; }
   .pp-cell { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 12px; margin: 0; padding: 28px 0; }
   .pp-cell li { display: grid; }
+  /* The second line of a layer: no room above it, it sits under the boxes of the forks it spans. */
+  .pp-graph .pp-cell.pp-lane { padding-top: 0; }
 
   /* A box: a native button. Its kind and marks, small and in the secondary color, over its title,
      which leads. */
@@ -225,15 +236,17 @@ const h4 = 'pq-label mb-2';
      off are the quietest. Offchain work: a grey fill, no outline. The contingency: dotted. */
   .k-devnet { border-color: var(--accent); }
   .k-opt-in { --edge: var(--text-secondary); --dash: 6px; --gap: 6px; border-color: transparent; }
-  .k-opt-in::after { content: ''; position: absolute; inset: -1px; pointer-events: none; background: repeating-linear-gradient(90deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 100% / 100% 1px no-repeat, repeating-linear-gradient(0deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 0 / 1px 100% no-repeat, repeating-linear-gradient(0deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 100% 0 / 1px 100% no-repeat; }
-  .pp-graph.focus .pp-box.k-opt-in:not(.near, .picked) { --edge: var(--line); border-color: transparent; }
-  .pp-box.k-opt-in.picked::after { content: none; }
+  /* A step not tied to one fork: the opt-in's dashes, longer and as faint as a cutover's outline. */
+  .k-unpinned { --edge: color-mix(in srgb, var(--text) 38%, var(--bg)); --dash: 14px; --gap: 6px; border-color: transparent; }
+  :is(.k-opt-in, .k-unpinned)::after { content: ''; position: absolute; inset: -1px; pointer-events: none; background: repeating-linear-gradient(90deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 100% / 100% 1px no-repeat, repeating-linear-gradient(0deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 0 / 1px 100% no-repeat, repeating-linear-gradient(0deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 100% 0 / 1px 100% no-repeat; }
+  .pp-graph.focus .pp-box:is(.k-opt-in, .k-unpinned):not(.near, .picked) { --edge: var(--line); border-color: transparent; }
+  .pp-box:is(.k-opt-in, .k-unpinned).picked::after { content: none; }
   .k-cutover { border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
   .k-research, .k-ongoing { --box: color-mix(in srgb, var(--text) 5%, var(--bg)); border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
   /* Offchain work and the ongoing track: the grey fill alone, no outline. */
   .pp-box:is(.k-research, .k-ongoing), .pp-graph.focus .pp-box:is(.k-research, .k-ongoing):not(.near, .picked) { border-color: transparent; }
   .k-contingency { border-style: dotted; border-color: var(--text-secondary); }
-  :is(.k-cutover, .k-research, .k-ongoing, .k-contingency) .pp-title { font-weight: 400; }
+  :is(.k-cutover, .k-unpinned, .k-research, .k-ongoing, .k-contingency) .pp-title { font-weight: 400; }
   /* The north star: the one large thing in the drawing, in the heading face, on the dark purple of
      the target's card in the bar above (PlanProgress), with its border and its label's color. */
   .pp-box.k-north-star { --box: color-mix(in srgb, var(--purple-950) 50%, black); border-color: color-mix(in srgb, white 10%, transparent); color: var(--purple-50); padding: 18px 16px; }
@@ -265,6 +278,7 @@ const h4 = 'pq-label mb-2';
   .pp-swatch { width: 18px; height: 12px; border: 1px solid var(--text); background: var(--bg); }
   .pp-swatch.k-devnet { border-color: var(--accent); }
   .pp-swatch.k-opt-in { --dash: 3px; --gap: 2px; position: relative; border-color: transparent; }
+  .pp-swatch.k-unpinned { --dash: 7px; --gap: 3px; position: relative; border-color: transparent; }
   .pp-swatch.k-cutover { border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
   .pp-swatch.k-research { background: color-mix(in srgb, var(--text) 9%, var(--bg)); border-color: transparent; }
 

@@ -160,9 +160,9 @@ async function roadmap() {
   for (const c of PATH_COLUMNS) {
     out.push('', `### ${[c.fork, c.when, c.tag].filter(Boolean).join(' · ')}`, '');
     for (const n of PATH_NODES.filter((x) => x.col === c.id)) {
-      const until = n.until ? `, to ${PATH_COLUMNS.find((x) => x.id === n.until)!.fork}` : '';
+      const until = n.when ? `, ${n.when}` : n.until ? `, to ${PATH_COLUMNS.find((x) => x.id === n.until)!.fork}` : '';
       const layer = n.kind === 'north-star' || n.kind === 'contingency' ? [] : [PATH_ROWS.find((r) => r.id === n.row)!.label + until];
-      const marks = [...layer, PATH_KINDS[n.kind].label, ...(n.marks ?? [])].join(', ');
+      const marks = [...layer, ...(n.when ? [] : [PATH_KINDS[n.kind].label]), ...(n.marks ?? [])].join(', ');
       const fed = n.from.length ? ` Fed by: ${n.from.map(title).join(', ')}.` : '';
       const only = n.only ? `If ${scenario(n.only)}: ` : '';
       out.push(`- ${only}**${n.long ?? n.title}** (${marks}): ${n.text}${fed}`);

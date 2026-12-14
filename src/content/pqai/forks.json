@@ -9,7 +9,7 @@
   {
     "id": "fork-1",
     "order": 1,
-    "fork": "I*",
+    "fork": "Izar",
     "milestone": "leanXMSS attestations, leanDA sampling, leanSPHINCS aggregation",
     "layer": "All layers"
   },
