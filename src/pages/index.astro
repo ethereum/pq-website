@@ -702,11 +702,12 @@ const webSiteSchema = {
     /* The bits: quieter here than in a page header (they swell between 12% and 30%). */
     .mission-bits { position: absolute; inset: 0; opacity: 0.3; }
     /* Below 768px: a second field, as dense on the left as on the right, across the top of the box.
-       It ends 16px above the heading (the box's 32px of padding and the badge's 160px, and 8px of
-       the 24px between the badge and the text) and fades out down its lower two thirds. From 768px
-       the field on the right is shown instead. */
+       It is 240px tall and fades out down its lower two thirds: the heading starts 216px down (the
+       box's 32px of padding, the badge's 160px and the 24px between the badge and the text), so
+       the last, faintest bits end just behind the heading's top. From 768px the field on the right
+       is shown instead. */
     .mission-bits:not(.mission-bits-top) { display: none; }
-    .mission-bits-top { inset: 0 0 auto; height: 200px; -webkit-mask-image: linear-gradient(to bottom, #000 33%, transparent); mask-image: linear-gradient(to bottom, #000 33%, transparent); }
+    .mission-bits-top { inset: 0 0 auto; height: 240px; -webkit-mask-image: linear-gradient(to bottom, #000 33%, transparent); mask-image: linear-gradient(to bottom, #000 33%, transparent); }
     .mission-copy h2 { margin-bottom: 16px; font-size: clamp(28px, calc(22px + 1vw), 36px); line-height: 1.1; }
     .mission-copy p { margin: 0; max-width: 40em; font-size: 18px; line-height: 1.5; }
     .mission-copy p + p { margin-top: 12px !important; }
