@@ -7,7 +7,7 @@
     "summary": "Thiery argues for bounded Frames and fork-choice enforced inclusion lists (FOCIL) in parallel with post-quantum (PQ) research. Toni’s reply favors slim forks to limit code and interaction risk.",
     "detail": "Thiery argues for bounded Frames and fork-choice enforced inclusion lists (FOCIL) in parallel with post-quantum (PQ) research. Toni’s reply favors slim forks to limit code and interaction risk.",
     "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421",
-    "status": "Open debate, 17–18 Nov",
+    "status": "Debate, 17–18 Nov; FOCIL declined for Hegotá, 10 Dec",
     "author": "Thomas Thiery; Toni Wahrstätter",
     "date": "2026-11-18",
     "next": "Choose a PQ consensus architecture and quantify actual implementation constraints before treating feature deferral as acceleration.",
