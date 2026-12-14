@@ -1,6 +1,6 @@
 ---
 // The top bar. Desktop: the logo (Home), five links (The plan, Updates, Transition, Resources, FAQ), the solid
-// "What to do" button.
+// "What to do" button, the language switcher (once translations are published).
 // Below 1024px: the logo and a "Menu" button that opens a sheet under the header with everything at
 // once. The sheet is as tall as its rows and lies over the page, which is dimmed behind it (64%
 // black); a tap outside the sheet closes it.
@@ -8,6 +8,7 @@
 // Over an inverted band ([data-surface="inverse"]) the header takes that band's colors through the
 // shared .surface-inverse class, except while the mobile sheet is open.
 import { NAV_LINKS, RESOURCES_PAGE, FAQ_PAGE, RESOURCES_IDS, NAV_ALIAS, FOR_YOU, navIcon, titleCase } from '../config/site';
+import { icon } from '../lib/icons';
 
 interface Props {
   activeNav?: string;
@@ -39,6 +40,12 @@ const forYou = activeNav === FOR_YOU.id;
 
   <div class="flex items-center gap-3 ml-auto lg:ml-0">
     <a href={FOR_YOU.href} class="nav-foryou hidden lg:inline-flex" aria-current={forYou ? 'page' : undefined}>{FOR_YOU.cta}</a>
+    <!-- The language switcher, at every width. Hidden until the build writes the translated pages
+         (integrations/i18n.mjs fills in the current language and the links, and shows it). -->
+    <details class="nav-lang" data-i18n-switch hidden>
+      <summary class="nav-btn nav-lang-btn" aria-label="Language"><Fragment set:html={icon('language', { size: 16 })} /><span data-i18n-current translate="no">EN</span><Fragment set:html={icon('chevron-down', { size: 12, class: 'nav-lang-chev' })} /></summary>
+      <nav class="nav-lang-menu" aria-label="Language" data-i18n-langs></nav>
+    </details>
     <!-- Below 1024px: the menu button, at the bar's right edge. -->
     <button type="button" class="nav-menu-btn lg:hidden" id="mobileToggle" aria-expanded="false" aria-controls="navSheet" aria-label="Menu">
       <span class="nav-menu-lbl when-closed" aria-hidden="true">Menu</span>
@@ -93,7 +100,7 @@ const forYou = activeNav === FOR_YOU.id;
   a.nav-btn { text-decoration: none; }
   /* The link to the current page (or, for Resources, to its section) is underlined. */
   .nav-btn.current::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -11px; height: 2px; background: var(--text); }
-  .nav-btn:focus-visible, .nav-foryou:focus-visible, .nav-menu-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .nav-btn:focus-visible, .nav-foryou:focus-visible, .nav-menu-btn:focus-visible, .nav-lang-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .nav-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) 8px; gap: 14px; align-items: start; padding: 10px 10px; color: var(--text); text-decoration: none; }
   /* The icon at 20px (Carbon's lines are 1.25px there), centred on the row's name (its first line), not on the name and description together. */
   .nav-row .nav-ic { width: 20px; height: 20px; margin-top: calc((var(--fs-small) * var(--lh-small) - 20px) / 2); }
@@ -105,6 +112,21 @@ const forYou = activeNav === FOR_YOU.id;
   /* In the mobile sheet. Hover or focus inverts a row, icon included. */
   .nav-row:hover, .nav-row:focus-visible { background: var(--text); color: var(--bg); outline: none; }
   .nav-row:hover .nav-row-desc, .nav-row:focus-visible .nav-row-desc { color: var(--bg); }
+  /* The language switcher: a disclosure (details/summary), so it works without the script; the script
+     closes it on a click elsewhere or Escape. The button shows the current language's short name
+     (EN, 中文, ES); the list shows each language by its own name, the current one marked like the
+     mobile menu's current page. */
+  .nav-lang { position: relative; }
+  .nav-lang-btn { list-style: none; user-select: none; }
+  .nav-lang-btn::-webkit-details-marker { display: none; }
+  .nav-lang-btn [data-i18n-current] { min-width: 2.5ch; }
+  .nav-lang-chev { transition: transform 0.15s ease-out; }
+  .nav-lang[open] .nav-lang-chev { transform: rotate(180deg); }
+  .nav-lang-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 101; min-width: 11rem; display: grid; padding: 4px 0; background: var(--bg); color: var(--text); border: 1px solid var(--line); box-shadow: 0 8px 24px rgb(0 0 0 / 0.08); }
+  .nav-lang-menu a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 14px; color: var(--text); text-decoration: none; font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-small); line-height: var(--lh-small); }
+  .nav-lang-menu a[aria-current]::after { content: ''; width: 8px; height: 8px; background: var(--accent); }
+  .nav-lang-menu a:hover, .nav-lang-menu a:focus-visible { background: var(--text); color: var(--bg); outline: none; }
+  @media (prefers-reduced-motion: reduce) { .nav-lang-chev { transition: none; } }
   .nav-foryou { align-items: center; padding: 7px 14px; background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 600; letter-spacing: var(--ls-mono-label); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
   .nav-foryou-block { display: flex; justify-content: center; padding: 12px 14px; }
   .nav-menu-btn { min-height: 44px; padding: 6px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--text); cursor: pointer; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
@@ -153,7 +175,6 @@ const forYou = activeNav === FOR_YOU.id;
 </style>
 
 <script>
-  import { ui } from '../lib/ui-text';
   import { watchLine, onLand, inverseBands } from '../lib/onpage';
   // Whether the page has been scrolled at all (html.is-scrolled): the header is clear until it has.
   const markScrolled = () => document.documentElement.classList.toggle('is-scrolled', window.scrollY > 8);
@@ -207,7 +228,7 @@ const forYou = activeNav === FOR_YOU.id;
       sheetTimer = window.setTimeout(() => { sheet.hidden = true; sheet.removeAttribute('data-state'); surface(); }, instant ? 0 : SHEET_OUT_MS);
     }
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', ui(open ? 'closeMenu' : 'menu'));
+    toggle.setAttribute('aria-label', pqUi(open ? 'closeMenu' : 'menu'));
     document.documentElement.classList.toggle('nav-locked', open);
     behind.forEach((el) => el?.toggleAttribute('inert', open));
     if (open) sheet.scrollTop = 0;
@@ -218,4 +239,11 @@ const forYou = activeNav === FOR_YOU.id;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetOpen()) { setSheet(false); toggle?.focus(); } });
   matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches && sheetOpen()) setSheet(false); });
   sheet?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setSheet(false)));
+
+  // The language switcher closes on a click outside it, on Escape (focus back on its button), and when
+  // the mobile menu opens.
+  const lang = document.querySelector<HTMLDetailsElement>('.nav-lang');
+  document.addEventListener('click', (e) => { if (lang?.open && !lang.contains(e.target as Node)) lang.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lang?.open) { lang.open = false; lang.querySelector('summary')?.focus(); } });
+  toggle?.addEventListener('click', () => { if (lang) lang.open = false; });
 </script>

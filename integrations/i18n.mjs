@@ -97,9 +97,16 @@ export default function i18n() {
             `<a href="${p}" lang="en" hreflang="en" translate="no"${current === 'en' ? ' aria-current="true"' : ''}>English</a>`,
             ...LOCALES.map((l) => `<a href="/${l.code}${p}" lang="${l.lang}" hreflang="${l.hreflang}" translate="no"${current === l.code ? ' aria-current="true"' : ''}>${l.name}</a>`),
           ].join('');
-          const finish = (html, current) => html
-            .replace('</head>', `${head}</head>`)
-            .replace(/<(\w+)([^>]*?) data-i18n-langs([^>]*?) hidden([^>]*)>\s*<\/\1>/, (_, tag, a, b, c) => `<${tag}${a} data-i18n-langs${b}${c}>${links(current)}</${tag}>`);
+          // The language lists (footer, and the header's switcher, data-i18n-switch) get their links and
+          // are shown; the switcher's button gets the current language's short name.
+          const finish = (html, current) => {
+            const l = LOCALES.find((x) => x.code === current);
+            return html
+              .replace('</head>', `${head}</head>`)
+              .replace(/<(\w+)([^>]*?) data-i18n-langs([^>]*)>\s*<\/\1>/g, (_, tag, a, b) => `<${tag}${a} data-i18n-langs${b.replace(/ hidden(?=[\s>]|$)/, '')}>${links(current)}</${tag}>`)
+              .replace(/(<[^>]* data-i18n-switch[^>]*?) hidden(?=[\s>])/g, '$1')
+              .replace(/<span data-i18n-current([^>]*)>[^<]*<\/span>/g, `<span data-i18n-current$1 lang="${l?.lang ?? 'en'}">${l?.short ?? 'EN'}</span>`);
+          };
 
           writeFileSync(fileOf(dist, p), finish(readFileSync(fileOf(dist, p), 'utf8'), 'en'));
           for (const l of LOCALES) {

@@ -14,8 +14,8 @@ export const publish = (env = process.env) =>
 export const MIN_COVERAGE = 0.95;
 
 export const LOCALES = [
-  { code: 'zh', lang: 'zh-Hans', hreflang: 'zh-Hans', intl: 'zh-Hans-CN', ogLocale: 'zh_CN', name: '简体中文', english: 'Chinese (Simplified)', glossary: 'zh' },
-  { code: 'es', lang: 'es', hreflang: 'es', intl: 'es', ogLocale: 'es_ES', name: 'Español', english: 'Spanish', glossary: 'es' },
+  { code: 'zh', lang: 'zh-Hans', hreflang: 'zh-Hans', intl: 'zh-Hans-CN', ogLocale: 'zh_CN', name: '简体中文', short: '中文', english: 'Chinese (Simplified)', glossary: 'zh' },
+  { code: 'es', lang: 'es', hreflang: 'es', intl: 'es', ogLocale: 'es_ES', name: 'Español', short: 'ES', english: 'Spanish', glossary: 'es' },
 ];
 
 /** Pages that stay English only (path prefixes). Explainers are drafts by their author; /cambridge/ is
