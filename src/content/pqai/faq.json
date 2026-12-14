@@ -161,7 +161,7 @@
     "id": "contribute",
     "order": 7,
     "question": "How can I follow the work or contribute?",
-    "answer": "<a href=\"/updates/\">Updates</a> follows the work as it happens and links each entry to its specification, call or repository. The breakout calls are public, including the next transaction-signature call, with agendas on ethereum/pm.",
-    "group": "follow"
+    "group": "follow",
+    "answer": "<a href=\"/updates/\">Updates</a> follows the work as it happens and links each entry to its specification, call or repository. The breakout calls are public, including the next transaction-signature call, with agendas on ethereum/pm."
   }
 ]
