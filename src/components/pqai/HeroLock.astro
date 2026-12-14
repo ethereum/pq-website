@@ -26,6 +26,8 @@
 // screen and ripples through the stars. The stars blink now and then, gently.
 // With no data-stage (no script, or reduced motion) the drawing shows finished, and nothing moves.
 // It plays once, the first time it is on screen, and the end state keeps running while it is in view.
+// Where the drawing's box is not displayed (the homepage below 1024px hides .hl-box) only the stars
+// are drawn: no padlock, field, threats or bits, and no pulse. The play starts when the box is shown.
 import { heroLock as L } from '../../figures/hero-lock';
 import type { Face } from '../../lib/iso';
 
@@ -229,6 +231,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
     // Layout: the canvas spans the viewport's width over the world element; (ox, oy, sc) maps the
     // drawing's units to canvas px.
     let W = 0, H = 0, dpr = 1, ox = 0, oy = 0, sc = 1;
+    let bare = false; // the drawing's box is not displayed: the stars only
     let specks: Speck[] = [];
     const BLINK_MS = 1600, BLINK_EVERY = [9000, 26000]; // a star's blink, and the wait between its blinks
     // ---- The hash bits ---------------------------------------------------------------------------
@@ -363,6 +366,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
 
     const layout = () => {
       const wr = world.getBoundingClientRect();
+      bare = !box.getClientRects().length;
       canvas.style.left = `${-wr.left}px`;
       canvas.style.width = `${document.documentElement.clientWidth}px`;
       W = document.documentElement.clientWidth; H = below ? Math.max(wr.height, below.getBoundingClientRect().bottom - wr.top) : wr.height;
@@ -544,6 +548,10 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
         ctx.beginPath(); ctx.arc(px, py, s.r, 0, 6.2832); ctx.fill();
       }
 
+      // With no drawing, the stars are all there is. Once there is one, its play starts from the top.
+      if (bare) { raf = requestAnimationFrame(draw); return; }
+      if (!started) { started = true; makeSettlers(); makeRaid(); start = now + 300; raf = requestAnimationFrame(draw); return; }
+
       // New threats: a raid on the bare padlock at first, then a steady few once the field is up.
       // (The raid is planned by when each lands, see makeRaid. And no threat sets off while the
       // drawing itself is off screen and only the stars below it are seen.)
@@ -679,14 +687,14 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       for (const s of specks) { ctx.globalAlpha = s.a; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill(); }
       // And the bits, as they are.
       colour = getComputedStyle(fig).color;
-      drawBits(0, 0.24);
+      if (!bare) drawBits(0, 0.24);
     };
     const run = () => {
       const on = visible && !document.hidden;
       if (!animated) { if (on) { layout(); still(); } return; }
       if (on && !running) {
         layout();
-        if (!started) { started = true; makeSettlers(); makeRaid(); start = performance.now() + 300; }
+        if (!started && !bare) { started = true; makeSettlers(); makeRaid(); start = performance.now() + 300; }
         running = true; last = performance.now();
         // (A frame still queued from before a pause is dropped, so two loops never run at once.)
         cancelAnimationFrame(raf);

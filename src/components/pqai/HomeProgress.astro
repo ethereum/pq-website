@@ -7,7 +7,9 @@
 // event and the next thing scheduled: no nearer to either. Nothing past today has a place in time:
 // the columns are even, in order, and say nothing about how far apart things are.
 // Below 1024px the bar stands upright down the left edge, a row to an item, with "Today" a row of
-// its own between the last event and the next thing scheduled. Under the bar, a one-line footnote.
+// its own between the last event and the next thing scheduled; it is at least 64% of the screen
+// tall (or --hp-min, where the place it is used sets one), its rows sharing the height, so the whole of it shows on the first screen beside the hero's
+// text. Under the bar, a one-line footnote.
 // It has no reveal of its own: the homepage's hero brings it in with its copy.
 import { ordered, BUILD_TODAY } from '../../lib/pqai';
 
@@ -95,19 +97,37 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
   @keyframes hp-head { from { opacity: 0.55; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .hp-now::before, .hp-fill::after { animation: none; } }
 
-  /* Still below 1024px: more room between the bar and the items, a longer dashed line, and larger
-     text (there is little of it). The target ends the bar: nothing under it, and its dashed line
-     is beside its last line, at the bar's foot. */
+  /* Still below 1024px: at least 64% of the screen tall, the spare height shared evenly between the items, so
+     the space from each to the next is the same; the target takes none, and ends where the bar does. More room
+     between the bar and the items, a longer dashed line, and larger text (there is little of it).
+     The target ends the bar: nothing under it, and its dashed line is beside its last line, at the
+     bar's foot. The footnote is ranged left, under the items. */
   @media (max-width: 1023px) {
-    .hp-list { padding-left: 44px; }
+    .hp-list { display: flex; flex-direction: column; min-height: var(--hp-min, 64svh); padding-left: 44px; }
+    .hp-list > li { flex: 1 0 auto; }
+    .hp-note { margin-top: 20px; text-align: left; }
     :is(.hp-item, .hp-now)::after { left: -44px; }
     .hp-item::before { left: -28px; top: 19px; width: 18px; }
     .hp-now::before { left: -48px; }
     .hp-when { font-size: 18px; }
     .hp-name { font-size: 17px; }
     .hp-item, .hp-now { padding: 10px 0; }
-    .hp-target { padding-bottom: 0; }
+    .hp-list > .hp-target { flex: none; padding-bottom: 0; }
     .hp-target::before { top: auto; bottom: 11px; }
+  }
+  /* On a phone the timeline is a narrow column beside the hero's text: the bar closer to the
+     items, and smaller text. */
+  @media (max-width: 639px) {
+    .hp-list { padding-left: 22px; }
+    :is(.hp-item, .hp-now)::after { left: -22px; }
+    .hp-item::before { left: -11px; top: 15px; width: 7px; }
+    .hp-now::before { left: -26px; }
+    .hp-when { font-size: 14px; }
+    .hp-name { font-size: 13px; }
+    .hp-item, .hp-now { padding: 7px 0; }
+    .hp-target { padding-bottom: 0; }
+    .hp-target::before { top: auto; bottom: 8px; }
+    .hp-note { font-size: 13px; }
   }
 
   /* From 1024px: the bar lies across the width, filled as far as today, with the bright line where

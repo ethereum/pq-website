@@ -94,7 +94,9 @@ const webSiteSchema = {
        on one line and, under it, a word that changes, in the accent, before "-proof": quantum, AI,
        future, over and over) and two lines of copy. The padlock drawing on the right, out to the
        wrap's right edge, in line with the nav's button. Under both, across the width, the progress
-       bar. Below 1024px the drawing comes first, then the text, then the bar. -->
+       bar. Below 1024px the drawing is not shown, only its stars: the headline across the top,
+       and under it the timeline upright down the left, a spine, with the copy and the buttons
+       beside it on the right; they stay in place while the timeline scrolls past. -->
   <section class="hero wrap" id="start">
     <div class="hero-head" data-hero-world>
       <div class="hero-copy">
@@ -112,6 +114,10 @@ const webSiteSchema = {
            today, then what is scheduled and the target. -->
       <div class="hero-progress"><HomeProgress /></div>
     </div>
+    <!-- Below 1024px the timeline's footnote is here instead, on its own under the hero's two
+         columns (the same words as .hp-note in HomeProgress, which is not shown there). It is
+         outside .hero-head, so the text that stays in place stops where the timeline ends, above it. -->
+    <p class="hero-note"><span>The post-quantum threat affects everyone.</span> <span>Ethereum is ahead.</span></p>
   </section>
 
   <!-- WHERE WE STAND TODAY: the heading, then a row to each audience under a rule: who it is for
@@ -463,6 +469,9 @@ const webSiteSchema = {
       let seen = true;
       new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(swap);
       document.addEventListener('hero-pulse', () => { if (seen && !document.hidden) go(); });
+      // Below 1024px the drawing is not shown and nothing pulses: the word changes on the same beat, by a timer.
+      const art = document.querySelector<HTMLElement>('.hero-art .hl-box');
+      setInterval(() => { if (!art?.getClientRects().length && seen && !document.hidden) go(); }, 4800);
     }
   </script>
 
@@ -494,12 +503,15 @@ const webSiteSchema = {
     /* The progress bar comes up the same way, 0.17s after the last button, and more slowly: 0.75s. */
     .hero-head .hero-progress { --up-after: 0.75s; animation-duration: 0.75s; }
     @keyframes hero-up { from { opacity: 0; translate: 0 24px; filter: blur(var(--up-blur, 0px)); } }
+    /* Below 1024px the timeline is on the left, and comes in from the left; the rest still come up. */
+    @media (max-width: 1023px) { .hero-head .hero-progress { animation-name: hero-in-left; } }
+    @keyframes hero-in-left { from { opacity: 0; translate: -24px 0; } }
     @media (prefers-reduced-motion: reduce) { :is(.hero-sub .hero-l, .hero-sub .pq-btn, .hero-progress) { animation: hero-fade 0.2s ease backwards !important; } }
   </style>
 
   <style>
     /* The hero's first screen (.hero-head) holds the headline, the copy, the buttons, the drawing
-       and runs up behind the header. The drawing's particles are drawn across
+       (from 1024px; below, only its stars) and runs up behind the header. The drawing's particles are drawn across
        the whole of .hero-head (see HeroLock), under the text. */
     .hero { display: flex; flex-direction: column; padding-bottom: 40px; }
     .hero-head { position: relative; flex: none; display: grid; align-items: center; justify-content: center; gap: 40px; min-height: 100svh; padding: calc(24px + var(--head-h)) 0 48px; }
@@ -523,8 +535,6 @@ const webSiteSchema = {
     .hero-copy { position: relative; z-index: 2; width: 100%; }
     .hero-art { display: block; width: 100%; --hl-h: 440px; }
     .hero-art :global(.hl-box) { transform: scale(1.1); }
-    /* On a phone it is shown 25% larger than its box. */
-    @media (max-width: 639px) { .hero-art :global(.hl-box) { transform: scale(1.25); } }
     /* The headline's second line: the word that changes, then "-proof". The words share one
        place (a grid cell), as wide as the word that is on (--w, in ems, set by the script; until
        it runs, as wide as the longest, "quantum", which is the first). The place is cut off at
@@ -578,17 +588,35 @@ const webSiteSchema = {
       .hero-w { animation: hero-fade 0.2s ease both; }
       .hero-word { transition: opacity 0.2s ease; }
     }
-    /* Below 1024px the drawing comes first, then the text, then the bar, each as tall as it is.
-       The drawing's height is what the text leaves of the first screen, between 200px and 440px. */
+    /* Below 1024px the drawing is not shown: its figure covers the hero and holds only the stars'
+       canvas (see HeroLock). The headline is across the top, sized to the screen's width (--hero-fs:
+       "Ethereum will be" all but fills a phone's, 72px at most). Under it, two columns, both from
+       the top: the timeline upright on the left, a spine (see HomeProgress; its least height is
+       what the header and the two-line headline leave of the first screen), and on the right the
+       copy and the buttons, which stay under the header while the timeline scrolls past. The
+       headline and the copy are placed in .hero-head's grid themselves (.hero-copy has no box). */
     @media (max-width: 1023px) {
-      .hero-head { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; min-height: 0; gap: 28px; padding-bottom: 32px; }
-      .hero-art { order: -1; align-self: center; --hl-h: clamp(200px, calc(100svh - 520px), 440px); }
-      .hero-progress { margin-top: 20px; }
-      /* The headline, the copy and the buttons are centred under the drawing. */
-      .hero-copy { text-align: center; }
-      .hero-lead { margin-inline: auto; }
-      .hero-sub .cta-row { justify-content: center; }
+      .hero-head { --hero-fs: min(10.6vw, 72px); grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows: auto; align-items: start; justify-content: stretch; min-height: 0; gap: 24px 16px; padding-bottom: 32px; }
+      .hero-art { position: absolute; inset: 0; pointer-events: none; }
+      .hero-art :global(.hl-box) { display: none; }
+      .hero-copy { display: contents; }
+      .hero-title { position: relative; z-index: 2; grid-column: 1 / -1; grid-row: 1; margin-bottom: 0; font-size: var(--hero-fs); }
+      .hero-progress { grid-column: 1; grid-row: 2; --hp-min: calc(100svh - var(--head-h) - 72px - 2 * var(--lh-hero) * var(--hero-fs)); }
+      .hero-sub { position: sticky; top: calc(var(--head-h) + 24px); z-index: 2; grid-column: 2; grid-row: 2; }
     }
+    @media (min-width: 640px) and (max-width: 1023px) { .hero-head { column-gap: 40px; } }
+    /* The timeline's footnote, below 1024px: a line of its own under the hero's two columns (the
+       timeline, and the text that stays in place beside it), a little larger than under the bar. From 1024px it is under the
+       bar, in HomeProgress. */
+    .hero-note { display: none; }
+    @media (max-width: 1023px) {
+      .hero-note { display: block; margin: 8px 0 0; max-width: none; text-align: center; text-wrap: balance; font-family: 'Figtree', system-ui, sans-serif; font-size: 16px; line-height: 1.4; color: var(--text-secondary); }
+      /* A sentence to a line. */
+      .hero-note span { display: block; }
+      .hero-progress :global(.hp-note) { display: none; }
+    }
+    /* On a phone the column is narrow: the copy is 16px. */
+    @media (max-width: 639px) { .hero-lead { font-size: 16px; line-height: 1.45; } .hero-sub .cta-row { margin-top: 20px; } }
     /* From 1024px the hero is one screen tall (1040px at the most): the bar across both columns
        at its foot, and above it, centred in the height that is left, the text in the left column
        and the drawing in the right. The drawing's box is that height less a margin, between
