@@ -64,11 +64,14 @@
     "id": "quantum-break",
     "order": 6,
     "question": "Will quantum computers break Ethereum?",
-    "answer": "Not today. No publicly known quantum computer can break Ethereum’s cryptography. A large enough one could break three schemes: the signatures on accounts (ECDSA) and validators (BLS), and the commitments for blob data (KZG).\n\nEthereum is moving all three to hash-based cryptography. The EF is in favor of releasing the Hegotá upgrade on Mainnet in Q1 2027, which it says gives the execution layer full in-protocol protection. For the consensus layer, paths to the same date are being explored. The <a href=\"/transition/\">transition page</a> shows where each layer stands.",
+    "answer": "No publicly known quantum computer can break Ethereum’s cryptography today, but a large enough one could break the signatures that protect accounts and validators and the commitments used for blob data.\n\nEthereum is moving all three to hash-based cryptography, in separate pieces of work at different stages. For accounts, the next upgrade, Hegotá, is scheduled to include Frame transactions (EIP-8141), which let an account use post-quantum signatures. Existing accounts still have to adopt them: the upgrade does not move anyone automatically. Hegotá also lets validators register post-quantum keys ahead of time (EIP-8483), but the switch for validators and the change to blob data are still being designed and tested on devnets.\n\nThe <a href=\"/transition/\">transition page</a> shows where each part stands, and <a href=\"/plan/\">the plan</a> has the current dates.",
     "refs": [
       "google-ef",
       "pqai0",
       "pqai2",
+      "metafork",
+      "eip8141",
+      "eip8483",
       "eip8479"
     ]
   },
@@ -76,9 +79,10 @@
     "id": "move-eth",
     "order": 7,
     "question": "Do I need to move my ETH because of quantum computers?",
-    "answer": "No. For most holders, there's nothing to do today. The ways to move an account to post-quantum signatures are still being built, and the aim is for wallets to give users a straightforward way to move.\n\nIgnore anyone asking you to “migrate” or “register” your wallet keys. Nobody working on this upgrade will ask for them. Never share your private keys or seed phrase.\n\n<a href=\"/for-you/\">What to do</a> has the details for holders, and for anyone who holds keys for others.",
+    "answer": "Most ETH holders don’t need to move their ETH or change wallets because of quantum computing today.\n\nEthereum developers and wallet teams are building ways for accounts to use post-quantum signatures. What you will need to do depends on your wallet and the kind of account you have, and your wallet should tell you when an option is ready.\n\nBe wary of unsolicited messages asking you to migrate your ETH, register your wallet or connect to a site that claims to offer quantum protection. Nobody working on this upgrade will ask for your keys. Never share your private keys or seed phrase.\n\nIf you manage large amounts or hold keys for others, read the guidance for <a href=\"/for-you/#custody\">custodians and key holders</a>. Guidance for everyone else is under <a href=\"/for-you/#holders\">ETH holders</a>.",
     "refs": [
       "pqai0",
+      "pqai2",
       "eip8141"
     ]
   },
@@ -86,7 +90,7 @@
     "id": "rollups",
     "order": 8,
     "question": "Are Ethereum layer 2 rollups post-quantum secure?",
-    "answer": "Not yet. Rollups rely on Ethereum’s cryptography, which is not yet quantum resistant, and on their own keys and proofs, which each team has to upgrade.\n\nRollups that post their data to Ethereum as blobs depend on its blob commitments (KZG). A large enough quantum computer would break the elliptic-curve assumptions behind them. EIP-8479, a draft with no fork assigned, proposes hash-based Merkle commitments and scalable transparent argument of knowledge (STARK) proofs in their place.\n\nEach rollup has its own trust points to upgrade as well: sequencer and admin keys, bridges and cross-chain messaging, user accounts, and for zk-rollups the proof system itself. <a href=\"/for-you/\">What to do</a> has a section for rollup teams.",
+    "answer": "Ethereum’s post-quantum upgrades will not make every layer 2 (L2) rollup quantum-resistant on their own: each rollup also has to upgrade the parts it runs itself.\n\nRollups rely on Ethereum for part of their security, and also on their own signatures, proof systems, bridges and admin keys. What has to change depends on how each rollup is built.\n\nRollups that post data to Ethereum as blobs also depend on its blob commitments (KZG), which rely on elliptic-curve assumptions that a large enough quantum computer would break. EIP-8479 proposes hash-based commitments in their place, checked with proofs, and keeps data availability sampling as it is. It is an open draft, not scheduled for any upgrade.\n\nSee the guidance for <a href=\"/for-you/#rollups\">rollup, L2 and bridge teams</a>.",
     "refs": [
       "eip8479",
       "pqai0"
