@@ -170,6 +170,22 @@ A weekly email with new /updates/ entries is built by `.github/workflows/newslet
 </details>
 
 <details>
+<summary><strong>Analytics</strong></summary>
+
+Matomo (site 45) runs on production only, with cookies off. The snippet in `src/layouts/BaseLayout.astro` sends the page view, outlinks and downloads (`enableLinkTracking`) and a heartbeat for time on page (`enableHeartBeatTimer`). `src/lib/analytics.ts` adds these events, with no personal data, query strings or typed text:
+
+| Category | Action | Name | When |
+|---|---|---|---|
+| `click` | The id of the link's `section`, or `nav`, `footer`, `page` | Pathname and hash | A link to another page or section of this site |
+| `click` | As above | The button's `data-track` value | A button marked `data-track` |
+| `faq` | `open` | The item's id (`q-<slug>`) | An answer opened on /faq/ |
+| `scroll` | `section` | The section's id | A homepage section reaches the middle of the screen, once per page view |
+
+AI assistants that fetch pages for a user run no JavaScript; the edge function `netlify/edge-functions/matomo-ai-tracker.ts` records those fetches server-side when `MATOMO_AI_TRACKER_ENABLED` is set.
+
+</details>
+
+<details>
 <summary><strong>Offline support</strong></summary>
 
 A service worker (`src/sw/sw.js`, built by `integrations/service-worker.mjs`) precaches the main pages. HTML is network-first; hashed assets and fonts are cache-first. Bump `GENERATION` when the caching strategy changes.
