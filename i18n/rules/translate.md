@@ -89,7 +89,7 @@ Use these words for the site's states and labels, always the same:
 | event (a call, a workshop) | 活动 | evento |
 | update (an upgrade of the protocol) | 升级 | actualización |
 
-Names of calls (ACDE #250, PQ-CL #6, PQ Interop #35, "PQ-CL Breakout #9") stay exactly as written.
+Names of calls (ACDE #250, PQ-CL #6, PQ Interop #35, "PQ-CL Breakout #9") stay exactly as written, "Breakout" included; the generic term in prose ("a breakout call") follows the glossary.
 
 Glossary entries marked `override` in `i18n/terms.json` replace ETHGlossary's form on this site
 (blob stays Blob in Chinese; fork, client and network names stay Latin).
