@@ -77,8 +77,8 @@ The build reads a few public feeds (the EF blog, call records). To build offline
 | To change | Edit |
 |---|---|
 | Briefs (the library, brief pages, brief counts) | `resources.json` |
-| The dated record on /updates/ and the home timeline | `chronology.json` |
-| Upcoming dates and the target | `dates.json`, `target.json` |
+| The dated record on /updates/ and the home timeline (past entries only) | `chronology.json` |
+| Upcoming dates and the target (anything scheduled goes here, never in the record) | `dates.json`, `target.json` |
 | Events | `events.json` |
 | Roles on /for-you/ | `personas.json` |
 | The plan's gates | `gates.json`, `ends.json` |

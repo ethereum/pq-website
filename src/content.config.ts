@@ -99,7 +99,9 @@ const resources = defineCollection({
   }),
 });
 
-/** The record: dated entries from 7 September 2026. */
+/** The record: dated entries from 7 September 2026. Past entries only: /updates/ is what has happened
+ *  and when. Something scheduled goes in dates.json or events.json, and gets an entry here once it has
+ *  taken place. */
 const chronology = defineCollection({
   loader: file(`${PQAI}/chronology.json`),
   schema: z.object({
