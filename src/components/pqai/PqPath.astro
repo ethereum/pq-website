@@ -57,8 +57,6 @@ const kicker = (id: string) => {
 const graph = Object.fromEntries(PATH_NODES.map((n) => [n.id, n.from]));
 // The boxes grouped into cells: one cell to each place in the grid, its boxes stacked.
 const cells: { key: string; lane: boolean; style: string; ids: string[] }[] = [];
-// The grid's last row line, for the north star's column band.
-const endRow = PATH_ROWS.reduce((at, r) => at + span(r.id), 2);
 for (const n of PATH_NODES) {
   const lane = n.kind === 'unpinned';
   const key = `${n.row}-${n.col}${lane ? '-lane' : ''}`;
@@ -111,7 +109,7 @@ const h4 = 'pq-label mb-2';
     {LEGEND.map((k) => <li><span class:list={['pp-swatch', `k-${k}`]} aria-hidden="true"></span>{PATH_KINDS[k].legend}</li>)}
   </ul>
   <div class="pp-pan"><div class="pp-room"><div class="pp-graph">
-    <div class="pp-star-band" style={`grid-column: ${ci('out')}; grid-row: 2 / ${endRow};`} aria-hidden="true"></div>
+    <div class="pp-star-band" style={`grid-column: ${ci('out')}; grid-row: 2 / ${ri('users') + 1};`} aria-hidden="true"></div>
     <div class="pp-ready-band" style={`grid-column: ${ci('i')}; grid-row: ${ri('el') + 1} / ${ri('users') + 1};`} aria-hidden="true"></div>
     <div class="pp-under" style={`grid-column: ${ci('i')}; grid-row: ${ri('el') + 1};`} aria-hidden="true"></div>
     <svg class="pp-edges" aria-hidden="true"></svg>
@@ -260,7 +258,7 @@ const h4 = 'pq-label mb-2';
   /* What the fork carries: under its name, in the secondary color like the date. */
   .pp-tag { font-family: 'Figtree', system-ui, sans-serif; font-size: 16px; line-height: 1.3; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text); }
   /* The north star's column: a faint dark purple band behind it from under its head's rule to the
-     last row, reaching 16px into the gap either side, and its head in purple. Not positioned, so the rules, the lines
+     foot of wallets and users (not behind offchain work or verification), reaching 16px into the gap either side, and its head in purple. Not positioned, so the rules, the lines
      and the boxes all draw over it. */
   .pp-star-band { margin-inline: -16px; background: color-mix(in srgb, var(--purple-950) 22%, transparent); pointer-events: none; }
   /* The same band behind the callout, from Izar's column on: from execution's second line, under the
