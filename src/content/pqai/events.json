@@ -92,12 +92,17 @@
     "id": "event-acdt107",
     "order": 8,
     "when": "14 Dec 2026",
-    "state": "Scheduled",
+    "state": "Held",
     "title": "ACDT #107",
-    "text": "All Core Devs Testing (ACDT) meets at 14:00 UTC. The agenda includes the status of the joint Hegotá devnet.",
+    "text": "All Core Devs Testing (ACDT) confirmed the launch of the first joint Hegotá devnet. Teams discussed larger post-quantum keys and what to test on the next devnet.",
     "url": "https://github.com/ethereum/pm/issues/2342",
-    "ref": "pqel1",
-    "start": "2026-12-14T14:00:00Z"
+    "ref": "acdt107",
+    "start": "2026-12-14T14:00:00Z",
+    "forkcast": "https://forkcast.org/calls/acdt/107/",
+    "outcome": {
+      "label": "Recording and notes",
+      "url": "https://forkcast.org/calls/acdt/107/"
+    }
   },
   {
     "id": "event-pqcl10",
@@ -105,7 +110,7 @@
     "when": "15 Dec 2026",
     "state": "Scheduled",
     "title": "PQ-CL breakout #10",
-    "text": "The consensus breakout meets at 14:00 UTC. The previous session set this date to choose a registration contract design.",
+    "text": "The consensus breakout meets at 14:00 UTC. It aims to settle the key registration contract design. Participants have also raised a proposed format for moving leanXMSS signing records between clients.",
     "url": "https://github.com/ethereum/pm/issues/2344",
     "ref": "pqcl9",
     "start": "2026-12-15T14:00:00Z"
@@ -125,11 +130,11 @@
     "id": "event-acdc194",
     "order": 11,
     "when": "22 Dec 2026",
-    "state": "Date unconfirmed",
+    "state": "Scheduled",
     "title": "ACDC #194",
-    "text": "All Core Devs Consensus (ACDC) #193 agreed to move this call to Tuesday 22 December. The automatically created agenda still lists 24 December at 14:00 UTC. Glamsterdam and Hegotá are on the agenda.",
+    "text": "All Core Devs Consensus (ACDC) #194 meets on Tuesday 22 December at 14:00 UTC. The updated agenda confirms the move and lists Glamsterdam and Hegotá.",
     "url": "https://github.com/ethereum/pm/issues/2346",
     "ref": "acdc193",
-    "start": "2026-12-22"
+    "start": "2026-12-22T14:00:00Z"
   }
 ]

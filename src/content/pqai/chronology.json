@@ -488,5 +488,69 @@
         "agenda": "https://github.com/ethereum/pm/issues/2336"
       }
     ]
+  },
+  {
+    "id": "rec-32",
+    "category": "announcements",
+    "order": 31,
+    "date": "2026-12-13",
+    "label": "13 Dec 2026",
+    "claim": "position",
+    "title": "Ethlabs reports on account migration and PQ Orbit",
+    "text": "Ethlabs describes work with wallet and account providers on a hash-based signature verifier for smart accounts and a portable account design. It repeats its case for PQ Orbit as a path to post-quantum consensus in Q1 2027. The update also points to an Ethereum Institutional livestream on 16 December.",
+    "refs": [
+      "ethlabs-week-25",
+      "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-33",
+    "category": "ecosystem",
+    "order": 34,
+    "date": "2026-12-14",
+    "label": "14 Dec 2026",
+    "claim": "prototype",
+    "title": "The first joint Hegotá devnet launches",
+    "text": "All Core Devs Testing (ACDT) confirms the launch of hegota-devnet-0. The network tests Frame transactions, account migration and post-quantum key registration across the execution and consensus layers. Teams target 18 December for a follow-up devnet.",
+    "refs": [
+      "eip8141",
+      "eip8483"
+    ],
+    "calls": [
+      {
+        "label": "ACDT #107",
+        "forkcast": "https://forkcast.org/calls/acdt/107/",
+        "agenda": "https://github.com/ethereum/pm/issues/2342"
+      }
+    ]
+  },
+  {
+    "id": "rec-34",
+    "category": "research",
+    "order": 33,
+    "date": "2026-12-14",
+    "label": "14 Dec 2026",
+    "claim": "proposal",
+    "title": "The key registration draft adds validator fields",
+    "text": "The new EIP-8483 draft allows validators with 0x01 or 0x02 withdrawal credentials to register. It also adds a consolidation target and a custom sweep threshold for a later fork to use. The joint Hegotá devnet runs the earlier contract.",
+    "refs": [
+      "eip8483",
+      "acdt107"
+    ]
+  },
+  {
+    "id": "rec-35",
+    "category": "research",
+    "order": 32,
+    "date": "2026-12-14",
+    "label": "14 Dec 2026",
+    "claim": "prototype",
+    "title": "Signature schemes publish larger parameters",
+    "text": "The leanSPHINCS and leanXMSS repositories publish revisions with 40-byte public keys. The new signatures are 6,772 and 2,260 bytes, respectively. The Frame transaction draft and the first joint Hegotá devnet use the earlier parameters.",
+    "refs": [
+      "acdt107",
+      "eip8141",
+      "eip8483"
+    ]
   }
 ]

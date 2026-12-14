@@ -16,5 +16,11 @@
     "date": "2026-12-08",
     "url": "https://blog.ethereum.org/2026/12/08/pqai-2",
     "summary": "Recent cryptanalysis and frontier AI capability developments have substantially increased the urgency of Ethereum reaching post-quantum and post-AI security (PQAI)."
+  },
+  {
+    "title": "Ethereum can go pqai in Q1 2027. Ethlabs Week 25.",
+    "date": "2026-12-13",
+    "url": "https://ethlabs.org/updates/week-25.html",
+    "summary": "Ethlabs reports on a proposed migration path for existing accounts, work with wallet providers and its case for PQ Orbit in Q1 2027."
   }
 ]
