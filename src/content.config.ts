@@ -1,4 +1,5 @@
 import { defineCollection, z } from 'astro:content';
+import { FAQ_GROUP_IDS } from './config/faq-groups';
 import { file, glob } from 'astro/loaders';
 
 const blog = defineCollection({
@@ -364,7 +365,8 @@ const faq = defineCollection({
   loader: file(`${PQAI}/faq.json`),
   /** `refs`: source briefs shown as chips under the answer. */
   /** `was`: the question as first worded; its link (#q-…) is still made from this, so old links keep working. */
-  schema: z.object({ order: z.number(), question: z.string(), was: z.string().optional(), answer: z.string(), refs: z.array(z.string()).default([]) }),
+  /** `group`: where the entry sits on the page (src/config/faq-groups.ts); an unknown group fails the build. */
+  schema: z.object({ order: z.number(), group: z.enum(FAQ_GROUP_IDS).optional(), question: z.string(), was: z.string().optional(), answer: z.string(), refs: z.array(z.string()).default([]) }),
 });
 
 /** The glossary (/glossary/): one entry per term, in reading order. `refs` must be brief ids; `see`

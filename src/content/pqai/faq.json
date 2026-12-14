@@ -1,6 +1,7 @@
 [
   {
     "id": "quantum-resistant",
+    "group": "transition",
     "order": 0,
     "question": "Is Ethereum quantum resistant?",
     "answer": "Not yet. No publicly known quantum computer can break Ethereum’s cryptography today. A large enough one would expose three schemes: the signatures on accounts (ECDSA) and validators (BLS), and the commitments for data (KZG).\n\nWork to replace each is under way, at different stages; the <a href=\"/transition/\">transition page</a> shows where each stands. The target is H1 2027.",
@@ -11,6 +12,7 @@
   },
   {
     "id": "why-pqai",
+    "group": "ai",
     "order": 1,
     "question": "Why add AI to post-quantum?",
     "was": "Why did Post-Quantum Ethereum become PQAI?",
@@ -24,12 +26,14 @@
   },
   {
     "id": "post-ai",
+    "group": "ai",
     "order": 2,
     "question": "What does “post-AI” mean here?",
     "answer": "It is a resilience ambition: critical code carries formal proofs, security findings are independently reproduced, and client diversity stays intact. It is not a certificate that any system is safe from every future AI capability, and this site treats no AI cryptanalysis claim as an established break."
   },
   {
     "id": "target-date",
+    "group": "transition",
     "order": 3,
     "question": "Is there a target date?",
     "answer": "The target is H1 2027, the date Ethlabs gave on 8 December. The Ethereum Foundation favors Hegotá on Mainnet in Q1 2027. PQAI #0 reports that Justin Drake proposed December 2028 at Devcon.\n\nEarlier, the EF Protocol priorities of 7 September 2026 set December 2029 for quantum resistance across execution, consensus and data. No fork on the roadmap has a date.",
@@ -41,7 +45,83 @@
     ]
   },
   {
+    "id": "eth-safe-today",
+    "group": "your-eth",
+    "order": 0,
+    "question": "Is my ETH safe from quantum computers today?",
+    "answer": "No publicly known quantum computer can break the signatures that protect Ethereum accounts today, so quantum computing is not a reason to move your ETH now.\n\nThe risk is in the future: a large enough quantum computer could forge the signatures that control accounts. Ethereum is preparing for that now, and your wallet should tell you when you can move to post-quantum signatures.\n\nThis answer is only about quantum computers. Your usual wallet security still matters, and you should never share your private keys or seed phrase. See <a href=\"/for-you/#holders\">what to do as an ETH holder</a>.",
+    "refs": [
+      "google-ef",
+      "ethlabs-futureproof"
+    ]
+  },
+  {
+    "id": "auto-upgrade",
+    "group": "your-eth",
+    "order": 8,
+    "question": "Will Ethereum automatically upgrade my wallet?",
+    "answer": "No upgrade will move your account to post-quantum signatures automatically: the protocol adds the option, and wallets and account owners have to adopt it.\n\nFrame transactions (EIP-8141), scheduled for the Hegotá upgrade, let an account use a new signature scheme. They do not choose one for you or move existing accounts. PQAI #2 says that once the new signature parameters are frozen, wallets and apps can start building post-quantum support, and post-quantum smart accounts are in development too.\n\nWhat you will need to do depends on your wallet and the kind of account you have. Follow your wallet provider’s own announcements, and ignore anyone who contacts you first offering to upgrade your wallet.",
+    "refs": [
+      "eip8141",
+      "metafork",
+      "pqai2"
+    ]
+  },
+  {
+    "id": "received-only",
+    "group": "your-eth",
+    "order": 9,
+    "question": "Can an address that has only received ETH be attacked by a quantum computer?",
+    "answer": "An account that has only received ETH has not revealed its public key, so a quantum computer has no key to attack while the funds stay where they are.\n\nAn Ethereum address is a hash of the public key, and quantum computers are not known to reverse hashes the way they can break elliptic-curve keys. The public key becomes visible once the account signs a transaction, or publishes any other signature. From then on, a large enough quantum computer could use it to work out the private key (<a href=\"https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901\" target=\"_blank\" rel=\"noopener\">Buterin, 2024</a>).\n\nThis protection has limits. Spending from the account reveals the key, and the Google Quantum AI and EF paper estimates that the first fast quantum computers could attack a transaction while it waits to be included in a block.",
+    "refs": [
+      "google-ef"
+    ]
+  },
+  {
+    "id": "scams",
+    "group": "your-eth",
+    "order": 10,
+    "question": "How can I recognize a quantum migration scam?",
+    "answer": "Treat any unexpected message about a quantum migration as a likely scam: nobody working on Ethereum’s upgrade will contact you to migrate or register your wallet, or ask for your keys.\n\nWarning signs include a message you didn’t ask for, a request for your private keys or seed phrase, a site asking you to “register” or “migrate” your wallet, a request to connect your wallet to a site you don’t know, and a transaction or signature request you don’t fully understand.\n\nIf you are unsure, stop. Check for announcements in your wallet’s own app or on a website you open yourself, and on the <a href=\"https://blog.ethereum.org/\" target=\"_blank\" rel=\"noopener\">Ethereum Foundation blog</a>. Moving to a post-quantum account will never require you to share your seed phrase."
+  },
+  {
+    "id": "quantum-emergency",
+    "group": "transition",
+    "order": 12,
+    "question": "What happens if quantum computers arrive before Ethereum is ready?",
+    "answer": "Researchers have proposed emergency plans for this case, but none has been adopted, and no plan can promise that every account’s funds are recovered.\n\nThe EF Protocol priorities published in September 2026 included a minimum viable contingency, meant to keep Ethereum running through the arrival of such a machine with reduced guarantees. In 2024, Vitalik Buterin described how a <a href=\"https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901\" target=\"_blank\" rel=\"noopener\">hard fork could save most users’ funds</a>: roll back the blocks after large-scale theft begins, turn off transactions signed with today’s account keys, and let users prove they own an account with a proof based on their seed phrase. Users would need new wallet software.\n\nBoth are planning and research documents, not approved procedures. The current work aims to make post-quantum accounts available before such a machine exists.",
+    "refs": [
+      "priorities"
+    ]
+  },
+  {
+    "id": "validator-keys",
+    "group": "validators",
+    "order": 13,
+    "question": "Will validators need new keys?",
+    "answer": "Validators are expected to need new, post-quantum signing keys in place of today’s BLS keys, but nothing is live yet and the consensus design that will use them is still open.\n\nThe Hegotá upgrade is scheduled to include EIP-8483, which lets validators and builders register a post-quantum (leanXMSS) public key ahead of time through their withdrawal address, with a proof of possession. Registration alone does not switch consensus over. Under one proposed design, PQ Gasper (EIP-8530), validators that have not registered would be exited at the fork. A test network, pq-devnet-1, has already replaced BLS with hash-based signatures for validators.\n\nThe new keys are stateful: one key must never sign from two machines. See the guidance for <a href=\"/for-you/#stakers\">stakers</a> and <a href=\"/for-you/#pools\">staking pools</a>.",
+    "refs": [
+      "eip8483",
+      "metafork",
+      "eip8530",
+      "pqai2"
+    ]
+  },
+  {
+    "id": "hashes",
+    "group": "cryptography",
+    "order": 14,
+    "question": "Can quantum computers break Ethereum’s hash functions?",
+    "answer": "Quantum computers are not known to break hash functions such as Keccak-256 the way they break today’s elliptic-curve signatures, which is why Ethereum’s post-quantum designs are built on hashes.\n\nAn Ethereum address is already a hash of its public key. In the post-quantum designs, the new signatures (leanXMSS for validators, leanSPHINCS for accounts) and the proposed blob commitments are hash-based too. EF researchers recommend Keccak-256 for all of them, citing its long record of cryptanalysis and its security margin. That is a recommendation, not a fork decision.",
+    "refs": [
+      "pqai1",
+      "eip8141",
+      "eip8479"
+    ]
+  },
+  {
     "id": "hegota",
+    "group": "transition",
     "order": 4,
     "question": "What has actually been decided for Hegotá?",
     "answer": "As of 12 December 2026, Frame transactions are among the changes scheduled for Hegotá. Fork-choice enforced inclusion lists (FOCIL) are out: their champions withdrew them as the headliner on 3 December, and the consensus call on 10 December removed them from Hegotá. Final scope is due on 17 December.\n\nValidator post-quantum (PQ) key registration, Ethereum Improvement Proposal (EIP) 8483, was scheduled on 10 December. It lets validators and builders register post-quantum keys ahead of a future consensus upgrade, with a proof of possession of the new key. Registration alone does not switch consensus to post-quantum signatures or change how wallets work. The consensus design is still open.\n\nThe 11 December Hegotá meta-EIP records these scope changes.",
@@ -55,6 +135,7 @@
   },
   {
     "id": "account-safe",
+    "group": "your-eth",
     "order": 5,
     "question": "Is my account quantum-safe yet?",
     "was": "Does EIP-7702 or Frames make my account quantum-safe?",
@@ -73,12 +154,14 @@
     "answer": "EF researchers recommend Keccak-256, already used across Ethereum, as the single hash for its hash-based cryptography (<a href=\"https://blog.ethereum.org/2026/11/24/pqai-1\" target=\"_blank\" rel=\"noopener\">PQAI #1</a>). They chose it for its long record of cryptanalysis and its security margin, now that proofs handle standard hashes efficiently. It's a recommendation, not a fork decision.",
     "refs": [
       "pqai1"
-    ]
+    ],
+    "group": "cryptography"
   },
   {
     "id": "contribute",
     "order": 7,
     "question": "How can I follow the work or contribute?",
-    "answer": "<a href=\"/updates/\">Updates</a> follows the work as it happens and links each entry to its specification, call or repository. The breakout calls are public, including the next transaction-signature call, with agendas on ethereum/pm."
+    "answer": "<a href=\"/updates/\">Updates</a> follows the work as it happens and links each entry to its specification, call or repository. The breakout calls are public, including the next transaction-signature call, with agendas on ethereum/pm.",
+    "group": "follow"
   }
 ]

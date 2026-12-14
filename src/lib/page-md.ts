@@ -4,7 +4,6 @@
 // page, in the page's order. Nothing new is written here; the few lines of homepage copy that live in
 // src/pages/index.astro are repeated below and must move with it. llms-full.txt is these pages joined.
 import { GROUPS, URGENCY } from './reader-groups';
-import { faqCategories } from '../data/faq';
 import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, PLANNING, STATUS_CHECKED } from '../data/transition';
 import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS, DEVNETS } from '../data/pq-path';
 import { resourceCards, playlistCards } from '../data/resources';
@@ -15,6 +14,7 @@ import { LAST_UPDATED_DISPLAY } from '../config/site';
 import { ordered, pqai, fmtDate } from './pqai';
 import { announcements } from './announcements';
 import { faqSlug } from './faq-slug';
+import { faqGroups } from './faq-groups';
 import { feedPosts } from './feeds';
 import { updateRows, CATS } from './updates';
 import { upcomingEvents, pastEvents, type EventRow } from './event-lists';
@@ -288,12 +288,11 @@ async function videos() {
 }
 
 async function faq() {
-  const pq = await ordered('faq');
-  const out = [await head('faq', 'Questions and answers'), '', '## Post-quantum and AI'];
-  for (const q of pq) out.push('', `### ${q.data.question}`, '', plain(q.data.answer), '', `Link: ${SITE}/faq/#q-${faqSlug(q.data.was ?? q.data.question)}`);
-  for (const c of faqCategories) {
-    out.push('', `## ${c.title}`);
-    for (const q of c.questions) out.push('', `### ${q.question}`, '', plain(q.answer), '', `Link: ${SITE}/faq/#q-${faqSlug(q.was ?? q.question)}`);
+  // In page order (src/lib/faq-groups.ts).
+  const out = [await head('faq', 'Questions and answers')];
+  for (const g of await faqGroups()) {
+    out.push('', `## ${g.title}`);
+    for (const q of g.entries) out.push('', `### ${q.question}`, '', plain(q.answer), '', `Link: ${SITE}/faq/#q-${faqSlug(q.was ?? q.question)}`);
   }
   return out.join('\n');
 }

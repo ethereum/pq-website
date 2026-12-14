@@ -3,15 +3,15 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import FaqItem from '../components/FaqItem.astro';
 import FaqCategory from '../components/FaqCategory.astro';
-import { faqCategories } from '../data/faq';
-import { ordered } from '../lib/pqai';
+import SectionBar from '../components/SectionBar.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
 import { assertUniqueSlugs, faqSlug } from '../lib/faq-slug';
+import { faqGroups } from '../lib/faq-groups';
 
 const SITE_URL = 'https://pq.ethereum.org';
-const pqaiFaq = await ordered('faq');
-
-const allFaqEntries = [...pqaiFaq.map((q) => q.data), ...faqCategories.flatMap((cat) => cat.questions)];
+// Every answer, in page order: the newer entries by group, then the original answers by theirs.
+const groups = await faqGroups();
+const allFaqEntries = groups.flatMap((g) => g.entries);
 assertUniqueSlugs(allFaqEntries.map((q) => q.question));
 // The page's WebPage node (src/lib/seo.ts) is also the FAQPage, with every question.
 const faqPage = {
@@ -19,7 +19,7 @@ const faqPage = {
   "mainEntity": allFaqEntries.map(q => ({
     "@type": "Question",
     "name": q.question,
-    "url": `${SITE_URL}/faq/#q-${faqSlug(('was' in q && q.was) || q.question)}`,
+    "url": `${SITE_URL}/faq/#q-${faqSlug(q.was || q.question)}`,
     "acceptedAnswer": {
       "@type": "Answer",
       "text": q.answer.replace(/<[^>]*>/g, ''),
@@ -35,30 +35,24 @@ const faqPage = {
   webPage={faqPage}
 >
   <PageHeader page="faq" />
+  <!-- The groups, as a bar of links that stays under the nav at every width. -->
+  <SectionBar sections={groups.map((g) => ({ id: g.id, label: g.short }))} wide />
 
   <!-- FAQ -->
   <section class="sec" id="faq" data-page="plain">
     <div class="wrap">
       <!-- One column: 40px wider than an answer's lines. -->
       <div class="faq-grid" id="faq-list">
-        <div class="faq-a min-w-0">
-          <FaqCategory title="Post-quantum and AI" first />
-          {pqaiFaq.map(q => (
-            <FaqItem question={q.data.question} answer={q.data.answer} slug={q.data.was ? faqSlug(q.data.was) : undefined}>
-              {q.data.refs.map((id) => <BriefChip id={id} />)}
-            </FaqItem>
-          ))}
-        </div>
-        <div class="faq-b min-w-0">
-          {faqCategories.map((cat) => (
-            <>
-              <FaqCategory title={cat.title} />
-              {cat.questions.map(q => (
-                <FaqItem question={q.question} answer={q.answer} slug={q.was ? faqSlug(q.was) : undefined} />
-              ))}
-            </>
-          ))}
-        </div>
+        {groups.map((g, i) => (
+          <div class="min-w-0">
+            <FaqCategory title={g.title} id={g.id} first={i === 0} />
+            {g.entries.map((q) => (
+              <FaqItem question={q.question} answer={q.answer} slug={q.was ? faqSlug(q.was) : undefined}>
+                {q.refs.map((id) => <BriefChip id={id} />)}
+              </FaqItem>
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   </section>

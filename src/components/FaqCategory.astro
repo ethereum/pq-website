@@ -1,10 +1,11 @@
 ---
 interface Props {
   title: string;
+  id?: string;
   first?: boolean;
 }
 
-const { title, first = false } = Astro.props;
+const { title, id, first = false } = Astro.props;
 ---
 
-<h3 class:list={['font-serif text-h3 mb-4 fade-in', first ? '' : 'mt-14 pt-6']}>{title}</h3>
+<h3 id={id} class:list={['font-serif text-h3 mb-4 fade-in scroll-mt-28', first ? '' : 'mt-14 pt-6']}>{title}</h3>
