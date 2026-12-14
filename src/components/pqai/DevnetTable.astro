@@ -23,7 +23,7 @@ const sub = 'block mt-1.5 font-body text-small font-normal text-text-secondary';
     <tbody>
       {DEVNETS_SHOWN.map((d) => (
         <tr>
-          <th scope="row" class={`${td} text-left whitespace-nowrap`}><span class="font-mono text-mono-data font-medium">{d.name}</span><span class={sub}>{d.layer === 'Both' ? 'Consensus and execution' : d.layer}</span></th>
+          <th scope="row" class={`${td} text-left whitespace-nowrap`}><span class="font-mono text-small font-medium">{d.name}</span><span class={sub}>{d.layer === 'Both' ? 'Consensus and execution' : d.layer}</span></th>
           <td class={`${td} whitespace-nowrap`}><span class:list={['font-mono text-mono-label uppercase px-1.5 py-0.5 border', statusClass[d.status]]}>{d.status}</span>{d.launched && <span class={sub}>{d.launched}</span>}</td>
           <td class={`${td} w-full`}><div class="max-w-[60ch]">{d.tests}</div></td>
           <td class={`${td} whitespace-nowrap`}><a class="pq-link" href={d.href} target="_blank" rel="noopener"><span>{d.source}</span></a></td>
