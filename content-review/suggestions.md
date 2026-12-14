@@ -59,3 +59,77 @@ current text, the suggested text and the reason.
 - **Current:** “Where do signatures go? In the transaction’s `signatures` list. Each entry is `[scheme, signer, msg, signature]`: the method (scheme 1 is ECDSA)…” (frame-transactions.mdx, line 150), written against an earlier Frames revision.
 - **Suggested:** When updating the examples to proof frames, describe leanSPHINCS proofs as carrying a 36-byte public key and a 5,646-byte signature. The claim uses the public key hash. Native leanSPHINCS verification costs 21,200 gas in the draft. The protocol's native P-256 verifier was removed. Contract verifiers can still use the existing P256VERIFY precompile.
 - **Reason:** [EIP-8141's 11 December revision](https://github.com/ethereum/EIPs/pull/12912) and the [joint Hegotá devnet execution fixtures](https://github.com/ethereum/execution-specs/releases/tag/tests-hegota-devnet%40v0.1.0) record those changes. The fixtures release counts 829 permutations for signature verification in that implementation and one for the public key hash. Distinguish the protocol verifier from the standalone EVM verifier when comparing costs.
+
+## /faq/, original answers: technical review of 14 Dec 2026 (src/data/faq.ts)
+
+Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum security risks". Each entry gives the current text, the suggested text, the reason and the primary source. The PQ team decides; none of this is approved yet.
+
+### "What risk does quantum computing pose to blockchains?" (finalized history)
+
+- **Current:** "The realistic failure mode is stolen funds and impersonation, not rewriting finalized history. Past transactions and finalized blocks remain valid."
+- **Suggested:** "For individual accounts, the realistic failure mode is stolen funds and impersonation. Forging an account's signature does not change transactions that have already happened. A large-scale compromise of validator keys is different: with more than a third of the stake, an attacker could halt finality, and with more than two thirds, could finalize conflicting chains. This is why the transition covers validators as well as accounts."
+- **Reason:** The current sentence holds for account keys but not for validator keys, and a reader can quote it as an unconditional guarantee.
+- **Source:** Babbush et al., "Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities" (Google Quantum AI and EF, arXiv 2603.28846, 30 Mar 2026). It says "> 1/3 of the stake … allows an attacker to halt finality (liveness failure), > 2/3 … grants the ability to rewrite history and censor transactions (safety failure)", and that "If more than two thirds of validators are compromised, the attacker can finalize inconsistent chains." https://arxiv.org/abs/2603.28846
+- **Needs:** PQ and consensus team wording.
+
+### "What does "harvest now, decrypt later" mean for blockchains?"
+
+- **Current (third paragraph):** "For signatures and user funds, the risk is forward-looking. Once a cryptographically relevant quantum computer exists, exposed public keys could be used to derive private keys and authorize new transactions — but past transactions remain unaffected."
+- **Suggested:** "For signatures and user funds, the risk is forward-looking. A public key revealed by a past transaction stays visible. Once a cryptographically relevant quantum computer exists, it could be used to derive the private key and authorize new transactions, for as long as that key still controls assets. Transactions that already happened are not changed by this."
+- **Reason:** It says plainly that a revealed key keeps mattering while it controls assets, keeps the account-level statement consistent with the finality suggestion above, and drops the em dash.
+- **Source:** Same whitepaper: Ethereum's account model puts "all accounts that have carried out transactions at risk".
+
+### "When could a quantum computer break today's cryptography?"
+
+- **Current:** "Most engineering roadmaps place cryptographic relevance in the early-to-mid 2030s, assuming continued progress in error correction, qubit scaling, and manufacturing. A 2026 estimate puts breaking 256-bit elliptic-curve cryptography at roughly 1,200 to 1,450 logical qubits, or under half a million physical qubits on superconducting hardware, running sustained fault-tolerant operation. That is far beyond current machines." Later: "Even if a cryptographically relevant machine is 8–12 years away, preparation must happen now."
+- **Suggested:** "Nobody knows when a quantum computer able to break Ethereum's current cryptography will exist. Progress depends on hardware, error correction and running large computations reliably. A 2026 estimate by Google Quantum AI and the EF found that breaking 256-bit elliptic-curve cryptography needs fewer than 1,200 logical qubits and 90 million Toffoli gates, or fewer than 1,450 logical qubits and 70 million. On superconducting hardware with a one-in-a-thousand physical error rate, that could run in minutes on fewer than half a million physical qubits. Estimates like these describe what a future machine would need, not when it will be built. Upgrading a global, decentralized network takes time, so Ethereum is preparing now."
+- **Reason:** No source on the site supports "most engineering roadmaps … early-to-mid 2030s" or "8–12 years away". The cited paper gives resource estimates, not a delivery date. The suggestion keeps its numbers as the paper states them. The other claims in the second paragraph ("an engineering challenge rather than a scientific one", capability emerging gradually) also have no source and could be cut.
+- **Source:** arXiv 2603.28846, abstract. (It is the same Google Quantum AI and EF paper as the site's `google-ef` source.)
+- **Needs:** PQ team: is there a defensible, dated source for any forecast?
+
+### "Which parts of Ethereum are most exposed to a future quantum computer?"
+
+- **Current:** "In order of priority: … (4) Validator keys — affect consensus participation rather than directly holding assets."
+- **Suggested:** Drop "In order of priority", or say whose assessment the order is and how it was made. Replace item (4) with: "Validator keys: about 37 million ETH was staked in February 2026, and a large-scale compromise could halt finality or finalize conflicting chains." Keep: "public keys exposed after first transaction" (receiving ETH alone does not reveal the key).
+- **Reason:** Ranking validators last understates the systemic risk the whitepaper describes. The account-exposure wording is already right.
+- **Source:** arXiv 2603.28846: "As of February 2026, about 37 million ETH is staked and exposed to potential slashing and ejection due to quantum attacks exploiting the Consensus Vulnerability".
+
+### "What happens to dormant funds and lost wallets?"
+
+- **Current:** "Accounts that have never revealed a public key are not directly exposed." Later: "Unlike Bitcoin, where roughly 5% of the supply is associated with early address formats widely believed to be abandoned (including Satoshi's ~1M BTC), Ethereum's equivalent long-dormant exposure is closer to 0.1% (an EF estimate). … This significantly smaller proportion makes the "do nothing" option much more viable for Ethereum than it would be for Bitcoin."
+- **Suggested:** "There is no decision on what Ethereum should do about accounts that cannot or do not migrate. Some accounts are inactive for years; others belong to people who have lost their keys, and the two are hard to tell apart. An account that has never revealed its public key is not exposed while its funds sit still, but spending from it reveals the key. Any protocol-level intervention would need broad community agreement. The team's focus is on making migration paths easy and widely supported, to keep the pool of unmigrated funds small whichever path is chosen."
+- **Reason:**
+  - The Bitcoin figures don't match the whitepaper. It gives "a little over 1.7 million bitcoin (nearly 9% of all bitcoin)" in P2PK scripts, and up to 2.3 million BTC of dormant quantum-vulnerable bitcoin.
+  - No primary source was found for "0.1% (an EF estimate)", or for the method behind it.
+  - "Do nothing is much more viable" is a governance preference, not a technical result.
+  - "Not directly exposed" needs the at-rest qualification: the whitepaper says the first fast-clock machines "would enable on-spend attacks on public mempool transactions".
+- **Source:** arXiv 2603.28846.
+- **Needs:** PQ team: the source and method for 0.1%, or remove it; and whether to compare with Bitcoin at all.
+
+### "When will the transition happen?"
+
+- **Current:** "No single fixed date. The target is H1 2027. In its December 2, 2026 statement (x.com) …"
+- **Suggested:** Keep, and add after "The target is H1 2027.": "The EF favors releasing the Hegotá upgrade on Mainnet in Q1 2027, which covers user accounts; consensus paths for the same quarter are being explored. Wallets, applications and other infrastructure will adopt the new protections on their own timelines." Prefer an EF blog link to the X post for the statement, if one exists. Write the date day first, "2 December 2026".
+- **Reason:** It aligns the answer with PQAI #2 and separates the development target, the fork and adoption.
+- **Source:** PQAI #2, 8 Dec 2026, https://blog.ethereum.org/2026/12/08/pqai-2
+
+### "How is work split between the execution and consensus layers?"
+
+- **Current:** "evaluation of candidate schemes (Falcon, Dilithium, SPHINCS+)" and "a minimal zkVM for aggregation (leanMultisig)". No data layer.
+- **Suggested:** "At the execution layer: Frame transactions (EIP-8141), scheduled for Hegotá, let accounts adopt new signature schemes; the draft verifies leanSPHINCS, a hash-based scheme, natively, and precompiles for other schemes (ML-DSA, Falcon) are proposed separately. On the consensus side: leanXMSS signatures, aggregated by leanVM, with key registration (EIP-8483) scheduled for Hegotá and the consensus design still open. At the data layer: EIP-8479, a draft, proposes hash-based commitments for blob data. EthLib, a formally verified Lean 4 library, covers consensus, execution and cryptographic primitives." The leanMultisig change is already suggested above.
+- **Reason:** The candidate list predates the leanSPHINCS choice in the EIP-8141 draft, and the data layer is missing.
+- **Source:** EIP-8141 (draft); EIP-8051, 8052 and 8355 (proposed precompiles); EIP-8483; EIP-8479 (ethereum/EIPs#12604); PQAI #2 (pq-devnet-1: XMSS aggregated by leanVM).
+
+### "What limits post-quantum cryptography onchain today?"
+
+- **Current:** "BLS's native aggregation has no post-quantum equivalent — SNARK-based methods are being developed."
+- **Suggested:** "Post-quantum signatures have no aggregation as simple as BLS's. Ethereum's designs aggregate them with proofs (leanVM), and a path in which fewer validators attest each epoch, before aggregation is ready, has also been proposed."
+- **Reason:** It reflects the current consensus work and drops the em dash.
+- **Source:** PQAI #2 (pq-devnet-1); Forkcast, PQ-CL #8; the PQ Orbit proposal on Ethereum Magicians.
+
+### "What will migrating cost?"
+
+- **Current:** "Larger signatures could increase gas costs. Heavier verification could raise validator operating costs. …"
+- **Suggested:** Start with: "The cost of moving an account has not been set. It will depend on the migration method, the wallet and network fees at the time, and your wallet should explain any steps and costs when an option is ready." Then keep the current text.
+- **Reason:** The answer doesn't say what a user will pay. No source gives a fee, so the suggestion says so plainly.
+- **Source:** EIP-8141 draft (a native verification charge is "only one part of the total"; the `eip8141` brief).

@@ -14,7 +14,13 @@
     "order": 1,
     "question": "Why add AI to post-quantum?",
     "was": "Why did Post-Quantum Ethereum become PQAI?",
-    "answer": "The two risks now arrive together. Quantum computers threaten the cryptographic assumptions. AI tools change how fast implementation flaws are found and add uncertainty about how long assumptions hold.\n\nThe Cambridge workshop and Devcon 8 both treated them as one program of work, so this site does too."
+    "answer": "Quantum computers and AI threaten Ethereum’s security in different ways, and the EF now treats both as one priority.\n\nA large enough quantum computer could break the mathematical assumptions behind Ethereum’s signatures and data commitments. No publicly known machine can do that today. AI tools act on software instead: they are already finding bugs in production code faster than people can review them, for attackers and defenders alike.\n\nThe response covers both: new hash-based cryptography, formal verification of critical code, independently reproduced findings and client diversity. The Cambridge workshop and Devcon 8 both treated them as one program of work, so this site does too.",
+    "refs": [
+      "pqai0",
+      "pqai2",
+      "triage",
+      "google-ef"
+    ]
   },
   {
     "id": "post-ai",
@@ -38,14 +44,27 @@
     "id": "hegota",
     "order": 4,
     "question": "What has actually been decided for Hegotá?",
-    "answer": "As of 12 December 2026, Frame transactions are scheduled for Hegotá. Fork-choice enforced inclusion lists (FOCIL) are out: their champions withdrew them as the headliner on 3 December, and the consensus call on 10 December removed them from Hegotá. Final scope is due on 17 December.\n\nValidator post-quantum (PQ) key registration, Ethereum Improvement Proposal (EIP) 8483, was scheduled on 10 December. It lets validators and builders register a 36-byte leanXMSS public key ahead of time with a proof of possession. Validator registrations also carry 36 bytes reserved for a future randomness function. The consensus design is still open.\n\nThe 11 December Hegotá meta-EIP records these scope changes."
+    "answer": "As of 12 December 2026, Frame transactions are among the changes scheduled for Hegotá. Fork-choice enforced inclusion lists (FOCIL) are out: their champions withdrew them as the headliner on 3 December, and the consensus call on 10 December removed them from Hegotá. Final scope is due on 17 December.\n\nValidator post-quantum (PQ) key registration, Ethereum Improvement Proposal (EIP) 8483, was scheduled on 10 December. It lets validators and builders register post-quantum keys ahead of a future consensus upgrade, with a proof of possession of the new key. Registration alone does not switch consensus to post-quantum signatures or change how wallets work. The consensus design is still open.\n\nThe 11 December Hegotá meta-EIP records these scope changes.",
+    "refs": [
+      "metafork",
+      "eip8141",
+      "eip8483",
+      "eip7805",
+      "acde250"
+    ]
   },
   {
     "id": "account-safe",
     "order": 5,
     "question": "Is my account quantum-safe yet?",
     "was": "Does EIP-7702 or Frames make my account quantum-safe?",
-    "answer": "Not yet. Neither EIP-7702 nor Frame transactions makes it so on its own.\n\nEIP-7702 delegation leaves Elliptic Curve Digital Signature Algorithm (ECDSA) authority in place. Frames lets an account adopt a new signature scheme but does not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths."
+    "answer": "Most Ethereum accounts are not quantum-safe yet: they rely on signatures (ECDSA) that a large enough quantum computer could forge.\n\nSome specialist setups can add protection today, and post-quantum smart accounts are in development. They carry their own risks, such as being locked out of your own account, and are not a recommended path for most users yet.\n\nEIP-7702 delegation alone leaves the original key’s authority in place. Frame transactions let an account adopt a new signature scheme, but each account has to adopt one, and retiring a legacy key has to close both transaction-level and contract-level paths.",
+    "refs": [
+      "pqai2",
+      "ethlabs-futureproof",
+      "eip7702",
+      "eip8141"
+    ]
   },
   {
     "id": "hash",
