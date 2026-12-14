@@ -99,7 +99,7 @@ const label = 'font-mono text-mono-label font-medium uppercase text-text-seconda
           <span class="pq-claim inline-flex"><ClaimMark claim={d.claim} />{C[d.claim].label}</span>
           {d.flag && <span class="pq-flag" data-flag={d.flag}>{d.flag}</span>}
         </div>
-        <h1 id="briefPageTitle" class="font-serif text-h1 mb-6 text-balance">{d.title}</h1>
+        <h1 id="briefPageTitle" class="font-serif text-h1 mb-6 text-balance [overflow-wrap:anywhere]">{d.title}</h1>
         {d.flagLink && <p class="font-body text-body mb-6"><a class="pq-link" href={d.flagLink.href}><span>{d.flagLink.label}</span></a></p>}
         <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-line py-4 mb-6">
           <div><dt class={`${label} mb-1`}>Status, {fmtDate(research.checked)}</dt><dd class="font-body text-small">{d.status}</dd></div>

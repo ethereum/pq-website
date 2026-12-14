@@ -1,7 +1,7 @@
 // Translated pages, written after the English build (docs/i18n.md).
 // For every English page in dist/ and every locale in i18n/config.mjs, it writes dist/<code>/<page>,
 // with each segment from the locale's translation memory (i18n/tm/<code>.json) and English for anything
-// not translated yet. It then links the languages: the footer's language list, hreflang, the sitemap and
+// not translated yet. It then links the languages: the top bar's language switcher, hreflang, the sitemap and
 // a 404 page per locale. Runs after integrations/seo.mjs, whose checks cover the English pages only.
 import { readFileSync, writeFileSync, mkdirSync, globSync, appendFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -97,8 +97,8 @@ export default function i18n() {
             `<a href="${p}" lang="en" hreflang="en" translate="no"${current === 'en' ? ' aria-current="true"' : ''}>English</a>`,
             ...LOCALES.map((l) => `<a href="/${l.code}${p}" lang="${l.lang}" hreflang="${l.hreflang}" translate="no"${current === l.code ? ' aria-current="true"' : ''}>${l.name}</a>`),
           ].join('');
-          // The language lists (footer, and the header's switcher, data-i18n-switch) get their links and
-          // are shown; the switcher's button gets the current language's short name.
+          // The language switcher in the top bar (data-i18n-switch, its list data-i18n-langs) gets its links and
+          // is shown; its button gets the current language's short name.
           const finish = (html, current) => {
             const l = LOCALES.find((x) => x.code === current);
             return html

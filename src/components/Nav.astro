@@ -43,7 +43,7 @@ const forYou = activeNav === FOR_YOU.id;
     <!-- The language switcher, at every width. Hidden until the build writes the translated pages
          (integrations/i18n.mjs fills in the current language and the links, and shows it). -->
     <details class="nav-lang" data-i18n-switch hidden>
-      <summary class="nav-btn nav-lang-btn" aria-label="Language"><Fragment set:html={icon('language', { size: 16 })} /><span data-i18n-current translate="no">EN</span><Fragment set:html={icon('chevron-down', { size: 12, class: 'nav-lang-chev' })} /></summary>
+      <summary class="nav-btn nav-lang-btn" aria-label="Language"><span data-i18n-current translate="no">EN</span><Fragment set:html={icon('chevron-down', { size: 12, class: 'nav-lang-chev' })} /></summary>
       <nav class="nav-lang-menu" aria-label="Language" data-i18n-langs></nav>
     </details>
     <!-- Below 1024px: the menu button, at the bar's right edge. -->

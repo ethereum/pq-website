@@ -99,7 +99,7 @@ const webSiteSchema = {
   <section class="hero wrap" id="start">
     <div class="hero-head" data-hero-world data-hero-world-to="#calls">
       <div class="hero-copy">
-        <h1 class="hero-title font-serif" aria-label="Ethereum will be quantum-proof, AI-proof and future-proof."><span aria-hidden="true" data-i18n-text="Ethereum will be quantum-proof, AI-proof and future-proof"><span class="hero-w" style="--i:0">Ethereum</span> <span class="hero-w" style="--i:1">will</span> <span class="hero-w" style="--i:2">be</span><br /><span class="hero-w hero-swap" style="--i:3" data-hero-swap><span class="hero-slot"><span class="hero-word is-on">quantum</span><span class="hero-word">AI</span><span class="hero-word">future</span></span><span class="hero-proof">-proof</span></span></span></h1>
+        <h1 class="hero-title font-serif" aria-label="Ethereum will be quantum-proof, AI-proof and future-proof."><span class="hero-en" aria-hidden="true" translate="no"><span class="hero-w" style="--i:0">Ethereum</span> <span class="hero-w" style="--i:1">will</span> <span class="hero-w" style="--i:2">be</span><br /><span class="hero-w hero-swap" style="--i:3" data-hero-swap><span class="hero-slot"><span class="hero-word is-on">quantum</span><span class="hero-word">AI</span><span class="hero-word">future</span></span><span class="hero-proof">-proof</span></span></span><span class="hero-tr" aria-hidden="true" data-i18n-ctx="hero"><span class="hero-w" style="--i:0">Ethereum will be</span><br /><span class="hero-w hero-swap" style="--i:1" data-hero-swap><span class="hero-slot"><span class="hero-word is-on">quantum-proof</span><span class="hero-word">AI-proof</span><span class="hero-word">future-proof</span></span><span class="hero-proof"></span></span></span></h1>
         <div class="hero-sub">
           <p class="hero-lead hero-l font-body">AI and quantum computing are changing the security <br class="hero-br" />assumptions of the digital world, from banks to browsers.<br /><strong>Ethereum will be ready.</strong></p>
           <div class="cta-row">
@@ -266,7 +266,9 @@ const webSiteSchema = {
     // the old word's last letter breaks up, or is pushed out as the band reaches the first new
     // letter that needs the room. WASH_AT after a change begins, the new word fades from the
     // purples to the text's color. It waits while the tab is hidden or the headline is off screen.
-    const swap = document.querySelector<HTMLElement>('[data-hero-swap]');
+    // English swaps the word before a fixed "-proof" (.hero-en); a translation swaps whole phrases
+    // (.hero-tr, its "-proof" empty). Only the one for the page's language is shown.
+    const swap = document.querySelector<HTMLElement>(document.documentElement.lang === 'en' ? '.hero-en [data-hero-swap]' : '.hero-tr [data-hero-swap]');
     const slot = swap?.querySelector<HTMLElement>('.hero-slot');
     const proof = swap?.querySelector<HTMLElement>('.hero-proof');
     const bits = document.createElement('canvas');
@@ -315,7 +317,8 @@ const webSiteSchema = {
       const letters = words.map((w, n) => {
         const out = [...(w.textContent ?? '')].map((c) => {
           const e = document.createElement('span');
-          e.className = n === 0 ? 'hero-ch is-in' : 'hero-ch'; e.textContent = c;
+          // A space in a translated phrase stays a space: alone in its box it would collapse.
+          e.className = n === 0 ? 'hero-ch is-in' : 'hero-ch'; e.textContent = c === ' ' ? '\u00a0' : c;
           if (n === 0) e.style.setProperty('--wd', `${FIRST_WASH}ms`);
           return e;
         });
@@ -511,6 +514,10 @@ const webSiteSchema = {
     @media (min-width: 480px) { .cta-row { gap: 16px; } .cta-row .pq-btn { flex: none; } }
     /* The headline: one sentence at the hero token, balanced over its lines. */
     .hero-title { font-size: var(--fs-hero); line-height: var(--lh-hero); letter-spacing: -0.025em; text-wrap: balance; margin-bottom: 20px; }
+    /* Two versions of the headline, one shown: English changes the word before "-proof"; a
+       translation (the build translates .hero-tr and leaves .hero-en) changes whole phrases. */
+    .hero-title:lang(en) .hero-tr, .hero-title:not(:lang(en)) .hero-en { display: none; }
+    .hero-title:not(:lang(en)) { letter-spacing: normal; }
     /* Under it: a first paragraph a step larger than body text, regular weight, then a smaller one
        in the secondary color. */
     .hero-lead { max-width: 30em; font-size: clamp(19px, calc(17.5px + 0.4vw), 24px); line-height: 1.5; font-weight: 400; margin-bottom: 0; }
@@ -606,9 +613,11 @@ const webSiteSchema = {
       .hero-title { font-size: clamp(44px, 4.6vw, 68px); line-height: 1.04; }
       /* The copy: its first sentence on two lines, broken after "security", and "Ethereum will be
          ready." on the third. The lines are not wrapped again: the second may run a little past
-         the column, under the drawing's left margin. */
-      .hero-lead { max-width: none; white-space: nowrap; font-size: clamp(18px, 1.6vw, 22px); }
-      .hero-br { display: inline; }
+         the column, under the drawing's left margin. A translation breaks somewhere else and may be
+         longer, so it wraps within the column instead. */
+      .hero-lead { max-width: none; font-size: clamp(18px, 1.6vw, 22px); }
+      .hero-lead:lang(en) { white-space: nowrap; }
+      .hero-lead:lang(en) .hero-br { display: inline; }
     }
     /* Where we stand today: a row to each audience, under a rule (the first in the text's color).
        One column below 1024px: who it is for, then what it means for them. From 1024px the name is
