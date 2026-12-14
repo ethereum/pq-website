@@ -627,6 +627,17 @@ const webSiteSchema = {
       .hero-lead { font-size: 18px; }
     }
     @media (max-width: 1023px) and (prefers-reduced-motion: reduce) { .hero-head::after { animation: hero-fade 0.2s ease backwards; } }
+    /* From 800px to 1023px there is room beside the text: two columns. On the left the headline
+       (sized to its column), the copy and the buttons, one block in the middle of the height
+       (.hero-copy has its box again). On the right, the whole
+       height, the timeline with every item (--tl-w wide), its bar still in the page's margin. */
+    @media (min-width: 800px) and (max-width: 1023px) {
+      .hero-head { --tl-w: 280px; --col-gap: 40px; --hero-fs: min(calc((100vw - 2 * var(--gutter) - var(--col-gap) - var(--tl-w)) * 0.118), 72px); grid-template-columns: minmax(0, 1fr) var(--tl-w); column-gap: var(--col-gap); }
+      .hero-head::after { content: none; }
+      .hero-copy { display: block; grid-column: 1; grid-row: 1 / 4; align-self: center; }
+      .hero-title { margin-bottom: 24px; }
+      .hero-progress { grid-column: 2; grid-row: 1 / 4; }
+    }
     /* The timeline's footnote, below 1024px: a line of its own under the hero's two columns (the
        timeline, and the text that stays in place beside it), a little larger than under the bar. From 1024px it is under the
        bar, in HomeProgress. */

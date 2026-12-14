@@ -131,7 +131,8 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
   }
   /* Brief, below 1024px (the homepage's hero): the upright bar, mirrored: its items take the full width,
      ranged right, and the bar is outside them, on the right, in the page's margin (--out: how far
-     its outer edge is past the items' edge; 8px from them, with a short dashed line between). Five rows only: the last event before
+     its outer edge is past the items' edge; 8px from them, with a short dashed line between). From
+     800px every item is shown, as rows of the same height. Below 800px, five rows only: the last event before
      today (.hp-last), "Today", the next two things after today (.hp-next) and the target, at the
      foot. The other items are not shown. The rows above the target are the same height, so the
      five are evenly spaced, top to top: where they are says nothing about time. "Today"'s bright
@@ -139,7 +140,6 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
   @media (max-width: 1023px) {
     .hp-brief { --out: 16px; --now-y: calc(10px + 0.5lh); display: grid; }
     .hp-brief .hp-list { padding: 0; }
-    .hp-brief .hp-item:not(.hp-last, .hp-next, .hp-target) { display: none; }
     .hp-brief .hp-list > li { flex: 1 0 0; text-align: right; }
     .hp-brief .hp-list > .hp-target { flex: none; }
     .hp-brief :is(.hp-item, .hp-link) { justify-items: end; }
@@ -148,6 +148,7 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
     .hp-brief .hp-now::before { left: auto; right: calc(-1 * var(--out) - 4px); top: calc(var(--now-y) - 1px); }
     .hp-brief .hp-now::after { background: linear-gradient(var(--along), var(--accent) var(--now-y), var(--rest) var(--now-y)); }
   }
+  @media (max-width: 799px) { .hp-brief .hp-item:not(.hp-last, .hp-next, .hp-target) { display: none; } }
   /* Brief, on a phone: the bar closer to the items, and the dates smaller. */
   @media (max-width: 639px) {
     .hp-brief { --now-y: calc(7px + 0.5lh); }
