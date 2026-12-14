@@ -11,12 +11,17 @@
 // tall (or --hp-min, where the place it is used sets one), its rows sharing the height, so the whole of it shows on the first screen beside the hero's
 // text. Under the bar, a one-line footnote.
 // It has no reveal of its own: the homepage's hero brings it in with its copy.
+// The plan's header shows it too, from a later start (`from`) and without the footnote (`note`).
 import { ordered, BUILD_TODAY } from '../../lib/pqai';
 
 /** Before the record begins (7 Sep 2026): the years of preparation. */
 // `href`: something that backs the item up. An item with one is a link (no arrow: its name is
 // underlined under the pointer).
-type Item = { when: string; label: string; href?: string };
+type Item = { when: string; label: string; href?: string; ref?: string };
+// `from`: the `ref` of the dates.json entry the bar starts at, leaving out what came before it.
+// `note`: whether the footnote is shown under the bar.
+interface Props { from?: string; note?: boolean }
+const { from, note = true } = Astro.props;
 const EARLIER: Item[] = [
   { when: 'Mar 2014', label: 'Quantum-safe accounts proposed', href: 'https://blog.ethereum.org/2014/03/20/the-latest-evm-ethereum-is-a-trust-free-closure-system' },
   { when: 'Mar 2024', label: 'Quantum emergency plan', href: 'https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901' },
@@ -39,7 +44,10 @@ const TARGET_LABEL = 'Ethereum is post-quantum';
 const dates = (await ordered('dates')).filter((d) => d.data.hero).map((d) => ({ ...d.data.hero!, state: d.data.state, full: d.data.when, ref: d.data.ref }));
 // An event that has happened is shown by its month and year: the entry's own date ("7 Sep 2026",
 // "10–12 Oct 2026") less its day or days.
-const done: Item[] = [...EARLIER, ...dates.filter((d) => d.state === 'Done').sort((a, b) => a.date.localeCompare(b.date)).map((d) => ({ when: d.full.replace(/^\d{1,2}(?:[–-]\d{1,2})?\s+/, ''), label: d.label, href: d.ref ? BACKING[d.ref] : undefined })), ...RECENT];
+const all: Item[] = [...EARLIER, ...dates.filter((d) => d.state === 'Done').sort((a, b) => a.date.localeCompare(b.date)).map((d) => ({ when: d.full.replace(/^\d{1,2}(?:[–-]\d{1,2})?\s+/, ''), label: d.label, href: d.ref ? BACKING[d.ref] : undefined, ref: d.ref })), ...RECENT];
+const start = from ? all.findIndex((d) => d.ref === from) : 0;
+if (start < 0) throw new Error(`HomeProgress: no event done with the ref "${from}" to start from`);
+const done = all.slice(start);
 const next = [...dates.filter((d) => d.state !== 'Done' && d.state !== 'Target' && d.state !== 'Deadline' && d.date > BUILD_TODAY).sort((a, b) => a.date.localeCompare(b.date)), ...AHEAD];
 const target = dates.find((d) => d.state === 'Target');
 if (!target) throw new Error('dates.json: the homepage progress bar needs the Target, with a `hero` field');
@@ -64,7 +72,7 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
     <li class="hp-item hp-target"><span class="hp-when">Target: {target.when}</span><span class="hp-name">{TARGET_LABEL}</span></li>
   </ol>
 </div>
-<p class="hp-note">The post-quantum threat affects everyone. Ethereum is ahead.</p>
+{note && <p class="hp-note">The post-quantum threat affects everyone. Ethereum is ahead.</p>}
 
 <style>
   .hp { --cells: repeating-linear-gradient(var(--along), #000 0 6px, transparent 6px 8px); --along: to bottom; --rest: color-mix(in srgb, var(--text) 20%, var(--bg)); position: relative; }
