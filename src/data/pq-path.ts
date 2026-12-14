@@ -54,6 +54,9 @@ export const PATH_SCENARIOS: { id: PathScenario; label: string; note: string }[]
 export const PATH_SCENARIO_INTRO = 'Two paths to post-quantum consensus';
 export const PATH_SCENARIO_STATUS = 'Neither is chosen yet. ACDC #193 left both open on 10 December.';
 
+/** The tag on the two steps that together make users and apps PQAI ready, before each one's count. */
+export const PATH_READY = 'Users & apps';
+
 export type PathNode = {
   id: string;
   /** On one consensus path only. */
@@ -67,6 +70,8 @@ export type PathNode = {
   /** For the north star: the last row it reaches. */
   down?: PathRowId;
   kind: PathKind;
+  /** A tag in the box: one of the steps that together make users and apps PQAI ready, as its place in the count ("1/2"). */
+  ready?: string;
   /** Marks on the box: "EIP" (it has one), set opposite its kind; "Headliner" (the fork's), on a line under them. */
   marks?: string[];
   title: string;
@@ -90,9 +95,9 @@ export const PATH_NODES: PathNode[] = [
 
   // Hegotá: favoured by the EF for Mainnet in Q1 2027.
   { id: 'xmss-reg', col: 'h', row: 'cl', kind: 'opt-in', marks: ['EIP'], title: 'leanXMSS registrations', sub: 'EIP-8483', text: 'Validators register hash-based (leanXMSS) keys alongside their BLS keys ahead of the switch, through EIP-8483, scheduled for Hegotá on 10 December. Registering is additive and activates nothing on its own. EIPs pull request #12888 updated registration to 144-bit single-tree leanXMSS. Pull request #12896 aligned the validator contract with leanVM bindings-v0.23.0-beta.3, which the joint devnet spec names for testing. All Core Devs is still evaluating the paths to post-quantum consensus.', from: ['pq-devnet-1'], see: [{ href: '/briefs/eip8483/', label: 'EIP-8483 brief' }, { href: 'https://eips.ethereum.org/EIPS/eip-8483', label: 'EIP-8483 on eips.ethereum.org' }] },
-  { id: 'sphincs-frame', col: 'h', row: 'el', kind: 'scoped', marks: ['EIP'], title: 'leanSPHINCS frame', sub: 'on frame transactions (EIP-8141)', text: 'Lets an account sign with a hash-based (SPHINCS-family) signature inside a frame transaction. Frame transactions (EIP-8141), scheduled for Hegotá, let each account set its own validation rules. PQAI #2 says Hegotá “effectively provides full in-protocol PQAI security on the Execution Layer”. It protects the accounts that opt in, which matters most for accounts that have already exposed their public key by sending a transaction, and for high-value custody and bridges. The EF estimates that long-dormant, likely abandoned ETH is closer to 0.1% of supply.', from: ['daisugi'] },
+  { id: 'sphincs-frame', col: 'h', row: 'el', kind: 'scoped', ready: '1/2', marks: ['EIP'], title: 'leanSPHINCS frame', sub: 'on frame transactions (EIP-8141)', text: 'Lets an account sign with a hash-based (SPHINCS-family) signature inside a frame transaction. Frame transactions (EIP-8141), scheduled for Hegotá, let each account set its own validation rules. PQAI #2 says Hegotá “effectively provides full in-protocol PQAI security on the Execution Layer”. It protects the accounts that opt in, which matters most for accounts that have already exposed their public key by sending a transaction, and for high-value custody and bridges. The EF estimates that long-dormant, likely abandoned ETH is closer to 0.1% of supply.', from: ['daisugi'] },
   { id: 'leanvm', col: 'h', row: 'off', kind: 'research', title: 'leanVM proofs', text: 'A minimal zkVM that aggregates hash-based signatures (leanXMSS and leanSPHINCS) and data proofs into one SNARK proof, so post-quantum signatures stay cheap to verify onchain. Offchain work that feeds leanXMSS attestations, leanDA sampling and leanSPHINCS aggregation, so it serves both the consensus and the execution layer. PQ Gasper (EIP-8530) depends on it for consensus; PQ Orbit would ship the first post-quantum consensus without it.', from: ['pq-devnet-1'], see: [{ href: '/briefs/leanvm/', label: 'leanVM brief' }] },
-  { id: 'users-frames', col: 'h', row: 'users', kind: 'opt-in', title: 'Frame transaction wallets', text: 'With frame transactions on Mainnet, wallets can offer accounts that sign with post-quantum signatures natively. Follow your wallet provider\'s announcements about post-quantum support.', from: ['users-now', 'sphincs-frame'] },
+  { id: 'users-frames', col: 'h', row: 'users', kind: 'opt-in', ready: '2/2', title: 'Frame transaction wallets', text: 'With frame transactions on Mainnet, wallets can offer accounts that sign with post-quantum signatures natively. Follow your wallet provider\'s announcements about post-quantum support.', from: ['users-now', 'sphincs-frame'] },
 
   // Izar (I*): the rest of the strawmap's PQ line; timing is a rough estimate.
   { id: 'xmss-att', only: 'gasper', col: 'i', row: 'cl', kind: 'cutover', marks: ['EIP'], title: 'PQ Gasper attestations', sub: 'EIP-8530 · aggregated by leanVM', long: 'PQ Gasper: leanXMSS attestations aggregated by leanVM', text: 'Validators attest with hash-based leanXMSS signatures, and leanVM proofs aggregate them in place of BLS aggregation, so every validator keeps attesting each epoch. Today\'s consensus protocol, Gasper, stays. Validators that have not registered a leanXMSS key through EIP-8483 are exited at the fork. This path depends on leanVM being ready. Consensus signatures protect the chain\'s finality and liveness; users\' funds are secured by their accounts on the execution layer.', from: ['xmss-reg', 'leanvm'], see: [{ href: '/briefs/eip8530/', label: 'PQ Gasper (EIP-8530)' }] },
