@@ -1,7 +1,7 @@
-# Daily translation sync: runbook for the orchestrator
+# Translation sync: runbook for the orchestrator
 
-The scheduled task runs this every few hours (step 0 ends most runs early). You orchestrate: you run the commands, start the translator
-and reviewer delegates, apply their work and open the pull request. Follow each delegate's `next`; do
+The scheduled task runs this every few hours; step 0 ends most runs early. You orchestrate: you run
+the commands, start the translator and reviewer delegates, apply their work and open the pull request. Follow each delegate's `next`; do
 not poll. Never merge. Never start a dev or preview server.
 
 ## 0. Gate
