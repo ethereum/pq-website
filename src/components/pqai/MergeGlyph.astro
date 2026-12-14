@@ -111,6 +111,12 @@ const STEPS = [
     let W = 0, H = 0, HS = 0, dpr = 1, U = 30; // HS: the stage's height (the canvas is 1.4 of it)
     let text = '#e8e4dc', dim = '#9a9590', bg = '#171717', accent = '#D587EA';
     let hatch: CanvasPattern | null = null, dotted: CanvasPattern | null = null;
+    // The dark one of the two marks. On the dark page it is near-black with the page's light lines.
+    // On a light page it is filled in the text color and its lines and textures are the page's
+    // color (hatchInk, dottedInk), so its faces still show. `lite` is what brightens the accent
+    // (the comet, the bits, the Merge's glow): the text color on the dark page, white on a light one.
+    let light = false, ink = INK, inkLine = text, lite = text;
+    let hatchInk: CanvasPattern | null = null, dottedInk: CanvasPattern | null = null;
     // The field's three layers (the two scatters and the hashed bits), each drawn once at the
     // canvas's size, and a scratch canvas a layer is masked on before it goes onto the drawing.
     const mk = () => document.createElement('canvas');
@@ -146,6 +152,10 @@ const STEPS = [
       text = v('--text', text); dim = v('--text-secondary', dim); bg = v('--bg', bg); accent = v('--accent', accent);
       hatch = pattern(4, (c) => { c.fillStyle = dim; c.globalAlpha = 0.75; c.fillRect(0.5, 0, 0.5, 4); });
       dotted = pattern(4.5, (c) => { c.fillStyle = dim; c.beginPath(); c.arc(2.25, 2.25, 0.6, 0, Math.PI * 2); c.fill(); });
+      light = document.documentElement.dataset.theme === 'light';
+      ink = light ? text : INK; inkLine = light ? bg : text; lite = light ? '#ffffff' : text;
+      hatchInk = light ? pattern(4, (c) => { c.fillStyle = bg; c.globalAlpha = 0.6; c.fillRect(0.5, 0, 0.5, 4); }) : hatch;
+      dottedInk = light ? pattern(4.5, (c) => { c.fillStyle = bg; c.globalAlpha = 0.8; c.beginPath(); c.arc(2.25, 2.25, 0.6, 0, Math.PI * 2); c.fill(); }) : dotted;
       if (!W || !H) return;
       scratch.width = canvas.width; scratch.height = canvas.height;
       field(scatterA, (gx, gy) => frac(gx, gy, 1) < 0.08);
@@ -255,8 +265,8 @@ const STEPS = [
       const off = APART * U * s.apart;
       // The marks: two while they are apart (the dark one on the left, the light one on the right), one once merged.
       const marks = s.apart > 0.001
-        ? [{ m: mark(cx - off, cy), tone: [INK, 0.9 * Math.min(1, s.apart * 3)] as [string, number] }, { m: mark(cx + off, cy), tone: [text, 0.12 * Math.min(1, s.apart * 3)] as [string, number] }]
-        : [{ m: mark(cx, cy), tone: null }];
+        ? [{ m: mark(cx - off, cy), tone: [ink, 0.9 * Math.min(1, s.apart * 3)] as [string, number], dark: true }, { m: mark(cx + off, cy), tone: [text, 0.12 * Math.min(1, s.apart * 3)] as [string, number], dark: false }]
+        : [{ m: mark(cx, cy), tone: null, dark: false }];
 
       // The field behind the marks. A scatter about each mark while there are two (the dark one's
       // fainter), the two in one place once they have met; then the hashed bits, wider, hashed
@@ -286,7 +296,7 @@ const STEPS = [
         const y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1])), x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0]));
         const line = ye - (ye - ys) * Math.min(1, s.pq * 1.15);
         // A lighter tone of the accent, so the bits stand off the grey field behind the mark.
-        ctx.fillStyle = mix(accent, text, 0.35); ctx.globalAlpha = 0.55 * s.pq;
+        ctx.fillStyle = mix(accent, lite, 0.35); ctx.globalAlpha = 0.55 * s.pq;
         for (let y = Math.floor(y0 / STEP) * STEP; y < y1; y += STEP) {
           if (y < line) continue;
           for (let x = Math.floor(x0 / STEP) * STEP; x < x1; x += STEP) {
@@ -310,7 +320,7 @@ const STEPS = [
       const breath = still.matches ? 1 : 1 + 0.03 * Math.sin((now / 4800) * Math.PI * 2);
       const RX = U * 2.9 * breath, RY = U * 0.72 * breath, TILT = -0.24, ringY = cy + U * 0.1;
       const head = Math.PI - ((now % 3600) / 3600) * Math.PI * 2, TAIL = 1.5, BITS = 12;
-      const bright = mix(accent, text, 0.75);
+      const bright = mix(accent, lite, 0.75);
       const ring = (near: boolean) => {
         const part = near ? Math.min(1, ringOn * 2) : ringOn * 2 - 1;
         if (part <= 0 || ringA <= 0) return;
@@ -335,7 +345,7 @@ const STEPS = [
       // Each mark, piece by piece, back to front: the lower piece, then the upper one over it. A
       // piece: its faces (the page, its tone, the texture its light gives it: hatched facing left,
       // dotted facing right), the bits, then its edges (1px) and its outline (1.5px).
-      for (const { m, tone } of marks) {
+      for (const { m, tone, dark } of marks) {
         for (const upper of [false, true]) {
           const faces = m.faces.filter((f) => f.upper === upper);
           for (const f of faces) {
@@ -343,16 +353,17 @@ const STEPS = [
             if (tone) { ctx.fillStyle = tone[0]; ctx.globalAlpha = tone[1]; ctx.fill(); ctx.globalAlpha = 1; }
             // Post-quantum: the faces take a slight tint of the accent.
             if (s.pq > 0) { ctx.fillStyle = accent; ctx.globalAlpha = 0.1 * s.pq; ctx.fill(); ctx.globalAlpha = 1; }
-            ctx.globalAlpha = 1 - 0.55 * s.pq; ctx.fillStyle = (f.left ? hatch : dotted) ?? dim; ctx.fill(); ctx.globalAlpha = 1;
+            ctx.globalAlpha = 1 - 0.55 * s.pq; ctx.fillStyle = (dark ? (f.left ? hatchInk : dottedInk) : f.left ? hatch : dotted) ?? dim; ctx.fill(); ctx.globalAlpha = 1;
           }
           // Below the crease the upper piece is a shade lighter, as in the logo.
           if (upper) { ctx.save(); path(m.pieces[0]); ctx.clip(); path(m.square); ctx.fillStyle = text; ctx.globalAlpha = 0.07; ctx.fill(); ctx.restore(); ctx.globalAlpha = 1; }
           if (m === one) bits(faces.map((f) => f.pts));
-          ctx.strokeStyle = edge; ctx.lineJoin = 'round'; ctx.lineWidth = 1;
+          // The dark mark's inner lines are light on its fill; its outline, below, is the edge color.
+          ctx.strokeStyle = dark ? inkLine : edge; ctx.lineJoin = 'round'; ctx.lineWidth = 1;
           for (const f of faces) { path(f.pts); ctx.stroke(); }
           if (upper) { ctx.save(); path(m.pieces[0]); ctx.clip(); path(m.square); ctx.stroke(); ctx.restore(); }
           // The outline: the upper piece's whole silhouette; the lower piece's, only its seen faces' (its back is behind the upper piece).
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.5; ctx.strokeStyle = edge;
           if (upper) { path(m.pieces[0]); ctx.stroke(); }
           else {
             // An edge of only one seen face is on the outline; one shared by two (the keel) is inside.
@@ -373,11 +384,12 @@ const STEPS = [
       if (!still.matches && since >= 0 && since < PANDA_MS && s.apart === 0) {
         const c = Math.max(2, Math.round(U * 0.14)), ox = Math.round(cx - (11 * c) / 2), oy = Math.round(cy - U * 1.1);
         ctx.save(); path(one.pieces[0]); ctx.clip();
-        ctx.globalAlpha = 0.25 * Math.min(1, since / 60) * (1 - ease((since - 160) / (PANDA_MS - 160)));
+        // On a light page: a white head with the text color for its ears, patches and nose, and stronger, so it still reads as a panda.
+        ctx.globalAlpha = (light ? 0.7 : 0.25) * Math.min(1, since / 60) * (1 - ease((since - 160) / (PANDA_MS - 160)));
         for (let j = 0; j < 9; j++) for (let i = 0; i < 11; i++) {
           const ch = FACE[j][i];
           if (ch === '.') continue;
-          ctx.fillStyle = ch === 'H' || ch === 'p' ? text : INK;
+          ctx.fillStyle = ch === 'H' || ch === 'p' ? lite : ink;
           ctx.fillRect(ox + i * c, oy + j * c, c, c);
         }
         ctx.restore(); ctx.globalAlpha = 1;
@@ -387,7 +399,7 @@ const STEPS = [
       // The Merge's flash: a glow, and the new outline spreading out and fading.
       if (s.flash > 0) {
         const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, U * 6);
-        g.addColorStop(0, text); g.addColorStop(1, 'transparent');
+        g.addColorStop(0, light ? mix(accent, lite, 0.6) : text); g.addColorStop(1, 'transparent');
         ctx.fillStyle = g; ctx.globalAlpha = 0.25 * s.flash; ctx.fillRect(0, 0, W, H);
         ctx.strokeStyle = text; ctx.lineWidth = 1.5; ctx.globalAlpha = s.flash;
         for (const p of one.pieces) { path(grown(p, 1 + (1 - s.flash) * 0.22)); ctx.stroke(); }
@@ -488,6 +500,8 @@ const STEPS = [
 
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { last = 0; run(); } }).observe(canvas);
     new ResizeObserver(() => { layout(); if (!raf) draw(performance.now()); }).observe(canvas);
+    // The theme changed: read the page's colors again.
+    addEventListener('themechange', () => { layout(); if (!raf) draw(performance.now()); });
     still.addEventListener('change', () => { if (visible) run(); });
     layout();
     draw(performance.now());

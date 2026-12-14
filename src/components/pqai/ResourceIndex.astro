@@ -99,7 +99,11 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
   .ri-search { position: relative; flex: 1 1 220px; max-width: 320px; }
   .ri-search :global(.ri-search-ic) { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); pointer-events: none; }
   .ri-search input { width: 100%; height: 40px; padding: 0 12px 0 36px; background: transparent; border: 1px solid var(--line); }
-  .ri-search input:focus { border-color: var(--text); }
+  .ri-search input:focus { border-color: var(--text); background: var(--field-focus); }
+  /* The focus ring is for the keyboard. A browser draws it on a text field however it was focused,
+     so the script marks a field focused with the pointer (data-pointer) and the ring is left off:
+     the border and the fill already show where the caret is. */
+  .ri-search input[data-pointer]:focus-visible { outline: none; }
   .ri-filter-btn { min-height: 40px; gap: 8px; }
   .ri-filter-btn[aria-expanded='true'] { border-color: var(--text); }
   /* How many filters are set: a filled square on the button. */
@@ -137,6 +141,10 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
     const more = document.getElementById('briefMore')!;
     const count = document.getElementById('briefCount')!;
     const search = document.getElementById('briefSearch') as HTMLInputElement;
+    // Focused with the pointer: no focus ring (see the style above). Any key brings the keyboard's ring back.
+    search.addEventListener('pointerdown', () => { search.dataset.pointer = ''; });
+    search.addEventListener('blur', () => { delete search.dataset.pointer; });
+    search.addEventListener('keydown', (e) => { if (e.key === 'Tab') delete search.dataset.pointer; });
     const fClaim = document.getElementById('fClaim') as HTMLSelectElement;
     const fSort = document.getElementById('fSort') as HTMLSelectElement;
     const state = { q: '', kind: 'All', layer: 'all', claim: 'all', sort: 'new', limit: PAGE };
