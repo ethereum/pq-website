@@ -25,6 +25,7 @@ const tabbed = months.length > 1;
       {months.map((m, i) => (
         <button type="button" role="tab" class="pos-tab pq-focus font-body" id={`pos-tab-${m.id}`} aria-controls={`pos-${m.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{m.label}</button>
       ))}
+      <span class="pos-rule" aria-hidden="true"></span>
     </div>
   )}
   {months.map((m, i) => (
@@ -75,17 +76,25 @@ const tabbed = months.length > 1;
 <style>
   /* The months, over the list. With no script they would do nothing, so they are not shown, and
      every month is listed. */
-  .pos-tabs { display: none; }
+  .pos-tabs { display: none; position: relative; }
   :global(html.js) .pos-tabs { display: flex; }
   :global(html.js) .pos-panel[data-off] { display: none; }
-  /* The rule the tabs stand on is the bottom edge of each tab not shown, and runs on to the right
-     edge after the last. The open tab has an outline on its other three sides and no rule under it. */
-  .pos-tabs::after { content: ''; flex: 1; border-bottom: 1px solid var(--text); }
-  .pos-tab { padding: 16px 20px; border: 1px solid transparent; border-bottom-color: var(--text); background: none; color: var(--text); cursor: pointer; font-size: var(--fs-body); line-height: 1.25; font-weight: 600; white-space: nowrap; transition: background-color 150ms ease-out; }
+  /* The rule the tabs stand on is the bottom edge of each tab not shown, and runs on across the
+     width that is left after the last. The open tab has an outline on its other three sides and no
+     rule under it. Below 768px the rule runs on through the page gutters to both edges of the
+     screen, as the path drawing's does, so the tabs frame the list under them. (The tabs' line
+     height is in whole pixels, so every piece of the rule falls on the same pixel row.) */
+  .pos-rule { flex: 1; border-bottom: 1px solid var(--text); }
+  .pos-tab { padding: 16px 20px; border: 1px solid transparent; border-bottom-color: var(--text); background: none; color: var(--text); cursor: pointer; font-size: var(--fs-body); line-height: 24px; font-weight: 600; white-space: nowrap; transition: background-color 150ms ease-out; }
   .pos-tab[aria-selected='true'] { border-color: var(--text); border-bottom-color: transparent; cursor: default; }
   @media (hover: hover) and (pointer: fine) { .pos-tab[aria-selected='false']:hover { background: color-mix(in srgb, var(--text) 6%, var(--bg)); } }
   @media (prefers-reduced-motion: reduce) { .pos-tab { transition: none; } }
-  @media (max-width: 767px) { .pos-tab { padding: 14px 16px; } }
+  @media (max-width: 767px) {
+    .pos-tab { padding: 14px 16px; }
+    .pos-tabs::before, .pos-tabs::after { content: ''; position: absolute; bottom: 0; width: var(--gutter); border-bottom: 1px solid var(--text); }
+    .pos-tabs::before { right: 100%; }
+    .pos-tabs::after { left: 100%; }
+  }
   /* With no script the tabs are not there, so each month's list keeps its own top rule. */
   :global(html:not(.js)) .pos-panel ol { border-top: 1px solid var(--text); }
   /* An entry: its title, who it is by under that with its date beside, the text, then its links.
