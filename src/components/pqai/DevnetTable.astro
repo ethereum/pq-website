@@ -1,8 +1,14 @@
 ---
 // The post-quantum devnets, under the path on /plan/ (#devnets): one row each, with its layer, whether it
-// is live, upcoming or retired, when it launched, what it tests and where it is recorded. Set as the
+// is live, launched, retired or upcoming, when it launched, what it tests and where it is recorded. Set as the
 // "Sources last verified" table is (RecheckLog), so the two read alike.
-import { DEVNETS } from '../../data/pq-path';
+import { DEVNETS, type Devnet } from '../../data/pq-path';
+const statusClass: Record<Devnet['status'], string> = {
+  Live: 'border-[var(--live)] text-[var(--live)]',
+  Launched: 'border-line text-text-secondary',
+  Retired: 'border-line text-text-secondary',
+  Upcoming: 'border-line border-dashed text-text-secondary',
+};
 const th = 'font-mono text-mono-label font-medium uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary';
 const td = 'py-3.5 px-4 border-b border-line align-top';
 ---
@@ -15,7 +21,7 @@ const td = 'py-3.5 px-4 border-b border-line align-top';
         <tr>
           <th scope="row" class={`${td} font-mono text-mono-data font-medium text-left whitespace-nowrap`}>{d.name}</th>
           <td class={td}>{d.layer === 'Both' ? 'Consensus and execution' : d.layer}</td>
-          <td class={`${td} whitespace-nowrap`}><span class:list={['font-mono text-mono-label uppercase px-1.5 py-0.5 border', d.status === 'Live' ? 'border-[var(--live)] text-[var(--live)]' : d.status === 'Upcoming' ? 'border-line border-dashed text-text-secondary' : 'border-line text-text-secondary']}>{d.status}</span></td>
+          <td class={`${td} whitespace-nowrap`}><span class:list={['font-mono text-mono-label uppercase px-1.5 py-0.5 border', statusClass[d.status]]}>{d.status}</span></td>
           <td class={`${td} whitespace-nowrap`}>{d.launched}</td>
           <td class={td}>{d.tests}</td>
           <td class={`${td} whitespace-nowrap`}><a class="pq-link" href={d.href} target="_blank" rel="noopener"><span>{d.source}</span></a></td>

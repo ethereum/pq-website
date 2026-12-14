@@ -24,8 +24,11 @@ const BACKING: Record<string, string> = {
   cambridge26: '/cambridge/',
   devcon: 'https://archive.devcon.org/devcon8/post-quantum-transition/?tab=YouTube',
 };
-/** Since the record's last dated event, and not in dates.json. */
-const RECENT: Item[] = [{ when: 'Dec 2026', label: 'PQ devnets running on CL and EL', href: '/plan/#devnets' }];
+/** Since the record's last dated event, and not in dates.json.
+ *  PROTECTED: the label stays 'Post-quantum devnets live', at this length. The step has room for a few
+ *  words only. Do not lengthen or reword it in a content sync (no layers, no devnet names); suggest a
+ *  change in content-review/suggestions.md. */
+const RECENT: Item[] = [{ when: 'Dec 2026', label: 'Post-quantum devnets live', href: '/plan/#devnets' }];
 /** Expected after what is scheduled, before the target. */
 const AHEAD = [{ when: 'Q1 2027', label: 'Hegotá: first PQAI upgrade' }, { when: 'Q1/Q2 2027', label: 'Izar: PQ Gasper or PQ Orbit, TBD' }];
 /** What the target is, in words. */
