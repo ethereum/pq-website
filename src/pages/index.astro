@@ -94,10 +94,9 @@ const webSiteSchema = {
        on one line and, under it, a word that changes, in the accent, before "-proof": quantum, AI,
        future, over and over) and two lines of copy. The padlock drawing on the right, out to the
        wrap's right edge, in line with the nav's button. Under both, across the width, the progress
-       bar. Below 1024px the drawing comes first, then the text, then the bar. The drawing's stars
-       run on down behind the calls. -->
+       bar. Below 1024px the drawing comes first, then the text, then the bar. -->
   <section class="hero wrap" id="start">
-    <div class="hero-head" data-hero-world data-hero-world-to="#calls">
+    <div class="hero-head" data-hero-world>
       <div class="hero-copy">
         <h1 class="hero-title font-serif" aria-label="Ethereum will be quantum-proof, AI-proof and future-proof."><span aria-hidden="true"><span class="hero-w" style="--i:0">Ethereum</span> <span class="hero-w" style="--i:1">will</span> <span class="hero-w" style="--i:2">be</span><br /><span class="hero-w hero-swap" style="--i:3" data-hero-swap><span class="hero-slot"><span class="hero-word is-on">quantum</span><span class="hero-word">AI</span><span class="hero-word">future</span></span><span class="hero-proof">-proof</span></span></span></h1>
         <div class="hero-sub">
@@ -112,20 +111,6 @@ const webSiteSchema = {
       <!-- The plan's bar with what has already happened on it: the dated events so far, up to
            today, then what is scheduled and the target. -->
       <div class="hero-progress"><HomeProgress /></div>
-    </div>
-  </section>
-
-  <!-- THE CALLS: the next four protocol calls, under a heading that asks the reader in. -->
-  <section class="sec" id="calls" aria-labelledby="h-calls">
-    <div class="wrap">
-      <div class="grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 lg:items-start sp-head">
-        <h2 id="h-calls" class="col-span-12 lg:col-span-5 font-serif text-h2 rise">Upcoming <br />public calls</h2>
-        <div class="col-span-12 lg:col-span-7 rise">
-          <p class="font-body text-body">Ethereum has always been built in the open. The calls where its upgrades are debated and decided are public, and anyone can listen in, read the agenda and contribute.</p>
-          <p class="mt-4"><a href="https://forkcast.org/calls/" target="_blank" rel="noopener" class="pq-link body"><span>See call schedule on Forkcast</span></a></p>
-        </div>
-      </div>
-      <ComingUp bare label="Upcoming public calls" />
     </div>
   </section>
 
@@ -199,6 +184,20 @@ const webSiteSchema = {
         </ol>
         <p class="mt-2 fade-in"><a href="/updates/" class="pq-link body"><span>See all updates</span></a></p>
       </div>
+    </div>
+  </section>
+
+  <!-- THE CALLS: the next four protocol calls, under a heading that asks the reader in. -->
+  <section class="sec" id="calls" aria-labelledby="h-calls">
+    <div class="wrap">
+      <div class="grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 lg:items-start sp-head">
+        <h2 id="h-calls" class="col-span-12 lg:col-span-5 font-serif text-h2 rise">Upcoming <br />public calls</h2>
+        <div class="col-span-12 lg:col-span-7 rise">
+          <p class="font-body text-body">Ethereum has always been built in the open. The calls where its upgrades are debated and decided are public, and anyone can listen in, read the agenda and contribute.</p>
+          <p class="mt-4"><a href="https://forkcast.org/calls/" target="_blank" rel="noopener" class="pq-link body"><span>See call schedule on Forkcast</span></a></p>
+        </div>
+      </div>
+      <ComingUp bare label="Upcoming public calls" />
     </div>
   </section>
 
@@ -579,8 +578,6 @@ const webSiteSchema = {
       .hero-w { animation: hero-fade 0.2s ease both; }
       .hero-word { transition: opacity 0.2s ease; }
     }
-    /* The calls are over the hero drawing's stars, which run on down behind them. */
-    #calls { position: relative; z-index: 2; }
     /* Below 1024px the drawing comes first, then the text, then the bar, each as tall as it is.
        The drawing's height is what the text leaves of the first screen, between 200px and 440px. */
     @media (max-width: 1023px) {
