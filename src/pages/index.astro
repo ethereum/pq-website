@@ -607,28 +607,26 @@ const webSiteSchema = {
       .hero-word { transition: opacity 0.2s ease; }
     }
     /* Below 1024px the drawing is not shown: its figure covers the hero and holds only the stars'
-       canvas (see HeroLock). The hero is one screen tall at the least. The bar is upright down the
-       right edge, the whole height, in a column of its own (--bar-w: the bar and the space its
-       items keep from it). Three rows. The headline (sized to its column's width, --hero-fs:
-       "Ethereum will be" all but fills it, 72px at most), then the copy and the buttons: both run
-       across to where the bar's items end. Beside those two rows the bar has no items: it is
-       drawn here (.hero-head::after), in the accent, down to the third row. The third row, the
-       height that is left, is the timeline (see HomeProgress): the rest of the bar, and against
-       it the last event, today, the next two things and the target. The headline and the copy are
-       placed in .hero-head's grid themselves (.hero-copy has no box). */
+       canvas (see HeroLock). The hero is one screen tall at the least. One column, the page's
+       width, and three rows. The headline (sized to the width, --hero-fs: "Ethereum will be" all
+       but fills a phone's, 72px at most), then the copy and the buttons, then, in the height that
+       is left, the timeline (see HomeProgress): the last event, today, the next two things and
+       the target, ranged right. The bar is upright outside all of it, in the page's right margin,
+       the whole height. Beside the first two rows it has no items: it is drawn here
+       (.hero-head::after), in the accent, down to the third row, where the timeline's own begins.
+       The headline and the copy are placed in .hero-head's grid themselves (.hero-copy has no box). */
     @media (max-width: 1023px) {
-      .hero-head { --bar-w: 22px; --hero-fs: min(calc((100vw - 2 * var(--gutter) - var(--bar-w)) * 0.118), 72px); grid-template-columns: minmax(0, 1fr) var(--bar-w); grid-template-rows: auto auto 1fr; align-items: start; justify-content: stretch; gap: 24px 0; padding-bottom: 32px; }
-      .hero-head::after { content: ''; position: relative; z-index: 2; grid-column: 2; grid-row: 1 / 3; justify-self: end; align-self: stretch; width: 8px; margin-bottom: -24px; background: var(--accent); --cells: repeating-linear-gradient(to bottom, #000 0 6px, transparent 6px 8px); -webkit-mask-image: var(--cells); mask-image: var(--cells); animation: hero-in-right 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s backwards; }
+      .hero-head { --hero-fs: min(calc((100vw - 2 * var(--gutter)) * 0.118), 72px); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; justify-content: stretch; gap: 24px 0; padding-bottom: 32px; }
+      .hero-head::after { content: ''; position: relative; z-index: 2; grid-column: 1; grid-row: 1 / 3; justify-self: end; align-self: stretch; width: 8px; margin: 0 -16px -24px 0; pointer-events: none; background: var(--accent); --cells: repeating-linear-gradient(to bottom, #000 0 6px, transparent 6px 8px); -webkit-mask-image: var(--cells); mask-image: var(--cells); animation: hero-in-right 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s backwards; }
       .hero-art { position: absolute; inset: 0; pointer-events: none; }
       .hero-art :global(.hl-box) { display: none; }
       .hero-copy { display: contents; }
       .hero-title { position: relative; z-index: 2; grid-column: 1; grid-row: 1; margin-bottom: 0; font-size: var(--hero-fs); }
       .hero-sub { position: relative; z-index: 2; grid-column: 1; grid-row: 2; }
-      .hero-progress { display: grid; align-self: stretch; grid-column: 1 / -1; grid-row: 3; --hp-min: 0px; }
+      .hero-progress { display: grid; align-self: stretch; grid-column: 1; grid-row: 3; --hp-min: 0px; }
       .hero-lead { font-size: 18px; }
     }
     @media (max-width: 1023px) and (prefers-reduced-motion: reduce) { .hero-head::after { animation: hero-fade 0.2s ease backwards; } }
-    @media (min-width: 640px) and (max-width: 1023px) { .hero-head { --bar-w: 44px; } }
     /* The timeline's footnote, below 1024px: a line of its own under the hero's two columns (the
        timeline, and the text that stays in place beside it), a little larger than under the bar. From 1024px it is under the
        bar, in HomeProgress. */

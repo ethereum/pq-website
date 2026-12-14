@@ -129,29 +129,29 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
     .hp-list > .hp-target { flex: none; padding-bottom: 0; }
     .hp-target::before { top: auto; bottom: 11px; }
   }
-  /* Brief, below 1024px (the homepage's hero): the upright bar, mirrored: down the right edge, its
-     items to its left, across the full width, ranged right. Five rows only: the last event before
+  /* Brief, below 1024px (the homepage's hero): the upright bar, mirrored: its items take the full width,
+     ranged right, and the bar is outside them, on the right, in the page's margin (--out: how far
+     its outer edge is past the items' edge; 8px from them, with a short dashed line between). Five rows only: the last event before
      today (.hp-last), "Today", the next two things after today (.hp-next) and the target, at the
      foot. The other items are not shown. The rows above the target are the same height, so the
      five are evenly spaced, top to top: where they are says nothing about time. "Today"'s bright
      line, and the bar's change of color, are level with the word (--now-y). */
   @media (max-width: 1023px) {
-    .hp-brief { --pad: 44px; --now-y: calc(10px + 0.5lh); display: grid; }
-    .hp-brief .hp-list { padding: 0 var(--pad) 0 0; }
+    .hp-brief { --out: 16px; --now-y: calc(10px + 0.5lh); display: grid; }
+    .hp-brief .hp-list { padding: 0; }
     .hp-brief .hp-item:not(.hp-last, .hp-next, .hp-target) { display: none; }
     .hp-brief .hp-list > li { flex: 1 0 0; text-align: right; }
     .hp-brief .hp-list > .hp-target { flex: none; }
     .hp-brief :is(.hp-item, .hp-link) { justify-items: end; }
-    .hp-brief :is(.hp-item, .hp-now)::after { left: auto; right: calc(-1 * var(--pad)); }
-    .hp-brief .hp-item::before { left: auto; right: -28px; }
-    .hp-brief .hp-now::before { left: auto; right: -48px; top: calc(var(--now-y) - 1px); }
+    .hp-brief :is(.hp-item, .hp-now)::after { left: auto; right: calc(-1 * var(--out)); }
+    .hp-brief .hp-item::before { left: auto; right: -7px; width: 5px; }
+    .hp-brief .hp-now::before { left: auto; right: calc(-1 * var(--out) - 4px); top: calc(var(--now-y) - 1px); }
     .hp-brief .hp-now::after { background: linear-gradient(var(--along), var(--accent) var(--now-y), var(--rest) var(--now-y)); }
   }
   /* Brief, on a phone: the bar closer to the items, and the dates smaller. */
   @media (max-width: 639px) {
-    .hp-brief { --pad: 22px; --now-y: calc(7px + 0.5lh); }
-    .hp-brief .hp-item::before { right: -11px; top: 15px; width: 7px; }
-    .hp-brief .hp-now::before { right: -26px; }
+    .hp-brief { --now-y: calc(7px + 0.5lh); }
+    .hp-brief .hp-item::before { top: 15px; }
     .hp-brief .hp-when { font-size: 14px; }
     .hp-brief .hp-name { font-size: 15px; }
     .hp-brief :is(.hp-item, .hp-now) { padding-block: 7px; }
