@@ -149,11 +149,11 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
     .hp-brief .hp-now::after { background: linear-gradient(var(--along), var(--accent) var(--now-y), var(--rest) var(--now-y)); }
   }
   @media (max-width: 799px) { .hp-brief .hp-item:not(.hp-last, .hp-next, .hp-target) { display: none; } }
-  /* Brief, on a phone: the bar closer to the items, and the dates smaller. */
+  /* Brief, on a phone: the text a little smaller, and less space around each item. */
   @media (max-width: 639px) {
     .hp-brief { --now-y: calc(7px + 0.5lh); }
-    .hp-brief .hp-item::before { top: 15px; }
-    .hp-brief .hp-when { font-size: 14px; }
+    .hp-brief .hp-item::before { top: 16px; }
+    .hp-brief .hp-when { font-size: 16px; }
     .hp-brief .hp-name { font-size: 15px; }
     .hp-brief :is(.hp-item, .hp-now) { padding-block: 7px; }
     .hp-brief .hp-list > .hp-target { padding-bottom: 0; }
