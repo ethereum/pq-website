@@ -1,12 +1,13 @@
 ---
 // The FAQ's groups as a table of contents in a left column, from 1024px (below that, the page's
 // section bar). It sticks under the main nav at the same offset as the site's other sticky columns
-// (.stick), and stops with the FAQ, before the footer. Beside the links runs a thin track; an accent
-// mark on it sits beside the current group, sized to its link, so a wrapped label is covered whole.
+// (.stick), and stops with the FAQ, before the footer. It is a card, like the site's other cards (a
+// --card surface with a 1px border). The current group's link takes the accent color, with a small
+// accent square beside its first line.
 // The current group is the one under a line just below where a group heading lands (no scroll
 // listener, src/lib/onpage). It is the reader's place, not a percentage: answers opening and closing
 // change the page's height, not which group is current. Without JavaScript the links still work;
-// there is no mark and no current group.
+// there is no current group.
 interface Props { sections: { id: string; label: string }[] }
 const { sections } = Astro.props;
 ---
@@ -16,7 +17,6 @@ const { sections } = Astro.props;
     {sections.map((s) => (
       <li><a href={`#${s.id}`} data-toc-link={s.id} class="faq-toc-link font-body text-small no-underline">{s.label}</a></li>
     ))}
-    <li class="faq-toc-mark" aria-hidden="true"></li>
   </ol>
 </nav>
 
@@ -25,23 +25,22 @@ const { sections } = Astro.props;
   @media (min-width: 1024px) {
     .faq-toc {
       display: block; position: sticky; top: calc(var(--head-h) + 32px); align-self: start;
+      background: var(--card); border: 1px solid var(--line); padding: 20px 16px 16px;
       /* Taller than the screen (a short laptop, or zoomed in): the list scrolls on its own. */
       max-height: calc(100vh - var(--head-h) - 64px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
     }
   }
-  .faq-toc-head { margin: 0 0 12px; }
-  .faq-toc-list { position: relative; list-style: none; margin: 0; padding: 0 0 0 2px; }
-  /* The track. */
-  .faq-toc-list::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--line); }
-  .faq-toc-link { display: block; padding: 6px 4px 6px 16px; color: var(--text-secondary); transition: color 150ms ease-out; }
+  .faq-toc-head { margin: 0 0 12px; padding-left: 18px; }
+  .faq-toc-list { list-style: none; margin: 0; padding: 0; }
+  .faq-toc-link { position: relative; display: block; padding: 6px 4px 6px 18px; color: var(--text-secondary); transition: color 150ms ease-out; }
+  /* The square, centred on the link's first line. */
+  .faq-toc-link::before { content: ''; position: absolute; left: 4px; top: calc(6px + 0.5lh - 2.5px); width: 5px; height: 5px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+  .faq-toc-link[aria-current='location']::before { opacity: 1; }
   .faq-toc-link:hover { color: var(--text); }
   .faq-toc-link:focus-visible { color: var(--text); outline: 2px solid var(--text); outline-offset: -2px; }
   .faq-toc-link[aria-current='location'] { color: var(--accent); font-weight: 600; }
-  /* The mark: on the track, beside the current link (top and height set by the script). */
-  .faq-toc-mark { position: absolute; left: 0; top: 0; width: 2px; height: var(--mark-h, 0px); transform: translate(-0.5px, var(--mark-y, 0px)); background: var(--accent); opacity: 0; transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), height 250ms cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
-  .faq-toc[data-current] .faq-toc-mark { opacity: 1; }
   html.surface-instant .faq-toc * { transition: none !important; }
-  @media (prefers-reduced-motion: reduce) { .faq-toc-link, .faq-toc-mark { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .faq-toc-link, .faq-toc-link::before { transition: none; } }
 </style>
 
 <script>
@@ -49,7 +48,6 @@ const { sections } = Astro.props;
   const toc = document.querySelector<HTMLElement>('[data-toc]');
   if (toc) {
     const list = toc.querySelector<HTMLElement>('.faq-toc-list')!;
-    const mark = toc.querySelector<HTMLElement>('.faq-toc-mark')!;
     const links = [...toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
     // A group is its heading and its answers: the element holding both.
     const groups = links.map((a) => document.getElementById(a.dataset.tocLink!)?.closest<HTMLElement>('[data-faq-group]')).filter((g): g is HTMLElement => !!g);
@@ -57,8 +55,6 @@ const { sections } = Astro.props;
 
     const place = () => {
       if (!cur || !toc.offsetParent) return;
-      mark.style.setProperty('--mark-y', `${cur.offsetTop}px`);
-      mark.style.setProperty('--mark-h', `${cur.offsetHeight}px`);
       // A list taller than its column keeps the current link in view (the list only, never the page).
       const y = list.offsetTop + cur.offsetTop, h = cur.offsetHeight;
       if (y < toc.scrollTop || y + h > toc.scrollTop + toc.clientHeight) toc.scrollTop = Math.max(0, y + h / 2 - toc.clientHeight / 2);
@@ -124,7 +120,7 @@ const { sections } = Astro.props;
       if (!pin && groups[0] && groups[0].getBoundingClientRect().top > line()) set(links[0].dataset.tocLink!);
       end();
     });
-    // The mark follows its link when the column changes size (the window, zoom, the web fonts).
+    // The current link stays in view when the column changes size (the window, zoom, the web fonts).
     new ResizeObserver(() => place()).observe(toc);
     document.fonts?.ready.then(place);
   }
