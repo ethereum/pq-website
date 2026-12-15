@@ -115,6 +115,9 @@ would write, not a word-for-word copy.
   between a number and the Chinese unit after it (`3个`, `2027年`).
 - No plural "s" on anything, no English left in a sentence.
 - Tense needs words: "was declined" is 已被拒绝, "is expected" is 预计.
+- attestation is 证明 (ETHGlossary), but where the same text also speaks of proofs (证明), write
+  验证者投票 for attestation so the two stay apart: "aggregate attestations carry a STARK proof" is
+  聚合验证者投票携带 STARK 证明. Sweeping funds out of an account (EIP-7851) is 资金归集, not 扫描.
 
 ## Spanish (es): neutral Latin American
 
