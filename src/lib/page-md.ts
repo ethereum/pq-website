@@ -153,8 +153,8 @@ async function roadmap() {
   const settle = await ordered('settle');
   const forks = await ordered('forks');
   const out = [await head('roadmap', 'The plan'), '', '## The target', '', await targetLines()];
-  out.push('', '## Fork sequence', '', 'Post-quantum milestones on the EF Protocol draft roadmap (https://strawmap.org). The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2); later forks have only rough estimates.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
-  out.push('', '## The path to a post-quantum L1', '', 'The post-quantum line of the EF Protocol strawmap, with the timing in PQAI #2, layer by layer from today\'s devnets to the north star: an Ethereum secured by hash-based cryptography.');
+  out.push('', '## Fork sequence', '', 'Post-quantum milestones on the EF Protocol draft roadmap (https://strawmap.org). The EF favors Hegotá on Mainnet in Q1 2027 (PQAI #2); later forks have only rough estimates.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
+  out.push('', '## The path to a post-quantum L1', '', 'The EF Protocol draft roadmap (strawmap) traces post-quantum work layer by layer, from today\'s devnets to the north star: an Ethereum secured by hash-based cryptography. Hegotá\'s timing is from PQAI #2; later forks have no date set.');
   out.push('', `${PATH_SCENARIO_INTRO}: ${PATH_SCENARIOS.map((sc) => `**${sc.label}** (${sc.note.charAt(0).toLowerCase()}${sc.note.slice(1, -1)})`).join(' or ')}. ${PATH_SCENARIO_STATUS} Steps on one path only are marked "If PQ Gasper" or "If PQ Orbit".`);
   const scenario = (id?: string) => PATH_SCENARIOS.find((sc) => sc.id === id)?.label;
   const title = (id: string) => PATH_NODES.find((n) => n.id === id)!.title;
@@ -163,7 +163,7 @@ async function roadmap() {
     for (const n of PATH_NODES.filter((x) => x.col === c.id)) {
       const until = n.when ? `, ${n.when}` : n.until ? `, to ${PATH_COLUMNS.find((x) => x.id === n.until)!.fork}` : '';
       const layer = n.kind === 'north-star' ? [] : [PATH_ROWS.find((r) => r.id === n.row)!.label + until];
-      const marks = [...layer, ...(n.when ? [] : [PATH_KINDS[n.kind].label]), ...(n.marks ?? []), ...(n.ready ? [`${PATH_READY} ${n.ready}`] : [])].join(', ');
+      const marks = [...layer, ...(n.when ? [] : [PATH_KINDS[n.kind].label]), ...(n.marks ?? []).filter((m) => m !== n.when), ...(n.ready ? [`${PATH_READY} ${n.ready}`] : [])].join(', ');
       const fed = n.from.length ? ` Fed by: ${n.from.map(title).join(', ')}.` : '';
       const only = n.only ? `If ${scenario(n.only)}: ` : '';
       out.push(`- ${only}**${n.long ?? n.title}** (${marks}): ${n.text}${fed}`);

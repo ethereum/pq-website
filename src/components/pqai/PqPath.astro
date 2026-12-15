@@ -47,7 +47,7 @@ const rows = (id: string) => `${ri(id)} / span ${span(id)}`;
 const to = (id: string) => PATH_NODES.filter((n) => n.from.includes(id)).map((n) => n.id);
 const kicker = (id: string) => {
   const n = byId[id], c = col[n.col];
-  if (n.kind === 'north-star') return 'North star · strawmap: Izar';
+  if (n.kind === 'north-star') return 'Strawmap: Izar (I*)';
   if (n.when) return [n.when, row[n.row].label].join(' · ');
   const when = n.until ? `${c.when} to ${[col[n.until].fork, col[n.until].when].filter(Boolean).join(' ')}` : [c.fork, c.when].filter(Boolean).join(' · ');
   return [when, row[n.row].label].join(' · ');
@@ -326,7 +326,7 @@ const h4 = 'pq-label mb-2';
   /* Users and apps: a small tag under a box's text, on each of the two steps that lead to the
      callout: a check, the words, and the step's place in the count, a pixel smaller than the labels, on
      a purple tint. Never wider than its box: in a narrow column its words wrap onto a second line. Its text is the box's own color, so it follows the box when it is selected or dimmed. */
-  .pp-ready { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 3px 7px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 5%, transparent); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: calc(var(--fs-mono-label) - 1px); line-height: 1.35; font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; max-width: 100%; }
+  .pp-ready { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 3px 7px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 5%, transparent); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); line-height: 1.35; font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; max-width: 100%; }
   .pp-ready svg { flex: none; }
   .pp-box.picked .pp-ready { border-color: currentColor; }
   .pp-cell:has(.k-ongoing) { justify-content: stretch; }
