@@ -68,13 +68,17 @@ const faqPage = {
     /* Below 1024px links to a group or an answer land below the nav and the group bar (SectionBar).
        From 1024px, with no bar, they land at the line the table of contents sticks to. */
     :global(html.has-secbar) #faq :global([id]) { scroll-margin-top: 112px; }
-    /* From 1024px: the table of contents in a left column, the answers beside it at their own width. */
+    /* From 1024px: the table of contents in a left column, the answers beside it. With the space the
+       column frees, answers widen to the site's reading measure (68ch, as .measure), the column again
+       40px wider than their lines. */
     @media (min-width: 1024px) {
       #faq :global([id]), :global(html.has-secbar) #faq :global([id]) { scroll-margin-top: calc(var(--head-h) + 32px); }
-      .faq-layout { display: grid; grid-template-columns: 200px minmax(0, calc(52ch + 40px)); column-gap: 48px; align-items: start; }
+      .faq-layout { display: grid; grid-template-columns: 200px minmax(0, calc(68ch + 40px)); column-gap: 48px; align-items: start; }
+      .faq-layout .faq-grid { grid-template-columns: minmax(0, 1fr); }
+      #faq :global(.faq-prose), #faq :global(.faq-prose p) { max-width: 68ch; }
     }
     @media (min-width: 1280px) {
-      .faq-layout { grid-template-columns: 232px minmax(0, calc(52ch + 40px)); column-gap: 64px; }
+      .faq-layout { grid-template-columns: 232px minmax(0, calc(68ch + 40px)); column-gap: 64px; }
     }
   </style>
 
