@@ -47,6 +47,7 @@ conventions you can't see from the code.
 ```bash
 npm run check                           # astro check
 npm run build && npm run lint:copy      # build, then the copy lint
+npm run test:faq                        # the built FAQ, as a crawler gets it
 npm run test:edge                       # tests for netlify/lib
 ```
 
