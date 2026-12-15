@@ -21,7 +21,7 @@
     "label": "1 Oct",
     "claim": "decision",
     "title": "No new BLS withdrawal credentials",
-    "text": "The dated tracker records Ethereum Improvement Proposal (EIP) 8365, which stops new Boneh–Lynn–Shacham (BLS) withdrawal credentials, as considered for Hegotá. The meta-EIP still shows it as proposed.",
+    "text": "The dated tracker records Ethereum Improvement Proposal (EIP) 8365, which stops new Boneh–Lynn–Shacham (BLS) withdrawal credentials, as considered for Hegotá. At the time, the meta-EIP still showed it as proposed.",
     "refs": [
       "eip8365",
       "metafork"
@@ -115,6 +115,28 @@
     "text": "Ethlabs argues that Ethereum can become post-quantum and (plausibly) post-AI in 2027, and that anything not on the critical path to pqai should be reconsidered, Hegotá included. It withdraws its Quick Slots proposal from Hegotá to free up engineering time.",
     "refs": [
       "pqai27"
+    ]
+  },
+  {
+    "id": "rec-25",
+    "category": "research",
+    "order": 22,
+    "date": "2026-12-11",
+    "label": "11 Dec 2026",
+    "claim": "session",
+    "title": "Two consensus devnets and a registration checkpoint",
+    "text": "The post-quantum consensus breakout aims to test PQ Gasper and PQ Orbit on separate devnets the week of 14 December. It sets a 15 December decision target for whether to add stake consolidation fields to the registration contract or use a separate withdrawal sweep threshold.",
+    "refs": [
+      "pqcl9",
+      "eip8483",
+      "pq-orbit"
+    ],
+    "calls": [
+      {
+        "label": "PQ-CL #9",
+        "forkcast": "https://forkcast.org/calls/pqcl/009/",
+        "agenda": "https://github.com/ethereum/pm/issues/2339"
+      }
     ]
   },
   {
@@ -338,18 +360,117 @@
     "date": "2026-12-10",
     "label": "10 Dec 2026",
     "claim": "decision",
-    "title": "FOCIL leaves Hegotá; key registration is scheduled",
-    "text": "All Core Devs Consensus (ACDC) call #193 declines fork-choice enforced inclusion lists (FOCIL) for Hegotá, and schedules validator post-quantum key registration (EIP-8483) and EIP-8365, which stops new BLS withdrawal credentials.",
+    "title": "Hegotá drops FOCIL and schedules key registration",
+    "text": "All Core Devs Consensus (ACDC) #193 declines fork-choice enforced inclusion lists (FOCIL) for Hegotá and schedules post-quantum key registration (EIP-8483) and a stop to new validators with BLS withdrawal credentials (EIP-8365). The call agrees in principle to limit attester slashings alongside Glamsterdam, with a cap still to be set.",
     "refs": [
       "eip7805",
       "eip8483",
       "eip8365"
+    ],
+    "calls": [
+      {
+        "label": "ACDC #193",
+        "forkcast": "https://forkcast.org/calls/acdc/193/",
+        "agenda": "https://github.com/ethereum/pm/issues/2322"
+      }
+    ]
+  },
+  {
+    "id": "rec-24",
+    "category": "research",
+    "order": 23,
+    "date": "2026-12-11",
+    "label": "11 Dec 2026",
+    "claim": "proposal",
+    "title": "Frames adopts the published leanSPHINCS set",
+    "text": "The Frames draft and the joint Hegotá devnet execution test release use 5,646-byte leanSPHINCS signatures and remove the native P-256 protocol verifier. The leanSPHINCS scheme is under audit.",
+    "refs": [
+      "eip8141",
+      "leanvm"
+    ]
+  },
+  {
+    "id": "rec-26",
+    "category": "research",
+    "order": 24,
+    "date": "2026-12-12",
+    "label": "12 Dec 2026",
+    "claim": "prototype",
+    "title": "pq-devnet-4 launches",
+    "text": "The consensus devnet replaces pq-devnet-3 on the same hosts with the same 65,536 validators. It adds announce and pull to Woof so peers can request aggregation proofs.",
+    "refs": [
+      "pq-devnet-4"
+    ]
+  },
+  {
+    "id": "rec-27",
+    "category": "research",
+    "order": 25,
+    "date": "2026-12-12",
+    "label": "12 Dec 2026",
+    "claim": "proposal",
+    "title": "Key registration draft flags a block limit risk",
+    "text": "Ethereum Improvement Proposal (EIP) 8483 notes that clearing a backlog of queued registrations can approach the EIP-7928 block access list limit, which builders and clients need to allow for. The registration interface is still open.",
+    "refs": [
+      "eip8483"
+    ]
+  },
+  {
+    "id": "rec-28",
+    "category": "research",
+    "order": 26,
+    "date": "2026-12-12",
+    "label": "12 Dec 2026",
+    "claim": "proposal",
+    "title": "PQ Orbit draft adds attester slashing limits",
+    "text": "The open PQ Orbit draft proposes limits on attester slashings and their signatures in each block. It keeps the proposed 6,144 core seats and 2,048 sampled seats. The consensus choice remains open.",
+    "refs": [
+      "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-29",
+    "category": "research",
+    "order": 27,
+    "date": "2026-12-12",
+    "label": "12 Dec 2026",
+    "claim": "proposal",
+    "title": "PQ Orbit revises its fork transition",
+    "text": "The open draft for Ethereum Improvement Proposal (EIP) 8558 drops validator registrations that have yet to finalize at the upgrade and updates how fork choice weighs votes around the upgrade. The consensus choice and fork placement are open.",
+    "refs": [
+      "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-30",
+    "category": "research",
+    "order": 28,
+    "date": "2026-12-13",
+    "label": "13 Dec 2026",
+    "claim": "proposal",
+    "title": "Key registration draft revises fees and proofs",
+    "text": "Ethereum Improvement Proposal (EIP) 8483 proposes a fixed fee of 0.0005 ETH per request and lets the registrant prove key ownership using any one-time leaf of the leanXMSS key. The fee is provisional. The registration interface is due for discussion on 15 December.",
+    "refs": [
+      "eip8483"
+    ]
+  },
+  {
+    "id": "rec-31",
+    "category": "research",
+    "order": 29,
+    "date": "2026-12-13",
+    "label": "13 Dec 2026",
+    "claim": "prototype",
+    "title": "leanVM updates its proof protocol",
+    "text": "The leanVM main branch moves to a 192-bit field and targets 128-bit classical soundness. Formal proofs for this revision are in progress. There is no new bindings release.",
+    "refs": [
+      "leanvm"
     ]
   },
   {
     "id": "rec-22",
     "category": "ecosystem",
-    "order": 22,
+    "order": 34,
     "date": "2026-12-17",
     "label": "17 Dec 2026",
     "claim": "checkpoint",
@@ -359,6 +480,77 @@
     "refs": [
       "acde250"
     ],
-    "start": "2026-12-17T14:00:00Z"
+    "start": "2026-12-17T14:00:00Z",
+    "calls": [
+      {
+        "label": "ACDE #251",
+        "forkcast": "https://forkcast.org/calls/acde/",
+        "agenda": "https://github.com/ethereum/pm/issues/2336"
+      }
+    ]
+  },
+  {
+    "id": "rec-32",
+    "category": "announcements",
+    "order": 30,
+    "date": "2026-12-13",
+    "label": "13 Dec 2026",
+    "claim": "position",
+    "title": "Ethlabs reports on account migration and PQ Orbit",
+    "text": "Ethlabs describes work with wallet and account providers on a hash-based signature verifier for smart accounts and a portable account design. It repeats its case for PQ Orbit as a path to post-quantum consensus in Q1 2027. The update also points to an Ethereum Institutional livestream on 16 December.",
+    "refs": [
+      "ethlabs-week-25",
+      "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-33",
+    "category": "ecosystem",
+    "order": 33,
+    "date": "2026-12-14",
+    "label": "14 Dec 2026",
+    "claim": "prototype",
+    "title": "The first joint Hegotá devnet launches",
+    "text": "All Core Devs Testing (ACDT) confirms the launch of hegota-devnet-0. The network tests Frame transactions, account migration and post-quantum key registration across the execution and consensus layers. Teams target 18 December for a follow-up devnet, subject to specifications and client releases.",
+    "refs": [
+      "eip8141",
+      "eip8483"
+    ],
+    "calls": [
+      {
+        "label": "ACDT #107",
+        "forkcast": "https://forkcast.org/calls/acdt/107/",
+        "agenda": "https://github.com/ethereum/pm/issues/2342"
+      }
+    ]
+  },
+  {
+    "id": "rec-34",
+    "category": "research",
+    "order": 32,
+    "date": "2026-12-14",
+    "label": "14 Dec 2026",
+    "claim": "proposal",
+    "title": "The key registration draft adds validator fields",
+    "text": "The new EIP-8483 draft allows validators with 0x01 or 0x02 withdrawal credentials to register. It also adds a consolidation target and a custom sweep threshold for a later fork to use. The joint Hegotá devnet runs the earlier contract.",
+    "refs": [
+      "eip8483",
+      "acdt107"
+    ]
+  },
+  {
+    "id": "rec-35",
+    "category": "research",
+    "order": 31,
+    "date": "2026-12-14",
+    "label": "14 Dec 2026",
+    "claim": "prototype",
+    "title": "Signature schemes publish larger parameters",
+    "text": "The leanSPHINCS and leanXMSS repositories publish revisions with 40-byte public keys. The new signatures are 6,772 and 2,260 bytes, respectively. The Frame transaction draft and the first joint Hegotá devnet use the earlier parameters.",
+    "refs": [
+      "acdt107",
+      "eip8141",
+      "eip8483"
+    ]
   }
 ]
