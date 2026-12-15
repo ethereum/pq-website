@@ -14,6 +14,8 @@
 // a cutover, still in research, has a faint outline and a regular title; offchain work is a grey fill
 // with no outline. The north star alone is larger, in the heading face. No accent in the
 // drawing: only the panel's links have it. A legend sits over the drawing.
+// The column heads are a strip of their own over the drawing that stays under the nav while the
+// drawing scrolls past; the north star's head carries its box's title, by consensus path.
 // The drawing keeps its shape at every width and is panned sideways (by touch, by trackpad, or by
 // dragging with a mouse) where it is wider than its space: on a phone, and under the open panel.
 // /plan/#path-<id> selects a box on load.
@@ -45,14 +47,20 @@ PATH_ROWS.reduce((at, r) => { rowAt[r.id] = at; return at + span(r.id); }, 2);
 const ri = (id: string) => rowAt[id];
 const rows = (id: string) => `${ri(id)} / span ${span(id)}`;
 const to = (id: string) => PATH_NODES.filter((n) => n.from.includes(id)).map((n) => n.id);
+// A column's timing for a box in it: the column's own, or the one for the box's consensus path.
+const whenOf = (c: (typeof PATH_COLUMNS)[number], only?: string) => c.when ?? (only ? c.whenBy?.[only as 'gasper' | 'orbit'] : undefined);
 const kicker = (id: string) => {
   const n = byId[id], c = col[n.col];
   if (n.kind === 'north-star') return 'Strawmap: Izar (I*)';
   if (n.when) return [n.when, row[n.row].label].join(' · ');
-  const when = n.until ? `${c.when} to ${[col[n.until].fork, col[n.until].when].filter(Boolean).join(' ')}` : [c.fork, c.when].filter(Boolean).join(' · ');
+  const when = n.until ? `${c.when} to ${[col[n.until].fork, col[n.until].when].filter(Boolean).join(' ')}` : [c.fork, whenOf(c, n.only)].filter(Boolean).join(' · ');
   return [when, row[n.row].label].join(' · ');
 };
 const graph = Object.fromEntries(PATH_NODES.map((n) => [n.id, n.from]));
+// The lines that pass the north star: from a box in a column before its column to one in a column after
+// it. They are drawn dashed.
+const star = ci('out');
+const past = PATH_NODES.flatMap((n) => (ci(n.col) > star ? n.from.filter((f) => ci(byId[f].col) < star).map((f) => `${f}>${n.id}`) : []));
 // The boxes grouped into cells: one cell to each place in the grid, its boxes stacked.
 const cells: { key: string; lane: boolean; style: string; ids: string[] }[] = [];
 for (const n of PATH_NODES) {
@@ -76,23 +84,30 @@ const placed = (id: string) => {
   const n = byId[id], c = col[n.col];
   if (n.when) return n.when;
   if (n.until) return `${c.fork} to ${col[n.until].fork}`;
-  return [c.fork, c.when].filter(Boolean).join(' · ');
+  return [c.fork, whenOf(c, n.only)].filter(Boolean).join(' · ');
 };
 // The same, where it differs by consensus path: a track that runs to a column shown on one path only
 // ends, on the other paths, at the last column they show.
 const placedBy = (id: string): { only?: string; text: string }[] => {
   const n = byId[id], end = n.until && !n.when ? col[n.until] : undefined;
+  // A box on both paths, in a column whose timing differs by path: one line to each path.
+  const by = !n.when && !n.until && !n.only ? col[n.col].whenBy : undefined;
+  if (by) return PATH_SCENARIOS.map((sc) => ({ only: sc.id, text: `${col[n.col].fork} · ${by[sc.id]}` }));
   if (!end?.only) return [{ text: placed(id) }];
   const before = PATH_COLUMNS.slice(0, PATH_COLUMNS.indexOf(end)).filter((c) => !c.only).pop()!;
   return PATH_SCENARIOS.map((sc) => ({ only: sc.id, text: `${col[n.col].fork} to ${(sc.id === end.only ? end : before).fork}` }));
 };
 /** The paths on which a box leads nowhere, because every box it leads to belongs to another path. */
 const deadEnds = (down: string[]) => (down.length ? PATH_SCENARIOS.filter((sc) => down.every((d) => byId[d].only && byId[d].only !== sc.id)).map((sc) => sc.id) : []);
+// What a column's head says under its fork: its tag, or for the north star's column the title of the
+// north star's box, which differs by consensus path.
+const tags = (c: (typeof PATH_COLUMNS)[number]): { only?: string; text: string }[] =>
+  c.tag ? [{ text: c.tag }] : PATH_NODES.filter((n) => n.col === c.id && n.kind === 'north-star').map((n) => ({ only: n.only, text: n.title }));
 const LEGEND: PathKind[] = ['devnet', 'scoped', 'opt-in', 'cutover', 'unpinned', 'research'];
 const h4 = 'pq-label mb-2';
 ---
 
-<div class="pq-path" data-path={JSON.stringify(graph)} data-consensus={PATH_SCENARIOS[0].id}>
+<div class="pq-path" data-path={JSON.stringify(graph)} data-past={JSON.stringify(past)} data-consensus={PATH_SCENARIOS[0].id}>
   <div class="pp-switch">
     <h3 class="font-serif text-h3" id="ppSwitchLabel">{PATH_SCENARIO_INTRO}</h3>
     <p class="pp-switch-note font-body text-small text-text-secondary">{PATH_SCENARIO_STATUS}</p>
@@ -108,16 +123,19 @@ const h4 = 'pq-label mb-2';
   <ul class="pp-legend list-none" aria-label="Kinds of step">
     {LEGEND.map((k) => <li><span class:list={['pp-swatch', `k-${k}`]} aria-hidden="true"></span>{PATH_KINDS[k].legend}</li>)}
   </ul>
+  <div class="pp-draw">
+  <div class="pp-heads-bar"><div class="pp-heads-pan"><div class="pp-room"><div class="pp-heads">
+    {PATH_COLUMNS.map((c) => (
+      <p class:list={['pp-head pq-label', c.id === 'out' && 'is-star']} data-only={c.only} style={`grid-column: ${ci(c.id)}; grid-row: 1;`}>
+        <span class="pp-when"><b>{c.fork}</b>{c.when && <span class="pp-date">{c.when}</span>}{!c.when && c.whenBy && PATH_SCENARIOS.map((sc) => <span class="pp-date" data-only={sc.id}>{c.whenBy![sc.id]}</span>)}</span>{tags(c).map((t) => <span class="pp-tag" data-only={t.only}>{t.text}</span>)}
+      </p>
+    ))}
+  </div></div></div></div>
   <div class="pp-pan"><div class="pp-room"><div class="pp-graph">
     <div class="pp-star-band" style={`grid-column: ${ci('out')}; grid-row: 2 / ${ri('users') + 1};`} aria-hidden="true"></div>
     <div class="pp-ready-band" style={`grid-column: ${ci('h')} / ${ci('out')}; grid-row: ${ri('el') + 1} / ${ri('users') + 1};`} aria-hidden="true"></div>
     <div class="pp-under" style={`grid-column: ${ci('h')}; grid-row: ${ri('el') + 1};`} aria-hidden="true"></div>
     <svg class="pp-edges" aria-hidden="true"></svg>
-    {PATH_COLUMNS.map((c) => (
-      <p class:list={['pp-head pq-label', c.id === 'out' && 'is-star']} data-only={c.only} style={`grid-column: ${ci(c.id)}; grid-row: 1;`}>
-        <span class="pp-when"><b>{c.fork}</b>{c.when && <span class="pp-date">{c.when}</span>}</span>{c.tag && <span class="pp-tag">{c.tag}</span>}
-      </p>
-    ))}
     {PATH_ROWS.map((r) => (
       <>
         <span class="pp-rowline" style={`grid-row: ${rows(r.id)};`} aria-hidden="true"></span>
@@ -137,7 +155,6 @@ const h4 = 'pq-label mb-2';
                 {n.sub && <span class="pp-sub">{n.sub}</span>}
                 {n.ready && (
                   <span class="pp-ready">
-                    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.5 4.75 9.25 10 3.5" /></svg>
                     <span>{PATH_READY} {n.ready}</span>
                   </span>
                 )}
@@ -148,6 +165,7 @@ const h4 = 'pq-label mb-2';
       </ul>
     ))}
   </div></div></div>
+  </div>
 
   <div class="pp-notes">
     <p class="font-body text-small text-text-secondary measure">{PATH_CONTEXT}</p>
@@ -229,25 +247,38 @@ const h4 = 'pq-label mb-2';
      sideways. More of the drawing to a side: that edge fades out over 64px. */
   .pp-pan { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter); --fl: 0px; --fr: 0px; }
   .pp-pan::-webkit-scrollbar { display: none; }
-  .pp-pan.more-left { --fl: 64px; }
-  .pp-pan.more-right { --fr: 64px; }
-  .pp-pan:is(.more-left, .more-right) { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
+  /* No fade at the left: the row names are pinned there, and the fade would dim them. */
+  :is(.pp-pan, .pp-heads-pan).more-right { --fr: 64px; }
+  :is(.pp-pan, .pp-heads-pan):is(.more-left, .more-right) { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
   .pp-pan.can-pan { cursor: grab; }
   .pp-pan.is-panning { cursor: grabbing; user-select: none; }
 
-  /* The grid: the row labels, then a column to each fork, all one width. A row to each layer, each
-     on a faint rule; a cell holds its boxes stacked, centred in its row. */
+  /* The grid: a column to each fork, all one width, the first starting at the drawing's left edge (the
+     grid's own first column is empty and has no width, and the drawing is pulled back over its gap).
+     A row to each layer, each on a faint rule, its name over its boxes; a cell holds its boxes stacked,
+     centred in its row. */
   /* With the panel open on the right, the pan area gains as much room at its end as the panel covers
      (--room, set by the script), so the last column can be panned clear of it. */
   .pp-room { box-sizing: border-box; width: calc(100% + var(--room, 0px)); min-width: calc(1180px + var(--room, 0px)); padding-right: var(--room, 0px); }
-  .pp-graph { position: relative; display: grid; grid-template-columns: 80px repeat(5, minmax(0, 1fr)); column-gap: 40px; min-width: 1180px; }
+  :is(.pp-graph, .pp-heads) { position: relative; display: grid; grid-template-columns: 0 repeat(5, minmax(0, 1fr)); column-gap: 40px; margin-left: -40px; min-width: 1220px; }
   /* PQ Gasper has no step in J*, so that column is not shown and the other four share the width. */
-  .pq-path[data-consensus='gasper'] .pp-graph { grid-template-columns: 80px repeat(4, minmax(0, 1fr)); }
+  .pq-path[data-consensus='gasper'] :is(.pp-graph, .pp-heads) { grid-template-columns: 0 repeat(4, minmax(0, 1fr)); }
   .pp-edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
   /* The lines: a touch brighter than --line, so they hold against the dots behind; lit, --text. */
   .pp-edges :global(path) { fill: none; stroke: color-mix(in srgb, var(--text) 26%, var(--bg)); stroke-width: 1; transition: stroke 0.2s, stroke-width 0.2s; }
+  /* A line that passes the north star, from a step before it to one after it: dashed. */
+  .pp-edges :global(path.past) { stroke-dasharray: 5 5; }
   .pp-edges :global(path.on) { stroke: var(--text); stroke-width: 1.5; }
   .pp-edges :global(path.hot:not(.on)) { stroke: color-mix(in srgb, var(--text) 62%, var(--bg)); stroke-width: 1.25; }
+  /* The column heads: a strip of their own over the drawing, on the same grid, that stays under the
+     nav (and, below 1024px, under the page's section bar, 46px) while the drawing scrolls past, to the
+     drawing's foot. Its fill runs the full width of the screen, as the nav's does (a spread shadow, cut
+     off above and below), so nothing behind shows either side of it. It pans sideways with the drawing
+     (the script keeps the two in step). */
+  .pp-heads-bar { position: sticky; top: var(--head-h); z-index: 5; margin-top: -12px; padding-top: 12px; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
+  .pp-heads-pan { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); --fl: 0px; --fr: 0px; }
+  .pp-heads-pan::-webkit-scrollbar { display: none; }
+  @media (max-width: 1023px) { :global(html.has-secbar) .pp-heads-bar { top: calc(var(--head-h) + 46px); } }
   /* A column's head: the fork and its date in the mono of labels, a grey rule between them; under
      them, in the body face and a little larger, what the fork carries. Every head is as tall as the
      tallest, so their rules line up. */
@@ -273,10 +304,11 @@ const h4 = 'pq-label mb-2';
   /* Not over the first row: the heads' own rule is there. */
   .pp-rowline { grid-column: 1 / -1; border-top: 1px dashed var(--line); pointer-events: none; }
   .pp-rowline:first-of-type { border-top: 0; }
-  /* A row's name: the body face, not the mono of the labels and dates. It is wider than its column
-     and runs into the gap, so the names sit close to the first fork's column. */
-  .pp-row { grid-column: 1; width: 104px; margin: 0; padding-top: 28px; font-family: 'Figtree', system-ui, sans-serif; font-size: 17px; line-height: 1.25; font-weight: 600; color: var(--text); align-self: start; }
-  .pp-cell { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 12px; margin: 0; padding: 28px 0; }
+  /* A row's name: the body face, not the mono of the labels and dates. It sits over its row, at the
+     left, with room under it before the row's first boxes, and stays at the left while the drawing is
+     panned. */
+  .pp-row { grid-column: 2 / -1; position: sticky; left: 0; z-index: 3; width: max-content; justify-self: start; margin: 0; padding-top: 20px; font-family: 'Figtree', system-ui, sans-serif; font-size: 17px; line-height: 1.25; font-weight: 600; color: var(--text); align-self: start; }
+  .pp-cell { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 12px; margin: 0; padding: 64px 0 24px; }
   .pp-cell li { display: grid; }
   /* The second line of a layer: no room above it, it sits under the boxes of the forks it spans. */
   .pp-graph .pp-cell.pp-lane { padding-top: 0; }
@@ -324,12 +356,15 @@ const h4 = 'pq-label mb-2';
   .pp-box:is(.k-north-star, .k-milestone):not(.picked) :is(.pp-meta, .pp-meta span, .pp-sub) { color: var(--feature-text-secondary); }
   .pp-box:is(.k-north-star, .k-milestone) .pp-title { font-size: var(--fs-h3, 1.5rem); line-height: 1.15; font-weight: 900; letter-spacing: -0.025em; }
   /* Users and apps: a small tag under a box's text, on each of the two steps that lead to the
-     callout: a check, the words, and the step's place in the count, a pixel smaller than the labels, on
+     callout: the words and the step's place in the count, a pixel smaller than the labels, on
      a purple tint. Never wider than its box: in a narrow column its words wrap onto a second line. Its text is the box's own color, so it follows the box when it is selected or dimmed. */
   .pp-ready { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 3px 7px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 5%, transparent); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); line-height: 1.35; font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; max-width: 100%; }
-  .pp-ready svg { flex: none; }
   .pp-box.picked .pp-ready { border-color: currentColor; }
   .pp-cell:has(.k-ongoing) { justify-content: stretch; }
+  /* On PQ Orbit the north star sits at the top of its cell, in the consensus row, level with that row's
+     other boxes, clear of data, which comes after it on that path. On PQ Gasper it is centred across
+     the layers it spans. */
+  .pq-path[data-consensus='orbit'] .pp-cell:has(.k-north-star) { justify-content: flex-start; }
   .pp-box.k-ongoing { grid-template-columns: auto 1fr; column-gap: 16px; align-items: baseline; }
   .pp-box.k-ongoing .pp-meta { grid-column: 1; grid-row: 1 / 3; }
   .pp-box.k-ongoing .pp-sub { margin-top: 0; }
@@ -337,22 +372,16 @@ const h4 = 'pq-label mb-2';
   .pp-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 28px; padding: 0; font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; color: var(--text-secondary); }
   .pp-legend li { display: flex; align-items: center; gap: 8px; }
   /* Below 768px. The legend is one line, panned sideways, its right end fading out. The drawing
-     starts at the screen's left edge with the first fork's column: the row names have no column of
-     their own and sit over their rows instead, staying at the left while the drawing is panned,
-     with room under each before the row's first boxes. */
+     is narrower. */
   @media (max-width: 767px) {
     .pp-legend { flex-wrap: nowrap; gap: 20px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
     .pp-legend::-webkit-scrollbar { display: none; }
     .pp-legend li { flex: none; white-space: nowrap; }
     .pp-legend li:last-child { padding-right: 40px; }
-    .pp-graph { grid-template-columns: 0 repeat(5, minmax(0, 1fr)); margin-left: -40px; min-width: 1140px; }
+    :is(.pp-graph, .pp-heads) { min-width: 1140px; }
     .pp-room { min-width: calc(1100px + var(--room, 0px)); }
-    .pq-path[data-consensus='gasper'] .pp-graph { grid-template-columns: 0 repeat(4, minmax(0, 1fr)); min-width: 920px; }
+    .pq-path[data-consensus='gasper'] :is(.pp-graph, .pp-heads) { min-width: 920px; }
     .pq-path[data-consensus='gasper'] .pp-room { min-width: calc(880px + var(--room, 0px)); }
-    .pp-row { grid-column: 2 / -1; position: sticky; left: 0; z-index: 3; width: max-content; justify-self: start; padding-top: 20px; }
-    .pp-cell { padding-top: 64px; padding-bottom: 24px; }
-    /* No fade at the left: the row names are pinned there, and the fade would dim them. */
-    .pp-pan.more-left { --fl: 0px; }
   }
   .pp-swatch { width: 18px; height: 12px; border: 1px solid var(--text); background: var(--bg); }
   .pp-swatch.k-devnet { border-color: var(--accent); }
@@ -407,9 +436,11 @@ const h4 = 'pq-label mb-2';
   const root = document.querySelector<HTMLElement>('.pq-path');
   if (root) {
     const graph: Record<string, string[]> = JSON.parse(root.dataset.path || '{}');
+    const past = new Set<string>(JSON.parse(root.dataset.past || '[]'));
     const box = root.querySelector<HTMLElement>('.pp-graph')!;
     const svg = root.querySelector<SVGSVGElement>('.pp-edges')!;
     const pan = root.querySelector<HTMLElement>('.pp-pan')!;
+    const heads = root.querySelector<HTMLElement>('.pp-heads-pan')!;
     const panel = root.querySelector<HTMLElement>('#pathPanel')!;
     const boxes = [...root.querySelectorAll<HTMLButtonElement>('.pp-box')];
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -453,7 +484,7 @@ const h4 = 'pq-label mb-2';
           const x2 = b.left - g.left;
           const y2 = Math.min(Math.max(y1, b.top - g.top + 18), b.bottom - g.top - 18);
           const dx = (x2 - x1) / 2;
-          p += `<path data-e="${f}>${id}" d="M${x1} ${y1} C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}"/>`;
+          p += `<path data-e="${f}>${id}"${past.has(`${f}>${id}`) ? ' class="past"' : ''} d="M${x1} ${y1} C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}"/>`;
         }
       }
       svg.innerHTML = p;
@@ -482,7 +513,7 @@ const h4 = 'pq-label mb-2';
     function room() {
       const edge = document.documentElement.clientWidth - panel.offsetWidth;
       const covered = picked && side.matches ? Math.max(0, pan.getBoundingClientRect().right - edge) : 0;
-      pan.style.setProperty('--room', `${covered}px`);
+      root!.style.setProperty('--room', `${covered}px`);
       more();
     }
     function clear() {
@@ -552,10 +583,15 @@ const h4 = 'pq-label mb-2';
     // that ends one is dropped).
     function more() {
       pan.classList.toggle('can-pan', pan.scrollWidth > pan.clientWidth + 1);
-      pan.classList.toggle('more-left', pan.scrollLeft > 1);
-      pan.classList.toggle('more-right', pan.scrollLeft + pan.clientWidth < pan.scrollWidth - 1);
+      for (const el of [pan, heads]) {
+        el.classList.toggle('more-left', pan.scrollLeft > 1);
+        el.classList.toggle('more-right', pan.scrollLeft + pan.clientWidth < pan.scrollWidth - 1);
+      }
     }
-    pan.addEventListener('scroll', more, { passive: true });
+    // The column heads pan with the drawing, and the drawing with them.
+    const follow = (a: HTMLElement, b: HTMLElement) => { if (Math.abs(b.scrollLeft - a.scrollLeft) > 1) b.scrollLeft = a.scrollLeft; };
+    pan.addEventListener('scroll', () => { follow(pan, heads); more(); }, { passive: true });
+    heads.addEventListener('scroll', () => follow(heads, pan), { passive: true });
     let drag: { x: number; left: number; moved: boolean } | null = null;
     let dropClick = false;
     pan.addEventListener('pointerdown', (e) => {
