@@ -17,7 +17,17 @@ const fail = (m) => fails.push(m);
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const decode = (s) => s.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (m, e) =>
   e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e.toLowerCase()] ?? m);
-const text = (html) => decode(html.replace(/<[^>]*>/g, ''));
+// The text a reader sees: the characters outside tags, then entities decoded. Only compared, never
+// written into a page, so it is not a sanitizer.
+const text = (html) => {
+  let out = '', inTag = false;
+  for (const c of html) {
+    if (c === '<') inTag = true;
+    else if (c === '>' && inTag) inTag = false;
+    else if (!inTag) out += c;
+  }
+  return decode(out);
+};
 // Whitespace only: no other difference is hidden.
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 // Markdown links ([text](url)) read as their text, as the page's links do.
