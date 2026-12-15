@@ -138,7 +138,7 @@ const h4 = 'pq-label mb-2';
                 {n.ready && (
                   <span class="pp-ready">
                     <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.5 4.75 9.25 10 3.5" /></svg>
-                    <span>{PATH_READY} <span class="pp-ready-n">{n.ready}</span></span>
+                    <span>{PATH_READY} {n.ready}</span>
                   </span>
                 )}
               </button>
@@ -260,16 +260,16 @@ const h4 = 'pq-label mb-2';
   /* The north star's column: a faint dark purple band behind it from under its head's rule to the
      foot of wallets and users (not behind offchain work or verification), reaching 16px into the gap either side, and its head in purple. Not positioned, so the rules, the lines
      and the boxes all draw over it. */
-  .pp-star-band { margin-inline: -16px; background: color-mix(in srgb, var(--purple-950) 22%, transparent); pointer-events: none; }
+  .pp-star-band { margin-inline: -16px; background: color-mix(in srgb, var(--feature) 50%, transparent); pointer-events: none; }
   /* The same band behind the callout, from Izar's column on: from execution's second line, under the
      boxes of its first, to the foot of wallets and users. It starts 16px into the gap before Izar and
      ends where the north star's band begins, so the two join as one fill. That second line is as tall
      as the room the callout's upper half needs (.pp-under). */
   .pp-under { height: 88px; pointer-events: none; }
-  .pp-ready-band { margin: 0 -24px 0 -16px; background: color-mix(in srgb, var(--purple-950) 22%, transparent); pointer-events: none; }
-  .pp-head.is-star { border-bottom-color: var(--purple-700); }
-  .pp-head.is-star :is(b, .pp-date) { color: var(--purple-300); }
-  .pp-head.is-star .pp-date { border-left-color: var(--purple-700); }
+  .pp-ready-band { margin: 0 -24px 0 -16px; background: color-mix(in srgb, var(--feature) 50%, transparent); pointer-events: none; }
+  .pp-head.is-star { border-bottom-color: var(--accent); }
+  .pp-head.is-star :is(b, .pp-date) { color: var(--accent); }
+  .pp-head.is-star .pp-date { border-left-color: var(--accent); }
   /* Not over the first row: the heads' own rule is there. */
   .pp-rowline { grid-column: 1 / -1; border-top: 1px dashed var(--line); pointer-events: none; }
   .pp-rowline:first-of-type { border-top: 0; }
@@ -291,7 +291,7 @@ const h4 = 'pq-label mb-2';
   .pp-box { position: relative; z-index: 1; width: 100%; display: grid; gap: 6px; align-content: start; text-align: left; padding: 12px 14px 14px; border: 1px solid var(--text); background: var(--box, var(--bg)); color: var(--text); cursor: pointer; transition: border-color 0.2s, color 0.2s, background-color 150ms ease-out, transform 150ms ease-out; }
   @media (hover: hover) and (pointer: fine) {
     .pp-box:hover { z-index: 2; transform: scale(1.03); }
-    .pp-box:not(.picked):hover { --box: color-mix(in srgb, var(--text) 6%, var(--card)); }
+    .pp-box:not(.picked):hover { --box: color-mix(in srgb, var(--hover-tint, var(--text)) var(--hover-amt, 6%), var(--card)); }
   }
   .pp-box:active { transform: scale(0.97); }
   @media (prefers-reduced-motion: reduce) { .pp-box { transition: none; } .pp-box:is(:hover, :active) { transform: none; } }
@@ -319,16 +319,16 @@ const h4 = 'pq-label mb-2';
   .pp-box:is(.k-research, .k-ongoing), .pp-graph.focus .pp-box:is(.k-research, .k-ongoing):not(.near, .picked) { border-color: transparent; }
   :is(.k-cutover, .k-unpinned, .k-research, .k-ongoing) .pp-title { font-weight: 400; }
   /* The north star and the callout before it: the large things in the drawing, in the heading face,
-     on a dark purple a step brighter than the bands behind them, with a purple outline. */
-  .pp-box:is(.k-north-star, .k-milestone) { --box: var(--purple-950); border-color: var(--purple-700); color: var(--purple-50); padding: 18px 16px; }
-  .pp-box:is(.k-north-star, .k-milestone):not(.picked) :is(.pp-meta, .pp-meta span, .pp-sub) { color: var(--purple-200); }
+     with the feature colors and an accent outline that stays visible on the bands. */
+  .pp-box:is(.k-north-star, .k-milestone) { --box: var(--feature); border-color: var(--feature-accent); color: var(--feature-text); padding: 18px 16px; }
+  .pp-box:is(.k-north-star, .k-milestone):not(.picked) :is(.pp-meta, .pp-meta span, .pp-sub) { color: var(--feature-text-secondary); }
   .pp-box:is(.k-north-star, .k-milestone) .pp-title { font-size: var(--fs-h3, 1.5rem); line-height: 1.15; font-weight: 900; letter-spacing: -0.025em; }
   /* Users and apps: a small tag under a box's text, on each of the two steps that lead to the
      callout: a check, the words, and the step's place in the count, a pixel smaller than the labels, on
      a purple tint. Never wider than its box: in a narrow column its words wrap onto a second line. Its text is the box's own color, so it follows the box when it is selected or dimmed. */
-  .pp-ready { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 3px 7px; border: 1px solid color-mix(in srgb, var(--purple-500) 45%, transparent); background: color-mix(in srgb, var(--purple-500) 22%, transparent); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: calc(var(--fs-mono-label) - 1px); line-height: 1.35; font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; max-width: 100%; }
+  .pp-ready { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 3px 7px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 5%, transparent); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: calc(var(--fs-mono-label) - 1px); line-height: 1.35; font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; max-width: 100%; }
   .pp-ready svg { flex: none; }
-  .pp-ready-n { opacity: 0.7; }
+  .pp-box.picked .pp-ready { border-color: currentColor; }
   .pp-cell:has(.k-ongoing) { justify-content: stretch; }
   .pp-box.k-ongoing { grid-template-columns: auto 1fr; column-gap: 16px; align-items: baseline; }
   .pp-box.k-ongoing .pp-meta { grid-column: 1; grid-row: 1 / 3; }
@@ -364,10 +364,11 @@ const h4 = 'pq-label mb-2';
   /* While a box is selected: boxes not joined to it dim (a --line outline, --text-secondary text, at
      least 4.5:1 on --bg). The selected box is filled; the boxes joined to it directly are shaded. */
   .pp-graph.focus .pp-box:not(.near, .picked) { border-color: var(--line); color: var(--text-secondary); }
-  .pp-graph.focus .pp-box:not(.near, .picked) .pp-meta :is(em, span) { color: color-mix(in srgb, var(--text-secondary) 70%, var(--bg)); }
+  .pp-graph.focus .pp-box:where(:not(.k-north-star, .k-milestone)):not(.near, .picked) .pp-meta :is(em, span) { color: color-mix(in srgb, var(--text-secondary) 70%, var(--bg)); }
+  .pp-graph.focus .pp-box:is(.k-north-star, .k-milestone):not(.near, .picked) { border-color: var(--feature-accent); color: var(--feature-text-secondary); }
   .pp-box.picked { background: var(--text); border-color: var(--text); color: var(--bg); }
   .pp-box.picked :is(.pp-meta, .pp-meta em, .pp-meta span, .pp-sub) { color: color-mix(in srgb, var(--bg) 72%, var(--text)); }
-  .pp-box.near:not(.picked) { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px), var(--box, var(--bg)); }
+  .pp-box.near:not(.picked) { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--hatch, var(--line)) 6px 7px), var(--box, var(--bg)); }
 
 
   /* The details of the selected box, fixed beside the page: a sheet along the bottom of the screen,

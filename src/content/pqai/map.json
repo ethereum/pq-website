@@ -142,7 +142,6 @@
     "to": "Scope set by what the PQ critical path can safely carry",
     "live": [],
     "scope": [
-      "eip7805",
       "metafork",
       "acdc191"
     ],
@@ -154,6 +153,7 @@
       "potuz"
     ],
     "declined": [
+      "eip7805",
       "eip8198"
     ],
     "gates": [
