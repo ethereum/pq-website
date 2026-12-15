@@ -109,8 +109,17 @@
     "ref": "acdc193"
   },
   {
-    "id": "date-17",
+    "id": "date-18",
     "order": 11,
+    "when": "14 Dec 2026",
+    "state": "Done",
+    "claim": "prototype",
+    "text": "The first joint Hegotá devnet launches. It tests Frame transactions, account migration and post-quantum key registration.",
+    "ref": "acdt107"
+  },
+  {
+    "id": "date-17",
+    "order": 12,
     "when": "15 Dec 2026",
     "state": "Scheduled",
     "claim": "session",
@@ -120,7 +129,7 @@
   },
   {
     "id": "date-pqcl10",
-    "order": 12,
+    "order": 13,
     "when": "15 Dec 2026",
     "state": "Scheduled",
     "claim": "checkpoint",
@@ -130,7 +139,7 @@
   },
   {
     "id": "date-16",
-    "order": 13,
+    "order": 14,
     "when": "17 Dec 2026",
     "state": "Scheduled",
     "claim": "checkpoint",
@@ -139,8 +148,18 @@
     "start": "2026-12-17T14:00:00Z"
   },
   {
+    "id": "date-19",
+    "order": 15,
+    "when": "22 Dec 2026",
+    "state": "Scheduled",
+    "claim": "session",
+    "text": "All Core Devs Consensus #194, 14:00 UTC. The updated agenda lists Glamsterdam and Hegotá.",
+    "ref": "acdc193",
+    "start": "2026-12-22T14:00:00Z"
+  },
+  {
     "id": "date-12",
-    "order": 14,
+    "order": 16,
     "when": "H1 2027",
     "state": "Target",
     "claim": "target",

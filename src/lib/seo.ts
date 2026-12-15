@@ -19,8 +19,10 @@ export const SITE_NAME = 'Ethereum Post-Quantum and AI';
 export const SITE_IMAGE = '/og-pqai27.jpg';
 export const SITE_IMAGE_ALT = 'PQAI27: a padlock with the Ethereum mark on it, inside a diamond of hash bits.';
 
-/** "H1 2027", from the target's own text, so the metadata moves with it. */
-const TARGET = (targetFile as { id: string; text: string }[]).find((t) => t.id === 'target')!.text.split('.')[0];
+/** "H1 2027", from the target's own text, so the metadata moves with it: the text up to its first comma
+ *  or full stop ("H1 2027, the date Ethlabs gave on 8 December. ..."), since every use below reads it
+ *  as a bare date ("the H1 2027 target"). */
+const TARGET = (targetFile as { id: string; text: string }[]).find((t) => t.id === 'target')!.text.split(/[.,]/)[0].trim();
 const BRIEFS = (resourcesFile as unknown[]).length;
 
 /** When the page last changed: LAST_UPDATED, or for /updates/ and /resources/ the newest entry or
