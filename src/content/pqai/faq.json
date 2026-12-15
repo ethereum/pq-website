@@ -4,7 +4,7 @@
     "group": "transition",
     "order": 0,
     "question": "Is Ethereum quantum resistant?",
-    "answer": "Not yet. No publicly known quantum computer can break Ethereum’s cryptography today. A large enough one would expose three schemes: the signatures on accounts (ECDSA) and validators (BLS), and the commitments for data (KZG).\n\nWork to replace each is under way, at different stages; the <a href=\"/transition/\">transition page</a> shows where each stands. The target is H1 2027.",
+    "answer": "Not yet. No publicly known quantum computer can break Ethereum’s cryptography today. A large enough one would expose three schemes: the signatures on accounts (ECDSA) and validators (BLS), and the commitments for data (KZG).\n\nWork to replace each is under way, at different stages; the <a href=\"/transition/\">transition page</a> shows where each stands. The target is H1 2027.\n\nIf you hold ETH, the <a href=\"/for-you/#holders\">What to do</a> page explains what this means for you.",
     "refs": [
       "pqai0",
       "eip8141"
@@ -28,8 +28,9 @@
     "id": "post-ai",
     "group": "ai",
     "order": 2,
-    "question": "What does “post-AI” mean here?",
-    "answer": "It is a resilience ambition: critical code carries formal proofs, security findings are independently reproduced, and client diversity stays intact. It is not a certificate that any system is safe from every future AI capability, and this site treats no AI cryptanalysis claim as an established break."
+    "question": "What does AI have to do with this?",
+    "was": "What does “post-AI” mean here?",
+    "answer": "The AI side of the work is a resilience ambition: critical code carries formal proofs, security findings are independently reproduced, and client diversity stays intact. It is not a certificate that any system is safe from every future AI capability, and this site treats no AI cryptanalysis claim as an established break."
   },
   {
     "id": "target-date",
@@ -139,7 +140,7 @@
     "order": 5,
     "question": "Is my account quantum-safe yet?",
     "was": "Does EIP-7702 or Frames make my account quantum-safe?",
-    "answer": "Most Ethereum accounts are not quantum-safe yet: they rely on signatures (ECDSA) that a large enough quantum computer could forge.\n\nSome specialist setups can add protection today, and post-quantum smart accounts are in development. They carry their own risks, such as being locked out of your own account, and are not a recommended path for most users yet.\n\nEIP-7702 delegation alone leaves the original key’s authority in place. Frame transactions let an account adopt a new signature scheme, but each account has to adopt one, and retiring a legacy key has to close both transaction-level and contract-level paths.",
+    "answer": "Most Ethereum accounts are not quantum-safe yet: they rely on signatures (ECDSA) that a large enough quantum computer could forge.\n\nSome specialist setups can add protection today, and post-quantum smart accounts are in development. They carry their own risks, such as being locked out of your own account, and are not a recommended path for most users yet.\n\nEIP-7702 delegation alone leaves the original key’s authority in place. Frame transactions let an account adopt a new signature scheme, but each account has to adopt one, and retiring a legacy key has to close both transaction-level and contract-level paths.\n\nFor most holders there is nothing to do today. The <a href=\"/for-you/\">What to do</a> page has guidance for each role.",
     "refs": [
       "pqai2",
       "ethlabs-futureproof",

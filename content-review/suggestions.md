@@ -60,6 +60,18 @@ current text, the suggested text and the reason.
 - **Suggested:** When updating the examples to proof frames, describe leanSPHINCS proofs as carrying a 36-byte public key and a 5,646-byte signature. The claim uses the public key hash. Native leanSPHINCS verification costs 21,200 gas in the draft. The protocol's native P-256 verifier was removed. Contract verifiers can still use the existing P256VERIFY precompile.
 - **Reason:** [EIP-8141's 11 December revision](https://github.com/ethereum/EIPs/pull/12912) and the [joint Hegotá devnet execution fixtures](https://github.com/ethereum/execution-specs/releases/tag/tests-hegota-devnet%40v0.1.0) record those changes. The fixtures release counts 829 permutations for signature verification in that implementation and one for the public key hash. Distinguish the protocol verifier from the standalone EVM verifier when comparing costs.
 
+## /learn/leanvm/, signature parameter versions
+
+- **Current:** `<td>1,894 B</td>` (leanXMSS) and `<td>5,646 B</td>` (leanSPHINCS) in the comparison table (`src/content/explainers/_leanvm/part2.mdx`, lines 330 and 331).
+- **Suggested:** Label those sizes as the versions tested on the first joint Hegotá devnet. Add that the 14 December revisions specify 2,260 bytes for leanXMSS and 6,772 bytes for leanSPHINCS. Tie the verification counts and benchmarks to the versions they measured.
+- **Reason:** The 14 December revisions changed the signature sizes. ACDT #107 confirmed that the first joint Hegotá devnet uses the earlier bindings. [leanXMSS revision](https://github.com/ethereum/lean-xmss/blob/5856693ec1e5c07dab91dc6ec0325c71898e652d/README.md), [leanSPHINCS revision](https://github.com/ethereum/lean-sphincs/blob/b8baf1bfaf5037632236cad4cb3479dfc36985fb/README.md), [ACDT #107](https://forkcast.org/calls/acdt/107/).
+
+## llms.txt, execution layer summary
+
+- **Current:** “The published leanSPHINCS parameters (github.com/ethereum/lean-sphincs) give a 36-byte public key and a 5,646-byte signature; the scheme is under audit.”
+- **Suggested:** “The Frame transaction draft and the first joint Hegotá devnet use a 36-byte leanSPHINCS public key and a 5,646-byte signature. The 14 December leanSPHINCS revision specifies a 40-byte public key and a 6,772-byte signature. The scheme is under audit.”
+- **Reason:** The signature repository uses a newer parameter set than the EIP and devnet use. [leanSPHINCS revision](https://github.com/ethereum/lean-sphincs/blob/b8baf1bfaf5037632236cad4cb3479dfc36985fb/README.md), [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141), [ACDT #107](https://forkcast.org/calls/acdt/107/).
+
 ## /faq/, original answers: technical review of 14 Dec 2026 (src/data/faq.ts)
 
 Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum security risks". Each entry gives the current text, the suggested text, the reason and the primary source. The PQ team decides; none of this is approved yet.
