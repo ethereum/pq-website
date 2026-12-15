@@ -38,7 +38,7 @@ const out = (href: string) => /^https?:/.test(href);
   .lc li:has(h3 a:focus-visible) { border-color: var(--text); outline: 2px solid var(--text); outline-offset: 3px; }
   @media (hover: hover) and (pointer: fine) {
     /* Under the pointer the card's fill goes a step lighter, as the other cards'. */
-    .lc li:hover { --bg: color-mix(in srgb, var(--text) 4%, var(--card)); border-color: var(--text); }
+    .lc li:hover { --bg: color-mix(in srgb, var(--hover-tint, var(--text)) var(--hover-amt, 4%), var(--card)); border-color: var(--hover-edge, var(--text)); }
     .lc li:hover :global(.lc-go) { transform: translate(2px, -2px); }
   }
   @media (min-width: 640px) { .lc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

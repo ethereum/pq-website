@@ -46,7 +46,7 @@ const groups = GROUPS.map((g) => ({ ...g, people: personas.filter((p) => p.data.
   .wtd > li { transition: background-color 0.15s ease, border-color 0.15s ease; }
   /* A hovered card's fill goes a step lighter and its border takes the text colour, as the layer
      cards' on /transition/. */
-  @media (hover: hover) and (pointer: fine) { .wtd > li:hover { --bg: color-mix(in srgb, var(--text) 4%, var(--card)); border-color: var(--text); } }
+  @media (hover: hover) and (pointer: fine) { .wtd > li:hover { --bg: color-mix(in srgb, var(--hover-tint, var(--text)) var(--hover-amt, 4%), var(--card)); border-color: var(--hover-edge, var(--text)); } }
   @media (prefers-reduced-motion: reduce) { .wtd > li { transition: none; } }
   .wtd-mark { display: inline-flex; flex: none; transform: translateY(1px); color: var(--text); }
   .wtd-desc { max-width: 44ch; margin-bottom: 0; color: var(--text); }
