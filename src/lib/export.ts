@@ -88,8 +88,11 @@ export const FEEDS = {
   faq: async () => {
     // In page order (src/lib/faq-groups.ts).
     const groups = await faqGroups();
+    const { R } = await pqai();
+    // `refs` are brief ids, as before; `sources` resolves each to its title, primary source and brief.
+    const source = (id: string) => ({ id, title: R[id].title, url: R[id].url || `${SITE}/briefs/${id}/`, brief: `${SITE}/briefs/${id}/` });
     return envelope('faq', '/faq/', {
-      questions: groups.flatMap((g) => g.entries.map((x) => ({ group: g.title, question: x.question, answer: plain(x.answer), url: `${SITE}/faq/#q-${faqSlug(x.was ?? x.question)}`, ...(x.refs.length ? { refs: x.refs } : {}) }))),
+      questions: groups.flatMap((g) => g.entries.map((x) => ({ group: g.title, question: x.question, answer: plain(x.answer), url: `${SITE}/faq/#q-${faqSlug(x.was ?? x.question)}`, ...(x.refs.length ? { refs: x.refs, sources: x.refs.map(source) } : {}) }))),
     });
   },
 } as const;

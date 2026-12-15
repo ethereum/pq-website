@@ -290,9 +290,13 @@ async function videos() {
 async function faq() {
   // In page order (src/lib/faq-groups.ts).
   const out = [await head('faq', 'Questions and answers')];
+  const { R } = await pqai();
+  // An answer's sources, as its chips on the page give them: each brief's primary source, and the
+  // brief itself, so an answer read on its own still says where it comes from.
+  const sources = (refs: string[]) => refs.length ? ['', 'Sources:', ...refs.map((id) => `- [${R[id].title}](${R[id].url || `${SITE}/briefs/${id}/`}), brief: ${SITE}/briefs/${id}/`)] : [];
   for (const g of await faqGroups()) {
     out.push('', `## ${g.title}`);
-    for (const q of g.entries) out.push('', `### ${q.question}`, '', plain(q.answer), '', `Link: ${SITE}/faq/#q-${faqSlug(q.was ?? q.question)}`);
+    for (const q of g.entries) out.push('', `### ${q.question}`, '', plain(q.answer), ...sources(q.refs), '', `Link: ${SITE}/faq/#q-${faqSlug(q.was ?? q.question)}`);
   }
   return out.join('\n');
 }
