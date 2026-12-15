@@ -112,7 +112,7 @@ src/
 ├── content.config.ts  # Content schemas (zod)
 ├── pages/             # One file per route: index, plan, updates, transition, for-you,
 │                      # resources, events, library, videos, faq, glossary, briefs/, api/
-├── components/        # Astro components; pqai/ holds the timeline, lane map, gates, briefs
+├── components/        # Astro components; pqai/ holds the timeline, lane map, briefs
 ├── layouts/           # Page shells: base, page, mission
 ├── config/            # site.ts (nav, "Last updated"), feature flags
 ├── lib/               # Content loaders and helpers
