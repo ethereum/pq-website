@@ -724,6 +724,9 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 :is(.link-draw, .pq-link > span):focus-visible, a:focus-visible :is(.link-draw, .pq-link > span) { background-size: 100% 1px; }
 @media (hover: hover) and (pointer: fine) { :is(.link-draw, .pq-link > span):hover, a:hover :is(.link-draw, .pq-link > span) { background-size: 100% 1px; } }
 @media (prefers-reduced-motion: reduce) { .link-draw, .pq-link > span { transition: none; } }
+/* A link inside a FAQ answer: in the accent, underlined at rest so it does not rely on color alone
+   (WCAG 1.4.1), as prose links are. */
+.faq-prose a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 /* A standalone text link: the body face at the small size, in the accent, in a 44px-tall target. Mono
    capitals stay for labels and data. */
