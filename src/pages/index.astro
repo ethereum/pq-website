@@ -607,12 +607,12 @@ const webSiteSchema = {
     /* Below 1024px the drawing is not shown: its figure covers the hero and holds only the stars'
        canvas (see HeroLock). The hero is one screen tall at the least. One column, the page's
        width, from the top: the headline (sized to the width, --hero-fs: "Ethereum will be" all
-       but fills a phone's, 72px at most), the copy and the buttons, then, in the height that is
+       but fills a phone's, 72px at most), the copy and the buttons, then, 24px under them, in the height that is
        left, the timeline as it is in the plan's header (see HomeProgress): the bar upright down
        the left edge, the items to its right (from the latest event on), its rows sharing the
        height, so the bar ends at the foot of the first screen. */
     @media (max-width: 1023px) {
-      .hero-head { --hero-fs: min(calc((100vw - 2 * var(--gutter)) * 0.118), 72px); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; justify-content: stretch; padding-bottom: 32px; }
+      .hero-head { --hero-fs: min(calc((100vw - 2 * var(--gutter)) * 0.118), 72px); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; justify-content: stretch; gap: 24px; padding-bottom: 32px; }
       .hero-art { position: absolute; inset: 0; pointer-events: none; }
       .hero-art :global(.hl-box) { display: none; }
       .hero-copy { grid-column: 1; grid-row: 1; }
