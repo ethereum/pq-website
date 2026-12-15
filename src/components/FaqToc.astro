@@ -76,16 +76,16 @@ const { sections } = Astro.props;
     // Once the end of the FAQ is on screen, the last group is current, however short it is.
     const faqEnd = groups[groups.length - 1]?.parentElement;
     const atEnd = () => !!faqEnd && faqEnd.getBoundingClientRect().bottom <= innerHeight;
-    // A group reached by a link (this list, the bar, a shared URL, back and forward) stays current
-    // while the page scrolls to it and once it lands there, even where the end of the FAQ is then on
-    // screen, until the reader scrolls 24px or more away from where it landed.
-    let pin: string | null = null, landedAt: number | null = null, pinTimer = 0;
-    const unpin = () => { pin = null; landedAt = null; clearTimeout(pinTimer); };
+    // A group reached by a link to it or to one of its questions (this list, the bar, a shared URL,
+    // back and forward) stays current while the page scrolls there and once it lands, even where the
+    // end of the FAQ is then on screen, until the reader scrolls 24px or more away from where it landed.
+    let pin: string | null = null, pinEl: HTMLElement | null = null, landedAt: number | null = null, pinTimer = 0;
+    const unpin = () => { pin = null; pinEl = null; landedAt = null; clearTimeout(pinTimer); };
     const pinned = () => {
-      if (!pin) return false;
-      const top = document.getElementById(pin)!.getBoundingClientRect().top;
+      if (!pin || !pinEl) return false;
+      const top = pinEl.getBoundingClientRect().top;
       if (landedAt === null) {
-        const target = parseFloat(getComputedStyle(document.getElementById(pin)!).scrollMarginTop) || 0;
+        const target = parseFloat(getComputedStyle(pinEl).scrollMarginTop) || 0;
         const bottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
         if (Math.abs(top - target) < 3 || bottom) { landedAt = top; clearTimeout(pinTimer); }
         return true;
@@ -96,10 +96,15 @@ const { sections } = Astro.props;
     };
     const fromHash = () => {
       const id = decodeURIComponent(location.hash.slice(1));
-      if (!links.some((l) => l.dataset.tocLink === id)) return;
+      const el = id ? document.getElementById(id) : null;
+      const group = el?.closest<HTMLElement>('[data-faq-group]');
+      const gid = group ? ids.get(group) : undefined;
+      if (!el || !gid) return;
       unpin();
-      pin = id;
-      set(id);
+      pin = gid;
+      pinEl = el;
+      landed = el;
+      set(gid);
       // A scroll that never arrives (the reader took over) lets go after a moment.
       pinTimer = window.setTimeout(() => { if (landedAt === null) { unpin(); w.now(); end(); } }, 1500);
     };
@@ -110,6 +115,17 @@ const { sections } = Astro.props;
     let ended = false, raf = 0;
     const end = () => { if (pinned()) { set(pin!); return; } const e = atEnd(); if (e) set(lastId); else if (ended) w.now(); ended = e; };
     addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; end(); }); }, { passive: true });
+    // A link's target stays where it landed when the layout changes at 1024px (a window resized or a
+    // tablet turned), until the reader scrolls: the page's height above it changes, so the browser's
+    // own scroll position no longer points at it.
+    let landed: HTMLElement | null = null;
+    const letGo = () => { landed = null; };
+    for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(ev, letGo, { passive: true });
+    matchMedia('(min-width: 1024px)').addEventListener('change', () => {
+      if (!landed) return;
+      landed.scrollIntoView({ block: 'start', behavior: 'instant' });
+      if (pinEl === landed) landedAt = null;
+    });
     // Before onLand's own hashchange handler, so a new hash is pinned first.
     addEventListener('hashchange', fromHash);
     fromHash();

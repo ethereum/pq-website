@@ -48,7 +48,7 @@ const faqPage = {
       <!-- One column: 40px wider than an answer's lines. -->
       <div class="faq-grid" id="faq-list">
         {groups.map((g, i) => (
-          <div class="min-w-0" data-faq-group>
+          <div class="min-w-0" data-faq-group data-secbar-section>
             <FaqCategory as="h2" title={g.title} id={g.id} first={i === 0} />
             {g.entries.map((q) => (
               <FaqItem as="h3" question={q.question} answer={q.answer} slug={q.was ? faqSlug(q.was) : undefined}>
