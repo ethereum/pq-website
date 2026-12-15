@@ -16,7 +16,7 @@ const { label, name, leafTop, leafBottom, href, link, external = false, class: c
   .hc { --bg: var(--card); position: relative; padding: 14px 16px; background: var(--bg); border: 1px solid var(--line); transition: transform 150ms ease-out, background-color 150ms ease-out; }
   .hc p { margin: 0; max-width: none; }
   /* Under the pointer: its fill a step lighter and the card a little larger; smaller when pressed. */
-  @media (hover: hover) and (pointer: fine) { .hc:hover { --bg: color-mix(in srgb, var(--text) 4%, var(--card)); transform: scale(1.02); } }
+  @media (hover: hover) and (pointer: fine) { .hc:hover { --bg: color-mix(in srgb, var(--hover-tint, var(--text)) var(--hover-amt, 4%), var(--card)); transform: scale(1.02); } }
   .hc:active { transform: scale(0.98); }
   @media (prefers-reduced-motion: reduce) { .hc { transition: none; } .hc:is(:hover, :active) { transform: none; } }
   /* The name: on one line from 768px. The label keeps clear of the leaf, and from 768px the name does. */

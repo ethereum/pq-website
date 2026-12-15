@@ -177,7 +177,7 @@ const rows = await updateRows(entries, posts);
   /* The current filter is marked with a small square, as the current page is in the menu. */
   .uf-dd-menu button[aria-checked='true']::after { content: ''; width: 8px; height: 8px; background: var(--accent); }
   .uf-dd-menu button:focus-visible { outline: none; background: var(--text); color: var(--bg); }
-  @media (hover: hover) and (pointer: fine) { .uf-dd-menu button:hover { background: color-mix(in srgb, var(--text) 10%, var(--card)); } }
+  @media (hover: hover) and (pointer: fine) { .uf-dd-menu button:hover { background: color-mix(in srgb, var(--hover-tint, var(--text)) 10%, var(--card)); } }
   @media (prefers-reduced-motion: reduce) { .uf-dd-menu, .uf-dd[data-open] .uf-dd-menu { transition: none; transform: none; } .uf-dd-btn :global(.uf-dd-ic) { transition: none; } }
   @media (max-width: 767px) {
     .uf-bar { flex-wrap: nowrap; gap: 8px; }

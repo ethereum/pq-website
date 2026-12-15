@@ -60,7 +60,17 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
     {graphSchema && <script type="application/ld+json" set:html={graphSchema} />}
     <script is:inline>
       (function() {
-        document.documentElement.classList.add('js');
+        var d = document.documentElement;
+        d.classList.add('js');
+        // The theme, before first paint (src/lib/theme.ts keeps it afterwards): the reader's choice
+        // (system unless they have picked light or dark).
+        var pref = 'system';
+        try {
+          var p = localStorage.getItem('pq-theme');
+          if (p === 'light' || p === 'dark') pref = p;
+        } catch (e) {}
+        d.dataset.themePref = pref;
+        d.dataset.theme = pref === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
       })();
       // UI text for client scripts (src/ui-globals.d.ts): read from the page's [data-ui-text] blocks,
       // which the translated pages carry in their own language.

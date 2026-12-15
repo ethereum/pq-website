@@ -10,5 +10,11 @@
     "date": "2026-11-24",
     "url": "https://blog.ethereum.org/2026/11/24/pqai-1",
     "summary": "We recommend Keccak-256 as the hash function for Ethereum's hash-based cryptography."
+  },
+  {
+    "title": "PQAI #2: Cryptographic War Mode",
+    "date": "2026-12-08",
+    "url": "https://blog.ethereum.org/2026/12/08/pqai-2",
+    "summary": "Recent cryptanalysis and frontier AI capability developments have substantially increased the urgency of Ethereum reaching post-quantum and post-AI security (PQAI)."
   }
 ]

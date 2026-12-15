@@ -44,6 +44,9 @@ export const UI = {
   howItWorks: 'How it works',
   appearsIn: 'Appears in',
   fullPage: 'See full page',
+  themeSystem: 'Theme: system',
+  themeLight: 'Theme: light',
+  themeDark: 'Theme: dark',
 } as const;
 
 export const UI_CTX = {
