@@ -114,8 +114,8 @@ export const PATH_NODES: PathNode[] = [
 /** The post-quantum devnets, for the table under the path on /plan/ (#devnets). From Forkcast's records
  *  of the PQ-CL and PQTS calls, devnet specifications and deployment records, checked 14 Dec 2026.
  *  “Launched” confirms a past launch. “Live” reflects current network evidence. `launched` is left out
- *  for a devnet that has not launched. A retired devnet stays here with the status “Retired”, and is
- *  left out of the table (DEVNETS_SHOWN). */
+ *  for a devnet that has not launched. A retired devnet stays here with the status “Retired”, and the
+ *  table lists it last (DEVNETS_SHOWN). */
 export type Devnet = { name: string; layer: 'Consensus' | 'Execution' | 'Both'; status: 'Live' | 'Launched' | 'Retired' | 'Upcoming'; launched?: string; tests: string; href: string; source: string };
 export const DEVNETS: Devnet[] = [
   { name: 'pq-devnet-1', layer: 'Consensus', status: 'Retired', launched: '27 Nov 2026', tests: 'Validators sign with leanXMSS in place of BLS, and leanVM aggregates the signatures, across all eight consensus clients. ethPandaOps archived it on 14 December.', href: 'https://github.com/ethpandaops/pq-devnets/commit/3c3950ae', source: 'Deployment record' },
@@ -129,8 +129,8 @@ export const DEVNETS: Devnet[] = [
 ];
 
 /** The devnets as the table lists them: those running now first, then those to come, then those that
- *  launched earlier; each group in the order above. Retired devnets are left out. */
-const DEVNET_ORDER: Devnet['status'][] = ['Live', 'Upcoming', 'Launched'];
+ *  launched earlier, then retired ones; each group in the order above. */
+const DEVNET_ORDER: Devnet['status'][] = ['Live', 'Upcoming', 'Launched', 'Retired'];
 export const DEVNETS_SHOWN = DEVNET_ORDER.flatMap((s) => DEVNETS.filter((d) => d.status === s));
 
 /** What sits either side of the forks shown. */
