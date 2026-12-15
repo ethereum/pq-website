@@ -602,14 +602,16 @@ const webSiteSchema = {
        canvas (see HeroLock). The hero is one screen tall at the least. One column, the page's
        width, from the top: the headline (sized to the width, --hero-fs: "Ethereum will be" all
        but fills a phone's, 72px at most), the copy and the buttons, then the timeline as it is in
-       the plan's header (see HomeProgress): the bar upright down the left edge, every item to its
-       right, as tall as its items make it, and its footnote under it. */
+       the plan's header (see HomeProgress): the bar upright down the left edge, the items to its
+       right (from the latest event on), as tall as its items make it, and its footnote under it. */
     @media (max-width: 1023px) {
       .hero-head { --hero-fs: min(calc((100vw - 2 * var(--gutter)) * 0.118), 72px); grid-template-columns: minmax(0, 1fr); align-content: start; justify-content: stretch; padding-bottom: 32px; }
       .hero-art { position: absolute; inset: 0; pointer-events: none; }
       .hero-art :global(.hl-box) { display: none; }
       .hero-title { font-size: var(--hero-fs); }
       .hero-progress { --hp-min: 0px; }
+      /* Of what has happened, only the latest is shown (December 2026): what came before it is left out. */
+      .hero-progress :global(.hp-done:has(+ .hp-done)) { display: none; }
       .hero-lead { font-size: 18px; }
     }
     /* The arrow, below 1024px: at the screen's bottom right, in line with the page's right edge.
