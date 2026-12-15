@@ -640,7 +640,8 @@ const webSiteSchema = {
        the first screen. */
     @media (max-width: 719px) {
       .hero-head { grid-template-rows: auto 1fr; }
-      .hero-progress { display: grid; align-self: stretch; --hp-min: 0px; }
+      /* On a phone wider than 393px the timeline's type grows with the width, by up to 3px at 440px. */
+      .hero-progress { display: grid; align-self: stretch; --hp-min: 0px; --tl-grow: clamp(0px, calc((100vw - 393px) * 0.064), 3px); }
       .hero-progress :global(.hp) { display: grid; }
       /* The line from the bar to an item: three dashes, 12px in all (2px each, 3px apart), 8px
          from the bar and from the item, level with the middle of the date. */
