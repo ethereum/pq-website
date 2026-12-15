@@ -265,8 +265,6 @@ const scoped = `#${uid} .f-left{fill:url(#${uid}-hv)}#${uid} .f-right{fill:url(#
      runtime sets --px to 1px in user units at the drawn size. */
   .iso-svg .f-draw { stroke-dasharray: 1 1; vector-effect: none; stroke-width: var(--px, 0.2); }
   .iso-svg .f-draw.rail { stroke-width: calc(var(--px, 0.2) * 0.75); }
-  /* The gates plan traces dependency rails over the thin base rails: draw them at 1.5px. */
-  .iso-fig[data-iso='gates'] .f-draw { stroke-width: calc(var(--px, 0.2) * 1.2); }
   /* Pattern contents and the floor. */
   .iso-svg .p-bg { fill: var(--bg); }
   .iso-svg .p-ln, .iso-svg .p-sh { stroke: var(--text-secondary); fill: none; vector-effect: none; }

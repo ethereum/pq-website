@@ -1,14 +1,9 @@
 // Figures built from page data, in one place so their pages and /dev/figures/ build them the same way.
-import { gatesFigure } from './gates';
 import { forksFigure } from './forks';
 import { shelvesFigure } from './pg-shelves';
 import { standsFigure } from './tldr';
 import { ordered, pqai } from '../lib/pqai';
 
-export async function buildGates() {
-  const { gates, ends } = await pqai();
-  return gatesFigure(gates.map((g) => ({ id: g.id, ...g.data })), ends.map((e) => ({ id: e.id, ...e.data })));
-}
 export async function buildForks() {
   return forksFigure((await ordered('forks')).map((f) => f.data));
 }
