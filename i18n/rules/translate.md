@@ -51,6 +51,7 @@ The site's value is that it never overstates. A translation must say exactly wha
 - Add nothing, drop nothing. No explanations in brackets the English does not have.
 - When English spells out an acronym, spell out the translated long form and keep the acronym:
   "Ethereum Improvement Proposal (EIP)" is "以太坊改进提案 (EIP)" / "Propuesta de Mejora de Ethereum (EIP)".
+  Spanish has a short list of exceptions (see Spanish below).
 
 Use these words for the site's states and labels, always the same:
 
@@ -126,6 +127,9 @@ would write, not a word-for-word copy.
 - One word per term: hardening is refuerzo (reforzar), champions impulsores, breakout llamada temática,
   keynote conferencia principal, attest emitir atestaciones (attesters: atestadores).
 - Keep English terms the glossary keeps (blob, staking where it says so); otherwise translate.
+- Acronyms Spanish engineers use as they are (STARK, SNARK, RPC, SDK) drop the spelled-out long
+  form even where English has it: "pruebas STARK", "servicios RPC", "SDK". Other acronyms follow the
+  general rule.
 - "Mainnet" is "Red principal" at the start of a sentence, "red principal" inside one, as the glossary
   has it.
 - holders: "quienes tienen ETH" / "personas con ETH", never "poseedores". support (compatibility):

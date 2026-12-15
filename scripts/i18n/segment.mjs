@@ -60,6 +60,16 @@ const isAtomic = (n) => ATOMIC.has(n.tagName) || noTranslate(n);
 /** Spanish text before a month-only date, with the day-date article fixed: "del" and "al" lose theirs
  *  ("antes de enero", "a enero"), "el" after a preposition goes ("desde enero"), and a bare "el"
  *  becomes "en" ("Revisión en enero de 2027", "En enero de 2027 se decide"). */
+/** Re-group US-style thousands ("1,894", "340,000") for a locale whose readers would take the comma
+ *  for a decimal sign. Four digits close up ("1894"); longer numbers take `sep` between groups
+ *  ("340 000"), as the RAE recommends. The decimal point stays. Memories keep the English digits. */
+export function groupDigits(text, sep) {
+  return text.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?!\d)/g, (n) => {
+    const d = n.replaceAll(',', '');
+    return d.length <= 4 ? d : n.replaceAll(',', sep);
+  });
+}
+
 export function esMonthArticle(before) {
   return before
     .replace(/\b(?:(d)el|(a)l) $/i, (m) => (m.length === 4 ? `${m[0]}e ` : `${m[0]} `))
@@ -89,10 +99,11 @@ export function processPage(html, ctx = {}) {
 
   /** Turn a translated src back into HTML, with the placeholders' markup and the dates formatted. */
   function fill(tr, slots, dates) {
+    const text = (s) => cleanText(locale?.group ? groupDigits(s, locale.group) : s);
     let out = '';
     let last = 0;
     for (const m of tr.matchAll(PLACEHOLDER)) {
-      out += cleanText(tr.slice(last, m.index));
+      out += text(tr.slice(last, m.index));
       last = m.index + m[0].length;
       if (m[1] != null) out += slots[+m[1]].open;
       else if (m[2] != null) out += slots[+m[2]].close;
@@ -105,7 +116,7 @@ export function processPage(html, ctx = {}) {
         out += escapeText(locale ? formatDate(d, locale, { alone: /^\s*\{D\d+\}\s*$/.test(tr) }) : d);
       }
     }
-    return out + cleanText(tr.slice(last));
+    return out + text(tr.slice(last));
   }
   // Translations are stored as escaped text; repair a bare & or < a translator may have written.
   const cleanText = (s) => s.replace(/&(?!(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi, '&amp;').replace(/<(?![\/\d])/g, '&lt;');

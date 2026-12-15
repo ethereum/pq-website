@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { processPage, sameSlots, esMonthArticle } from './segment.mjs';
+import { processPage, sameSlots, esMonthArticle, groupDigits } from './segment.mjs';
 import { liftDates, formatDate } from './dates.mjs';
 import { checkEntry } from './check.mjs';
 import { publish } from '../../i18n/config.mjs';
@@ -140,4 +140,9 @@ test('dates: "May" alone in a label is short, in prose long', () => {
   const es = { code: 'es', intl: 'es' };
   assert.equal(formatDate('27 May', es, { alone: true }), formatDate('27 Apr', es).replace(/abr/, 'may'));
   assert.match(formatDate('27 May', es), /mayo/);
+});
+
+test('groupDigits: four digits close up, longer numbers take the separator', () => {
+  assert.equal(groupDigits('1,894 de 340,000 y 32,610,000; 0.1% y 1,000.5', ' '), '1894 de 340 000 y 32 610 000; 0.1% y 1000.5');
+  assert.equal(groupDigits('EIP-8141, 2027, 1,2345 y 3,14', ' '), 'EIP-8141, 2027, 1,2345 y 3,14');
 });
