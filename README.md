@@ -81,7 +81,6 @@ The build reads a few public feeds (the EF blog, call records). To build offline
 | Upcoming dates and the target (anything scheduled goes here, never in the record) | `dates.json`, `target.json` |
 | Events | `events.json` |
 | Roles on /for-you/ | `personas.json` |
-| The plan's gates | `gates.json`, `ends.json` |
 | FAQ and glossary | `faq.json`, `glossary.json` |
 | EF blog announcements (fallback when the feed is down) | `posts.json` |
 | Navigation and the "Last updated" date | `src/config/site.ts` (maintainers bump the date) |

@@ -150,25 +150,6 @@ const map = defineCollection({
   }),
 });
 
-/** The nine gates. Edges are computed from `deps`. */
-const gates = defineCollection({
-  loader: file(`${PQAI}/gates.json`),
-  schema: z.object({
-    n: z.number().int(),
-    track: z.enum(['consensus', 'accounts', 'data', 'shared']),
-    title: z.string(),
-    show: z.string(),
-    deps: z.array(z.string()),
-    refs: z.array(z.string()),
-  }),
-});
-
-/** The two outcomes the gates lead to. */
-const ends = defineCollection({
-  loader: file(`${PQAI}/ends.json`),
-  schema: z.object({ title: z.string(), text: z.string(), deps: z.array(z.string()) }),
-});
-
 /** "What to do" page (/for-you/): what the transition means for each kind of reader. `briefs` must be brief ids. */
 const personas = defineCollection({
   loader: file(`${PQAI}/personas.json`),
@@ -375,6 +356,6 @@ const glossary = defineCollection({
 
 export const collections = {
   blog, explainers,
-  research, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
+  research, claims, layers, resources, chronology, map, positions, log, routes, forks, events, dates,
   locks, threats, tldr, target, faq, headers, why, personas, glossary,
 };
