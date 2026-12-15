@@ -291,13 +291,13 @@ const h4 = 'pq-label mb-2';
   /* The north star's column: a faint purple band behind it from under its head's rule to the
      foot of wallets and users (not behind offchain work or verification), reaching 16px into the gap either side, and its head in purple. Not positioned, so the rules, the lines
      and the boxes all draw over it. */
-  .pp-star-band { margin-inline: -16px; background: color-mix(in srgb, var(--feature) 50%, transparent); pointer-events: none; }
+  .pp-star-band { margin-inline: -16px; background: color-mix(in srgb, var(--feature-wash) 50%, transparent); pointer-events: none; }
   /* The same band behind the callout, from Hegotá's column on: from execution's second line, under the
      boxes of its first, to the foot of wallets and users. It starts 16px into the gap before Hegotá and
      ends where the north star's band begins, so the two join as one fill. That second line is as tall
      as the room the callout's upper half needs (.pp-under). */
   .pp-under { height: 88px; pointer-events: none; }
-  .pp-ready-band { margin: 0 -24px 0 -16px; background: color-mix(in srgb, var(--feature) 50%, transparent); pointer-events: none; }
+  .pp-ready-band { margin: 0 -24px 0 -16px; background: color-mix(in srgb, var(--feature-wash) 50%, transparent); pointer-events: none; }
   .pp-head.is-star { border-bottom-color: var(--accent); }
   .pp-head.is-star :is(b, .pp-date) { color: var(--accent); }
   .pp-head.is-star .pp-date { border-left-color: var(--accent); }
@@ -352,7 +352,7 @@ const h4 = 'pq-label mb-2';
   :is(.k-cutover, .k-unpinned, .k-research, .k-ongoing) .pp-title { font-weight: 400; }
   /* The north star and the callout before it: the large things in the drawing, in the heading face,
      with the feature colors and an accent outline that stays visible on the bands. */
-  .pp-box:is(.k-north-star, .k-milestone) { --box: var(--feature); border-color: var(--feature-accent); color: var(--feature-text); padding: 18px 16px; }
+  .pp-box:is(.k-north-star, .k-milestone) { --box: var(--feature-wash); border-color: var(--feature-accent); color: var(--feature-text); padding: 18px 16px; }
   .pp-box:is(.k-north-star, .k-milestone):not(.picked) :is(.pp-meta, .pp-meta span, .pp-sub) { color: var(--feature-text-secondary); }
   .pp-box:is(.k-north-star, .k-milestone) .pp-title { font-size: var(--fs-h3, 1.5rem); line-height: 1.15; font-weight: 900; letter-spacing: -0.025em; }
   /* Users and apps: a small tag under a box's text, on each of the two steps that lead to the
