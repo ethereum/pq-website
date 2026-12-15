@@ -1,7 +1,7 @@
 // "The path to a post-quantum L1" on /plan/: the post-quantum line of the EF Protocol strawmap
-// (strawmap.org, revision of 27 Nov 2026), reconciled with PQAI #2 (8 Dec 2026), as a grid: a column
-// to each fork (today's devnets first; the north star before J*, as both consensus paths reach it
-// before that upgrade, and J* shown on PQ Orbit alone, the one path with a step in it) and a row to each layer, in the
+// (strawmap.org, revision of 14 Dec 2026), reconciled with PQAI #2 (8 Dec 2026), as a grid: a column
+// to each fork (today's devnets first; Izar's north star in a callout column, and J* shown only as
+// a placeholder on the PQ Orbit path) and a row to each layer, in the
 // strawmap's order (consensus, data, execution), then a row for wallets and users, then offchain work, and
 // a track for formal verification under them. Shared by the page (src/components/pqai/PqPath.astro)
 // and its Markdown version (src/lib/page-md.ts), so the two never drift. Lines are throughlines,
@@ -52,7 +52,7 @@ export const PATH_SCENARIOS: { id: PathScenario; label: string; note: string }[]
   { id: 'orbit', label: 'PQ Orbit', note: 'Does without leanVM, so it does not wait on it: fewer validators attest each epoch until leanVM lets every validator attest again.' },
 ];
 export const PATH_SCENARIO_INTRO = 'Two paths to post-quantum consensus';
-export const PATH_SCENARIO_STATUS = 'Neither is chosen yet. ACDC #193 left both open on 10 December.';
+export const PATH_SCENARIO_STATUS = 'Neither is chosen yet. The All Core Devs Consensus call (ACDC) #193 left both open on 10 December.';
 
 /** The tag on the two steps that together make users and apps PQAI ready, before each one's count. */
 export const PATH_READY = 'Users & apps';
@@ -98,6 +98,7 @@ export const PATH_NODES: PathNode[] = [
   { id: 'sphincs-frame', col: 'h', row: 'el', kind: 'scoped', ready: '1/2', marks: ['EIP'], title: 'leanSPHINCS frame', sub: 'on frame transactions (EIP-8141)', text: 'Lets an account sign with a hash-based (SPHINCS-family) signature inside a frame transaction. Frame transactions (EIP-8141), scheduled for Hegotá, let each account set its own validation rules. PQAI #2 says Hegotá “effectively provides full in-protocol PQAI security on the Execution Layer”. It protects the accounts that opt in, which matters most for accounts that have already exposed their public key by sending a transaction, and for high-value custody and bridges. The EF estimates that long-dormant, likely abandoned ETH is closer to 0.1% of supply.', from: ['daisugi'] },
   { id: 'leanvm', col: 'h', row: 'off', kind: 'research', title: 'leanVM proofs', text: 'A minimal zkVM that aggregates hash-based signatures (leanXMSS and leanSPHINCS) and data proofs into one SNARK proof, so post-quantum signatures stay cheap to verify onchain. Offchain work that feeds leanXMSS attestations, leanDA sampling and leanSPHINCS aggregation, so it serves both the consensus and the execution layer. PQ Gasper (EIP-8530) depends on it for consensus; PQ Orbit would ship the first post-quantum consensus without it.', from: ['pq-devnet-1'], see: [{ href: '/briefs/leanvm/', label: 'leanVM brief' }] },
   { id: 'users-frames', col: 'h', row: 'users', kind: 'opt-in', ready: '2/2', title: 'Frame transaction wallets', text: 'With frame transactions on Mainnet, wallets can offer accounts that sign with post-quantum signatures natively. Follow your wallet provider\'s announcements about post-quantum support.', from: ['users-now', 'sphincs-frame'] },
+  { id: 'users-ready', col: 'h', row: 'users', kind: 'milestone', title: 'Users and apps PQAI ready', text: 'Users and apps can secure their accounts with post-quantum signatures: the leanSPHINCS frame lets an account sign with a hash-based signature inside a frame transaction, and frame transaction wallets offer those accounts.', from: ['sphincs-frame', 'users-frames'] },
 
   // Izar (I*): the rest of the strawmap's PQ line; timing is a rough estimate.
   { id: 'xmss-att', only: 'gasper', col: 'i', row: 'cl', kind: 'cutover', marks: ['EIP'], title: 'PQ Gasper attestations', sub: 'EIP-8530 · aggregated by leanVM', long: 'PQ Gasper: leanXMSS attestations aggregated by leanVM', text: 'Validators attest with hash-based leanXMSS signatures, and leanVM proofs aggregate them in place of BLS aggregation, so every validator keeps attesting each epoch. Today\'s consensus protocol, Gasper, stays. Validators that have not registered a leanXMSS key through EIP-8483 are exited at the fork. This path depends on leanVM being ready. Consensus signatures protect the chain\'s finality and liveness; users\' funds are secured by their accounts on the execution layer.', from: ['xmss-reg', 'leanvm'], see: [{ href: '/briefs/eip8530/', label: 'PQ Gasper (EIP-8530)' }] },
@@ -105,13 +106,9 @@ export const PATH_NODES: PathNode[] = [
   { id: 'leanda', col: 'i', row: 'dl', kind: 'cutover', marks: ['EIP'], title: 'leanDA sampling', sub: 'post-quantum blobs', text: 'Data availability sampling with hash-based commitments, replacing the elliptic-curve (KZG) commitments used for blobs today. It depends on leanVM proofs.', from: ['leanvm'] },
   { id: 'sphincs-agg', col: 'i', row: 'el', kind: 'cutover', marks: ['EIP', 'Headliner'], title: 'leanSPHINCS aggregation', text: 'Many hash-based transaction signatures proven together in one leanVM proof, so large post-quantum signatures do not crowd out the block. This prepares the way to retire ECDSA.', from: ['leanvm', 'sphincs-frame'] },
 
-  // User and app PQAI ready: a callout in Izar, on the line between execution and wallets and users,
-  // fed by the two Hegotá steps that protect accounts.
-  { id: 'users-ready', col: 'i', row: 'users', kind: 'milestone', title: 'User & app PQAI ready', long: 'User and app PQAI ready', text: 'Users and apps can secure their accounts with post-quantum signatures: the leanSPHINCS frame lets an account sign with a hash-based signature inside a frame transaction, and frame transaction wallets offer those accounts.', from: ['sphincs-frame', 'users-frames'] },
-
-  // The north star: reached before J* on both paths. Post-quantum by default sits in its column.
-  { id: 'users-default', col: 'out', row: 'users', kind: 'cutover', title: 'Post-quantum by default', sub: 'ECDSA retired', text: 'Post-quantum accounts become the default and ECDSA is retired. How existing accounts retire their ECDSA key is still open: SETSELFDELEGATE (EIP-7851) is the current candidate, with EIP-8151 restricting ecRecover.', from: ['users-ready', 'sphincs-agg'] },
-  { id: 'pqai-l1', col: 'out', row: 'cl', down: 'el', kind: 'north-star', title: 'Full PQAI ready', sub: 'hash-based', text: 'Consensus, data and execution all secured by hash-based cryptography. The strawmap places this in J*.', from: ['xmss-att', 'orbit-att', 'leanda', 'sphincs-agg'] },
+  // Izar's north star callout. The column also shows the open question of ECDSA retirement.
+  { id: 'users-default', col: 'out', row: 'users', kind: 'cutover', when: 'No fork chosen', title: 'Post-quantum by default', sub: 'ECDSA retired', text: 'Post-quantum accounts become the default and ECDSA is retired. How existing accounts retire their ECDSA key is still open: SETSELFDELEGATE (EIP-7851) is the current candidate, with EIP-8151 restricting ecRecover.', from: ['users-ready', 'sphincs-agg'] },
+  { id: 'pqai-l1', col: 'out', row: 'cl', down: 'el', kind: 'north-star', title: 'PQAI L1', sub: 'hash-based', text: 'Consensus, data and execution all secured by hash-based cryptography. The strawmap (revision of 14 Dec 2026) places this in Izar (I*).', from: ['xmss-att', 'orbit-att', 'leanda', 'sphincs-agg'] },
 
   // J*: on PQ Orbit, work is left after the north star. On PQ Gasper the column is not shown.
   { id: 'orbit-agg', only: 'orbit', col: 'j', row: 'cl', kind: 'cutover', title: 'Aggregated attestations', sub: 'every validator attests again', long: 'After PQ Orbit: attestations aggregated by leanVM', text: 'PQ Orbit is a stepping stone: once leanVM is ready, its proofs aggregate the leanXMSS signatures and every validator attests again, as under PQ Gasper. No fork has been named for this; J* is a placeholder.', from: ['pqai-l1', 'leanvm'], see: [{ href: '/briefs/leanvm/', label: 'leanVM brief' }] },
@@ -142,6 +139,7 @@ export const PATH_CONTEXT = 'Before: Glamsterdam (scheduled for Mainnet on 26 Ja
 export const PATH_SOURCE = {
   url: 'https://strawmap.org/',
   label: 'strawmap.org',
+  revision: '14 Dec 2026',
   url2: 'https://blog.ethereum.org/2026/12/08/pqai-2',
   label2: 'PQAI #2',
   rest: '. Lines show throughlines, not hard dependencies.',

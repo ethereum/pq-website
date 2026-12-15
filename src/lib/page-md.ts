@@ -153,7 +153,7 @@ async function roadmap() {
   const settle = await ordered('settle');
   const forks = await ordered('forks');
   const out = [await head('roadmap', 'The plan'), '', '## The target', '', await targetLines()];
-  out.push('', '## Fork sequence', '', 'Post-quantum milestones on the EF Protocol roadmap (https://strawmap.org). The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2); later forks have only rough estimates.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
+  out.push('', '## Fork sequence', '', 'Post-quantum milestones on the EF Protocol draft roadmap (https://strawmap.org). The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2); later forks have only rough estimates.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
   out.push('', '## The path to a post-quantum L1', '', 'The post-quantum line of the EF Protocol strawmap, with the timing in PQAI #2, layer by layer from today\'s devnets to the north star: an Ethereum secured by hash-based cryptography.');
   out.push('', `${PATH_SCENARIO_INTRO}: ${PATH_SCENARIOS.map((sc) => `**${sc.label}** (${sc.note.charAt(0).toLowerCase()}${sc.note.slice(1, -1)})`).join(' or ')}. ${PATH_SCENARIO_STATUS} Steps on one path only are marked "If PQ Gasper" or "If PQ Orbit".`);
   const scenario = (id?: string) => PATH_SCENARIOS.find((sc) => sc.id === id)?.label;
@@ -169,7 +169,7 @@ async function roadmap() {
       out.push(`- ${only}**${n.long ?? n.title}** (${marks}): ${n.text}${fed}`);
     }
   }
-  out.push('', PATH_CONTEXT, '', `Sources: [${PATH_SOURCE.label}](${PATH_SOURCE.url}) (EF Protocol, revision of 27 Nov 2026) and [${PATH_SOURCE.label2}](${PATH_SOURCE.url2}) (8 Dec 2026)${PATH_SOURCE.rest}`);
+  out.push('', PATH_CONTEXT, '', `Sources: [${PATH_SOURCE.label}](${PATH_SOURCE.url}) (EF Protocol draft roadmap, revision of ${PATH_SOURCE.revision}) and [${PATH_SOURCE.label2}](${PATH_SOURCE.url2}) (8 Dec 2026)${PATH_SOURCE.rest}`);
   out.push('', '### Devnets', '', table(['Devnet', 'Layer', 'Status', 'Launched', 'What it tests', 'Link'], DEVNETS.map((d) => [d.name, d.layer === 'Both' ? 'Consensus and execution' : d.layer, d.status, d.launched, d.tests, `[${d.source}](${d.href})`])));
   out.push('', '## Proposals', '', 'Everyone agrees on the goal. The discussion is about order and risk.', '');
   for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${p.data.when} 2026): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);

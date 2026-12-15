@@ -1,11 +1,9 @@
 ---
 // "The path to a post-quantum L1": the strawmap's post-quantum line, reconciled with PQAI #2, as a
-// grid: a column to each fork (today's devnets first; the north star before J*, its column tinted
-// in the dark purple of its box) and a row to each layer
-// (consensus, data, execution), then wallets and users, then offchain work, then the formal verification
-// track across the whole timeline. In Izar, a callout (user and app PQAI ready) sits on the line
-// between execution and wallets and users; those two rows are tinted from Izar to the north star's column. Each box is a button, with lines drawn after layout from each
-// box's `from` (between two boxes in one column, a line bowing out to the right).
+// grid with a column for each fork and a callout column for Izar's north star. The rows cover
+// consensus, data, execution, wallets and users, offchain work and formal verification. In Hegotá,
+// the users and apps callout sits between execution and wallets. Its band extends to the north star's
+// band. Lines are drawn from each box's `from`. Lines within a column bow out to the right.
 // Nothing is selected until a box is pressed. Then it is filled, the boxes it is joined to directly
 // keep full strength and are shaded, the lines between them are lit, everything else steps back, and
 // its details open in a panel that is not a modal (no backdrop, and the page stays in use), as the
@@ -49,7 +47,7 @@ const rows = (id: string) => `${ri(id)} / span ${span(id)}`;
 const to = (id: string) => PATH_NODES.filter((n) => n.from.includes(id)).map((n) => n.id);
 const kicker = (id: string) => {
   const n = byId[id], c = col[n.col];
-  if (n.kind === 'north-star') return 'North star · strawmap: J*';
+  if (n.kind === 'north-star') return 'North star · strawmap: Izar';
   if (n.when) return [n.when, row[n.row].label].join(' · ');
   const when = n.until ? `${c.when} to ${[col[n.until].fork, col[n.until].when].filter(Boolean).join(' ')}` : [c.fork, c.when].filter(Boolean).join(' · ');
   return [when, row[n.row].label].join(' · ');
@@ -69,7 +67,9 @@ for (const n of PATH_NODES) {
     cell = { key, lane, style: `grid-column: ${c1} / ${c2}; grid-row: ${r1} / ${r2};`, ids: [] };
     cells.push(cell);
   }
-  cell.ids.push(n.id);
+  // Put the callout on the row line, above any boxes that share its cell.
+  if (n.kind === 'milestone') cell.ids.unshift(n.id);
+  else cell.ids.push(n.id);
 }
 /** Where a box sits in time, for its details: its fork and the fork's date, or the span of a track. */
 const placed = (id: string) => {
@@ -110,8 +110,8 @@ const h4 = 'pq-label mb-2';
   </ul>
   <div class="pp-pan"><div class="pp-room"><div class="pp-graph">
     <div class="pp-star-band" style={`grid-column: ${ci('out')}; grid-row: 2 / ${ri('users') + 1};`} aria-hidden="true"></div>
-    <div class="pp-ready-band" style={`grid-column: ${ci('i')}; grid-row: ${ri('el') + 1} / ${ri('users') + 1};`} aria-hidden="true"></div>
-    <div class="pp-under" style={`grid-column: ${ci('i')}; grid-row: ${ri('el') + 1};`} aria-hidden="true"></div>
+    <div class="pp-ready-band" style={`grid-column: ${ci('h')} / ${ci('out')}; grid-row: ${ri('el') + 1} / ${ri('users') + 1};`} aria-hidden="true"></div>
+    <div class="pp-under" style={`grid-column: ${ci('h')}; grid-row: ${ri('el') + 1};`} aria-hidden="true"></div>
     <svg class="pp-edges" aria-hidden="true"></svg>
     {PATH_COLUMNS.map((c) => (
       <p class:list={['pp-head pq-label', c.id === 'out' && 'is-star']} data-only={c.only} style={`grid-column: ${ci(c.id)}; grid-row: 1;`}>
@@ -151,7 +151,7 @@ const h4 = 'pq-label mb-2';
 
   <div class="pp-notes">
     <p class="font-body text-small text-text-secondary measure">{PATH_CONTEXT}</p>
-    <p class="font-body text-small text-text-secondary measure">Sources: <a href={PATH_SOURCE.url} class="pp-link link-draw" rel="noopener">{PATH_SOURCE.label}</a> (EF Protocol, revision of 27 Nov 2026) and <a href={PATH_SOURCE.url2} class="pp-link link-draw" rel="noopener">{PATH_SOURCE.label2}</a> (8 Dec 2026){PATH_SOURCE.rest}</p>
+    <p class="font-body text-small text-text-secondary measure">Sources: <a href={PATH_SOURCE.url} class="pp-link link-draw" rel="noopener">{PATH_SOURCE.label}</a> (EF Protocol draft roadmap, revision of {PATH_SOURCE.revision}) and <a href={PATH_SOURCE.url2} class="pp-link link-draw" rel="noopener">{PATH_SOURCE.label2}</a> (8 Dec 2026){PATH_SOURCE.rest}</p>
   </div>
 
   <aside id="pathPanel" class="pp-sheet" aria-label="Step details">
@@ -257,12 +257,12 @@ const h4 = 'pq-label mb-2';
   .pp-date { margin-left: 10px; padding-left: 10px; border-left: 1px solid color-mix(in srgb, var(--text) 38%, var(--bg)); line-height: 1.1; }
   /* What the fork carries: under its name, in the secondary color like the date. */
   .pp-tag { font-family: 'Figtree', system-ui, sans-serif; font-size: 16px; line-height: 1.3; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text); }
-  /* The north star's column: a faint dark purple band behind it from under its head's rule to the
+  /* The north star's column: a faint purple band behind it from under its head's rule to the
      foot of wallets and users (not behind offchain work or verification), reaching 16px into the gap either side, and its head in purple. Not positioned, so the rules, the lines
      and the boxes all draw over it. */
   .pp-star-band { margin-inline: -16px; background: color-mix(in srgb, var(--feature) 50%, transparent); pointer-events: none; }
-  /* The same band behind the callout, from Izar's column on: from execution's second line, under the
-     boxes of its first, to the foot of wallets and users. It starts 16px into the gap before Izar and
+  /* The same band behind the callout, from Hegotá's column on: from execution's second line, under the
+     boxes of its first, to the foot of wallets and users. It starts 16px into the gap before Hegotá and
      ends where the north star's band begins, so the two join as one fill. That second line is as tall
      as the room the callout's upper half needs (.pp-under). */
   .pp-under { height: 88px; pointer-events: none; }
@@ -283,7 +283,7 @@ const h4 = 'pq-label mb-2';
   /* A callout's cell: no room of its own, the callout centred on the line over its row. The cell over
      it holds its boxes at the top, with a little room under them before the band starts. */
   .pp-graph .pp-cell.pp-straddle { justify-content: flex-start; padding: 0; }
-  .pp-straddle li { transform: translateY(-50%); }
+  .pp-straddle li:has(.k-milestone) { transform: translateY(-50%); }
   .pp-graph .pp-cell.pp-over { justify-content: flex-start; padding-bottom: 20px; }
 
   /* A box: a native button. Its kind and marks, small and in the secondary color, over its title,
