@@ -55,9 +55,9 @@ export const P2_SCENARIO_STATUS = 'Neither is chosen yet. A public Q&A is set fo
 export const P2_MARKER: { label: string; before: Record<PathScenario, P2ColumnId>; after: By } = {
   label: 'leanVM ready, end Jul 2027',
   before: { gasper: 'i', orbit: 'j' },
-  after: { gasper: 'PQ Gasper attestations, leanDA sampling and leanSPHINCS aggregation all start here.', orbit: 'J* items start here.' },
+  after: { gasper: 'Gasper attestations, leanDA and leanSPHINCS aggregation start here.', orbit: 'Full attestation, leanDA and leanSPHINCS aggregation start here.' },
 };
-export const P2_MARKER_AFTER = 'After the bar';
+export const P2_MARKER_AFTER = 'After leanVM';
 
 export type P2Node = {
   id: string;
