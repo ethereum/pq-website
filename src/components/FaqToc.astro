@@ -1,0 +1,143 @@
+---
+// The FAQ's groups as a table of contents in a right-hand column, from 1024px (below that, the page's
+// section bar). It sticks under the main nav at the same offset as the site's other sticky columns
+// (.stick), and stops with the FAQ, before the footer. It is a card, like the site's other cards (a
+// --card surface with a 1px border). The current group's link takes the accent color, with a small
+// accent square beside its first line.
+// The current group is the one under a line just below where a group heading lands (no scroll
+// listener, src/lib/onpage). It is the reader's place, not a percentage: answers opening and closing
+// change the page's height, not which group is current. Without JavaScript the links still work;
+// there is no current group.
+interface Props { sections: { id: string; label: string }[] }
+const { sections } = Astro.props;
+---
+<nav class="faq-toc" aria-label="On this page" data-toc>
+  <p class="faq-toc-head font-mono text-mono-label uppercase text-text-secondary">On this page</p>
+  <ol class="faq-toc-list" role="list">
+    {sections.map((s) => (
+      <li><a href={`#${s.id}`} data-toc-link={s.id} class="faq-toc-link font-body text-small no-underline">{s.label}</a></li>
+    ))}
+  </ol>
+</nav>
+
+<style is:global>
+  .faq-toc { display: none; }
+  @media (min-width: 1024px) {
+    .faq-toc {
+      display: block; position: sticky; top: calc(var(--head-h) + 32px); align-self: start;
+      background: var(--card); border: 1px solid var(--line); padding: 20px 16px 16px;
+      /* Taller than the screen (a short laptop, or zoomed in): the list scrolls on its own. */
+      max-height: calc(100vh - var(--head-h) - 64px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    }
+  }
+  .faq-toc-head { margin: 0 0 12px; padding-left: 18px; }
+  .faq-toc-list { list-style: none; margin: 0; padding: 0; }
+  .faq-toc-link { position: relative; display: block; padding: 6px 4px 6px 18px; color: var(--text-secondary); transition: color 150ms ease-out; }
+  /* The square, centred on the link's first line. */
+  .faq-toc-link::before { content: ''; position: absolute; left: 4px; top: calc(6px + 0.5lh - 2.5px); width: 5px; height: 5px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+  .faq-toc-link[aria-current='location']::before { opacity: 1; }
+  .faq-toc-link:hover { color: var(--text); }
+  .faq-toc-link:focus-visible { color: var(--text); outline: 2px solid var(--text); outline-offset: -2px; }
+  .faq-toc-link[aria-current='location'] { color: var(--accent); font-weight: 600; }
+  html.surface-instant .faq-toc * { transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { .faq-toc-link, .faq-toc-link::before { transition: none; } }
+</style>
+
+<script>
+  import { watchLine, onLand } from '../lib/onpage';
+  const toc = document.querySelector<HTMLElement>('[data-toc]');
+  if (toc) {
+    const list = toc.querySelector<HTMLElement>('.faq-toc-list')!;
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+    // A group is its heading and its answers: the element holding both.
+    const groups = links.map((a) => document.getElementById(a.dataset.tocLink!)?.closest<HTMLElement>('[data-faq-group]')).filter((g): g is HTMLElement => !!g);
+    let cur: HTMLAnchorElement | null = null;
+
+    const place = () => {
+      if (!cur || !toc.offsetParent) return;
+      // A list taller than its column keeps the current link in view (the list only, never the page).
+      const y = list.offsetTop + cur.offsetTop, h = cur.offsetHeight;
+      if (y < toc.scrollTop || y + h > toc.scrollTop + toc.clientHeight) toc.scrollTop = Math.max(0, y + h / 2 - toc.clientHeight / 2);
+    };
+    const set = (id: string) => {
+      const a = links.find((l) => l.dataset.tocLink === id) ?? null;
+      if (!a || a === cur) return;
+      cur?.removeAttribute('aria-current');
+      a.setAttribute('aria-current', 'location');
+      cur = a;
+      toc.setAttribute('data-current', id);
+      place();
+    };
+
+    // The line: just below where a group heading lands (its scroll margin, under the nav).
+    const line = () => (groups[0] ? parseFloat(getComputedStyle(document.getElementById(links[0].dataset.tocLink!)!).scrollMarginTop) || 0 : 0) + 8;
+    const ids = new Map(groups.map((g, i) => [g, links[i].dataset.tocLink!]));
+    const lastId = links[links.length - 1]?.dataset.tocLink ?? '';
+    // Once the end of the FAQ is on screen, the last group is current, however short it is.
+    const faqEnd = groups[groups.length - 1]?.parentElement;
+    const atEnd = () => !!faqEnd && faqEnd.getBoundingClientRect().bottom <= innerHeight;
+    // A group reached by a link to it or to one of its questions (this list, the bar, a shared URL,
+    // back and forward) stays current while the page scrolls there and once it lands, even where the
+    // end of the FAQ is then on screen, until the reader scrolls 24px or more away from where it landed.
+    let pin: string | null = null, pinEl: HTMLElement | null = null, landedAt: number | null = null, pinTimer = 0;
+    const unpin = () => { pin = null; pinEl = null; landedAt = null; clearTimeout(pinTimer); };
+    const pinned = () => {
+      if (!pin || !pinEl) return false;
+      const top = pinEl.getBoundingClientRect().top;
+      if (landedAt === null) {
+        const target = parseFloat(getComputedStyle(pinEl).scrollMarginTop) || 0;
+        const bottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+        if (Math.abs(top - target) < 3 || bottom) { landedAt = top; clearTimeout(pinTimer); }
+        return true;
+      }
+      if (Math.abs(top - landedAt) < 24) return true;
+      unpin();
+      return false;
+    };
+    const fromHash = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const el = id ? document.getElementById(id) : null;
+      const group = el?.closest<HTMLElement>('[data-faq-group]');
+      const gid = group ? ids.get(group) : undefined;
+      if (!el || !gid) return;
+      unpin();
+      pin = gid;
+      pinEl = el;
+      landed = el;
+      set(gid);
+      // A scroll that never arrives (the reader took over) lets go after a moment.
+      pinTimer = window.setTimeout(() => { if (landedAt === null) { unpin(); w.now(); end(); } }, 1500);
+    };
+    const pick = (hits: Element[]) => { if (pinned()) set(pin!); else if (atEnd()) set(lastId); else if (hits.length) set(ids.get(hits[hits.length - 1] as HTMLElement)!); };
+    const w = watchLine({ y: line, targets: groups, onChange: pick });
+    // Checked once a frame while scrolling: entering the end sets the last group, leaving it hands
+    // back to the line.
+    let ended = false, raf = 0;
+    const end = () => { if (pinned()) { set(pin!); return; } const e = atEnd(); if (e) set(lastId); else if (ended) w.now(); ended = e; };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; end(); }); }, { passive: true });
+    // A link's target stays where it landed when the layout changes at 1024px (a window resized or a
+    // tablet turned), until the reader scrolls: the page's height above it changes, so the browser's
+    // own scroll position no longer points at it.
+    let landed: HTMLElement | null = null;
+    const letGo = () => { landed = null; };
+    for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(ev, letGo, { passive: true });
+    matchMedia('(min-width: 1024px)').addEventListener('change', () => {
+      if (!landed) return;
+      landed.scrollIntoView({ block: 'start', behavior: 'instant' });
+      if (pinEl === landed) landedAt = null;
+    });
+    // Before onLand's own hashchange handler, so a new hash is pinned first.
+    addEventListener('hashchange', fromHash);
+    fromHash();
+
+    onLand(() => {
+      w.now();
+      // Above the first group, the first one is current.
+      if (!pin && groups[0] && groups[0].getBoundingClientRect().top > line()) set(links[0].dataset.tocLink!);
+      end();
+    });
+    // The current link stays in view when the column changes size (the window, zoom, the web fonts).
+    new ResizeObserver(() => place()).observe(toc);
+    document.fonts?.ready.then(place);
+  }
+</script>

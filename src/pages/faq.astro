@@ -3,15 +3,16 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import FaqItem from '../components/FaqItem.astro';
 import FaqCategory from '../components/FaqCategory.astro';
-import { faqCategories } from '../data/faq';
-import { ordered } from '../lib/pqai';
+import SectionBar from '../components/SectionBar.astro';
+import FaqToc from '../components/FaqToc.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
 import { assertUniqueSlugs, faqSlug } from '../lib/faq-slug';
+import { faqGroups } from '../lib/faq-groups';
 
 const SITE_URL = 'https://pq.ethereum.org';
-const pqaiFaq = await ordered('faq');
-
-const allFaqEntries = [...pqaiFaq.map((q) => q.data), ...faqCategories.flatMap((cat) => cat.questions)];
+// Every answer, in page order: the newer entries by group, then the original answers by theirs.
+const groups = await faqGroups();
+const allFaqEntries = groups.flatMap((g) => g.entries);
 assertUniqueSlugs(allFaqEntries.map((q) => q.question));
 // The page's WebPage node (src/lib/seo.ts) is also the FAQPage, with every question.
 const faqPage = {
@@ -19,7 +20,7 @@ const faqPage = {
   "mainEntity": allFaqEntries.map(q => ({
     "@type": "Question",
     "name": q.question,
-    "url": `${SITE_URL}/faq/#q-${faqSlug(('was' in q && q.was) || q.question)}`,
+    "url": `${SITE_URL}/faq/#q-${faqSlug(q.was || q.question)}`,
     "acceptedAnswer": {
       "@type": "Answer",
       "text": q.answer.replace(/<[^>]*>/g, ''),
@@ -34,31 +35,28 @@ const faqPage = {
   rail={false}
   webPage={faqPage}
 >
+  <!-- The FAQ as data (src/lib/export.ts), beside the Markdown twin BaseHead links for every page. -->
+  <link slot="head" rel="alternate" type="application/json" href="/api/faq.json" title="FAQ in JSON" />
   <PageHeader page="faq" />
+  <!-- The groups: a bar of links under the nav below 1024px, a table of contents beside the answers from 1024px. -->
+  <SectionBar sections={groups.map((g) => ({ id: g.id, label: g.short }))} fades />
 
   <!-- FAQ -->
   <section class="sec" id="faq" data-page="plain">
-    <div class="wrap">
+    <div class="wrap faq-layout">
+      <FaqToc sections={groups.map((g) => ({ id: g.id, label: g.short }))} />
       <!-- One column: 40px wider than an answer's lines. -->
       <div class="faq-grid" id="faq-list">
-        <div class="faq-a min-w-0">
-          <FaqCategory title="Post-quantum and AI" first />
-          {pqaiFaq.map(q => (
-            <FaqItem question={q.data.question} answer={q.data.answer} slug={q.data.was ? faqSlug(q.data.was) : undefined}>
-              {q.data.refs.map((id) => <BriefChip id={id} />)}
-            </FaqItem>
-          ))}
-        </div>
-        <div class="faq-b min-w-0">
-          {faqCategories.map((cat) => (
-            <>
-              <FaqCategory title={cat.title} />
-              {cat.questions.map(q => (
-                <FaqItem question={q.question} answer={q.answer} slug={q.was ? faqSlug(q.was) : undefined} />
-              ))}
-            </>
-          ))}
-        </div>
+        {groups.map((g, i) => (
+          <div class="min-w-0" data-faq-group data-secbar-section>
+            <FaqCategory as="h2" title={g.title} id={g.id} first={i === 0} />
+            {g.entries.map((q) => (
+              <FaqItem as="h3" question={q.question} answer={q.answer} slug={q.was ? faqSlug(q.was) : undefined}>
+                {q.refs.map((id) => <BriefChip id={id} />)}
+              </FaqItem>
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -69,6 +67,21 @@ const faqPage = {
     .faq-grid { display: grid; grid-template-columns: minmax(0, calc(52ch + 40px)); }
     /* The first group starts close under the page's header. */
     #faq { padding-top: 48px; }
+    /* Below 1024px links to a group or an answer land below the nav and the group bar (SectionBar).
+       From 1024px, with no bar, they land at the line the table of contents sticks to. */
+    :global(html.has-secbar) #faq :global([id]) { scroll-margin-top: 112px; }
+    /* From 1024px: the answers keep their column and reading length, on the page's left edge (the
+       line the header's text sets); the table of contents sits at the right edge, in the space beside
+       them. It comes first in the source, so keyboard and screen-reader users reach it first. */
+    @media (min-width: 1024px) {
+      #faq :global([id]), :global(html.has-secbar) #faq :global([id]) { scroll-margin-top: calc(var(--head-h) + 32px); }
+      .faq-layout { display: grid; grid-template-columns: minmax(0, calc(52ch + 40px)) minmax(48px, 1fr) 200px; align-items: start; }
+      .faq-layout > .faq-grid { grid-column: 1; grid-row: 1; }
+      .faq-layout > :global(.faq-toc) { grid-column: 3; grid-row: 1; }
+    }
+    @media (min-width: 1280px) {
+      .faq-layout { grid-template-columns: minmax(0, calc(52ch + 40px)) minmax(64px, 1fr) 232px; }
+    }
   </style>
 
 </MissionLayout>

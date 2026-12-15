@@ -1,13 +1,14 @@
 ---
 // The in-page menu below 1024px on long pages: the page's sections as a horizontal bar, sticky under
 // the main nav, scrolling sideways inside itself on narrow screens. From 1024px the side rail
-// (SideNav) takes over, unless `wide` keeps the bar at every width. It stacks under the nav's panels and the mobile sheet, never over them.
-interface Props { sections: { id: string; label: string }[]; wide?: boolean }
-const { sections, wide = false } = Astro.props;
+// (SideNav, or the FAQ's FaqToc) takes over. It stacks under the nav's panels and the mobile sheet, never over them.
+// `fades` (the FAQ): links 20px apart, and a fade only at an edge with more links past it.
+interface Props { sections: { id: string; label: string }[]; fades?: boolean }
+const { sections, fades = false } = Astro.props;
 ---
-<nav class:list={['sec-bar surface-swap sticky z-[90] bg-bg border-b border-line', !wide && 'lg:hidden']} aria-label="On this page">
+<nav class:list={['sec-bar surface-swap sticky z-[90] bg-bg border-b border-line lg:hidden', fades && 'sec-bar-fades']} aria-label="On this page">
   <div class="wrap">
-    <ul class="sec-bar-list list-none flex gap-6 overflow-x-auto">
+    <ul class:list={['sec-bar-list list-none flex overflow-x-auto', fades ? 'gap-5' : 'gap-6']}>
       {sections.map((s) => (
  <li class="shrink-0"><a href={`#${s.id}`} data-secbar={s.id} class="block py-3 font-mono text-mono-label uppercase no-underline whitespace-nowrap text-text-secondary hover:text-text">{s.label}</a></li>
       ))}
@@ -29,6 +30,21 @@ const { sections, wide = false } = Astro.props;
       mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - 48px), transparent);
     }
   }
+  /* With `fades`, the bar fades only at an edge with more links past it: none when the links fit,
+     the right edge at the start, both in the middle, the left at the end. The script below sets
+     data-more-left and data-more-right; without it, the bar behaves as the default one. A link reached
+     by keyboard scrolls clear of the fade. */
+  .js .sec-bar-fades .sec-bar-list {
+    --fade-l: 0px; --fade-r: 0px;
+    scroll-padding-inline: 48px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+  }
+  .js .sec-bar-fades .sec-bar-list[data-more-left] { --fade-l: 48px; }
+  .js .sec-bar-fades .sec-bar-list[data-more-right] { --fade-r: 48px; }
+  @media (max-width: 1023px) {
+    .js .sec-bar-fades .sec-bar-list[data-more-left] { --fade-l: var(--gutter); }
+  }
   .sec-bar a[aria-current='true'] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
   .sec-bar a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   /* Anchors land below the nav (56px) and this bar (46px). */
@@ -42,7 +58,14 @@ const { sections, wide = false } = Astro.props;
   document.documentElement.classList.add('has-secbar');
   const list = document.querySelector<HTMLElement>('.sec-bar-list');
   const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-secbar]')].map((a) => [a.dataset.secbar!, a]));
-  const targets = [...links.keys()].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+  // A section is its link's target, or, where the target is only its heading, the element around it
+  // marked data-secbar-section (the FAQ's groups), so the place between two headings still has one.
+  const idOf = new Map<HTMLElement, string>();
+  for (const id of links.keys()) {
+    const el = document.getElementById(id);
+    if (el) idOf.set(el.closest<HTMLElement>('[data-secbar-section]') ?? el, id);
+  }
+  const targets = [...idOf.keys()];
   const PAD = 16;
   const reveal = (a: HTMLAnchorElement, smooth: boolean) => {
     if (!list || !list.offsetParent) return;
@@ -64,13 +87,29 @@ const { sections, wide = false } = Astro.props;
   // sections lower than that (its own scroll margin, for a second bar under this one), the line is
   // just below where they land, so a section reached by a link is the current one.
   const line = () => Math.max(140, (targets[0] ? parseFloat(getComputedStyle(targets[0]).scrollMarginTop) || 0 : 0) + 8);
-  const w = watchLine({ y: line, targets, onChange: (hits) => { if (hits.length) set(hits[hits.length - 1].id); } });
+  const w = watchLine({ y: line, targets, onChange: (hits) => { if (hits.length) set(idOf.get(hits[hits.length - 1] as HTMLElement) ?? null); } });
   // Over an inverted band the bar takes the band's colors, as the header does: while a line through
   // the bar's middle, where it sticks under the header, is inside one.
   const bar = document.querySelector<HTMLElement>('.sec-bar');
   const bands = inverseBands();
   const inv = bar && bands.length ? watchLine({ y: () => (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight / 2, targets: bands, onChange: (hits) => bar.classList.toggle('surface-inverse', hits.length > 0) }) : null;
   if (list) list.scrollLeft = 0;
+  // The edge fades (`fades`): which edges have more links past them. Rechecked when the bar scrolls
+  // (by pointer, keyboard focus or the script), resizes (the window, zoom) or its labels change width
+  // (the web fonts arriving).
+  if (list && bar?.classList.contains('sec-bar-fades')) {
+    const edges = () => {
+      const max = list.scrollWidth - list.clientWidth;
+      list.toggleAttribute('data-more-left', list.scrollLeft > 1);
+      list.toggleAttribute('data-more-right', list.scrollLeft < max - 1);
+    };
+    list.addEventListener('scroll', edges, { passive: true });
+    const ro = new ResizeObserver(edges);
+    ro.observe(list);
+    [...list.children].forEach((li) => ro.observe(li));
+    document.fonts?.ready.then(edges);
+    edges();
+  }
   onLand(() => {
     w.now();
     inv?.now();

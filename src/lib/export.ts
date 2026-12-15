@@ -1,10 +1,10 @@
 // The data behind the site, as JSON: the feeds under /api/ (src/pages/api/[feed].json.ts), linked
 // from llms.txt. Dated snapshots, built with the site; nothing here is live.
-import { faqCategories } from '../data/faq';
 import { LAST_UPDATED } from '../config/site';
 import { ordered, pqai, BUILD_NOW } from './pqai';
 import { timeState } from './event-time';
 import { faqSlug } from './faq-slug';
+import { faqGroups } from './faq-groups';
 import { plain } from './page-md';
 import { SITE } from './seo';
 import { upcomingEvents, pastEvents, type EventRow } from './event-lists';
@@ -85,13 +85,13 @@ export const FEEDS = {
     });
   },
   faq: async () => {
-    const pq = await ordered('faq');
-    const q = (question: string, answer: string, group: string, refs: string[] = [], was?: string) => ({ group, question, answer: plain(answer), url: `${SITE}/faq/#q-${faqSlug(was ?? question)}`, ...(refs.length ? { refs } : {}) });
+    // In page order (src/lib/faq-groups.ts).
+    const groups = await faqGroups();
+    const { R } = await pqai();
+    // `refs` are brief ids, as before; `sources` resolves each to its title, primary source and brief.
+    const source = (id: string) => ({ id, title: R[id].title, url: R[id].url || `${SITE}/briefs/${id}/`, brief: `${SITE}/briefs/${id}/` });
     return envelope('faq', '/faq/', {
-      questions: [
-        ...pq.map((x) => q(x.data.question, x.data.answer, 'Post-quantum and AI', x.data.refs, x.data.was)),
-        ...faqCategories.flatMap((c) => c.questions.map((x) => q(x.question, x.answer, c.title, [], x.was))),
-      ],
+      questions: groups.flatMap((g) => g.entries.map((x) => ({ group: g.title, question: x.question, answer: plain(x.answer), url: `${SITE}/faq/#q-${faqSlug(x.was ?? x.question)}`, ...(x.refs.length ? { refs: x.refs, sources: x.refs.map(source) } : {}) }))),
     });
   },
 } as const;

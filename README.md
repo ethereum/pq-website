@@ -66,6 +66,7 @@ npm run dev            # http://localhost:4321
 | `npm run preview` | Serves the production build |
 | `npm run check` | Type-checks (also `npm run lint`) |
 | `npm run lint:copy` | Checks the built copy against the style guide. Run it after `build` |
+| `npm run test:faq` | Checks the built FAQ: every answer in the HTML, its headings, and the same questions in the JSON-LD, `/api/faq.json` and `/faq.md`. Run it after `build` |
 | `npm run test:edge` | Tests the Netlify edge functions. Only needed if you change `netlify/` |
 
 The build reads a few public feeds (the EF blog, call records). To build offline, set `PQAI_FEED=off`. The email sign-up needs production secrets, so the form does not work locally.
@@ -196,7 +197,7 @@ A service worker (`src/sw/sw.js`, built by `integrations/service-worker.mjs`) pr
 | Area | Reviewed by |
 |---|---|
 | Facts, briefs, the record, dates | The EF Post-Quantum team |
-| Design, components, code | The EF [Digital Studio](https://github.com/ethereum/pq-website/blob/main/.github/CODEOWNERS) |
+| Design, components, code | The EF Digital Studio |
 
 Reviews can take a few days. Everyone who has contributed is listed on the [contributors graph](https://github.com/ethereum/pq-website/graphs/contributors). Thank you.
 
