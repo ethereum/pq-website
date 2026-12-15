@@ -630,7 +630,11 @@ const webSiteSchema = {
          from the bar and from the item. */
       .hero-progress :global(.hp-list) { padding-left: 36px; }
       .hero-progress :global(:is(.hp-item, .hp-now)::after) { left: -36px; }
-      .hero-progress :global(.hp-now::before) { left: -40px; }
+      /* "Today"'s bright line, and the bar's change of color, are level with the word (--now-y),
+         not half-way down its row: the rows share the spare height, and the word is at its row's top. */
+      .hero-progress :global(.hp-now) { --now-y: calc(10px + 0.5lh); }
+      .hero-progress :global(.hp-now::before) { left: -40px; top: calc(var(--now-y) - 1px); }
+      .hero-progress :global(.hp-now::after) { background: linear-gradient(to bottom, var(--accent) var(--now-y), var(--rest) var(--now-y)); }
       .hero-progress :global(.hp-item::before) { left: -20px; width: 12px; height: 1px; border-top: 0; background: repeating-linear-gradient(to right, var(--text-secondary) 0 2px, transparent 2px 5px); }
       .hero-progress :global(.hp-target::before) { bottom: 9px; }
     }
