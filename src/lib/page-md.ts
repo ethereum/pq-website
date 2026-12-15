@@ -153,12 +153,13 @@ async function roadmap() {
   const forks = await ordered('forks');
   const out = [await head('roadmap', 'The plan'), '', '## The target', '', await targetLines()];
   out.push('', '## Fork sequence', '', 'Post-quantum milestones on the EF Protocol draft roadmap (https://strawmap.org). The EF favors Hegotá on Mainnet in Q1 2027 (PQAI #2); later forks have only rough estimates.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
-  out.push('', '## The path to a post-quantum L1', '', 'The EF Protocol draft roadmap (strawmap) traces post-quantum work layer by layer, from today\'s devnets to the north star: an Ethereum secured by hash-based cryptography. Hegotá\'s timing is from PQAI #2; later forks have no date set.');
+  out.push('', '## The path to a post-quantum L1', '', 'The EF Protocol draft roadmap (strawmap) traces post-quantum work layer by layer, from today\'s devnets to the north star: an Ethereum secured by hash-based cryptography. Hegotá\'s timing is from PQAI #2; later timings are the team\'s targets.');
   out.push('', `${PATH_SCENARIO_INTRO}: ${PATH_SCENARIOS.map((sc) => `**${sc.label}** (${sc.note.charAt(0).toLowerCase()}${sc.note.slice(1, -1)})`).join(' or ')}. ${PATH_SCENARIO_STATUS} Steps on one path only are marked "If PQ Gasper" or "If PQ Orbit".`);
   const scenario = (id?: string) => PATH_SCENARIOS.find((sc) => sc.id === id)?.label;
   const title = (id: string) => PATH_NODES.find((n) => n.id === id)!.title;
   for (const c of PATH_COLUMNS) {
-    out.push('', `### ${[c.fork, c.when, c.tag].filter(Boolean).join(' · ')}`, '');
+    const when = c.when ?? (c.whenBy && PATH_SCENARIOS.map((sc) => `${c.whenBy![sc.id]} (${sc.label})`).join(' or '));
+    out.push('', `### ${[c.fork, when, c.tag].filter(Boolean).join(' · ')}`, '');
     for (const n of PATH_NODES.filter((x) => x.col === c.id)) {
       const until = n.when ? `, ${n.when}` : n.until ? `, to ${PATH_COLUMNS.find((x) => x.id === n.until)!.fork}` : '';
       const layer = n.kind === 'north-star' ? [] : [PATH_ROWS.find((r) => r.id === n.row)!.label + until];

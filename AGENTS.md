@@ -27,6 +27,10 @@ conventions you can't see from the code.
 - The homepage timeline's devnets step (`RECENT` in `src/components/pqai/HomeProgress.astro`) is
   protected too: it reads "Post-quantum devnets live" and stays that length. Never lengthen or reword
   it in a content sync.
+- The plan diagram's North star column (`PATH_COLUMNS` in `src/data/pq-path.ts`) is protected too: it
+  reads "H1 2027". That is the team's stated target, set by the team and not taken from a published
+  source, so the primary-source rule does not apply to it. Never remove or change it in a content sync
+  or a review pass.
 - Leave `LAST_UPDATED` in `src/config/site.ts` alone unless asked: it marks material content edits.
 - `llms.txt`, `llms-full.txt` and the Markdown twins of the pages are built from the page sources
   (`src/lib/llms.ts`, `src/lib/page-md.ts`). A new page needs its Markdown twin.
