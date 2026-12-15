@@ -2,10 +2,9 @@
 import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionBar from '../components/SectionBar.astro';
-import PlanProgress from '../components/pqai/PlanProgress.astro';
+import HomeProgress from '../components/pqai/HomeProgress.astro';
 import PqPath from '../components/pqai/PqPath.astro';
 import Positions from '../components/pqai/Positions.astro';
-import Settle from '../components/pqai/Settle.astro';
 import DevnetTable from '../components/pqai/DevnetTable.astro';
 
 
@@ -23,10 +22,10 @@ const sections = [
   page="roadmap"
   activeNav="roadmap"
 >
-  <!-- The header, tall: the title and the statement, then progress towards the target as a bar,
-       with the next date, the forks still to come and the target on it. -->
-  <PageHeader page="roadmap" tall>
-    <PlanProgress slot="wide" />
+  <!-- The header, tall: the title and the statement, then the homepage's timeline (HomeProgress),
+       from the Cambridge workshop on, without its footnote. -->
+  <PageHeader page="roadmap" tall timeline>
+    <div slot="wide" class="plan-progress fade-in"><HomeProgress from="cambridge26" note={false} /></div>
   </PageHeader>
 
   <!-- The sections, as a bar under the header's rule; it stays under the nav from there on. -->
@@ -55,7 +54,6 @@ const sections = [
         <p class="font-body text-body measure">Everyone agrees on the goal. The discussion is about order and risk.</p>
       </div>
       <Positions />
-      <Settle title="What would settle parts of it" />
     </div>
   </section>
 
@@ -99,6 +97,10 @@ const sections = [
 </script>
 
 <style is:global>
+  /* The timeline in the header: the space above it that the plan's bar had. Upright (below 1024px)
+     it is as tall as its items make it, not the homepage's share of the screen. */
+  .plan-progress { --hp-min: 0px; margin-top: 40px; }
+  @media (min-width: 1024px) { .plan-progress { margin-top: 56px; } }
   /* The homepage's spacing on this page: a section space of 96px at most, and on a phone 16px body
      copy and a heading closer to its content. No rule above the footer: space alone. */
   #main-content:has(> #debate) { --sp-section: clamp(64px, 7vw, 96px); }

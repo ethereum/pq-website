@@ -7,14 +7,21 @@
 // event and the next thing scheduled: no nearer to either. Nothing past today has a place in time:
 // the columns are even, in order, and say nothing about how far apart things are.
 // Below 1024px the bar stands upright down the left edge, a row to an item, with "Today" a row of
-// its own between the last event and the next thing scheduled. Under the bar, a one-line footnote.
+// its own between the last event and the next thing scheduled, and the items to its right; it is
+// at least 64% of the screen tall (or --hp-min, where the place it is used sets one), its rows
+// sharing the height. Under the bar, a one-line footnote.
 // It has no reveal of its own: the homepage's hero brings it in with its copy.
+// The plan's header shows it too, from a later start (`from`) and without the footnote (`note`).
 import { ordered, BUILD_TODAY } from '../../lib/pqai';
 
 /** Before the record begins (7 Sep 2026): the years of preparation. */
 // `href`: something that backs the item up. An item with one is a link (no arrow: its name is
 // underlined under the pointer).
-type Item = { when: string; label: string; href?: string };
+type Item = { when: string; label: string; href?: string; ref?: string };
+// `from`: the `ref` of the dates.json entry the bar starts at, leaving out what came before it.
+// `note`: whether the footnote is shown under the bar.
+interface Props { from?: string; note?: boolean }
+const { from, note = true } = Astro.props;
 const EARLIER: Item[] = [
   { when: 'Mar 2014', label: 'Quantum-safe accounts proposed', href: 'https://blog.ethereum.org/2014/03/20/the-latest-evm-ethereum-is-a-trust-free-closure-system' },
   { when: 'Mar 2024', label: 'Quantum emergency plan', href: 'https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901' },
@@ -37,7 +44,10 @@ const TARGET_LABEL = 'Ethereum is post-quantum';
 const dates = (await ordered('dates')).filter((d) => d.data.hero).map((d) => ({ ...d.data.hero!, state: d.data.state, full: d.data.when, ref: d.data.ref }));
 // An event that has happened is shown by its month and year: the entry's own date ("7 Sep 2026",
 // "10–12 Oct 2026") less its day or days.
-const done: Item[] = [...EARLIER, ...dates.filter((d) => d.state === 'Done').sort((a, b) => a.date.localeCompare(b.date)).map((d) => ({ when: d.full.replace(/^\d{1,2}(?:[–-]\d{1,2})?\s+/, ''), label: d.label, href: d.ref ? BACKING[d.ref] : undefined })), ...RECENT];
+const all: Item[] = [...EARLIER, ...dates.filter((d) => d.state === 'Done').sort((a, b) => a.date.localeCompare(b.date)).map((d) => ({ when: d.full.replace(/^\d{1,2}(?:[–-]\d{1,2})?\s+/, ''), label: d.label, href: d.ref ? BACKING[d.ref] : undefined, ref: d.ref })), ...RECENT];
+const start = from ? all.findIndex((d) => d.ref === from) : 0;
+if (start < 0) throw new Error(`HomeProgress: no event done with the ref "${from}" to start from`);
+const done = all.slice(start);
 const next = [...dates.filter((d) => d.state !== 'Done' && d.state !== 'Target' && d.state !== 'Deadline' && d.date > BUILD_TODAY).sort((a, b) => a.date.localeCompare(b.date)), ...AHEAD];
 const target = dates.find((d) => d.state === 'Target');
 if (!target) throw new Error('dates.json: the homepage progress bar needs the Target, with a `hero` field');
@@ -62,7 +72,7 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
     <li class="hp-item hp-target"><span class="hp-when">Target: {target.when}</span><span class="hp-name">{TARGET_LABEL}</span></li>
   </ol>
 </div>
-<p class="hp-note">The post-quantum threat affects everyone. Ethereum is ahead.</p>
+{note && <p class="hp-note">The post-quantum threat affects everyone. Ethereum is ahead.</p>}
 
 <style>
   .hp { --cells: repeating-linear-gradient(var(--along), #000 0 6px, transparent 6px 8px); --along: to bottom; --rest: color-mix(in srgb, var(--text) 20%, var(--bg)); position: relative; }
@@ -95,21 +105,24 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
   @keyframes hp-head { from { opacity: 0.55; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .hp-now::before, .hp-fill::after { animation: none; } }
 
-  /* Still below 1024px: more room between the bar and the items, a longer dashed line, and larger
-     text (there is little of it). The target ends the bar: nothing under it, and its dashed line
-     is beside its last line, at the bar's foot. */
+  /* Still below 1024px: at least 64% of the screen tall, the spare height shared evenly between the items, so
+     the space from each to the next is the same; the target takes none, and ends where the bar does. More room
+     between the bar and the items, a longer dashed line, and larger text (there is little of it).
+     The target ends the bar: nothing under it, and its dashed line is beside its last line, at the
+     bar's foot. The footnote is ranged left, under the items. */
   @media (max-width: 1023px) {
-    .hp-list { padding-left: 44px; }
+    .hp-list { display: flex; flex-direction: column; min-height: var(--hp-min, 64svh); padding-left: 44px; }
+    .hp-list > li { flex: 1 0 auto; }
+    .hp-note { margin-top: 20px; text-align: left; }
     :is(.hp-item, .hp-now)::after { left: -44px; }
     .hp-item::before { left: -28px; top: 19px; width: 18px; }
     .hp-now::before { left: -48px; }
     .hp-when { font-size: 18px; }
     .hp-name { font-size: 17px; }
     .hp-item, .hp-now { padding: 10px 0; }
-    .hp-target { padding-bottom: 0; }
+    .hp-list > .hp-target { flex: none; padding-bottom: 0; }
     .hp-target::before { top: auto; bottom: 11px; }
   }
-
   /* From 1024px: the bar lies across the width, filled as far as today, with the bright line where
      the fill ends and "Today" over it. The items are in even columns under it, each on a dashed
      line, 4px in from the item's edge, that stops 8px short of the bar and of the item (as the plan's forks are). The target is

@@ -7,9 +7,16 @@ conventions you can't see from the code.
 
 ## Content
 
-- Content is data. Briefs, the record, dates, events, roles and gates are JSON in `src/content/pqai/`,
-  validated by `src/content.config.ts`. Edit the data, not the components. An unknown brief, gate or
-  claim id fails the build.
+- Content is data. Briefs, the record, dates, events and roles are JSON in `src/content/pqai/`,
+  validated by `src/content.config.ts`. Edit the data, not the components. An unknown brief or claim
+  id fails the build.
+- The record (`chronology.json`) is past news only: what happened and when. Never add an entry dated
+  in the future, such as an upcoming call or a scheduled decision. A scheduled item goes in
+  `dates.json` or `events.json`; it gets a record entry once it has happened, with its outcome.
+- A brief's `status` has to agree with the rest of the brief. When you add or change an `update`, or
+  sync new content into a brief, reread its `status` (and its `flag` and `next`) and change it if the
+  news has settled, replaced or closed what it describes. A brief whose update says the question is
+  decided cannot still read "Open debate".
 - Every factual change needs a primary source. Never add a date, number, decision or attribution from
   memory.
 - All reader-facing copy follows `docs/content-style.md`. No em dashes, sentence-case headings,
