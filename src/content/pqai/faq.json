@@ -19,8 +19,9 @@
   {
     "id": "post-ai",
     "order": 2,
-    "question": "What does “post-AI” mean here?",
-    "answer": "It is a resilience ambition: critical code carries formal proofs, security findings are independently reproduced, and client diversity stays intact. It is not a certificate that any system is safe from every future AI capability, and this site treats no AI cryptanalysis claim as an established break."
+    "question": "What does AI have to do with this?",
+    "was": "What does “post-AI” mean here?",
+    "answer": "The AI side of the work is a resilience ambition: critical code carries formal proofs, security findings are independently reproduced, and client diversity stays intact. It is not a certificate that any system is safe from every future AI capability, and this site treats no AI cryptanalysis claim as an established break."
   },
   {
     "id": "target-date",
