@@ -408,7 +408,7 @@ const webSiteSchema = {
         const st = getComputedStyle(swap), v = (n: string, d: string) => st.getPropertyValue(n).trim() || d;
         const fs = parseFloat(st.fontSize) || 1;
         const tones = bctx.createLinearGradient(0, 0, widths[to] * fs, 0);
-        tones.addColorStop(0, v('--purple-300', '#E5B0F3')); tones.addColorStop(0.55, v('--accent', '#D587EA')); tones.addColorStop(1, v('--purple-500', '#BE51DA'));
+        tones.addColorStop(0, v('--grad-from', '#E5B0F3')); tones.addColorStop(0.55, v('--grad-mid', '#D587EA')); tones.addColorStop(1, v('--grad-to', '#BE51DA'));
         const fills = [v('--text', '#e8e4dc'), v('--accent', '#D587EA'), tones] as const;
         const size = pitch * 0.72;
         // Each column: its letter in the new word (-1 past its end) and when the band reaches it.
@@ -564,7 +564,7 @@ const webSiteSchema = {
     .hero-word {
       grid-area: 1 / 1; white-space: nowrap; opacity: 0;
       padding-bottom: 0.22em; margin-bottom: -0.22em; color: transparent;
-      background: linear-gradient(115deg, var(--purple-300), var(--accent) 55%, var(--purple-500)) 0 0 / 100% 100% no-repeat;
+      background: linear-gradient(115deg, var(--grad-from), var(--grad-mid) 55%, var(--grad-to)) 0 0 / 100% 100% no-repeat;
       -webkit-background-clip: text; background-clip: text;
     }
     .hero-word.is-on { opacity: 1; }
@@ -580,7 +580,7 @@ const webSiteSchema = {
     .hero-slot :global(.hero-ch) {
       display: inline-block; opacity: 0; filter: blur(12px); transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), filter 0.2s cubic-bezier(0.23, 1, 0.32, 1);
       padding-bottom: 0.22em; margin-bottom: -0.22em; color: transparent;
-      --wash: 0; background: linear-gradient(color-mix(in srgb, var(--text) calc(var(--wash) * 100%), transparent) 0 0), linear-gradient(115deg, var(--purple-300), var(--accent) 55%, var(--purple-500)) calc(var(--l, 0em) * -1) 0 / var(--ww, 1em) 100% no-repeat;
+      --wash: 0; background: linear-gradient(color-mix(in srgb, var(--text) calc(var(--wash) * 100%), transparent) 0 0), linear-gradient(115deg, var(--grad-from), var(--grad-mid) 55%, var(--grad-to)) calc(var(--l, 0em) * -1) 0 / var(--ww, 1em) 100% no-repeat;
       -webkit-background-clip: text; background-clip: text;
     }
     .hero-slot :global(.hero-ch.is-in) { opacity: 1; filter: none; transition: opacity 0.16s ease-out, filter 0.4s cubic-bezier(0.3, 0.6, 0.3, 1); animation: hero-wash 0.5s ease-in-out var(--wd, 1s) forwards; }
@@ -729,13 +729,13 @@ const webSiteSchema = {
        and the badge on the right, inside the box, turned 8 degrees to the right as a patch sewn on
        by hand would sit, breathing. Below 768px the badge is first, then the text, and the bits
        are across the top of the box instead, behind the badge, fading out just above the heading. */
-    .mission { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; padding: 32px 24px 32px; background: color-mix(in srgb, var(--purple-950) 50%, black); outline: 1px solid var(--accent); color: var(--purple-50); }
+    .mission { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; padding: 32px 24px 32px; background: var(--feature); outline: 1px solid var(--accent); color: var(--feature-text); }
     .mission > :not(.mission-bg) { position: relative; }
     .mission-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
     .mission-bg i { position: absolute; width: 55%; aspect-ratio: 1; border-radius: 50%; opacity: 0.25; background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 55%, transparent) 45%, transparent); animation: mission-drift var(--t) ease-in-out infinite; will-change: transform; }
-    .mission-bg i:nth-child(1) { --c: var(--purple-950); --t: 26s; top: -60%; left: -10%; --x1: 0.4; --y1: 0.25; --x2: -0.2; --y2: 0.4; --x3: 0.45; --y3: -0.1; --x4: -0.3; --y4: -0.2; }
-    .mission-bg i:nth-child(2) { --c: var(--purple-900); --t: 32s; top: -10%; left: 45%; width: 44%; opacity: 0.15; --x1: -0.45; --y1: -0.3; --x2: 0.2; --y2: -0.4; --x3: -0.3; --y3: 0.2; --x4: 0.3; --y4: 0.3; }
-    .mission-bg i:nth-child(3) { --c: var(--purple-950); --t: 38s; top: 10%; left: 20%; width: 48%; --x1: 0.35; --y1: -0.35; --x2: -0.4; --y2: -0.15; --x3: 0.25; --y3: 0.3; --x4: -0.25; --y4: 0.2; }
+    .mission-bg i:nth-child(1) { --c: var(--feature-blob-a); --t: 26s; top: -60%; left: -10%; --x1: 0.4; --y1: 0.25; --x2: -0.2; --y2: 0.4; --x3: 0.45; --y3: -0.1; --x4: -0.3; --y4: -0.2; }
+    .mission-bg i:nth-child(2) { --c: var(--feature-blob-b); --t: 32s; top: -10%; left: 45%; width: 44%; opacity: 0.15; --x1: -0.45; --y1: -0.3; --x2: 0.2; --y2: -0.4; --x3: -0.3; --y3: 0.2; --x4: 0.3; --y4: 0.3; }
+    .mission-bg i:nth-child(3) { --c: var(--feature-blob-a); --t: 38s; top: 10%; left: 20%; width: 48%; --x1: 0.35; --y1: -0.35; --x2: -0.4; --y2: -0.15; --x3: 0.25; --y3: 0.3; --x4: -0.25; --y4: 0.2; }
     @keyframes mission-drift {
       0%, 100% { transform: translate(0, 0); }
       20% { transform: translate(calc(100% * var(--x1)), calc(100% * var(--y1))); }
@@ -764,10 +764,10 @@ const webSiteSchema = {
     /* On a phone the button is as wide as the text. */
     @media (max-width: 639px) { .mission-get .pq-btn { display: flex; width: 100%; justify-content: center; } }
     .mission-fig { order: -1; }
-    .mission-badge { display: block; width: 160px; height: auto; rotate: 8deg; filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.35)); animation: mission-breathe 4.8s ease-in-out infinite; }
+    .mission-badge { display: block; width: 160px; height: auto; rotate: 8deg; filter: drop-shadow(0 12px 24px var(--feature-shadow)); animation: mission-breathe 4.8s ease-in-out infinite; }
     /* The badge breathes: 4% larger and back, once every 4.8s (the bits' own beat), and its shadow
        falls further and wider as it lifts. */
-    @keyframes mission-breathe { 50% { scale: 1.04; filter: drop-shadow(0 22px 36px rgb(0 0 0 / 0.5)); } }
+    @keyframes mission-breathe { 50% { scale: 1.04; filter: drop-shadow(0 22px 36px var(--feature-shadow-far)); } }
     @media (prefers-reduced-motion: reduce) { .mission-badge { animation: none; } }
     /* Under the pointer the badge tilts towards it, as a patch held in the hand would: up to 16
        degrees about each axis (--rx, --ry, set by the script), with a little depth. It follows the

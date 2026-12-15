@@ -52,7 +52,7 @@ const facts = (await ordered('target')).map((f) => {
   /* The card under the pointer: its fill a step lighter and the card a little larger; smaller when
      pressed. As the reader-group cards' fill and the buttons' scale. */
   .tgt-side { transition: transform 150ms ease-out, background-color 150ms ease-out; }
-  @media (hover: hover) and (pointer: fine) { .tgt-side:hover { --bg: color-mix(in srgb, var(--text) 4%, var(--card)); transform: scale(1.02); } }
+  @media (hover: hover) and (pointer: fine) { .tgt-side:hover { --bg: color-mix(in srgb, var(--hover-tint, var(--text)) var(--hover-amt, 4%), var(--card)); transform: scale(1.02); } }
   .tgt-side:active { transform: scale(0.98); }
   @media (prefers-reduced-motion: reduce) { .tgt-side { transition: none; } .tgt-side:is(:hover, :active) { transform: none; } }
   /* The date as a calendar leaf in the card's very top right corner: the month in mono on a lighter grey band, the year

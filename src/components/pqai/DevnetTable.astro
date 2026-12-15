@@ -1,6 +1,6 @@
 ---
 // The post-quantum devnets, under the path on /plan/ (#devnets): one row each. Those running now come
-// first, then those to come, then those that launched earlier; a retired devnet is left out
+// first, then those to come, then those that launched earlier, then retired ones
 // (DEVNETS_SHOWN in src/data/pq-path.ts). A row leads with the devnet's name, its layer under it; then
 // its status, with the day it launched under that; then what it tests, held to a reading
 // measure (46ch, about 60 characters to a line) in the column that takes the width that is left, so
@@ -12,7 +12,7 @@
 // the table a table for them once its parts are laid out as blocks.
 import { DEVNETS_SHOWN, type Devnet } from '../../data/pq-path';
 const statusClass: Record<Devnet['status'], string> = {
-  Live: 'border-[var(--live)] text-[var(--live)]',
+  Live: 'tag-live border-[var(--live)] text-[var(--live)]',
   Launched: 'border-line text-text-secondary',
   Retired: 'border-line text-text-secondary',
   Upcoming: 'border-line border-dashed text-text-secondary',
