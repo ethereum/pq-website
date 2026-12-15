@@ -14,7 +14,7 @@
     "id": "why-pqai",
     "group": "ai",
     "order": 1,
-    "question": "Why add AI to post-quantum?",
+    "question": "Why is Ethereum addressing AI and quantum risks together?",
     "was": "Why did Post-Quantum Ethereum become PQAI?",
     "answer": "Quantum computers and AI threaten Ethereum’s security in different ways, and the EF now treats both as one priority.\n\nA large enough quantum computer could break the mathematical assumptions behind Ethereum’s signatures and data commitments. No publicly known machine can do that today. AI tools act on software instead: they are already finding bugs in production code faster than people can review them, for attackers and defenders alike.\n\nThe response covers both: new hash-based cryptography, formal verification of critical code, independently reproduced findings and client diversity. The Cambridge workshop and Devcon 8 both treated them as one program of work, so this site does too.",
     "refs": [
@@ -28,7 +28,7 @@
     "id": "post-ai",
     "group": "ai",
     "order": 2,
-    "question": "What does AI have to do with this?",
+    "question": "What does AI-era security mean for Ethereum?",
     "was": "What does “post-AI” mean here?",
     "answer": "The AI side of the work is a resilience ambition: critical code carries formal proofs, security findings are independently reproduced, and client diversity stays intact. It is not a certificate that any system is safe from every future AI capability, and this site treats no AI cryptanalysis claim as an established break."
   },
@@ -50,7 +50,7 @@
     "group": "your-eth",
     "order": 0,
     "question": "Is my ETH safe from quantum computers today?",
-    "answer": "No publicly known quantum computer can break the signatures that protect Ethereum accounts today, so quantum computing is not a reason to move your ETH now.\n\nThe risk is in the future: a large enough quantum computer could forge the signatures that control accounts. Ethereum is preparing for that now, and your wallet should tell you when you can move to post-quantum signatures.\n\nThis answer is only about quantum computers. Your usual wallet security still matters, and you should never share your private keys or seed phrase. See <a href=\"/for-you/#holders\">what to do as an ETH holder</a>.",
+    "answer": "No publicly known quantum computer can break the signatures that protect Ethereum accounts today, so for most holders quantum computing is not a reason to move ETH now.\n\nThe risk is in the future: a large enough quantum computer could forge the signatures that control accounts. Ethereum is preparing for that now. Follow your wallet provider’s own announcements for when post-quantum options are ready.\n\nThis answer is only about quantum computers. Your usual wallet security still matters, and you should never share your private keys or seed phrase. See <a href=\"/for-you/#holders\">what to do as an ETH holder</a>.",
     "refs": [
       "google-ef",
       "ethlabs-futureproof"
@@ -61,7 +61,7 @@
     "group": "your-eth",
     "order": 8,
     "question": "Will Ethereum automatically upgrade my wallet?",
-    "answer": "No upgrade will move your account to post-quantum signatures automatically: the protocol adds the option, and wallets and account owners have to adopt it.\n\nFrame transactions (EIP-8141), scheduled for the Hegotá upgrade, let an account use a new signature scheme. They do not choose one for you or move existing accounts. PQAI #2 says that once the new signature parameters are frozen, wallets and apps can start building post-quantum support, and post-quantum smart accounts are in development too.\n\nWhat you will need to do depends on your wallet and the kind of account you have. Follow your wallet provider’s own announcements, and ignore anyone who contacts you first offering to upgrade your wallet.",
+    "answer": "Under the current proposals, Ethereum will not move your account to post-quantum signatures automatically: the protocol adds the option, and wallets and account owners adopt it.\n\nFrame transactions (EIP-8141), scheduled for the Hegotá upgrade, let an account use a new signature scheme. They do not choose one for you or move existing accounts. PQAI 2 says that once the new signature parameters are frozen, wallets and apps can start building post-quantum support, and post-quantum smart accounts are in development too.\n\nUpdating your wallet app is not the same as moving your account to post-quantum signatures. What, if anything, you will need to do depends on your wallet and the kind of account you have. Follow your wallet provider’s own announcements, and ignore anyone who contacts you first offering to upgrade your wallet.",
     "refs": [
       "eip8141",
       "metafork",
@@ -73,7 +73,7 @@
     "group": "your-eth",
     "order": 9,
     "question": "Can an address that has only received ETH be attacked by a quantum computer?",
-    "answer": "An account that has only received ETH has not revealed its public key, so a quantum computer has no key to attack while the funds stay where they are.\n\nAn Ethereum address is a hash of the public key, and quantum computers are not known to reverse hashes the way they can break elliptic-curve keys. The public key becomes visible once the account signs a transaction, or publishes any other signature. From then on, a large enough quantum computer could use it to work out the private key (<a href=\"https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901\" target=\"_blank\" rel=\"noopener\">Buterin, 2024</a>).\n\nThis protection has limits. Spending from the account reveals the key, and the Google Quantum AI and EF paper estimates that the first fast quantum computers could attack a transaction while it waits to be included in a block.",
+    "answer": "Receiving ETH does not reveal your public key. For an ordinary account controlled by a single private key (an externally owned account), the public key generally stays hidden until a signature from that account is shared, so a quantum computer has no key to start from.\n\nAn Ethereum address is made from a hash of the public key, and quantum computers are not known to reverse hashes the way they can break elliptic-curve keys. Signing on your own device reveals nothing by itself, but anyone who sees a signature can recover the public key from it. That includes signatures that never reach the blockchain: a signed message, signed typed data (<a href=\"https://eips.ethereum.org/EIPS/eip-712\" target=\"_blank\" rel=\"noopener\">EIP-712</a>) such as a token permit or an offchain order, or signing in to an app with your wallet. An account can expose its key this way without ever sending ETH. Once the key is known, a large enough quantum computer could use it to work out the private key (<a href=\"https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901\" target=\"_blank\" rel=\"noopener\">Buterin, 2024</a>).\n\nSo a hidden key is not a guarantee, and leaving funds where they are does not make them safe on its own. You may not know every signature an account has shared. Spending from the account reveals the key, and the Google Quantum AI and EF paper estimates that the first fast quantum computers could attack a transaction while it waits to be included in a block. Smart contract accounts work differently: their safety depends on the keys and rules that control them.",
     "refs": [
       "google-ef"
     ]
@@ -100,7 +100,7 @@
     "group": "validators",
     "order": 13,
     "question": "Will validators need new keys?",
-    "answer": "Validators are expected to need new, post-quantum signing keys in place of today’s BLS keys, but nothing is live yet and the consensus design that will use them is still open.\n\nThe Hegotá upgrade is scheduled to include EIP-8483, which lets validators and builders register a post-quantum (leanXMSS) public key ahead of time through their withdrawal address, with a proof of possession. Registration alone does not switch consensus over. Under one proposed design, PQ Gasper (EIP-8530), validators that have not registered would be exited at the fork. A test network, pq-devnet-1, has already replaced BLS with hash-based signatures for validators.\n\nThe new keys are stateful: one key must never sign from two machines. See the guidance for <a href=\"/for-you/#stakers\">stakers</a> and <a href=\"/for-you/#pools\">staking pools</a>.",
+    "answer": "Validators are expected to need new, post-quantum signing keys in place of today’s BLS keys, but nothing is live yet and the consensus design that will use them is still open.\n\nThe Hegotá upgrade is scheduled to include EIP-8483, which lets validators and builders register a post-quantum (leanXMSS) public key ahead of time, with proof that they control it (a proof of possession). Validators register through the execution address in their withdrawal credentials, and builders through their execution address. Registration does not replace BLS keys or switch consensus over: a later upgrade will decide how registered keys are used. Under one proposed design, PQ Gasper (EIP-8530), a draft not scheduled for any upgrade, validators that have not registered would be exited at the fork. A test network, pq-devnet-1, has already replaced BLS with hash-based signatures for validators.\n\nThe new keys are stateful: one key must never sign from two machines. See the guidance for <a href=\"/for-you/#stakers\">stakers</a> and <a href=\"/for-you/#pools\">staking pools</a>.",
     "refs": [
       "eip8483",
       "metafork",
@@ -186,7 +186,7 @@
     "group": "your-eth",
     "order": 7,
     "question": "Do I need to move my ETH because of quantum computers?",
-    "answer": "Most ETH holders don’t need to move their ETH or change wallets because of quantum computing today.\n\nEthereum developers and wallet teams are building ways for accounts to use post-quantum signatures. What you will need to do depends on your wallet and the kind of account you have, and your wallet should tell you when an option is ready.\n\nBe wary of unsolicited messages asking you to migrate your ETH, register your wallet or connect to a site that claims to offer quantum protection. Nobody working on this upgrade will ask for your keys. Never share your private keys or seed phrase.\n\nIf you manage large amounts or hold keys for others, read the guidance for <a href=\"/for-you/#custody\">custodians and key holders</a>. Guidance for everyone else is under <a href=\"/for-you/#holders\">ETH holders</a>.",
+    "answer": "Most ETH holders don’t need to move their ETH or change wallets because of quantum computing today.\n\nEthereum developers and wallet teams are building ways for accounts to use post-quantum signatures. What you will need to do depends on your wallet and the kind of account you have, so follow your wallet provider’s own announcements for when an option is ready.\n\nBe wary of unsolicited messages asking you to migrate your ETH, register your wallet or connect to a site that claims to offer quantum protection. Nobody working on this upgrade will ask for your keys. Never share your private keys or seed phrase.\n\nIf you manage large amounts or hold keys for others, read the guidance for <a href=\"/for-you/#custody\">custodians and key holders</a>. Guidance for everyone else is under <a href=\"/for-you/#holders\">ETH holders</a>.",
     "refs": [
       "pqai0",
       "pqai2",
@@ -198,7 +198,7 @@
     "group": "infrastructure",
     "order": 8,
     "question": "Are Ethereum layer 2 rollups post-quantum secure?",
-    "answer": "Ethereum’s post-quantum upgrades will not make every layer 2 (L2) rollup quantum-resistant on their own: each rollup also has to upgrade the parts it runs itself.\n\nRollups rely on Ethereum for part of their security, and also on their own signatures, proof systems, bridges and admin keys. What has to change depends on how each rollup is built.\n\nRollups that post data to Ethereum as blobs also depend on its blob commitments (KZG), which rely on elliptic-curve assumptions that a large enough quantum computer would break. EIP-8479 proposes hash-based commitments in their place, checked with proofs, and keeps data availability sampling as it is. It is an open draft, not scheduled for any upgrade.\n\nSee the guidance for <a href=\"/for-you/#rollups\">rollup, L2 and bridge teams</a>.",
+    "answer": "Not on their own. Ethereum’s post-quantum upgrades cover only the parts of a layer 2 (L2) rollup that rely on Ethereum, so each rollup also has to upgrade the systems it runs itself.\n\nRollups rely on Ethereum to settle and to keep their data available, and also on their own signatures, proof systems, bridges and admin keys. What has to change depends on how each rollup is built.\n\nRollups that post data to Ethereum as blobs also depend on its blob commitments (KZG), which rely on elliptic-curve assumptions that a large enough quantum computer would break. EIP-8479 proposes hash-based commitments in their place, checked with proofs, and keeps data availability sampling as it is. It is an open draft, not scheduled for any upgrade.\n\nSee the guidance for <a href=\"/for-you/#rollups\">rollup, L2 and bridge teams</a>.",
     "refs": [
       "eip8479",
       "pqai0"
