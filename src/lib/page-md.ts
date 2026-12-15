@@ -159,7 +159,8 @@ async function roadmap() {
   const title = (id: string) => PATH_NODES.find((n) => n.id === id)!.title;
   for (const c of PATH_COLUMNS) {
     const when = c.when ?? (c.whenBy && PATH_SCENARIOS.map((sc) => `${c.whenBy![sc.id]} (${sc.label})`).join(' or '));
-    out.push('', `### ${[c.fork, when, c.tag].filter(Boolean).join(' · ')}`, '');
+    const tag = c.tag ?? (c.tagBy && PATH_SCENARIOS.map((sc) => `${c.tagBy![sc.id]} (${sc.label})`).join(' or '));
+    out.push('', `### ${[c.fork, when, tag].filter(Boolean).join(' · ')}`, '');
     for (const n of PATH_NODES.filter((x) => x.col === c.id)) {
       const until = n.when ? `, ${n.when}` : n.until ? `, to ${PATH_COLUMNS.find((x) => x.id === n.until)!.fork}` : '';
       const layer = n.kind === 'north-star' ? [] : [PATH_ROWS.find((r) => r.id === n.row)!.label + until];

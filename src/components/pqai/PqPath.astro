@@ -99,10 +99,10 @@ const placedBy = (id: string): { only?: string; text: string }[] => {
 };
 /** The paths on which a box leads nowhere, because every box it leads to belongs to another path. */
 const deadEnds = (down: string[]) => (down.length ? PATH_SCENARIOS.filter((sc) => down.every((d) => byId[d].only && byId[d].only !== sc.id)).map((sc) => sc.id) : []);
-// What a column's head says under its fork: its tag, or for the north star's column the title of the
+// What a column's head says under its fork: its tag (one to each consensus path where they differ), or for the north star's column the title of the
 // north star's box, which differs by consensus path.
 const tags = (c: (typeof PATH_COLUMNS)[number]): { only?: string; text: string }[] =>
-  c.tag ? [{ text: c.tag }] : PATH_NODES.filter((n) => n.col === c.id && n.kind === 'north-star').map((n) => ({ only: n.only, text: n.title }));
+  c.tag ? [{ text: c.tag }] : c.tagBy ? PATH_SCENARIOS.map((sc) => ({ only: sc.id, text: c.tagBy![sc.id] })) : PATH_NODES.filter((n) => n.col === c.id && n.kind === 'north-star').map((n) => ({ only: n.only, text: n.title }));
 const LEGEND: PathKind[] = ['devnet', 'scoped', 'opt-in', 'cutover', 'unpinned', 'research'];
 const h4 = 'pq-label mb-2';
 ---

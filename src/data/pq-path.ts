@@ -10,13 +10,13 @@
 export type PathColumnId = 'now' | 'h' | 'i' | 'j' | 'out';
 export type PathRowId = 'cl' | 'dl' | 'el' | 'off' | 'users' | 'fv';
 
-/** The columns, left to right: the fork, its rough timing (`whenBy` where that differs by consensus
- *  path) and how much PQAI it carries. */
-export const PATH_COLUMNS: { id: PathColumnId; fork: string; when?: string; whenBy?: Record<'gasper' | 'orbit', string>; tag?: string; only?: 'gasper' | 'orbit' }[] = [
+/** The columns, left to right: the fork, its rough timing and how much PQAI it carries (`whenBy` and
+ *  `tagBy` where those differ by consensus path). */
+export const PATH_COLUMNS: { id: PathColumnId; fork: string; when?: string; whenBy?: Record<'gasper' | 'orbit', string>; tag?: string; tagBy?: Record<'gasper' | 'orbit', string>; only?: 'gasper' | 'orbit' }[] = [
   { id: 'now', fork: 'Today', when: 'Dec 2026', tag: 'Devnets' },
   { id: 'h', fork: 'Hegotá', when: 'Q1 2027', tag: 'PQ execution' },
   // Izar's timing by consensus path: the team's targets, set by the team and not taken from a published source.
-  { id: 'i', fork: 'Izar', whenBy: { gasper: 'Q2 2027', orbit: 'Q1/Q2 2027 TBD' }, tag: 'Full PQAI' },
+  { id: 'i', fork: 'Izar', whenBy: { gasper: 'Q2 2027', orbit: 'Q1/Q2 2027 TBD' }, tagBy: { gasper: 'Full PQAI', orbit: 'L1 PQAI' } },
   // Protected: H1 2027 is the team's target for the north star. It is set by the team, not taken from a
   // published source. Never remove or change it in a content sync or review (see AGENTS.md).
   { id: 'out', fork: 'North star', when: 'H1 2027' },
@@ -113,7 +113,7 @@ export const PATH_NODES: PathNode[] = [
   // Izar's north star callout, one box to each consensus path: on PQ Gasper it has leanDA sampling behind
   // it; on PQ Orbit leanDA sampling comes after it. The column also shows the open question of ECDSA retirement.
   { id: 'users-default', col: 'out', row: 'users', kind: 'cutover', when: 'No fork chosen', marks: ['No fork chosen'], title: 'Post-quantum by default', sub: 'ECDSA retired', text: 'Post-quantum accounts become the default and ECDSA is retired. How existing accounts retire their ECDSA key is still open: SETSELFDELEGATE (EIP-7851) is the current candidate, with EIP-8151 restricting ecRecover.', from: ['users-ready', 'sphincs-agg'] },
-  { id: 'pqai-l1', only: 'gasper', col: 'out', row: 'cl', down: 'el', kind: 'north-star', title: 'Fully PQAI ready', sub: 'L1 & L2, hash-based', text: 'Consensus, data and execution all secured by hash-based cryptography. With leanDA sampling in place, L2s can be post-quantum ready too. The strawmap (revision of 14 Dec 2026) places this in Izar (I*).', from: ['xmss-att', 'leanda', 'sphincs-agg'] },
+  { id: 'pqai-l1', only: 'gasper', col: 'out', row: 'cl', down: 'el', kind: 'north-star', title: 'Full PQAI ready', sub: 'L1 & L2, hash-based', text: 'Consensus, data and execution all secured by hash-based cryptography. With leanDA sampling in place, L2s can be post-quantum ready too. The strawmap (revision of 14 Dec 2026) places this in Izar (I*).', from: ['xmss-att', 'leanda', 'sphincs-agg'] },
   { id: 'pqai-l1-orbit', only: 'orbit', col: 'out', row: 'cl', down: 'el', kind: 'north-star', title: 'L1 PQAI ready', sub: 'hash-based', text: 'Consensus and execution secured by hash-based cryptography. On this path, leanDA sampling and aggregated attestations follow it.', from: ['orbit-att', 'sphincs-agg'] },
 
   // J*: on PQ Orbit, work is left after the north star. On PQ Gasper the column is not shown.
