@@ -114,13 +114,13 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
   - The Bitcoin figures don't match the whitepaper. It gives "a little over 1.7 million bitcoin (nearly 9% of all bitcoin)" in P2PK scripts, and up to 2.3 million BTC of dormant quantum-vulnerable bitcoin.
   - No primary source was found for "0.1% (an EF estimate)", or for the method behind it.
   - "Do nothing is much more viable" is a governance preference, not a technical result.
-  - "Not directly exposed" needs the at-rest qualification: the whitepaper says the first fast-clock machines "would enable on-spend attacks on public mempool transactions".
+  - "Not directly exposed" needs the at-rest qualification: the whitepaper says the first fast-clock machines "would enable on-spend attacks on public mempool transactions" of some cryptocurrencies, while for Ethereum it finds early fast-clock machines "unlikely to be able to launch on-spend attacks"; the risk is to keys already exposed.
 - **Source:** arXiv 2603.28846.
 - **Needs:** PQ team: the source and method for 0.1%, or remove it; and whether to compare with Bitcoin at all.
 
 ### "When will the transition happen?"
 
-- **Current:** "No single fixed date. The target is H1 2027. In its December 2, 2026 statement (x.com) …"
+- **Current:** "No single fixed date. The target is H1 2027. In its December 2, 2026 statement …" (linked to x.com)
 - **Suggested:** Keep, and add after "The target is H1 2027.": "The EF favors releasing the Hegotá upgrade on Mainnet in Q1 2027, which covers user accounts; consensus paths for the same quarter are being explored. Wallets, applications and other infrastructure will adopt the new protections on their own timelines." Prefer an EF blog link to the X post for the statement, if one exists. Write the date day first, "2 December 2026".
 - **Reason:** It aligns the answer with PQAI #2 and separates the development target, the fork and adoption.
 - **Source:** PQAI #2, 8 Dec 2026, https://blog.ethereum.org/2026/12/08/pqai-2
@@ -128,7 +128,7 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 ### "How is work split between the execution and consensus layers?"
 
 - **Current:** "evaluation of candidate schemes (Falcon, Dilithium, SPHINCS+)" and "a minimal zkVM for aggregation (leanMultisig)". No data layer.
-- **Suggested:** "At the execution layer: Frame transactions (EIP-8141), scheduled for Hegotá, let accounts adopt new signature schemes; the draft verifies leanSPHINCS, a hash-based scheme, natively, and precompiles for other schemes (ML-DSA, Falcon) are proposed separately. On the consensus side: leanXMSS signatures, aggregated by leanVM, with key registration (EIP-8483) scheduled for Hegotá and the consensus design still open. At the data layer: EIP-8479, a draft, proposes hash-based commitments for blob data. EthLib, a formally verified Lean 4 library, covers consensus, execution and cryptographic primitives." The leanMultisig change is already suggested above.
+- **Suggested:** "At the execution layer: Frame transactions (EIP-8141), scheduled for Hegotá, let accounts adopt new signature schemes; the draft verifies leanSPHINCS, a hash-based scheme, natively, and precompiles for other schemes (ML-DSA, Falcon) are proposed separately; the ML-DSA precompile (EIP-8355) is declined for Hegotá. On the consensus side: leanXMSS signatures (aggregated by leanVM under PQ Gasper; PQ Orbit avoids aggregation), with key registration (EIP-8483) scheduled for Hegotá and the consensus design still open. At the data layer: EIP-8479, a draft, proposes hash-based commitments for blob data. EthLib, a formally verified Lean 4 library, covers consensus, execution and cryptographic primitives." The leanMultisig change is already suggested above.
 - **Reason:** The candidate list predates the leanSPHINCS choice in the EIP-8141 draft, and the data layer is missing.
 - **Source:** EIP-8141 (draft); EIP-8051, 8052 and 8355 (proposed precompiles); EIP-8483; EIP-8479 (ethereum/EIPs#12604); PQAI #2 (pq-devnet-1: XMSS aggregated by leanVM).
 
@@ -144,4 +144,4 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Current:** "Larger signatures could increase gas costs. Heavier verification could raise validator operating costs. …"
 - **Suggested:** Start with: "The cost of moving an account has not been set. It will depend on the migration method, the wallet and network fees at the time, and your wallet should explain any steps and costs when an option is ready." Then keep the current text.
 - **Reason:** The answer doesn't say what a user will pay. No source gives a fee, so the suggestion says so plainly.
-- **Source:** EIP-8141 draft (a native verification charge is "only one part of the total"; the `eip8141` brief).
+- **Source:** EIP-8141 draft (the native verification charge is one part of the total cost, per the `eip8141` brief).
