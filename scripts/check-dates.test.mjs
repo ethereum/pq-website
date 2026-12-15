@@ -57,3 +57,7 @@ test('stalePhrases finds expectations about past dates', () => {
 test('htmlText drops scripts and tags', () => {
   assert.equal(htmlText('<p>A <b>b</b></p><script>is due on 1 Dec</script>').trim(), 'A b');
 });
+
+test('htmlText decodes entities once', () => {
+  assert.equal(htmlText('<p>A&nbsp;&amp;&#39;s &amp;#39;</p>').trim(), "A &'s &#39;");
+});

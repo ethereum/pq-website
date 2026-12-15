@@ -111,14 +111,15 @@ export function stalePhrases(text, today) {
   return out;
 }
 
+const ENTITIES = { nbsp: ' ', '#160': ' ', amp: '&', '#39': "'", '#x27': "'", rsquo: "'" };
+
 /** Visible text of an HTML page: no scripts, styles or tags. */
 export function htmlText(html) {
   return html
     .replace(/<(script|style|template)[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;|&#160;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&#39;|&#x27;|&rsquo;/g, "'")
+    // One pass, so '&amp;#39;' stays '&#39;' rather than being unescaped twice.
+    .replace(/&(nbsp|#160|amp|#39|#x27|rsquo);/g, (_, e) => ENTITIES[e])
     .replace(/\s+/g, ' ');
 }
 
