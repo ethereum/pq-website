@@ -12,7 +12,7 @@ export type Step = { when: string; label: string; tags?: string[] };
 const DONE: Step = { when: 'Dec 2026', label: 'Post-quantum devnets live', tags: ['hegota-devnet-0', 'Daisugi'] };
 /** The next milestone, and what is expected after it, before the target. As on the homepage's bar (HomeProgress, AHEAD). */
 const NEXT: Step = { when: 'EF preference: Q1 2027', label: 'Hegotá: opt-in post-quantum accounts and Frame transactions' };
-const AHEAD: Step[] = [{ when: 'Draft estimate: late 2027', label: 'I* / Izar: first post-quantum consensus design still open' }];
+const AHEAD: Step[] = [{ when: 'Date open', label: 'Izar: first post-quantum consensus, design open' }];
 /** What the target is, in words. As on the homepage's bar (HomeProgress, TARGET_LABEL). */
 const TARGET_LABEL = 'Ethlabs target for PQAI';
 

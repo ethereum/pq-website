@@ -1,7 +1,7 @@
-// "The path to a post-quantum L1" on /plan/: the post-quantum line of the EF Protocol strawmap
+// "The path to a post-quantum L1" on /plan/: the post-quantum line of the EF Protocol Strawmap
 // (strawmap.org, revision of 14 Dec 2026), with positions from PQAI #2 and Ethlabs, as a grid: a column
 // to each fork (today's devnets first, the north star last) and a row to each layer, in the
-// strawmap's order (consensus, data, execution, then offchain), with a row for wallets and users and
+// Strawmap's order (consensus, data, execution, then offchain), with a row for wallets and users and
 // a track for formal verification under them. Shared by the page (src/components/pqai/PqPath.astro)
 // and its Markdown version (src/lib/page-md.ts), so the two never drift. Lines are throughlines,
 // not hard dependencies. Fork dates in the Strawmap are draft estimates.
@@ -14,11 +14,11 @@ export const PATH_COLUMNS: { id: PathColumnId; fork: string; when?: string; tag?
   { id: 'now', fork: 'Today', when: 'Dec 2026', tag: 'Devnets' },
   { id: 'h', fork: 'Hegotá', when: 'Draft: mid 2027', tag: 'max PQAI' },
   { id: 'i', fork: 'I* / Izar', when: 'Draft: late 2027', tag: 'max PQAI' },
-  { id: 'j', fork: 'J* upgrade', when: 'Draft: early 2028' },
+  { id: 'j', fork: 'J* upgrade' },
   { id: 'out', fork: 'North star' },
 ];
 
-/** The rows, top to bottom: the strawmap's layers (C, D, E, then offchain), then users, then verification. */
+/** The rows, top to bottom: the Strawmap's layers (C, D, E, then offchain), then users, then verification. */
 export const PATH_ROWS: { id: PathRowId; label: string }[] = [
   { id: 'cl', label: 'Consensus' },
   { id: 'dl', label: 'Data' },
@@ -93,11 +93,11 @@ export const PATH_NODES: PathNode[] = [
   { id: 'leanvm', col: 'h', row: 'off', kind: 'research', title: 'leanVM proofs', text: 'A minimal zkVM that aggregates hash-based signatures (leanXMSS and leanSPHINCS) and data proofs into one SNARK proof, so post-quantum signatures stay cheap to verify onchain. Offchain work that feeds leanXMSS attestations, leanDA sampling and leanSPHINCS aggregation, so it serves both the consensus and the execution layer. PQ Gasper (EIP-8530) depends on it for consensus; PQ Orbit would ship the first post-quantum consensus without it.', from: ['pq-devnet-1'], see: [{ href: '/briefs/leanvm/', label: 'leanVM brief' }] },
   { id: 'users-frames', col: 'h', row: 'users', kind: 'opt-in', title: 'Frame transaction wallets', text: 'With frame transactions on Mainnet, wallets can offer accounts that sign with post-quantum signatures natively. Follow your wallet provider\'s announcements about post-quantum support.', from: ['users-now', 'sphincs-frame'] },
 
-  // Izar (I*): the rest of the strawmap's PQ line; timing is a rough estimate.
+  // Izar (I*): the rest of the Strawmap's PQ line; timing is a rough estimate.
   { id: 'xmss-att', only: 'gasper', col: 'i', row: 'cl', kind: 'cutover', marks: ['EIP'], title: 'PQ Gasper attestations', sub: 'EIP-8530 · aggregated by leanVM', long: 'PQ Gasper: leanXMSS attestations aggregated by leanVM', text: 'Validators attest with hash-based leanXMSS signatures, and leanVM proofs aggregate them in place of BLS aggregation, so every validator keeps attesting each epoch. Today\'s consensus protocol, Gasper, stays. Validators that have not registered a leanXMSS key through EIP-8483 are exited at the fork. This path depends on leanVM being ready. Consensus signatures protect the chain\'s finality and liveness; users\' funds are secured by their accounts on the execution layer.', from: ['xmss-reg', 'leanvm'], see: [{ href: '/briefs/eip8530/', label: 'PQ Gasper (EIP-8530)' }] },
   { id: 'orbit-att', only: 'orbit', col: 'h', until: 'i', row: 'cl', kind: 'unpinned', title: 'PQ Orbit attestations', sub: 'no leanVM · target Q1 2027', when: 'Target Q1 2027 · Hegotá or Izar, not chosen yet', long: 'PQ Orbit: leanXMSS attestations, not aggregated', text: 'Validators attest with hash-based leanXMSS signatures that are not aggregated, so this path does not need leanVM. The published EIP-8558 draft caps the number of attestations per epoch. It gives up to 6,144 seats to the core and 2,048 seats to a group sampled from other validators. Proposers are still drawn from all validators. Economic security is lower until stake consolidates. Ethlabs targets Mainnet in Q1 2027. The proposal has no fork assignment. Consensus signatures protect the chain\'s finality and liveness; users\' funds are secured by their accounts on the execution layer.', from: ['xmss-reg'], see: [{ href: '/briefs/pq-orbit/', label: 'PQ Orbit' }] },
   { id: 'leanda', col: 'i', row: 'dl', kind: 'cutover', marks: ['EIP'], title: 'leanDA sampling', sub: 'post-quantum blobs', text: 'Data availability sampling with hash-based commitments, replacing the elliptic-curve (KZG) commitments used for blobs today. It depends on leanVM proofs.', from: ['leanvm'] },
-  { id: 'sphincs-agg', col: 'i', row: 'el', kind: 'cutover', marks: ['EIP', 'Headliner'], title: 'leanSPHINCS aggregation', text: 'Many hash-based transaction signatures proven together in one leanVM proof, so large post-quantum signatures do not crowd out the block. This prepares the way to retire ECDSA.', from: ['leanvm', 'sphincs-frame'] },
+  { id: 'sphincs-agg', col: 'i', row: 'el', kind: 'cutover', marks: ['EIP', 'Headliner'], title: 'Mempool aggregation (leanSPHINCS)', text: 'Many hash-based transaction signatures proven together in one leanVM proof, so large post-quantum signatures do not crowd out the block. This prepares the way to retire ECDSA.', from: ['leanvm', 'sphincs-frame'] },
 
   // J*: later candidate milestones without a fork assignment.
   { id: 'orbit-agg', only: 'orbit', col: 'j', row: 'cl', kind: 'cutover', when: 'Fork placement open', title: 'Aggregated attestations', sub: 'every validator attests again', long: 'After PQ Orbit: attestations aggregated by leanVM', text: 'PQ Orbit is a stepping stone: once leanVM is ready, its proofs aggregate the leanXMSS signatures and every validator attests again, as under PQ Gasper. No fork has been named for this. The 14 December Strawmap shows no PQAI milestone in J*.', from: ['orbit-att', 'leanvm'], see: [{ href: '/briefs/leanvm/', label: 'leanVM brief' }] },
@@ -122,7 +122,7 @@ export const DEVNETS: Devnet[] = [
   { name: 'pq-devnet-2', layer: 'Consensus', status: 'Retired', launched: '8 Dec 2026', tests: 'Ran with 65,536 validators and gossipsub as the baseline for relaying aggregation proofs. pq-devnet-3 replaced it on 10 December.', href: 'https://notes.ethereum.org/@ethpandaops/pq-devnet-2', source: 'Devnet spec' },
   { name: 'pq-devnet-3', layer: 'Consensus', status: 'Retired', launched: '10 Dec 2026', tests: 'Tested Woof on the same setup as pq-devnet-2. pq-devnet-4 replaced it on 12 December.', href: 'https://notes.ethereum.org/@ethpandaops/pq-devnet-3', source: 'Devnet spec' },
   { name: 'pq-devnet-4', layer: 'Consensus', status: 'Retired', launched: '12 Dec 2026', tests: 'Tested announce and pull with Woof on the same 65,536-validator setup as the previous two runs. ethPandaOps archived it on 14 December.', href: 'https://github.com/ethpandaops/pq-devnets/commit/37dacc978da73c2e4276e75b30647ac5bce98519', source: 'Deployment record' },
-  { name: 'pq-devnet-5', layer: 'Consensus', status: 'Upcoming', tests: 'The planned test uses single-layer leanXMSS. An open ethPandaOps documentation change proposes the experimental PQ Orbit branch and leanVM bindings v0.24.0-beta.1. The draft spec gives no launch date.', href: 'https://notes.ethereum.org/@ethpandaops/pq-devnet-5', source: 'Draft devnet spec' },
+  { name: 'pq-devnet-5', layer: 'Consensus', status: 'Upcoming', tests: 'The planned test uses single-layer leanXMSS. An open ethPandaOps documentation change proposes the experimental PQ Orbit branch and leanVM bindings v0.24.0-beta.1. The draft spec gives no launch date. PQ-CL #10 discussed parallel PQ Orbit and PQ Gasper devnets that fork from Gloas through Hegotá to Izar. Names and dates are unsettled.', href: 'https://notes.ethereum.org/@ethpandaops/pq-devnet-5', source: 'Draft devnet spec' },
   { name: 'pq-devnet-6', layer: 'Consensus', status: 'Upcoming', tests: 'The 11 December consensus breakout discussed this name for a PQ Orbit test. The 15 December breakout named the planned genesis run orb-devnet-0. No separate pq-devnet-6 launch record was available on 15 December.', href: 'https://forkcast.org/calls/pqcl/010/', source: 'PQ-CL #10' },
   { name: 'orb-devnet-0', layer: 'Consensus', status: 'Upcoming', tests: 'Tests PQ Orbit from genesis using the earlier Hegotá registration contract. The draft targets 16 December with at least three consensus clients, with 18 December as a fallback.', href: 'https://notes.ethereum.org/@ethpandaops/orb-devnet-0', source: 'Draft devnet spec' },
   { name: 'hegota-devnet-1', layer: 'Both', status: 'Upcoming', tests: 'The next joint Hegotá devnet targets 18 December, subject to specifications and client releases.', href: 'https://forkcast.org/calls/acdt/107/', source: 'ACDT #107' },

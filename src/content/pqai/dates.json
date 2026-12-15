@@ -153,8 +153,8 @@
     "when": "22 Dec 2026",
     "state": "Scheduled",
     "claim": "session",
-    "text": "All Core Devs Consensus #194, 14:00 UTC. The updated agenda lists Glamsterdam and Hegotá.",
-    "ref": "acdc193",
+    "text": "All Core Devs Consensus #194, 14:00 UTC. PQ-CL #10 planned a public Q&A on PQ Orbit and PQ Gasper for this call. A formal choice was proposed for the first consensus call of 2027.",
+    "ref": "pqcl10",
     "start": "2026-12-22T14:00:00Z"
   },
   {

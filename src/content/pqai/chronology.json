@@ -539,9 +539,10 @@
     "label": "14 Dec 2026",
     "claim": "reference",
     "title": "The draft Strawmap moves PQAI L1 to I*",
-    "text": "The draft places the milestone for Layer 1 secured by hash-based cryptography (PQAI L1) at I*. Its estimates are mid 2027 for Hegotá, late 2027 for I* and early 2028 for J*. The Ethereum Foundation separately favors a Q1 2027 Hegotá release, and Ethlabs states an H1 2027 PQAI target.",
+    "text": "The draft places the milestone for Layer 1 secured by hash-based cryptography (PQAI L1) at I*. All Core Devs Consensus (ACDC) #193 chose Izar as the name of the consensus fork for I*. The Strawmap estimates mid 2027 for Hegotá. The Ethereum Foundation separately favors a Q1 2027 Hegotá release, and Ethlabs states an H1 2027 PQAI target.",
     "refs": [
       "strawmap",
+      "acdc193",
       "pqai2",
       "ethlabs-futureproof"
     ]
@@ -554,7 +555,7 @@
     "label": "15 Dec 2026",
     "claim": "proposal",
     "title": "PQ Orbit is published as EIP-8558",
-    "text": "Ethereum Improvement Proposal (EIP) 8558 specifies a path to post-quantum consensus without signature aggregation. The published draft uses 6,144 core and 2,048 sampled seats. The experimental consensus-specs branch uses different counts. The proposal has no fork assignment.",
+    "text": "Ethereum Improvement Proposal (EIP) 8558 specifies a path to post-quantum consensus without signature aggregation. The published draft uses up to 6,144 core seats and 2,048 sampled seats. The experimental consensus-specs branch uses different counts. The proposal has no fork assignment.",
     "refs": [
       "pq-orbit",
       "eip8530"

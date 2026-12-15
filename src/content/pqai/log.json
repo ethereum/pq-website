@@ -615,7 +615,7 @@
     "source": "ethereum/EIPs at b65a0196, PR 12911 merged (14 Dec)",
     "checked": "2026-12-14",
     "state": "new",
-    "note": "The validator request adds a 48-byte consolidation target and a 2-byte custom sweep threshold. A later fork decides how to use them. The matching Heze proposal in consensus-specs pull request #5987 is open, and At the time, PQ-CL #10 had yet to discuss the interface.",
+    "note": "The validator request adds a 48-byte consolidation target and a 2-byte custom sweep threshold. A later fork decides how to use them. The matching Heze proposal in consensus-specs pull request #5987 is open. At the time, PQ-CL #10 had yet to discuss the interface.",
     "url": "https://github.com/ethereum/EIPs/commit/b65a019600003b4dd7e8a4b39bc7961f7edecd95"
   },
   {
@@ -763,9 +763,9 @@
     "order": 77,
     "what": "Ethereum Institutional schedules a livestream on PQAI readiness",
     "source": "Ethereum Institutional announcement on X (11 Dec) and Ethlabs week 25 (13 Dec)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-15",
     "state": "new",
-    "note": "Ethlabs week 25 gives Wednesday 16 December at 9am ET (14:00 UTC). The organizer's X post could not be read.",
+    "note": "Ethereum Institutional announced “The Institutional Path to PQAI Readiness,” a one-hour livestream on 16 December at 9:00 a.m. ET (14:00 UTC).",
     "url": "https://x.com/ethereuminsti/status/2131429762971107769"
   },
   {
@@ -775,17 +775,17 @@
     "source": "Strawmap drawing, revision of 14 Dec 2026",
     "checked": "2026-12-15",
     "state": "new",
-    "note": "The draft labels Hegotá and I* “max PQAI” and shows no PQAI milestone in J*. Hegotá shows account migration as considered for inclusion. I* shows mempool aggregation, a leanPCS frame and PQAI L1. Its estimates are mid 2027 for Hegotá, late 2027 for I* and early 2028 for J*.",
+    "note": "The draft labels Hegotá and I* “max PQAI” and shows no PQAI milestone in J*. Hegotá shows account migration as considered for inclusion. I* shows leanXMSS attestations, leanDA sampling, mempool aggregation and PQAI L1. The draft estimates mid 2027 for Hegotá.",
     "url": "https://docs.google.com/drawings/d/1GkcGfQv9kxgrYQMyu0BYGcZya0gIDG_wQ7GsFJEsdzY/preview"
   },
   {
     "id": "log-79",
     "order": 79,
     "what": "PQ-CL #10 agrees on the validator request layout",
-    "source": "ethereum/pm transcript at 5c2105f0 (15 Dec, 00:49:24)",
+    "source": "ethereum/pm transcript at 5c2105f0 (15 Dec, 00:49:24, 01:31:01 and 01:58:44)",
     "checked": "2026-12-15",
     "state": "new",
-    "note": "The execution and consensus paths use one 80-byte field containing either post-quantum registration data or a consolidation target. The call did not settle the consensus design, an 8,000 ETH maximum effective balance or the signing-record interchange proposal.",
+    "note": "The execution and consensus paths use one 80-byte field containing either post-quantum registration data or a consolidation target. The breakout planned a public Q&A on PQ Orbit and PQ Gasper at ACDC #194 on 22 December. Participants proposed making a formal choice on the first consensus call of 2027, and some asked to prototype both transitions first. The 8,000 ETH maximum effective balance and the signing-record interchange proposal stayed open.",
     "url": "https://github.com/ethereum/pm/blob/5c2105f0e267ba628929ab4ed6381677f79ba63b/.github/ACDbot/artifacts/pqcl/2026-12-15_010/transcript_corrected.vtt"
   },
   {
@@ -835,7 +835,7 @@
     "source": "ethereum/EIPs at 92808c50, pull request 12904 (15 Dec)",
     "checked": "2026-12-15",
     "state": "new",
-    "note": "EIP-8558 uses 6,144 core and 2,048 sampled seats and a per-block cap of 1,024 attestation signatures, counting signatures in slashings. No fork is assigned.",
+    "note": "EIP-8558 uses up to 6,144 core seats and 2,048 sampled seats. It sets a per-block cap of 1,024 attestation signatures, counting signatures in slashings. No fork is assigned.",
     "url": "https://eips.ethereum.org/EIPS/eip-8558"
   },
   {
@@ -846,7 +846,7 @@
     "checked": "2026-12-15",
     "state": "new",
     "note": "The branch uses 7,168 core and 1,024 sampled seats. EIPs pull request 12933 proposes aligning the published draft with this branch. An open ethPandaOps documentation change proposes the branch for pq-devnet-5. No launch is confirmed.",
-    "url": "https://github.com/ethereum/consensus-specs/blob/eda0e51e7ff0411b57e2947a285225c4f5ad059a/presets/mainnet/pq.yaml"
+    "url": "https://github.com/ethereum/consensus-specs/blob/eda0e51e7ff0411b57e2947a285225c4f5ad059a/configs/mainnet.yaml#L157-L160"
   },
   {
     "id": "log-86",
@@ -925,7 +925,7 @@
     "source": "ethereum/EIPs pull request 12933 at f2903529 (15 Dec)",
     "checked": "2026-12-15",
     "state": "new",
-    "note": "The proposal adopts 7,168 core seats and 1,024 sampled seats, adds a 128-signature per-block cap for the sampled group and keeps the existing maximum effective balance. The published draft still uses its earlier parameters.",
+    "note": "The proposal adopts 7,168 core seats and 1,024 sampled seats, adds a 128-signature per-block cap for the sampled group and drops the proposed raise of the maximum effective balance to 8,192 ETH. The published draft still uses its earlier parameters.",
     "url": "https://github.com/ethereum/EIPs/pull/12933"
   },
   {

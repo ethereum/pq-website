@@ -115,7 +115,7 @@
     "when": "15 Dec 2026",
     "state": "Held",
     "title": "PQ-CL breakout #10",
-    "text": "The breakout agreed on a shared 80-byte field for validator registration or consolidation requests and targeted 16 December for a PQ Orbit devnet from genesis.",
+    "text": "The breakout agreed on a shared 80-byte field for validator registration or consolidation requests and targeted 16 December for orb-devnet-0 from genesis if at least three consensus clients are ready.",
     "url": "https://github.com/ethereum/pm/issues/2344",
     "ref": "pqcl10",
     "start": "2026-12-15T14:00:00Z",
@@ -126,7 +126,7 @@
     }
   },
   {
-    "id": "event-7",
+    "id": "event-ethinst-livestream",
     "order": 10,
     "when": "16 Dec 2026",
     "state": "Scheduled",
@@ -149,7 +149,7 @@
     "start": "2026-12-17T14:00:00Z"
   },
   {
-    "id": "event-8",
+    "id": "event-pqcl11",
     "order": 12,
     "when": "18 Dec 2026",
     "state": "Scheduled",
@@ -165,9 +165,9 @@
     "when": "22 Dec 2026",
     "state": "Scheduled",
     "title": "ACDC #194",
-    "text": "All Core Devs Consensus (ACDC) #194 meets on Tuesday 22 December at 14:00 UTC. The updated agenda confirms the move and lists Glamsterdam and Hegotá.",
+    "text": "All Core Devs Consensus (ACDC) #194 meets on Tuesday 22 December at 14:00 UTC. The updated agenda lists Glamsterdam and Hegotá. PQ-CL #10 planned a public Q&A on PQ Orbit and PQ Gasper for this call. A formal choice was proposed for the first consensus call of 2027.",
     "url": "https://github.com/ethereum/pm/issues/2346",
-    "ref": "acdc193",
+    "ref": "pqcl10",
     "start": "2026-12-22T14:00:00Z"
   }
 ]

@@ -9,15 +9,8 @@
   {
     "id": "fork-1",
     "order": 1,
-    "fork": "I* / Izar (late 2027 estimate)",
-    "milestone": "“max PQAI”: leanXMSS attestations, leanDA sampling, mempool aggregation, a leanPCS frame and PQAI L1.",
+    "fork": "I* / Izar",
+    "milestone": "“max PQAI”: leanXMSS attestations, leanDA sampling, mempool aggregation and PQAI L1.",
     "layer": "All layers"
-  },
-  {
-    "id": "fork-2",
-    "order": 2,
-    "fork": "J* (early 2028 estimate)",
-    "milestone": "No PQAI milestone shown.",
-    "layer": "None shown"
   }
 ]
