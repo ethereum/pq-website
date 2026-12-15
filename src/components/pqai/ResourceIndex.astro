@@ -45,7 +45,7 @@ const lbl = 'font-mono text-mono-label font-medium uppercase text-text-secondary
         {layers.map((l) => <button type="button" class="pq-btn quiet" data-layer={l.id} aria-pressed="false">{l.data.name}</button>)}
       </fieldset>
       <div>
-        <label class={`${lbl} block mb-2`} for="fClaim">Claim</label>
+        <label class={`${lbl} block mb-2`} for="fClaim" data-i18n-ctx="filter">Claim</label>
         <select id="fClaim" class="pq-focus bg-bg text-text border border-line px-2 py-1.5 font-mono text-mono-data normal-case tracking-normal">
           <option value="all">Any</option>
           {usedClaims.map((c) => <option value={c.id}>{c.data.label}</option>)}

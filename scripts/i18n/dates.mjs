@@ -54,11 +54,14 @@ export function liftDates(text, start = 0) {
 
 const utc = (y, m, d) => new Date(Date.UTC(y ?? 2000, m, d ?? 1));
 
-/** Format an English date string for a locale (config.mjs `intl`). Unknown shapes come back unchanged. */
-export function formatDate(text, locale) {
+/** Format an English date string for a locale (config.mjs `intl`). Unknown shapes come back unchanged.
+ *  `alone`: the date is the whole text (a label in a list of dates). "May" is the same word short and
+ *  long, so it cannot say which it is; alone, it is taken as short, like the "Apr" and "Jun" beside it. */
+export function formatDate(text, locale, { alone = false } = {}) {
   const p = parseDate(text);
   if (!p) return text;
-  const month = p.short ? 'short' : 'long';
+  const short = p.short || (alone && p.d1 && /\bMay\b/.test(text) && !/\b(?:January|February|March|April|June|July|August|September|October|November|December)\b/.test(text));
+  const month = short ? 'short' : 'long';
   const fmt = (o) => new Intl.DateTimeFormat(locale.intl, { timeZone: 'UTC', ...o });
   if (!p.d1) return fmt({ month, year: 'numeric' }).format(utc(p.y, p.m1));
   const opts = { day: 'numeric', month, ...(p.y ? { year: 'numeric' } : {}) };

@@ -128,3 +128,16 @@ test('es: the article before a month-only date', () => {
   const cases = { 'Revisión el ': 'Revisión en ', 'El ': 'En ', 'antes del ': 'antes de ', 'Al ': 'A ', 'desde el ': 'desde ', 'a partir del ': 'a partir de ' };
   for (const [before, after] of Object.entries(cases)) assert.equal(esMonthArticle(before), after);
 });
+
+test('es: a spelled-out half-year or quarter keeps its number', () => {
+  const es = { code: 'es' };
+  assert.equal(checkEntry('Target: H1 2027.', 'Objetivo: el primer semestre de 2027.', es).warnings.length, 0);
+  assert.equal(checkEntry('Q1 2027', 'T1 2027', es).warnings.length, 0);
+  assert.match(checkEntry('Q1 2027', '2027', es).warnings.join(), /small numbers missing/);
+});
+
+test('dates: "May" alone in a label is short, in prose long', () => {
+  const es = { code: 'es', intl: 'es' };
+  assert.equal(formatDate('27 May', es, { alone: true }), formatDate('27 Apr', es).replace(/abr/, 'may'));
+  assert.match(formatDate('27 May', es), /mayo/);
+});

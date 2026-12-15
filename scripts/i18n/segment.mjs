@@ -102,7 +102,7 @@ export function processPage(html, ctx = {}) {
         // Spanish: "el 9 de diciembre", but "en enero de 2027" (a month takes no article). A sentence
         // written around a day date may get a month date later, so the article is fixed here.
         if (locale?.code === 'es' && !/\d{1,2}[ –-]/.test(d)) out = esMonthArticle(out);
-        out += escapeText(locale ? formatDate(d, locale) : d);
+        out += escapeText(locale ? formatDate(d, locale, { alone: /^\s*\{D\d+\}\s*$/.test(tr) }) : d);
       }
     }
     return out + cleanText(tr.slice(last));

@@ -20,7 +20,7 @@
       "zh": "声明",
       "es": "afirmación",
       "override": true,
-      "note": "The kind of statement a brief makes (Live, Proposal, Position...). ETHGlossary's 申领/reclamo is claiming tokens."
+      "note": "The kind of statement a brief makes (Live, Proposal, Position...). ETHGlossary's 申领/reclamo is claiming tokens. The library filter (filter::Claim and its chip) picks a status, so it reads Estado / 状态 there."
     },
     {
       "en": "verifier",

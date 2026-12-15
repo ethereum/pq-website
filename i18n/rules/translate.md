@@ -27,7 +27,7 @@ ones.
   not write a date yourself, and do not add 日 or "de" around them: `截至 {D0}`, `el {D0}`.
 - `{name}` (`{shown}`, `{date}`): a value a script fills in. Keep it.
 - The text is HTML-escaped: keep `&amp;` and `&lt;` as they are. Add no markup of your own.
-- Keep every number as English writes it (`#250`, `1,894`, `EIP-8141`, `H1 2027`).
+- Keep every number as English writes it (`#250`, `1,894`, `EIP-8141`, `H1 2027`). Exception in Spanish: H1/Q1 are spelled out in prose (`el primer semestre de 2027`, `el primer trimestre de 2027`) and shortened in labels (`1.er sem. 2027`, `T1 2027`).
 
 ## What stays English
 
@@ -75,7 +75,7 @@ Use these words for the site's states and labels, always the same:
 | devnet | 开发网 | red de desarrollo |
 | Mainnet | 主网 | Red principal |
 | fork / upgrade | 分叉 / 升级 | bifurcación / actualización |
-| lane | 方向 | línea |
+| lane | 方向 | área |
 | brief | 简报 | ficha |
 | the record | 记录 | el registro |
 | Updates (the page) | 动态 | Novedades |
@@ -128,3 +128,9 @@ would write, not a word-for-word copy.
 - Keep English terms the glossary keeps (blob, staking where it says so); otherwise translate.
 - "Mainnet" is "Red principal" at the start of a sentence, "red principal" inside one, as the glossary
   has it.
+- holders: "quienes tienen ETH" / "personas con ETH", never "poseedores". support (compatibility):
+  "compatibilidad" / "admitir", never "soporte" / "soportar". retire (a key, ECDSA): "desactivar" /
+  "dejar de usar". "are exited" (validators): "salen automáticamente". A GitHub issue is "issue".
+- leanVM is feminine (la máquina virtual): "leanVM esté lista".
+- No article before "Ethereum poscuántico": "sobre Ethereum poscuántico", "Videos sobre Ethereum poscuántico".
+- Don't use "poscuántico" as a bare adjective on a page title ("Videos poscuánticos"); write what it is about.
