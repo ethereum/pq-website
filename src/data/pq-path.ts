@@ -125,7 +125,8 @@ export const PATH_NODES: PathNode[] = [
 ];
 
 /** The post-quantum devnets, for the table under the path on /plan/ (#devnets). From Forkcast's records
- *  of the PQ-CL and PQTS calls, devnet specifications and deployment records, checked 14 Dec 2026.
+ *  of the PQ-CL and PQTS calls, devnet specifications and deployment records, checked 14 Dec 2026
+ *  (orb-devnet-0: its draft spec, checked 15 Dec 2026).
  *  “Launched” confirms a past launch. “Live” reflects current network evidence. `launched` is left out
  *  for a devnet that has not launched. A retired devnet stays here with the status “Retired”, and the
  *  table lists it last (DEVNETS_SHOWN). */
@@ -136,7 +137,7 @@ export const DEVNETS: Devnet[] = [
   { name: 'pq-devnet-3', layer: 'Consensus', status: 'Retired', launched: '10 Dec 2026', tests: 'Tested Woof on the same setup as pq-devnet-2. pq-devnet-4 replaced it on 12 December.', href: 'https://notes.ethereum.org/@ethpandaops/pq-devnet-3', source: 'Devnet spec' },
   { name: 'pq-devnet-4', layer: 'Consensus', status: 'Retired', launched: '12 Dec 2026', tests: 'Tested announce and pull with Woof on the same 65,536-validator setup as the previous two runs. ethPandaOps archived it on 14 December.', href: 'https://github.com/ethpandaops/pq-devnets/commit/37dacc978da73c2e4276e75b30647ac5bce98519', source: 'Deployment record' },
   { name: 'pq-devnet-5', layer: 'Consensus', status: 'Upcoming', tests: 'The proposed PQ Gasper devnet, built on Heze with single-layer leanXMSS. PQ-CL #9 aimed to launch it the week of 14 December. Launch remained unconfirmed on 14 December.', href: 'https://forkcast.org/calls/pqcl/009/', source: 'PQ-CL #9' },
-  { name: 'pq-devnet-6', layer: 'Consensus', status: 'Upcoming', tests: 'PQ-CL #9 proposed this name for a PQ Orbit devnet. At the 14 December testing call, ethPandaOps offered to launch an orb-devnet from genesis that week, while others favored local tests first. A Hegotá-to-Izar transition test targets early January. Launch remained unconfirmed on 14 December.', href: 'https://forkcast.org/calls/acdt/107/', source: 'ACDT #107' },
+  { name: 'orb-devnet-0', layer: 'Consensus', status: 'Upcoming', tests: 'The first PQ Orbit devnet. Its draft spec runs PQ Orbit consensus from genesis with 160-bit leanXMSS (leanVM 0.24.0-beta.1) and 24,000 validators, a core of 7,168 and an orbit of 1,024. It targets a launch on 16 December with three clients, still to be named. Launch remained unconfirmed on 15 December.', href: 'https://notes.ethereum.org/@ethpandaops/orb-devnet-0', source: 'Devnet spec' },
   { name: 'Daisugi', layer: 'Execution', status: 'Live', launched: '18 Nov 2026 (relaunch)', tests: 'Tests leanSPHINCS signatures for quantum-safe transactions. The 28 October PQTS breakout recorded a demo of one proof covering 20 signatures (EIP-8288).', href: 'https://daisugi.fyi/', source: 'daisugi.fyi' },
   { name: 'hegota-devnet-0', layer: 'Both', status: 'Live', launched: '14 Dec 2026', tests: 'Tests unaggregated leanSPHINCS in Frame transactions (EIP-8141), account migration (EIP-7851 and EIP-8151) and key registration (EIP-8483). Both registration contracts were deployed at genesis with the earlier parameters.', href: 'https://dora.hegota-devnet-0.ethpandaops.io/', source: 'Devnet explorer' },
 ];
