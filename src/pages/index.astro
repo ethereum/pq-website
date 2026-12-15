@@ -7,6 +7,7 @@ import HashField from '../components/pqai/HashField.astro';
 import ComingUp from '../components/pqai/ComingUp.astro';
 import { pqai, fmtDate } from '../lib/pqai';
 import { SITE_NAME } from '../lib/seo';
+import { icon } from '../lib/icons';
 import { feedPosts } from '../lib/feeds';
 import { updateRows, CATS } from '../lib/updates';
 
@@ -94,17 +95,19 @@ const webSiteSchema = {
        on one line and, under it, a word that changes, in the accent, before "-proof": quantum, AI,
        future, over and over) and two lines of copy. The padlock drawing on the right, out to the
        wrap's right edge, in line with the nav's button. Under both, across the width, the progress
-       bar. Below 1024px the drawing comes first, then the text, then the bar. The drawing's stars
-       run on down behind the calls. -->
+       bar. Below 1024px the drawing is not shown, only its stars: the headline, the copy and the
+       buttons at the top; under them the bar upright down the left edge, as in the plan's header,
+       its items to its right. -->
   <section class="hero wrap" id="start">
-    <div class="hero-head" data-hero-world data-hero-world-to="#calls">
+    <div class="hero-head" data-hero-world>
       <div class="hero-copy">
         <h1 class="hero-title font-serif" aria-label="Ethereum will be quantum-proof, AI-proof and future-proof."><span aria-hidden="true"><span class="hero-w" style="--i:0">Ethereum</span> <span class="hero-w" style="--i:1">will</span> <span class="hero-w" style="--i:2">be</span><br /><span class="hero-w hero-swap" style="--i:3" data-hero-swap><span class="hero-slot"><span class="hero-word is-on">quantum</span><span class="hero-word">AI</span><span class="hero-word">future</span></span><span class="hero-proof">-proof</span></span></span></h1>
         <div class="hero-sub">
-          <p class="hero-lead hero-l font-body">AI and quantum computing are changing the security <br class="hero-br" />assumptions of the digital world, from banks to browsers.<br /><strong>Ethereum will be ready.</strong></p>
+          <p class="hero-lead hero-l font-body">AI and quantum computing are changing the security <br class="hero-br" />assumptions of the digital world, from banks to browsers.</p>
+          <p class="hero-lead hero-ready hero-l font-body">Most ETH holders don't need to do anything today.</p>
           <div class="cta-row">
+            <a href="/for-you/" class="pq-btn lg accent">What to do</a>
             <a href="/plan/" class="pq-btn lg">The plan</a>
-            <a href="/updates/" class="pq-btn lg">Updates</a>
           </div>
         </div>
       </div>
@@ -112,21 +115,13 @@ const webSiteSchema = {
       <!-- The plan's bar with what has already happened on it: the dated events so far, up to
            today, then what is scheduled and the target. -->
       <div class="hero-progress"><HomeProgress /></div>
+      <!-- Below 1024px: an arrow at the hero's bottom right, its foot level with the bar's, moving
+           gently up and down: there is more below. Decoration. -->
+      <span class="hero-more" aria-hidden="true"><Fragment set:html={icon('arrow-down', { size: 32 })} /></span>
     </div>
-  </section>
-
-  <!-- THE CALLS: the next four protocol calls, under a heading that asks the reader in. -->
-  <section class="sec" id="calls" aria-labelledby="h-calls">
-    <div class="wrap">
-      <div class="grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 lg:items-start sp-head">
-        <h2 id="h-calls" class="col-span-12 lg:col-span-5 font-serif text-h2 rise">Upcoming <br />public calls</h2>
-        <div class="col-span-12 lg:col-span-7 rise">
-          <p class="font-body text-body">Ethereum has always been built in the open. The calls where its upgrades are debated and decided are public, and anyone can listen in, read the agenda and contribute.</p>
-          <p class="mt-4"><a href="https://forkcast.org/calls/" target="_blank" rel="noopener" class="pq-link body"><span>See call schedule on Forkcast</span></a></p>
-        </div>
-      </div>
-      <ComingUp bare label="Upcoming public calls" />
-    </div>
+    <!-- Below 1024px the timeline's footnote is here instead, on its own under the hero (the same
+         words as .hp-note in HomeProgress, which is not shown there). -->
+    <p class="hero-note"><span>The post-quantum threat affects everyone.</span> <span>Ethereum is ahead.</span></p>
   </section>
 
   <!-- WHERE WE STAND TODAY: the heading, then a row to each audience under a rule: who it is for
@@ -202,6 +197,20 @@ const webSiteSchema = {
     </div>
   </section>
 
+  <!-- THE CALLS: the next four protocol calls, under a heading that asks the reader in. -->
+  <section class="sec" id="calls" aria-labelledby="h-calls">
+    <div class="wrap">
+      <div class="grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 lg:items-start sp-head">
+        <h2 id="h-calls" class="col-span-12 lg:col-span-5 font-serif text-h2 rise">Upcoming <br />public calls</h2>
+        <div class="col-span-12 lg:col-span-7 rise">
+          <p class="font-body text-body">Ethereum has always been built in the open. The calls where its upgrades are debated and decided are public, and anyone can listen in, read the agenda and contribute.</p>
+          <p class="mt-4"><a href="https://forkcast.org/calls/" target="_blank" rel="noopener" class="pq-link body"><span>See call schedule on Forkcast</span></a></p>
+        </div>
+      </div>
+      <ComingUp bare label="Upcoming public calls" />
+    </div>
+  </section>
+
   <!-- THE MISSION: a callout in deep purple: the mission in a heading and a paragraph, and the
        mission badge to the right, turned a little to the right, and under the text a button that
        downloads the badge as a square image.
@@ -209,7 +218,7 @@ const webSiteSchema = {
   <section class="sec" id="mission" aria-labelledby="h-mission">
     <div class="wrap">
       <div class="mission rise">
-        <div class="mission-bg" aria-hidden="true"><i></i><i></i><i></i><div class="mission-bits"><HashField /></div></div>
+        <div class="mission-bg" aria-hidden="true"><i></i><i></i><i></i><div class="mission-bits"><HashField /></div><div class="mission-bits mission-bits-top"><HashField fill /></div></div>
         <div class="mission-copy">
           <h2 id="h-mission" class="font-serif text-h2 rise">PQAI<span style="color: var(--accent)">27</span>: The Mission</h2>
           <p class="font-body rise">To carry Ethereum safely into the age of quantum computing and AI.</p>
@@ -234,6 +243,17 @@ const webSiteSchema = {
       </div>
     </div>
   </section>
+
+  <script>
+    // The hero's arrow (below 1024px) is there when the page is at its top, and fades out once the
+    // reader has begun to scroll.
+    const more = document.querySelector<HTMLElement>('.hero-more');
+    if (more) {
+      const set = () => more.classList.toggle('is-gone', window.scrollY > 8);
+      addEventListener('scroll', set, { passive: true });
+      set();
+    }
+  </script>
 
   <script>
     // The mission badge tilts towards the pointer while it is over it. Mouse only, and not under
@@ -464,6 +484,9 @@ const webSiteSchema = {
       let seen = true;
       new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(swap);
       document.addEventListener('hero-pulse', () => { if (seen && !document.hidden) go(); });
+      // Below 1024px the drawing is not shown and nothing pulses: the word changes on the same beat, by a timer.
+      const art = document.querySelector<HTMLElement>('.hero-art .hl-box');
+      setInterval(() => { if (!art?.getClientRects().length && seen && !document.hidden) go(); }, 4800);
     }
   </script>
 
@@ -495,12 +518,15 @@ const webSiteSchema = {
     /* The progress bar comes up the same way, 0.17s after the last button, and more slowly: 0.75s. */
     .hero-head .hero-progress { --up-after: 0.75s; animation-duration: 0.75s; }
     @keyframes hero-up { from { opacity: 0; translate: 0 24px; filter: blur(var(--up-blur, 0px)); } }
+    /* Below 1024px the timeline, its bar down the left edge, slides in from the left instead; the rest still come up. */
+    @media (max-width: 1023px) { .hero-head .hero-progress { animation-name: hero-in-left; } }
+    @keyframes hero-in-left { from { opacity: 0; translate: -32px 0; } }
     @media (prefers-reduced-motion: reduce) { :is(.hero-sub .hero-l, .hero-sub .pq-btn, .hero-progress) { animation: hero-fade 0.2s ease backwards !important; } }
   </style>
 
   <style>
     /* The hero's first screen (.hero-head) holds the headline, the copy, the buttons, the drawing
-       and runs up behind the header. The drawing's particles are drawn across
+       (from 1024px; below, only its stars) and runs up behind the header. The drawing's particles are drawn across
        the whole of .hero-head (see HeroLock), under the text. */
     .hero { display: flex; flex-direction: column; padding-bottom: 40px; }
     .hero-head { position: relative; flex: none; display: grid; align-items: center; justify-content: center; gap: 40px; min-height: 100svh; padding: calc(24px + var(--head-h)) 0 48px; }
@@ -514,7 +540,8 @@ const webSiteSchema = {
     /* Under it: a first paragraph a step larger than body text, regular weight, then a smaller one
        in the secondary color. */
     .hero-lead { max-width: 30em; font-size: clamp(19px, calc(17.5px + 0.4vw), 24px); line-height: 1.5; font-weight: 400; margin-bottom: 0; }
-    .hero-lead strong { font-weight: 700; }
+    /* The copy's second sentence, a paragraph of its own: bold. */
+    .hero-ready { margin-top: 16px; font-weight: 700; }
     .hero-sub .cta-row { margin-top: 28px; }
     /* The break in the first sentence is used from 1024px only. */
     .hero-br { display: none; }
@@ -524,8 +551,6 @@ const webSiteSchema = {
     .hero-copy { position: relative; z-index: 2; width: 100%; }
     .hero-art { display: block; width: 100%; --hl-h: 440px; }
     .hero-art :global(.hl-box) { transform: scale(1.1); }
-    /* On a phone it is shown 25% larger than its box. */
-    @media (max-width: 639px) { .hero-art :global(.hl-box) { transform: scale(1.25); } }
     /* The headline's second line: the word that changes, then "-proof". The words share one
        place (a grid cell), as wide as the word that is on (--w, in ems, set by the script; until
        it runs, as wide as the longest, "quantum", which is the first). The place is cut off at
@@ -579,19 +604,62 @@ const webSiteSchema = {
       .hero-w { animation: hero-fade 0.2s ease both; }
       .hero-word { transition: opacity 0.2s ease; }
     }
-    /* The calls are over the hero drawing's stars, which run on down behind them. */
-    #calls { position: relative; z-index: 2; }
-    /* Below 1024px the drawing comes first, then the text, then the bar, each as tall as it is.
-       The drawing's height is what the text leaves of the first screen, between 200px and 440px. */
+    /* Below 1024px the drawing is not shown: its figure covers the hero and holds only the stars'
+       canvas (see HeroLock). The hero is one screen tall at the least. One column, the page's
+       width, from the top: the headline (sized to the width, --hero-fs: "Ethereum will be" all
+       but fills a phone's, 72px at most), the copy and the buttons, then, 24px under them, in the height that is
+       left, the timeline as it is in the plan's header (see HomeProgress): the bar upright down
+       the left edge, the items to its right (from the latest event on), its rows sharing the
+       height, so the bar ends at the foot of the first screen. */
     @media (max-width: 1023px) {
-      .hero-head { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; min-height: 0; gap: 28px; padding-bottom: 32px; }
-      .hero-art { order: -1; align-self: center; --hl-h: clamp(200px, calc(100svh - 520px), 440px); }
-      .hero-progress { margin-top: 20px; }
-      /* The headline, the copy and the buttons are centred under the drawing. */
-      .hero-copy { text-align: center; }
-      .hero-lead { margin-inline: auto; }
-      .hero-sub .cta-row { justify-content: center; }
+      .hero-head { --hero-fs: min(calc((100vw - 2 * var(--gutter)) * 0.118), 72px); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; justify-content: stretch; gap: 24px; padding-bottom: 32px; }
+      .hero-art { position: absolute; inset: 0; pointer-events: none; }
+      .hero-art :global(.hl-box) { display: none; }
+      .hero-copy { grid-column: 1; grid-row: 1; }
+      .hero-title { font-size: var(--hero-fs); }
+      .hero-progress { display: grid; grid-column: 1; grid-row: 2; align-self: stretch; --hp-min: 0px; }
+      .hero-progress :global(.hp) { display: grid; }
+      .hero-lead { font-size: 18px; }
+      /* Of what has happened, only the latest is shown (December 2026): what came before it is left out. */
+      .hero-progress :global(.hp-done:has(+ .hp-done)) { display: none; }
+      /* The timeline's type here: a date at 16px and a name at 15px, and "Today" at 14px. */
+      .hero-progress :global(.hp-when) { font-size: 16px; }
+      .hero-progress :global(.hp-name) { font-size: 15px; }
+      .hero-progress :global(.hp-now) { font-size: 14px; }
+      /* The line from the bar to an item: three dashes, 12px in all (2px each, 3px apart), 8px
+         from the bar and from the item. */
+      .hero-progress :global(.hp-list) { padding-left: 36px; }
+      .hero-progress :global(:is(.hp-item, .hp-now)::after) { left: -36px; }
+      /* "Today"'s bright line, and the bar's change of color, are level with the word (--now-y),
+         not half-way down its row: the rows share the spare height, and the word is at its row's top. */
+      .hero-progress :global(.hp-now) { --now-y: calc(10px + 0.5lh); }
+      .hero-progress :global(.hp-now::before) { left: -40px; top: calc(var(--now-y) - 1px); }
+      .hero-progress :global(.hp-now::after) { background: linear-gradient(to bottom, var(--accent) var(--now-y), var(--rest) var(--now-y)); }
+      .hero-progress :global(.hp-item::before) { left: -20px; width: 12px; height: 1px; border-top: 0; background: repeating-linear-gradient(to right, var(--text-secondary) 0 2px, transparent 2px 5px); }
+      .hero-progress :global(.hp-target::before) { bottom: 9px; }
     }
+    /* The timeline's footnote, below 1024px: a line of its own under the hero, a sentence to a
+       line, a little larger than under the bar. From 1024px it is under the bar, in HomeProgress. */
+    .hero-note { display: none; }
+    @media (max-width: 1023px) {
+      .hero-note { display: block; margin: 8px 0 0; max-width: none; text-align: center; text-wrap: balance; font-family: 'Figtree', system-ui, sans-serif; font-size: 16px; line-height: 1.4; color: var(--text-secondary); }
+      .hero-note span { display: block; }
+      .hero-progress :global(.hp-note) { display: none; }
+    }
+    /* The arrow, below 1024px: at the hero's bottom right, in the timeline's row, its foot level
+       with the bar's (the foot of the first screen). It fades in after the rest, then moves down
+       8px and back, without end; still under reduced motion. Once the page is scrolled it fades
+       out (.is-gone, set by the script). */
+    .hero-more { display: none; }
+    @media (max-width: 1023px) {
+      .hero-more { display: block; position: relative; z-index: 2; grid-column: 1; grid-row: 2; align-self: end; justify-self: end; color: var(--text); pointer-events: none; animation: hero-fade 0.45s ease 1.5s backwards; }
+      .hero-more :global(svg) { display: block; transition: opacity 0.3s ease; animation: hero-more 1.4s ease-in-out infinite alternate; }
+      .hero-more.is-gone :global(svg) { opacity: 0; }
+    }
+    @keyframes hero-more { to { translate: 0 8px; } }
+    @media (prefers-reduced-motion: reduce) { .hero-more :global(svg) { animation: none; } }
+    /* On a phone the column is narrow: the copy's lines are closer. */
+    @media (max-width: 639px) { .hero-lead { line-height: 1.45; } .hero-sub .cta-row { margin-top: 20px; } }
     /* From 1024px the hero is one screen tall (1040px at the most): the bar across both columns
        at its foot, and above it, centred in the height that is left, the text in the left column
        and the drawing in the right. The drawing's box is that height less a margin, between
@@ -622,8 +690,6 @@ const webSiteSchema = {
     /* The first sentence stands on a line of its own, above the reasoning in grey. */
     .aud-lead strong { display: block; margin-bottom: 12px; font-weight: 600; color: var(--text); }
     .aud-lead a { color: var(--accent); }
-    /* On a phone the lead is 18px. */
-    @media (max-width: 639px) { .aud-lead { font-size: 18px; } }
     /* The practical points: each under a rule, two side by side from 640px. The warning's mark is
        the orange of the "Preparing" status. */
     .aud-points { display: grid; gap: 24px 32px; margin: 32px 0 0; padding: 0; }
@@ -633,6 +699,21 @@ const webSiteSchema = {
     @media (min-width: 640px) { .aud-points { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     /* The ways on, in a row. */
     .aud-links { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 28px 0 0; max-width: none; }
+    /* On a phone the whole section fits one screen: less space throughout, the verdict at 17px
+       over the reasoning at 14px, and the two points side by side in 13px. */
+    @media (max-width: 639px) {
+      #h-what-to-do { margin-bottom: 20px; }
+      .aud { gap: 8px; padding: 16px 0 20px; }
+      .aud-who { font-size: 22px; }
+      .aud-lead { font-size: 14px; line-height: 1.4; }
+      .aud-lead strong { margin-bottom: 6px; font-size: 17px; line-height: 1.3; }
+      .aud-points { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+      .aud-points li { gap: 4px; padding-top: 10px; }
+      .aud-points li > span { font-size: 13px; line-height: 1.4; }
+      .aud-k { font-size: 16px; }
+      .aud-k svg { width: 16px; height: 16px; }
+      .aud-links { gap: 4px 20px; margin-top: 12px; }
+    }
     @media (min-width: 1024px) {
       .aud { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; padding: 32px 0 56px; }
       .aud-who { grid-column: 1 / span 5; }
@@ -644,7 +725,8 @@ const webSiteSchema = {
        round the outside of the box. On the right, behind the badge, the page headers' field of hash bits
        (HashField), swelling and hashed again as it is there: its bits thin out towards the text. The text on the left
        and the badge on the right, inside the box, turned 8 degrees to the right as a patch sewn on
-       by hand would sit, breathing. Below 768px the badge is first, then the text. */
+       by hand would sit, breathing. Below 768px the badge is first, then the text, and the bits
+       are across the top of the box instead, behind the badge, fading out just above the heading. */
     .mission { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; padding: 32px 24px 32px; background: var(--feature); outline: 1px solid var(--accent); color: var(--feature-text); }
     .mission > :not(.mission-bg) { position: relative; }
     .mission-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -662,6 +744,13 @@ const webSiteSchema = {
     @media (prefers-reduced-motion: reduce) { .mission-bg i { animation: none; } }
     /* The bits: quieter here than in a page header (they swell between 12% and 30%). */
     .mission-bits { position: absolute; inset: 0; opacity: 0.3; }
+    /* Below 768px: a second field, as dense on the left as on the right, across the top of the box.
+       It is 240px tall and fades out down its lower two thirds: the heading starts 216px down (the
+       box's 32px of padding, the badge's 160px and the 24px between the badge and the text), so
+       the last, faintest bits end just behind the heading's top. From 768px the field on the right
+       is shown instead. */
+    .mission-bits:not(.mission-bits-top) { display: none; }
+    .mission-bits-top { inset: 0 0 auto; height: 240px; -webkit-mask-image: linear-gradient(to bottom, #000 33%, transparent); mask-image: linear-gradient(to bottom, #000 33%, transparent); }
     .mission-copy h2 { margin-bottom: 16px; font-size: clamp(28px, calc(22px + 1vw), 36px); line-height: 1.1; }
     .mission-copy p { margin: 0; max-width: 40em; font-size: 18px; line-height: 1.5; }
     .mission-copy p + p { margin-top: 12px !important; }
@@ -685,6 +774,8 @@ const webSiteSchema = {
     .mission-badge.is-tilting { transition: transform 0.12s ease-out; }
     @media (min-width: 768px) {
       .mission { grid-template-columns: minmax(0, 1fr) auto; gap: 48px; padding: 0 clamp(32px, 5vw, 64px); }
+      .mission-bits:not(.mission-bits-top) { display: block; }
+      .mission-bits-top { display: none; }
       .mission-copy { padding: clamp(48px, 6vw, 72px) 0; }
       /* The badge's column is as tall as the text makes the box and adds no height of its own:
          the badge is as large as that height allows, 16px clear of the box's top and foot, and

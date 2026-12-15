@@ -5,12 +5,12 @@
 import MissionLayout from '../../layouts/MissionLayout.astro';
 import IsoFigure from '../../components/iso/IsoFigure.astro';
 import { FIGURES } from '../../figures';
-import { buildGates, buildForks, buildShelves, buildStands } from '../../figures/from-data';
+import { buildForks, buildShelves, buildStands } from '../../figures/from-data';
 import type { Figure } from '../../figures/types';
 
-const all: Figure[] = [...Object.values(FIGURES), await buildStands(), await buildGates(), await buildForks(), await buildShelves()];
+const all: Figure[] = [...Object.values(FIGURES), await buildStands(), await buildForks(), await buildShelves()];
 // Where each figure is used, in page order, for the review.
-const ORDER = ['inflight', 'tldr-changing', 'tldr-stands', 'tldr-target', 'tldr-next', 'protocol', 'layer-accounts', 'layer-consensus', 'layer-data', 'layer-code', 'sizes', 'gates', 'forks', 'groups', 'exposure', 'tradeoffs', 'shelves', 'frames', 'leanvm', 'tree'];
+const ORDER = ['inflight', 'tldr-changing', 'tldr-stands', 'tldr-target', 'tldr-next', 'protocol', 'layer-accounts', 'layer-consensus', 'layer-data', 'layer-code', 'sizes', 'forks', 'groups', 'exposure', 'tradeoffs', 'shelves', 'frames', 'leanvm', 'tree'];
 const rank = (n: string) => { const i = ORDER.indexOf(n); return i < 0 ? ORDER.length : i; };
 const figs = all.sort((a, b) => rank(a.name) - rank(b.name));
 const WIDTH = { S: 200, M: 480, L: 1000 } as const;
