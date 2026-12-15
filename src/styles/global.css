@@ -34,7 +34,7 @@
   .text-mono-label { text-transform: uppercase; }
 }
 
-/* One style: near-black paper, warm white text, and one accent (purple) kept for the most urgent
+/* The dark theme (the default): near-black paper, warm white text, and one accent (purple) kept for the most urgent
    status, a page's primary action and text links.
 
    Purple scale: OKLCH, hue 319. Three stops are pinned to exact colours: 400 = #D587EA (the accent on
@@ -75,6 +75,175 @@
   --urg-prepare: #FFA24A;
   --urg-watch: var(--text);
 }
+/* Roles for the few places that are not plain paper: the dark purple boxes that lift one thing off
+   the page (the mission, the holder's answer and "what to do now" on /for-you/, the plan's target
+   and north star), the purple gradients (the hero's changing word, the progress bars), the bars'
+   bright head, the scrim behind the mobile menu and the primary button's hover and pressed mixes.
+   Each theme sets them, so no component names a purple of the scale or black or white itself. */
+:root {
+  color-scheme: dark;
+  --feature: color-mix(in srgb, var(--purple-950) 50%, black);
+  --feature-strong: color-mix(in srgb, var(--purple-950) 60%, black);
+  --feature-text: var(--purple-50);
+  --feature-text-secondary: var(--purple-200);
+  --feature-line: color-mix(in srgb, var(--purple-200) 30%, transparent);
+  --feature-edge: color-mix(in srgb, white 10%, transparent);
+  --feature-accent: var(--purple-400);
+  --feature-on-accent: var(--purple-950);
+  --feature-blob-a: var(--purple-950);
+  --feature-blob-b: var(--purple-900);
+  --feature-shadow: rgb(0 0 0 / 0.35);
+  --feature-shadow-far: rgb(0 0 0 / 0.5);
+  --feature-live: #5CBF75;
+  --feature-urg-act: #FF6B5E;
+  --feature-urg-prepare: #FFA24A;
+  --grad-from: var(--purple-300);
+  --grad-mid: var(--purple-400);
+  --grad-to: var(--purple-500);
+  --prog-from: var(--purple-600);
+  --prog-mid: var(--purple-400);
+  --prog-to: var(--purple-300);
+  --prog-head: var(--purple-200);
+  --prog-glow: var(--purple-400);
+  --now-ink: var(--purple-200);
+  --scrim: rgb(0 0 0 / 0.64);
+  /* The "27" of the name, and a text field's fill while it is being typed in. */
+  --logo-accent: var(--purple-400);
+  --field-focus: var(--bg);
+  /* The footer's picture, and its quieter text and rule over it. */
+  --foot-img: url('/footer-sky.webp');
+  --foot-secondary: rgb(255 255 255 / 0.75);
+  --foot-line: rgb(255 255 255 / 0.15);
+  --accent-hover-with: white;
+  --accent-hover-keep: 80%;
+  --accent-press-keep: 80%;
+}
+
+/* ---- Light themes ------------------------------------------------------------------------------
+   html[data-theme] is "light" or "dark", set before first paint by the script in BaseLayout from
+   the reader's choice (system, light or dark; src/lib/theme.ts).
+
+   The rules it keeps: the page and its surfaces differ by a clear step (--card is
+   never --bg). Primary text is 15:1 or more; secondary text is 7:1 or more on the page and on a
+   card, and 0.2 of lightness away from the primary. The accent is the dark theme's own purple
+   (hue 319) further down the scale, 5:1 or more as text on the page and on a card.
+
+   The inverted band stays dark in a light theme: it takes the --night-* colors through
+   .surface-inverse, so the header and the rail still swap over it. The footer has a day sky. */
+
+/* Paper: the dark theme turned over. The page is the dark theme's warm text color (hue 85) taken
+   up to 97% lightness; cards are a step lighter, as they are a step lighter than the page in the
+   dark; the ink is the dark page's own near-black. The purple boxes are a light tint of the scale
+   with the darkest purples as their text. The name's "27" is the brand purple (500) and the hero's
+   changing word runs through the middle of the scale (600 to 400), and the progress bars run from a
+   mid purple (600) to a lighter one (400) at today, the dark theme's order. No dot grid. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: oklch(97% 0.007 85);                /* #F7F5F0 */
+  --card: oklch(99.2% 0.004 85);            /* #FEFCF9 */
+  --text: oklch(20.5% 0.004 85);            /* #181715  16.4:1 on the page */
+  --text-secondary: oklch(42% 0.012 80);    /* #514C46  7.8:1 on the page, 8.3:1 on a card */
+  --line: oklch(84% 0.013 85);              /* #CECAC1 */
+  --dot: oklch(88.5% 0.012 85);             /* #DDD9D0 */
+  --accent: var(--purple-700);              /* #8F31A6  6.1:1 on the page, 6.5:1 on a card */
+  --on-accent: #ffffff;                     /* 6.65:1 on the accent */
+  --live: oklch(50% 0.125 150);             /* #1B763A */
+  --urg-act: oklch(53% 0.19 28);            /* #C22823 */
+  --urg-prepare: oklch(53% 0.125 55);       /* #A1540F */
+  --urg-watch: var(--text);
+
+  --feature: var(--purple-100);
+  --feature-strong: var(--purple-100);
+  --feature-text: var(--purple-950);
+  --feature-text-secondary: var(--purple-800);
+  --feature-line: color-mix(in srgb, var(--purple-800) 25%, transparent);
+  --feature-edge: var(--purple-300);
+  --feature-accent: var(--purple-700);
+  --feature-on-accent: #ffffff;
+  --feature-blob-a: var(--purple-200);
+  --feature-blob-b: var(--purple-300);
+  --feature-shadow: color-mix(in srgb, var(--purple-950) 22%, transparent);
+  --feature-shadow-far: color-mix(in srgb, var(--purple-950) 30%, transparent);
+  --feature-live: var(--live);
+  --feature-urg-act: var(--urg-act);
+  --feature-urg-prepare: var(--urg-prepare);
+  --logo-accent: var(--purple-500);
+  --grad-from: var(--purple-600);
+  --grad-mid: var(--purple-500);
+  --grad-to: var(--purple-400);
+  --prog-from: var(--purple-600);
+  --prog-mid: var(--purple-500);
+  --prog-to: var(--purple-400);
+  --prog-head: var(--purple-700);
+  /* The footer: a day sky (public/footer-sky-light.webp) under the page's own text colors. */
+  --foot-img: url('/footer-sky-light.webp');
+  --foot-secondary: var(--text-secondary);
+  --foot-line: color-mix(in srgb, var(--text) 15%, transparent);
+  --prog-glow: var(--purple-400);
+  --now-ink: var(--accent);
+  --field-focus: #ffffff;
+  /* Under the pointer a card or an outlined button takes a tint of the accent, not of the ink:
+     7% on a card, 10% on a button. (Unset in the dark theme: there it is the text color, at 4 to 10%.) */
+  /* The hatching on a box of the plan's diagram and the gate graph: fainter than a rule, so it sits
+     behind the box's text as the dark theme's does (1.2:1 against the page; a rule is 1.5:1). */
+  --hatch: oklch(90.5% 0.011 85);          /* #E3DFD7 */
+  --hover-tint: var(--purple-700);
+  --hover-amt: 7%;
+  /* And a card's border under the pointer is the accent, where the dark theme's is the text color. */
+  --hover-edge: var(--purple-700);
+  /* The hero's drifting specks: the accent, at 70% at most (the dark theme's are the text color, at up to 85%). */
+  --star: var(--purple-700);
+  --star-max: 0.7;
+  --scrim: rgb(0 0 0 / 0.4);
+  --accent-hover-with: black;
+  --accent-hover-keep: 88%;
+  --accent-press-keep: 74%;
+
+  --night-bg: #171717;
+  --night-text: #e8e4dc;
+  --night-text-secondary: #9a9590;
+  --night-line: #302e2b;
+  --night-dot: #232120;
+  --night-card: #1c1c1c;
+}
+
+/* In a light theme the purple boxes carry their own text, accent and status colors, whatever the
+   page's are; the two with controls of their own (a button, chips) give those the box's fill. */
+:root[data-theme='light'] :is(.mission, .fy-use, .role-do) {
+  --text: var(--feature-text);
+  --text-secondary: var(--feature-text-secondary);
+  --accent: var(--feature-accent);
+  --on-accent: var(--feature-on-accent);
+  --live: var(--feature-live);
+  --urg-act: var(--feature-urg-act);
+  --urg-prepare: var(--feature-urg-prepare);
+  --urg-watch: var(--feature-text);
+}
+:root[data-theme='light'] :is(.mission, .fy-use) { --bg: var(--feature); --card: var(--feature); }
+
+/* No dot grid in a light theme, on the page or on a band: the same dots stand out far more on paper
+   (1.29:1 against the page, where the dark theme's are 1.12:1). */
+:root[data-theme='light'] body, :root[data-theme='light'] .band-dots { background-image: none; }
+
+/* Below 768px the footer's columns are stacked and run down over the day picture's mountains, where
+   the secondary color is lost: there the quieter text takes the text color. */
+@media (max-width: 767px) {
+  :root[data-theme='light'] {
+    --foot-secondary: var(--text);
+    /* And a second veil of the page's color rises from the footer's foot: 20% there, fading to
+       nothing half-way up. */
+    --foot-floor: linear-gradient(to top, color-mix(in srgb, var(--bg) 20%, transparent), transparent 50%);
+  }
+}
+
+/* On trial: in a light theme the field of hash bits in a subpage's header is the accent, not the ink. */
+:root[data-theme='light'] .page-hero .hash-field { color: var(--accent); }
+
+/* A live devnet's tag is filled in a light theme: green, with its word in the page's color. */
+:root[data-theme='light'] .tag-live { background: var(--live); color: var(--bg); }
+
+/* While the theme changes, nothing fades: every element takes its new colors in the same frame. */
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }
 
 html {
   scroll-behavior: smooth;
@@ -467,10 +636,34 @@ main [id] { scroll-margin-top: 72px; }
   --accent: var(--purple-700);
   --on-accent: #ffffff;
   --card: #f2efe9;
+  --logo-accent: var(--purple-700);
   --live: #2E8B4A;
   --urg-act: #C62B1E;
   --urg-prepare: #B35600;
   --urg-watch: var(--text);
+}
+/* In a light theme the inverse surface is the dark one. */
+:root[data-theme='light'] .surface-inverse {
+  --bg: var(--night-bg);
+  --text: var(--night-text);
+  --text-secondary: var(--night-text-secondary);
+  --line: var(--night-line);
+  --dot: var(--night-dot);
+  --card: var(--night-card);
+  --accent: var(--purple-400);
+  --on-accent: var(--purple-950);
+  --logo-accent: var(--purple-400);
+  --hover-tint: var(--night-text);
+  --hover-amt: 5%;
+  --hover-edge: var(--night-text);
+  --hatch: var(--night-line);
+  --live: #5CBF75;
+  --urg-act: #FF6B5E;
+  --urg-prepare: #FFA24A;
+  --urg-watch: var(--text);
+  --accent-hover-with: white;
+  --accent-hover-keep: 80%;
+  --accent-press-keep: 80%;
 }
 /* Inverted band: background in the text colour, text in the background colour. */
 .band-invert {
@@ -512,14 +705,16 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 :is(.pq-btn, .nav-foryou, .nav-menu-btn):active { transform: scale(0.97); }
 @media (prefers-reduced-motion: reduce) { :is(.pq-btn, .nav-foryou, .nav-menu-btn) { transition: none; } }
 /* The primary (accent) button, the header's included: a lighter accent under the pointer, a darker
-   one when pressed. Mixed from --accent where it is used, so it follows the inverted band. */
+   one when pressed (in a light theme, darker and darker still). Mixed from --accent where it is
+   used, so it follows the inverted band. */
 :is(.pq-btn.accent, .nav-foryou) { transition: transform 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; }
-:is(.pq-btn.accent, .nav-foryou):hover { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, white); border-color: color-mix(in srgb, var(--accent) 80%, white); }
-:is(.pq-btn.accent, .nav-foryou):active { opacity: 1; background: color-mix(in srgb, var(--accent) 80%, black); border-color: color-mix(in srgb, var(--accent) 80%, black); }
+:is(.pq-btn.accent, .nav-foryou):hover { opacity: 1; background: color-mix(in srgb, var(--accent) var(--accent-hover-keep), var(--accent-hover-with)); border-color: color-mix(in srgb, var(--accent) var(--accent-hover-keep), var(--accent-hover-with)); }
+:is(.pq-btn.accent, .nav-foryou):active { opacity: 1; background: color-mix(in srgb, var(--accent) var(--accent-press-keep), black); border-color: color-mix(in srgb, var(--accent) var(--accent-press-keep), black); }
 
-/* The secondary (outlined) button: a 10% fill of its text colour under the pointer, at full opacity. */
+/* The secondary (outlined) button: a 10% fill of its text colour under the pointer, at full opacity.
+   In a light theme the fill is a tint of the accent (--hover-tint), as a card's is under the pointer. */
 .pq-btn:not(.accent, .solid, .quiet, [aria-pressed='true']) { transition: transform 150ms ease-out, background-color 150ms ease-out; }
-.pq-btn:not(.accent, .solid, .quiet, [aria-pressed='true']):hover { opacity: 1; background: color-mix(in srgb, var(--text) 10%, var(--bg)); }
+.pq-btn:not(.accent, .solid, .quiet, [aria-pressed='true']):hover { opacity: 1; background: color-mix(in srgb, var(--hover-tint, var(--text)) 10%, var(--bg)); }
 @media (prefers-reduced-motion: reduce) { .pq-btn:not(.accent, .solid, .quiet, [aria-pressed='true']) { transition: none; } }
 
 /* A text link's underline: none at rest; on hover or keyboard focus a 1px line in the text's own
@@ -529,6 +724,9 @@ html.surface-instant .surface-swap, html.surface-instant .surface-swap * { trans
 :is(.link-draw, .pq-link > span):focus-visible, a:focus-visible :is(.link-draw, .pq-link > span) { background-size: 100% 1px; }
 @media (hover: hover) and (pointer: fine) { :is(.link-draw, .pq-link > span):hover, a:hover :is(.link-draw, .pq-link > span) { background-size: 100% 1px; } }
 @media (prefers-reduced-motion: reduce) { .link-draw, .pq-link > span { transition: none; } }
+/* A link inside a FAQ answer: in the accent, underlined at rest so it does not rely on color alone
+   (WCAG 1.4.1), as prose links are. */
+.faq-prose a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 /* A standalone text link: the body face at the small size, in the accent, in a 44px-tall target. Mono
    capitals stay for labels and data. */

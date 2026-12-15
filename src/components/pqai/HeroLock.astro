@@ -502,6 +502,10 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
     // (`pull`) as the pointer comes and goes, so none snaps home.
     let aim = [-9999, -9999], over = false, pull = 0;
     let accent = '', raf = 0;
+    // The specks: their color (--star; the text color where a theme sets none) and how strong the
+    // strongest may be (--star-max; they are made at up to 0.85, and keep their spread under a lower cap).
+    let star = colour, starK = 1;
+    const readStar = (cs: CSSStyleDeclaration) => { star = cs.getPropertyValue('--star').trim() || cs.color; const max = parseFloat(cs.getPropertyValue('--star-max')); starK = max > 0 && max < 0.85 ? max / 0.85 : 1; };
     let shock = -1e9;
     const stage = () => fig.dataset.stage ?? '2';
 
@@ -510,7 +514,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       const dt = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
       const t = now - start;
-      if (frames++ % 30 === 0) { const cs = getComputedStyle(fig); colour = cs.color; accent = cs.getPropertyValue('--accent').trim() || colour; }
+      if (frames++ % 30 === 0) { const cs = getComputedStyle(fig); colour = cs.color; accent = cs.getPropertyValue('--accent').trim() || colour; readStar(cs); }
       const k = 1 - Math.exp(-dt * 14);
       mouse[0] += (aim[0] - mouse[0]) * k; mouse[1] += (aim[1] - mouse[1]) * k;
       pull += ((over ? 1 : 0) - pull) * (1 - Math.exp(-dt * 8));
@@ -526,6 +530,7 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       // 40% for the smallest (the furthest off) to 15% for the largest. One pushed past the
       // canvas's foot comes back in at its top, which by then is above the screen.
       const scrolled = Math.max(0, window.scrollY);
+      ctx.fillStyle = star;
       for (const s of specks) {
         s.x = (s.x + s.vx * dt + W) % W; s.y = (s.y + s.vy * dt + H) % H;
         // Drawn aside from its place: away from the pointer when that is near, and outwards as a
@@ -544,9 +549,10 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
           if (v >= 1) s.blink = now + BLINK_EVERY[0] + Math.random() * (BLINK_EVERY[1] - BLINK_EVERY[0]);
           else dim = 1 - 0.75 * Math.sin(Math.PI * v);
         }
-        ctx.globalAlpha = s.a * dim;
+        ctx.globalAlpha = s.a * dim * starK;
         ctx.beginPath(); ctx.arc(px, py, s.r, 0, 6.2832); ctx.fill();
       }
+      ctx.fillStyle = colour;
 
       // With no drawing, the stars are all there is. Once there is one, its play starts from the top.
       if (bare) { raf = requestAnimationFrame(draw); return; }
@@ -683,8 +689,8 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
       // Reduced motion: the specks only, once, where they are.
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = getComputedStyle(fig).color;
-      for (const s of specks) { ctx.globalAlpha = s.a; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill(); }
+      readStar(getComputedStyle(fig)); ctx.fillStyle = star;
+      for (const s of specks) { ctx.globalAlpha = s.a * starK; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill(); }
       // And the bits, as they are.
       colour = getComputedStyle(fig).color;
       if (!bare) drawBits(0, 0.24);
@@ -751,6 +757,9 @@ const data = { targets: L.targets, vb: L.vb.map((n) => Math.round(n * 100) / 100
     // drawing, and the stars lag the scroll there too).
     const seen = new Set<Element>();
     const io = new IntersectionObserver((entries) => { for (const e of entries) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); } visible = seen.size > 0; run(); });
+    // The theme changed: under reduced motion the still drawing is painted again in the new color
+    // (the moving one reads its colors as it runs).
+    addEventListener('themechange', () => { if (!animated && visible && !document.hidden) still(); });
     io.observe(svg); io.observe(canvas);
     document.addEventListener('visibilitychange', run);
     const ro = new ResizeObserver(() => { if (visible) { layout(); if (!animated) still(); } });
