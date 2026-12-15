@@ -197,7 +197,7 @@ A service worker (`src/sw/sw.js`, built by `integrations/service-worker.mjs`) pr
 | Area | Reviewed by |
 |---|---|
 | Facts, briefs, the record, dates | The EF Post-Quantum team |
-| Design, components, code | The EF [Digital Studio](https://github.com/ethereum/pq-website/blob/main/.github/CODEOWNERS) |
+| Design, components, code | The EF Digital Studio |
 
 Reviews can take a few days. Everyone who has contributed is listed on the [contributors graph](https://github.com/ethereum/pq-website/graphs/contributors). Thank you.
 
