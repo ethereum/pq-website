@@ -131,7 +131,7 @@ const LINKS: Record<string, { href: string; label: string; brief: string }[] | u
           >
             {c.id === 'code' && (
               <div slot="body" id="map">
-                <LaneMap compact splitRefs stacked names={LANE_NAMES} prefix="row4" early="Early work" plainProve />
+                <LaneMap compact splitRefs stacked names={LANE_NAMES} prefix="row4" early="Early work" />
               </div>
             )}
           </LayerCard>
@@ -210,7 +210,7 @@ const LINKS: Record<string, { href: string; label: string; brief: string }[] | u
   .tr-plans-a .tr-plan-fig .iso-svg .f-shackle { stroke-width: 1.25; }
   .tr-ext { display: inline-block; vertical-align: -2px; margin-left: 6px; color: var(--accent); }
   /* The lanes carry their layers' names, which are longer: a wider first column from 900px. */
-  @media (min-width: 900px) { #map .lane-map.compact { grid-template-columns: minmax(200px, 1.1fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.35fr); } }
+  @media (min-width: 900px) { #map .lane-map.compact { grid-template-columns: minmax(200px, 1.1fr) repeat(3, minmax(0, 1fr)); } }
   .tr-cards { display: grid; gap: 12px; }
   /* the closed layer card: no tag over the name and no "Roadmap" label (both stay for
      screen readers). Each fork's line ends in an arrowhead, 10px long and 10px tall; the line stops
@@ -291,7 +291,7 @@ const LINKS: Record<string, { href: string; label: string; brief: string }[] | u
   #layers .lyr-nofork-b { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-data); line-height: var(--lh-mono-data); color: var(--text-secondary); }
   #layers .lyr-nofork-b::first-letter { text-transform: uppercase; }
   /* "Where the work stands". The lanes' names at the lead size. From 900px every column
-     after the lane's starts at a dashed line, as "To be done" does, with its heading and its
+     after the lane's starts at a dashed line, with its heading and its
      marks 14px in from it. A mark stands on the first line of a brief that runs to two. */
   #map .ln h3 { font-size: var(--fs-lead); line-height: 1.3; }
   /* Stacked (below 900px), a lane's name is a step larger: it heads its own block. */
@@ -305,16 +305,9 @@ const LINKS: Record<string, { href: string; label: string; brief: string }[] | u
     #map .lane-map { border-top: 0; }
     #map .lane:last-child > * { border-bottom: 0; }
   }
-  /* The gates under "To be done" at the size of the marks in the other columns (their
-     text 14px, and less room between them), so the column does not outweigh the row. The fork
-     drawing keeps its size. */
-  #map .gchip { gap: 7px; padding: 5px 0; font-size: 14px; line-height: 1.4; }
-  #map .gchip b { font-size: 11px; padding: 0 4px; }
-  @media (pointer: coarse) { #map .gchip { padding: 12px 0; } }
-  /* No "Also under" line on a gate that sits in two lanes. From 1024px the layers'
+  /* From 1024px the layers'
      introduction is beside their heading, with the link to the full roadmap under it, starting where the Overview's
      text starts, with the heading's top on the text's. */
-  #map .gchip .also { display: none; }
   @media (min-width: 1024px) {
     #layers .tr-layers-head { align-items: start; }
     #layers .tr-layers-head > h2 { grid-column: 1 / span 4; grid-row: 1; }

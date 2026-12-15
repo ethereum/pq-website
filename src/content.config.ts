@@ -148,6 +148,8 @@ const map = defineCollection({
     proto: z.array(z.string()),
     declined: z.array(z.string()),
     gates: z.array(z.string()),
+    /** A line under the lane's name in the lane map. */
+    note: z.string().optional(),
     fork: z
       .object({ open: z.array(z.string()), then: z.string().optional(), dead: z.string(), dead_when: z.string(), ref: z.string() })
       .optional(),

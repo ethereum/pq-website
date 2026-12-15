@@ -46,6 +46,7 @@
     "id": "consensus",
     "order": 1,
     "lane": "consensus",
+    "note": "PQ Gasper or PQ Orbit: not chosen yet. ACDC #193 left these two paths on 10 December.",
     "from": "BLS signatures aggregate validator votes",
     "to": "Hash-based signatures, aggregated by a minimal proving machine",
     "spec": [
