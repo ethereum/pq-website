@@ -8,6 +8,7 @@ import { faqCategories } from '../data/faq';
 import { ordered, pqai } from './pqai';
 import { PAGE_IDS, markdownPath, pageFromPath } from './seo';
 import { pageMarkdown } from './page-md';
+import { PATH_SOURCE } from '../data/pq-path';
 
 const SITE = 'https://pq.ethereum.org';
 const TAGLINE = 'Securing the protocol for the next century and beyond. Post-quantum and AI-era Ethereum (formerly Post-Quantum Ethereum).';
@@ -101,7 +102,7 @@ PQAI #2 explains the EF's Hegotá target (https://blog.ethereum.org/2026/12/08/p
 
 ## Roadmap milestones
 
-Post-quantum milestones on strawmap.org, updated 27 Nov 2026:
+Post-quantum milestones on strawmap.org, updated ${PATH_SOURCE.revision}:
 
 ${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).join('\n')}
 
