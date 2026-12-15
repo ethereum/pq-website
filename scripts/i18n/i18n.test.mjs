@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { processPage, sameSlots, esMonthArticle, groupDigits } from './segment.mjs';
 import { liftDates, formatDate } from './dates.mjs';
 import { checkEntry } from './check.mjs';
+import { missingChars, charsOf } from './og-font.mjs';
 import { publish } from '../../i18n/config.mjs';
 import { localeRedirects } from '../../integrations/i18n.mjs';
 
@@ -145,4 +146,10 @@ test('dates: "May" alone in a label is short, in prose long', () => {
 test('groupDigits: four digits close up, longer numbers take the separator', () => {
   assert.equal(groupDigits('1,894 de 340,000 y 32,610,000; 0.1% y 1,000.5', ' '), '1894 de 340 000 y 32 610 000; 0.1% y 1000.5');
   assert.equal(groupDigits('EIP-8141, 2027, 1,2345 y 3,14', ' '), 'EIP-8141, 2027, 1,2345 y 3,14');
+});
+
+test('og-font: the subset covers the zh cards, and says what a new character needs', () => {
+  assert.deepEqual(missingChars('以太坊 ETH：H1 2027。'), []);
+  assert.deepEqual(missingChars('龘 abc'), ['龘']);
+  assert.ok(charsOf(['以太坊']).includes('坊') && charsOf([]).includes('年'));
 });

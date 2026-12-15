@@ -70,7 +70,9 @@ report 0 rejected.
   message with:
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
   `Co-Authored-By: wackerow <54227730+wackerow@users.noreply.github.com>`
-- Commit only `i18n/tm/*.json` (and `i18n/terms.json` if a delegate proposed a term you accepted).
+- Commit only `i18n/tm/*.json` (and `i18n/terms.json` if a delegate proposed a term you accepted),
+  plus `src/assets/og/PQCardCJK*` when `check` asked for `npm run i18n -- og-font` (a zh share card
+  gained a character the font subset lacks; run it, rebuild, and `check` again).
   Never commit `i18n/.work/`.
 - One pull request against `main`, as a draft until the review is done, then ready. Body: per
   language, segments added and changed and words, coverage, review findings (fixed and open),

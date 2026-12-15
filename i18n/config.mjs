@@ -31,7 +31,7 @@ export const ATTR_PREFIX = 'data-t-';
 export const JSON_ATTRS = { 'data-fig': ['label', 'labels', 'prefix'] };
 
 /** <meta> tags whose content is copy, by name or property. */
-export const META = ['description', 'og:title', 'og:description', 'og:image:alt', 'twitter:title', 'twitter:description', 'twitter:image:alt'];
+export const META = ['description', 'pq:card-title', 'pq:card-line', 'og:title', 'og:description', 'og:image:alt', 'twitter:title', 'twitter:description', 'twitter:image:alt'];
 
 /** JSON islands (<script type="application/json" id=…>) and the keys in them that are not copy. */
 export const ISLANDS = {

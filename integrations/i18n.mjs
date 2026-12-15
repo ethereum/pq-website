@@ -57,8 +57,14 @@ export default function i18n() {
           for (const p of pages) {
             const html = readFileSync(fileOf(dist, p), 'utf8');
             const url = `${SITE}/${locale.code}${p}`;
+            // The page's share image in this language, when the build drew one (src/pages/[lang]/og/).
+            const card = (v) => {
+              const m = v.match(/^https:\/\/pq\.ethereum\.org\/og\/([\w-]+\.png)$/);
+              return m && existsSync(path.join(dist, locale.code, 'og', m[1])) ? `${SITE}/${locale.code}/og/${m[1]}` : undefined;
+            };
             const rewrite = (tag, attrs, name, value) => {
               const a = (n) => attrs.find((x) => x.name === n)?.value;
+              if (tag === 'meta' && name === 'content' && (a('property') === 'og:image' || a('name') === 'twitter:image')) return card(value);
               if (tag === 'html' && name === 'lang') return locale.lang;
               if (tag === 'link' && name === 'href' && a('rel') === 'canonical') return url;
               if (tag === 'meta' && name === 'content' && a('property') === 'og:url') return url;
@@ -67,6 +73,7 @@ export default function i18n() {
               return undefined;
             };
             const rewriteUrl = (v) => {
+              if (card(v)) return card(v);
               if (v.startsWith('/') && !v.startsWith('//')) return localize(locale.code, v);
               if (v.startsWith(`${SITE}/`) && !/#(organization|website)$/.test(v)) {
                 const l = localize(locale.code, v.slice(SITE.length));

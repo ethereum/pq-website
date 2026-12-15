@@ -60,6 +60,16 @@ const isAtomic = (n) => ATOMIC.has(n.tagName) || noTranslate(n);
 /** Spanish text before a month-only date, with the day-date article fixed: "del" and "al" lose theirs
  *  ("antes de enero", "a enero"), "el" after a preposition goes ("desde enero"), and a bare "el"
  *  becomes "en" ("Revisión en enero de 2027", "En enero de 2027 se decide"). */
+/** One string translated the way a page's meta description is (dates, digits, the memory's key), for
+ *  text that is not on a page: a share card's words (src/pages/[lang]/og/[page].png.ts). Returns the
+ *  plain text, English where the memory has no translation, and whether it had one. */
+export function translateText(value, locale, translate) {
+  const html = `<!doctype html><html><head><meta name="description" content="${escapeAttr(value)}"></head><body></body></html>`;
+  const r = processPage(html, { locale, translate });
+  const out = r.html.match(/<meta name="description" content="([^"]*)"/)[1];
+  return { text: unescapeText(out.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))), done: r.segments.every((x) => x.done) };
+}
+
 /** Re-group US-style thousands ("1,894", "340,000") for a locale whose readers would take the comma
  *  for a decimal sign. Four digits close up ("1894"); longer numbers take `sep` between groups
  *  ("340 000"), as the RAE recommends. The decimal point stays. Memories keep the English digits. */

@@ -1,7 +1,7 @@
 ---
 import { uiBlocks } from '../lib/ui-text';
 import BaseHead from '../components/BaseHead.astro';
-import { pageFromPath, ogImage, ogAlt, markdownPath, webPageSchema, breadcrumbSchema, type PageId } from '../lib/seo';
+import { PAGES, pageFromPath, ogImage, ogAlt, markdownPath, webPageSchema, breadcrumbSchema, type PageId } from '../lib/seo';
 import Countdown from '../components/pqai/Countdown.astro';
 import { SHOW_COUNTDOWN } from '../config/site';
 import '../styles/global.css';
@@ -56,7 +56,7 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <BaseHead title={title} description={description} image={ogImg} imageAlt={ogImgAlt} markdown={markdown ?? (page ? markdownPath(page) : undefined)} type={type} publishedDate={publishedDate} noindex={noindex} />
+    <BaseHead title={title} description={description} image={ogImg} imageAlt={ogImgAlt} card={page && !image ? PAGES[page].card : undefined} markdown={markdown ?? (page ? markdownPath(page) : undefined)} type={type} publishedDate={publishedDate} noindex={noindex} />
     {graphSchema && <script type="application/ld+json" set:html={graphSchema} />}
     <script is:inline>
       (function() {

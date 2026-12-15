@@ -6,12 +6,14 @@
 //                                          (--dry: check only)
 //   npm run i18n -- check [code…]          check every translation the pages use; exits 1 on an error
 //   npm run i18n -- prune [code…]          drop translations no page uses any more
+//   npm run i18n -- og-font                rebuild the Chinese share-card font subset (scripts/i18n/og-font.mjs)
 //
 // --offline: use i18n/terms.json only, not ETHGlossary.
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { processPage } from './segment.mjs';
+import { processPage, translateText, unescapeText } from './segment.mjs';
+import { buildSubset, missingChars, CJK_LOCALE } from './og-font.mjs';
 import { loadTM, saveTM, ROOT } from './tm.mjs';
 import { checkEntry, termsIn, splitKey } from './check.mjs';
 import { pagePaths } from '../../integrations/i18n.mjs';
@@ -148,10 +150,31 @@ async function check(codes) {
       errs += errors.length; warns += warnings.length;
       if (errors.length || warnings.length) console.log(`${errors.length ? 'ERROR' : 'warning'} [${locale.code}] ${JSON.stringify(src.slice(0, 90))}\n  ${[...errors, ...warnings].join('\n  ')}`);
     }
+    // A Chinese share card can only show the characters its font subset has.
+    if (locale.code === CJK_LOCALE) {
+      const gaps = missingChars(cardTexts(locale).join(''));
+      if (gaps.length) { errs++; console.log(`ERROR [${locale.code}] share cards use characters the font subset lacks: ${gaps.join('')}\n  run \`npm run i18n -- og-font\` and commit src/assets/og/`); }
+    }
     console.log(`${locale.code}: ${used.length} translations checked, ${errs} errors, ${warns} warnings.`);
     if (errs) failed = true;
   }
   if (failed) process.exitCode = 1;
+}
+
+/** The share cards' words (pq:card-title, pq:card-line on each English page), in a locale. */
+function cardTexts(locale) {
+  const tm = loadTM(locale.code);
+  const out = new Set();
+  for (const p of pagePaths(DIST)) {
+    const html = readFileSync(path.join(DIST, p.endsWith('/') ? `${p}index.html` : p), 'utf8');
+    for (const m of html.matchAll(/<meta name="pq:card-(?:title|line)" content="([^"]*)"/g)) out.add(translateText(unescapeText(m[1]), locale, (k) => tm.get(k) ?? null).text);
+  }
+  return [...out];
+}
+
+async function ogFont() {
+  collect();
+  await buildSubset(cardTexts(localesFrom([CJK_LOCALE])[0]), path.join(WORK, 'fonts'));
 }
 
 function prune(codes) {
@@ -165,6 +188,6 @@ function prune(codes) {
   }
 }
 
-const run = { status: () => status(rest), apply: () => apply(rest[0], rest[1]), check: () => check(rest), prune: () => prune(rest) }[cmd];
-if (!run) die('usage: npm run i18n -- status|apply|check|prune [args] (see scripts/i18n/cli.mjs)');
+const run = { status: () => status(rest), apply: () => apply(rest[0], rest[1]), check: () => check(rest), prune: () => prune(rest), 'og-font': () => ogFont() }[cmd];
+if (!run) die('usage: npm run i18n -- status|apply|check|prune|og-font [args] (see scripts/i18n/cli.mjs)');
 await run();

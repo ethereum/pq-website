@@ -105,6 +105,10 @@ curious reader new to the topic. Write the same way in your language. No hype, n
 Headings in sentence case where the language has case. Write what a careful native technical writer
 would write, not a word-for-word copy.
 
+Share-card text (a page's `pq:card-title` and `pq:card-line`, drawn on its link-preview image) is set
+large in a narrow column: keep it as short as the English allows, and use the same wording as the
+image's alt text (`og:image:alt`), which repeats it.
+
 ## Chinese (zh): Simplified, Mainland usage
 
 - Translate by meaning. Use ETHGlossary's forms (`glossary` in the pending file): 以太坊, 智能合约,
