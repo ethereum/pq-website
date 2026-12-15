@@ -1,11 +1,15 @@
 ---
+// A group's title. `as` sets the heading level to suit the page's outline (the FAQ's groups are h2,
+// their questions h3); the type size is the same at every level.
 interface Props {
   title: string;
   id?: string;
   first?: boolean;
+  as?: 'h2' | 'h3';
 }
 
 const { title, id, first = false } = Astro.props;
+const H = Astro.props.as ?? 'h3';
 ---
 
-<h3 id={id} class:list={['font-serif text-h3 mb-4 fade-in scroll-mt-28', first ? '' : 'mt-14 pt-6']}>{title}</h3>
+<H id={id} class:list={['font-serif text-h3 mb-4 fade-in scroll-mt-28', first ? '' : 'mt-14 pt-6']}>{title}</H>

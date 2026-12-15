@@ -35,6 +35,8 @@ const faqPage = {
   rail={false}
   webPage={faqPage}
 >
+  <!-- The FAQ as data (src/lib/export.ts), beside the Markdown twin BaseHead links for every page. -->
+  <link slot="head" rel="alternate" type="application/json" href="/api/faq.json" title="FAQ in JSON" />
   <PageHeader page="faq" />
   <!-- The groups: a bar of links under the nav below 1024px, a table of contents beside the answers from 1024px. -->
   <SectionBar sections={groups.map((g) => ({ id: g.id, label: g.short }))} fades />
@@ -47,9 +49,9 @@ const faqPage = {
       <div class="faq-grid" id="faq-list">
         {groups.map((g, i) => (
           <div class="min-w-0" data-faq-group>
-            <FaqCategory title={g.title} id={g.id} first={i === 0} />
+            <FaqCategory as="h2" title={g.title} id={g.id} first={i === 0} />
             {g.entries.map((q) => (
-              <FaqItem question={q.question} answer={q.answer} slug={q.was ? faqSlug(q.was) : undefined}>
+              <FaqItem as="h3" question={q.question} answer={q.answer} slug={q.was ? faqSlug(q.was) : undefined}>
                 {q.refs.map((id) => <BriefChip id={id} />)}
               </FaqItem>
             ))}
