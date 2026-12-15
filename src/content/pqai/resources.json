@@ -7,7 +7,7 @@
     "summary": "Thiery argues for bounded Frames and fork-choice enforced inclusion lists (FOCIL) in parallel with post-quantum (PQ) research. Toni’s reply favors slim forks to limit code and interaction risk.",
     "detail": "Thiery argues for bounded Frames and fork-choice enforced inclusion lists (FOCIL) in parallel with post-quantum (PQ) research. Toni’s reply favors slim forks to limit code and interaction risk.",
     "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421",
-    "status": "Open debate, 17–18 Nov",
+    "status": "Debate, 17–18 Nov; inclusion lists declined for Hegotá, 10 Dec",
     "author": "Thomas Thiery; Toni Wahrstätter",
     "date": "2026-11-18",
     "next": "Choose a PQ consensus architecture and quantify actual implementation constraints before treating feature deferral as acceleration.",
@@ -101,7 +101,7 @@
     "layer": "accounts",
     "title": "EIP-8141 / Frame Transaction",
     "summary": "Native programmable validation lets accounts adopt new signature schemes. It does not choose a universal PQ algorithm or migrate existing accounts.",
-    "detail": "The 11 December draft uses the published leanSPHINCS scheme for native verification in proof frames. It specifies a 36-byte public key and a 5,646-byte signature. The proof carries both, and the claim identifies the key by its hash. Native verification costs 21,200 gas in the draft, one part of the total transaction cost. This revision removes the native P-256 protocol verifier. Contracts can still use the existing P256VERIFY precompile. EIP-8288 separately proposes a frame mode for aggregation.",
+    "detail": "The 11 December draft uses the published leanSPHINCS scheme for native verification in proof frames. It specifies a 36-byte public key and a 5,646-byte signature. The proof carries both, and the claim identifies the key by its hash. Native verification costs 21,200 gas in the draft, one part of the total transaction cost. This revision removes the native P-256 protocol verifier. Contracts can still use the existing P256VERIFY precompile. EIP-8288 separately proposes a frame mode for aggregation. For that 11 December parameter set, the leanSPHINCS repository gave 143-bit classical security and up to 340,000 signing requests per key in standard use. The scheme is under audit and may change.",
     "status": "Scheduled for Hegotá",
     "document": "Draft",
     "date": "2026-12-11",
@@ -114,7 +114,11 @@
     "claim": "decision",
     "short": "8141 Frames",
     "learn": "/learn/frame-transactions/",
-    "update": "The 14 December leanSPHINCS revision uses a 40-byte public key and a 6,772-byte signature. The EIP draft and the first joint Hegotá devnet still use the 11 December parameter set. The scheme remains under audit."
+    "update": "The 14 December leanSPHINCS revision uses a 40-byte public key and a 6,772-byte signature. The EIP draft and the first joint Hegotá devnet still use the 11 December parameter set. The scheme remains under audit.",
+    "flagLink": {
+      "label": "leanSPHINCS parameters and sizes: ethereum/lean-sphincs",
+      "href": "https://github.com/ethereum/lean-sphincs"
+    }
   },
   {
     "id": "eip8483",
@@ -122,7 +126,7 @@
     "layer": "consensus",
     "title": "EIP-8483 / Post-Quantum Material Registration",
     "summary": "Validators and builders can register leanXMSS public keys with a proof of possession. All Core Devs Consensus (ACDC) #193 scheduled registration for Hegotá on 10 December 2026. The 14 December draft adds two validator fields for a later fork.",
-    "detail": "In the draft, a validator's withdrawal address registers its 36-byte leanXMSS key and 36 bytes reserved for a verifiable random function (VRF). A builder's execution address registers the 36-byte key alone. The contract checks a 1,894-byte leanXMSS proof of possession. The 14 December draft allows validators with 0x01 or 0x02 withdrawal credentials to register, in line with the Heze spec in consensus-specs v1.7.0-beta.6. It keeps a validator's registration when the validator switches from 0x01 to 0x02. A later fork specifies when registered keys take effect and whether it carries over registrations for validators that still have 0x01 credentials.",
+    "detail": "In the draft, a validator's withdrawal address registers its 36-byte leanXMSS key and 36 bytes reserved for a verifiable random function (VRF). A builder's execution address registers the 36-byte key alone. The contract checks a 1,894-byte leanXMSS proof of possession. The 14 December draft allows validators with 0x01 or 0x02 withdrawal credentials to register, in line with the Heze spec in consensus-specs v1.7.0-beta.6. It keeps a validator's registration when the validator switches from 0x01 to 0x02. A later fork specifies when registered keys take effect and whether it carries over registrations for validators that still have 0x01 credentials. The EIP requires EIP-7002, EIP-7251, EIP-7685 and EIP-7732.",
     "status": "Scheduled for Hegotá",
     "document": "Draft",
     "date": "2026-12-14",
@@ -181,7 +185,7 @@
     "layer": "consensus",
     "title": "leanVM / The proof machinery",
     "summary": "The minimal zkVM for aggregating post-quantum signatures.",
-    "detail": "leanVM would aggregate validator signatures under PQ Gasper (EIP-8530) and later aggregate transaction signatures on the execution layer. PQ Orbit proposes a first consensus upgrade without leanVM aggregation. The 11 December bindings release updates the leanXMSS and leanSPHINCS implementations. The project remains under development.",
+    "detail": "leanVM would aggregate validator signatures under PQ Gasper (EIP-8530) and later aggregate transaction signatures on the execution layer. PQ Orbit, first presented as FastPath at the post-quantum consensus breakout (PQ-CL) #8 on 8 December, proposes a first consensus upgrade without leanVM aggregation. The 11 December bindings release updates the leanXMSS and leanSPHINCS implementations. The project remains under development.",
     "url": "https://github.com/leanEthereum/leanVM",
     "status": "Not production ready, work in progress",
     "author": "leanEthereum contributors",
@@ -194,7 +198,11 @@
     "evidence": "https://github.com/leanEthereum/leanVM/releases/tag/bindings-v0.23.0",
     "claim": "prototype",
     "short": "leanVM",
-    "learn": "/learn/leanvm/"
+    "learn": "/learn/leanvm/",
+    "flagLink": {
+      "label": "PQ Orbit was first presented as FastPath at PQ-CL #8",
+      "href": "/briefs/pqcl8/"
+    }
   },
   {
     "id": "eip8479",
@@ -504,7 +512,7 @@
     "author": "AllCoreDevs Execution",
     "discussion": "",
     "evidence": "",
-    "next": "Client teams' written positions on Hegotá scope, due about 27 November. A native leanSPHINCS EIP on Frames, to be proposed at the next ACDE.",
+    "next": "All Core Devs Execution (ACDE) #251 is due to settle final Hegotá scope on 17 December.",
     "caveat": "An automated call summary on Ethereum Magicians, with at least one transcription error. Decisions are as reported in the summary, not checked against the recording.",
     "short": "ACDE #249",
     "update": "All Core Devs Execution (ACDE) #250 on 3 December followed up: FOCIL's champions withdrew it as the headliner, and final Hegotá scope was set for decision on 17 December. All Core Devs Consensus (ACDC) #193 declined FOCIL for Hegotá on 10 December."
@@ -1000,7 +1008,7 @@
     "author": "Ethlabs",
     "discussion": "",
     "evidence": "",
-    "next": "Client teams' written positions on Hegotá scope.",
+    "next": "All Core Devs Execution (ACDE) #251 is due to settle final Hegotá scope on 17 December.",
     "caveat": "A team's roadmap proposal, not an adopted network target.",
     "short": "Ethlabs: pqai27"
   },

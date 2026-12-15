@@ -14,7 +14,7 @@ const DONE: Step = { when: 'Dec 2026', label: 'Post-quantum devnets live', tags:
 const NEXT: Step = { when: 'Q1 2027', label: 'Hegotá on Mainnet: opt-in PQ accounts, frame transactions' };
 const AHEAD: Step[] = [{ when: 'Q1/Q2 2027', label: 'Izar on Mainnet: PQ Gasper or PQ Orbit, TBD' }];
 /** What the target is, in words. As on the homepage's bar (HomeProgress, TARGET_LABEL). */
-const TARGET_LABEL = 'PQAI L1: post-quantum and post-AI Ethereum';
+const TARGET_LABEL = 'PQAI L1: Ethereum ready for quantum and AI-era threats';
 
 export type Progress = { done: Step; next: Step; ahead: Step[]; target: Step };
 

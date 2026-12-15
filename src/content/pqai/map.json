@@ -32,11 +32,6 @@
       "eip8051",
       "eip8355"
     ],
-    "gates": [
-      "g7",
-      "g8",
-      "g9"
-    ],
     "learn": {
       "label": "How Frame transactions work",
       "href": "/learn/frame-transactions/"
@@ -70,22 +65,6 @@
       "pqai1"
     ],
     "declined": [],
-    "gates": [
-      "g2",
-      "g3",
-      "g1",
-      "g4"
-    ],
-    "fork": {
-      "open": [
-        "PQ Gasper (EIP-8530)",
-        "PQ Orbit"
-      ],
-      "then": "Then PQ decoupled consensus, the long-term design",
-      "dead": "BLS-only decoupled consensus",
-      "dead_when": "Abandoned at ACDC #191, 12 Nov",
-      "ref": "acdc191"
-    },
     "learn": {
       "label": "How leanVM works",
       "href": "/learn/leanvm/"
@@ -107,10 +86,7 @@
       "pqhub",
       "pqai1"
     ],
-    "declined": [],
-    "gates": [
-      "g5"
-    ]
+    "declined": []
   },
   {
     "id": "security",
@@ -129,10 +105,7 @@
       "neuder",
       "ethlib"
     ],
-    "declined": [],
-    "gates": [
-      "g6"
-    ]
+    "declined": []
   },
   {
     "id": "governance",
@@ -142,7 +115,6 @@
     "to": "Scope set by what the PQ critical path can safely carry",
     "live": [],
     "scope": [
-      "eip7805",
       "metafork",
       "acdc191"
     ],
@@ -154,10 +126,8 @@
       "potuz"
     ],
     "declined": [
+      "eip7805",
       "eip8198"
-    ],
-    "gates": [
-      "g6"
     ]
   }
 ]

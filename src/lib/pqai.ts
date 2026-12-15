@@ -11,8 +11,6 @@ async function ordered<K extends CollectionKey>(name: K) {
 
 export type Resource = CollectionEntry<'resources'>;
 export type Claim = CollectionEntry<'claims'>;
-export type Gate = CollectionEntry<'gates'>;
-export type End = CollectionEntry<'ends'>;
 export type Chrono = CollectionEntry<'chronology'>;
 export type PqEvent = CollectionEntry<'events'>;
 
@@ -25,13 +23,10 @@ async function load() {
   const resources = await getCollection('resources');
   const chronology = await ordered('chronology');
   const map = await ordered('map');
-  const gates = [...(await getCollection('gates'))].sort((a, b) => a.data.n - b.data.n);
-  const ends = await getCollection('ends');
 
   const R = Object.fromEntries(resources.map((r) => [r.id, r.data]));
   const C = Object.fromEntries(claims.map((c) => [c.id, c.data]));
   const L = Object.fromEntries(layers.map((l) => [l.id, l.data]));
-  const G = Object.fromEntries(gates.map((g) => [g.id, g.data]));
 
   /** Where a brief is cited across the site, for the brief dialog. */
   function where(id: string) {
@@ -49,7 +44,7 @@ async function load() {
     return [...out.values()];
   }
 
-  return { research: research.data, claims, layers, resources, chronology, map, gates, ends, R, C, L, G, where };
+  return { research: research.data, claims, layers, resources, chronology, map, R, C, L, where };
 }
 
 export async function pqai() {
@@ -71,6 +66,13 @@ export function isoFromWhen(when: string): string | null {
   if (!m) return null;
   const mo = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[2]) / 3 + 1;
   return `${m[3]}-${String(mo).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+}
+
+/** A position's day ("9 Nov", or with its year, "5 Jan 2027") -> 2026-11-09. Without a year it is in 2026. */
+export function positionDate(when: string): string {
+  const iso = isoFromWhen(/\d{4}$/.test(when) ? when : `${when} 2026`);
+  if (!iso) throw new Error(`A position's date must read like "9 Nov" or "5 Jan 2027": ${when}`);
+  return iso;
 }
 
 /** The build's clock, in ms. PQ_NOW (an ISO timestamp) fixes it, for tests; otherwise the build time.

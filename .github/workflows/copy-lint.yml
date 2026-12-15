@@ -24,3 +24,9 @@ jobs:
       - run: npm run lint:copy
       - run: npm run test:i18n
       - run: npm run i18n -- check --offline
+      # The FAQ as a crawler gets it: every answer in the HTML, its outline, and the same questions in
+      # the JSON-LD, /api/faq.json and /faq.md (scripts/check-faq.mjs).
+      - run: npm run test:faq
+      # Warns about expected dates that have passed (scripts/check-dates.mjs). Advisory: never fails the job.
+      - run: npm run test:dates && npm run check:dates
+        continue-on-error: true

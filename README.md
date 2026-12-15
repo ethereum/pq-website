@@ -66,6 +66,7 @@ npm run dev            # http://localhost:4321
 | `npm run preview` | Serves the production build |
 | `npm run check` | Type-checks (also `npm run lint`) |
 | `npm run lint:copy` | Checks the built copy against the style guide. Run it after `build` |
+| `npm run test:faq` | Checks the built FAQ: every answer in the HTML, its headings, and the same questions in the JSON-LD, `/api/faq.json` and `/faq.md`. Run it after `build` |
 | `npm run test:edge` | Tests the Netlify edge functions. Only needed if you change `netlify/` |
 
 The build reads a few public feeds (the EF blog, call records). To build offline, set `PQAI_FEED=off`. The email sign-up needs production secrets, so the form does not work locally.
@@ -77,11 +78,10 @@ The build reads a few public feeds (the EF blog, call records). To build offline
 | To change | Edit |
 |---|---|
 | Briefs (the library, brief pages, brief counts) | `resources.json` |
-| The dated record on /updates/ and the home timeline | `chronology.json` |
-| Upcoming dates and the target | `dates.json`, `target.json` |
+| The dated record on /updates/ and the home timeline (past entries only) | `chronology.json` |
+| Upcoming dates and the target (anything scheduled goes here, never in the record) | `dates.json`, `target.json` |
 | Events | `events.json` |
 | Roles on /for-you/ | `personas.json` |
-| The plan's gates | `gates.json`, `ends.json` |
 | FAQ and glossary | `faq.json`, `glossary.json` |
 | EF blog announcements (fallback when the feed is down) | `posts.json` |
 | Navigation and the "Last updated" date | `src/config/site.ts` (maintainers bump the date) |
@@ -112,7 +112,7 @@ src/
 ├── content.config.ts  # Content schemas (zod)
 ├── pages/             # One file per route: index, plan, updates, transition, for-you,
 │                      # resources, events, library, videos, faq, glossary, briefs/, api/
-├── components/        # Astro components; pqai/ holds the timeline, lane map, gates, briefs
+├── components/        # Astro components; pqai/ holds the timeline, lane map, briefs
 ├── layouts/           # Page shells: base, page, mission
 ├── config/            # site.ts (nav, "Last updated"), feature flags
 ├── lib/               # Content loaders and helpers

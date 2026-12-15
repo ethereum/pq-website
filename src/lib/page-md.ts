@@ -4,17 +4,17 @@
 // page, in the page's order. Nothing new is written here; the few lines of homepage copy that live in
 // src/pages/index.astro are repeated below and must move with it. llms-full.txt is these pages joined.
 import { GROUPS, URGENCY } from './reader-groups';
-import { faqCategories } from '../data/faq';
 import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, PLANNING, STATUS_CHECKED } from '../data/transition';
-import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS, DEVNETS } from '../data/pq-path';
+import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_CONTEXT, PATH_SOURCE, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS, DEVNETS_SHOWN } from '../data/pq-path';
 import { resourceCards, playlistCards } from '../data/resources';
 import { UPDATE_SOURCES } from '../data/update-sources';
 import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
 import { LAST_UPDATED_DISPLAY } from '../config/site';
-import { ordered, pqai, fmtDate } from './pqai';
+import { ordered, pqai, fmtDate, positionDate } from './pqai';
 import { announcements } from './announcements';
 import { faqSlug } from './faq-slug';
+import { faqGroups } from './faq-groups';
 import { feedPosts } from './feeds';
 import { updateRows, CATS } from './updates';
 import { upcomingEvents, pastEvents, type EventRow } from './event-lists';
@@ -74,7 +74,7 @@ async function home() {
   return [
     '# Ethereum will be quantum-proof, AI-proof and future-proof',
     '',
-    '> AI and quantum computing are changing the security assumptions of the digital world, from banks to browsers. Ethereum will be ready.',
+    '> AI and quantum computing are changing the security assumptions of the digital world, from banks to browsers. Most ETH holders don\'t need to do anything today.',
     '',
     `- Page: ${SITE}/`,
     `- Last updated: ${LAST_UPDATED_DISPLAY}`,
@@ -83,14 +83,6 @@ async function home() {
     '## The target',
     '',
     await targetLines(),
-    '',
-    '## Upcoming public calls',
-    '',
-    'Ethereum has always been built in the open. The calls where its upgrades are debated and decided are public, and anyone can listen in, read the agenda and contribute.',
-    '',
-    ...calls.map(eventLine),
-    '',
-    `Call schedule: https://forkcast.org/calls/. All events: ${SITE}/events/`,
     '',
     '## Where we stand today',
     '',
@@ -118,6 +110,14 @@ async function home() {
     '## Latest updates',
     '',
     ...latest.map((r) => `- ${r.when}, ${CATS[r.cat]}: [${r.title}](${SITE}/updates/#${r.id})`),
+    '',
+    '## Upcoming public calls',
+    '',
+    'Ethereum has always been built in the open. The calls where its upgrades are debated and decided are public, and anyone can listen in, read the agenda and contribute.',
+    '',
+    ...calls.map(eventLine),
+    '',
+    `Call schedule: https://forkcast.org/calls/. All events: ${SITE}/events/`,
     '',
     '## PQAI27: The Mission',
     '',
@@ -149,8 +149,7 @@ async function forYou() {
 }
 
 async function roadmap() {
-  const positions = (await ordered('positions')).sort((a, b) => Date.parse(`${b.data.when} 2026`) - Date.parse(`${a.data.when} 2026`));
-  const settle = await ordered('settle');
+  const positions = (await ordered('positions')).sort((a, b) => positionDate(b.data.when).localeCompare(positionDate(a.data.when)));
   const forks = await ordered('forks');
   const out = [await head('roadmap', 'The plan'), '', '## The target', '', await targetLines()];
   out.push('', '## Fork sequence', '', 'Post-quantum milestones on the EF Protocol roadmap (https://strawmap.org). The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2); later forks have only rough estimates.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
@@ -170,10 +169,9 @@ async function roadmap() {
     }
   }
   out.push('', PATH_CONTEXT, '', `Sources: [${PATH_SOURCE.label}](${PATH_SOURCE.url}) (EF Protocol, revision of 27 Nov 2026) and [${PATH_SOURCE.label2}](${PATH_SOURCE.url2}) (8 Dec 2026)${PATH_SOURCE.rest}`);
-  out.push('', '### Devnets', '', table(['Devnet', 'Layer', 'Status', 'Launched', 'What it tests', 'Link'], DEVNETS.map((d) => [d.name, d.layer === 'Both' ? 'Consensus and execution' : d.layer, d.status, d.launched, d.tests, `[${d.source}](${d.href})`])));
+  out.push('', '### Devnets', '', table(['Devnet', 'Layer', 'Status', 'Launched', 'What it tests', 'Link'], DEVNETS_SHOWN.map((d) => [d.name, d.layer === 'Both' ? 'Consensus and execution' : d.layer, d.status, d.launched ?? 'Not yet', d.tests, `[${d.source}](${d.href})`])));
   out.push('', '## Proposals', '', 'Everyone agrees on the goal. The discussion is about order and risk.', '');
-  for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${p.data.when} 2026): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);
-  out.push('', '### What would settle parts of it', '', ...settle.map((s) => `- ${s.data.text}`));
+  for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${fmtDate(positionDate(p.data.when))}): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);
   return out.join('\n');
 }
 
@@ -288,12 +286,15 @@ async function videos() {
 }
 
 async function faq() {
-  const pq = await ordered('faq');
-  const out = [await head('faq', 'Questions and answers'), '', '## Post-quantum and AI'];
-  for (const q of pq) out.push('', `### ${q.data.question}`, '', plain(q.data.answer), '', `Link: ${SITE}/faq/#q-${faqSlug(q.data.was ?? q.data.question)}`);
-  for (const c of faqCategories) {
-    out.push('', `## ${c.title}`);
-    for (const q of c.questions) out.push('', `### ${q.question}`, '', plain(q.answer), '', `Link: ${SITE}/faq/#q-${faqSlug(q.was ?? q.question)}`);
+  // In page order (src/lib/faq-groups.ts).
+  const out = [await head('faq', 'Questions and answers')];
+  const { R } = await pqai();
+  // An answer's sources, as its chips on the page give them: each brief's primary source, and the
+  // brief itself, so an answer read on its own still says where it comes from.
+  const sources = (refs: string[]) => refs.length ? ['', 'Sources:', ...refs.map((id) => `- [${R[id].title}](${R[id].url || `${SITE}/briefs/${id}/`}), brief: ${SITE}/briefs/${id}/`)] : [];
+  for (const g of await faqGroups()) {
+    out.push('', `## ${g.title}`);
+    for (const q of g.entries) out.push('', `### ${q.question}`, '', plain(q.answer), ...sources(q.refs), '', `Link: ${SITE}/faq/#q-${faqSlug(q.was ?? q.question)}`);
   }
   return out.join('\n');
 }

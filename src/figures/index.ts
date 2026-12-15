@@ -34,6 +34,6 @@ export const FIGURES: Record<string, Figure> = {
   ...PAGE_FIGURES,
   ...HEADER_FIGURES,
 };
-// Built from page data where they are used: gatesFigure (gates.ts), forksFigure (forks.ts) and
+// Built from page data where they are used: forksFigure (forks.ts) and
 // standsFigure (tldr.ts, the TL;DR's "Where it stands").
 export type FigureName = keyof typeof FIGURES;
