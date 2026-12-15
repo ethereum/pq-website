@@ -10,7 +10,7 @@ import { explainerLink } from '../../config/explainers';
 // and the layer under it. `built` (version 4) leaves out sessions and positions, so the last stage holds
 // prototypes and specifications alone. `names` gives a lane another name (its layer's, so the page
 // uses one name per layer); such a lane shows what guards it under the name, and no layer. `prefix` starts each lane's id.
-// `early` names the last stage's column. A lane's `note` (map.json) is a line under its name.
+// `early` names the last stage's column.
 // Everything in scope or drafted has one mark, a filled square; only the early work keeps a mark per kind.
 // In the scope column each item carries its own status under its name (scheduled, considered, proposed,
 // a devnet candidate, a removal pending), so they do not read as equally committed.
@@ -41,7 +41,6 @@ const partsOf = (lane: string) => { const k = lockByName[L[lane].lock]; return k
         <div class="ln">
           <h3 class="font-serif text-h3" id={`${prefix}-${d.lane}`}>{names?.[d.lane] ?? L[d.lane].name}</h3>
           {stacked ? partsOf(d.lane) && <p class="ln-layer">{partsOf(d.lane)!.slice(0, names?.[d.lane] ? 1 : 2).map((t) => <span>{t}</span>)}</p> : layerOf(d.lane) && <p class="ln-layer">{layerOf(d.lane)}</p>}
-          {d.note && <p class="ln-note">{d.note}</p>}
           {!compact && (<>
             <p><b>Now</b> {d.from}.</p>
             <p><b>Aim</b> {d.to}.</p>
