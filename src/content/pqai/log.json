@@ -763,9 +763,9 @@
     "order": 77,
     "what": "Ethereum Institutional schedules a livestream on PQAI readiness",
     "source": "Ethereum Institutional announcement on X (11 Dec) and Ethlabs week 25 (13 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-14",
     "state": "new",
-    "note": "Ethereum Institutional announced “The Institutional Path to PQAI Readiness,” a one-hour livestream on 16 December at 9:00 a.m. ET (14:00 UTC).",
+    "note": "Ethlabs week 25 gives Wednesday 16 December at 9am ET (14:00 UTC). The organizer's X post could not be read.",
     "url": "https://x.com/ethereuminsti/status/2131429762971107769"
   },
   {
@@ -785,7 +785,7 @@
     "source": "ethereum/pm transcript at 5c2105f0 (15 Dec, 00:49:24, 01:31:01 and 01:58:44)",
     "checked": "2026-12-15",
     "state": "new",
-    "note": "The execution and consensus paths use one 80-byte field containing either post-quantum registration data or a consolidation target. The breakout planned a public Q&A on PQ Orbit and PQ Gasper at ACDC #194 on 22 December. Participants proposed making a formal choice on the first consensus call of 2027, and some asked to prototype both transitions first. The 8,000 ETH maximum effective balance and the signing-record interchange proposal stayed open.",
+    "note": "The execution and consensus paths use one 80-byte field containing either post-quantum registration data or a consolidation target. The breakout planned a public Q&A on PQ Orbit and PQ Gasper at ACDC #194 on 22 December. Participants proposed making a formal choice on the first consensus call of 2027, and ethPandaOps asked to prototype both fork transitions first. The proposed 8,192 ETH maximum effective balance and the signing-record interchange proposal stayed open.",
     "url": "https://github.com/ethereum/pm/blob/5c2105f0e267ba628929ab4ed6381677f79ba63b/.github/ACDbot/artifacts/pqcl/2026-12-15_010/transcript_corrected.vtt"
   },
   {

@@ -462,7 +462,7 @@
     "label": "13 Dec 2026",
     "claim": "prototype",
     "title": "leanVM updates its proof protocol",
-    "text": "The leanVM main branch moves to a 192-bit field and targets 128-bit classical soundness. Formal proofs for this revision are in progress. Bindings v0.24.0 includes this change.",
+    "text": "The leanVM main branch moves to a 192-bit field and targets 128-bit classical soundness. Formal proofs for this revision are in progress. There is no new bindings release.",
     "refs": [
       "leanvm"
     ]
