@@ -659,7 +659,11 @@ const webSiteSchema = {
     @keyframes hero-more { to { translate: 0 8px; } }
     @media (prefers-reduced-motion: reduce) { .hero-more :global(svg) { animation: none; } }
     /* On a phone the column is narrow: the copy's lines are closer. */
-    @media (max-width: 639px) { .hero-lead { line-height: 1.45; } .hero-sub .cta-row { margin-top: 20px; } }
+    /* The timeline stops 100px short of the hero's foot: a browser's toolbar can lie over the foot
+       of the screen, and the target (the timeline's last row) and the arrow have to clear it. */
+    @media (max-width: 639px) { .hero-head { padding-bottom: 100px; } .hero-lead { line-height: 1.45; } .hero-sub .cta-row { margin-top: 20px; } }
+    /* Below 480px the hero's two buttons share one row, half of it each. */
+    @media (max-width: 479px) { .hero-sub .cta-row .pq-btn { flex: 1 1 0; } }
     /* From 1024px the hero is one screen tall (1040px at the most): the bar across both columns
        at its foot, and above it, centred in the height that is left, the text in the left column
        and the drawing in the right. The drawing's box is that height less a margin, between
