@@ -133,7 +133,15 @@ const forYou = activeNav === FOR_YOU.id;
      (EN, 中文, ES); the list shows each language by its own name, the current one marked like the
      mobile menu's current page. */
   .nav-lang { position: relative; }
-  .nav-lang-btn { list-style: none; user-select: none; }
+  /* Outlined like the theme switch beside it: 44px tall under 1024px (as the menu button), 34px from
+     1024px (as the primary action) in a 44px target. */
+  .nav-lang-btn { list-style: none; user-select: none; height: 44px; padding: 0 10px 0 12px; background: var(--bg); border: 1px solid var(--line); transition: border-color 0.15s ease; }
+  @media (min-width: 1024px) {
+    .nav-lang-btn { height: 34px; }
+    .nav-lang-btn::after { content: ''; position: absolute; inset: -5px; }
+  }
+  @media (hover: hover) and (pointer: fine) { .nav-lang-btn:hover { border-color: var(--text); } }
+  .nav-lang[open] .nav-lang-btn { border-color: var(--text); }
   .nav-lang-btn::-webkit-details-marker { display: none; }
   .nav-lang-btn [data-i18n-current] { min-width: 2.5ch; }
   .nav-lang-chev { transition: transform 0.15s ease-out; }
