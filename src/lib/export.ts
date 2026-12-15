@@ -9,9 +9,9 @@ import { plain } from './page-md';
 import { SITE } from './seo';
 import { upcomingEvents, pastEvents, type EventRow } from './event-lists';
 
-/** Every brief, with the claim types, the record, the gates and the recheck log. */
+/** Every brief, with the claim types, the record and the recheck log. */
 export async function briefsExport() {
-  const { resources, claims, chronology, gates, research } = await pqai();
+  const { resources, claims, chronology, research } = await pqai();
   const log = await ordered('log');
   return {
     publication: 'PQAI27, pq.ethereum.org',
@@ -25,7 +25,6 @@ export async function briefsExport() {
       links: { source: d.url, discussion: d.discussion, evidence: d.evidence },
     })),
     chronology: chronology.map((c) => ({ date: c.data.date, label: c.data.label, claim: c.data.claim, title: c.data.title, text: c.data.text, refs: c.data.refs, ...(c.data.future ? { future: true } : {}) })),
-    gates: gates.map((g) => ({ id: g.id, ...g.data })),
     recheck_log: log.map((l) => ({ claim: l.data.what, source: l.data.source, checked: l.data.checked, state: l.data.state, note: l.data.note, url: l.data.url })),
   };
 }

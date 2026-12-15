@@ -619,7 +619,6 @@ html:not(.js) .faq-toggle {
 
 /* The hidden attribute must win over component display classes */
 .pq-index [hidden],
-.gate-graph [hidden],
 .pq-btn[hidden],
 .pq-chip[hidden] { display: none !important; }
 

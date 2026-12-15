@@ -100,7 +100,9 @@ const resources = defineCollection({
   }),
 });
 
-/** The record: dated entries from 7 September 2026. */
+/** The record: dated entries from 7 September 2026. Past entries only: /updates/ is what has happened
+ *  and when. Something scheduled goes in dates.json or events.json, and gets an entry here once it has
+ *  taken place. */
 const chronology = defineCollection({
   loader: file(`${PQAI}/chronology.json`),
   schema: z.object({
@@ -146,30 +148,7 @@ const map = defineCollection({
     draft: z.array(z.string()),
     proto: z.array(z.string()),
     declined: z.array(z.string()),
-    gates: z.array(z.string()),
-    fork: z
-      .object({ open: z.array(z.string()), then: z.string().optional(), dead: z.string(), dead_when: z.string(), ref: z.string() })
-      .optional(),
   }),
-});
-
-/** The nine gates. Edges are computed from `deps`. */
-const gates = defineCollection({
-  loader: file(`${PQAI}/gates.json`),
-  schema: z.object({
-    n: z.number().int(),
-    track: z.enum(['consensus', 'accounts', 'data', 'shared']),
-    title: z.string(),
-    show: z.string(),
-    deps: z.array(z.string()),
-    refs: z.array(z.string()),
-  }),
-});
-
-/** The two outcomes the gates lead to. */
-const ends = defineCollection({
-  loader: file(`${PQAI}/ends.json`),
-  schema: z.object({ title: z.string(), text: z.string(), deps: z.array(z.string()) }),
 });
 
 /** "What to do" page (/for-you/): what the transition means for each kind of reader. `briefs` must be brief ids. */
@@ -192,7 +171,8 @@ const personas = defineCollection({
   }),
 });
 
-/** Attributed positions in the open debate. `when` is a day in 2026, e.g. "9 Nov". */
+/** Attributed positions in the open debate. `when` is a day, e.g. "9 Nov": in 2026 unless it carries
+ *  its year ("5 Jan 2027"). /plan/ shows them a month to a tab (src/components/pqai/Positions.astro). */
 const positions = defineCollection({
   loader: file(`${PQAI}/positions.json`),
   /** `also`: further briefs the view relies on, shown as chips after the source. */
@@ -354,12 +334,6 @@ const target = defineCollection({
   schema: z.object({ order: z.number(), term: z.string(), text: z.string(), refs: z.array(z.string()).default([]) }),
 });
 
-/** "What would settle parts of it", linked to gates. */
-const settle = defineCollection({
-  loader: file(`${PQAI}/settle.json`),
-  schema: z.object({ order: z.number(), gate: z.string(), text: z.string() }),
-});
-
 /** New PQAI FAQ entries. The fourteen existing answers stay in src/data/faq.ts, unchanged. */
 const faq = defineCollection({
   loader: file(`${PQAI}/faq.json`),
@@ -384,6 +358,6 @@ const glossary = defineCollection({
 
 export const collections = {
   blog, explainers,
-  research, claims, layers, resources, chronology, map, gates, ends, positions, log, routes, forks, events, dates,
-  locks, threats, tldr, target, settle, faq, headers, why, personas, glossary,
+  research, claims, layers, resources, chronology, map, positions, log, routes, forks, events, dates,
+  locks, threats, tldr, target, faq, headers, why, personas, glossary,
 };

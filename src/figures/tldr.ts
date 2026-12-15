@@ -5,7 +5,6 @@ import { box, line, rails, ethMark, type Face, type V3 } from '../lib/iso';
 import { gantry, token, rackUnit, sheetUp } from '../lib/iso-objects';
 import { type Figure, type Part, type State } from './types';
 import research from '../content/pqai/research.json';
-import gates from '../content/pqai/gates.json';
 
 // The building section: four slabs, code at the bottom, then data, consensus and accounts on top.
 const SW = 3, SD = 3, ST = 0.6, SG = 0.1;
@@ -149,7 +148,7 @@ export const tldrTarget: Figure = {
 };
 
 // What comes next: rails split into two tracks and rejoin before a gantry; small gantries are the
-// gates on each track (gates.json: number and name). The first track is consensus and data, the second
+// gates on each track (G: number and name). The first track is consensus and data, the second
 // accounts and execution. A token travels the first track and stops at its next gate, gate 1.
 const R = 0.8; // rail gauge
 const SPLIT = 2.5, JOIN = 9.5, LANE = 2.6;
@@ -162,7 +161,7 @@ const nextRails: Face[] = [
   rails([JOIN, 0, 0], [JOIN + 3, 0, 0], R),
 ];
 const smallGate = (x: number, y: number) => gantry(x, y, 1.3, 1.3, 0.2);
-const G = Object.fromEntries((gates as { id: string; n: number; title: string }[]).map((g) => [g.id, `Gate ${g.n}: ${g.title}`]));
+const G = { g1: 'Gate 1: Prove the network can carry it', g2: 'Gate 2: Choose the consensus path', g7: 'Gate 7: Stabilize account primitives', g9: 'Gate 9: Bring everyone through' };
 const NEXT_READOUT = 'Two tracks: accounts and execution, consensus and data';
 export const tldrNext: Figure = {
   name: 'tldr-next',
