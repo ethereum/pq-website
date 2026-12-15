@@ -122,7 +122,7 @@ export const PAGES: Record<PageId, PageMeta> = {
     name: 'FAQ',
     card: { title: 'Questions on Ethereum, quantum computing and AI', line: 'When could a quantum computer break ECDSA? How does AI change security?' },
     title: 'Ethereum, quantum computing and AI: FAQ',
-    description: `Answers on Ethereum and quantum computing: when a quantum computer could break ECDSA, if your ETH is at risk, the ${TARGET} target and how AI changes security.`,
+    description: `Answers on Ethereum and quantum computing: when quantum computers could break ECDSA, whether your ETH is at risk, the ${TARGET} target and what AI changes.`,
   },
   glossary: {
     path: '/glossary/',
