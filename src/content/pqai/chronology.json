@@ -449,7 +449,7 @@
     "label": "13 Dec 2026",
     "claim": "proposal",
     "title": "Key registration draft revises fees and proofs",
-    "text": "Ethereum Improvement Proposal (EIP) 8483 proposes a fixed fee of 0.0005 ETH per request and lets the registrant prove key ownership using any one-time leaf of the leanXMSS key. The fee is provisional. The registration interface is due for discussion on 15 December.",
+    "text": "Ethereum Improvement Proposal (EIP) 8483 proposes a fixed fee of 0.0005 ETH per request and lets the registrant prove key ownership using any one-time leaf of the leanXMSS key. The fee is provisional. The consensus breakout revisited the registration interface on 15 December.",
     "refs": [
       "eip8483"
     ]
@@ -462,7 +462,7 @@
     "label": "13 Dec 2026",
     "claim": "prototype",
     "title": "leanVM updates its proof protocol",
-    "text": "The leanVM main branch moves to a 192-bit field and targets 128-bit classical soundness. Formal proofs for this revision are in progress. There is no new bindings release.",
+    "text": "The leanVM main branch moves to a 192-bit field and targets 128-bit classical soundness. Formal proofs for this revision are in progress. Bindings v0.24.0 includes this change.",
     "refs": [
       "leanvm"
     ]
@@ -529,6 +529,119 @@
       "acdt107",
       "eip8141",
       "eip8483"
+    ]
+  },
+  {
+    "id": "rec-36",
+    "category": "ecosystem",
+    "order": 34,
+    "date": "2026-12-14",
+    "label": "14 Dec 2026",
+    "claim": "reference",
+    "title": "The draft Strawmap moves PQAI L1 to I*",
+    "text": "The draft places the milestone for Layer 1 secured by hash-based cryptography (PQAI L1) at I*. Its estimates are mid 2027 for Hegotá, late 2027 for I* and early 2028 for J*. The Ethereum Foundation separately favors a Q1 2027 Hegotá release, and Ethlabs states an H1 2027 PQAI target.",
+    "refs": [
+      "strawmap",
+      "pqai2",
+      "ethlabs-futureproof"
+    ]
+  },
+  {
+    "id": "rec-37",
+    "category": "research",
+    "order": 35,
+    "date": "2026-12-15",
+    "label": "15 Dec 2026",
+    "claim": "proposal",
+    "title": "PQ Orbit is published as EIP-8558",
+    "text": "Ethereum Improvement Proposal (EIP) 8558 specifies a path to post-quantum consensus without signature aggregation. The published draft uses 6,144 core and 2,048 sampled seats. The experimental consensus-specs branch uses different counts. The proposal has no fork assignment.",
+    "refs": [
+      "pq-orbit",
+      "eip8530"
+    ]
+  },
+  {
+    "id": "rec-38",
+    "category": "research",
+    "order": 36,
+    "date": "2026-12-15",
+    "label": "15 Dec 2026",
+    "claim": "session",
+    "title": "The consensus breakout agrees on a registration field",
+    "text": "A single 80-byte field will carry either post-quantum data or a consolidation target in the proposed validator request. Draft changes remain open. The group targeted 16 December for orb-devnet-0, subject to client readiness.",
+    "refs": [
+      "pqcl10",
+      "eip8483"
+    ],
+    "calls": [
+      {
+        "label": "PQ-CL #10",
+        "forkcast": "https://forkcast.org/calls/pqcl/010/",
+        "agenda": "https://github.com/ethereum/pm/issues/2344"
+      }
+    ]
+  },
+  {
+    "id": "rec-39",
+    "category": "ecosystem",
+    "order": 37,
+    "date": "2026-12-15",
+    "label": "15 Dec 2026",
+    "claim": "session",
+    "title": "Wallet and app teams discuss account migration",
+    "text": "The community call presented work on a reusable post-quantum smart account. Participants discussed the impact of changing the ecRecover signature check on existing contracts. The call made no fork-scope decisions.",
+    "refs": [
+      "pqai-call1",
+      "eip8151"
+    ],
+    "calls": [
+      {
+        "label": "App and wallet community call",
+        "forkcast": "https://forkcast.org/calls/pqai/001/",
+        "agenda": "https://github.com/ethereum/pm/issues/2343"
+      }
+    ]
+  },
+  {
+    "id": "rec-40",
+    "category": "research",
+    "order": 38,
+    "date": "2026-12-15",
+    "label": "15 Dec 2026",
+    "claim": "proposal",
+    "title": "The ecRecover draft lowers its base gas charge",
+    "text": "The EIP-8151 draft lowers the base charge to 2,800 gas to leave room for warm account access in calls that budget 3,000 gas. The proposal remains considered for Hegotá.",
+    "refs": [
+      "eip8151"
+    ]
+  },
+  {
+    "id": "rec-41",
+    "category": "research",
+    "order": 39,
+    "date": "2026-12-15",
+    "label": "15 Dec 2026",
+    "claim": "prototype",
+    "title": "leanVM releases bindings v0.24.0",
+    "text": "The bindings adopt the larger parameters for both signature schemes. leanXMSS now uses a 2,264-byte signature that carries its leaf index. The first Hegotá devnet uses earlier bindings.",
+    "refs": [
+      "leanvm",
+      "eip8483",
+      "eip8141"
+    ]
+  },
+  {
+    "id": "rec-42",
+    "category": "ecosystem",
+    "order": 40,
+    "date": "2026-12-15",
+    "label": "15 Dec 2026",
+    "claim": "live",
+    "title": "Glamsterdam activates on Hoodi",
+    "text": "The testnet finalized epoch 143,616, the scheduled fork epoch. Mainnet activation remains scheduled for 26 January 2027. The proposed attester slashing cap remains open.",
+    "refs": [
+      "acdt107",
+      "acdc193"
     ]
   }
 ]

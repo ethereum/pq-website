@@ -145,3 +145,25 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Suggested:** Start with: "The cost of moving an account has not been set. It will depend on the migration method, the wallet and network fees at the time, and your wallet should explain any steps and costs when an option is ready." Then keep the current text.
 - **Reason:** The answer doesn't say what a user will pay. No source gives a fee, so the suggestion says so plainly.
 - **Source:** EIP-8141 draft (the native verification charge is one part of the total cost, per the `eip8141` brief).
+
+## 15 December 2026 / Draft Strawmap and homepage timeline
+
+### Home progress milestones
+
+- **Current:** `{ when: 'Q1 2027', label: 'Hegotá: first PQAI upgrade' }, { when: 'Q1/Q2 2027', label: 'Izar: PQ Gasper or PQ Orbit, TBD' }`
+- **Suggested:** `{ when: 'EF preference: Q1 2027', label: 'Hegotá: first PQAI upgrade' }, { when: 'Draft: late 2027', label: 'I* / Izar: consensus design open' }`
+- **Reason:** PQAI #2 expresses the Ethereum Foundation's preference for Hegotá. The 14 December draft Strawmap estimates mid 2027 for Hegotá and late 2027 for I*. The first post-quantum consensus design and the activation dates remain open. [PQAI #2](https://blog.ethereum.org/2026/12/08/pqai-2) · [Strawmap](https://strawmap.org/)
+
+### Protocol layer roadmap notes
+
+- **Current:** “Roadmap: leanSPHINCS frames (H*) → leanSPHINCS aggregation (Izar) → PQAI L1 (J*)”
+- **Suggested:** “Draft roadmap: leanSPHINCS frame (Hegotá) → mempool aggregation and leanPCS frame (I*) → PQAI L1 milestone (I*)”
+- **Reason:** The 14 December draft calls the I* headliner mempool aggregation and also shows a leanPCS frame. It moves the PQAI L1 milestone from J* to I*. [Strawmap](https://strawmap.org/)
+
+- **Current:** “Roadmap: leanXMSS registrations (H*) → leanXMSS attestations (Izar) → PQAI L1 (J*)”
+- **Suggested:** “Draft roadmap: leanXMSS registrations (Hegotá) → leanXMSS attestations and PQAI L1 milestone (I*)”
+- **Reason:** The 14 December draft puts leanXMSS attestations and the PQAI L1 milestone at I*. [Strawmap](https://strawmap.org/)
+
+- **Current:** “Roadmap: leanDA sampling (Izar) → PQAI L1 (J*)”
+- **Suggested:** “Draft roadmap: leanDA sampling and PQAI L1 milestone (I*)”
+- **Reason:** The 14 December draft puts both milestones at I*. [Strawmap](https://strawmap.org/)
