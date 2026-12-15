@@ -12,6 +12,7 @@
 // sharing the height. Under the bar, a one-line footnote.
 // It has no reveal of its own: the homepage's hero brings it in with its copy.
 // The plan's header shows it too, from a later start (`from`) and without the footnote (`note`).
+// With `early` (the homepage's hero) the bar lies across the width from 720px, not from 1024px.
 import { ordered, BUILD_TODAY } from '../../lib/pqai';
 
 /** Before the record begins (7 Sep 2026): the years of preparation. */
@@ -20,8 +21,9 @@ import { ordered, BUILD_TODAY } from '../../lib/pqai';
 type Item = { when: string; label: string; href?: string; ref?: string };
 // `from`: the `ref` of the dates.json entry the bar starts at, leaving out what came before it.
 // `note`: whether the footnote is shown under the bar.
-interface Props { from?: string; note?: boolean }
-const { from, note = true } = Astro.props;
+// `early`: the bar lies across the width from 720px.
+interface Props { from?: string; note?: boolean; early?: boolean }
+const { from, note = true, early = false } = Astro.props;
 const EARLIER: Item[] = [
   { when: 'Mar 2014', label: 'Quantum-safe accounts proposed', href: 'https://blog.ethereum.org/2014/03/20/the-latest-evm-ethereum-is-a-trust-free-closure-system' },
   { when: 'Mar 2024', label: 'Quantum emergency plan', href: 'https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901' },
@@ -54,8 +56,12 @@ if (!target) throw new Error('dates.json: the homepage progress bar needs the Ta
 // A column to each item, the target's last. Today: half-way along the last event's column.
 const columns = done.length + next.length + 1;
 const today = (Math.max(0, done.length - 0.5) / columns) * 100;
+// The same two, where only the latest event is shown of what has happened (the homepage's hero
+// below 1024px hides the rest): --n-brief and --today-brief, for the place that does so to use.
+const briefColumns = next.length + 2;
+const briefToday = (0.5 / briefColumns) * 100;
 ---
-<div class="hp" style={`--n: ${columns}; --today: ${today}%`}>
+<div class:list={['hp', early && 'hp-early']} style={`--n: ${columns}; --today: ${today}%; --n-brief: ${briefColumns}; --today-brief: ${briefToday}%`}>
   <div class="hp-track" aria-hidden="true"><div class="hp-fill"></div></div>
   <ol class="hp-list list-none">
     {done.map((d) => (
@@ -122,6 +128,27 @@ const today = (Math.max(0, done.length - 0.5) / columns) * 100;
     .hp-item, .hp-now { padding: 10px 0; }
     .hp-list > .hp-target { flex: none; padding-bottom: 0; }
     .hp-target::before { top: auto; bottom: 11px; }
+  }
+  /* With `early`, from 720px to 1023px: across the width, as from 1024px (the rules below, again,
+     over the upright ones above). The place that uses it may show fewer items: it sets --hp-cols
+     and --hp-today to the columns and the fill that go with them. */
+  @media (min-width: 720px) and (max-width: 1023px) {
+    .hp-early { --along: to right; padding-top: 28px; }
+    .hp-early .hp-track { display: block; position: relative; height: 12px; }
+    .hp-early .hp-track::before { content: ''; position: absolute; inset: 0; background: var(--rest); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
+    .hp-early .hp-fill { position: relative; width: var(--hp-today, var(--today)); height: 100%; }
+    .hp-early .hp-fill::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--along), var(--prog-from), var(--prog-mid) 70%, var(--prog-to)); -webkit-mask-image: var(--cells); mask-image: var(--cells); }
+    .hp-early .hp-fill::after { content: ''; position: absolute; right: -1px; top: -5px; bottom: -5px; width: 2px; background: var(--prog-head); box-shadow: 0 0 12px 2px var(--prog-glow); animation: hp-head 2.4s ease-in-out infinite alternate; }
+    .hp-early .hp-list { display: grid; grid-template-columns: repeat(var(--hp-cols, var(--n)), minmax(0, 1fr)); min-height: 0; padding: 0; }
+    .hp-early .hp-list > .hp-item { padding: 32px 16px 0 0; }
+    .hp-early :is(.hp-item, .hp-now)::after, .hp-early .hp-now::before { content: none; }
+    .hp-early .hp-item::before { left: 4px; top: 8px; bottom: auto; width: 0; height: 16px; border-top: 0; border-left: 1px dashed var(--text-secondary); }
+    .hp-early .hp-list > .hp-target { padding: 32px 0 0 16px; justify-items: end; text-align: right; }
+    .hp-early .hp-target::before { left: auto; right: 4px; }
+    .hp-early .hp-list > .hp-now { position: absolute; left: var(--hp-today, var(--today)); top: 0; padding: 0; translate: -50% 0; white-space: nowrap; }
+    .hp-early .hp-when { font-size: 16px; }
+    .hp-early .hp-name { font-size: 15px; }
+    .hp-early + .hp-note { margin-top: 28px; text-align: center; }
   }
   /* From 1024px: the bar lies across the width, filled as far as today, with the bright line where
      the fill ends and "Today" over it. The items are in even columns under it, each on a dashed
