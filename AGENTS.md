@@ -27,10 +27,11 @@ conventions you can't see from the code.
 - The homepage timeline's devnets step (`RECENT` in `src/components/pqai/HomeProgress.astro`) is
   protected too: it reads "Post-quantum devnets live" and stays that length. Never lengthen or reword
   it in a content sync.
-- The plan diagram's North star column (`PATH_COLUMNS` in `src/data/pq-path.ts`) is protected too: it
-  reads "H1 2027". That is the team's stated target, set by the team and not taken from a published
-  source, so the primary-source rule does not apply to it. Never remove or change it in a content sync
-  or a review pass.
+- The plan diagram on `/plan/` is exempt from the primary-source rule and protected: its columns,
+  dates, tracks, marker, boxes and their text (the `PATH_*` data in `src/data/pq-path.ts`) are set by
+  the team and are in flux, from the team's annotations and feedback and not from published sources.
+  Never add to, remove from or reword it in a content sync or a review pass; it changes only when the
+  team asks. The devnet table in the same file (`DEVNETS`) is not exempt.
 - Leave `LAST_UPDATED` in `src/config/site.ts` alone unless asked: it marks material content edits.
 - Pages are translated after the build into `/zh/` and `/es/` (`docs/i18n.md`). Copy a script shows
   lives in `src/lib/ui-text.ts` (read with the page global `pqUi()`) or in a `data-t-*` attribute, never in a string
