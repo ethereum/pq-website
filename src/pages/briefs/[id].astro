@@ -30,12 +30,18 @@ const places = where(id);
 const calls = callLinks(d.summary, d.detail, d.update, d.caveat, d.next);
 const learn = EXPLAINERS_ENABLED ? d.learn ?? '' : '';
 
-/** The meta description: the summary, or its first sentence, within 160 characters. */
+/** The meta description, about 160 characters and always whole clauses: the summary if it is short (up
+ *  to 170, since a summary only a little over is better whole), else its first sentence (a closing
+ *  quote mark counts as part of the sentence), else that sentence up to its last colon, semicolon or
+ *  comma. Never cut mid-clause: a half sentence with a full stop reads as a claim the summary does not
+ *  make, and its translation would too. */
 const describe = (s: string) => {
-  if (s.length <= 160) return s;
-  const first = s.match(/^.+?[.!?](?=\s|$)/)?.[0];
+  if (s.length <= 170) return s;
+  const first = s.match(/^.+?[.!?][”’"')]*(?=\s|$)/)?.[0];
   if (first && first.length <= 160) return first;
-  return `${s.slice(0, 157).replace(/[\s,;:]+\S*$/, '')}.`;
+  const head = s.slice(0, 159);
+  const cut = Math.max(head.lastIndexOf(': '), head.lastIndexOf('; '), head.lastIndexOf(', '));
+  return `${(cut > 60 ? head.slice(0, cut) : head.replace(/\s+\S*$/, '')).replace(/[\s,;:]+$/, '')}.`;
 };
 
 const trail = [
@@ -93,7 +99,7 @@ const label = 'font-mono text-mono-label font-medium uppercase text-text-seconda
           <span class="pq-claim inline-flex"><ClaimMark claim={d.claim} />{C[d.claim].label}</span>
           {d.flag && <span class="pq-flag" data-flag={d.flag}>{d.flag}</span>}
         </div>
-        <h1 id="briefPageTitle" class="font-serif text-h1 mb-6 text-balance">{d.title}</h1>
+        <h1 id="briefPageTitle" class="font-serif text-h1 mb-6 text-balance [overflow-wrap:anywhere]">{d.title}</h1>
         {d.flagLink && <p class="font-body text-body mb-6"><a class="pq-link" href={d.flagLink.href}><span>{d.flagLink.label}</span></a></p>}
         <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-line py-4 mb-6">
           <div><dt class={`${label} mb-1`}>Status, {fmtDate(research.checked)}</dt><dd class="font-body text-small">{d.status}</dd></div>

@@ -152,8 +152,8 @@ async function roadmap() {
   const positions = (await ordered('positions')).sort((a, b) => positionDate(b.data.when).localeCompare(positionDate(a.data.when)));
   const forks = await ordered('forks');
   const out = [await head('roadmap', 'The plan'), '', '## The target', '', await targetLines()];
-  out.push('', '## Fork sequence', '', 'Post-quantum milestones on the EF Protocol draft roadmap (https://strawmap.org). The EF favors Hegotá on Mainnet in Q1 2027 (PQAI #2); later forks have only rough estimates.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
-  out.push('', '## The path to a post-quantum L1', '', 'The EF Protocol draft roadmap (strawmap) traces post-quantum work layer by layer, from today\'s devnets to the north star: an Ethereum secured by hash-based cryptography. Hegotá\'s timing is from PQAI #2; later timings are the team\'s targets.');
+  out.push('', '## Fork sequence', '', 'Post-quantum milestones and timing estimates from the 14 December 2026 draft Strawmap (https://strawmap.org). In PQAI #2, the Ethereum Foundation favors releasing Hegotá on Mainnet in Q1 2027. Ethlabs targets H1 2027 for PQAI.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
+  out.push('', '## The path to a post-quantum L1', '', 'The EF Protocol draft roadmap (Strawmap) traces post-quantum work layer by layer, from today\'s devnets to the north star: an Ethereum secured by hash-based cryptography. Hegotá\'s timing is from PQAI #2; later timings are the team\'s targets.');
   out.push('', `${PATH_SCENARIO_INTRO}: ${PATH_SCENARIOS.map((sc) => `**${sc.label}** (${sc.note.charAt(0).toLowerCase()}${sc.note.slice(1, -1)})`).join(' or ')}. ${PATH_SCENARIO_STATUS} Steps on one path only are marked "If PQ Gasper" or "If PQ Orbit".`);
   const scenario = (id?: string) => PATH_SCENARIOS.find((sc) => sc.id === id)?.label;
   const title = (id: string) => PATH_NODES.find((n) => n.id === id)!.title;

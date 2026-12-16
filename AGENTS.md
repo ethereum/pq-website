@@ -32,6 +32,9 @@ conventions you can't see from the code.
   source, so the primary-source rule does not apply to it. Never remove or change it in a content sync
   or a review pass.
 - Leave `LAST_UPDATED` in `src/config/site.ts` alone unless asked: it marks material content edits.
+- Pages are translated after the build into `/zh/` and `/es/` (`docs/i18n.md`). Copy a script shows
+  lives in `src/lib/ui-text.ts` (read with the page global `pqUi()`) or in a `data-t-*` attribute, never in a string
+  literal. Never edit `i18n/tm/*.json` except through `npm run i18n -- apply`.
 - `llms.txt`, `llms-full.txt` and the Markdown twins of the pages are built from the page sources
   (`src/lib/llms.ts`, `src/lib/page-md.ts`). A new page needs its Markdown twin.
 

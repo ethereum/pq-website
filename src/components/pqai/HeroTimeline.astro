@@ -198,7 +198,7 @@ const ariaLabel = [
   function today(tl: HTMLElement, list: HTMLElement | null) {
     const now = Date.now();
     const iso = new Date(now).toISOString().slice(0, 10);
-    const text = `Today, ${new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
+    const text = pqUi('today', { date: new Date(`${iso}T00:00:00Z`).toLocaleDateString(pqLang(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) });
     [tl, list].forEach((root) => root?.querySelectorAll<HTMLElement>('[data-today]').forEach((b) => { b.textContent = text; }));
     const t0 = Date.parse(tl.dataset.t0 ?? '');
     const split = Number(tl.dataset.split);

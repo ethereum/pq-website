@@ -5,3 +5,6 @@ dist/
 .astro/
 newsletter-out/
 .netlify/
+
+# Working files of the translation loop (scripts/i18n/cli.mjs)
+i18n/.work/

@@ -5,6 +5,7 @@
 import { NAV_GROUPS, LAST_UPDATED_DISPLAY, SHOW_COUNTDOWN, titleCase } from '../config/site';
 import Subscribe from './pqai/Subscribe.astro';
 import { icon } from '../lib/icons';
+import PqaiLogo from '../assets/svg/PqaiLogo.astro';
 
 ---
 
@@ -14,7 +15,7 @@ import { icon } from '../lib/icons';
 <div class:list={['wrap pt-12 max-md:pt-8 pb-10', SHOW_COUNTDOWN && 'max-md:pb-24']}>
   <div class="foot-top pb-12 max-md:pb-8 border-b border-line">
     <div class="foot-brand">
-      <a href="/" class="font-serif text-h3 no-underline text-text whitespace-nowrap">PQAI<span style="color: var(--logo-accent)">27</span></a>
+      <a href="/" class="foot-logo text-text" aria-label="PQAI27"><PqaiLogo /></a>
       <p class="font-body text-small text-text-secondary mt-4 max-md:mt-3">Preparing Ethereum for the age of quantum computing and AI.</p>
       <a href="https://github.com/ethereum/pq-website" target="_blank" rel="noopener" class="foot-ic pq-focus mt-2" aria-label="GitHub"><Fragment set:html={icon('github', { size: 24 })} /></a>
       <!-- Sign-up for the update emails, once the list exists (src/config/newsletter.ts). -->
@@ -84,9 +85,12 @@ import { icon } from '../lib/icons';
      a second veil of the page's color rises from the footer's foot (--foot-floor). */
   .foot > div { --text-secondary: var(--foot-secondary); --line: var(--foot-line); }
   :global(hr:has(+ .foot)) { display: none; }
-  /* The line under the name: 16px, on one line where there is room, and balanced where there is not. */
+  /* The line under the name: 16px, on one line where its column has room, balanced over two where it
+     has not (a narrow column at 1024px, or a longer translation). */
   .foot-brand p { max-width: none; margin-bottom: 0; text-wrap: balance; }
-  @media (min-width: 480px) { .foot-brand p { white-space: nowrap; } }
+  /* The logo: 26px tall (the wordmark it replaced stood about 20px), 120px wide. */
+  .foot-logo { display: block; width: fit-content; }
+  .foot-logo :global(svg) { display: block; height: 26px; width: auto; }
   /* The GitHub icon: 24px in a 44px target, pulled left so the icon lines up with the name. */
   .foot-ic { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -10px; color: var(--text); }
   @media (hover: hover) and (pointer: fine) { .foot-ic:hover { color: var(--accent); } }
@@ -95,5 +99,8 @@ import { icon } from '../lib/icons';
   @media (min-width: 1024px) {
     .foot-top { grid-template-columns: minmax(0, 1fr) auto; gap: 64px; align-items: start; }
     .foot-cols { grid-template-columns: repeat(3, auto); gap: 72px; }
+    /* The headings' capitals level with the top of the logo: up by the room over the capitals in
+       a heading's line. */
+    .foot-cols { margin-top: -8px; }
   }
 </style>

@@ -4,6 +4,7 @@
 // dist/llms*.txt. Protected content, the explainer drafts and the titles of official posts, quoted
 // verbatim, are skipped (scripts/copy-protected.mjs). Exits 1 on any hit. Run `npm run build` first.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { LOCALES } from '../i18n/config.mjs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXCLUDED_PAGES, PROTECTED, LLMS_MIRRORS, OFFICIAL_TITLES } from './copy-protected.mjs';
@@ -42,7 +43,7 @@ function pageCopy(html) {
   // Structured data and embedded JSON (brief data, figure data): their string values.
   for (const m of html.matchAll(/<script[^>]*type="application\/(?:ld\+)?json"[^>]*>([\s\S]*?)<\/script>/g)) { try { runs.push(...strings(JSON.parse(m[1]))); } catch { /* not JSON */ } }
   for (const m of html.matchAll(/\sdata-fig="([^"]*)"/g)) { try { const d = JSON.parse(decode(m[1])); runs.push(...strings([d.rest?.label, d.play?.map((s) => s.label), Object.values(d.named ?? {}).map((s) => s.label), Object.values(d.labels ?? {})])); } catch { /* skip */ } }
-  for (const m of html.matchAll(/\s(?:alt|aria-label|title|placeholder|content|data-label|data-on|data-off)="([^"]*)"/g)) runs.push(decode(m[1]));
+  for (const m of html.matchAll(/\s(?:alt|aria-label|title|placeholder|content|data-label|data-on|data-off|data-t-[\w-]+)="([^"]*)"/g)) runs.push(decode(m[1]));
   // Titles of published works (EF blog posts, read from the feed at build time) stay as their authors
   // wrote them: the page marks them with data-work-title.
   const body = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<span data-work-title[^>]*>[^<]*<\/span>/g, ' ');
@@ -68,7 +69,10 @@ function check(runs, file) {
 // 1. Built pages.
 if (!existsSync(DIST)) { console.error('lint:copy: no dist/. Run npm run build first.'); process.exit(2); }
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
-const pages = walk(DIST).filter((f) => f.endsWith('.html'));
+// The English pages only. Translated pages (dist/zh/, dist/es/; docs/i18n.md) follow their own
+// language's punctuation and are checked by `npm run i18n -- check`.
+const LOCALE_DIRS = new Set(LOCALES.map((l) => l.code));
+const pages = walk(DIST).filter((f) => f.endsWith('.html') && !LOCALE_DIRS.has(relative(DIST, f).split('/')[0]));
 let checked = 0;
 for (const f of pages) {
   const rel = relative(DIST, f).replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '');
