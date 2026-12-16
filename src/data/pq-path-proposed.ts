@@ -1,8 +1,9 @@
-// The proposed second version of "The path to a post-quantum L1" on /plan/, shown in place of the
-// current drawing (src/data/pq-path.ts) by the switch at the foot of that page (/plan/?v=2). A review
-// draft: its content comes from the team's annotations of the current drawing (15 Dec 2026, rev 2) and
-// the feedback on them, not yet from published sources. It is not in llms.txt or the page's Markdown
-// version, which stay on the current drawing until this one is agreed.
+// The previous proposal for "The path to a post-quantum L1" on /plan/, shown in place of the proposed
+// drawing (src/data/pq-path-proposed-2.ts, which builds on this file) by the switch at the foot of
+// that page (/plan/?v=2). A review draft: its content comes from the team's annotations of the
+// current drawing (src/data/pq-path.ts; 15 Dec 2026, rev 2) and the feedback on them, not yet from
+// published sources. Neither proposal is in llms.txt or the page's Markdown version, which stay on
+// the current drawing until one is agreed.
 // What differs: a column for what happens before Hegotá; on PQ Gasper a column for leanVM, which
 // consensus waits on; leanVM as a bar of its steps across the offchain row, ending at a marker that
 // everything depending on it starts after (the bar has the row the current drawing gives offchain

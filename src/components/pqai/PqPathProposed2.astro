@@ -1,0 +1,705 @@
+---
+// The proposed drawing of "The path to a post-quantum L1", a review draft and the one /plan/ shows
+// first. Its content is src/data/pq-path-proposed-2.ts. It is the previous proposal
+// (PqPathProposed.astro, /plan/?v=2) with these differences:
+// - The time axis is the same on both consensus paths. The grid has the same tracks on either path
+//   (P3_TRACKS), one to each period (P3_SLOTS), and a path leaves empty the tracks it does not use.
+//   Switching the path moves the forks along the axis, not the axis: the leanVM marker and bar stay
+//   where they are.
+// - A column may span several tracks: PQ Gasper's wait on leanVM runs from April to the end of July.
+// - A milestone is a container: a frame around the boxes that deliver it (its `holds`), in their
+//   column, with its name at the head. No line is drawn from a box to the milestone that holds it.
+//   So a north star has no column, and no fill behind one: the head of its fork's column has the accent.
+// - A head is one to each period: the date, a dash, then the fork that starts there on the path shown,
+//   and under them what it carries. A period with no fork has its date alone. A column
+//   that spans periods has one head across them, dated from the first to the last.
+// Its ids are path4-<id> and pathPanel4, so the two drawings can share the page; /plan/#path4-<id>
+// selects a box on load.
+import { P3_COLUMNS as P2_COLUMNS, P2_ROWS as PATH_ROWS, P3_NODES as P2_NODES, P2_KINDS, P2_SCENARIOS, PATH_SCENARIO_INTRO, P2_SCENARIO_STATUS, PATH_READY, P2_MARKER, P2_MARKER_AFTER, P3_SLOTS, P3_TRACKS } from '../../data/pq-path-proposed-2';
+
+const pre = 'path4', panelId = 'pathPanel4';
+
+const byId = Object.fromEntries(P2_NODES.map((n) => [n.id, n]));
+const col = Object.fromEntries(P2_COLUMNS.map((c) => [c.id, c]));
+const row = Object.fromEntries(PATH_ROWS.map((r) => [r.id, r]));
+const order = (id: string) => P2_COLUMNS.findIndex((c) => c.id === id);
+const last = P2_COLUMNS[P2_COLUMNS.length - 1].id;
+// A path's column template: an empty first column, then the axis's tracks, all one width. The lines
+// either side of a column are named for it (c-<id>, e-<id>); a column in several tracks spans them.
+const tpl = (sc: 'gasper' | 'orbit') => {
+  const t = P3_TRACKS[sc];
+  const line = (i: number) => {
+    const names = t[i - 1] === t[i] ? [] : [t[i - 1] && `e-${t[i - 1]}`, t[i] && `c-${t[i]}`].filter(Boolean);
+    return names.length ? `[${names.join(' ')}] ` : '';
+  };
+  return ('0 ' + t.map((_, i) => `${line(i)}minmax(0, 1fr)`).join(' ') + ` ${line(t.length)}`).trim();
+};
+// The axis's periods, each with its grid column (the first grid column is the empty one).
+const slots = P3_SLOTS.map((s, i) => ({ ...s, start: 2 + i }));
+// The grid's rows: the column heads take the first, then each row one.
+const ri = (id: string) => PATH_ROWS.findIndex((r) => r.id === id) + 2;
+const feeds = (id: string) => [...byId[id].from, ...(byId[id].after ?? [])];
+const to = (id: string) => P2_NODES.filter((n) => feeds(n.id).includes(id)).map((n) => n.id);
+const whenOf = (c: (typeof P2_COLUMNS)[number], only?: string) => c.when ?? (only ? c.whenBy?.[only as 'gasper' | 'orbit'] : undefined);
+const label = (id: string) => byId[id].badge ?? P2_KINDS[byId[id].kind].label;
+const kicker = (id: string) => {
+  const n = byId[id], c = col[n.col];
+  return [n.when ?? [c.fork, whenOf(c, n.only)].filter(Boolean).join(' · '), row[n.row].label].join(' · ');
+};
+// The lines drawn: what feeds a box, but not what a container holds, which is shown by being in it.
+const graph = Object.fromEntries(P2_NODES.map((n) => [n.id, n.from.filter((f) => !n.holds?.includes(f))]));
+const links = Object.fromEntries(P2_NODES.map((n) => [n.id, feeds(n.id)]));
+// The lines that pass the north star, from a box before its column to one after it: drawn dashed.
+const star = order('i');
+const past = P2_NODES.flatMap((n) => (order(n.col) > star ? n.from.filter((f) => order(byId[f].col) < star).map((f) => `${f}>${n.id}`) : []));
+// The boxes grouped into cells: one cell to each place in the grid, its boxes stacked.
+const cells: { key: string; place: string; style: string; ids: string[] }[] = [];
+for (const n of P2_NODES) {
+  const place = `${n.row}-${n.col}`, key = `${place}-${n.until ?? ''}`;
+  let cell = cells.find((c) => c.key === key);
+  if (!cell) {
+    // The leanVM bar ends at the marker, wherever its path's columns are.
+    const c2 = n.kind === 'bar' && n.only ? `c-${P2_MARKER.before[n.only]}` : n.until === last ? '-1' : `e-${n.until ?? n.col}`;
+    const r1 = ri(n.row), r2 = r1 + 1;
+    cell = { key, place, style: `grid-column: c-${n.col} / ${c2}; grid-row: ${r1} / ${r2};`, ids: [] };
+    cells.push(cell);
+  }
+  cell.ids.push(n.id);
+}
+/** Where a box sits in time, for its details: one line, or one to each consensus path where they differ. */
+const placedBy = (id: string): { only?: string; text: string }[] => {
+  const n = byId[id], c = col[n.col];
+  if (n.when) return [{ text: n.when }];
+  if (!n.only && c.whenBy) return P2_SCENARIOS.map((sc) => ({ only: sc.id, text: `${c.fork} · ${c.whenBy![sc.id]}` }));
+  return [{ text: [c.fork, whenOf(c, n.only)].filter(Boolean).join(' · ') }];
+};
+/** The paths on which a box leads nowhere, because every box it leads to belongs to another path. */
+const deadEnds = (down: string[]) => (down.length ? P2_SCENARIOS.filter((sc) => down.every((d) => byId[d].only && byId[d].only !== sc.id)).map((sc) => sc.id) : []);
+// The columns that hold a north star on a path, and the heads: one to each period, with
+// the column that starts there on that path; one element for both paths where they agree.
+const scs = ['gasper', 'orbit'] as const;
+const starCols = (sc: string) => [...new Set(P2_NODES.filter((n) => n.kind === 'north-star' && (!n.only || n.only === sc)).map((n) => n.col))];
+// A period's head on a path: the column that starts there and how many periods it spans; nothing where
+// a column that started earlier runs on (`cont`). A span's date runs from its first period to its last.
+const headAt = (sc: (typeof scs)[number], k: number) => {
+  const t = P3_TRACKS[sc], id = t[k];
+  if (id && t[k - 1] === id) return { cont: true, id: null, span: 1 };
+  let span = 1;
+  while (id && t[k + span] === id) span++;
+  return { cont: false, id, span };
+};
+const dates = (k: number, span: number) => {
+  const a = slots[k].label, b = slots[k + span - 1].label;
+  return span === 1 ? a : `${a.split(' ').pop() === b.split(' ').pop() ? a.split(' ').slice(0, -1).join(' ') : a}–${b}`;
+};
+const heads = slots.flatMap((s, k) => {
+  const by = scs.map((sc) => ({ sc, ...headAt(sc, k) }));
+  const same = by[0].cont === by[1].cont && by[0].id === by[1].id && by[0].span === by[1].span;
+  return (same ? [by[0]] : by).filter((h) => !h.cont).map(({ sc, id, span }) => {
+    const c = id ? col[id] : undefined;
+    return { only: same ? undefined : sc, date: dates(k, span), start: s.start, span, fork: c?.fork, tag: c && (c.tag ?? c.tagBy?.[sc]), star: !!id && starCols(sc).includes(id) };
+  });
+});
+// The containers: each from the row of its milestone to the last row of what it holds.
+const groups = P2_NODES.filter((n) => n.holds).map((n) => ({ only: n.only, ends: [...n.holds!].sort((a, b) => ri(byId[b].row) - ri(byId[a].row))[0], style: `grid-column: c-${n.col} / e-${n.col}; grid-row: ${ri(n.row)} / ${Math.max(...n.holds!.map((h) => ri(byId[h].row))) + 1};` }));
+// A cell's part in a container: the one its milestone heads, and the one it ends in, by path.
+const place = (id: string) => `${byId[id].row}-${byId[id].col}`;
+const inGroup = (ids: string[]) => [
+  ids.some((id) => byId[id].holds) && 'heads-group',
+  ...scs.map((sc) => groups.some((g) => (!g.only || g.only === sc) && place(g.ends) === place(ids[0])) && `ends-${sc}`),
+];
+const h4 = 'pq-label mb-2';
+---
+
+<div class="pq-path3" data-pre={pre} data-path={JSON.stringify(graph)} data-links={JSON.stringify(links)} data-past={JSON.stringify(past)} data-consensus={P2_SCENARIOS[0].id} style={`--tpl-gasper: ${tpl('gasper')}; --tpl-orbit: ${tpl('orbit')};`}>
+  <div class="pp-switch">
+    <h3 class="font-serif text-h3" id={`${pre}-switch`}>{PATH_SCENARIO_INTRO}</h3>
+    <p class="pp-switch-note font-body text-small text-text-secondary">{P2_SCENARIO_STATUS}</p>
+    <div class="pp-switch-btns" role="group" aria-labelledby={`${pre}-switch`}>
+      {P2_SCENARIOS.map((sc, i) => (
+        <button type="button" class="pp-tab pq-focus" data-consensus-pick={sc.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <span class="pp-tab-name">{sc.label}</span>
+          <span class="pp-tab-note">{sc.note}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="pp-draw">
+  <div class="pp-heads-bar"><div class="pp-heads-pan"><div class="pp-room"><div class="pp-heads">
+    {heads.map((h) => (
+      <p class:list={['pp-head pq-label', h.star && 'is-star']} data-only={h.only} style={`grid-column: ${h.start} / span ${h.span}; grid-row: 1;`}>
+        <span class="pp-when"><span class="pp-date">{h.date}</span>{h.fork && <><span class="pp-dash" aria-hidden="true"></span><b>{h.fork}</b></>}</span>{h.tag && <span class="pp-tag">{h.tag}</span>}
+      </p>
+    ))}
+  </div></div></div></div>
+  <div class="pp-pan"><div class="pp-room"><div class="pp-graph">
+    {groups.map((g) => <div class="pp-group" data-only={g.only} data-ends={g.ends} style={g.style} aria-hidden="true"></div>)}
+    <svg class="pp-edges" aria-hidden="true"></svg>
+    {PATH_ROWS.map((r) => (
+      <>
+        <span class="pp-rowline" style={`grid-row: ${ri(r.id)};`} aria-hidden="true"></span>
+        <p class="pp-row" style={`grid-row: ${ri(r.id)};`}>{r.label}</p>
+      </>
+    ))}
+    {P2_SCENARIOS.map((sc) => (
+      <>
+        <div class="pp-mark" data-only={sc.id} style={`grid-column: c-${P2_MARKER.before[sc.id]}; grid-row: 2 / ${ri('off') + 1};`}><span class="pp-mark-chip">{P2_MARKER.label}</span></div>
+        <p class="pp-after" data-only={sc.id} style={`grid-column: c-${P2_MARKER.before[sc.id]} / -1; grid-row: ${ri('off')};`}><span class="pq-label">{P2_MARKER_AFTER}</span><span>{P2_MARKER.after[sc.id]}</span></p>
+      </>
+    ))}
+    {cells.map((cell) => (
+      <ul class:list={['pp-cell list-none', byId[cell.ids[0]].kind === 'bar' && 'pp-barcell', byId[cell.ids[0]].row === 'dl' && 'pp-mid', ...inGroup(cell.ids)]} style={cell.style} data-only={new Set(cell.ids.map((id) => byId[id].only)).size === 1 ? byId[cell.ids[0]].only : undefined}>
+        {cell.ids.map((id) => {
+          const n = byId[id];
+          return (
+            <li data-only={n.only}>
+              <button type="button" class:list={['pp-box pq-focus', `k-${n.kind}`, n.feature && 'is-feature', n.holds && 'is-holder']} id={`${pre}-${n.id}`} data-node={n.id} aria-expanded="false" aria-controls={panelId} aria-label={`${n.long ?? n.title}: ${label(n.id)}, ${kicker(n.id)}${n.ready ? `, ${PATH_READY} ${n.ready.replace('/', ' of ')}` : ''}`}>
+                {n.kind === 'bar' ? (
+                  <>
+                    <span class="pp-steps">{n.steps?.map((s) => <span class="pp-step"><span class="pp-step-l">{s.label}</span><span>{s.text}</span></span>)}</span>
+                  </>
+                ) : (
+                  <>
+                    <span class="pp-meta"><span>{label(n.id)}</span>{n.marks?.includes('EIP') && <em>EIP</em>}</span>
+                    <span class="pp-title">{n.title}</span>
+                    {n.sub && <span class="pp-sub">{n.sub}</span>}
+                  </>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    ))}
+  </div></div></div>
+  </div>
+
+  <div class="pp-notes">
+    <p class="font-body text-small text-text-secondary measure">Review draft of 15 December 2026, from the team's annotations of the current drawing. Not yet checked against published sources.</p>
+  </div>
+
+  <aside id={panelId} class="pp-sheet" aria-label="Step details">
+    <p class="pp-sheet-top"><button type="button" class="pp-sheet-x font-mono text-mono-label font-medium uppercase" data-path-close>Close</button></p>
+    <div aria-live="polite">
+    {P2_NODES.map((n) => {
+      const down = to(n.id), up = feeds(n.id);
+      return (
+        <div class="pp-panel" data-panel={n.id} hidden>
+          <div class="pp-id">
+            <p class="pq-label">{label(n.id)}</p>
+            <h3 class="font-serif text-h3 mt-2">{n.long ?? n.title}</h3>
+          </div>
+          <div class="pp-cols">
+            <div>
+              <h4 class={h4}>What it is</h4>
+              <p class="font-body text-small">{n.text}</p>
+              <h4 class:list={[h4, 'pp-placed']}>When</h4>
+              <p class="font-body text-small">{placedBy(n.id).map((w) => <span data-only={w.only}>{w.text}</span>)}</p>
+            </div>
+            <div>
+              <h4 class={h4}>Fed by</h4>
+              <p class="font-body text-small">
+                {up.length ? up.map((d) => <span class="pp-ln" data-only={byId[d].only}><a href={`#${pre}-${d}`} data-goto={d} class="pp-link link-draw pq-focus">{byId[d].title}</a></span>) : 'Nothing upstream in this view.'}
+                {deadEnds(up).map((sc) => <span data-only={sc}>Nothing upstream in this view.</span>)}
+              </p>
+            </div>
+            <div>
+              <h4 class={h4}>Leads to</h4>
+              <p class="font-body text-small">
+                {down.map((d) => <span class="pp-ln" data-only={byId[d].only}><a href={`#${pre}-${d}`} data-goto={d} class="pp-link link-draw pq-focus">{byId[d].title}</a></span>)}
+                {n.see?.map((s) => <span class="pp-ln"><a href={s.href} class="pp-link link-draw pq-focus">{s.label}</a></span>)}
+                {!down.length && !n.see && (n.kind === 'north-star' ? 'End state.' : 'Nothing downstream in this view.')}
+                {!n.see && deadEnds(down).map((sc) => <span data-only={sc}>{n.kind === 'north-star' ? 'End state.' : 'Nothing downstream in this view.'}</span>)}
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    })}
+    </div>
+  </aside>
+</div>
+
+<style>
+  /* The consensus switch: a heading and a line saying that these are two paths and neither is chosen,
+     then the two as tabs side by side, each with its name and what it means. The tabs stand on a rule,
+     drawn as the bottom edge of the tab not shown; the shown one has an outline on its other three
+     sides and no rule under it, so it joins the drawing under it. The other
+     is quieter, with no outline. Below 768px the tabs keep their shape, side by side across the full
+     width, with their names alone.
+     What belongs to the other path is hidden. */
+  .pq-path3[data-consensus='gasper'] [data-only='orbit'], .pq-path3[data-consensus='orbit'] [data-only='gasper'] { display: none !important; }
+  .pp-switch { display: grid; gap: 12px; margin: 0 0 28px; }
+  .pp-switch h3, .pp-switch-note { margin: 0; }
+  .pp-switch-note { max-width: 62ch; }
+  .pp-switch-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; position: relative; }
+  .pp-tab { display: grid; gap: 6px; align-content: start; text-align: left; padding: 16px 20px 20px; border: 1px solid transparent; border-bottom-color: var(--text); background: none; color: var(--text-secondary); cursor: pointer; transition: color 150ms ease-out, background-color 150ms ease-out; }
+  .pp-tab[aria-pressed='true'] { border-color: var(--text); border-bottom-color: transparent; color: var(--text); cursor: default; }
+  .pp-tab-name { font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-body); line-height: 1.25; font-weight: 600; color: var(--text); }
+  /* What the path means: the legend's size, a step under the small text. */
+  .pp-tab-note { font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; line-height: 1.45; }
+  @media (hover: hover) and (pointer: fine) { .pp-tab[aria-pressed='false']:hover { background: color-mix(in srgb, var(--text) 6%, var(--bg)); color: var(--text); } }
+  @media (prefers-reduced-motion: reduce) { .pp-tab { transition: none; } }
+  @media (max-width: 767px) {
+    .pp-tab { padding: 14px 16px; }
+    .pp-tab-note { display: none; }
+    /* The rule runs on through the page gutters to both edges of the screen. */
+    .pp-switch-btns::before, .pp-switch-btns::after { content: ''; position: absolute; bottom: 0; width: var(--gutter); border-bottom: 1px solid var(--text); }
+    .pp-switch-btns::before { right: 100%; }
+    .pp-switch-btns::after { left: 100%; }
+  }
+  .pp-ln { display: block; }
+  /* The drawing in its pan area: never narrower than 1180px, so on a narrow screen it runs past the
+     right edge (the pan area reaches both edges of the screen, past the page gutters) and is panned
+     sideways. More of the drawing to a side: that edge fades out over 64px. */
+  .pp-pan { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter); --fl: 0px; --fr: 0px; }
+  .pp-pan::-webkit-scrollbar { display: none; }
+  /* No fade at the left: the row names are pinned there, and the fade would dim them. */
+  :is(.pp-pan, .pp-heads-pan).more-right { --fr: 64px; }
+  :is(.pp-pan, .pp-heads-pan):is(.more-left, .more-right) { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
+  .pp-pan.can-pan { cursor: grab; }
+  .pp-pan.is-panning { cursor: grabbing; user-select: none; }
+
+  /* The grid: a column to each fork, all one width, the first starting at the drawing's left edge (the
+     grid's own first column is empty and has no width, and the drawing is pulled back over its gap).
+     A row to each layer, each on a faint rule, its name over its boxes; a cell holds its boxes stacked,
+     centred in its row. */
+  /* With the panel open on the right, the pan area gains as much room at its end as the panel covers
+     (--room, set by the script), so the last column can be panned clear of it. */
+  .pp-room { box-sizing: border-box; width: calc(100% + var(--room, 0px)); min-width: calc(1480px + var(--room, 0px)); padding-right: var(--room, 0px); }
+  :is(.pp-graph, .pp-heads) { position: relative; display: grid; grid-template-columns: var(--tpl); column-gap: 56px; margin-left: -56px; min-width: 1536px; }
+  /* The same tracks, all one width, on either path; each path names the lines of the tracks it uses
+     (--tpl-gasper, --tpl-orbit, set on the root). */
+  .pq-path3[data-consensus='gasper'] { --tpl: var(--tpl-gasper); }
+  .pq-path3[data-consensus='orbit'] { --tpl: var(--tpl-orbit); }
+  .pp-edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
+  /* The lines: a touch brighter than --line, so they hold against the dots behind; lit, --text. */
+  .pp-edges :global(path) { fill: none; stroke: color-mix(in srgb, var(--text) 26%, var(--bg)); stroke-width: 1; transition: stroke 0.2s, stroke-width 0.2s; }
+  /* A line that passes the north star, from a step before it to one after it: dashed. */
+  .pp-edges :global(path.past) { stroke-dasharray: 5 5; }
+  .pp-edges :global(path.on) { stroke: var(--text); stroke-width: 1.5; }
+  .pp-edges :global(path.hot:not(.on)) { stroke: color-mix(in srgb, var(--text) 62%, var(--bg)); stroke-width: 1.25; }
+  /* The column heads: a strip of their own over the drawing, on the same grid, that stays under the
+     nav (and, below 1024px, under the page's section bar, 46px) while the drawing scrolls past, to the
+     drawing's foot. Its fill runs the full width of the screen, as the nav's does (a spread shadow, cut
+     off above and below), so nothing behind shows either side of it. It pans sideways with the drawing
+     (the script keeps the two in step). */
+  .pp-heads-bar { position: sticky; top: var(--head-h); z-index: 5; margin-top: -12px; padding-top: 12px; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
+  .pp-heads-pan { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); --fl: 0px; --fr: 0px; }
+  .pp-heads-pan::-webkit-scrollbar { display: none; }
+  @media (max-width: 1023px) { :global(html.has-secbar) .pp-heads-bar { top: calc(var(--head-h) + 46px); } }
+  /* A column's head: the fork in the mono of labels (its date is on the axis over it); under
+     it, in the body face and a little larger, what the fork carries. Every head is as tall as the
+     tallest, so their rules line up. */
+  .pp-head { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; margin: 0 0 4px !important; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+  .pp-when { display: flex; align-items: center; }
+  .pp-head b { font-weight: 600; color: var(--text); }
+  /* What the fork carries: under its name, in the secondary color like the date. */
+  .pp-tag { font-family: 'Figtree', system-ui, sans-serif; font-size: 16px; line-height: 1.3; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text); }
+  /* The head of a column that holds a north star: in the accent. */
+  .pp-head.is-star { border-bottom-color: var(--accent); }
+  .pp-head.is-star b { color: var(--accent); }
+  /* Not over the first row: the heads' own rule is there. */
+  .pp-rowline { grid-column: 1 / -1; border-top: 1px dashed var(--line); pointer-events: none; }
+  .pp-rowline:first-of-type { border-top: 0; }
+  /* A row's name: the body face, not the mono of the labels and dates. It sits over its row, at the
+     left, with room under it before the row's first boxes, and stays at the left while the drawing is
+     panned. */
+  .pp-row { grid-column: 2 / -1; position: sticky; left: 0; z-index: 3; width: max-content; justify-self: start; margin: 0; padding-top: 20px; font-family: 'Figtree', system-ui, sans-serif; font-size: 17px; line-height: 1.25; font-weight: 600; color: var(--text); align-self: start; }
+  .pp-cell { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 12px; margin: 0; padding: 64px 0 24px; }
+  .pp-cell li { display: grid; }
+
+  /* A box: a native button. Its kind and marks, small and in the secondary color, over its title,
+     which leads. */
+  .pp-box { position: relative; z-index: 1; width: 100%; display: grid; gap: 6px; align-content: start; text-align: left; padding: 12px 14px 14px; border: 1px solid var(--text); background: var(--box, var(--bg)); color: var(--text); cursor: pointer; transition: border-color 0.2s, color 0.2s, background-color 150ms ease-out, transform 150ms ease-out; }
+  @media (hover: hover) and (pointer: fine) {
+    .pp-box:hover { z-index: 2; transform: scale(1.03); }
+    .pp-box:not(.picked):hover { --box: color-mix(in srgb, var(--hover-tint, var(--text)) var(--hover-amt, 6%), var(--card)); }
+  }
+  .pp-box:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) { .pp-box { transition: none; } .pp-box:is(:hover, :active) { transform: none; } }
+  .pp-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; align-items: baseline; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); }
+  .pp-meta-under { margin-top: -4px; }
+  .pp-meta em { font-style: normal; font-weight: 500; color: var(--text-secondary); white-space: nowrap; }
+  .pp-title { font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-small); line-height: 1.25; font-weight: 600; }
+  .pp-sub { font-family: 'Figtree', system-ui, sans-serif; font-size: 13px; line-height: 1.3; color: var(--text-secondary); margin-top: -4px; }
+
+  /* The kinds, by how settled they are (and the legend's swatches). On devnets today: a full outline
+     in the accent, the one place it is used: what is live. Scoped: a full outline. Opt-in: a full
+     outline in dashes 6px long and 6px apart (drawn as a background over a clear border, so the
+     gaps can be set). All three have a bold title. A cutover, still in research: a faint outline and a regular title, so the steps furthest
+     off are the quietest. Offchain work: a grey fill, no outline. */
+  .k-devnet { border-color: var(--accent); }
+  .k-opt-in { --edge: var(--text-secondary); --dash: 6px; --gap: 6px; border-color: transparent; }
+  /* A step not tied to one fork: the opt-in's dashes, longer and as faint as a cutover's outline. */
+  .k-open { --edge: color-mix(in srgb, var(--text) 38%, var(--bg)); --dash: 14px; --gap: 6px; border-color: transparent; }
+  :is(.k-opt-in, .k-open)::after { content: ''; position: absolute; inset: -1px; pointer-events: none; background: repeating-linear-gradient(90deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 100% / 100% 1px no-repeat, repeating-linear-gradient(0deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 0 0 / 1px 100% no-repeat, repeating-linear-gradient(0deg, var(--edge) 0 var(--dash), transparent var(--dash) calc(var(--dash) + var(--gap))) 100% 0 / 1px 100% no-repeat; }
+  .pp-graph.focus .pp-box:is(.k-opt-in, .k-open):not(.near, .picked) { --edge: var(--line); border-color: transparent; }
+  .pp-box:is(.k-opt-in, .k-open).picked::after { content: none; }
+  .k-cutover { border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
+  .k-research, .k-ongoing { --box: color-mix(in srgb, var(--text) 5%, var(--bg)); border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
+  /* Offchain work and the ongoing track: the grey fill alone, no outline. */
+  .pp-box:is(.k-research, .k-ongoing), .pp-graph.focus .pp-box:is(.k-research, .k-ongoing):not(.near, .picked) { border-color: transparent; }
+  :is(.k-cutover, .k-open, .k-research, .k-ongoing) .pp-title { font-weight: 400; }
+  /* The north star and the callout before it: the large things in the drawing, in the heading face,
+     with the feature colors and an accent outline that stays visible on the bands. */
+  .pp-box:is(.k-north-star, .k-milestone) { --box: var(--feature-wash); border-color: var(--feature-accent); color: var(--feature-text); padding: 18px 16px; }
+  .pp-box:is(.k-north-star, .k-milestone):not(.picked) :is(.pp-meta, .pp-meta span, .pp-sub) { color: var(--feature-text-secondary); }
+  .pp-box:is(.k-north-star, .k-milestone) .pp-title { font-size: var(--fs-h3, 1.5rem); line-height: 1.15; font-weight: 900; letter-spacing: -0.025em; }
+  .pp-cell:has(.k-ongoing) { justify-content: stretch; }
+  /* On PQ Orbit the north star sits at the top of its cell, in the consensus row, level with that row's
+     other boxes, clear of data, which comes after it on that path. On PQ Gasper it is centred across
+     the layers it spans. */
+  .pq-path3[data-consensus='orbit'] .pp-cell:has(.k-north-star) { justify-content: flex-start; }
+  .pp-box.k-ongoing { grid-template-columns: auto 1fr; column-gap: 16px; align-items: baseline; }
+  .pp-box.k-ongoing .pp-meta { grid-column: 1; grid-row: 1 / 3; }
+  .pp-box.k-ongoing .pp-sub { margin-top: 0; }
+
+  .pp-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 28px; padding: 0; font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; color: var(--text-secondary); }
+  .pp-legend li { display: flex; align-items: center; gap: 8px; }
+  /* Below 768px. The legend is one line, panned sideways, its right end fading out. The drawing
+     is narrower. */
+  @media (max-width: 767px) {
+    .pp-legend { flex-wrap: nowrap; gap: 20px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
+    .pp-legend::-webkit-scrollbar { display: none; }
+    .pp-legend li { flex: none; white-space: nowrap; }
+    .pp-legend li:last-child { padding-right: 40px; }
+    :is(.pp-graph, .pp-heads) { min-width: 1356px; }
+    .pp-room { min-width: calc(1300px + var(--room, 0px)); }
+  }
+  .pp-swatch { width: 18px; height: 12px; border: 1px solid var(--text); background: var(--bg); }
+  .pp-swatch.k-devnet { border-color: var(--accent); }
+  .pp-swatch.k-opt-in { --dash: 3px; --gap: 2px; position: relative; border-color: transparent; }
+  .pp-swatch.k-open { --dash: 7px; --gap: 3px; position: relative; border-color: transparent; }
+  .pp-swatch.k-cutover { border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
+  .pp-swatch.k-bar { background: color-mix(in srgb, var(--accent) 38%, var(--bg)); border-color: transparent; }
+
+  /* While a box is selected: boxes not joined to it dim (a --line outline, --text-secondary text, at
+     least 4.5:1 on --bg). The selected box is filled; the boxes joined to it directly are shaded. */
+  .pp-graph.focus .pp-box:not(.near, .picked) { border-color: var(--line); color: var(--text-secondary); }
+  .pp-graph.focus .pp-box:where(:not(.k-north-star, .k-milestone)):not(.near, .picked) .pp-meta :is(em, span) { color: color-mix(in srgb, var(--text-secondary) 70%, var(--bg)); }
+  .pp-graph.focus .pp-box:is(.k-north-star, .k-milestone):not(.near, .picked) { border-color: var(--feature-accent); color: var(--feature-text-secondary); }
+  .pp-box.picked { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .pp-box.picked :is(.pp-meta, .pp-meta em, .pp-meta span, .pp-sub) { color: color-mix(in srgb, var(--bg) 72%, var(--text)); }
+  .pp-box.near:not(.picked) { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--hatch, var(--line)) 6px 7px), var(--box, var(--bg)); }
+
+
+  /* The details of the selected box, fixed beside the page: a sheet along the bottom of the screen,
+     at most half of its height and scrolling inside itself; from 1280px a panel down the right, under
+     the nav. It slides in over 300ms with a strong ease-out and out over 200ms. Closed, it is out of
+     reach of the keyboard and of screen readers (visibility). */
+  .pp-sheet {
+    position: fixed; z-index: 80; left: 0; right: 0; bottom: 0; max-height: 50vh; max-height: 50dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    padding: 20px var(--gutter, 20px) calc(24px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line);
+    visibility: hidden; transform: translateY(100%); transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 200ms;
+  }
+  .pp-sheet.is-open { visibility: visible; transform: none; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+  /* "Close", on a row of its own above everything else in the sheet, at the right, in a 44px
+     target: text, in the secondary color until it is under the pointer. */
+  .pp-sheet-top { display: flex; justify-content: flex-end; margin: -12px 0 4px; }
+  .pp-sheet-x { min-height: 44px; padding: 0; background: none; border: 0; color: var(--text-secondary); cursor: pointer; transition: color 150ms ease-out; }
+  .pp-sheet-x:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; color: var(--text); }
+  @media (hover: hover) and (pointer: fine) { .pp-sheet-x:hover { color: var(--text); } }
+  .pp-panel { display: grid; gap: 20px; }
+  .pp-panel[hidden] { display: none; }
+  .pp-cols { display: grid; gap: 20px; min-width: 0; }
+  .pp-placed { margin-top: 20px; }
+  /* A wide sheet (720px to 1279px): what it is, what feeds it and what it leads to in one row. */
+  @media (min-width: 720px) and (max-width: 1279px) { .pp-cols { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; } }
+  @media (min-width: 1280px) {
+    .pp-sheet { top: var(--head-h); left: auto; width: 360px; max-height: none; padding: 24px 24px 32px; border-top: 0; border-left: 1px solid var(--line); transform: translateX(100%); }
+  }
+  @media (prefers-reduced-motion: reduce) { .pp-sheet, .pp-sheet.is-open, .pp-sheet-x { transition: none; } }
+  /* A box named in the details is a link that selects it: in the accent, its underline drawn under the pointer. */
+  .pp-link { color: var(--accent); }
+  .pp-notes { display: grid; gap: 12px; margin-top: 24px; }
+  .pp-notes p { margin: 0; }
+
+  /* ---- What this version adds to the current drawing's styles ---- */
+  /* A column's head may run to a second line: six columns are narrower than five. */
+  .pp-when { flex-wrap: wrap; row-gap: 2px; }
+  .pp-tag { white-space: normal; }
+  /* The boxes of a row are level at their tops; the north star with the consensus row's, on either path. */
+  .pp-graph .pp-cell { justify-content: flex-start; }
+  /* The data row holds one box, away from the row's name: centred between the row's rules. */
+  .pp-graph .pp-cell.pp-mid { justify-content: center; padding-block: 44px; }
+  /* A box's label: smaller than the page's labels, so a long one and "EIP" share a line. Its second
+     line is one line, cut short if it runs past the box. */
+  .pp-meta, .pp-step-l { font-size: 10px; letter-spacing: 0.08em; }
+  .pp-box:not(.k-ongoing) .pp-sub { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* A box in the feature colors, as the north star is, so the two read together. */
+  .pp-box.is-feature:not(.picked) { --box: var(--feature-wash); border-color: var(--feature-accent); color: var(--feature-text); }
+  .pp-box.is-feature:not(.picked) :is(.pp-meta, .pp-meta span, .pp-meta em, .pp-sub) { color: var(--feature-text-secondary); }
+  /* The heads: the date in the secondary color, a short rule as a dash, then the fork. A
+     period with no fork on the path shown has its date alone, over the same rule. */
+  .pp-dash { flex: none; width: 14px; height: 1px; margin-inline: 8px; background: color-mix(in srgb, var(--text) 38%, var(--bg)); }
+  /* The containers. A milestone's frame: an accent outline and the feature fill, around the
+     boxes that deliver it. It keeps the row's own spacing: its top is level with the tops of the
+     row's other boxes (64px under the rule) and its foot is as far over the row's rule as a box is
+     (24px), where its column is the row's tallest. Inside, 20px between it and its boxes at the sides
+     and foot, and at the top a box's own 13px (its outline and padding), so the milestone's label is
+     level with the labels of the row's other boxes:
+     it reaches 20px into the gap either side (the script's `frame`), the cell its milestone heads
+     starts 13px lower, the cell it ends in has 20px more at its foot, and the script ends it 20px under
+     the last box in its column (the row may be taller than the boxes). Not positioned, so the rules,
+     the lines and the boxes draw over it. */
+  .pp-group { margin: 64px -20px 24px; border: 1px solid var(--feature-accent); background: color-mix(in srgb, var(--feature-wash) 70%, transparent); pointer-events: none; }
+  .pp-graph .pp-cell.heads-group { padding-top: 77px; }
+  .pq-path3[data-consensus='gasper'] .pp-graph .pp-cell.ends-gasper, .pq-path3[data-consensus='orbit'] .pp-graph .pp-cell.ends-orbit { padding-bottom: 44px; }
+  /* The milestone itself: the frame's head, its name in the heading face, with no outline, fill or
+     side padding of its own, so its text starts at the left edge of the boxes under it. Selected, its
+     fill reaches 8px past its text on every side. */
+  .pp-graph .pp-box.is-holder { padding: 0 0 4px; border-width: 0; }
+  .pp-graph .pp-box.is-holder:not(.picked), .pp-graph.focus .pp-box.is-holder:is(.k-north-star, .k-milestone):not(.picked) { --box: transparent; border-color: transparent; }
+  .pp-graph .pp-box.is-holder.picked { box-shadow: 0 0 0 8px var(--text); }
+  /* A frame reaches 20px into the gap, so the gap between columns is 56px, not 40px: two frames side
+     by side are 16px apart, and the leanVM marker and the bar's tip, in the middle of the gap, are
+     8px clear of a frame. */
+  .pp-graph .pp-mark { margin-left: -28px; }
+  .pp-graph .pp-cell.pp-barcell { margin-right: -28px; }
+  /* The marker where leanVM is ready: a dashed line in the accent down the middle of the gap before
+     its column, from under the heads to the foot of the offchain row, its label at its head. */
+  .pp-mark { position: relative; z-index: 2; justify-self: start; margin-left: -20px; border-left: 1px dashed var(--accent); pointer-events: none; }
+  .pp-mark-chip { position: absolute; top: 12px; left: 0; transform: translateX(-50%); padding: 3px 8px; border: 1px solid var(--accent); background: var(--bg); color: var(--accent); white-space: nowrap; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); line-height: 1.35; font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; }
+  /* What starts after the bar: beside its tip, level with its steps. */
+  .pp-after { position: relative; z-index: 2; display: grid; gap: 4px; align-self: end; margin: 0; padding: 0 0 24px; font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; line-height: 1.4; color: var(--text); }
+  .pp-after .pq-label { color: var(--accent); }
+  /* The leanVM bar, in the row named for it: its steps as one band that deepens step by step and ends in a
+     point at the marker (its cell reaches into the gap as far as the marker's line). */
+  .pp-graph .pp-cell.pp-barcell { margin-right: -20px; }
+  .pp-box.k-bar, .pp-box.k-bar.picked, .pp-graph.focus .pp-box.k-bar:not(.near, .picked) { padding: 0; border-color: transparent; background: none; color: var(--text); }
+  .pp-box.k-bar:is(:hover, :active) { transform: none; }
+  .pp-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+  .pp-step { display: grid; gap: 2px; align-content: center; padding: 10px 12px; background: color-mix(in srgb, var(--accent) var(--deep, 22%), var(--bg)); color: var(--feature-text); font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; line-height: 1.3; transition: background-color 150ms ease-out; }
+  .pp-step:nth-child(2) { --deep: 30%; }
+  .pp-step:nth-child(3) { --deep: 38%; }
+  .pp-step:last-child { --deep: 46%; padding-right: 26px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%); }
+  .pp-step-l { font-family: 'JetBrains Mono', 'Courier New', monospace; font-weight: 500; text-transform: uppercase; color: var(--feature-text-secondary); }
+  .pp-graph.focus .pp-box.k-bar:not(.near, .picked) .pp-steps { opacity: 0.45; }
+  .pp-box.k-bar.picked .pp-steps { outline: 1px solid var(--text); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .pp-step { transition: none; } }
+</style>
+
+
+<script>
+  document.querySelectorAll<HTMLElement>('.pq-path3').forEach((root) => {
+    const pre = root.dataset.pre!;
+    const graph: Record<string, string[]> = JSON.parse(root.dataset.path || '{}');
+    const past = new Set<string>(JSON.parse(root.dataset.past || '[]'));
+    const box = root.querySelector<HTMLElement>('.pp-graph')!;
+    const svg = root.querySelector<SVGSVGElement>('.pp-edges')!;
+    const pan = root.querySelector<HTMLElement>('.pp-pan')!;
+    const heads = root.querySelector<HTMLElement>('.pp-heads-pan')!;
+    const panel = root.querySelector<HTMLElement>('.pp-sheet')!;
+    const boxes = [...root.querySelectorAll<HTMLButtonElement>('.pp-box')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    // What a box is joined to: what feeds it and what it leads to, the leanVM bar included (no line is drawn to it).
+    const links: Record<string, string[]> = JSON.parse(root.dataset.links || '{}');
+    const near = (id: string) => new Set([...(links[id] ?? []), ...Object.keys(links).filter((k) => links[k].includes(id))]);
+    const side = matchMedia('(min-width: 1280px)');
+    let picked = '';
+    // The consensus path shown, and the switch between them.
+    const shown = (id: string) => !!document.getElementById(`${pre}-${id}`)?.offsetParent;
+    function consensus(sc: string) {
+      if (root!.dataset.consensus === sc) return;
+      root!.dataset.consensus = sc;
+      root!.querySelectorAll<HTMLElement>('[data-consensus-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.consensusPick === sc)));
+      if (picked && !shown(picked)) close();
+      draw();
+      if (picked) select(picked);
+    }
+    root.querySelector('.pp-switch-btns')!.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-consensus-pick]');
+      if (b) consensus(b.dataset.consensusPick!);
+    });
+
+    // A line leaves the middle of a box's right edge and meets the next box's left edge at the same
+    // height where it can, kept 18px inside the box's top and bottom, so lines into one box fan in.
+    const frame = (id: string) => (document.getElementById(`${pre}-${id}`)!.classList.contains('is-holder') ? 20 : 0);
+    function draw() {
+      const g = box.getBoundingClientRect();
+      let p = '';
+      for (const [id, from] of Object.entries(graph)) {
+        if (!shown(id)) continue;
+        const b = document.getElementById(`${pre}-${id}`)!.getBoundingClientRect();
+        for (const f of from) {
+          if (!shown(f)) continue;
+          const a = document.getElementById(`${pre}-${f}`)!.getBoundingClientRect();
+          // Two boxes in one column: the line leaves the upper box's right edge and comes back into
+          // the lower one's right edge, bowing out into the gap, so it passes no box in between.
+          if (Math.abs(a.left - b.left) < 2) {
+            const x = a.right - g.left, ya = a.top + a.height / 2 - g.top, yb = b.top + b.height / 2 - g.top;
+            p += `<path data-e="${f}>${id}" d="M${x} ${ya} C${x + 28} ${ya} ${x + 28} ${yb} ${x} ${yb}"/>`;
+            continue;
+          }
+          // A milestone that is a container: its lines meet the frame's edge, 20px outside its head.
+          const x1 = a.right + frame(f) - g.left, y1 = a.top + a.height / 2 - g.top;
+          const x2 = b.left - frame(id) - g.left;
+          const y2 = Math.min(Math.max(y1, b.top - g.top + 18), b.bottom - g.top - 18);
+          const dx = (x2 - x1) / 2;
+          p += `<path data-e="${f}>${id}"${past.has(`${f}>${id}`) ? ' class="past"' : ''} d="M${x1} ${y1} C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}"/>`;
+        }
+      }
+      svg.innerHTML = p;
+      // A container ends 20px under the last box of the cell it ends in.
+      root!.querySelectorAll<HTMLElement>('.pp-group').forEach((gr) => {
+        const cell = document.getElementById(`${pre}-${gr.dataset.ends}`)?.closest<HTMLElement>('.pp-cell');
+        if (!gr.offsetParent || !cell) return;
+        const foot = Math.max(...[...cell.querySelectorAll<HTMLElement>('.pp-box')].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect().bottom));
+        gr.style.marginBottom = `${Math.max(24, cell.getBoundingClientRect().bottom - foot - 20)}px`;
+      });
+      light();
+    }
+    function light() {
+      svg.querySelectorAll<SVGPathElement>('path').forEach((p) => {
+        const [a, b] = p.dataset.e!.split('>');
+        p.classList.toggle('on', !!picked && (a === picked || b === picked));
+        p.classList.toggle('hot', !!hot && hot !== picked && (a === hot || b === hot));
+      });
+    }
+    // Pointing at a box lights its lines too, in a lighter weight, without changing the selection.
+    let hot = '';
+    box.addEventListener('pointerover', (e) => {
+      const k = (e.target as Element).closest<HTMLElement>('[data-node]')?.dataset.node ?? '';
+      if (k !== hot) { hot = k; light(); }
+    });
+    box.addEventListener('pointerleave', () => { hot = ''; light(); });
+
+    // Room to pan. With the panel open on the right (from 1280px) the pan area gains as much room at
+    // its end as the panel covers; the selected box is then panned clear of the panel if it sits
+    // under it. Below 1280px the sheet lies over the foot of the screen, and the page is scrolled
+    // just enough to keep the selected box above it.
+    const smooth = (): ScrollBehavior => (calm.matches ? 'instant' : 'smooth');
+    function room() {
+      const edge = document.documentElement.clientWidth - panel.offsetWidth;
+      const covered = picked && side.matches ? Math.max(0, pan.getBoundingClientRect().right - edge) : 0;
+      root!.style.setProperty('--room', `${covered}px`);
+      more();
+    }
+    function clear() {
+      const btn = document.getElementById(`${pre}-${picked}`);
+      if (!btn) return;
+      const r = btn.getBoundingClientRect(), area = pan.getBoundingClientRect();
+      const right = (side.matches ? document.documentElement.clientWidth - panel.offsetWidth : area.right) - 24;
+      if (r.right > right) pan.scrollBy({ left: r.right - right, behavior: smooth() });
+      else if (r.left < area.left + 16) pan.scrollBy({ left: r.left - area.left - 16, behavior: smooth() });
+      if (side.matches) return;
+      const over = r.bottom - (window.innerHeight - panel.offsetHeight - 16);
+      if (over > 0) window.scrollBy({ top: over, behavior: smooth() });
+    }
+
+    function select(id: string) {
+      if (!graph[id]) return;
+      const only = document.getElementById(`${pre}-${id}`)?.closest<HTMLElement>('[data-only]')?.dataset.only;
+      if (only && only !== root!.dataset.consensus) consensus(only);
+      picked = id;
+      const n = near(id);
+      box.classList.add('focus');
+      boxes.forEach((b) => {
+        const k = b.dataset.node!;
+        b.classList.toggle('picked', k === id);
+        b.classList.toggle('near', n.has(k));
+        b.setAttribute('aria-expanded', String(k === id));
+      });
+      panel.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== id));
+      panel.classList.add('is-open');
+      panel.scrollTop = 0;
+      room();
+      light();
+      clear();
+    }
+    // Closing returns the drawing to its resting state, with nothing selected.
+    function close(refocus = false) {
+      if (!picked) return;
+      const btn = document.getElementById(`${pre}-${picked}`);
+      picked = '';
+      box.classList.remove('focus');
+      boxes.forEach((b) => { b.classList.remove('picked', 'near'); b.setAttribute('aria-expanded', 'false'); });
+      panel.classList.remove('is-open');
+      room();
+      light();
+      if (location.hash.startsWith(`#${pre}-`)) history.replaceState(null, '', location.pathname + location.search);
+      if (refocus) btn?.focus();
+    }
+    const go = (id: string) => { select(id); history.replaceState(null, '', `#${pre}-${id}`); };
+
+    // A box opens its details; pressed again, it closes them.
+    box.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-node]');
+      if (!b) return;
+      if (b.dataset.node === picked) close(); else go(b.dataset.node!);
+    });
+    // In the panel: "Close", and a box named there selects it (and is panned into view).
+    panel.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      if (t.closest('[data-path-close]')) { close(true); return; }
+      const a = t.closest<HTMLElement>('[data-goto]');
+      if (!a) return;
+      e.preventDefault();
+      go(a.dataset.goto!);
+    });
+
+    // Panning: room to pan, edge fades, and dragging with a mouse (a drag is not a press, so the click
+    // that ends one is dropped).
+    function more() {
+      pan.classList.toggle('can-pan', pan.scrollWidth > pan.clientWidth + 1);
+      for (const el of [pan, heads]) {
+        el.classList.toggle('more-left', pan.scrollLeft > 1);
+        el.classList.toggle('more-right', pan.scrollLeft + pan.clientWidth < pan.scrollWidth - 1);
+      }
+    }
+    // The column heads pan with the drawing, and the drawing with them.
+    const follow = (a: HTMLElement, b: HTMLElement) => { if (Math.abs(b.scrollLeft - a.scrollLeft) > 1) b.scrollLeft = a.scrollLeft; };
+    pan.addEventListener('scroll', () => { follow(pan, heads); more(); }, { passive: true });
+    heads.addEventListener('scroll', () => follow(heads, pan), { passive: true });
+    let drag: { x: number; left: number; moved: boolean } | null = null;
+    let dropClick = false;
+    pan.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || !pan.classList.contains('can-pan')) return;
+      drag = { x: e.clientX, left: pan.scrollLeft, moved: false };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 5) return;
+      drag.moved = true;
+      pan.classList.add('is-panning');
+      pan.scrollLeft = drag.left - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      dropClick = !!drag?.moved;
+      drag = null;
+      pan.classList.remove('is-panning');
+      if (dropClick) setTimeout(() => (dropClick = false), 0);
+    });
+    pan.addEventListener('click', (e) => { if (dropClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+    // A press anywhere outside the panel closes it: not on a box (which selects or closes for itself).
+    document.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      if (!picked || dropClick || panel.contains(t) || t.closest('[data-node], [data-consensus-pick], dialog, #pqToast')) return;
+      close();
+    });
+    // Escape closes the panel, unless a dialog is open over it.
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && picked && !document.querySelector('dialog[open]')) close(panel.contains(document.activeElement) || box.contains(document.activeElement));
+    });
+    // The panel goes when the drawing has left the screen.
+    let seen = false;
+    new IntersectionObserver(([en]) => { if (en.isIntersecting) seen = true; else if (seen) close(); }).observe(box);
+
+    function fromHash() {
+      const m = location.hash.match(new RegExp(`^#${pre}-([\\w-]+)$`));
+      if (!m || !graph[m[1]]) return;
+      select(m[1]);
+      requestAnimationFrame(() => document.getElementById(`${pre}-${m[1]}`)?.scrollIntoView({ block: 'center', inline: 'nearest' }));
+    }
+    window.addEventListener('hashchange', fromHash);
+
+    let t: number | undefined;
+    window.addEventListener('resize', () => { window.clearTimeout(t); t = window.setTimeout(() => { room(); draw(); }, 120); });
+    new ResizeObserver(() => { draw(); more(); }).observe(box);
+    fromHash();
+    room();
+    draw();
+  });
+</script>
