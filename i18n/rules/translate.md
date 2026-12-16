@@ -27,7 +27,7 @@ ones.
   not write a date yourself, and do not add 日 or "de" around them: `截至 {D0}`, `el {D0}`.
 - `{name}` (`{shown}`, `{date}`): a value a script fills in. Keep it.
 - The text is HTML-escaped: keep `&amp;` and `&lt;` as they are. Add no markup of your own.
-- Keep every number as English writes it (`#250`, `1,894`, `EIP-8141`, `H1 2027`). Exception in Spanish: H1/Q1 are spelled out in prose (`el primer semestre de 2027`, `el primer trimestre de 2027`) and shortened in labels (`1.er sem. 2027`, `T1 2027`).
+- Keep every number as English writes it (`#250`, `1,894`, `EIP-8141`, `H1 2027`). Exception in Spanish: H1/Q1 are spelled out in prose (`el primer semestre de 2027`, `el primer trimestre de 2027`) and shortened in labels (`1.er sem. 2027`, `T1 2027`). Exception in Chinese: H1/H2 are `2027年上半年` / `2027年下半年` and Q1 is `2027年第一季度`, in prose and labels alike.
 
 ## What stays English
 
@@ -125,7 +125,8 @@ image's alt text (`og:image:alt`), which repeats it.
   聚合验证者投票携带 STARK 证明. Sweeping funds out of an account (EIP-7851) is 资金归集, not 扫描.
 - From the native review (December 2026):
   - Page names, in the top bar, on buttons and wherever a page is named: 计划 (The plan), 更新
-    (Updates), 转型 (Transition), 资料 (Resources), 指南 (What to do).
+    (Updates), 转型 (Transition), 资料 (Resources), 指南 (What to do), 文库 (Library, kept apart
+    from 资料). A brief is 简报.
   - Headlines and story copy (the home page, section intros, the hero) read as Chinese copy, not as a
     translation: rebuild the sentence, keep the meaning. "The Merge changed Ethereum's engine
     mid-flight. This time, we'll change the locks." is 上一次，我们在飞行途中给以太坊换了引擎。这一次，

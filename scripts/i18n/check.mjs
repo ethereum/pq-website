@@ -52,10 +52,15 @@ export function checkEntry(key, tr, locale, glossary = []) {
   if (/<(?!\/?\d+\/?>)[a-z\/!]/i.test(tr)) errors.push('markup in the translation (only <0>…</0> placeholders are allowed)');
   if (/https?:\/\/|www\./.test(tr) && !/https?:\/\/|www\./.test(src)) errors.push('a URL that English does not have');
 
-  // Spanish spells out half-years and quarters ("H1 2027" is "el primer semestre de 2027" or "1.er sem.
-  // 2027", "Q1" is "el primer trimestre" or "T1"; translate.md): their digit is then a word, not missing.
+  // Spanish and Chinese spell out half-years and quarters ("H1 2027" is "el primer semestre de 2027" or
+  // "1.er sem. 2027", "Q1" is "el primer trimestre" or "T1"; in Chinese 2027年上半年 and 2027年第一季度;
+  // translate.md): their digit is then a word, not missing.
   const SPELLED = { 1: 'primer', 2: 'segundo', 3: 'tercer', 4: 'cuarto' };
-  const halves = locale?.code === 'es' ? [...src.matchAll(/\b[HQ]([1-4])\b/g)].filter((m) => tr.includes(SPELLED[m[1]]) || new RegExp(`\\b(?:T${m[1]}|${m[1]}\\.(?:er|º|o) )`).test(tr)).map((m) => m[1]) : [];
+  const ZH_HALF = { 1: '上半年', 2: '下半年' }, ZH_NUM = { 1: '一', 2: '二', 3: '三', 4: '四' };
+  const spelled = (kind, d) => locale?.code === 'es'
+    ? tr.includes(SPELLED[d]) || new RegExp(`\\b(?:T${d}|${d}\\.(?:er|º|o) )`).test(tr)
+    : locale?.code === 'zh' && (kind === 'H' ? tr.includes(ZH_HALF[d] ?? '\0') : tr.includes(`第${ZH_NUM[d]}季度`));
+  const halves = [...src.matchAll(/\b([HQ])([1-4])\b/g)].filter((m) => spelled(m[1], m[2])).map((m) => m[2]);
   const ns = numbers(src).filter((n) => { const i = halves.indexOf(n); if (i < 0) return true; halves.splice(i, 1); return false; }), nt = numbers(tr);
   const missing = ns.filter((n) => { const i = nt.indexOf(n); if (i < 0) return true; nt.splice(i, 1); return false; });
   const big = missing.filter((n) => n.length >= 3);

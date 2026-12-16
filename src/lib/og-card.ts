@@ -23,8 +23,9 @@ const FONT = { fontFiles: [...OG_FONTS, ...CJK_FONTS], loadSystemFonts: false, d
 const sans = (text: string) => (CJK.test(text) ? `'PQ Card CJK', Figtree` : 'Figtree');
 /** Chinese, Japanese and Korean text breaks between words, not at spaces. */
 const CJK = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/;
-/** Punctuation that never starts a line, and that never ends one. */
-const NO_START = /^[，。、：；？！）》」』”’…·%]/;
+/** What never starts a line (punctuation, and the particle 的, which belongs to the words before
+ *  it), and what never ends one. */
+const NO_START = /^[，。、：；？！）》」』”’…·%的]/;
 const NO_END = /[（《「『“‘]$/;
 
 // The site's dark theme (src/styles/global.css).

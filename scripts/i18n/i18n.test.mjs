@@ -153,3 +153,10 @@ test('og-font: the subset covers the zh cards, and says what a new character nee
   assert.deepEqual(missingChars('龘 abc'), ['龘']);
   assert.ok(charsOf(['以太坊']).includes('坊') && charsOf([]).includes('年'));
 });
+
+test('check: zh writes H1 and Q1 as 上半年 and 第一季度', () => {
+  const zh = { code: 'zh', intl: 'zh-Hans-CN' };
+  assert.deepEqual(checkEntry('Target: H1 2027.', '目标：2027年上半年。', zh, []).errors, []);
+  assert.deepEqual(checkEntry('PQ Orbit in Q1 2027', '2027年第一季度的 PQ Orbit', zh, []).errors, []);
+  assert.ok(checkEntry('Target: H1 2027.', '目标：2027年。', zh, []).warnings.some((w) => /small numbers/.test(w)));
+});
