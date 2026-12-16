@@ -114,7 +114,8 @@ image's alt text (`og:image:alt`), which repeats it.
 - Translate by meaning. Use ETHGlossary's forms (`glossary` in the pending file): 以太坊, 智能合约,
   验证者, 共识层, 零知识证明. Names that have no established Chinese form stay Latin; never invent a
   phonetic name.
-- 你, never 您. Full-width punctuation (，。：；？！（）) and Mainland quotes “” ‘’ in Chinese text; ASCII inside Latin
+- 你, never 您. Full-width punctuation (，。：；？！（）) and Mainland quotes “” ‘’ in Chinese text, never 「」
+  (Taiwan and Hong Kong style), including for names such as “合并”; ASCII inside Latin
   names and numbers. One ASCII space between Chinese and a Latin word (`使用 leanVM 证明`); none
   between a number and the Chinese unit after it (`3个`, `2027年`).
 - No plural "s" on anything, no English left in a sentence.
