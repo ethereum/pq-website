@@ -84,9 +84,9 @@ import { icon } from '../lib/icons';
      a second veil of the page's color rises from the footer's foot (--foot-floor). */
   .foot > div { --text-secondary: var(--foot-secondary); --line: var(--foot-line); }
   :global(hr:has(+ .foot)) { display: none; }
-  /* The line under the name: 16px, on one line where there is room, and balanced where there is not. */
+  /* The line under the name: 16px, on one line where its column has room, balanced over two where it
+     has not (a narrow column at 1024px, or a longer translation). */
   .foot-brand p { max-width: none; margin-bottom: 0; text-wrap: balance; }
-  @media (min-width: 480px) { .foot-brand p { white-space: nowrap; } }
   /* The GitHub icon: 24px in a 44px target, pulled left so the icon lines up with the name. */
   .foot-ic { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -10px; color: var(--text); }
   @media (hover: hover) and (pointer: fine) { .foot-ic:hover { color: var(--accent); } }

@@ -105,14 +105,14 @@ const rows = await updateRows(entries, posts);
       nav.replaceChildren();
       nav.hidden = pages < 2;
       if (pages < 2) return;
-      nav.append(button('Prev', page - 1, { disabled: page === 1, name: 'Previous page' }));
+      nav.append(button(pqUi('prev'), page - 1, { disabled: page === 1, name: pqUi('previousPage') }));
       const nums = document.createElement('span');
       nums.className = 'uf-nums';
       for (const n of numbers(pages)) {
-        if (n) nums.append(button(String(n), n, { current: n === page, name: `Page ${n}` }));
+        if (n) nums.append(button(String(n), n, { current: n === page, name: pqUi('page', { n }) }));
         else { const gap = document.createElement('span'); gap.className = 'uf-gap'; gap.setAttribute('aria-hidden', 'true'); gap.textContent = '·'; nums.append(gap); }
       }
-      nav.append(nums, button('Next', page + 1, { disabled: page === pages, name: 'Next page' }));
+      nav.append(nums, button(pqUi('nextButton'), page + 1, { disabled: page === pages, name: pqUi('nextPage') }));
     };
 
     cats.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.feedCat!; page = 1; render(); }));

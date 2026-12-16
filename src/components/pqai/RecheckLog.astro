@@ -9,8 +9,13 @@ const log = (await ordered('log')).sort((a, b) => b.data.checked.localeCompare(a
 const STATE: Record<string, string> = { confirmed: 'Confirmed', new: 'Added', unverified: 'Unverified' };
 const th = 'font-mono text-mono-label font-medium uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary';
 const td = 'py-3.5 px-4 border-b border-line align-top';
-/** A source's text up to its last word, and that word. */
-const split = (s: string) => { const i = s.lastIndexOf(' '); return [s.slice(0, i + 1), s.slice(i + 1)]; };
+/** A source's text up to its last word, and that word; a trailing date such as "(23 Nov)" counts as one
+ *  word, so it never breaks across lines and stays whole for translation. */
+const split = (s: string) => {
+  const date = s.match(/\(?\d{1,2} [A-Z][a-z]{2,8}(?: \d{4})?\)?$/);
+  const i = date ? date.index! : s.lastIndexOf(' ') + 1;
+  return [s.slice(0, i), s.slice(i)];
+};
 ---
 <div class="overflow-x-auto fade-in">
  <table class="w-full border-collapse font-body text-small min-w-[760px]">

@@ -6,6 +6,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import serviceWorker from './integrations/service-worker.mjs';
 import seo, { sitemapLastmod } from './integrations/seo.mjs';
+import i18n from './integrations/i18n.mjs';
 import { readFileSync } from 'node:fs';
 
 // Briefs that are only a playlist or a video (kind "Media") have pages but are not indexed: nothing on
@@ -29,5 +30,7 @@ export default defineConfig({
     }),
     serviceWorker(),
     seo(),
+    // After seo(): writes the translated pages (dist/zh/, dist/es/) from the English ones (docs/i18n.md).
+    i18n(),
   ],
 });

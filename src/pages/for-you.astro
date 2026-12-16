@@ -645,14 +645,14 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
       ta = document.createElement('textarea');
       ta.className = 'copy-fallback basis-full w-full font-mono text-mono-data normal-case tracking-normal border border-line bg-bg text-text p-2';
       ta.readOnly = true;
-      ta.setAttribute('aria-label', 'Text to copy');
+      ta.setAttribute('aria-label', pqUi('textToCopy'));
       foot.append(ta);
     }
     ta.value = text;
     ta.rows = Math.min(10, text.split('\n').length + 1);
     ta.focus();
     ta.select();
-    toast('Selected. Press Ctrl+C or ⌘C to copy');
+    toast(pqUi('selectToCopy'));
   }
   async function copy(btn: HTMLElement, text: string, done: string) {
     try {
@@ -663,6 +663,6 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
     }
   }
   document.querySelectorAll<HTMLElement>('[data-copy-link]').forEach((b) =>
-    b.addEventListener('click', () => copy(b, link(b.dataset.copyLink!), 'Link copied')),
+    b.addEventListener('click', () => copy(b, link(b.dataset.copyLink!), pqUi('linkCopied'))),
   );
 </script>

@@ -20,7 +20,9 @@ export const themePref = (): ThemePref => (root.dataset.themePref === 'light' ||
 /** The switch (a button with data-theme-cycle) says which choice is on. */
 function mark() {
   const pref = themePref();
-  document.querySelectorAll<HTMLElement>('[data-theme-cycle]').forEach((b) => b.setAttribute('aria-label', `Theme: ${pref}`));
+  // The label in the page's language (src/lib/ui-text.ts, read with the page global pqUi).
+  const label = pqUi(pref === 'light' ? 'themeLight' : pref === 'dark' ? 'themeDark' : 'themeSystem');
+  document.querySelectorAll<HTMLElement>('[data-theme-cycle]').forEach((b) => b.setAttribute('aria-label', label));
 }
 
 /** The browser's own chrome (the address bar on a phone) takes the page's color. */
