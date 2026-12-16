@@ -55,9 +55,9 @@
     ],
     "check": {
       "title": "Look up your contracts",
-      "text": "Check each address against the pq-chain-analysis findings on EIP-8151, which are best effort: a contract with no finding is not cleared.",
+      "text": "Check an address against the pq-chain-analysis findings on EIP-8151. Note: these are best effort. A contract with no finding isn’t cleared.",
       "link": {
-        "label": "pq-chain-analysis findings",
+        "label": "Check your contracts",
         "href": "https://ethereum.github.io/pq-chain-analysis/"
       }
     },
