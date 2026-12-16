@@ -79,7 +79,7 @@ Use these words for the site's states and labels, always the same:
 | lane | 方向 | área |
 | brief | 简报 | ficha |
 | the record | 记录 | el registro |
-| Updates (the page) | 动态 | Novedades |
+| Updates (the page) | 更新 | Novedades |
 | Hardening (the lane) | 加固 | Refuerzo |
 | Scope (the lane) | 范围 | Alcance |
 | Held (an event) | 已举行 | Realizado |
@@ -122,6 +122,19 @@ image's alt text (`og:image:alt`), which repeats it.
 - attestation is 证明 (ETHGlossary), but where the same text also speaks of proofs (证明), write
   验证者投票 for attestation so the two stay apart: "aggregate attestations carry a STARK proof" is
   聚合验证者投票携带 STARK 证明. Sweeping funds out of an account (EIP-7851) is 资金归集, not 扫描.
+- From the native review (December 2026):
+  - Page names, in the top bar, on buttons and wherever a page is named: 计划 (The plan), 更新
+    (Updates), 转型 (Transition), 资料 (Resources), 指南 (What to do).
+  - Headlines and story copy (the home page, section intros, the hero) read as Chinese copy, not as a
+    translation: rebuild the sentence, keep the meaning. "The Merge changed Ethereum's engine
+    mid-flight. This time, we'll change the locks." is 上一次，我们在飞行途中给以太坊换了引擎。这一次，
+    我们要换的是门锁。 "We've done this before" is 我们曾经做到过.
+  - Headings are short and lead with the verb: "The path to a post-quantum L1" is 迈向后量子 L1, not
+    通往后量子 L1 的路径.
+  - In prose, say what a metaphor stands for: The Merge "swapped Ethereum's engine" is 更换了共识机制.
+  - Advice is advisory, not an order: 建议参考相关最佳实践, not 你应该查看最佳实践; "nothing you need to
+    do today" is 目前无需采取任何行动.
+  - Timeline and event labels read as the action: 提出抗量子议题, not 抗量子账户已提出.
 
 ## Spanish (es): neutral Latin American
 

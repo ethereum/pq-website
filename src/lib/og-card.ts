@@ -48,12 +48,21 @@ function measure(text: string, size: number, family: string, weight = 900, spaci
   return new Resvg(svg, { font: FONT }).getBBox()?.width ?? 0;
 }
 
+/** Words a line never breaks inside, where the segmenter splits them (以太|坊, 后|量子). */
+const KEEP = ['以太坊', '后量子', '抗量子', '量子计算机', '量子计算', '路线图', '区块链', '密码学'];
+
 /** The places a line may break: words and the spaces after them, or for Chinese the words a
- *  segmenter finds, with punctuation kept on the right side of the break. */
+ *  segmenter finds (never inside a KEEP word), with punctuation kept on the right side of the break. */
 function pieces(text: string) {
   if (!CJK.test(text)) return text.split(' ').map((w, i, a) => (i < a.length - 1 ? `${w} ` : w));
+  const cuts = new Set<number>();
+  for (const { index } of new Intl.Segmenter('zh', { granularity: 'word' }).segment(text)) if (index) cuts.add(index);
+  for (const k of KEEP) for (let at = text.indexOf(k); at >= 0; at = text.indexOf(k, at + 1)) for (let c = at + 1; c < at + k.length; c++) cuts.delete(c);
   const out: string[] = [];
-  for (const { segment } of new Intl.Segmenter('zh', { granularity: 'word' }).segment(text)) {
+  let from = 0;
+  for (const c of [...[...cuts].sort((a, b) => a - b), text.length]) {
+    const segment = text.slice(from, c);
+    from = c;
     // A single Latin letter stays with the word after it ("Q 日" is Q-day).
     const prev = out[out.length - 1];
     if (prev !== undefined && (NO_START.test(segment) || NO_END.test(prev) || /^\s+$/.test(segment) || /^[A-Za-z0-9]\s$/.test(prev))) out[out.length - 1] += segment;
