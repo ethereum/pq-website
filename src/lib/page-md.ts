@@ -255,6 +255,7 @@ function briefBlock(id: string, level: '#' | '###', { R, C, L }: Lookups) {
   const out = [`${level} ${d.title}`, '', `- Kind: ${d.kind}`, `- Lane: ${L[d.layer].name}`, `- Claim: ${C[d.claim].label}`, `- Status: ${d.status}`, `- Document: ${d.document}`, `- Date: ${fmtDate(d.date)}`, `- Author: ${d.author}`, `- Source: ${d.url}`];
   if (d.discussion) out.push(`- Discussion: ${d.discussion}`);
   if (d.evidence && d.evidence !== d.url) out.push(`- Status evidence: ${d.evidence}`);
+  if (d.tool) out.push(`- ${d.tool.label}: ${d.tool.href}`);
   if (d.flag) out.push(`- Flag: ${d.flag}${d.flagLink ? ` (${d.flagLink.label}: ${abs(d.flagLink.href)})` : ''}`);
   const calls = callLinks(d.summary, d.detail, d.update, d.caveat, d.next);
   if (calls.length) out.push(`- Calls: ${calls.map((c) => `[${c.label}](${c.href})`).join(', ')}`);

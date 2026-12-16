@@ -87,6 +87,8 @@ const resources = defineCollection({
     url: z.string().url(),
     discussion: optionalUrl,
     evidence: optionalUrl,
+    /** A tool readers can use on this brief's subject, listed after its other links. */
+    tool: z.object({ label: z.string(), href: z.string().url() }).optional(),
     next: z.string(),
     caveat: z.string(),
     /** A correction or change made after the source was published, shown as its own section in the brief. */

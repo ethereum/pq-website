@@ -25,6 +25,7 @@ const links = [
   ['Primary source', d.url],
   ['Discussion', d.discussion],
   ['Status evidence', d.evidence],
+  [d.tool?.label, d.tool?.href],
 ].filter(([, u], i, all) => u && all.findIndex(([, v]) => v === u) === i) as [string, string][];
 const places = where(id);
 const calls = callLinks(d.summary, d.detail, d.update, d.caveat, d.next);

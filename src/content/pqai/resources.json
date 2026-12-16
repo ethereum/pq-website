@@ -276,6 +276,10 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8151",
     "discussion": "https://ethereum-magicians.org/t/eip-8151-account-code-restricted-ecrecover/27690",
     "evidence": "https://forkcast.org/api/eips/8151.json",
+    "tool": {
+      "label": "Contract lookup",
+      "href": "https://ethereum.github.io/pq-chain-analysis/"
+    },
     "next": "All Core Devs Execution #251 reviews Hegotá scope on 17 December. Work on contract compatibility and benchmarking continues.",
     "caveat": "Fork selection does not activate a proposal. Research designs and parameters may still change.",
     "claim": "decision",

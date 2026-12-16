@@ -107,6 +107,14 @@
       "If supporting stateful schemes, design recovery and backups for their keys before shipping them.",
       "Join the public transaction-signature breakout calls."
     ],
+    "check": {
+      "title": "Check your contract exposure",
+      "text": "Check an address against the pq-chain-analysis findings on EIP-8151. Note: these are best effort. A contract with no finding isn’t cleared.",
+      "link": {
+        "label": "Check your contracts",
+        "href": "https://ethereum.github.io/pq-chain-analysis/"
+      }
+    },
     "learn": [
       {
         "label": "Frame transactions",
@@ -330,6 +338,14 @@
       "Plan how each one would rotate to a post-quantum scheme through your own upgrade path.",
       "Ask your multisig and wallet providers about their post-quantum plans."
     ],
+    "check": {
+      "title": "Check your contract exposure",
+      "text": "Check an address against the pq-chain-analysis findings on EIP-8151. Note: these are best effort. A contract with no finding isn’t cleared.",
+      "link": {
+        "label": "Check your contracts",
+        "href": "https://ethereum.github.io/pq-chain-analysis/"
+      }
+    },
     "learn": [
       {
         "label": "Frame transactions",
