@@ -134,7 +134,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
                     <ul class="role-actions font-body text-body">
                       {p.data.actions.map((a) => typeof a === 'string'
                         ? <li set:html={linkEips(a)} />
-                        : <li><b set:html={linkEips(a.lead)} /><ul class="role-points">{a.points.map((pt) => <li set:html={linkEips(pt)} />)}</ul></li>)}
+                        : <li><b set:html={linkEips(a.lead)} /><ul class="role-points">{a.points.map((pt) => <li set:html={linkEips(pt)} />)}</ul>{a.link && <a href={a.link.href} class="role-point-link eip-link link-draw" target={external(a.link.href) ? '_blank' : undefined} rel={external(a.link.href) ? 'noopener' : undefined}>{a.link.label}<Fragment set:html={go(a.link.href)} /></a>}</li>)}
                     </ul>
                   </div>
                   <div class="role-more">
@@ -367,6 +367,8 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   .role-actions li::marker { color: var(--text-secondary); }
   /* A point's own points, nested under its bold lead. */
   .role-points { list-style: circle; margin-top: 0.35rem; padding-left: 1.2rem; }
+  /* The page a point sends the reader to, on a line of its own after its points. */
+  .role-point-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 0.5rem; }
   /* What to do now comes first and stands out: a box of its own, filled with a dark purple of the
      range, with its heading a size up and its text in the lightest purples. */
   .role-do { position: relative; outline: 1px solid var(--feature-edge); --bg: var(--feature-strong); --text: var(--feature-text); --text-secondary: var(--feature-text-secondary); padding: 20px; background: var(--bg); color: var(--text); }

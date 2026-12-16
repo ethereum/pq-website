@@ -52,7 +52,19 @@
       "Don't hard-code the gas cost of ecRecover. Contracts that did are why EIP-8151 lowers its price.",
       "Test token permits (EIP-2612) and transfer authorizations (EIP-3009) against a migrated account. A participant on the 15 December community call reported that both, signed with the old key, reverted on the first Hegotá devnet under the EIP-8151 rules.",
       "Check whether your contracts take the signer from ecRecover when the signed message does not include the account.",
-      "Look up your contracts in the pq-chain-analysis findings on EIP-8151. The analysis works from decompiled bytecode and is best effort, so a clean result is no guarantee."
+      {
+        "lead": "Look up your contracts in the pq-chain-analysis findings. Each EIP-8151 finding carries one of three labels.",
+        "points": [
+          "“Breaks when EIP-8151 goes live”: the contract works today and fails for everyone at activation, with nobody doing anything, for example because of a gas amount fixed in the code on the way to ecRecover. Ship the fix before the fork: an upgrade, a setting, new gas limits or a new deployment.",
+          "“Breaks when another party migrates”: a signature someone already relies on, such as a payment voucher or a channel balance, stops counting once its signer moves their account to contract code. Settle what is open, then change the contract to ask the signer's account through ERC-1271 or to check without ecRecover.",
+          "“Check before you migrate”: nothing breaks at the fork. A key stops counting in the contract only when its holder moves their own account to contract code. Rotate a trusted signer first, and tell users which signed shortcut stops, such as permit, and which direct call keeps working.",
+          "The findings are best effort and many rest on decompiled bytecode. A contract with no finding is not cleared."
+        ],
+        "link": {
+          "label": "Check a contract",
+          "href": "https://ethereum.github.io/pq-chain-analysis/"
+        }
+      }
     ],
     "learn": [
       {
