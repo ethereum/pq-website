@@ -15,6 +15,7 @@ import DevnetTable from '../components/pqai/DevnetTable.astro';
 const sections = [
   { id: 'path', label: 'The path' },
   { id: 'debate', label: 'Proposals' },
+  { id: 'devnets', label: 'Devnets' },
 ];
 ---
 
@@ -39,10 +40,6 @@ const sections = [
         <p class="font-body text-body measure">The EF Protocol draft roadmap traces post-quantum work layer by layer, from today's devnets to an Ethereum secured by hash-based cryptography. Select a box to see what feeds it and what it leads to.</p>
       </div>
       <div data-lit><PqPath /></div>
-      <div class="sp-group grid gap-6 mt-16" id="devnets">
-        <h3 class="font-serif text-h3 fade-in">Devnets</h3>
-        <DevnetTable />
-      </div>
     </div>
   </section>
 
@@ -54,6 +51,16 @@ const sections = [
         <p class="font-body text-body measure">Everyone agrees on the goal. The discussion is about order and risk.</p>
       </div>
       <Positions />
+    </div>
+  </section>
+
+  <!-- DEVNETS: those live now, and the rest behind the button under the table -->
+  <section class="sec" id="devnets" aria-labelledby="h-devnets">
+    <div class="wrap">
+      <div class="sp-head fade-in">
+        <h2 id="h-devnets" class="font-serif text-h2 text-balance">Devnets</h2>
+      </div>
+      <DevnetTable />
     </div>
   </section>
 
