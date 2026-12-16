@@ -1012,7 +1012,7 @@
     "id": "log-102",
     "order": 102,
     "what": "Networking call compares proof relay on three devnets",
-    "source": "ethereum/pm transcript at d146af32 and ethPandaOps devnet report (16 Dec)",
+    "source": "ethereum/pm transcript at d146af32 and devnet networking report, notes.ethereum.org/@kamilsa (16 Dec)",
     "checked": "2026-12-16",
     "state": "new",
     "note": "At 16 committees per slot, small-node aggregate verification at the 95th percentile was 6.9 seconds with Woof using announce and pull and 12.3 seconds with GossipSub when all receiving clients were counted. GossipSub was faster for supernodes.",
@@ -1035,7 +1035,7 @@
     "source": "ethPandaOps notes and pq-devnets pull request 102 at 1ab1d23b (16 Dec)",
     "checked": "2026-12-16",
     "state": "new",
-    "note": "The drafts put aggregated consensus with Woof on pq-devnet-5 and PQ Orbit with GossipSub on orb-devnet-1. Both would test registration and consolidation before the post-quantum fork. Launch dates are unset. No pq-devnet-6 launch was confirmed.",
+    "note": "The drafts put aggregated consensus with Woof on pq-devnet-5 and PQ Orbit with GossipSub on orb-devnet-1. Both would test registration and consolidation before the post-quantum fork. Launch dates are unset.",
     "url": "https://github.com/ethpandaops/pq-devnets/pull/102"
   },
   {
@@ -1045,7 +1045,7 @@
     "source": "Ethereum Institutional webinar page and chapter list (16 Dec)",
     "checked": "2026-12-16",
     "state": "confirmed",
-    "note": "The organizer’s recording confirms the session took place. Access to the recording requires an email address.",
+    "note": "The organizer's recording confirms the session took place. Access to the recording requires an email address.",
     "url": "https://ethereuminstitutional.org/events/webinars/the-institutional-path-to-pqai-readiness-a-live-webinar-on-december-16"
   },
   {
@@ -1101,11 +1101,11 @@
   {
     "id": "log-111",
     "order": 111,
-    "what": "Celo publishes its post-quantum livestream outcome",
-    "source": "Celo public recap and broadcast recording (14 Dec)",
+    "what": "Celo states its post-quantum readiness target",
+    "source": "Celo post on X (14 Dec); the broadcast could not be read",
     "checked": "2026-12-16",
     "state": "confirmed",
-    "note": "Celo Core Co. outlined a target for Celo of the end of the first half of 2027. The organizers made the recording available and say a detailed roadmap will follow.",
+    "note": "Celo Core Co. outlined a target for Celo of the end of the first half of 2027. The broadcast itself could not be read.",
     "url": "https://x.com/Celo/status/2132607830213714405"
   }
 ]

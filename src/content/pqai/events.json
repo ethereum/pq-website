@@ -132,7 +132,7 @@
     "state": "Held",
     "title": "The institutional path to PQAI readiness",
     "short": "Ethereum Institutional livestream",
-    "text": "Ethereum Institutional hosted a webinar on post-quantum readiness. The recording covers Ethereum’s plan and what institutions can do to prepare.",
+    "text": "Ethereum Institutional hosted a webinar on post-quantum readiness. The recording covers Ethereum's plan and what institutions can do to prepare.",
     "url": "https://x.com/ethereuminsti/status/2131429762971107769",
     "ref": "ethlabs-week-25",
     "start": "2026-12-16T14:00:00Z",
@@ -179,14 +179,14 @@
     "order": 14,
     "when": "14 Dec 2026",
     "state": "Held",
-    "title": "Celo’s post-quantum livestream",
+    "title": "Celo's post-quantum AMA",
     "text": "Celo Core Co. outlined its plan for post-quantum and post-AI security, with a target of the end of the first half of 2027 for Celo.",
     "url": "https://x.com/Celo/status/2132607830213714405",
     "ref": "celo-pqai",
-    "start": "2026-12-14T17:00:00Z",
+    "start": "2026-12-14",
     "outcome": {
-      "label": "Recording",
-      "url": "https://x.com/i/broadcasts/2XyqYeYlPKqvYz"
+      "label": "Celo's post",
+      "url": "https://x.com/Celo/status/2132607830213714405"
     }
   }
 ]

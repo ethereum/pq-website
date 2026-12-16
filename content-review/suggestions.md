@@ -165,9 +165,3 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Current:** “Roadmap: leanDA sampling (Izar) → PQAI L1 (J*)”
 - **Suggested:** “Draft roadmap: leanDA sampling and PQAI L1 milestone (I*)”
 - **Reason:** The 14 December draft puts both milestones at I*. [Strawmap](https://strawmap.org/)
-
-## /plan/, PQ Orbit devnets in the plan diagram
-
-- **Current:** “The PQ Orbit devnets, running from 16 December to the end of December.”
-- **Suggested:** “Local PQ Orbit tests finalized on 16 December. The public genesis test has no launch record yet. A separate transition devnet is in draft.”
-- **Reason:** The 16 December results cover local interop. The genesis draft names 18 December as a fallback, and the transition draft gives no launch date. The diagram’s “16 Dec to end of December” subtitle carries the same timing. [Genesis test draft](https://notes.ethereum.org/@ethpandaops/orb-devnet-0), [transition test draft](https://notes.ethereum.org/@ethpandaops/orb-devnet-1).

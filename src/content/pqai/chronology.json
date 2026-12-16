@@ -555,7 +555,7 @@
     "label": "14 Dec 2026",
     "claim": "position",
     "title": "Celo outlines its post-quantum readiness target",
-    "text": "Celo Core Co. presents its plan for post-quantum and post-AI security and targets the end of the first half of 2027 for Celo. The organizers publish a recording of the livestream.",
+    "text": "Celo Core Co. presents its plan for post-quantum and post-AI security and targets the end of the first half of 2027 for Celo.",
     "refs": [
       "celo-pqai"
     ]
@@ -666,7 +666,7 @@
     "label": "15 Dec 2026",
     "claim": "prototype",
     "title": "Heze development spec adds post-quantum consolidation requests",
-    "text": "The consensus-specs repository merges the shared request layout. The development spec can record a validator’s post-quantum keys or a request to consolidate into an active target. A later fork defines how the stored requests take effect.",
+    "text": "The consensus-specs repository merges the shared request layout. The development spec can record a validator's post-quantum keys or a request to consolidate into an active target. A later fork defines how the stored requests take effect.",
     "refs": [
       "eip8483",
       "pqcl10"
@@ -680,7 +680,7 @@
     "label": "16 Dec 2026",
     "claim": "session",
     "title": "Networking call reviews post-quantum proof relay tests",
-    "text": "ethPandaOps reports that Woof with announce and pull reduced the time small nodes waited to verify aggregate proofs in three comparative devnet runs. GossipSub was faster for supernodes in the same tests.",
+    "text": "A networking report by Kamil Salakhiev finds that, at higher committee counts, Woof with announce and pull reduced the time small nodes waited to verify aggregate proofs in three comparative ethPandaOps devnet runs. GossipSub was faster for supernodes in the same tests.",
     "refs": [
       "p2p13",
       "pq-devnet-4"
