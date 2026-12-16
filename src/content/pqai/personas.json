@@ -9,8 +9,8 @@
     "changes": "No current quantum computer is known to break Ethereum. Once one exists, any account that has sent a transaction has a public key onchain that could be used to forge its signatures. Accounts that have never revealed a public key are not directly exposed. Past transactions stay valid either way.",
     "actions": [
       "For most individual holders, no migration action is needed today. The migration paths are still being built, and the aim is to make them easy, inexpensive and widely supported. Custodians and operators: see “I hold keys for others” below.",
-      "Be careful with anything sold as making your account quantum-safe now. Ethereum Improvement Proposal (EIP) 7702 delegation alone does not do it. Specialist setups available today carry operational risks, such as being locked out of your own account, and are not recommended for most users.",
-      "Follow your wallet provider's announcements about post-quantum support. Work includes ERC-4337 smart accounts that could provide support before Hegotá, alongside the in-protocol route planned through Frame transactions. A smart account is a new address: moving to one means moving your funds to a new account."
+      "Be careful with anything sold as making your account quantum-safe now. Ethereum Improvement Proposal (EIP) 7702 delegation alone does not do it. Specialist setups available today carry operational risks, such as being locked out of your own account, and are not recommended for most users. The same goes for offers of a free or discounted migration service.",
+      "Expect to keep your address. The in-protocol route planned through Frame transactions is designed to upgrade an existing account in place, so what is tied to the address stays with it, such as non-fungible tokens (NFTs), Ethereum Name Service (ENS) names and token approvals. Follow your wallet provider's announcements about post-quantum support. ERC-4337 smart accounts could provide support before Hegotá. One of those is a new address: moving to it means moving your funds to a new account."
     ],
     "learn": [
       {
@@ -26,7 +26,8 @@
     ],
     "briefs": [
       "eip7702",
-      "eip8141"
+      "eip8141",
+      "pqai-call1"
     ]
   },
   {
@@ -40,7 +41,11 @@
     "actions": [
       "List every place your contracts verify a signature: ecrecover, permits and custom verifiers.",
       "Don't assume an account is controlled by a single ECDSA key.",
-      "Follow Frame transactions (EIP-8141), which let accounts adopt new signature schemes."
+      "Follow Frame transactions (EIP-8141), which let accounts adopt new signature schemes.",
+      "Don't hard-code the gas cost of ecRecover. Contracts that did are why EIP-8151 lowers its price.",
+      "Test token permits (EIP-2612) and transfer authorizations (EIP-3009) against a migrated account. A participant on the 15 December community call reported that both, signed with the old key, reverted on the first Hegotá devnet under the EIP-8151 rules.",
+      "Check whether your contracts take the signer from ecRecover when the signed message does not include the account. An engineer at Uniswap Labs raised this for Permit2 on the same call.",
+      "Look up your contracts in the pq-chain-analysis findings on EIP-8151. The analysis works from decompiled bytecode and is best effort, so a clean result is no guarantee."
     ],
     "learn": [
       {
@@ -52,13 +57,18 @@
       {
         "label": "The transition",
         "href": "/transition/#layers"
+      },
+      {
+        "label": "EIP-8151 findings",
+        "href": "https://github.com/ethereum/pq-chain-analysis"
       }
     ],
     "briefs": [
       "eip8151",
       "eip8141",
       "eip8298",
-      "eip8288"
+      "eip8288",
+      "pqai-call1"
     ]
   },
   {
@@ -70,6 +80,7 @@
     "who": "You build the wallets, smart accounts or multisigs people sign with.",
     "changes": "Frame transactions (EIP-8141), scheduled for Hegotá, let an account adopt a new signature scheme, but they do not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths. Key management depends on the signature scheme. The current Frames proposal verifies leanSPHINCS, a stateless scheme, natively. The published leanSPHINCS parameters limit a key to 340,000 signatures for standard users and 32,610,000 for automated users, so high-volume signers such as paymasters must count theirs and move to a new key before the limit. Stateful schemes such as XMSS require additional safeguards: restoring a seed alone does not make signing safe, and reusing a one-time signing index can compromise the key.",
     "actions": [
+      "Take part in the wallet standardization work before you ship a post-quantum account. The 15 December community call asked wallet teams to wait until the shared standard is final, because leanSPHINCS and the rules for where keys are stored are not settled. A wallet that ships early risks being incompatible with the rest. Launching before the fork, once the standard is agreed, is still open.",
       "Prototype account migration on Frame transactions now, so users can move without a flag day.",
       "If supporting stateful schemes, design recovery and backups for their keys before shipping them.",
       "Join the public transaction-signature breakout calls."
@@ -94,7 +105,8 @@
       "eip8141",
       "eip8298",
       "framesdebate",
-      "pqts19"
+      "pqts19",
+      "pqai-call1"
     ]
   },
   {
@@ -134,6 +146,7 @@
     "actions": [
       "Find where your code assumes ECDSA or Boneh–Lynn–Shacham (BLS) key and signature sizes and formats.",
       "Follow the schemes under discussion: hash-based signatures for validators, and the Module-Lattice-Based Digital Signature Algorithm (ML-DSA) precompile proposal, including why it was declined.",
+      "Don't plan on accelerated ML-DSA verification on Ethereum's base layer. On the 15 December community call, Ansgar Dietrichs said Ethereum will not ship acceleration for it, relaying cryptographers' concerns about the long-term safety of its lattice cryptography. He recommended the Stateless Hash-Based Digital Signature Algorithm (SLH-DSA) for teams that need National Institute of Standards and Technology (NIST) compliance. ML-DSA can still be verified in contract code, at roughly 600,000 gas by one estimate given on the call.",
       "Plan for aggregation, which is how large signatures are expected to stay affordable.",
       "Plan for Keccak-256 and its sponge modes in hash-based signature and proof tooling (recommended in PQAI #1)."
     ],
@@ -147,7 +160,8 @@
     "briefs": [
       "eip8355",
       "eip8288",
-      "pqai1"
+      "pqai1",
+      "pqai-call1"
     ]
   },
   {
