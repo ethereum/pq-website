@@ -129,13 +129,17 @@
     "id": "event-ethinst-livestream",
     "order": 10,
     "when": "16 Dec 2026",
-    "state": "Scheduled",
+    "state": "Held",
     "title": "The institutional path to PQAI readiness",
     "short": "Ethereum Institutional livestream",
-    "text": "Ethereum Institutional hosts a one-hour livestream at 14:00 UTC on preparing for the post-quantum transition.",
+    "text": "Ethereum Institutional hosted a webinar on post-quantum readiness. The recording covers Ethereum’s plan and what institutions can do to prepare.",
     "url": "https://x.com/ethereuminsti/status/2131429762971107769",
     "ref": "ethlabs-week-25",
-    "start": "2026-12-16T14:00:00Z"
+    "start": "2026-12-16T14:00:00Z",
+    "outcome": {
+      "label": "Recording (email required)",
+      "url": "https://ethereuminstitutional.org/events/webinars/the-institutional-path-to-pqai-readiness-a-live-webinar-on-december-16"
+    }
   },
   {
     "id": "event-acde251",
@@ -169,5 +173,20 @@
     "url": "https://github.com/ethereum/pm/issues/2346",
     "ref": "pqcl10",
     "start": "2026-12-22T14:00:00Z"
+  },
+  {
+    "id": "event-celo-pqai",
+    "order": 14,
+    "when": "14 Dec 2026",
+    "state": "Held",
+    "title": "Celo’s post-quantum livestream",
+    "text": "Celo Core Co. outlined its plan for post-quantum and post-AI security, with a target of the end of the first half of 2027 for Celo.",
+    "url": "https://x.com/Celo/status/2132607830213714405",
+    "ref": "celo-pqai",
+    "start": "2026-12-14T17:00:00Z",
+    "outcome": {
+      "label": "Recording",
+      "url": "https://x.com/i/broadcasts/2XyqYeYlPKqvYz"
+    }
   }
 ]

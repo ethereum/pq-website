@@ -4,7 +4,7 @@
     "order": 0,
     "what": "Hegotá meta-EIP records the 10 December consensus decisions",
     "source": "EIP-8081 at c4f09a4f (11 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "confirmed",
     "note": "Draft scope ledger. It records FOCIL as declined and EIP-8365, EIP-8483 and Frames as scheduled. EIP-8148 and EIP-8151 remain considered. EIP-7851 remains declined.",
     "url": "https://eips.ethereum.org/EIPS/eip-8081"
@@ -203,7 +203,7 @@
     "order": 21,
     "what": "Frames draft aligns with the published leanSPHINCS set",
     "source": "EIP-8141 at 2a8d5a46 and execution-specs tests-hegota-devnet@v0.1.0 (11 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "confirmed",
     "note": "The draft specifies 5,646-byte signatures, a 36-byte public key identified by its hash in a claim and 21,200 gas for native verification. It removes the native P-256 protocol verifier. The proposed SSZ encoding is open.",
     "url": "https://eips.ethereum.org/EIPS/eip-8141"
@@ -233,7 +233,7 @@
     "order": 24,
     "what": "EIP-7851 replaces EIP-8298 in hegota-devnet-0",
     "source": "EIP-7851 at 7620737a (11 Dec), EIP-8298 at 43032fdb (8 Dec), EIP-8081 at c4f09a4f (11 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "confirmed",
     "note": "The joint devnet test release still pins 3e077bf4 for EIP-7851. The new draft clarifies stealth wallet sweeps. EIP-7851 remains declined for Hegotá and EIP-8298 remains considered.",
     "url": "https://notes.ethereum.org/@ethpandaops/hegota-devnet-0"
@@ -253,7 +253,7 @@
     "order": 26,
     "what": "EIP-8288 proposes a separate mode for aggregation",
     "source": "EIP-8288 at 7188434f (5 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "confirmed",
     "note": "The draft extends EIP-8141 with a dependency verification mode. The first joint Hegotá devnet uses unaggregated signatures.",
     "url": "https://eips.ethereum.org/EIPS/eip-8288"
@@ -263,7 +263,7 @@
     "order": 27,
     "what": "EIP-8450 remains a draft and EIP-8483 is the scheduled registry",
     "source": "EIP-8450 at e51d38a6 (5 Nov), ACDC #193 (10 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "confirmed",
     "note": "Historical registry design with no fork assignment.",
     "url": "https://eips.ethereum.org/EIPS/eip-8450"
@@ -273,7 +273,7 @@
     "order": 28,
     "what": "EIP-8310 remains a draft",
     "source": "EIP-8310 at 104f9902 (1 Jul)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "confirmed",
     "note": "The site's team describes the keystore design as obsolete. Its document status is Draft.",
     "url": "https://eips.ethereum.org/EIPS/eip-8310"
@@ -283,7 +283,7 @@
     "order": 29,
     "what": "PQ Gasper is one of two options for first post-quantum consensus",
     "source": "EIP-8530 at 94433ac7 (3 Dec), ACDC #193 (10 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "confirmed",
     "note": "Draft, no fork assigned. The alternative is Ethlabs' PQ Orbit.",
     "url": "https://eips.ethereum.org/EIPS/eip-8530"
@@ -293,7 +293,7 @@
     "order": 30,
     "what": "EIP-7805 remains a draft and was declined for Hegotá",
     "source": "EIP-7805 at fa75b0dd (2 Dec), ACDC #193 (10 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "confirmed",
     "note": "The 11 December Hegotá meta-EIP at c4f09a4f records FOCIL as declined.",
     "url": "https://eips.ethereum.org/EIPS/eip-7805"
@@ -333,7 +333,7 @@
     "order": 34,
     "what": "Ethlabs publishes a proposed path without leanVM aggregation",
     "source": "Ethlabs writings, 10 Dec publication",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "confirmed",
     "note": "PQ Orbit targets Q1 2027 in the authors' proposal. ACDC #193 left the consensus choice open.",
     "url": "https://ethlabs.org/writings/pq-orbit.html"
@@ -373,7 +373,7 @@
     "order": 38,
     "what": "leanSpec is archived",
     "source": "leanEthereum/leanSpec repository metadata (29 Nov)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "confirmed",
     "note": "Historical reference. EthLib continues work on formal specifications.",
     "url": "https://github.com/leanEthereum/leanSpec"
@@ -483,7 +483,7 @@
     "order": 49,
     "what": "A Frames proposal would lower the cost of ordinary Frame transactions",
     "source": "ethereum/EIPs pull request 12919 at 31e0d740 (12 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "new",
     "note": "The open proposal changes how Frame transactions pay their base costs. The merged EIP-8141 draft still prices native leanSPHINCS verification at 21,200 gas.",
     "url": "https://github.com/ethereum/EIPs/pull/12919"
@@ -583,7 +583,7 @@
     "order": 59,
     "what": "ACDC #194 is scheduled for 22 December",
     "source": "ethereum/pm issue 2346 and ACDT #107 (14 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "new",
     "note": "The edited agenda and the testing call both confirm Tuesday 22 December at 14:00 UTC. The older calendar link in the automated comment still points to 24 December.",
     "url": "https://github.com/ethereum/pm/issues/2346"
@@ -633,7 +633,7 @@
     "order": 64,
     "what": "Consensus-specs any-leaf update remains open",
     "source": "ethereum/consensus-specs PR 5995 at b0286745 (13 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "confirmed",
     "note": "The proposed changes to the leanXMSS leaf notes remain open. Their status is separate from the edits to the EIP draft.",
     "url": "https://github.com/ethereum/consensus-specs/pull/5995"
@@ -643,7 +643,7 @@
     "order": 65,
     "what": "leanSPHINCS publishes larger parameters",
     "source": "ethereum/lean-sphincs at b8baf1bf (14 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "new",
     "note": "The repository specifies a 40-byte public key, a 6,772-byte signature and 159-bit single-user security in the classical random permutation model. The scheme remains under audit. EIP-8141 and the first joint Hegotá devnet still use the 11 December parameters.",
     "url": "https://github.com/ethereum/lean-sphincs/blob/b8baf1bfaf5037632236cad4cb3479dfc36985fb/README.md"
@@ -663,7 +663,7 @@
     "order": 67,
     "what": "The leanSPHINCS audit scope updates its per-key request limits",
     "source": "ethereum/lean-sphincs at 27c690a4 (14 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "new",
     "note": "For the revised scheme, the audit scope lists 130,687 requests for standard users and 33,981,680 for automated users. Repeated and unsuccessful requests count.",
     "url": "https://github.com/ethereum/lean-sphincs/commit/27c690a43fef4df2077002ab50bbbd0fd5c79f49"
@@ -673,7 +673,7 @@
     "order": 68,
     "what": "The next joint devnet targets 18 December",
     "source": "ethereum/pm ACDT #107 joint transcript at a340863d (14 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "new",
     "note": "The target depends on specifications and client releases. The group discussed updated signature parameters and an SSZ format for Frames. The encoding and hash remain open. The execution breakout prioritized EIP-8151 gas benchmarks.",
     "url": "https://forkcast.org/calls/acdt/107/"
@@ -703,7 +703,7 @@
     "order": 71,
     "what": "Ethlabs publishes its week 25 update",
     "source": "Ethlabs week 25 publication and feed (13 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "new",
     "note": "The post reports work with wallet and account providers and restates the authors' case for PQ Orbit in Q1 2027. The proposal has no fork assignment.",
     "url": "https://ethlabs.org/updates/week-25.html"
@@ -823,7 +823,7 @@
     "order": 83,
     "what": "EIP-8151 lowers the draft base gas charge for ecRecover",
     "source": "ethereum/EIPs at aa898f9d, pull request 12854 (15 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "new",
     "note": "The merged draft charges 2,800 gas before account access, leaving a total of 3,000 gas for a warm address. EIP-8081 still lists the proposal as considered.",
     "url": "https://github.com/ethereum/EIPs/commit/aa898f9d7fb96663cb153d90f97319749a0bffa0"
@@ -833,7 +833,7 @@
     "order": 84,
     "what": "PQ Orbit is published as a draft",
     "source": "ethereum/EIPs at 92808c50, pull request 12904 (15 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "new",
     "note": "EIP-8558 uses up to 6,144 core seats and 2,048 sampled seats. It sets a per-block cap of 1,024 attestation signatures, counting signatures in slashings. No fork is assigned.",
     "url": "https://eips.ethereum.org/EIPS/eip-8558"
@@ -863,7 +863,7 @@
     "order": 87,
     "what": "leanVM releases bindings v0.24.0",
     "source": "leanEthereum/leanVM bindings v0.24.0 at 8b49ee6b (15 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "new",
     "note": "The stable release uses the larger signature parameters and the 192-bit field. The leanXMSS signature contains the leaf index and is 2,264 bytes. The first joint Hegotá devnet still uses bindings v0.23.0-beta.3.",
     "url": "https://github.com/leanEthereum/leanVM/releases/tag/bindings-v0.24.0"
@@ -883,7 +883,7 @@
     "order": 89,
     "what": "Hoodi finalizes the Glamsterdam fork epoch",
     "source": "EF testnet announcement (1 Dec), Hoodi epoch 143,616 (15 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "confirmed",
     "note": "The scheduled fork time was 19:12:24 UTC. The public explorer shows the fork epoch finalized. The Mainnet date remains 26 January 2027, and the attester slashing cap remains open.",
     "url": "https://dora.hoodi.ethpandaops.io/api/v1/epoch/143616"
@@ -893,7 +893,7 @@
     "order": 90,
     "what": "EIP-8365 clarifies the deposit guard",
     "source": "ethereum/EIPs at 58c3b0f1 (15 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "new",
     "note": "The draft clarifies how skipped deposits count toward churn and epoch limits and how the rule applies to pending deposits across the fork. It remains scheduled for Hegotá.",
     "url": "https://github.com/ethereum/EIPs/commit/58c3b0f1afb53761ca4685f53217fa80a6b6745b"
@@ -913,7 +913,7 @@
     "order": 92,
     "what": "Frame proposals adapt the verifier to the larger leanSPHINCS parameters",
     "source": "ethereum/EIPs pull requests 12930, 12931 and 12932 (15 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "new",
     "note": "The open revisions propose variable-length proof-frame inputs, a 40-byte signing hash and native verification for 40-byte public keys and 6,772-byte signatures. The published EIP-8141 and the first joint devnet still use the earlier verifier.",
     "url": "https://github.com/ethereum/EIPs/pull/12932"
@@ -923,7 +923,7 @@
     "order": 93,
     "what": "An open EIP-8558 revision follows the experimental consensus spec",
     "source": "ethereum/EIPs pull request 12933 at f2903529 (15 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "new",
     "note": "The proposal adopts 7,168 core seats and 1,024 sampled seats, adds a 128-signature per-block cap for the sampled group and drops the proposed raise of the maximum effective balance to 8,192 ETH. The published draft still uses its earlier parameters.",
     "url": "https://github.com/ethereum/EIPs/pull/12933"
@@ -933,7 +933,7 @@
     "order": 94,
     "what": "EIP-8365 has a separate open proposal for pending deposits",
     "source": "ethereum/EIPs pull request 12533 at b24caa3e (15 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "confirmed",
     "note": "The proposal would check only deposits from payloads at or after activation and allow queued deposits to be processed under the earlier rules. The published draft applies the guard when a deposit is processed.",
     "url": "https://github.com/ethereum/EIPs/pull/12533"
@@ -943,7 +943,7 @@
     "order": 95,
     "what": "EIP-7851 test vectors add delegation detection cases",
     "source": "ethereum/EIPs pull request 12921 at 52f7497d (15 Dec)",
-    "checked": "2026-12-15",
+    "checked": "2026-12-16",
     "state": "new",
     "note": "The open test-vector proposal adds checks that distinguish delegations that keep the old signature key enabled from those that retire it. The published draft and Hegotá scope stage are unchanged.",
     "url": "https://github.com/ethereum/EIPs/pull/12921/commits/52f7497d8084d599624f5476e594eb80659babe0"
@@ -967,5 +967,145 @@
     "state": "new",
     "note": "The open fixtures test a constant fee, any-leaf proofs and standalone verification with 40-byte leanXMSS keys. The fixtures, contract addresses and deployment remain provisional. The proposed consolidation layout is newer than this contract work.",
     "url": "https://github.com/ethereum/execution-specs/pull/4183"
+  },
+  {
+    "id": "log-98",
+    "order": 98,
+    "what": "Heze adopts the shared validator request layout",
+    "source": "ethereum/consensus-specs at af30c331, pull request 5987 (15 Dec)",
+    "checked": "2026-12-16",
+    "state": "new",
+    "note": "The merged development specification distinguishes a key registration from a consolidation, which requires an active target registered for itself. A later fork defines how to apply the requests. v1.7.0-beta.6 predates this change.",
+    "url": "https://github.com/ethereum/consensus-specs/commit/af30c331f9ce515a4b55092e6e57f7e053ddc823"
+  },
+  {
+    "id": "log-99",
+    "order": 99,
+    "what": "EIP-8483 adopts the 80-byte request layout",
+    "source": "ethereum/EIPs at f34250ba, pull request 12927 (16 Dec)",
+    "checked": "2026-12-16",
+    "state": "new",
+    "note": "The published draft uses 80 bytes for validator data and 40 for builder data. The listed bytecode predates the revised interface. The proposal remains scheduled for Hegotá.",
+    "url": "https://github.com/ethereum/EIPs/commit/f34250ba80bf6779e66a9784fde3b0782b5b5b31"
+  },
+  {
+    "id": "log-100",
+    "order": 100,
+    "what": "Next-devnet contracts and fixtures add consolidation handling",
+    "source": "ethereum/sys-asm pull request 62 at bc5fa024 and ethereum/execution-specs pull request 4183 at 9f2d1177 (16 Dec)",
+    "checked": "2026-12-16",
+    "state": "new",
+    "note": "Both draft pull requests now carry the new request layout. The addresses and deployment are provisional. The separate any-leaf note in consensus-specs pull request 5995 remains open.",
+    "url": "https://github.com/ethereum/execution-specs/pull/4183"
+  },
+  {
+    "id": "log-101",
+    "order": 101,
+    "what": "The leanXMSS verifier changes its public-key component order",
+    "source": "ethereum/lean-xmss at 6d8ef7fe, pull request 57 (16 Dec)",
+    "checked": "2026-12-16",
+    "state": "new",
+    "note": "The verifier and scheme put the public seed before the root, matching FIPS 205 ordering. The draft devnet contracts and fixtures still cite earlier verifier revisions.",
+    "url": "https://github.com/ethereum/lean-xmss/commit/6d8ef7feb9ad40c656da698b6e5019445dddce94"
+  },
+  {
+    "id": "log-102",
+    "order": 102,
+    "what": "Networking call compares proof relay on three devnets",
+    "source": "ethereum/pm transcript at d146af32 and ethPandaOps devnet report (16 Dec)",
+    "checked": "2026-12-16",
+    "state": "new",
+    "note": "At 16 committees per slot, small-node aggregate verification at the 95th percentile was 6.9 seconds with Woof using announce and pull and 12.3 seconds with GossipSub when all receiving clients were counted. GossipSub was faster for supernodes.",
+    "url": "https://notes.ethereum.org/@kamilsa/rJc7jEKxQg"
+  },
+  {
+    "id": "log-103",
+    "order": 103,
+    "what": "orb-devnet-0 clients finalize in local tests",
+    "source": "ethPandaOps orb-devnet-0 draft specification and local test results (16 Dec)",
+    "checked": "2026-12-16",
+    "state": "new",
+    "note": "The draft reports four clients finalizing locally. The consensus pin, client selection and tooling still have open checklist items. There is no public launch record as of 16 December. The draft lists 18 December as a fallback.",
+    "url": "https://notes.ethereum.org/@ethpandaops/orb-devnet-0"
+  },
+  {
+    "id": "log-104",
+    "order": 104,
+    "what": "pq-devnet-5 and orb-devnet-1 draft parallel transition tests",
+    "source": "ethPandaOps notes and pq-devnets pull request 102 at 1ab1d23b (16 Dec)",
+    "checked": "2026-12-16",
+    "state": "new",
+    "note": "The drafts put aggregated consensus with Woof on pq-devnet-5 and PQ Orbit with GossipSub on orb-devnet-1. Both would test registration and consolidation before the post-quantum fork. Launch dates are unset. No pq-devnet-6 launch was confirmed.",
+    "url": "https://github.com/ethpandaops/pq-devnets/pull/102"
+  },
+  {
+    "id": "log-105",
+    "order": 105,
+    "what": "Ethereum Institutional publishes the webinar recording",
+    "source": "Ethereum Institutional webinar page and chapter list (16 Dec)",
+    "checked": "2026-12-16",
+    "state": "confirmed",
+    "note": "The organizer’s recording confirms the session took place. Access to the recording requires an email address.",
+    "url": "https://ethereuminstitutional.org/events/webinars/the-institutional-path-to-pqai-readiness-a-live-webinar-on-december-16"
+  },
+  {
+    "id": "log-106",
+    "order": 106,
+    "what": "EIP-8560 proposes a cap of one validator index",
+    "source": "ethereum/EIPs at 50771581 (16 Dec)",
+    "checked": "2026-12-16",
+    "state": "new",
+    "note": "The informational draft proposes a default-on soft fork from Gloas, the consensus half of Glamsterdam. Agreement on the proposed cap is pending.",
+    "url": "https://github.com/ethereum/EIPs/commit/50771581cadde81b95d89440f5a08b980e441f5e"
+  },
+  {
+    "id": "log-107",
+    "order": 107,
+    "what": "EIP-8561 proposes raising the maximum effective balance",
+    "source": "ethereum/EIPs at 7dcb5d6f (published 16 Dec, proposal dated 15 Dec)",
+    "checked": "2026-12-16",
+    "state": "new",
+    "note": "The draft lets compounding validators opt in to up to 8,192 ETH and keeps 2,048 ETH as the default. No fork is assigned.",
+    "url": "https://github.com/ethereum/EIPs/commit/7dcb5d6f9035d9b0316f1c62680096a52b712fac"
+  },
+  {
+    "id": "log-108",
+    "order": 108,
+    "what": "EIP-8559 publishes a draft signing-record interchange",
+    "source": "ethereum/EIPs at a38a2ca2, pull request 12926 (16 Dec)",
+    "checked": "2026-12-16",
+    "state": "new",
+    "note": "The published draft adds used-leaf ranges to signing protection records so a new validator or builder client can avoid reusing a leaf.",
+    "url": "https://github.com/ethereum/EIPs/commit/a38a2ca2e7cd25b32281c1c55eeccc290a2e77f8"
+  },
+  {
+    "id": "log-109",
+    "order": 109,
+    "what": "EIP-8538 proposes SLH-DSA precompiles",
+    "source": "ethereum/EIPs at c18f16f1 (published 16 Dec, proposal dated 5 Dec)",
+    "checked": "2026-12-16",
+    "state": "new",
+    "note": "The published draft proposes verifiers for three FIPS 205 SHA-2 small-signature parameter sets. It has no Hegotá inclusion stage.",
+    "url": "https://github.com/ethereum/EIPs/commit/c18f16f1f52ca697996b6070242aa6bcff89af4a"
+  },
+  {
+    "id": "log-110",
+    "order": 110,
+    "what": "Execution specs add Frame transaction benchmarks",
+    "source": "ethereum/execution-specs at ed1bfe8a, pull request 4056 (16 Dec)",
+    "checked": "2026-12-16",
+    "state": "new",
+    "note": "The merged benchmarks cover Frame instructions and representative transaction blocks. The published EIP and its gas prices did not change.",
+    "url": "https://github.com/ethereum/execution-specs/commit/ed1bfe8aacb3aa4bf4afc173d6e44f2f52ec3a8d"
+  },
+  {
+    "id": "log-111",
+    "order": 111,
+    "what": "Celo publishes its post-quantum livestream outcome",
+    "source": "Celo public recap and broadcast recording (14 Dec)",
+    "checked": "2026-12-16",
+    "state": "confirmed",
+    "note": "Celo Core Co. outlined a target for Celo of the end of the first half of 2027. The organizers made the recording available and say a detailed roadmap will follow.",
+    "url": "https://x.com/Celo/status/2132607830213714405"
   }
 ]
