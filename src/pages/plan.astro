@@ -3,7 +3,7 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionBar from '../components/SectionBar.astro';
 import HomeProgress from '../components/pqai/HomeProgress.astro';
-import PqPathProposed2 from '../components/pqai/PqPathProposed2.astro';
+import PqPath from '../components/pqai/PqPath.astro';
 import Positions from '../components/pqai/Positions.astro';
 import DevnetTable from '../components/pqai/DevnetTable.astro';
 
@@ -31,14 +31,14 @@ const sections = [
   <!-- The sections, as a bar under the header's rule; it stays under the nav from there on. -->
   <SectionBar sections={sections} />
 
-  <!-- THE PATH: the Strawmap's post-quantum line by fork and layer, to the north star; #path4-<id> deep links -->
+  <!-- THE PATH: the Strawmap's post-quantum line by fork and layer, to the north star; #path-<id> deep links -->
   <section class="sec" id="path" aria-labelledby="h-path">
     <div class="wrap">
       <div class="sp-head fade-in">
         <h2 id="h-path" class="font-serif text-h2 text-balance mb-6">The path to a post-quantum L1</h2>
         <p class="font-body text-body measure">The EF Protocol draft roadmap traces post-quantum work layer by layer, from today's devnets to an Ethereum secured by hash-based cryptography. Select a box to see what feeds it and what it leads to.</p>
       </div>
-      <div data-lit><PqPathProposed2 /></div>
+      <div data-lit><PqPath /></div>
       <div class="sp-group grid gap-6 mt-16" id="devnets">
         <h3 class="font-serif text-h3 fade-in">Devnets</h3>
         <DevnetTable />

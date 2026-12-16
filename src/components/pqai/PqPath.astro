@@ -1,9 +1,7 @@
 ---
-// The proposed drawing of "The path to a post-quantum L1", a review draft and the one /plan/ shows
-// first. Its content is src/data/pq-path-proposed-2.ts. It is the previous proposal
-// (src/data/pq-path-proposed.ts, no longer drawn) with these differences:
+// The drawing of "The path to a post-quantum L1" on /plan/. Its content is src/data/pq-path.ts.
 // - The time axis is the same on both consensus paths. The grid has the same tracks on either path
-//   (P3_TRACKS), one to each period (P3_SLOTS), and a path leaves empty the tracks it does not use.
+//   (PATH_TRACKS), one to each period (PATH_SLOTS), and a path leaves empty the tracks it does not use.
 //   Switching the path moves the forks along the axis, not the axis: the leanVM marker and bar stay
 //   where they are.
 // - A column may span several tracks: PQ Gasper's wait on leanVM runs from April to the end of July.
@@ -13,21 +11,20 @@
 // - A head is one to each period: the date, a dash, then the fork that starts there on the path shown,
 //   and under them what it carries. A period with no fork has its date alone. A column
 //   that spans periods has one head across them, dated from the first to the last.
-// Its ids are path4-<id> and pathPanel4; /plan/#path4-<id>
-// selects a box on load.
-import { P3_COLUMNS as P2_COLUMNS, P2_ROWS as PATH_ROWS, P3_NODES as P2_NODES, P2_KINDS, P2_SCENARIOS, PATH_SCENARIO_INTRO, P2_SCENARIO_STATUS, PATH_READY, P2_MARKER, P2_MARKER_AFTER, P3_SLOTS, P3_TRACKS } from '../../data/pq-path-proposed-2';
+// Its ids are path-<id> and pathPanel; /plan/#path-<id> selects a box on load.
+import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS, PATH_READY, PATH_MARKER, PATH_MARKER_AFTER, PATH_SLOTS, PATH_TRACKS, PATH_NOTE } from '../../data/pq-path';
 
-const pre = 'path4', panelId = 'pathPanel4';
+const pre = 'path', panelId = 'pathPanel';
 
-const byId = Object.fromEntries(P2_NODES.map((n) => [n.id, n]));
-const col = Object.fromEntries(P2_COLUMNS.map((c) => [c.id, c]));
+const byId = Object.fromEntries(PATH_NODES.map((n) => [n.id, n]));
+const col = Object.fromEntries(PATH_COLUMNS.map((c) => [c.id, c]));
 const row = Object.fromEntries(PATH_ROWS.map((r) => [r.id, r]));
-const order = (id: string) => P2_COLUMNS.findIndex((c) => c.id === id);
-const last = P2_COLUMNS[P2_COLUMNS.length - 1].id;
+const order = (id: string) => PATH_COLUMNS.findIndex((c) => c.id === id);
+const last = PATH_COLUMNS[PATH_COLUMNS.length - 1].id;
 // A path's column template: an empty first column, then the axis's tracks, all one width. The lines
 // either side of a column are named for it (c-<id>, e-<id>); a column in several tracks spans them.
 const tpl = (sc: 'gasper' | 'orbit') => {
-  const t = P3_TRACKS[sc];
+  const t = PATH_TRACKS[sc];
   const line = (i: number) => {
     const names = t[i - 1] === t[i] ? [] : [t[i - 1] && `e-${t[i - 1]}`, t[i] && `c-${t[i]}`].filter(Boolean);
     return names.length ? `[${names.join(' ')}] ` : '';
@@ -35,31 +32,31 @@ const tpl = (sc: 'gasper' | 'orbit') => {
   return ('0 ' + t.map((_, i) => `${line(i)}minmax(0, 1fr)`).join(' ') + ` ${line(t.length)}`).trim();
 };
 // The axis's periods, each with its grid column (the first grid column is the empty one).
-const slots = P3_SLOTS.map((s, i) => ({ ...s, start: 2 + i }));
+const slots = PATH_SLOTS.map((s, i) => ({ ...s, start: 2 + i }));
 // The grid's rows: the column heads take the first, then each row one.
 const ri = (id: string) => PATH_ROWS.findIndex((r) => r.id === id) + 2;
 const feeds = (id: string) => [...byId[id].from, ...(byId[id].after ?? [])];
-const to = (id: string) => P2_NODES.filter((n) => feeds(n.id).includes(id)).map((n) => n.id);
-const whenOf = (c: (typeof P2_COLUMNS)[number], only?: string) => c.when ?? (only ? c.whenBy?.[only as 'gasper' | 'orbit'] : undefined);
-const label = (id: string) => byId[id].badge ?? P2_KINDS[byId[id].kind].label;
+const to = (id: string) => PATH_NODES.filter((n) => feeds(n.id).includes(id)).map((n) => n.id);
+const whenOf = (c: (typeof PATH_COLUMNS)[number], only?: string) => c.when ?? (only ? c.whenBy?.[only as 'gasper' | 'orbit'] : undefined);
+const label = (id: string) => byId[id].badge ?? PATH_KINDS[byId[id].kind].label;
 const kicker = (id: string) => {
   const n = byId[id], c = col[n.col];
   return [n.when ?? [c.fork, whenOf(c, n.only)].filter(Boolean).join(' · '), row[n.row].label].join(' · ');
 };
 // The lines drawn: what feeds a box, but not what a container holds, which is shown by being in it.
-const graph = Object.fromEntries(P2_NODES.map((n) => [n.id, n.from.filter((f) => !n.holds?.includes(f))]));
-const links = Object.fromEntries(P2_NODES.map((n) => [n.id, feeds(n.id)]));
+const graph = Object.fromEntries(PATH_NODES.map((n) => [n.id, n.from.filter((f) => !n.holds?.includes(f))]));
+const links = Object.fromEntries(PATH_NODES.map((n) => [n.id, feeds(n.id)]));
 // The lines that pass the north star, from a box before its column to one after it: drawn dashed.
 const star = order('i');
-const past = P2_NODES.flatMap((n) => (order(n.col) > star ? n.from.filter((f) => order(byId[f].col) < star).map((f) => `${f}>${n.id}`) : []));
+const past = PATH_NODES.flatMap((n) => (order(n.col) > star ? n.from.filter((f) => order(byId[f].col) < star).map((f) => `${f}>${n.id}`) : []));
 // The boxes grouped into cells: one cell to each place in the grid, its boxes stacked.
 const cells: { key: string; place: string; style: string; ids: string[] }[] = [];
-for (const n of P2_NODES) {
+for (const n of PATH_NODES) {
   const place = `${n.row}-${n.col}`, key = `${place}-${n.until ?? ''}`;
   let cell = cells.find((c) => c.key === key);
   if (!cell) {
     // The leanVM bar ends at the marker, wherever its path's columns are.
-    const c2 = n.kind === 'bar' && n.only ? `c-${P2_MARKER.before[n.only]}` : n.until === last ? '-1' : `e-${n.until ?? n.col}`;
+    const c2 = n.kind === 'bar' && n.only ? `c-${PATH_MARKER.before[n.only]}` : n.until === last ? '-1' : `e-${n.until ?? n.col}`;
     const r1 = ri(n.row), r2 = r1 + 1;
     cell = { key, place, style: `grid-column: c-${n.col} / ${c2}; grid-row: ${r1} / ${r2};`, ids: [] };
     cells.push(cell);
@@ -70,19 +67,19 @@ for (const n of P2_NODES) {
 const placedBy = (id: string): { only?: string; text: string }[] => {
   const n = byId[id], c = col[n.col];
   if (n.when) return [{ text: n.when }];
-  if (!n.only && c.whenBy) return P2_SCENARIOS.map((sc) => ({ only: sc.id, text: `${c.fork} · ${c.whenBy![sc.id]}` }));
+  if (!n.only && c.whenBy) return PATH_SCENARIOS.map((sc) => ({ only: sc.id, text: `${c.fork} · ${c.whenBy![sc.id]}` }));
   return [{ text: [c.fork, whenOf(c, n.only)].filter(Boolean).join(' · ') }];
 };
 /** The paths on which a box leads nowhere, because every box it leads to belongs to another path. */
-const deadEnds = (down: string[]) => (down.length ? P2_SCENARIOS.filter((sc) => down.every((d) => byId[d].only && byId[d].only !== sc.id)).map((sc) => sc.id) : []);
+const deadEnds = (down: string[]) => (down.length ? PATH_SCENARIOS.filter((sc) => down.every((d) => byId[d].only && byId[d].only !== sc.id)).map((sc) => sc.id) : []);
 // The columns that hold a north star on a path, and the heads: one to each period, with
 // the column that starts there on that path; one element for both paths where they agree.
 const scs = ['gasper', 'orbit'] as const;
-const starCols = (sc: string) => [...new Set(P2_NODES.filter((n) => n.kind === 'north-star' && (!n.only || n.only === sc)).map((n) => n.col))];
+const starCols = (sc: string) => [...new Set(PATH_NODES.filter((n) => n.kind === 'north-star' && (!n.only || n.only === sc)).map((n) => n.col))];
 // A period's head on a path: the column that starts there and how many periods it spans; nothing where
 // a column that started earlier runs on (`cont`). A span's date runs from its first period to its last.
 const headAt = (sc: (typeof scs)[number], k: number) => {
-  const t = P3_TRACKS[sc], id = t[k];
+  const t = PATH_TRACKS[sc], id = t[k];
   if (id && t[k - 1] === id) return { cont: true, id: null, span: 1 };
   let span = 1;
   while (id && t[k + span] === id) span++;
@@ -101,7 +98,7 @@ const heads = slots.flatMap((s, k) => {
   });
 });
 // The containers: each from the row of its milestone to the last row of what it holds.
-const groups = P2_NODES.filter((n) => n.holds).map((n) => ({ only: n.only, ends: [...n.holds!].sort((a, b) => ri(byId[b].row) - ri(byId[a].row))[0], style: `grid-column: c-${n.col} / e-${n.col}; grid-row: ${ri(n.row)} / ${Math.max(...n.holds!.map((h) => ri(byId[h].row))) + 1};` }));
+const groups = PATH_NODES.filter((n) => n.holds).map((n) => ({ only: n.only, ends: [...n.holds!].sort((a, b) => ri(byId[b].row) - ri(byId[a].row))[0], style: `grid-column: c-${n.col} / e-${n.col}; grid-row: ${ri(n.row)} / ${Math.max(...n.holds!.map((h) => ri(byId[h].row))) + 1};` }));
 // A cell's part in a container: the one its milestone heads, and the one it ends in, by path.
 const place = (id: string) => `${byId[id].row}-${byId[id].col}`;
 const inGroup = (ids: string[]) => [
@@ -111,12 +108,12 @@ const inGroup = (ids: string[]) => [
 const h4 = 'pq-label mb-2';
 ---
 
-<div class="pq-path3" data-pre={pre} data-path={JSON.stringify(graph)} data-links={JSON.stringify(links)} data-past={JSON.stringify(past)} data-consensus={P2_SCENARIOS[0].id} style={`--tpl-gasper: ${tpl('gasper')}; --tpl-orbit: ${tpl('orbit')};`}>
+<div class="pq-path" data-pre={pre} data-path={JSON.stringify(graph)} data-links={JSON.stringify(links)} data-past={JSON.stringify(past)} data-consensus={PATH_SCENARIOS[0].id} style={`--tpl-gasper: ${tpl('gasper')}; --tpl-orbit: ${tpl('orbit')};`}>
   <div class="pp-switch">
     <h3 class="font-serif text-h3" id={`${pre}-switch`}>{PATH_SCENARIO_INTRO}</h3>
-    <p class="pp-switch-note font-body text-small text-text-secondary">{P2_SCENARIO_STATUS}</p>
+    <p class="pp-switch-note font-body text-small text-text-secondary">{PATH_SCENARIO_STATUS}</p>
     <div class="pp-switch-btns" role="group" aria-labelledby={`${pre}-switch`}>
-      {P2_SCENARIOS.map((sc, i) => (
+      {PATH_SCENARIOS.map((sc, i) => (
         <button type="button" class="pp-tab pq-focus" data-consensus-pick={sc.id} aria-pressed={i === 0 ? 'true' : 'false'}>
           <span class="pp-tab-name">{sc.label}</span>
           <span class="pp-tab-note">{sc.note}</span>
@@ -141,10 +138,10 @@ const h4 = 'pq-label mb-2';
         <p class="pp-row" style={`grid-row: ${ri(r.id)};`}>{r.label}</p>
       </>
     ))}
-    {P2_SCENARIOS.map((sc) => (
+    {PATH_SCENARIOS.map((sc) => (
       <>
-        <div class="pp-mark" data-only={sc.id} style={`grid-column: c-${P2_MARKER.before[sc.id]}; grid-row: 2 / ${ri('off') + 1};`}><span class="pp-mark-chip">{P2_MARKER.label}</span></div>
-        <p class="pp-after" data-only={sc.id} style={`grid-column: c-${P2_MARKER.before[sc.id]} / -1; grid-row: ${ri('off')};`}><span class="pq-label">{P2_MARKER_AFTER}</span><span>{P2_MARKER.after[sc.id]}</span></p>
+        <div class="pp-mark" data-only={sc.id} style={`grid-column: c-${PATH_MARKER.before[sc.id]}; grid-row: 2 / ${ri('off') + 1};`}><span class="pp-mark-chip">{PATH_MARKER.label}</span></div>
+        <p class="pp-after" data-only={sc.id} style={`grid-column: c-${PATH_MARKER.before[sc.id]} / -1; grid-row: ${ri('off')};`}><span class="pq-label">{PATH_MARKER_AFTER}</span><span>{PATH_MARKER.after[sc.id]}</span></p>
       </>
     ))}
     {cells.map((cell) => (
@@ -153,7 +150,7 @@ const h4 = 'pq-label mb-2';
           const n = byId[id];
           return (
             <li data-only={n.only}>
-              <button type="button" class:list={['pp-box pq-focus', `k-${n.kind}`, n.feature && 'is-feature', n.holds && 'is-holder']} id={`${pre}-${n.id}`} data-node={n.id} aria-expanded="false" aria-controls={panelId} aria-label={`${n.long ?? n.title}: ${label(n.id)}, ${kicker(n.id)}${n.ready ? `, ${PATH_READY} ${n.ready.replace('/', ' of ')}` : ''}`}>
+              <button type="button" class:list={['pp-box pq-focus', `k-${n.kind}`, n.holds && 'is-holder']} id={`${pre}-${n.id}`} data-node={n.id} aria-expanded="false" aria-controls={panelId} aria-label={`${n.long ?? n.title}: ${label(n.id)}, ${kicker(n.id)}${n.ready ? `, ${PATH_READY} ${n.ready.replace('/', ' of ')}` : ''}`}>
                 {n.kind === 'bar' ? (
                   <>
                     <span class="pp-steps">{n.steps?.map((s) => <span class="pp-step"><span class="pp-step-l">{s.label}</span><span>{s.text}</span></span>)}</span>
@@ -175,13 +172,13 @@ const h4 = 'pq-label mb-2';
   </div>
 
   <div class="pp-notes">
-    <p class="font-body text-small text-text-secondary measure">Review draft of 15 December 2026, from the team's annotations of the current drawing. Not yet checked against published sources.</p>
+    <p class="font-body text-small text-text-secondary measure">{PATH_NOTE}</p>
   </div>
 
   <aside id={panelId} class="pp-sheet" aria-label="Step details">
     <p class="pp-sheet-top"><button type="button" class="pp-sheet-x font-mono text-mono-label font-medium uppercase" data-path-close>Close</button></p>
     <div aria-live="polite">
-    {P2_NODES.map((n) => {
+    {PATH_NODES.map((n) => {
       const down = to(n.id), up = feeds(n.id);
       return (
         <div class="pp-panel" data-panel={n.id} hidden>
@@ -228,7 +225,7 @@ const h4 = 'pq-label mb-2';
      is quieter, with no outline. Below 768px the tabs keep their shape, side by side across the full
      width, with their names alone.
      What belongs to the other path is hidden. */
-  .pq-path3[data-consensus='gasper'] [data-only='orbit'], .pq-path3[data-consensus='orbit'] [data-only='gasper'] { display: none !important; }
+  .pq-path[data-consensus='gasper'] [data-only='orbit'], .pq-path[data-consensus='orbit'] [data-only='gasper'] { display: none !important; }
   .pp-switch { display: grid; gap: 12px; margin: 0 0 28px; }
   .pp-switch h3, .pp-switch-note { margin: 0; }
   .pp-switch-note { max-width: 62ch; }
@@ -236,7 +233,7 @@ const h4 = 'pq-label mb-2';
   .pp-tab { display: grid; gap: 6px; align-content: start; text-align: left; padding: 16px 20px 20px; border: 1px solid transparent; border-bottom-color: var(--text); background: none; color: var(--text-secondary); cursor: pointer; transition: color 150ms ease-out, background-color 150ms ease-out; }
   .pp-tab[aria-pressed='true'] { border-color: var(--text); border-bottom-color: transparent; color: var(--text); cursor: default; }
   .pp-tab-name { font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-body); line-height: 1.25; font-weight: 600; color: var(--text); }
-  /* What the path means: the legend's size, a step under the small text. */
+  /* What the path means: a step under the small text. */
   .pp-tab-note { font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; line-height: 1.45; }
   @media (hover: hover) and (pointer: fine) { .pp-tab[aria-pressed='false']:hover { background: color-mix(in srgb, var(--text) 6%, var(--bg)); color: var(--text); } }
   @media (prefers-reduced-motion: reduce) { .pp-tab { transition: none; } }
@@ -270,8 +267,8 @@ const h4 = 'pq-label mb-2';
   :is(.pp-graph, .pp-heads) { position: relative; display: grid; grid-template-columns: var(--tpl); column-gap: 56px; margin-left: -56px; min-width: 1536px; }
   /* The same tracks, all one width, on either path; each path names the lines of the tracks it uses
      (--tpl-gasper, --tpl-orbit, set on the root). */
-  .pq-path3[data-consensus='gasper'] { --tpl: var(--tpl-gasper); }
-  .pq-path3[data-consensus='orbit'] { --tpl: var(--tpl-orbit); }
+  .pq-path[data-consensus='gasper'] { --tpl: var(--tpl-gasper); }
+  .pq-path[data-consensus='orbit'] { --tpl: var(--tpl-orbit); }
   .pp-edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
   /* The lines: a touch brighter than --line, so they hold against the dots behind; lit, --text. */
   .pp-edges :global(path) { fill: none; stroke: color-mix(in srgb, var(--text) 26%, var(--bg)); stroke-width: 1; transition: stroke 0.2s, stroke-width 0.2s; }
@@ -319,16 +316,15 @@ const h4 = 'pq-label mb-2';
   .pp-box:active { transform: scale(0.97); }
   @media (prefers-reduced-motion: reduce) { .pp-box { transition: none; } .pp-box:is(:hover, :active) { transform: none; } }
   .pp-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; align-items: baseline; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; color: var(--text-secondary); }
-  .pp-meta-under { margin-top: -4px; }
   .pp-meta em { font-style: normal; font-weight: 500; color: var(--text-secondary); white-space: nowrap; }
   .pp-title { font-family: 'Figtree', system-ui, sans-serif; font-size: var(--fs-small); line-height: 1.25; font-weight: 600; }
   .pp-sub { font-family: 'Figtree', system-ui, sans-serif; font-size: 13px; line-height: 1.3; color: var(--text-secondary); margin-top: -4px; }
 
-  /* The kinds, by how settled they are (and the legend's swatches). On devnets today: a full outline
+  /* The kinds, by how settled they are. On devnets today: a full outline
      in the accent, the one place it is used: what is live. Scoped: a full outline. Opt-in: a full
      outline in dashes 6px long and 6px apart (drawn as a background over a clear border, so the
      gaps can be set). All three have a bold title. A cutover, still in research: a faint outline and a regular title, so the steps furthest
-     off are the quietest. Offchain work: a grey fill, no outline. */
+     off are the quietest. */
   .k-devnet { border-color: var(--accent); }
   .k-opt-in { --edge: var(--text-secondary); --dash: 6px; --gap: 6px; border-color: transparent; }
   /* A step not tied to one fork: the opt-in's dashes, longer and as faint as a cutover's outline. */
@@ -337,10 +333,10 @@ const h4 = 'pq-label mb-2';
   .pp-graph.focus .pp-box:is(.k-opt-in, .k-open):not(.near, .picked) { --edge: var(--line); border-color: transparent; }
   .pp-box:is(.k-opt-in, .k-open).picked::after { content: none; }
   .k-cutover { border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
-  .k-research, .k-ongoing { --box: color-mix(in srgb, var(--text) 5%, var(--bg)); border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
-  /* Offchain work and the ongoing track: the grey fill alone, no outline. */
-  .pp-box:is(.k-research, .k-ongoing), .pp-graph.focus .pp-box:is(.k-research, .k-ongoing):not(.near, .picked) { border-color: transparent; }
-  :is(.k-cutover, .k-open, .k-research, .k-ongoing) .pp-title { font-weight: 400; }
+  .k-ongoing { --box: color-mix(in srgb, var(--text) 5%, var(--bg)); border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
+  /* The ongoing track: the grey fill alone, no outline. */
+  .pp-box.k-ongoing, .pp-graph.focus .pp-box.k-ongoing:not(.near, .picked) { border-color: transparent; }
+  :is(.k-cutover, .k-open, .k-ongoing) .pp-title { font-weight: 400; }
   /* The north star and the callout before it: the large things in the drawing, in the heading face,
      with the feature colors and an accent outline that stays visible on the bands. */
   .pp-box:is(.k-north-star, .k-milestone) { --box: var(--feature-wash); border-color: var(--feature-accent); color: var(--feature-text); padding: 18px 16px; }
@@ -350,29 +346,16 @@ const h4 = 'pq-label mb-2';
   /* On PQ Orbit the north star sits at the top of its cell, in the consensus row, level with that row's
      other boxes, clear of data, which comes after it on that path. On PQ Gasper it is centred across
      the layers it spans. */
-  .pq-path3[data-consensus='orbit'] .pp-cell:has(.k-north-star) { justify-content: flex-start; }
+  .pq-path[data-consensus='orbit'] .pp-cell:has(.k-north-star) { justify-content: flex-start; }
   .pp-box.k-ongoing { grid-template-columns: auto 1fr; column-gap: 16px; align-items: baseline; }
   .pp-box.k-ongoing .pp-meta { grid-column: 1; grid-row: 1 / 3; }
   .pp-box.k-ongoing .pp-sub { margin-top: 0; }
 
-  .pp-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 28px; padding: 0; font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; color: var(--text-secondary); }
-  .pp-legend li { display: flex; align-items: center; gap: 8px; }
-  /* Below 768px. The legend is one line, panned sideways, its right end fading out. The drawing
-     is narrower. */
+  /* Below 768px the drawing is narrower. */
   @media (max-width: 767px) {
-    .pp-legend { flex-wrap: nowrap; gap: 20px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
-    .pp-legend::-webkit-scrollbar { display: none; }
-    .pp-legend li { flex: none; white-space: nowrap; }
-    .pp-legend li:last-child { padding-right: 40px; }
     :is(.pp-graph, .pp-heads) { min-width: 1356px; }
     .pp-room { min-width: calc(1300px + var(--room, 0px)); }
   }
-  .pp-swatch { width: 18px; height: 12px; border: 1px solid var(--text); background: var(--bg); }
-  .pp-swatch.k-devnet { border-color: var(--accent); }
-  .pp-swatch.k-opt-in { --dash: 3px; --gap: 2px; position: relative; border-color: transparent; }
-  .pp-swatch.k-open { --dash: 7px; --gap: 3px; position: relative; border-color: transparent; }
-  .pp-swatch.k-cutover { border-color: color-mix(in srgb, var(--text) 38%, var(--bg)); }
-  .pp-swatch.k-bar { background: color-mix(in srgb, var(--accent) 38%, var(--bg)); border-color: transparent; }
 
   /* While a box is selected: boxes not joined to it dim (a --line outline, --text-secondary text, at
      least 4.5:1 on --bg). The selected box is filled; the boxes joined to it directly are shaded. */
@@ -427,9 +410,6 @@ const h4 = 'pq-label mb-2';
      line is one line, cut short if it runs past the box. */
   .pp-meta, .pp-step-l { font-size: 10px; letter-spacing: 0.08em; }
   .pp-box:not(.k-ongoing) .pp-sub { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* A box in the feature colors, as the north star is, so the two read together. */
-  .pp-box.is-feature:not(.picked) { --box: var(--feature-wash); border-color: var(--feature-accent); color: var(--feature-text); }
-  .pp-box.is-feature:not(.picked) :is(.pp-meta, .pp-meta span, .pp-meta em, .pp-sub) { color: var(--feature-text-secondary); }
   /* The heads: the date in the secondary color, a short rule as a dash, then the fork. A
      period with no fork on the path shown has its date alone, over the same rule. */
   .pp-dash { flex: none; width: 14px; height: 1px; margin-inline: 8px; background: color-mix(in srgb, var(--text) 38%, var(--bg)); }
@@ -445,7 +425,7 @@ const h4 = 'pq-label mb-2';
      the lines and the boxes draw over it. */
   .pp-group { margin: 64px -20px 24px; border: 1px solid var(--feature-accent); background: color-mix(in srgb, var(--feature-wash) 70%, transparent); pointer-events: none; }
   .pp-graph .pp-cell.heads-group { padding-top: 77px; }
-  .pq-path3[data-consensus='gasper'] .pp-graph .pp-cell.ends-gasper, .pq-path3[data-consensus='orbit'] .pp-graph .pp-cell.ends-orbit { padding-bottom: 44px; }
+  .pq-path[data-consensus='gasper'] .pp-graph .pp-cell.ends-gasper, .pq-path[data-consensus='orbit'] .pp-graph .pp-cell.ends-orbit { padding-bottom: 44px; }
   /* The milestone itself: the frame's head, its name in the heading face, with no outline, fill or
      side padding of its own, so its text starts at the left edge of the boxes under it. Selected, its
      fill reaches 8px past its text on every side. */
@@ -482,7 +462,7 @@ const h4 = 'pq-label mb-2';
 
 
 <script>
-  document.querySelectorAll<HTMLElement>('.pq-path3').forEach((root) => {
+  document.querySelectorAll<HTMLElement>('.pq-path').forEach((root) => {
     const pre = root.dataset.pre!;
     const graph: Record<string, string[]> = JSON.parse(root.dataset.path || '{}');
     const past = new Set<string>(JSON.parse(root.dataset.past || '[]'));
