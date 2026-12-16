@@ -10,7 +10,14 @@
     "actions": [
       "For most individual holders, no migration action is needed today. The migration paths are still being built, and the aim is to make them easy, inexpensive and widely supported. Custodians and operators: see “I hold keys for others” below.",
       "Be careful with anything sold as making your account quantum-safe now, including free or discounted migration services. Ethereum Improvement Proposal (EIP) 7702 delegation alone does not do it. Specialist setups available today can lock you out of your account and are not recommended for most users.",
-      "Expect to keep your address. The route planned through Frame transactions upgrades your existing account in place. Follow your wallet provider's announcements for support. ERC-4337 smart accounts could come before Hegotá, but each is a new address you would have to move funds to."
+      {
+        "lead": "Expect to keep your address.",
+        "points": [
+          "The route planned through Frame transactions upgrades your existing account in place.",
+          "Follow your wallet provider's announcements for support.",
+          "ERC-4337 smart accounts could come before Hegotá, but each is a new address you would have to move funds to."
+        ]
+      }
     ],
     "learn": [
       {
