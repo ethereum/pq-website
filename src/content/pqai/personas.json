@@ -54,7 +54,7 @@
       "Check whether your contracts take the signer from ecRecover when the signed message does not include the account."
     ],
     "check": {
-      "title": "Look up your contracts",
+      "title": "Check contract exposure",
       "text": "Check an address against the pq-chain-analysis findings on EIP-8151. Note: these are best effort. A contract with no finding isn’t cleared.",
       "link": {
         "label": "Check your contracts",
