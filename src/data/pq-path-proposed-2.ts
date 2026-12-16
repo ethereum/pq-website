@@ -1,5 +1,5 @@
 // The proposed drawing of "The path to a post-quantum L1" on /plan/, the one shown first. It is the
-// previous proposal (src/data/pq-path-proposed.ts, /plan/?v=2) with these differences:
+// previous proposal (src/data/pq-path-proposed.ts, no longer drawn) with these differences:
 // - The time axis is the same on both consensus paths. A period keeps its place when the path is
 //   switched, so what moves is the forks: Izar sits under April on PQ Orbit and under August on PQ
 //   Gasper, and a period a path does not use stays empty.

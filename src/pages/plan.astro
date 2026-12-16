@@ -3,7 +3,6 @@ import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionBar from '../components/SectionBar.astro';
 import HomeProgress from '../components/pqai/HomeProgress.astro';
-import PqPathProposed from '../components/pqai/PqPathProposed.astro';
 import PqPathProposed2 from '../components/pqai/PqPathProposed2.astro';
 import Positions from '../components/pqai/Positions.astro';
 import DevnetTable from '../components/pqai/DevnetTable.astro';
@@ -39,15 +38,7 @@ const sections = [
         <h2 id="h-path" class="font-serif text-h2 text-balance mb-6">The path to a post-quantum L1</h2>
         <p class="font-body text-body measure">The EF Protocol draft roadmap traces post-quantum work layer by layer, from today's devnets to an Ethereum secured by hash-based cryptography. Select a box to see what feeds it and what it leads to.</p>
       </div>
-      <!-- Two versions of the drawing, one shown at a time: the proposed one, and the previous
-           proposal (/plan/?v=2). The switch between them is fixed at the foot of the screen, on this
-           page only. The version is set on <html> before the drawings are parsed, so the right one
-           shows from the first paint. -->
-      <script is:inline>
-        if (new URLSearchParams(location.search).get('v') === '2' || location.hash.startsWith('#path2-')) document.documentElement.dataset.planV = '2';
-      </script>
-      <div data-lit data-plan-v="2"><PqPathProposed /></div>
-      <div data-lit data-plan-v="4"><PqPathProposed2 /></div>
+      <div data-lit><PqPathProposed2 /></div>
       <div class="sp-group grid gap-6 mt-16" id="devnets">
         <h3 class="font-serif text-h3 fade-in">Devnets</h3>
         <DevnetTable />
@@ -79,31 +70,7 @@ const sections = [
       </div>
     </div>
   </section>
-  <div class="plan-v" role="group" aria-label="Diagram version">
-    <button type="button" class="pq-focus" data-plan-pick="2" aria-pressed="false">Previous</button>
-    <button type="button" class="pq-focus" data-plan-pick="4" aria-pressed="true">Proposed</button>
-  </div>
 </MissionLayout>
-
-<script>
-  // The switch between the two versions of the path drawing. The proposed one shows unless the
-  // address asks for the previous one (/plan/?v=2), so a link opens on it. A selected box's
-  // #path<n>-<id> belongs to one version and is dropped on switching.
-  const picks = [...document.querySelectorAll<HTMLElement>('[data-plan-pick]')];
-  const show = (v: string) => {
-    if (v === '2') document.documentElement.dataset.planV = '2'; else delete document.documentElement.dataset.planV;
-    picks.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.planPick === v)));
-  };
-  show(document.documentElement.dataset.planV === '2' ? '2' : '4');
-  picks.forEach((b) => b.addEventListener('click', () => {
-    const v = b.dataset.planPick!;
-    show(v);
-    const url = new URL(location.href);
-    if (v === '2') url.searchParams.set('v', '2'); else url.searchParams.delete('v');
-    url.hash = '';
-    history.replaceState(null, '', url);
-  }));
-</script>
 
 <script>
   // The brighter dots behind the path drawing: from the first row of boxes, under the column heads'
@@ -111,12 +78,10 @@ const sections = [
   // there. The legend and the column heads stay on the page's own faint dots, so they read clearly;
   // the bright dots fade in from the rule down. Measured again whenever the page's height changes.
   const path = document.getElementById('path');
-  // Of the versions of the drawing, the one shown.
-  const graphs = [...(path?.querySelectorAll<HTMLElement>('.pp-graph') ?? [])];
-  if (path && graphs.length) {
+  const graph = path?.querySelector<HTMLElement>('.pp-graph');
+  if (path && graph) {
     const ABOVE = 0, BELOW = 40;
     const set = () => {
-      const graph = graphs.find((g) => g.offsetParent) ?? graphs[0];
       const diagram = graph.querySelector<HTMLElement>('.pp-rowline')!;
       const s = path.getBoundingClientRect(), d = diagram.getBoundingClientRect(), g = graph.getBoundingClientRect();
       const top = d.top - s.top - ABOVE;
@@ -127,7 +92,7 @@ const sections = [
     set();
     const ro = new ResizeObserver(set);
     ro.observe(document.body);
-    graphs.forEach((g) => ro.observe(g));
+    ro.observe(graph);
   }
 </script>
 
@@ -155,16 +120,6 @@ const sections = [
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 72px, #000 calc(100% - 72px), transparent);
     mask-image: linear-gradient(to bottom, transparent, #000 72px, #000 calc(100% - 72px), transparent);
   }
-  /* The two versions of the path drawing: the previous proposal shows in place of the proposed one
-     while <html> has data-plan-v="2". */
-  #path [data-plan-v='2'], html[data-plan-v='2'] #path [data-plan-v='4'] { display: none; }
-  html[data-plan-v='2'] #path [data-plan-v='2'] { display: block; }
-  /* The switch between them: fixed at the foot of the screen, at the right, under the details panel. */
-  .plan-v { position: fixed; z-index: 70; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; border: 1px solid var(--text); background: var(--bg); }
-  .plan-v button { min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--text-secondary); cursor: pointer; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: var(--fs-mono-label); font-weight: 500; letter-spacing: var(--ls-mono-label); text-transform: uppercase; transition: color 150ms ease-out, background-color 150ms ease-out; }
-  .plan-v button[aria-pressed='true'] { background: var(--text); color: var(--bg); cursor: default; }
-  @media (hover: hover) and (pointer: fine) { .plan-v button[aria-pressed='false']:hover { color: var(--text); } }
-  @media (prefers-reduced-motion: reduce) { .plan-v button { transition: none; } }
   /* The closing buttons: side by side from 480px; below, each a full row. */
   .rm-cta { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
   .rm-cta .pq-btn { flex: 1 1 100%; justify-content: center; }

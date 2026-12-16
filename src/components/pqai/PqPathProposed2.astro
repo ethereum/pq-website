@@ -1,7 +1,7 @@
 ---
 // The proposed drawing of "The path to a post-quantum L1", a review draft and the one /plan/ shows
 // first. Its content is src/data/pq-path-proposed-2.ts. It is the previous proposal
-// (PqPathProposed.astro, /plan/?v=2) with these differences:
+// (src/data/pq-path-proposed.ts, no longer drawn) with these differences:
 // - The time axis is the same on both consensus paths. The grid has the same tracks on either path
 //   (P3_TRACKS), one to each period (P3_SLOTS), and a path leaves empty the tracks it does not use.
 //   Switching the path moves the forks along the axis, not the axis: the leanVM marker and bar stay
@@ -13,7 +13,7 @@
 // - A head is one to each period: the date, a dash, then the fork that starts there on the path shown,
 //   and under them what it carries. A period with no fork has its date alone. A column
 //   that spans periods has one head across them, dated from the first to the last.
-// Its ids are path4-<id> and pathPanel4, so the two drawings can share the page; /plan/#path4-<id>
+// Its ids are path4-<id> and pathPanel4; /plan/#path4-<id>
 // selects a box on load.
 import { P3_COLUMNS as P2_COLUMNS, P2_ROWS as PATH_ROWS, P3_NODES as P2_NODES, P2_KINDS, P2_SCENARIOS, PATH_SCENARIO_INTRO, P2_SCENARIO_STATUS, PATH_READY, P2_MARKER, P2_MARKER_AFTER, P3_SLOTS, P3_TRACKS } from '../../data/pq-path-proposed-2';
 

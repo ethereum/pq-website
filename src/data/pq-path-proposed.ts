@@ -1,6 +1,5 @@
-// The previous proposal for "The path to a post-quantum L1" on /plan/, shown in place of the proposed
-// drawing (src/data/pq-path-proposed-2.ts, which builds on this file) by the switch at the foot of
-// that page (/plan/?v=2). A review draft: its content comes from the team's annotations of the
+// The previous proposal for "The path to a post-quantum L1" on /plan/. It is no longer drawn: the proposed
+// drawing (src/data/pq-path-proposed-2.ts) builds on this file. A review draft: its content comes from the team's annotations of the
 // current drawing (src/data/pq-path.ts; 15 Dec 2026, rev 2) and the feedback on them, not yet from
 // published sources. Neither proposal is in llms.txt or the page's Markdown version, which stay on
 // the current drawing until one is agreed.
