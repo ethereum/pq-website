@@ -251,9 +251,19 @@ const h4 = 'pq-label mb-2';
      sideways. More of the drawing to a side: that edge fades out over 64px. */
   .pp-pan { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter); --fl: 0px; --fr: 0px; }
   .pp-pan::-webkit-scrollbar { display: none; }
-  /* No fade at the left: the row names are pinned there, and the fade would dim them. */
+  /* The row names are pinned at the left, and the fade there would dim them: so the mask has a second
+     part, a solid patch over each name (--keep, --keep-at, --keep-size, set by the script as the
+     drawing is panned), and the two add up. The names stay at full strength; all else fades. */
+  :is(.pp-pan, .pp-heads-pan).more-left { --fl: 64px; }
   :is(.pp-pan, .pp-heads-pan).more-right { --fr: 64px; }
-  :is(.pp-pan, .pp-heads-pan):is(.more-left, .more-right) { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
+  :is(.pp-pan, .pp-heads-pan):is(.more-left, .more-right) {
+    --fade: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
+    --none: linear-gradient(transparent, transparent);
+    -webkit-mask-image: var(--fade), var(--keep, var(--none)); mask-image: var(--fade), var(--keep, var(--none));
+    -webkit-mask-position: 0 0, var(--keep-at, 0 0); mask-position: 0 0, var(--keep-at, 0 0);
+    -webkit-mask-size: 100% 100%, var(--keep-size, 0 0); mask-size: 100% 100%, var(--keep-size, 0 0);
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
   .pp-pan.can-pan { cursor: grab; }
   .pp-pan.is-panning { cursor: grabbing; user-select: none; }
 
@@ -627,6 +637,23 @@ const h4 = 'pq-label mb-2';
         el.classList.toggle('more-left', pan.scrollLeft > 1);
         el.classList.toggle('more-right', pan.scrollLeft + pan.clientWidth < pan.scrollWidth - 1);
       }
+      keep();
+    }
+    // The row names under the left fade: a solid patch of the mask over each (its text, not the
+    // space above it), where it is now, so the fade passes them by.
+    const names = [...pan.querySelectorAll<HTMLElement>('.pp-row')];
+    function keep() {
+      if (pan.scrollLeft <= 1) { for (const k of ['--keep', '--keep-at', '--keep-size']) pan.style.removeProperty(k); return; }
+      const p = pan.getBoundingClientRect();
+      const at: string[] = [], size: string[] = [];
+      for (const n of names) {
+        const r = n.getBoundingClientRect(), pad = parseFloat(getComputedStyle(n).paddingTop) || 0;
+        at.push(`${(r.left - p.left).toFixed(1)}px ${(r.top - p.top + pad).toFixed(1)}px`);
+        size.push(`${r.width.toFixed(1)}px ${(r.height - pad).toFixed(1)}px`);
+      }
+      pan.style.setProperty('--keep', names.map(() => 'linear-gradient(#000, #000)').join(', '));
+      pan.style.setProperty('--keep-at', at.join(', '));
+      pan.style.setProperty('--keep-size', size.join(', '));
     }
     // The column heads pan with the drawing, and the drawing with them.
     const follow = (a: HTMLElement, b: HTMLElement) => { if (Math.abs(b.scrollLeft - a.scrollLeft) > 1) b.scrollLeft = a.scrollLeft; };
