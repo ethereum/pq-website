@@ -3,8 +3,8 @@
 // to each fork (today's devnets first; Izar's north star in a callout column, and J* shown only as
 // a placeholder on the PQ Orbit path) and a row to each layer, in the
 // Strawmap's order (consensus, data, execution), then a row for wallets and users, then offchain work, and
-// a track for formal verification under them. Shared by the page (src/components/pqai/PqPath.astro)
-// and its Markdown version (src/lib/page-md.ts), so the two never drift. Lines are throughlines,
+// a track for formal verification under them. The data of the page's Markdown version
+// (src/lib/page-md.ts) and of the devnet table; the page's drawing has its own (src/data/pq-path-proposed-2.ts). Lines are throughlines,
 // not hard dependencies. Fork dates in the Strawmap are draft estimates.
 
 export type PathColumnId = 'now' | 'h' | 'i' | 'j' | 'out';
