@@ -33,7 +33,8 @@ const HOLDERS: Record<string, Pick<P3Node, 'col' | 'row' | 'holds'>> = {
 };
 /** PQ Orbit's full north star, which the previous proposal does not have. */
 const FULL_ORBIT: P2Node = { id: 'pqai-full-orbit', only: 'orbit', col: 'j', row: 'cl', kind: 'north-star', title: 'Full PQAI ready', sub: 'L1 & L2, hash-based', when: 'After leanVM', text: 'Consensus, data and execution all secured by hash-based cryptography. On this path it comes after the L1 is PQAI ready, once leanVM is ready and full attestation, leanDA sampling and leanSPHINCS aggregation are in.', from: ['orbit-agg', 'leanda-orbit', 'sphincs-agg-orbit'] };
-const place = ({ down, ...n }: P2Node): P3Node => ({ ...n, ...HOLDERS[n.id] }) as P3Node;
+// No box is in the feature colors: inside a milestone's frame, every box is drawn as its kind.
+const place = ({ down, feature, ...n }: P2Node): P3Node => ({ ...n, ...HOLDERS[n.id] }) as P3Node;
 /** The boxes: the milestones first, so each heads the cell it shares with what it holds. */
 const all = [...P2_NODES, FULL_ORBIT];
 export const P3_NODES: P3Node[] = [...all.filter((n) => HOLDERS[n.id]), ...all.filter((n) => !HOLDERS[n.id])].map(place);
