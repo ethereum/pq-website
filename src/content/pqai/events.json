@@ -58,13 +58,18 @@
     "id": "event-6",
     "order": 5,
     "when": "15 Dec 2026",
-    "state": "Scheduled",
+    "state": "Held",
     "title": "PQAI community call: app and wallet impact",
     "short": "App and wallet call",
-    "text": "One-time call, 14:00 UTC, 90 minutes. Agenda: an overview of the PQAI migration EIPs and the general plan, EIP-8151 breaking changes, the ecosystem impact of frame transactions, and Q&A.",
+    "text": "The community call presented work on a shared post-quantum smart account and gathered feedback on the proposed changes to signature checks. The call made no fork-scope decisions.",
     "url": "https://github.com/ethereum/pm/issues/2343",
-    "ref": "eip8151",
-    "start": "2026-12-15T14:00:00Z"
+    "ref": "pqai-call1",
+    "start": "2026-12-15T14:00:00Z",
+    "forkcast": "https://forkcast.org/calls/pqai/001/",
+    "outcome": {
+      "label": "Recording and notes",
+      "url": "https://forkcast.org/calls/pqai/001/"
+    }
   },
   {
     "id": "event-4",
@@ -108,16 +113,33 @@
     "id": "event-pqcl10",
     "order": 9,
     "when": "15 Dec 2026",
-    "state": "Scheduled",
+    "state": "Held",
     "title": "PQ-CL breakout #10",
-    "text": "The consensus breakout meets at 14:00 UTC. It aims to settle the key registration contract design. The draft's author has also asked to discuss a proposed format for moving leanXMSS signing records between clients.",
+    "text": "The breakout agreed on a shared 80-byte field for validator registration or consolidation requests and targeted 16 December for orb-devnet-0 from genesis if at least three consensus clients are ready.",
     "url": "https://github.com/ethereum/pm/issues/2344",
-    "ref": "pqcl9",
-    "start": "2026-12-15T14:00:00Z"
+    "ref": "pqcl10",
+    "start": "2026-12-15T14:00:00Z",
+    "forkcast": "https://forkcast.org/calls/pqcl/010/",
+    "outcome": {
+      "label": "Recording and notes",
+      "url": "https://forkcast.org/calls/pqcl/010/"
+    }
+  },
+  {
+    "id": "event-ethinst-livestream",
+    "order": 10,
+    "when": "16 Dec 2026",
+    "state": "Scheduled",
+    "title": "The institutional path to PQAI readiness",
+    "short": "Ethereum Institutional livestream",
+    "text": "Ethereum Institutional hosts a one-hour livestream at 14:00 UTC on preparing for the post-quantum transition.",
+    "url": "https://x.com/ethereuminsti/status/2131429762971107769",
+    "ref": "ethlabs-week-25",
+    "start": "2026-12-16T14:00:00Z"
   },
   {
     "id": "event-acde251",
-    "order": 10,
+    "order": 11,
     "when": "17 Dec 2026",
     "state": "Scheduled",
     "title": "ACDE #251",
@@ -127,14 +149,25 @@
     "start": "2026-12-17T14:00:00Z"
   },
   {
+    "id": "event-pqcl11",
+    "order": 12,
+    "when": "18 Dec 2026",
+    "state": "Scheduled",
+    "title": "Post-quantum consensus breakout #11",
+    "text": "The next consensus working session starts at 14:00 UTC. The public agenda gives no topics beyond the working session.",
+    "url": "https://github.com/ethereum/pm/issues/2351",
+    "ref": "pqcl10",
+    "start": "2026-12-18T14:00:00Z"
+  },
+  {
     "id": "event-acdc194",
-    "order": 11,
+    "order": 13,
     "when": "22 Dec 2026",
     "state": "Scheduled",
     "title": "ACDC #194",
-    "text": "All Core Devs Consensus (ACDC) #194 meets on Tuesday 22 December at 14:00 UTC. The updated agenda confirms the move and lists Glamsterdam and Hegotá.",
+    "text": "All Core Devs Consensus (ACDC) #194 meets on Tuesday 22 December at 14:00 UTC. The updated agenda lists Glamsterdam and Hegotá. PQ-CL #10 planned a public Q&A on PQ Orbit and PQ Gasper for this call. A formal choice was proposed for the first consensus call of 2027.",
     "url": "https://github.com/ethereum/pm/issues/2346",
-    "ref": "acdc193",
+    "ref": "pqcl10",
     "start": "2026-12-22T14:00:00Z"
   }
 ]

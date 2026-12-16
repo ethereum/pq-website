@@ -121,20 +121,20 @@
     "id": "date-17",
     "order": 12,
     "when": "15 Dec 2026",
-    "state": "Scheduled",
+    "state": "Done",
     "claim": "session",
-    "text": "PQAI community call on the impact on apps and wallets, 14:00 UTC: the migration EIPs, EIP-8151 breaking changes and frame transactions.",
-    "ref": "eip8151",
+    "text": "The app and wallet call presented account migration designs and gathered feedback on contract compatibility. It made no fork-scope decisions.",
+    "ref": "pqai-call1",
     "start": "2026-12-15T14:00:00Z"
   },
   {
     "id": "date-pqcl10",
     "order": 13,
     "when": "15 Dec 2026",
-    "state": "Scheduled",
-    "claim": "checkpoint",
-    "text": "Post-quantum consensus breakout #10. The previous session set this date to choose a key registration contract design.",
-    "ref": "pqcl9",
+    "state": "Done",
+    "claim": "session",
+    "text": "Post-quantum consensus breakout #10 agreed on a shared 80-byte field for validator key registration or consolidation requests.",
+    "ref": "pqcl10",
     "start": "2026-12-15T14:00:00Z"
   },
   {
@@ -153,8 +153,8 @@
     "when": "22 Dec 2026",
     "state": "Scheduled",
     "claim": "session",
-    "text": "All Core Devs Consensus #194, 14:00 UTC. The updated agenda lists Glamsterdam and Hegotá.",
-    "ref": "acdc193",
+    "text": "All Core Devs Consensus #194, 14:00 UTC. PQ-CL #10 planned a public Q&A on PQ Orbit and PQ Gasper for this call. A formal choice was proposed for the first consensus call of 2027.",
+    "ref": "pqcl10",
     "start": "2026-12-22T14:00:00Z"
   },
   {

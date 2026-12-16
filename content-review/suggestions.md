@@ -145,3 +145,23 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Suggested:** Start with: "The cost of moving an account has not been set. It will depend on the migration method, the wallet and network fees at the time, and your wallet should explain any steps and costs when an option is ready." Then keep the current text.
 - **Reason:** The answer doesn't say what a user will pay. No source gives a fee, so the suggestion says so plainly.
 - **Source:** EIP-8141 draft (the native verification charge is one part of the total cost, per the `eip8141` brief).
+
+## Homepage, progress milestones (src/components/pqai/HomeProgress.astro)
+
+- **Current:** `{ when: 'Q1 2027', label: 'Hegotá: first PQAI upgrade' }, { when: 'Q1/Q2 2027', label: 'Izar: PQ Gasper or PQ Orbit, TBD' }`
+- **Suggested:** `{ when: 'EF preference: Q1 2027', label: 'Hegotá: first PQAI upgrade' }, { when: 'Date open', label: 'Izar: first post-quantum consensus, design open' }`
+- **Reason:** PQAI #2 expresses the Ethereum Foundation's preference for Hegotá. PQAI #2, the 15 December app and wallet call, and PQ-CL #10 discuss different timelines for post-quantum consensus. The design and activation date remain open. [PQAI #2](https://blog.ethereum.org/2026/12/08/pqai-2) · [App and wallet call](https://github.com/ethereum/pm/blob/5c2105f0e267ba628929ab4ed6381677f79ba63b/.github/ACDbot/artifacts/one-off-2343/2026-12-15_001/transcript_corrected.vtt) · [PQ-CL #10](https://forkcast.org/calls/pqcl/010/)
+
+## /transition/, Protocol layers roadmap notes (src/data/transition.ts)
+
+- **Current:** “Roadmap: leanSPHINCS frames (H*) → leanSPHINCS aggregation (Izar) → PQAI L1 (J*)”
+- **Suggested:** “Draft roadmap: leanSPHINCS frame (Hegotá) → mempool aggregation (I*) → PQAI L1 milestone (I*)”
+- **Reason:** The 14 December draft calls the I* headliner mempool aggregation. It moves the PQAI L1 milestone from J* to I*. [Strawmap](https://strawmap.org/)
+
+- **Current:** “Roadmap: leanXMSS registrations (H*) → leanXMSS attestations (Izar) → PQAI L1 (J*)”
+- **Suggested:** “Draft roadmap: leanXMSS registrations (Hegotá) → leanXMSS attestations and PQAI L1 milestone (I*)”
+- **Reason:** The 14 December draft puts leanXMSS attestations and the PQAI L1 milestone at I*. [Strawmap](https://strawmap.org/)
+
+- **Current:** “Roadmap: leanDA sampling (Izar) → PQAI L1 (J*)”
+- **Suggested:** “Draft roadmap: leanDA sampling and PQAI L1 milestone (I*)”
+- **Reason:** The 14 December draft puts both milestones at I*. [Strawmap](https://strawmap.org/)

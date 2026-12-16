@@ -38,7 +38,7 @@ const rows = (id: string) => `${ri(id)} / span ${lanes.has(id) ? 2 : 1}`;
 const to = (id: string) => PATH_NODES.filter((n) => n.from.includes(id)).map((n) => n.id);
 const kicker = (id: string) => {
   const n = byId[id], c = col[n.col];
-  if (n.kind === 'north-star') return 'North star · strawmap: J*';
+  if (n.kind === 'north-star') return 'North star · draft Strawmap: I*';
   if (n.kind === 'contingency') return 'Contingency · published 2029 baseline';
   if (n.when) return [n.when, row[n.row].label].join(' · ');
   const when = n.until ? `${c.when} to ${[col[n.until].fork, col[n.until].when].filter(Boolean).join(' ')}` : [c.fork, c.when].filter(Boolean).join(' · ');
@@ -118,7 +118,7 @@ const h4 = 'pq-label mb-2';
 
   <div class="pp-notes">
     <p class="font-body text-small text-text-secondary measure">{PATH_CONTEXT}</p>
-    <p class="font-body text-small text-text-secondary measure">Sources: <a href={PATH_SOURCE.url} class="pp-link link-draw" rel="noopener">{PATH_SOURCE.label}</a> (EF Protocol, revision of 27 Nov 2026) and <a href={PATH_SOURCE.url2} class="pp-link link-draw" rel="noopener">{PATH_SOURCE.label2}</a> (8 Dec 2026){PATH_SOURCE.rest}</p>
+    <p class="font-body text-small text-text-secondary measure">Sources: <a href={PATH_SOURCE.url} class="pp-link link-draw" rel="noopener">{PATH_SOURCE.label}</a> ({PATH_SOURCE.revision}) and <a href={PATH_SOURCE.url2} class="pp-link link-draw" rel="noopener">{PATH_SOURCE.label2}</a> (8 Dec 2026){PATH_SOURCE.rest}</p>
   </div>
 
   <aside id="pathPanel" class="pp-sheet" aria-label="Step details">
