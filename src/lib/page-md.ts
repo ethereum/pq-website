@@ -174,9 +174,9 @@ async function roadmap() {
   }
   out.push('', `**${PATH_MARKER.label}.** ${PATH_MARKER_AFTER}: ${PATH_SCENARIOS.map((sc) => `${sc.label}: ${PATH_MARKER.after[sc.id]}`).join(' ')}`);
   out.push('', PATH_NOTE);
-  out.push('', '### Devnets', '', table(['Devnet', 'Layer', 'Status', 'Launched', 'What it tests', 'Link'], DEVNETS_SHOWN.map((d) => [d.name, d.layer === 'Both' ? 'Consensus and execution' : d.layer, d.status, d.launched ?? 'Not yet', d.tests, `[${d.source}](${d.href})`])));
   out.push('', '## Proposals', '', 'Everyone agrees on the goal. The discussion is about order and risk.', '');
   for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${fmtDate(positionDate(p.data.when))}): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);
+  out.push('', '## Devnets', '', table(['Devnet', 'Layer', 'Status', 'Launched', 'What it tests', 'Link'], DEVNETS_SHOWN.map((d) => [d.name, d.layer === 'Both' ? 'Consensus and execution' : d.layer, d.status, d.launched ?? 'Not yet', d.tests, `[${d.source}](${d.href})`])));
   return out.join('\n');
 }
 

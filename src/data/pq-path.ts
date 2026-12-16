@@ -169,7 +169,7 @@ export const PATH_NODES: PathNode[] = [
   { id: 'fv', col: 'now', until: 'j', row: 'fv', kind: 'ongoing', title: 'Formal verification and audits', sub: 'leanVM formal verification and audits · leanXMSS and leanSPHINCS audits · preregistration contract audit', when: 'Ongoing', text: 'The verification and audit work this path depends on: leanVM formal verification and audits, leanXMSS and leanSPHINCS audits, and the preregistration contract audit.', from: [] },
 ];
 
-/** The post-quantum devnets, for the table under the path on /plan/ (#devnets). From Forkcast's records
+/** The post-quantum devnets, for the table in its own section of /plan/ (#devnets). From Forkcast's records
  *  of the PQ-CL and PQTS calls, devnet specifications and deployment records, checked 14 Dec 2026
  *  (orb-devnet-0: its draft spec, checked 15 Dec 2026).
  *  “Launched” confirms a past launch. “Live” reflects current network evidence. `launched` is left out
@@ -188,7 +188,7 @@ const DEVNETS: Devnet[] = [
   { name: 'hegota-devnet-0', layer: 'Both', status: 'Live', launched: '14 Dec 2026', tests: 'Tests unaggregated leanSPHINCS in Frame transactions (EIP-8141), account migration (EIP-7851 and EIP-8151) and key registration (EIP-8483). Both registration contracts were deployed at genesis with the earlier parameters.', href: 'https://dora.hegota-devnet-0.ethpandaops.io/', source: 'Devnet explorer' },
 ];
 
-/** The devnets as the table lists them: those running now first, then those to come, then those that
+/** The devnets as the table lists them (it opens on the live ones alone): those running now first, then those to come, then those that
  *  launched earlier, then retired ones; each group in the order above. */
 const DEVNET_ORDER: Devnet['status'][] = ['Live', 'Upcoming', 'Launched', 'Retired'];
 export const DEVNETS_SHOWN = DEVNET_ORDER.flatMap((s) => DEVNETS.filter((d) => d.status === s));
