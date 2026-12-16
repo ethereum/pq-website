@@ -163,9 +163,10 @@ const personas = defineCollection({
     name: z.string(),
     who: z.string(),
     changes: z.string(),
-    /** A point is a sentence or two. One that needs more is a `lead` (shown in bold) with its `points` nested under it,
-     *  and an optional `link` after them: the page the point sends the reader to. */
-    actions: z.array(z.union([z.string(), z.object({ lead: z.string(), points: z.array(z.string()).min(1), link: z.object({ label: z.string(), href: z.string() }).optional() })])).min(1),
+    /** A point is a sentence or two. One that needs more is a `lead` (shown in bold) with its `points` nested under it. */
+    actions: z.array(z.union([z.string(), z.object({ lead: z.string(), points: z.array(z.string()).min(1) })])).min(1),
+    /** A section of its own under "What to do now": a tool this reader can use today, as a heading, a short text and one link. */
+    check: z.object({ title: z.string(), text: z.string(), link: z.object({ label: z.string(), href: z.string() }) }).optional(),
     /** "How it works": explainers on /learn/ that matter for this reader. */
     learn: z.array(z.object({ label: z.string(), href: z.string() })).optional().default([]),
     links: z.array(z.object({ label: z.string(), href: z.string() })),
