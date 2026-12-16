@@ -124,9 +124,12 @@ async function apply(code, file) {
   const entries = Array.isArray(input) ? input.map((x) => [x.src, x.tr]) : Object.entries(input);
   const tm = loadTM(locale.code);
   const terms = await glossary(locale, entries.map(([s]) => plain(s)).join('\n'));
+  // A key no page uses is a typo or a shortened key: it would sit unused until `prune`.
+  const used = existsSync(path.join(DIST, 'index.html')) ? collect() : null;
   let added = 0, rejected = 0, warned = 0;
   for (const [src, tr] of entries) {
     const { errors, warnings } = checkEntry(src, tr, locale, terms);
+    if (used && !used.has(src)) errors.push('no page uses this English (a shortened or stale key?)');
     if (errors.length) { rejected++; console.log(`REJECTED ${JSON.stringify(src.slice(0, 80))}\n  ${errors.join('\n  ')}`); continue; }
     if (warnings.length) { warned++; console.log(`warning ${JSON.stringify(src.slice(0, 80))}\n  ${warnings.join('\n  ')}`); }
     tm.set(src, tr);
