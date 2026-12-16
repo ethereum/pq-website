@@ -6,7 +6,7 @@
 import { GROUPS, URGENCY } from './reader-groups';
 import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, PLANNING, STATUS_CHECKED } from '../data/transition';
 import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS, PATH_READY, PATH_MARKER, PATH_MARKER_AFTER, PATH_NOTE, DEVNETS_SHOWN } from '../data/pq-path';
-import { resourceCards, playlistCards } from '../data/resources';
+import { resourceCards, playlistCards, videoCards } from '../data/resources';
 import { UPDATE_SOURCES } from '../data/update-sources';
 import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
@@ -243,7 +243,7 @@ async function resources() {
     '', '## Documents', '', '### Announcements', '', ...posts.map((p) => `- ${fmtDate(p.date)}: [${p.title}](${p.url})`),
     '', '### Repositories and papers', '', ...resourceCards().map((c) => `- [${c.title}](${c.href})${c.text ? `: ${c.text}` : ''}`),
     '', `Search all ${briefs.length} briefs: ${SITE}/library/. All updates: ${SITE}/updates/`,
-    '', '## Videos', '', ...playlistCards().map((c) => `- [${c.title}](${c.href})`),
+    '', '## Videos', '', ...videoCards().map((c) => `- [${c.title}](${c.href})`), ...playlistCards().map((c) => `- [${c.title}](${c.href})`),
   ].join('\n');
 }
 
@@ -287,7 +287,7 @@ async function library() {
 }
 
 async function videos() {
-  return [await head('videos', 'Videos'), '', '## Playlists', '', ...playlistCards().map((c) => `- [${c.title}](${c.href})`)].join('\n');
+  return [await head('videos', 'Videos'), '', '## Recordings', '', ...videoCards().map((c) => `- [${c.title}](${c.href})`), '', '## Playlists', '', ...playlistCards().map((c) => `- [${c.title}](${c.href})`)].join('\n');
 }
 
 async function faq() {
