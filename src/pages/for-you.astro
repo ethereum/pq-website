@@ -136,16 +136,16 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
                         ? <li set:html={linkEips(a)} />
                         : <li><b set:html={linkEips(a.lead)} /><ul class="role-points">{a.points.map((pt) => <li set:html={linkEips(pt)} />)}</ul></li>)}
                     </ul>
+                    {p.data.check && (
+                      <div class="role-check font-body text-body">
+                        <h5 class="font-body text-body font-semibold">{p.data.check.title}</h5>
+                        <p set:html={linkEips(p.data.check.text)} />
+                        <a href={p.data.check.link.href} class="pq-link body" target={external(p.data.check.link.href) ? '_blank' : undefined} rel={external(p.data.check.link.href) ? 'noopener' : undefined}>
+                          <span>{p.data.check.link.label}</span>
+                        </a>
+                      </div>
+                    )}
                   </div>
-                  {p.data.check && (
-                    <div class="role-check font-body text-body">
-                      <h4 class="font-body text-body font-semibold">{p.data.check.title}</h4>
-                      <p set:html={linkEips(p.data.check.text)} />
-                      <a href={p.data.check.link.href} class="pq-link body" target={external(p.data.check.link.href) ? '_blank' : undefined} rel={external(p.data.check.link.href) ? 'noopener' : undefined}>
-                        <span>{p.data.check.link.label}</span>
-                      </a>
-                    </div>
-                  )}
                   <div class="role-more">
                     <div class="role-why font-body text-body">
                       <h4 class="font-body text-body font-semibold">What changes</h4>
@@ -376,7 +376,10 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   .role-actions li::marker { color: var(--text-secondary); }
   /* A point's own points, nested under its bold lead. */
   .role-points { list-style: circle; margin-top: 0.35rem; padding-left: 1.2rem; }
-  /* A tool for this reader, under "What to do now": a heading, a short text and one link. */
+  /* A tool for this reader, in the "What to do now" box under a line that sets it apart from the
+     points: a title, a sentence and one link. */
+  .role-check { position: relative; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--feature-edge); }
+  .role-check h5 { margin-bottom: 4px; }
   .role-check p { margin-bottom: 12px; }
   /* What to do now comes first and stands out: a box of its own, filled with a dark purple of the
      range, with its heading a size up and its text in the lightest purples. */

@@ -55,7 +55,7 @@
     ],
     "check": {
       "title": "Look up your contracts",
-      "text": "The pq-chain-analysis findings record how the transition affects Mainnet contracts, one address at a time. An EIP-8151 finding carries one of three labels: the contract breaks when the change goes live, it breaks when another party migrates their account, or it needs a check before you migrate your own. The findings are best effort, and a contract with no finding is not cleared.",
+      "text": "Check each address against the pq-chain-analysis findings on EIP-8151, which are best effort: a contract with no finding is not cleared.",
       "link": {
         "label": "pq-chain-analysis findings",
         "href": "https://ethereum.github.io/pq-chain-analysis/"
