@@ -40,3 +40,9 @@ const THUMB: Record<string, string> = {
 export const playlistCards = () =>
   [...resources.filter((r) => r.description === 'YouTube playlist'), { label: 'Cambridge workshop', href: RECORDINGS_URL }]
     .map((r) => ({ title: r.label, meta: 'YouTube', href: r.href, image: THUMB[r.label] }));
+
+/** Single recordings as cards, each with its own thumbnail (public/thumbs/, 640 x 360, saved from
+ *  YouTube). */
+export const videoCards = () => [
+  { title: 'PQAI community call: app and wallet impact', meta: 'YouTube', href: 'https://www.youtube.com/watch?v=p0TJ1uDb5Pk', image: '/thumbs/pqai-community-call.jpg' },
+];
