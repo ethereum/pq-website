@@ -37,6 +37,12 @@
       "note": "A position or a search index, never 指数 (the financial sense)."
     },
     {
+      "en": "Vitalik Buterin",
+      "keep": true,
+      "override": true,
+      "note": "People's names stay as in English on this site (translate.md), though ETHGlossary has 维塔利克·布特林."
+    },
+    {
       "en": "Glamsterdam",
       "keep": true,
       "override": true,
