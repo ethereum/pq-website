@@ -1362,6 +1362,8 @@
   "Shor's algorithm": "Shor 算法",
   "Shor's algorithm, Q-day, ECDSA, ML-DSA, leanVM and more, in plain words.": "用平实的语言解释 Shor 算法、Q 日、ECDSA、ML-DSA、leanVM 等。",
   "Short, dated notes on one decision, position or checkpoint, each with its sources.": "简短、注明日期的记录，每份只涉及一个决定、立场或检查点，并附有来源。",
+  "Show all devnets": "显示所有开发网",
+  "Show live devnets only": "仅显示已上线的开发网",
   "Show more": "显示更多",
   "Show oldest": "显示最早",
   "Show oldest first": "从最早的开始显示",
