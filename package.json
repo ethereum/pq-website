@@ -13,7 +13,8 @@
     "test:faq": "node scripts/check-faq.mjs",
     "check:dates": "node scripts/check-dates.mjs",
     "test:dates": "node --test scripts/check-dates.test.mjs",
-    "test:edge": "node --test netlify/lib/negotiate.test.ts netlify/lib/matomo-ai.test.ts netlify/lib/subscribe.test.ts"
+    "test:edge": "node --test netlify/lib/negotiate.test.ts netlify/lib/matomo-ai.test.ts netlify/lib/subscribe.test.ts",
+    "test:newsletter": "node --test scripts/newsletter/plain.test.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",

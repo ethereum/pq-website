@@ -11,6 +11,10 @@
 #              secret so the addresses are not shown in the repository settings)
 #   variables: LISTMONK_URL, NEWSLETTER_LIST_ID, NEWSLETTER_TEMPLATE_ID, and optionally
 #              NEWSLETTER_FROM, NEWSLETTER_AUTO_SEND, NEWSLETTER_HOLD_HOURS
+# Optional plain-language pass (scripts/newsletter/plain.ts), on when the first three are set; an issue
+# that goes through it is always left as a draft:
+#   secret:    INFERENCE_API_KEY
+#   variables: INFERENCE_URL, INFERENCE_CHAT_MODEL, and optionally INFERENCE_FALLBACK_MODEL
 #
 # Run by hand from the Actions tab: "dry run" builds the issue and attaches it to the run without
 # touching listmonk; "force" skips the 7-day spacing (to send a second issue the same week).
@@ -59,6 +63,10 @@ jobs:
           NEWSLETTER_REVIEWERS: ${{ secrets.NEWSLETTER_REVIEWERS }}
           NEWSLETTER_AUTO_SEND: ${{ vars.NEWSLETTER_AUTO_SEND }}
           NEWSLETTER_HOLD_HOURS: ${{ vars.NEWSLETTER_HOLD_HOURS }}
+          INFERENCE_URL: ${{ vars.INFERENCE_URL }}
+          INFERENCE_API_KEY: ${{ secrets.INFERENCE_API_KEY }}
+          INFERENCE_CHAT_MODEL: ${{ vars.INFERENCE_CHAT_MODEL }}
+          INFERENCE_FALLBACK_MODEL: ${{ vars.INFERENCE_FALLBACK_MODEL }}
         run: |
           flags=()
           [ "$DRY_RUN" = "true" ] && flags+=(--dry-run)

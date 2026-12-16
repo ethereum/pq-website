@@ -21,6 +21,9 @@
 //    again.
 // 3. Picks the entries that have taken place, are not in an earlier issue and are at most
 //    NEWSLETTER_LOOKBACK_DAYS (21) old. Stops if there are none.
+// 3b. With the INFERENCE_* settings, rewrites the entries in plain language (plain.ts) and writes what
+//    it changed to plain.json beside the issue. An issue that went through it is always left as a
+//    draft, whatever NEWSLETTER_AUTO_SEND says.
 // 4. Checks the campaign template has no tracking (no TrackView, no TrackLink) and has an unsubscribe
 //    link. Stops if not.
 // 5. Creates the campaign, publishes it to listmonk's public archive and sends a test copy to
@@ -41,12 +44,15 @@
 //   NEWSLETTER_HOLD_HOURS    12 (only with NEWSLETTER_AUTO_SEND=true)
 //   NEWSLETTER_EVERY_DAYS    7
 //   NEWSLETTER_LOOKBACK_DAYS 21
+//   INFERENCE_URL, INFERENCE_API_KEY, INFERENCE_CHAT_MODEL, INFERENCE_FALLBACK_MODEL
+//                            optional: the plain-language pass (see plain.ts); off unless the first three are set
 import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { render, pick, idsIn, preview, type Entry, type Progress, type Issue } from './render.ts';
 import { Listmonk, type Campaign } from './listmonk.ts';
+import { plainLanguage, type Inference, type Term } from './plain.ts';
 
 const TAG = 'pqai-updates';
 /** listmonk's tracking tags: {{ TrackView }} (the pixel), {{ TrackLink "…" }} and the url@TrackLink shorthand. */
@@ -94,6 +100,16 @@ async function readJson<T>(from: string, path: string): Promise<T> {
   return JSON.parse(await readFile(join(resolve(from), path), 'utf8')) as T;
 }
 
+/** The plain-language pass's settings, or undefined when it is off. */
+function inference(): Inference | undefined {
+  const url = env.INFERENCE_URL?.trim();
+  const key = env.INFERENCE_API_KEY?.trim();
+  const models = [env.INFERENCE_CHAT_MODEL, env.INFERENCE_FALLBACK_MODEL].map((m) => m?.trim()).filter((m): m is string => !!m);
+  if (url && key && models.length) return { url, key, models };
+  if (url || key || models.length) log('plain-language pass off: INFERENCE_URL, INFERENCE_API_KEY and INFERENCE_CHAT_MODEL are all needed');
+  return undefined;
+}
+
 async function main() {
   const dry = args['dry-run'];
   const today = args.today ?? new Date().toISOString().slice(0, 10);
@@ -102,7 +118,7 @@ async function main() {
   const everyDays = num('NEWSLETTER_EVERY_DAYS', 7);
   const lookbackDays = num('NEWSLETTER_LOOKBACK_DAYS', 21);
   const holdHours = num('NEWSLETTER_HOLD_HOURS', 12);
-  const autoSend = env.NEWSLETTER_AUTO_SEND?.trim() === 'true';
+  let autoSend = env.NEWSLETTER_AUTO_SEND?.trim() === 'true';
 
   // 1. The site's data, as deployed.
   const updates = await readJson<{ url: string; entries: Entry[] }>(from, 'api/updates.json');
@@ -132,21 +148,43 @@ async function main() {
   }
 
   // 3. What is new.
-  const entries = pick(updates.entries, { today, sent, lookbackDays });
+  let entries = pick(updates.entries, { today, sent, lookbackDays });
   if (!entries.length) return stop(`nothing new on /updates/ since the last issue (looked back ${lookbackDays} days).`);
-
-  const issue: Issue = { date: today, entries, progress, updatesUrl: updates.url };
-  const r = render(issue);
-  const template = await readFile(join(HERE, 'campaign-template.html'), 'utf8');
   const out = resolve(args.out);
   await mkdir(out, { recursive: true });
+
+  // 3b. Plain language.
+  const inf = inference();
+  let summaryText: string | undefined;
+  const plainLines: string[] = [];
+  if (inf) {
+    const glossary = (JSON.parse(await readFile(join(HERE, '../../src/content/pqai/glossary.json'), 'utf8')) as Term[]).map(({ term, text }) => ({ term, text }));
+    const p = await plainLanguage(entries, glossary, inf);
+    entries = p.entries;
+    summaryText = p.summary;
+    await writeFile(join(out, 'plain.json'), `${JSON.stringify({ model: p.model, error: p.error, summary: p.summary, summaryReason: p.summaryReason, entries: p.report }, null, 2)}\n`);
+    const kept = p.report.filter((x) => x.status === 'kept');
+    const head = p.error
+      ? `not used: ${p.error}`
+      : `${p.model}: ${p.report.length - kept.length} of ${p.report.length} entries rewritten; summary ${p.summary ? 'added' : `left out (${p.summaryReason})`}`;
+    log(`plain language ${head}`);
+    plainLines.push('', `Plain language ${head}`, ...(p.error ? [] : kept.map((x) => `- kept the site's wording for ${x.id}: ${x.reason}`)));
+    if (autoSend) {
+      autoSend = false;
+      log('the plain-language pass is on, so the issue is left as a draft for review');
+    }
+  }
+
+  const issue: Issue = { date: today, entries, progress, updatesUrl: updates.url, summary: summaryText };
+  const r = render(issue);
+  const template = await readFile(join(HERE, 'campaign-template.html'), 'utf8');
   await writeFile(join(out, 'body.html'), r.html);
   await writeFile(join(out, 'body.txt'), r.text);
   await writeFile(join(out, 'preview.html'), preview(template, r));
   log(`"${r.subject}": ${entries.length} entries (${entries.map((e) => e.id).join(', ')}); written to ${out}`);
 
   if (dry) {
-    await summary([`**Dry run:** ${r.subject}`, '', ...entries.map((e) => `- ${e.date} ${e.title}`)]);
+    await summary([`**Dry run:** ${r.subject}`, '', ...entries.map((e) => `- ${e.date} ${e.title}`), ...plainLines]);
     return;
   }
 
@@ -206,6 +244,7 @@ async function main() {
     ...(list ? [`Subscribers on the list: ${list.subscriber_count}${list.subscriber_statuses ? ` (${Object.entries(list.subscriber_statuses).map(([k, v]) => `${v} ${k}`).join(', ')})` : ''}`] : []),
     '',
     ...entries.map((e) => `- ${e.date} ${e.title}`),
+    ...plainLines,
   ]);
 }
 

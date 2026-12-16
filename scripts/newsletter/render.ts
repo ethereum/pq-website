@@ -51,6 +51,8 @@ export type Issue = {
   progress: Progress;
   /** https://pq.ethereum.org/updates/ */
   updatesUrl: string;
+  /** Optional: a few sentences under the intro, from the plain-language pass (plain.ts). */
+  summary?: string;
 };
 
 export type Rendered = { subject: string; preheader: string; html: string; text: string };
@@ -106,7 +108,7 @@ export const subject = (issue: Issue) => `${NAME}, ${fmtDate(issue.date, false)}
 const count = (n: number) => (n === 1 ? '1 update' : `${n} updates`);
 
 export function render(issue: Issue): Rendered {
-  const { entries, progress: p, updatesUrl, date } = issue;
+  const { entries, progress: p, updatesUrl, date, summary } = issue;
   if (!entries.length) throw new Error('render: an issue needs at least one entry');
   const site = updatesUrl;
   const oldest = entries[entries.length - 1].date;
@@ -153,7 +155,9 @@ export function render(issue: Issue): Rendered {
   <tr><td style="padding:0 0 28px;">
     ${label(`Update · ${fmtDate(date)}`, C.accent)}
     <h1 style="margin:0 0 12px;font-family:${SERIF};font-size:30px;line-height:36px;font-weight:normal;color:${C.ink};">What changed</h1>
-    <p style="margin:0;font-family:${SANS};font-size:16px;line-height:24px;color:${C.quiet};">${esc(intro)}</p>
+    <p style="margin:0;font-family:${SANS};font-size:16px;line-height:24px;color:${C.quiet};">${esc(intro)}</p>${
+      summary ? `\n    <p style="margin:12px 0 0;font-family:${SANS};font-size:16px;line-height:24px;color:${C.ink};">${esc(summary)}</p>` : ''
+    }
   </td></tr>
   <tr><td style="padding:24px;border:1px solid ${C.line};">
     ${label('Where the plan stands')}
@@ -177,6 +181,7 @@ export function render(issue: Issue): Rendered {
     `${NAME.toUpperCase()}, ${fmtDate(date).toUpperCase()}`,
     '',
     plain(intro),
+    ...(summary ? ['', plain(summary)] : []),
     '',
     'WHERE THE PLAN STANDS',
     `Done, ${plain(p.done.when)}: ${plain(p.done.label)}`,
