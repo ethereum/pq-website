@@ -11,7 +11,7 @@ import DevnetTable from '../components/pqai/DevnetTable.astro';
 // The page follows the homepage, as /transition/ and /for-you/ do: a serif heading opens each
 // section with no label above it, space alone separates the sections (no rules, no band), the
 // sections are in the section bar at every width (no side rail), and the page closes on its next steps.
-// "The path to a post-quantum L1" (the strawmap's post-quantum line) takes the place the gate graph had.
+// "The path to a post-quantum L1" (the Strawmap's post-quantum line) takes the place the gate graph had.
 const sections = [
   { id: 'path', label: 'The path' },
   { id: 'debate', label: 'Proposals' },
@@ -31,12 +31,12 @@ const sections = [
   <!-- The sections, as a bar under the header's rule; it stays under the nav from there on. -->
   <SectionBar sections={sections} />
 
-  <!-- THE PATH: the strawmap's post-quantum line by fork and layer, to the north star; #path-<id> deep links -->
+  <!-- THE PATH: the Strawmap's post-quantum line by fork and layer, to the north star; #path-<id> deep links -->
   <section class="sec" id="path" aria-labelledby="h-path">
     <div class="wrap">
       <div class="sp-head fade-in">
         <h2 id="h-path" class="font-serif text-h2 text-balance mb-6">The path to a post-quantum L1</h2>
-        <p class="font-body text-body measure">The post-quantum line of the EF Protocol strawmap, layer by layer, from today's devnets to the north star: an Ethereum secured by hash-based cryptography. Select a box to see what feeds it and what it leads to.</p>
+        <p class="font-body text-body measure">The draft Strawmap traces post-quantum work from devnets to a Layer 1 secured by hash-based cryptography. The diagram uses the fork estimates from the 14 December draft, which puts Hegotá in mid 2027. The Ethereum Foundation (EF) favors Q1 2027 in <a href="https://blog.ethereum.org/2026/12/08/pqai-2" class="link-draw">PQAI #2</a>. The diagram uses J* as a placeholder for work with no assigned fork. Select a box to see how it connects to other work.</p>
       </div>
       <div class="fade-in" data-lit><PqPath /></div>
       <div class="sp-group grid gap-6 mt-16" id="devnets">

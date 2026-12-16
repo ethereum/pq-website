@@ -92,16 +92,16 @@ PQAI #2 explains the EF's Hegotá target (https://blog.ethereum.org/2026/12/08/p
 ## Key projects
 
 - **leanVM**: The minimal zkVM for aggregating post-quantum signatures, for consensus (leanXMSS) and execution (leanSPHINCS)
-- **Signature parameters**: The 14 December scheme revisions specify 40-byte public keys and signatures of 2,260 bytes for leanXMSS and 6,772 bytes for leanSPHINCS. The first joint Hegotá devnet uses the earlier 36-byte keys and 1,894-byte leanXMSS and 5,646-byte leanSPHINCS signatures.
+- **Signature parameters**: The 15 December leanVM bindings v0.24.0 use 40-byte public keys and signatures of 2,264 bytes for leanXMSS and 6,772 bytes for leanSPHINCS. The first joint Hegotá devnet uses the earlier 36-byte keys and 1,894-byte leanXMSS and 5,646-byte leanSPHINCS signatures.
 - **EthLib**: a formally verified Lean 4 version of Ethereum's consensus, execution and cryptographic primitives, converted from the consensus-specs and execution-specs with the help of AI. The specifications, written and hardened by protocol experts, are the source, and getting the consensus-specs production-ready is the bottleneck. The EthLib README documents a test suite for the bindings. The archived leanSpec repository is a historical reference
 - **EIP-8530 (PQ Gasper)**: replaces BLS with XMSS in the consensus layer, aggregated in STARK proofs (leanVM); validators that have not registered through EIP-8483 are exited at the fork
-- **PQ Orbit** (first presented as FastPath): proposed path to post-quantum consensus without leanVM. The open EIP-8558 draft uses up to 6,144 core seats and 2,048 sampled seats
+- **PQ Orbit** (first presented as FastPath): proposed path to post-quantum consensus without leanVM. The published EIP-8558 draft uses up to 6,144 core seats and 2,048 sampled seats
 - **EIP-8051**: ML-DSA (Dilithium) precompile for execution layer
 - **EIP-8052**: Falcon precompile for execution layer
 
 ## Roadmap milestones
 
-Post-quantum milestones on strawmap.org, updated 27 Nov 2026:
+Post-quantum milestones and timing estimates from the 14 December 2026 draft Strawmap (https://strawmap.org). In PQAI #2, the Ethereum Foundation favors releasing Hegotá on Mainnet in Q1 2027. Ethlabs targets H1 2027 for PQAI.
 
 ${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).join('\n')}
 

@@ -99,7 +99,7 @@ export const layerConsensus: Figure = {
   readout: {},
   focus: 'b0',
   title: 'Consensus: votes grow, then go through the press',
-  desc: 'Twelve vote tiles lie on the floor, each a validator signature, with a press beside them. At first each tile is a Boneh–Lynn–Shacham (BLS) signature of 96 bytes. Then each grows to illustrate a post-quantum leanXMSS signature. The first joint Hegotá devnet uses a 1,894-byte leanXMSS proof of possession. The 14 December leanXMSS revision specifies a 2,260-byte signature. Final attestation parameters are open. The tiles flow into the press row by row, and one small, dense slab comes out. It is one leanVM proof that stands for all of them; this aggregation is still under development.',
+  desc: 'Twelve vote tiles lie on the floor, each a validator signature, with a press beside them. At first each tile is a Boneh–Lynn–Shacham (BLS) signature of 96 bytes. Then each grows to illustrate a post-quantum leanXMSS signature. The first joint Hegotá devnet uses a 1,894-byte leanXMSS proof of possession. leanVM bindings v0.24.0 uses a 2,264-byte leanXMSS signature that includes the index of its one-time leaf. Final attestation parameters are open. The tiles flow into the press row by row, and one small, dense slab comes out. It is one leanVM proof that stands for all of them; this aggregation is still under development.',
   parts: [
     ...cells.map((c): Part => ({ id: `s${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.12), label: 'A vote: a BLS signature, 96 bytes' })),
     ...cells.map((c): Part => ({ id: `b${c.id}`, faces: box(c.x, c.y, 0, 0.9, 0.9, 0.7), label: 'A post-quantum vote: a leanXMSS signature, 1,894 bytes' })),
