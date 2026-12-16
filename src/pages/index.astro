@@ -95,9 +95,10 @@ const webSiteSchema = {
        on one line and, under it, a word that changes, in the accent, before "-proof": quantum, AI,
        future, over and over) and two lines of copy. The padlock drawing on the right, out to the
        wrap's right edge, in line with the nav's button. Under both, across the width, the progress
-       bar. Below 1024px the drawing is not shown, only its stars: the headline, the copy and the
-       buttons at the top; under them the bar upright down the left edge, as in the plan's header,
-       its items to its right. -->
+       bar. Below 1024px the drawing is not shown, only its stars. From 720px the rest is as it is
+       from 1024px: the text, and the bar across the width at the hero's foot, from the latest
+       event on. Below 720px: the headline, the copy and the buttons at the top; under them the
+       bar upright down the left edge, as in the plan's header, its items to its right. -->
   <section class="hero wrap" id="start">
     <div class="hero-head" data-hero-world>
       <div class="hero-copy">
@@ -114,12 +115,12 @@ const webSiteSchema = {
       <div class="hero-art"><HeroLock /></div>
       <!-- The plan's bar with what has already happened on it: the dated events so far, up to
            today, then what is scheduled and the target. -->
-      <div class="hero-progress"><HomeProgress /></div>
-      <!-- Below 1024px: an arrow at the hero's bottom right, its foot level with the bar's, moving
+      <div class="hero-progress"><HomeProgress early /></div>
+      <!-- Below 720px: an arrow at the hero's bottom right, its foot level with the bar's, moving
            gently up and down: there is more below. Decoration. -->
       <span class="hero-more" aria-hidden="true"><Fragment set:html={icon('arrow-down', { size: 32 })} /></span>
     </div>
-    <!-- Below 1024px the timeline's footnote is here instead, on its own under the hero (the same
+    <!-- Below 720px the timeline's footnote is here instead, on its own under the hero (the same
          words as .hp-note in HomeProgress, which is not shown there). -->
     <p class="hero-note"><span>The post-quantum threat affects everyone.</span> <span>Ethereum is ahead.</span></p>
   </section>
@@ -521,8 +522,8 @@ const webSiteSchema = {
     /* The progress bar comes up the same way, 0.17s after the last button, and more slowly: 0.75s. */
     .hero-head .hero-progress { --up-after: 0.75s; animation-duration: 0.75s; }
     @keyframes hero-up { from { opacity: 0; translate: 0 24px; filter: blur(var(--up-blur, 0px)); } }
-    /* Below 1024px the timeline, its bar down the left edge, slides in from the left instead; the rest still come up. */
-    @media (max-width: 1023px) { .hero-head .hero-progress { animation-name: hero-in-left; } }
+    /* Below 720px the timeline, its bar down the left edge, slides in from the left instead; the rest still come up. */
+    @media (max-width: 719px) { .hero-head .hero-progress { animation-name: hero-in-left; } }
     @keyframes hero-in-left { from { opacity: 0; translate: -32px 0; } }
     @media (prefers-reduced-motion: reduce) { :is(.hero-sub .hero-l, .hero-sub .pq-btn, .hero-progress) { animation: hero-fade 0.2s ease backwards !important; } }
   </style>
@@ -613,28 +614,44 @@ const webSiteSchema = {
     }
     /* Below 1024px the drawing is not shown: its figure covers the hero and holds only the stars'
        canvas (see HeroLock). The hero is one screen tall at the least. One column, the page's
-       width, from the top: the headline (sized to the width, --hero-fs: "Ethereum will be" all
-       but fills a phone's, 72px at most), the copy and the buttons, then, 24px under them, in the height that is
-       left, the timeline as it is in the plan's header (see HomeProgress): the bar upright down
-       the left edge, the items to its right (from the latest event on), its rows sharing the
-       height, so the bar ends at the foot of the first screen. */
+       width: the headline (sized to the width, --hero-fs: "Ethereum will be" all but fills a
+       phone's, 72px at most), the copy and the buttons, then the timeline, from the latest event
+       on: of what has happened, only the latest is shown (December 2026). */
     @media (max-width: 1023px) {
-      .hero-head { --hero-fs: min(calc((100vw - 2 * var(--gutter)) * 0.118), 72px); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; justify-content: stretch; gap: 24px; padding-bottom: 32px; }
+      .hero-head { --hero-fs: min(calc((100vw - 2 * var(--gutter)) * 0.118), 72px); grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 24px; padding-bottom: 32px; }
       .hero-art { position: absolute; inset: 0; pointer-events: none; }
       .hero-art :global(.hl-box) { display: none; }
       .hero-copy { grid-column: 1; grid-row: 1; }
       .hero-title { font-size: var(--hero-fs); }
-      .hero-progress { display: grid; grid-column: 1; grid-row: 2; align-self: stretch; --hp-min: 0px; }
-      .hero-progress :global(.hp) { display: grid; }
+      .hero-progress { grid-column: 1; grid-row: 2; --tl-grow: 0px; }
       .hero-lead { font-size: 18px; }
-      /* Of what has happened, only the latest is shown (December 2026): what came before it is left out. */
       .hero-progress :global(.hp-done:has(+ .hp-done)) { display: none; }
-      /* The timeline's type here: a date at 16px and a name at 15px, and "Today" at 14px. */
-      .hero-progress :global(.hp-when) { font-size: 16px; }
-      .hero-progress :global(.hp-name) { font-size: 15px; }
-      .hero-progress :global(.hp-now) { font-size: 14px; }
+      /* The bar's columns and its fill count only the items that are shown (see HomeProgress). */
+      .hero-progress :global(.hp) { --hp-cols: var(--n-brief); --hp-today: var(--today-brief); }
+      /* The timeline's type here: a date at 16px and a name at 15px, and "Today" at 14px (and
+         --tl-grow more on a wide phone, below). */
+      .hero-progress :global(.hp-when) { font-size: calc(16px + var(--tl-grow)); }
+      .hero-progress :global(.hp-name) { font-size: calc(15px + var(--tl-grow)); }
+      .hero-progress :global(.hp-now) { font-size: calc(14px + var(--tl-grow) * 0.67); }
+    }
+    /* From 720px to 1023px the hero is laid out as it is from 1024px, without the drawing: one
+       screen tall (1040px at the most), the text centred in the height over the bar, and the bar
+       across the width at its foot (HomeProgress, `early`). */
+    @media (min-width: 720px) and (max-width: 1023px) {
+      .hero-head { grid-template-rows: 1fr auto; min-height: min(100svh, 1040px); }
+      .hero-copy { align-self: center; }
+    }
+    /* Below 720px the text is at the top and, 24px under it, in the height that is left, the
+       timeline as it is in the plan's header (see HomeProgress): the bar upright down the left
+       edge, the items to its right, its rows sharing the height, so the bar ends at the foot of
+       the first screen. */
+    @media (max-width: 719px) {
+      .hero-head { grid-template-rows: auto 1fr; }
+      /* On a phone wider than 393px the timeline's type grows with the width, by up to 3px at 440px. */
+      .hero-progress { display: grid; align-self: stretch; --hp-min: 0px; --tl-grow: clamp(0px, calc((100vw - 393px) * 0.064), 3px); }
+      .hero-progress :global(.hp) { display: grid; }
       /* The line from the bar to an item: three dashes, 12px in all (2px each, 3px apart), 8px
-         from the bar and from the item. */
+         from the bar and from the item, level with the middle of the date. */
       .hero-progress :global(.hp-list) { padding-left: 36px; }
       .hero-progress :global(:is(.hp-item, .hp-now)::after) { left: -36px; }
       /* "Today"'s bright line, and the bar's change of color, are level with the word (--now-y),
@@ -642,23 +659,23 @@ const webSiteSchema = {
       .hero-progress :global(.hp-now) { --now-y: calc(10px + 0.5lh); }
       .hero-progress :global(.hp-now::before) { left: -40px; top: calc(var(--now-y) - 1px); }
       .hero-progress :global(.hp-now::after) { background: linear-gradient(to bottom, var(--accent) var(--now-y), var(--rest) var(--now-y)); }
-      .hero-progress :global(.hp-item::before) { left: -20px; width: 12px; height: 1px; border-top: 0; background: repeating-linear-gradient(to right, var(--text-secondary) 0 2px, transparent 2px 5px); }
-      .hero-progress :global(.hp-target::before) { bottom: 9px; }
+      .hero-progress :global(.hp-item::before) { left: -20px; top: calc(10px + (16px + var(--tl-grow)) * 0.6 - 1px); width: 12px; height: 1px; border-top: 0; background: repeating-linear-gradient(to right, var(--text-secondary) 0 2px, transparent 2px 5px); }
+      .hero-progress :global(.hp-target::before) { top: auto; bottom: calc((15px + var(--tl-grow)) * 0.65 - 1px); }
     }
-    /* The timeline's footnote, below 1024px: a line of its own under the hero, a sentence to a
-       line, a little larger than under the bar. From 1024px it is under the bar, in HomeProgress. */
+    /* The timeline's footnote, below 720px: a line of its own under the hero, a sentence to a
+       line, a little larger than under the bar. From 720px it is under the bar, in HomeProgress. */
     .hero-note { display: none; }
-    @media (max-width: 1023px) {
+    @media (max-width: 719px) {
       .hero-note { display: block; margin: 8px 0 0; max-width: none; text-align: center; text-wrap: balance; font-family: 'Figtree', system-ui, sans-serif; font-size: 16px; line-height: 1.4; color: var(--text-secondary); }
       .hero-note span { display: block; }
       .hero-progress :global(.hp-note) { display: none; }
     }
-    /* The arrow, below 1024px: at the hero's bottom right, in the timeline's row, its foot level
+    /* The arrow, below 720px: at the hero's bottom right, in the timeline's row, its foot level
        with the bar's (the foot of the first screen). It fades in after the rest, then moves down
        8px and back, without end; still under reduced motion. Once the page is scrolled it fades
        out (.is-gone, set by the script). */
     .hero-more { display: none; }
-    @media (max-width: 1023px) {
+    @media (max-width: 719px) {
       .hero-more { display: block; position: relative; z-index: 2; grid-column: 1; grid-row: 2; align-self: end; justify-self: end; color: var(--text); pointer-events: none; animation: hero-fade 0.45s ease 1.5s backwards; }
       .hero-more :global(svg) { display: block; transition: opacity 0.3s ease; animation: hero-more 1.4s ease-in-out infinite alternate; }
       .hero-more.is-gone :global(svg) { opacity: 0; }
