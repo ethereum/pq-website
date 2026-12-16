@@ -97,7 +97,8 @@ function interpret(status: number): Outcome {
   return { ok: false, status: 502, message: MESSAGES.down };
 }
 
-/** Puts the address on the list, confirmed (the list is single opt-in). Never throws. */
+/** Puts the address on the list, unconfirmed: the list is double opt-in, so listmonk emails a
+ *  confirmation link and sends nothing else until it is followed. Never throws. */
 export async function subscribe(email: string, lm: Listmonk, fetchFn: Fetch): Promise<Outcome> {
   const json = { 'content-type': 'application/json' };
   const call = (path: string, init: RequestInit = {}) => fetchFn(`${lm.url}${path}`, { ...init, signal: AbortSignal.timeout(10_000) });
@@ -108,28 +109,37 @@ export async function subscribe(email: string, lm: Listmonk, fetchFn: Fetch): Pr
     }
     const auth = { ...json, authorization: `token ${lm.user}:${lm.token}` };
     const name = email.split('@')[0];
+    // A new subscriber: listmonk sends the confirmation email itself.
     const created = await call('/api/subscribers', {
       method: 'POST',
       headers: auth,
-      body: JSON.stringify({ email, name, status: 'enabled', lists: [lm.listId], preconfirm_subscriptions: true }),
+      body: JSON.stringify({ email, name, status: 'enabled', lists: [lm.listId], preconfirm_subscriptions: false }),
     });
     if (created.status !== 409) return interpret(created.status);
 
-    // Already a subscriber (of this or another EF list): find them and add this list. The address has
-    // passed EMAIL above, so it holds no quote; doubling quotes is a second guard.
+    // Already a subscriber (of this or another EF list): find them. The address has passed EMAIL
+    // above, so it holds no quote; doubling quotes is a second guard.
     const q = new URLSearchParams({ query: `subscribers.email = '${email.replace(/'/g, "''")}'`, per_page: '1' });
     const found = await call(`/api/subscribers?${q}`, { headers: auth });
     if (!found.ok) return interpret(found.status);
-    const sub = ((await found.json()) as { data?: { results?: { id: number; status: string }[] } }).data?.results?.[0];
+    type Sub = { id: number; status: string; lists?: { id: number; subscription_status: string }[] };
+    const sub = ((await found.json()) as { data?: { results?: Sub[] } }).data?.results?.[0];
     if (!sub) return interpret(500);
-    // A blocklisted address is left as it is, and the reader sees the usual reply.
+    // A blocklisted address, or one already confirmed on this list, is left as it is, and the reader
+    // sees the usual reply.
     if (sub.status === 'blocklisted') return { ok: true, status: 200, message: '' };
+    if (sub.lists?.some((l) => l.id === lm.listId && l.subscription_status === 'confirmed')) return { ok: true, status: 200, message: '' };
+    // Otherwise add them unconfirmed (or back, after an unsubscribe) and send the confirmation email,
+    // which adding to a list through the API doesn't do by itself. Signing up again while unconfirmed
+    // sends it again.
     const added = await call('/api/subscribers/lists', {
       method: 'PUT',
       headers: auth,
-      body: JSON.stringify({ ids: [sub.id], action: 'add', target_list_ids: [lm.listId], status: 'confirmed' }),
+      body: JSON.stringify({ ids: [sub.id], action: 'add', target_list_ids: [lm.listId], status: 'unconfirmed' }),
     });
-    return interpret(added.status);
+    if (!added.ok) return interpret(added.status);
+    const optin = await call(`/api/subscribers/${sub.id}/optin`, { method: 'POST', headers: auth, body: '{}' });
+    return interpret(optin.status);
   } catch {
     return interpret(0);
   }

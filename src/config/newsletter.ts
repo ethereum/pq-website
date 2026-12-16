@@ -27,4 +27,4 @@ export const LISTMONK_URL = (env.LISTMONK_URL || 'https://listmonk.ethereum.org'
 /** Must match the list's opt-in setting in listmonk: true while it is "double", when listmonk emails a
  *  confirmation link first; false once it is "single", when the reader is subscribed straight away.
  *  The form's reply and the /subscribed/ page follow it. */
-export const NEWSLETTER_DOUBLE_OPTIN = false;
+export const NEWSLETTER_DOUBLE_OPTIN = true;
