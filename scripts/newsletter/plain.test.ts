@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { check, parse, apply, plainLanguage, type Term } from './plain.ts';
+import { check, parse, apply, plainLanguage, acronymsOnce, type Term } from './plain.ts';
 import type { Entry } from './render.ts';
 
 const SRC = 'Glamsterdam activates on Hoodi. The testnet finalized epoch 143,616, the scheduled fork epoch. Mainnet activation remains scheduled for 26 January 2027. The proposed attester slashing cap remains open.';
@@ -93,4 +93,23 @@ test('plainLanguage: falls back to the second model, and to the site wording whe
   const none = await plainLanguage(entries, GLOSSARY, { url: 'https://x.test/v1', key: 'k', models: ['a'] }, async () => new Response('down', { status: 503 }));
   assert.equal(none.entries, entries);
   assert.match(none.error!, /HTTP 503/);
+});
+
+test('acronymsOnce: spells out an acronym only the first time, in email order', () => {
+  const [a, b, c] = acronymsOnce([
+    entry('a', 'ACDC #193 meets', 'All Core Devs Consensus (ACDC) #193 meets. Ethereum Improvement Proposal (EIP) 8558 is out.'),
+    entry('b', 'More', 'All Core Devs Consensus (ACDC) #194 follows, with Ethereum Improvement Proposal (EIP) 8483.'),
+    entry('c', 'Unchanged', 'Nothing to do here.'),
+  ]);
+  assert.equal(a.text, 'All Core Devs Consensus (ACDC) #193 meets. Ethereum Improvement Proposal (EIP) 8558 is out.');
+  assert.equal(b.text, 'ACDC #194 follows, with EIP-8483.');
+  assert.equal(c.text, 'Nothing to do here.');
+});
+
+test('acronymsOnce: keeps the words before the long form, and leaves loose matches alone', () => {
+  const [, b] = acronymsOnce([
+    entry('a', 'T', 'All Core Devs Execution (ACDE) #249 meets. It drops fork-choice enforced inclusion lists (FOCIL).'),
+    entry('b', 'T', 'At All Core Devs Execution (ACDE) call #250, teams drop fork-choice enforced inclusion lists (FOCIL).'),
+  ]);
+  assert.equal(b.text, 'At ACDE call #250, teams drop fork-choice enforced inclusion lists (FOCIL).');
 });

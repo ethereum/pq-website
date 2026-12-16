@@ -44,6 +44,7 @@
 //   NEWSLETTER_HOLD_HOURS    12 (only with NEWSLETTER_AUTO_SEND=true)
 //   NEWSLETTER_EVERY_DAYS    7
 //   NEWSLETTER_LOOKBACK_DAYS 21
+//   NEWSLETTER_FEATURED      6: entries shown in full; the rest are listed by title, linked
 //   INFERENCE_URL, INFERENCE_API_KEY, INFERENCE_CHAT_MODEL, INFERENCE_FALLBACK_MODEL
 //                            optional: the plain-language pass (see plain.ts); off unless the first three are set
 import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
@@ -175,7 +176,7 @@ async function main() {
     }
   }
 
-  const issue: Issue = { date: today, entries, progress, updatesUrl: updates.url, summary: summaryText };
+  const issue: Issue = { date: today, entries, progress, updatesUrl: updates.url, summary: summaryText, featured: num('NEWSLETTER_FEATURED', 6) };
   const r = render(issue);
   const template = await readFile(join(HERE, 'campaign-template.html'), 'utf8');
   await writeFile(join(out, 'body.html'), r.html);

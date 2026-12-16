@@ -53,6 +53,9 @@ export type Issue = {
   updatesUrl: string;
   /** Optional: a few sentences under the intro, from the plain-language pass (plain.ts). */
   summary?: string;
+  /** Optional: how many entries are shown in full. The rest follow as a short list of linked titles,
+   *  so every entry is still in the issue (and counted as sent). All in full when not set. */
+  featured?: number;
 };
 
 export type Rendered = { subject: string; preheader: string; html: string; text: string };
@@ -109,6 +112,8 @@ const count = (n: number) => (n === 1 ? '1 update' : `${n} updates`);
 
 export function render(issue: Issue): Rendered {
   const { entries, progress: p, updatesUrl, date, summary } = issue;
+  const top = issue.featured && issue.featured > 0 ? entries.slice(0, issue.featured) : entries;
+  const rest = entries.slice(top.length);
   if (!entries.length) throw new Error('render: an issue needs at least one entry');
   const site = updatesUrl;
   const oldest = entries[entries.length - 1].date;
@@ -143,6 +148,11 @@ export function render(issue: Issue): Rendered {
   ].join('')}
     </table>`;
 
+  const briefHtml = (e: Entry) => `
+      <tr>
+        <td width="64" valign="top" style="width:64px;padding:6px 0;font-family:${MONO};font-size:11px;line-height:22px;letter-spacing:0.12em;text-transform:uppercase;color:${C.quiet};white-space:nowrap;">${esc(fmtDate(e.date, false))}</td>
+        <td valign="top" style="padding:6px 0;font-family:${SANS};font-size:15px;line-height:22px;color:${C.ink};"><a href="${esc(tagged(e.url, site, date, e.id))}" style="color:${C.ink};text-decoration:underline;text-decoration-color:${C.line};">${esc(e.title)}</a></td>
+      </tr>`;
   const entryHtml = (e: Entry) => `
           <tr><td style="padding:20px 0;border-top:1px solid ${C.line};">
             <p style="margin:0 0 6px;font-family:${MONO};font-size:11px;line-height:16px;letter-spacing:0.12em;text-transform:uppercase;color:${C.quiet};">${esc(fmtDate(e.date))} &middot; ${esc(e.kind)}</p>
@@ -166,9 +176,18 @@ export function render(issue: Issue): Rendered {
   </td></tr>
   <tr><td style="padding:28px 0 0;">
     ${label('Updates')}
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">${entries.map(entryHtml).join('')}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">${top.map(entryHtml).join('')}
     </table>
-  </td></tr>
+  </td></tr>${
+    rest.length
+      ? `
+  <tr><td style="padding:20px 0 0;border-top:1px solid ${C.line};">
+    ${label(`Also new (${rest.length})`)}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">${rest.map(briefHtml).join('')}
+    </table>
+  </td></tr>`
+      : ''
+  }
   <tr><td style="padding:12px 0 8px;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>
       <td style="background:${C.accent};"><a href="${esc(allUrl)}" style="display:inline-block;padding:12px 20px;font-family:${MONO};font-size:12px;line-height:16px;font-weight:bold;letter-spacing:0.12em;text-transform:uppercase;color:${C.onAccent};text-decoration:none;">See all updates</a></td>
@@ -192,7 +211,7 @@ export function render(issue: Issue): Rendered {
     `See the plan: ${planUrl}`,
     '',
     'UPDATES',
-    ...entries.flatMap((e) => [
+    ...top.flatMap((e) => [
       rule,
       `${fmtDate(e.date)} · ${e.kind}`,
       plain(e.title),
@@ -200,6 +219,7 @@ export function render(issue: Issue): Rendered {
       tagged(e.url, site, date, e.id),
     ]),
     rule,
+    ...(rest.length ? ['', `ALSO NEW (${rest.length})`, ...rest.flatMap((e) => [`${fmtDate(e.date, false)}: ${plain(e.title)}`, tagged(e.url, site, date, e.id)])] : []),
     '',
     `See all updates: ${allUrl}`,
   ].join('\n');
