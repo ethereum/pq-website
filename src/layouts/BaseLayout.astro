@@ -1,6 +1,7 @@
 ---
+import { uiBlocks } from '../lib/ui-text';
 import BaseHead from '../components/BaseHead.astro';
-import { pageFromPath, ogImage, ogAlt, markdownPath, webPageSchema, breadcrumbSchema, type PageId } from '../lib/seo';
+import { PAGES, pageFromPath, ogImage, ogAlt, markdownPath, webPageSchema, breadcrumbSchema, type PageId } from '../lib/seo';
 import Countdown from '../components/pqai/Countdown.astro';
 import { SHOW_COUNTDOWN } from '../config/site';
 import '../styles/global.css';
@@ -55,7 +56,7 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <BaseHead title={title} description={description} image={ogImg} imageAlt={ogImgAlt} markdown={markdown ?? (page ? markdownPath(page) : undefined)} type={type} publishedDate={publishedDate} noindex={noindex} />
+    <BaseHead title={title} description={description} image={ogImg} imageAlt={ogImgAlt} card={page && !image ? PAGES[page].card : undefined} markdown={markdown ?? (page ? markdownPath(page) : undefined)} type={type} publishedDate={publishedDate} noindex={noindex} />
     {graphSchema && <script type="application/ld+json" set:html={graphSchema} />}
     <script is:inline>
       (function() {
@@ -71,6 +72,18 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
         d.dataset.themePref = pref;
         d.dataset.theme = pref === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
       })();
+      // UI text for client scripts (src/ui-globals.d.ts): read from the page's [data-ui-text] blocks,
+      // which the translated pages carry in their own language.
+      (function(d) {
+        window.pqUi = function(key, values) {
+          var name = 't' + key[0].toUpperCase() + key.slice(1), s;
+          var els = d.querySelectorAll('[data-ui-text]');
+          for (var i = 0; i < els.length && s === undefined; i++) s = els[i].dataset[name];
+          return (s === undefined ? key : s).replace(/\{(\w+)\}/g, function(m, k) { return values && k in values ? String(values[k]) : m; });
+        };
+        window.pqLang = function() { var l = d.documentElement.lang; return l === 'en' ? 'en-GB' : l; };
+        window.pqPath = function(path) { var l = d.documentElement.lang; return l && l !== 'en' ? '/' + l.split('-')[0].toLowerCase() + path : path; };
+      })(document);
     </script>
     {trackAnalytics && (
       <script is:inline>
@@ -93,6 +106,8 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
   <body>
  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[200] focus:bg-bg focus:text-text focus:px-4 focus:py-2 focus:font-mono focus:text-mono-data">Skip to content</a>
     <slot />
+    <!-- The words page scripts show, in the page's language (src/lib/ui-text.ts). -->
+    {uiBlocks().map((b) => <div data-ui-text data-i18n-ctx={b.ctx} hidden {...b.attrs}></div>)}
     {SHOW_COUNTDOWN && <Countdown />}
     <script>
       // Matomo events (src/lib/analytics.ts): a no-op where the snippet above is not on the page.

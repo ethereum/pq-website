@@ -2,19 +2,20 @@
 // the build (src/lib/event-time.ts). Markup: an item carries data-when-start (and data-when-base,
 // data-when-outcome, data-when-outcome-label); its state text sits in [data-when-state]. Items inside a
 // [data-when-group="next"] container also get "Next" for the earliest one still to come.
-import { timeState, stateLabel, nextIndex, HELD_TEXT, type Timed } from './event-time';
+import { timeState, nextIndex, type Timed, type TimeState } from './event-time';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-/** The state cell's HTML: "Held" with a link to the outcome, or plain text. */
-export function stateHtml(label: string, item: Timed) {
-  if (label === HELD_TEXT && item.outcome) return `${HELD_TEXT}: <a href="${esc(item.outcome.url)}" target="_blank" rel="noopener">${esc(item.outcome.label)}</a>`;
+/** The state cell's HTML: "Held" with a link to the outcome, or plain text. The words come from the
+ *  page (ui-text.ts), so they are in the page's language. */
+export function stateHtml(state: TimeState, label: string, item: Timed) {
+  if (state === 'held' && item.outcome) return `${esc(pqUi('held'))}: <a href="${esc(item.outcome.url)}" target="_blank" rel="noopener">${esc(item.outcome.label)}</a>`;
   return esc(label);
 }
 
 function read(el: HTMLElement): Timed {
   const d = el.dataset;
-  return { start: d.whenStart, outcome: d.whenOutcome ? { url: d.whenOutcome, label: d.whenOutcomeLabel ?? 'Outcome' } : undefined };
+  return { start: d.whenStart, outcome: d.whenOutcome ? { url: d.whenOutcome, label: d.tWhenOutcomeLabel ?? pqUi('outcome') } : undefined };
 }
 
 export function applyEventTime(now = Date.now(), root: ParentNode = document) {
@@ -28,11 +29,12 @@ export function applyEventTime(now = Date.now(), root: ParentNode = document) {
     const timed = els.map(read);
     const next = g ? nextIndex(timed, now) : -1;
     els.forEach((el, i) => {
-      const label = stateLabel(timed[i], el.dataset.whenBase ?? '', now, i === next);
-      el.dataset.whenNow = timeState(timed[i], now);
+      const state = timeState(timed[i], now);
+      const label = state === 'held' ? pqUi('held') : state === 'passed' ? pqUi('passed') : i === next ? pqUi('next') : el.dataset.tWhenBase ?? '';
+      el.dataset.whenNow = state;
       const cell = el.querySelector<HTMLElement>('[data-when-state]');
       if (cell) {
-        const html = stateHtml(label, timed[i]);
+        const html = stateHtml(state, label, timed[i]);
         if (cell.innerHTML !== html) cell.innerHTML = html;
       }
     });

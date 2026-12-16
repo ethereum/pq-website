@@ -28,6 +28,9 @@ conventions you can't see from the code.
   protected too: it reads "Post-quantum devnets live" and stays that length. Never lengthen or reword
   it in a content sync.
 - Leave `LAST_UPDATED` in `src/config/site.ts` alone unless asked: it marks material content edits.
+- Pages are translated after the build into `/zh/` and `/es/` (`docs/i18n.md`). Copy a script shows
+  lives in `src/lib/ui-text.ts` (read with the page global `pqUi()`) or in a `data-t-*` attribute, never in a string
+  literal. Never edit `i18n/tm/*.json` except through `npm run i18n -- apply`.
 - `llms.txt`, `llms-full.txt` and the Markdown twins of the pages are built from the page sources
   (`src/lib/llms.ts`, `src/lib/page-md.ts`). A new page needs its Markdown twin.
 

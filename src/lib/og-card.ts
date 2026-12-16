@@ -5,7 +5,9 @@
 // Ethereum mark as its keyhole, inside the Ethereum-shaped field of hash bits. The same drawing as
 // public/og-pqai27.jpg, from its vector source, so it stays sharp and the file stays small.
 // Text is set in the site's fonts (src/assets/og/, SIL Open Font License), so the render does not
-// depend on the build machine's fonts.
+// depend on the build machine's fonts. Chinese cards set their Chinese in a renamed subset of Source Han
+// Sans SC, "PQ Card CJK" (scripts/i18n/og-font.mjs), with Figtree for the Latin in them.
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
@@ -14,7 +16,17 @@ import type { Face } from './iso';
 
 // Paths from the project root: the build runs this from a bundled chunk, so import.meta.url is not here.
 export const OG_FONTS = ['Figtree-Black.ttf', 'Figtree-Regular.ttf', 'JetBrainsMono-Regular.ttf'].map((f) => resolve('src/assets/og', f));
-const FONT = { fontFiles: OG_FONTS, loadSystemFonts: false, defaultFontFamily: 'Figtree' };
+const CJK_FONTS = ['PQCardCJK-Heavy.otf', 'PQCardCJK-Regular.otf'].map((f) => resolve('src/assets/og', f)).filter((f) => existsSync(f));
+const FONT = { fontFiles: [...OG_FONTS, ...CJK_FONTS], loadSystemFonts: false, defaultFontFamily: 'Figtree' };
+/** The sans family for a text: Figtree, or for Chinese the Source Han Sans SC subset first (its own
+ *  Latin then matches its weight), with Figtree after it. */
+const sans = (text: string) => (CJK.test(text) ? `'PQ Card CJK', Figtree` : 'Figtree');
+/** Chinese, Japanese and Korean text breaks between words, not at spaces. */
+const CJK = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/;
+/** What never starts a line (punctuation, and the particle 的, which belongs to the words before
+ *  it), and what never ends one. */
+const NO_START = /^[，。、：；？！）》」』”’…·%的]/;
+const NO_END = /[（《「『“‘]$/;
 
 // The site's dark theme (src/styles/global.css).
 const BG = '#171717', TEXT = '#e8e4dc', MUTED = '#9a9590', ACCENT = '#d587ea';
@@ -32,26 +44,50 @@ function rng(seed: number) {
 }
 
 /** The width of a line of text as set, from the font itself. */
-function measure(text: string, size: number, family: 'Figtree' | 'JetBrains Mono', weight = 900, spacing = 0) {
+function measure(text: string, size: number, family: string, weight = 900, spacing = 0) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="400"><text x="0" y="200" font-family="${family}" font-weight="${weight}" font-size="${size}" letter-spacing="${spacing}">${esc(text)}</text></svg>`;
   return new Resvg(svg, { font: FONT }).getBBox()?.width ?? 0;
 }
 
-/** Words into lines no wider than `max`; two lines are balanced, so neither ends on a stray word. */
-function wrap(text: string, size: number, max: number, family: 'Figtree' | 'JetBrains Mono', weight: number, spacing: number) {
-  const lines: string[] = [];
-  let cur = '';
-  for (const w of text.split(' ')) {
-    const next = cur ? `${cur} ${w}` : w;
-    if (cur && measure(next, size, family, weight, spacing) > max) { lines.push(cur); cur = w; } else cur = next;
+/** Words a line never breaks inside, where the segmenter splits them (以太|坊, 后|量子). */
+const KEEP = ['以太坊', '后量子', '抗量子', '量子计算机', '量子计算', '路线图', '区块链', '密码学'];
+
+/** The places a line may break: words and the spaces after them, or for Chinese the words a
+ *  segmenter finds (never inside a KEEP word), with punctuation kept on the right side of the break. */
+function pieces(text: string) {
+  if (!CJK.test(text)) return text.split(' ').map((w, i, a) => (i < a.length - 1 ? `${w} ` : w));
+  const cuts = new Set<number>();
+  for (const { index } of new Intl.Segmenter('zh', { granularity: 'word' }).segment(text)) if (index) cuts.add(index);
+  for (const k of KEEP) for (let at = text.indexOf(k); at >= 0; at = text.indexOf(k, at + 1)) for (let c = at + 1; c < at + k.length; c++) cuts.delete(c);
+  const out: string[] = [];
+  let from = 0;
+  for (const c of [...[...cuts].sort((a, b) => a - b), text.length]) {
+    const segment = text.slice(from, c);
+    from = c;
+    // A single Latin letter stays with the word after it ("Q 日" is Q-day).
+    const prev = out[out.length - 1];
+    if (prev !== undefined && (NO_START.test(segment) || NO_END.test(prev) || /^\s+$/.test(segment) || /^[A-Za-z0-9]\s$/.test(prev))) out[out.length - 1] += segment;
+    else out.push(segment);
   }
-  if (cur) lines.push(cur);
+  return out;
+}
+const join = (p: string[]) => p.join('').trim();
+
+/** Words into lines no wider than `max`; two lines are balanced, so neither ends on a stray word. */
+function wrap(text: string, size: number, max: number, family: string, weight: number, spacing: number) {
+  const words = pieces(text);
+  const lines: string[] = [];
+  let cur: string[] = [];
+  for (const w of words) {
+    const next = [...cur, w];
+    if (cur.length && measure(join(next), size, family, weight, spacing) > max) { lines.push(join(cur)); cur = [w]; } else cur = next;
+  }
+  if (cur.length) lines.push(join(cur));
   if (lines.length !== 2) return lines;
   // The split that leaves the longer line shortest.
-  const words = text.split(' ');
   let best = lines, bestW = Infinity;
   for (let i = 1; i < words.length; i++) {
-    const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+    const a = join(words.slice(0, i)), b = join(words.slice(i));
     const w = Math.max(measure(a, size, family, weight, spacing), measure(b, size, family, weight, spacing));
     if (w <= max && w < bestW) { best = [a, b]; bestW = w; }
   }
@@ -61,10 +97,10 @@ function wrap(text: string, size: number, max: number, family: 'Figtree' | 'JetB
 /** The largest size, from `sizes`, at which the title fits in `maxLines` lines. */
 function fitTitle(title: string) {
   for (const size of [76, 70, 64, 58, 52]) {
-    const lines = wrap(title, size, TEXT_W, 'Figtree', 900, -0.025 * size);
+    const lines = wrap(title, size, TEXT_W, sans(title), 900, -0.025 * size);
     if (lines.length <= 3) return { size, lines };
   }
-  return { size: 48, lines: wrap(title, 48, TEXT_W, 'Figtree', 900, -1.2) };
+  return { size: 48, lines: wrap(title, 48, TEXT_W, sans(title), 900, -1.2) };
 }
 
 // ---- The drawing ------------------------------------------------------------------------------------
@@ -147,7 +183,7 @@ export function cardSvg({ title, line, path }: Card) {
   const t = fitTitle(title);
   const lead = Math.round(t.size * 1.04);
   // The line: the body face (Figtree, regular) in the text's color, 27px on 37px.
-  const sub = wrap(line, SUB, TEXT_W, 'Figtree', 400, 0);
+  const sub = wrap(line, SUB, TEXT_W, sans(line), 400, 0);
   const block = t.lines.length * lead + 28 + sub.length * SUB_LEAD;
   // The title and the line, centred as a block a little above the middle.
   let y = Math.round((H - block) / 2 + t.size * 0.82 - 10);
@@ -160,8 +196,8 @@ export function cardSvg({ title, line, path }: Card) {
   ${STARS}
   ${DRAWING}
   <text font-family="Figtree" font-weight="900" font-size="${LOGO}" fill="${TEXT}" letter-spacing="${r2(-0.025 * LOGO)}" x="${TEXT_X + 1}" y="80">PQAI<tspan fill="${ACCENT}">27</tspan></text>
-  <text font-family="Figtree" font-weight="900" font-size="${t.size}" fill="${TEXT}" letter-spacing="${r2(-0.025 * t.size)}">${titleText}</text>
-  <text font-family="Figtree" font-weight="400" font-size="${SUB}" fill="${TEXT}">${subText}</text>
+  <text font-family="${sans(title)}" font-weight="900" font-size="${t.size}" fill="${TEXT}" letter-spacing="${r2(-0.025 * t.size)}">${titleText}</text>
+  <text font-family="${sans(line)}" font-weight="400" font-size="${SUB}" fill="${TEXT}">${subText}</text>
   <text font-family="JetBrains Mono" font-size="17" fill="${TEXT}" letter-spacing="2.5"><tspan x="${TEXT_X + 2}" y="${H - 64}">${esc(address)}</tspan></text>
 </svg>`;
 }
