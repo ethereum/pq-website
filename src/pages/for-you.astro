@@ -86,7 +86,8 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
       <h3 class="fy-use-do font-serif">What to do now</h3>
       <ul class="fy-use-actions font-body text-small" id={holder.id} data-group-section={holder.id}>
         {holder.data.actions.map((a, i) => {
-          const [first, rest] = i === 0 ? split(a) : ['', a];
+          const text = typeof a === 'string' ? a : [a.lead, ...a.points].join(' ');
+          const [first, rest] = i === 0 ? split(text) : ['', text];
           return <li>{first && <><b>{first}</b>{' '}</>}<Fragment set:html={linkEips(rest)} /></li>;
         })}
       </ul>
@@ -128,7 +129,9 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
                     <Fragment set:html={icon('task', { size: 40, class: 'role-do-ic' })} />
                     <h4 class="font-serif">What to do now</h4>
                     <ul class="role-actions font-body text-body">
-                      {p.data.actions.map((a) => <li set:html={linkEips(a)} />)}
+                      {p.data.actions.map((a) => typeof a === 'string'
+                        ? <li set:html={linkEips(a)} />
+                        : <li><b set:html={linkEips(a.lead)} /><ul class="role-points">{a.points.map((pt) => <li set:html={linkEips(pt)} />)}</ul></li>)}
                     </ul>
                   </div>
                   <div class="role-more">
@@ -359,6 +362,8 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   .role-actions li { margin-bottom: 0.35rem; padding-left: 0.2rem; }
   .role-actions li:last-child { margin-bottom: 0; }
   .role-actions li::marker { color: var(--text-secondary); }
+  /* A point's own points, nested under its bold lead. */
+  .role-points { list-style: circle; margin-top: 0.35rem; padding-left: 1.2rem; }
   /* What to do now comes first and stands out: a box of its own, filled with a dark purple of the
      range, with its heading a size up and its text in the lightest purples. */
   .role-do { position: relative; outline: 1px solid var(--feature-edge); --bg: var(--feature-strong); --text: var(--feature-text); --text-secondary: var(--feature-text-secondary); padding: 20px; background: var(--bg); color: var(--text); }
