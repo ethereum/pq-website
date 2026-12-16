@@ -5,7 +5,7 @@
 // server: with an API user when one is set, so the list can be private and this is the only way in;
 // otherwise through listmonk's public API (public lists only).
 
-export type Signup = { email: string; nonce: string; pow: string };
+export type Signup = { email: string; nonce: string; pow: string; lang: string };
 export type Outcome = { ok: boolean; status: number; message: string };
 
 const MESSAGES = {
@@ -20,9 +20,12 @@ const MESSAGES = {
 // listmonk lookup below and junk is turned away early. listmonk does its own check too.
 const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
 
-export function readSignup(fields: Record<string, unknown>): Signup {
+/** `langs`: the site's language codes ('en', 'zh', 'es'). The form sends the page's `lang` ('zh-Hans');
+ *  anything not on the list counts as English. */
+export function readSignup(fields: Record<string, unknown>, langs: readonly string[] = ['en']): Signup {
   const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-  return { email: str(fields.email).toLowerCase().slice(0, 254), nonce: str(fields.nonce), pow: str(fields.pow) };
+  const code = str(fields.lang).toLowerCase().split('-')[0];
+  return { email: str(fields.email).toLowerCase().slice(0, 254), nonce: str(fields.nonce), pow: str(fields.pow), lang: langs.includes(code) ? code : 'en' };
 }
 
 /** The checks made before the proof of work. null when the sign-up can go ahead. */
@@ -98,8 +101,10 @@ function interpret(status: number): Outcome {
 }
 
 /** Puts the address on the list, unconfirmed: the list is double opt-in, so listmonk emails a
- *  confirmation link and sends nothing else until it is followed. Never throws. */
-export async function subscribe(email: string, lm: Listmonk, fetchFn: Fetch): Promise<Outcome> {
+ *  confirmation link and sends nothing else until it is followed. A new subscriber gets the language
+ *  of the page they signed up on as the attribute `lang`, for issues in other languages later; an
+ *  existing one's attributes are left alone (other EF lists share them). Never throws. */
+export async function subscribe(email: string, lm: Listmonk, fetchFn: Fetch, lang = 'en'): Promise<Outcome> {
   const json = { 'content-type': 'application/json' };
   const call = (path: string, init: RequestInit = {}) => fetchFn(`${lm.url}${path}`, { ...init, signal: AbortSignal.timeout(10_000) });
   try {
@@ -113,7 +118,7 @@ export async function subscribe(email: string, lm: Listmonk, fetchFn: Fetch): Pr
     const created = await call('/api/subscribers', {
       method: 'POST',
       headers: auth,
-      body: JSON.stringify({ email, name, status: 'enabled', lists: [lm.listId], preconfirm_subscriptions: false }),
+      body: JSON.stringify({ email, name, status: 'enabled', lists: [lm.listId], attribs: { lang }, preconfirm_subscriptions: false }),
     });
     if (created.status !== 409) return interpret(created.status);
 
