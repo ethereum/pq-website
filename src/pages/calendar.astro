@@ -60,12 +60,12 @@ const ext = (u: string) => !own(u).startsWith('/');
         <header class="cal-mast">
           <h1 id="h-cal" class="sr-only">Post Quantum Calendar</h1>
           <div class="cal-nav">
-            <p class="cal-month font-serif" data-cal-title aria-live="polite">{span}</p>
             <div class="cal-pager" role="group" aria-label="Move through the calendar">
               <button class="pq-btn quiet" type="button" data-cal-today>Today</button>
               <button class="pq-btn quiet cal-step cal-prev" type="button" data-cal-step="-1" aria-label="Earlier" disabled={startIdx === 0}><Fragment set:html={icon('arrow-right')} /></button>
               <button class="pq-btn quiet cal-step" type="button" data-cal-step="1" aria-label="Later" disabled={startIdx + 2 >= weeks.length}><Fragment set:html={icon('arrow-right')} /></button>
             </div>
+            <p class="cal-month font-serif" data-cal-title aria-live="polite">{span}</p>
           </div>
           <!-- How much time is on the sheet: the dropdown the updates feed has (UpdatesFeed.astro). -->
           <div class="cal-dd" data-cal-dd>
@@ -139,14 +139,20 @@ const ext = (u: string) => !own(u).startsWith('/');
      the dropdown. The month keeps the width of the longest one ("September 2026"), so turning the
      sheet does not move the buttons beside it. */
   .cal-mast { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
-  .cal-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; }
+  .cal-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; min-width: 0; }
   .cal-month { margin: 0; font-size: var(--fs-h3); line-height: var(--lh-h3); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  @media (min-width: 900px) { .cal-month { min-width: 8.2em; } }
   .cal-pager { display: flex; gap: 8px; }
   /* Without the script every week is shown: no controls, no month over the sheet, each week named. */
   :global(html:not(.js)) :is(.cal-pager, .cal-dd, .cal-month) { display: none; }
   :global(html:not(.js)) .cal .cal-week-label { position: static; width: auto; height: auto; clip-path: none; padding: 12px 12px 0; color: var(--text-secondary); }
   .cal-mast .pq-btn { min-height: 44px; padding-inline: 14px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* On a phone: the month on a line of its own, then one row of controls, the view at its far end. */
+  @media (max-width: 639px) {
+    .cal-mast { gap: 12px; }
+    .cal-nav { display: contents; }
+    .cal-month { order: -1; flex-basis: 100%; }
+    .cal-mast .pq-btn { padding-inline: 12px; }
+  }
   .cal-step:disabled { cursor: default; color: var(--text-secondary); }
   .cal-step:disabled:hover { opacity: 1; transform: none; border-color: var(--line); }
   .cal-prev :global(svg) { transform: scaleX(-1); }
@@ -271,9 +277,17 @@ const ext = (u: string) => !own(u).startsWith('/');
   @media (max-width: 899px) {
     .cal-head { display: none; }
     .cal-week-label { position: static; width: auto; height: auto; clip-path: none; padding: 14px 12px 0; color: var(--text-secondary); }
-    .cal-empty { display: block; margin: 0; padding: 6px 12px 0; }
-    .cal-days { display: block; padding-bottom: 14px; }
-    .cal .cal-day { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; min-height: 0; padding: 14px 12px 0; border-left: 0; background: none; box-shadow: none; }
+    .cal-empty { display: block; margin: 0; padding: 6px 12px 14px; }
+    .cal-days { display: block; }
+    .cal .cal-day { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; min-height: 0; padding: 14px 12px; border-left: 0; background: none; box-shadow: none; }
+    .cal .cal-day { scroll-margin-top: calc(var(--head-h, 0px) + 12px); }
+    /* A rule between one listed day and the next. */
+    .cal .cal-day:is(:not([data-n='0']), .is-today) ~ .cal-day { border-top: 1px solid var(--line); }
+    /* Each week is a sheet of its own, a gap from the last; the first hangs from the binding. */
+    .cal-sheet { border: 0; background: none; }
+    .cal-binding { border: 1px solid var(--text); border-bottom: 0; background-color: var(--bg); }
+    .cal-week { margin-top: 20px; border: 1px solid var(--text); background: var(--bg); }
+    .cal-head + .cal-week, .cal-week.on:not(.cal-week.on ~ .cal-week) { margin-top: 0; }
     .cal .cal-day[data-n='0']:not(.is-today) { display: none; }
     .is-today .cal-today-tag { display: inline; }
     .cal-date { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; }
@@ -393,7 +407,15 @@ const ext = (u: string) => !own(u).startsWith('/');
         render();
       });
     }
-    root.querySelector('[data-cal-today]')!.addEventListener('click', () => { at = home; month = today.slice(0, 7); render(); });
+    // In the list (below 900px) today can be well down the page: Today goes to it, and so does the
+    // page when it opens with today below the fold.
+    const list = matchMedia('(max-width: 899px)');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const toToday = (smooth: boolean) => {
+      if (!list.matches) return;
+      root!.querySelector<HTMLElement>('.cal-day.is-today')?.scrollIntoView({ block: 'start', behavior: smooth && !still.matches ? 'smooth' : 'auto' });
+    };
+    root.querySelector('[data-cal-today]')!.addEventListener('click', () => { at = home; month = today.slice(0, 7); render(); toToday(true); });
 
     // The dropdown: its button opens and closes the menu; a choice, a press outside it or Escape
     // closes it; the arrow keys move through the choices.
@@ -417,5 +439,9 @@ const ext = (u: string) => !own(u).startsWith('/');
     dd.addEventListener('focusout', (e) => { if (menuOpen() && !dd.contains(e.relatedTarget as Node)) setMenu(false); });
 
     render();
+    if (!location.hash) {
+      const t = root.querySelector<HTMLElement>('.cal-day.is-today');
+      if (t && t.getBoundingClientRect().top > innerHeight * 0.6) toToday(false);
+    }
   }
 </script>
