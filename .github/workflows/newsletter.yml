@@ -5,7 +5,8 @@
 # unless someone unschedules or deletes it. At most one issue every 7 days, and none when nothing is
 # new (that run ends with "No issue").
 #
-# Off until the repository variable NEWSLETTER_ENABLED is "true". Settings live in the
+# Off until the repository variable NEWSLETTER_ENABLED is "true", except a dry run started by hand,
+# which changes nothing in listmonk and can always run. Settings live in the
 # "newsletter" environment (Settings > Environments):
 #   secrets:   LISTMONK_API_USER, LISTMONK_API_TOKEN, and optionally NEWSLETTER_REVIEWERS (kept
 #              secret so the addresses are not shown in the repository settings)
@@ -41,7 +42,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: vars.NEWSLETTER_ENABLED == 'true'
+    if: vars.NEWSLETTER_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.dry_run)
     runs-on: ubuntu-latest
     environment: newsletter
     timeout-minutes: 10
