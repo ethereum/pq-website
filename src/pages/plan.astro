@@ -36,9 +36,9 @@ const sections = [
     <div class="wrap">
       <div class="sp-head fade-in">
         <h2 id="h-path" class="font-serif text-h2 text-balance mb-6">The path to a post-quantum L1</h2>
-        <p class="font-body text-body measure">The draft Strawmap traces post-quantum work from devnets to a Layer 1 secured by hash-based cryptography. The diagram uses the fork estimates from the 14 December draft, which puts Hegotá in mid 2027. The Ethereum Foundation (EF) favors Q1 2027 in <a href="https://blog.ethereum.org/2026/12/08/pqai-2" class="link-draw">PQAI #2</a>. The diagram uses J* as a placeholder for work with no assigned fork. Select a box to see how it connects to other work.</p>
+        <p class="font-body text-body measure">The EF Protocol draft roadmap traces post-quantum work layer by layer, from today's devnets to an Ethereum secured by hash-based cryptography. Select a box to see what feeds it and what it leads to.</p>
       </div>
-      <div class="fade-in" data-lit><PqPath /></div>
+      <div data-lit><PqPath /></div>
       <div class="sp-group grid gap-6 mt-16" id="devnets">
         <h3 class="font-serif text-h3 fade-in">Devnets</h3>
         <DevnetTable />
@@ -78,11 +78,11 @@ const sections = [
   // there. The legend and the column heads stay on the page's own faint dots, so they read clearly;
   // the bright dots fade in from the rule down. Measured again whenever the page's height changes.
   const path = document.getElementById('path');
-  const diagram = path?.querySelector<HTMLElement>('.pp-rowline');
   const graph = path?.querySelector<HTMLElement>('.pp-graph');
-  if (path && diagram && graph) {
+  if (path && graph) {
     const ABOVE = 0, BELOW = 40;
     const set = () => {
+      const diagram = graph.querySelector<HTMLElement>('.pp-rowline')!;
       const s = path.getBoundingClientRect(), d = diagram.getBoundingClientRect(), g = graph.getBoundingClientRect();
       const top = d.top - s.top - ABOVE;
       path.style.setProperty('--lit-top', `${top.toFixed(2)}px`);
