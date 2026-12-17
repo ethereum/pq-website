@@ -40,6 +40,19 @@ const span = from.slice(0, 7) === to.slice(0, 7)
 // Monday first: any week's days give the weekday names.
 const WEEKDAYS = weeks[0].days.map((d) => fmt(d.date, { weekday: 'short' }));
 const VIEWS = [['week', 'Week'], ['fortnight', 'Fortnight'], ['month', 'Month']] as const;
+// Under the sheet: the view before and the view after. Each button says the dates a press goes to
+// ("21–25 Dec", "30 Nov – 4 Dec", or "Jan 2027" for a month; a date has its year only when that is not
+// this year: "28 Dec – 1 Jan 2027"), and is named for a screen reader by how much it
+// moves. With nothing that way, it has the name alone. The script does the same.
+const STEPS = [[-1, 'Previous week', 'Previous fortnight', 'Previous month'], [1, 'Next week', 'Next fortnight', 'Next month']] as const;
+const dayRange = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const dayRangeNoYear = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const spanText = (a: string, b: string) => {
+  const f = (d: string) => (d.slice(0, 4) === today.slice(0, 4) ? dayRangeNoYear : dayRange);
+  if (a.slice(0, 4) !== b.slice(0, 4)) return `${f(a).format(at(a))} – ${f(b).format(at(b))}`;
+  return f(b).formatRange(at(a), at(b)).replace(/\s*–\s*/, a.slice(0, 7) === b.slice(0, 7) ? '–' : ' – ');
+};
+const weekSpan = (w?: (typeof weeks)[number]) => w && spanText(w.days[0].date, w.days[w.days.some((d) => d.dow > 4 && d.items.length > 0) ? 6 : 4].date);
 
 // This site's own pages (the Cambridge workshop) open here, by path; the rest in a new tab.
 const own = (u: string) => u.replace(/^https:\/\/pq\.ethereum\.org(?=\/)/, '');
@@ -120,6 +133,13 @@ const ext = (u: string) => !own(u).startsWith('/');
             </section>
           ))}
         </div>
+        <div class="cal-foot" role="group" aria-label="Move through the calendar">
+          {STEPS.map(([by, week, fortnight, month]) => (
+            <button class:list={['pq-btn quiet cal-step', { 'cal-prev': by < 0 }]} type="button" data-cal-step={by} data-cal-foot data-t-week={week} data-t-fortnight={fortnight} data-t-month={month} disabled={by < 0 ? startIdx === 0 : startIdx + 1 >= weeks.length}>
+              {by < 0 && <Fragment set:html={icon('arrow-right')} />}<span class="sr-only" data-cal-step-name>{weekSpan(weeks[startIdx + by]) && `${week}: `}</span><span data-cal-step-label>{weekSpan(weeks[startIdx + by]) ?? week}</span>{by > 0 && <Fragment set:html={icon('arrow-right')} />}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   </section>
@@ -143,9 +163,9 @@ const ext = (u: string) => !own(u).startsWith('/');
   .cal-month { margin: 0; font-size: var(--fs-h3); line-height: var(--lh-h3); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .cal-pager { display: flex; gap: 8px; }
   /* Without the script every week is shown: no controls, no month over the sheet, each week named. */
-  :global(html:not(.js)) :is(.cal-pager, .cal-dd, .cal-month) { display: none; }
+  :global(html:not(.js)) :is(.cal-pager, .cal-dd, .cal-month, .cal-foot) { display: none; }
   :global(html:not(.js)) .cal .cal-week-label { position: static; width: auto; height: auto; clip-path: none; padding: 12px 12px 0; color: var(--text-secondary); }
-  .cal-mast .pq-btn { min-height: 44px; padding-inline: 14px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  :is(.cal-mast, .cal-foot) .pq-btn { min-height: 44px; padding-inline: 14px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   /* On a phone: the month on a line of its own, then one row of controls, the view at its far end. */
   @media (max-width: 639px) {
     .cal-mast { gap: 12px; }
@@ -156,6 +176,11 @@ const ext = (u: string) => !own(u).startsWith('/');
   .cal-step:disabled { cursor: default; color: var(--text-secondary); }
   .cal-step:disabled:hover { opacity: 1; transform: none; border-color: var(--line); }
   .cal-prev :global(svg) { transform: scaleX(-1); }
+  /* Under the sheet: back at its left edge, on at its right. A press there turns the sheet and goes
+     back up to its top. */
+  .cal-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 20px; }
+  .cal-foot .pq-btn { gap: 8px; }
+  .cal { scroll-margin-top: calc(var(--head-h, 0px) + 12px); }
 
   /* The dropdown, as the updates feed's is: a button with the view's name, and a menu under it. */
   .cal-dd { position: relative; }
@@ -313,13 +338,16 @@ const ext = (u: string) => !own(u).startsWith('/');
     const days = [...root.querySelectorAll<HTMLElement>('.cal-day')];
     const title = root.querySelector<HTMLElement>('[data-cal-title]')!;
     const stepBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-cal-step]')];
+    const footBtns = stepBtns.filter((b) => b.hasAttribute('data-cal-foot'));
     const dd = root.querySelector<HTMLElement>('[data-cal-dd]')!;
     const ddBtn = dd.querySelector<HTMLButtonElement>('.cal-dd-btn')!;
     const ddLabel = dd.querySelector<HTMLElement>('[data-cal-dd-label]')!;
     const opts = [...dd.querySelectorAll<HTMLButtonElement>('[data-cal-view]')];
-    const lang = document.documentElement.lang || 'en-GB';
+    const lang = pqLang();
     const full = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' });
     const short = new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const dayRange = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const dayRangeNoYear = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
     const pad = (n: number) => String(n).padStart(2, '0');
     const now = new Date();
@@ -381,6 +409,28 @@ const ext = (u: string) => !own(u).startsWith('/');
         if (on && ddLabel.textContent !== o.textContent) ddLabel.textContent = o.textContent;
       }
       for (const btn of stepBtns) btn.disabled = btn.dataset.calStep === '-1' ? a === 0 : b >= weeks.length;
+      // Under the sheet, each button says the dates it goes to; with nothing that way, its name alone.
+      for (const btn of footBtns) {
+        const by = Number(btn.dataset.calStep);
+        const name = btn.dataset[view === 'week' ? 'tWeek' : view === 'fortnight' ? 'tFortnight' : 'tMonth']!;
+        let dates = '';
+        if (!btn.disabled && byMonth()) dates = short.format(utc(`${addMonth(month, by)}-01`));
+        else if (!btn.disabled) {
+          const ta = Math.max(0, Math.min(a + by * size(), weeks.length - size()));
+          const to = days.slice(ta * 7, (ta + size()) * 7);
+          const end = to.some((d) => Number(d.dataset.dow) > 4 && d.dataset.n !== '0') ? 1 : 3;
+          const d0 = to[0].dataset.date!, d1 = to[to.length - end].dataset.date!;
+          // A date has its year only when that is not this year; two dates stand off the dash.
+          const f = (d: string) => (d.slice(0, 4) === today.slice(0, 4) ? dayRangeNoYear : dayRange);
+          dates = d0.slice(0, 4) !== d1.slice(0, 4)
+            ? `${f(d0).format(utc(d0))} – ${f(d1).format(utc(d1))}`
+            : f(d1).formatRange(utc(d0), utc(d1)).replace(/\s*–\s*/, d0.slice(0, 7) === d1.slice(0, 7) ? '–' : ' – ');
+        }
+        const sr = btn.querySelector<HTMLElement>('[data-cal-step-name]')!, label = btn.querySelector<HTMLElement>('[data-cal-step-label]')!;
+        const srText = dates ? `${name}: ` : '', text = dates || name;
+        if (sr.textContent !== srText) sr.textContent = srText;
+        if (label.textContent !== text) label.textContent = text;
+      }
       // One month in full; from one month into another, both in three letters.
       const from = byMonth() ? `${month}-01` : inView[0].dataset.date!;
       const to = byMonth() ? from : inView[inView.length - (wk ? 1 : 3)].dataset.date!;
@@ -405,6 +455,8 @@ const ext = (u: string) => !own(u).startsWith('/');
         if (view === 'month') month = addMonth(month, by);
         else at = range()[0] + by * size();
         render();
+        // From under the sheet, back to its top: what is new starts there.
+        if (btn.hasAttribute('data-cal-foot') && root!.getBoundingClientRect().top < 0) root!.scrollIntoView({ block: 'start' });
       });
     }
     // In the list (below 900px) today can be well down the page: Today goes to it, and so does the
