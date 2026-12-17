@@ -146,6 +146,11 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Reason:** The answer doesn't say what a user will pay. No source gives a fee, so the suggestion says so plainly.
 - **Source:** EIP-8141 draft (the native verification charge is one part of the total cost, per the `eip8141` brief).
 
+- **Current:** The answer has no link to the newer answer on transaction costs.
+- **Suggested:** Add at the end: "For what a transaction is expected to cost, see <a href="/faq/#q-will-post-quantum-transactions-cost-more">Will post-quantum transactions cost more?</a>"
+- **Reason:** The FAQ now has two answers on cost. This one covers the general trade-offs; the newer one, under "Your ETH and wallet", gives the gas estimates from the 15 December 2026 community call and explains gas used against the fee paid. The newer answer already links here.
+- **Source:** [App and wallet community call](https://forkcast.org/calls/pqai/001/).
+
 ## Homepage, progress milestones (src/components/pqai/HomeProgress.astro)
 
 - **Current:** `{ when: 'Q1 2027', label: 'Hegotá: first PQAI upgrade' }, { when: 'Q1/Q2 2027', label: 'Izar: PQ Gasper or PQ Orbit, TBD' }`
