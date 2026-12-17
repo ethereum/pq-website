@@ -288,7 +288,7 @@ const ext = (u: string) => !own(u).startsWith('/');
     .cal-week.is-in .cal-block { animation: none; }
   }
 
-  /* Turning a week or a fortnight (the script's `turn`, at 900px and up): time is one strip, seven days to a week,
+  /* Turning a week, a fortnight or a month (the script's `turn`, at 900px and up): time is one strip, seven days to a week,
      and the sheet shows five of them. Everything on the sheet moves along it together, a week's
      seven days: the week that leaves and the week that comes, the weekday names over them, and the
      binding with its holes and its cutout, so the Saturday and Sunday between two weeks pass through.
@@ -297,6 +297,9 @@ const ext = (u: string) => !own(u).startsWith('/');
      its weekend, seven fifths of the sheet wide. .cal-binding-gap: holes over that weekend.
      The calendar clips the strip at the sheet's sides. */
   .cal.is-turning { overflow-x: clip; }
+  /* A month can have a week more or fewer than the next: the sheet changes height as it turns, and
+     cuts off what is under its foot meanwhile. */
+  .cal.is-turning .cal-sheet { clip-path: inset(-2px -200vw 0 -200vw); }
   :global(.js) .cal-week.is-leaving:not(.on) { display: block; position: absolute; left: 0; width: 100%; pointer-events: none; }
   :is(.cal-head, .cal-binding).is-leaving { position: absolute; left: 0; width: 100%; pointer-events: none; }
   .cal-week.is-seven, :global(.js) .cal-week.is-seven.is-leaving:not(.on), .cal-head.is-seven { width: 140%; }
@@ -712,7 +715,7 @@ const ext = (u: string) => !own(u).startsWith('/');
     }
     for (const w of weeks) w.addEventListener('animationend', (e) => { if (e.target === w) w.classList.remove('is-in'); });
 
-    // Turning a week or a fortnight, at 900px and up: everything on the sheet slides as one strip
+    // Turning a week, a fortnight or a month, at 900px and up: everything on the sheet slides as one strip
     // (see .is-turning in the styles), over 625ms, leaving fast and settling long. Ahead goes left, back goes right. The
     // weeks that leave and the ones that come are both in the page, row for row; the weekday names and the binding are one
     // each, so a copy of each leaves while the real one comes. A turn begun while one is running
@@ -733,13 +736,15 @@ const ext = (u: string) => !own(u).startsWith('/');
     }
     function turn(by: number, change: () => void) {
       endTurn();
-      const slide = view !== 'month' && !list.matches && !still.matches;
-      const old = weeks.slice(...range()), was = old.map((w) => [w.offsetTop, w.offsetHeight]);
+      const slide = !list.matches && !still.matches;
+      const old = weeks.slice(...range()), was = old.map((w) => [w.offsetTop, w.offsetHeight]), tall = sheet.offsetHeight;
+      // A month's last week can be the next month's first: copies of its weeks leave, as they were.
+      const copies = slide && view === 'month' ? old.map((w) => w.cloneNode(true) as HTMLElement) : null;
       change();
       for (const w of weeks) w.classList.remove('is-in');
       render();
       const next = weeks.slice(...range());
-      if (!slide || next.some((w) => old.includes(w))) return;
+      if (!slide || next[0] === old[0] || (!copies && next.some((w) => old.includes(w)))) return;
       // Five days on the sheet: the strip moves seven days, and whatever is on the left of each pair
       // has its weekend laid out. Seven on the sheet: a sheet's width, and nothing more to show.
       const five = !root!.hasAttribute('data-weekends'), far = sheet.clientWidth * (five ? 1.4 : 1) * (by > 0 ? 1 : -1);
@@ -754,11 +759,21 @@ const ext = (u: string) => !own(u).startsWith('/');
         return g;
       };
       const bindingOut = ghost(binding), headOut = ghost(head);
-      old.forEach((w, i) => { w.style.top = `${was[i][0]}px`; w.classList.add('is-leaving'); });
+      const leaving = copies ?? old;
+      for (const c of copies ?? []) {
+        c.classList.remove('on');
+        c.inert = true;
+        c.setAttribute('aria-hidden', 'true');
+        c.removeAttribute('id');
+        for (const el of c.querySelectorAll('[id]')) el.removeAttribute('id');
+        sheet.append(c);
+        made.push(c);
+      }
+      leaving.forEach((w, i) => { w.style.top = `${was[i][0]}px`; w.classList.add('is-leaving'); });
       // A week that comes is at least as tall as the one going from its row, until the turn is over.
-      next.forEach((w, i) => { w.style.minHeight = `${was[i][1]}px`; });
+      if (!copies) next.forEach((w, i) => { w.style.minHeight = `${was[i][1]}px`; });
       if (five) {
-        for (const w of by > 0 ? old : next) w.classList.add('is-seven');
+        for (const w of by > 0 ? leaving : next) w.classList.add('is-seven');
         (by > 0 ? headOut : head).classList.add('is-seven');
         const gap = document.createElement('span');
         gap.className = 'cal-binding-gap';
@@ -770,8 +785,10 @@ const ext = (u: string) => !own(u).startsWith('/');
       root!.classList.add('is-turning');
       const timing: KeyframeAnimationOptions = { duration: 625, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
       const leave = [{ transform: 'translateX(0)' }, { transform: `translateX(${-far}px)` }], come = [{ transform: `translateX(${far}px)` }, { transform: 'translateX(0)' }];
-      const anims = [...[...old, bindingOut, headOut].map((el) => el.animate(leave, timing)), ...[...next, binding, head].map((el) => el.animate(come, timing))];
-      const mine = (turning = { anims, old, next, made });
+      const anims = [...[...leaving, bindingOut, headOut].map((el) => el.animate(leave, timing)), ...[...next, binding, head].map((el) => el.animate(come, timing))];
+      // The sheet goes from the height it had to the height it has (a month of more or fewer weeks).
+      if (sheet.offsetHeight !== tall) anims.push(sheet.animate([{ height: `${tall}px` }, { height: `${sheet.offsetHeight}px` }], timing));
+      const mine = (turning = { anims, old: leaving, next, made });
       anims[anims.length - 1].finished.then(() => { if (turning === mine) endTurn(); }, () => { /* cancelled by the next turn */ });
     }
     for (const btn of stepBtns) {
