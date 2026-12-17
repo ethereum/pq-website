@@ -704,7 +704,7 @@ const ext = (u: string) => !own(u).startsWith('/');
     for (const w of weeks) w.addEventListener('animationend', (e) => { if (e.target === w) w.classList.remove('is-in'); });
 
     // Turning a week or a fortnight, at 900px and up: everything on the sheet slides as one strip
-    // (see .is-turning in the styles), over 625ms, easing in and out. Ahead goes left, back goes right. The
+    // (see .is-turning in the styles), over 625ms, leaving fast and settling long. Ahead goes left, back goes right. The
     // weeks that leave and the ones that come are both in the page, row for row; the weekday names and the binding are one
     // each, so a copy of each leaves while the real one comes. A turn begun while one is running
     // ends that one where it was going first. The new week can be used at once.
@@ -759,7 +759,7 @@ const ext = (u: string) => !own(u).startsWith('/');
         made.push(gap);
       }
       root!.classList.add('is-turning');
-      const timing: KeyframeAnimationOptions = { duration: 625, easing: 'ease-in-out' };
+      const timing: KeyframeAnimationOptions = { duration: 625, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
       const leave = [{ transform: 'translateX(0)' }, { transform: `translateX(${-far}px)` }], come = [{ transform: `translateX(${far}px)` }, { transform: 'translateX(0)' }];
       const anims = [...[...old, bindingOut, headOut].map((el) => el.animate(leave, timing)), ...[...next, binding, head].map((el) => el.animate(come, timing))];
       const mine = (turning = { anims, old, next, made });
