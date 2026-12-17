@@ -141,15 +141,39 @@
     "id": "date-16",
     "order": 14,
     "when": "17 Dec 2026",
-    "state": "Scheduled",
-    "claim": "checkpoint",
-    "text": "All Core Devs Execution (ACDE) #251, 14:00 UTC. The call is due to settle Hegotá scope.",
+    "state": "Done",
+    "claim": "decision",
+    "text": "All Core Devs Execution (ACDE) #251 schedules EIP-7851, EIP-8151 and EIP-8163 for Hegotá and declines 23 other proposals. Decisions on the extra signature verifiers are due at the next ACDE, on 29 December.",
     "ref": "acde250",
-    "start": "2026-12-17T14:00:00Z"
+    "start": "2026-12-17T14:00:00Z",
+    "outcome": {
+      "label": "Recording and notes",
+      "url": "https://forkcast.org/calls/acde/251/"
+    }
+  },
+  {
+    "id": "date-20",
+    "order": 15,
+    "when": "18 Dec 2026",
+    "state": "Scheduled",
+    "claim": "session",
+    "text": "Post-quantum consensus breakout #11, 14:00 UTC. ACDE #251 passed the decision on the Glamsterdam attester slashing limit (EIP-8560) to this call.",
+    "ref": "pqcl10",
+    "start": "2026-12-18T14:00:00Z"
+  },
+  {
+    "id": "date-21",
+    "order": 16,
+    "when": "21 Dec 2026",
+    "state": "Scheduled",
+    "claim": "prototype",
+    "text": "hegota-devnet-1 is targeted to launch. It moves the signature schemes from 144-bit to 160-bit security.",
+    "ref": "acdt107",
+    "start": "2026-12-21"
   },
   {
     "id": "date-19",
-    "order": 15,
+    "order": 17,
     "when": "22 Dec 2026",
     "state": "Scheduled",
     "claim": "session",
@@ -158,8 +182,18 @@
     "start": "2026-12-22T14:00:00Z"
   },
   {
+    "id": "date-22",
+    "order": 18,
+    "when": "29 Dec 2026",
+    "state": "Scheduled",
+    "claim": "checkpoint",
+    "text": "All Core Devs Execution (ACDE) #252, 14:00 UTC, moved from Thursday 31 December to Tuesday 29 December. A Hegotá spec freeze is targeted for this call if it can be done safely.",
+    "ref": "acde250",
+    "start": "2026-12-29T14:00:00Z"
+  },
+  {
     "id": "date-12",
-    "order": 16,
+    "order": 19,
     "when": "H1 2027",
     "state": "Target",
     "claim": "target",

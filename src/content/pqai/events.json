@@ -145,12 +145,17 @@
     "id": "event-acde251",
     "order": 11,
     "when": "17 Dec 2026",
-    "state": "Scheduled",
+    "state": "Held",
     "title": "ACDE #251",
-    "text": "All Core Devs Execution (ACDE) meets at 14:00 UTC to settle Hegotá scope.",
+    "text": "All Core Devs Execution (ACDE) scheduled EIP-7851, EIP-8151 and EIP-8163 for Hegotá, declined 23 other proposals, targeted hegota-devnet-1 for 21 December and moved the next ACDE to 29 December.",
     "url": "https://github.com/ethereum/pm/issues/2336",
     "ref": "acde250",
-    "start": "2026-12-17T14:00:00Z"
+    "start": "2026-12-17T14:00:00Z",
+    "forkcast": "https://forkcast.org/calls/acde/251/",
+    "outcome": {
+      "label": "Recording and notes",
+      "url": "https://forkcast.org/calls/acde/251/"
+    }
   },
   {
     "id": "event-pqcl11",
@@ -158,7 +163,7 @@
     "when": "18 Dec 2026",
     "state": "Scheduled",
     "title": "Post-quantum consensus breakout #11",
-    "text": "The next consensus working session starts at 14:00 UTC. The public agenda gives no topics beyond the working session.",
+    "text": "The next consensus working session starts at 14:00 UTC. ACDE #251 asked consensus client teams to decide here how to limit attester and proposer slashing for Glamsterdam (EIP-8560).",
     "url": "https://github.com/ethereum/pm/issues/2351",
     "ref": "pqcl10",
     "start": "2026-12-18T14:00:00Z"
@@ -188,5 +193,16 @@
       "label": "Celo's post",
       "url": "https://x.com/Celo/status/2132607830213714405"
     }
+  },
+  {
+    "id": "event-acde252",
+    "order": 15,
+    "when": "29 Dec 2026",
+    "state": "Scheduled",
+    "title": "ACDE #252",
+    "text": "All Core Devs Execution (ACDE) meets on Tuesday 29 December at 14:00 UTC, moved from 31 December. A Hegotá spec freeze is targeted for this call if it can be done safely, and the final decisions on extra signature verifiers are due.",
+    "url": "https://forkcast.org/calls/acde/251/",
+    "ref": "acde250",
+    "start": "2026-12-29T14:00:00Z"
   }
 ]
