@@ -98,6 +98,7 @@ const ext = (u: string) => !own(u).startsWith('/');
             <section class:list={['cal-week', { on: wi === startIdx }]} data-week={w.start} aria-labelledby={`wk-${w.start}`}>
               <h2 id={`wk-${w.start}`} class="cal-week-label font-mono text-mono-label">{w.label}</h2>
               {w.days.every((d) => d.items.length === 0) && <p class="cal-empty font-body text-small text-text-secondary">Nothing scheduled</p>}
+              {w.days.every((d) => d.items.length === 0) && <p class="cal-none font-body"><span>Nothing scheduled yet this week</span></p>}
               <ol class="cal-days list-none">
                 {w.days.map((d) => (
                   <li class:list={['cal-day', { 'is-past': d.date < today, 'is-today': d.date === today }]} data-date={d.date} data-dow={d.dow} data-n={Math.min(d.items.length, 3)}>
@@ -215,6 +216,14 @@ const ext = (u: string) => !own(u).startsWith('/');
   .cal-week { position: relative; border-top: 1px solid var(--text); }
   .cal-week-label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .cal-empty, .cal-dow { display: none; }
+  /* A week with nothing on it, in any view, unless it is all behind us: a line across the
+     middle of its days, a step smaller in a fortnight and another in a month, as the rows shorten. It is as wide
+     as the week: a paragraph in main is otherwise held to 68ch. (The list below 900px has .cal-empty.) */
+  .cal-none { display: none; position: absolute; inset: 0; max-width: none; place-items: center; margin: 0; pointer-events: none; text-align: center; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 400; color: var(--text-secondary); }
+  .cal-none span { padding: 4px 12px; background: var(--bg); }
+  @media (min-width: 900px) { .cal-week:has(.cal-day:not(.is-past)) .cal-none { display: grid; } }
+  .cal[data-view='fortnight'] .cal-none { font-size: var(--fs-lead); line-height: var(--lh-lead); }
+  .cal[data-view='month'] .cal-none { font-size: var(--fs-body); line-height: var(--lh-lead); }
   .cal-days { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); margin: 0; padding: 0; }
   .cal-day { container-type: inline-size; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: var(--row); padding: 10px 12px 12px; border-left: 1px solid var(--line); }
   .cal-day[data-dow='0'] { border-left: 0; }
