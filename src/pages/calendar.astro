@@ -202,7 +202,8 @@ const ext = (u: string) => !own(u).startsWith('/');
   .cal { --d: 7px; --bw: 1.5px; --cols: 5; --row: 288px; --fs-line: 14px; --lift: cubic-bezier(0.2, 0.7, 0.2, 1); --goal-hover: color-mix(in srgb, var(--text) 5%, var(--feature-wash)); }
   :global(:root[data-theme='light']) .cal { --goal-hover: color-mix(in srgb, var(--card) 40%, var(--feature-wash)); }
   .cal[data-weekends] { --cols: 7; }
-  .cal[data-view='week'] { --row: 460px; }
+  .cal[data-view='week'] { --row: 494px; }
+  .cal[data-view='fortnight'] { --row: 396px; }
   .cal[data-view='month'] { --row: 172px; --d: 4px; }
 
   /* Over the sheet, one row: the month in view, then Today and the two arrows, and at the far end
@@ -408,11 +409,10 @@ const ext = (u: string) => !own(u).startsWith('/');
      name and its time. A day's only item also has its drawing and its line; one of two
      has its line, cut shorter. */
   .cal:is([data-view='week'], [data-view='fortnight']) .cal-day[data-n='1'] .cal-art { display: block; }
-  .cal[data-view='fortnight'] .cal-day[data-n='1'] .cal-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+  .cal[data-view='fortnight'] .cal-day[data-n='1'] .cal-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
   .cal[data-view='fortnight'] .cal-day[data-n='2'] .cal-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-  /* A week: a day's only item says everything, and one of two has six lines. */
-  .cal[data-view='week'] .cal-day[data-n='1'] .cal-text { display: block; }
-  .cal[data-view='week'] .cal-day[data-n='2'] .cal-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+  /* A week: four lines of an item's line at most, so that every week is the same height. */
+  .cal[data-view='week'] .cal-day:is([data-n='1'], [data-n='2']) .cal-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
   /* A month: its drawing, small (40px tall), then its time on both clocks and its name, two lines
      of it at most. */
   .cal[data-view='month'] .cal-block { padding: 8px 10px; gap: 4px; }
