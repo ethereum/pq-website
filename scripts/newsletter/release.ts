@@ -1,6 +1,6 @@
 // Builds the next update email and hands it to listmonk. Run by .github/workflows/newsletter.yml once
 // a week; it makes at most one issue every NEWSLETTER_EVERY_DAYS (7), and only when there is something
-// new. By default an issue is left as a draft for someone to review and start in listmonk; with
+// new. By default an issue is left as a draft for someone to review and send (draft.ts); with
 // NEWSLETTER_AUTO_SEND=true it is scheduled and sent with no one approving it.
 //
 //   node scripts/newsletter/release.ts [--dry-run] [--force] [--from <url|dir>] [--out <dir>] [--today YYYY-MM-DD]
@@ -27,9 +27,9 @@
 // 4. Checks the campaign template has no tracking (no TrackView, no TrackLink) and has an unsubscribe
 //    link. Stops if not.
 // 5. Creates the campaign, publishes it to listmonk's public archive and sends a test copy to
-//    NEWSLETTER_REVIEWERS. Then, by default, stops: the issue stays a draft until someone with
-//    listmonk access reads the test copy and starts it (or deletes it; the next weekly run makes it
-//    again). With NEWSLETTER_AUTO_SEND=true it is instead scheduled NEWSLETTER_HOLD_HOURS (12) from
+//    NEWSLETTER_REVIEWERS. Then, by default, stops: the issue stays a draft until someone reads the
+//    test copy and sends it (or deletes it; the next weekly run makes it again), with draft.ts or in
+//    listmonk. With NEWSLETTER_AUTO_SEND=true it is instead scheduled NEWSLETTER_HOLD_HOURS (12) from
 //    now, and goes out unless someone unschedules or deletes it; with a hold of 0, straight away.
 //
 // Settings (environment):
@@ -52,10 +52,9 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { render, pick, idsIn, preview, type Entry, type Progress, type Issue } from './render.ts';
-import { Listmonk, type Campaign } from './listmonk.ts';
+import { Listmonk, TAG, type Campaign } from './listmonk.ts';
 import { plainLanguage, type Inference, type Term } from './plain.ts';
 
-const TAG = 'pqai-updates';
 /** listmonk's tracking tags: {{ TrackView }} (the pixel), {{ TrackLink "…" }} and the url@TrackLink shorthand. */
 const TRACKING = /\{\{-?\s*Track(View|Link)\b|@TrackLink\b/;
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -139,7 +138,7 @@ async function main() {
   // A draft is an issue no one has reviewed yet: making another would pile up unsent copies of the
   // same entries. --force does not skip this; delete or start the draft first.
   const waiting = live.find((c) => c.status === 'draft');
-  if (waiting) return stop(`"${waiting.name}" is still a draft waiting for review: start or delete it in listmonk (${lm!.base}/admin/campaigns/${waiting.id}).`);
+  if (waiting) return stop(`"${waiting.name}" (campaign ${waiting.id}) is still a draft waiting for review: send or delete it (run "Update email" with "send the draft" or "delete the draft").`);
 
   const last = live[0];
   if (last && !args.force) {
@@ -233,7 +232,7 @@ async function main() {
   if (autoSend) await lm!.status(created.id, holdHours > 0 ? 'scheduled' : 'running');
   const list = await lm!.list(listId).catch(() => undefined);
   const when = !autoSend
-    ? 'draft, waiting for review: read the test copy, then start it in listmonk'
+    ? `draft, waiting for review: read the test copy, then run "Update email" with "send the draft" (or "delete the draft") and campaign ${created.id}`
     : holdHours > 0
       ? `scheduled for ${sendAt.toISOString().slice(0, 16).replace('T', ' ')} UTC`
       : 'sending now';

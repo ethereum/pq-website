@@ -2,11 +2,17 @@
 // (Settings > Users in listmonk). Only what release.ts needs; setup.ts makes its other calls through
 // request().
 
+/** The tag on every issue's campaign: how the release finds earlier issues. */
+export const TAG = 'pqai-updates';
+
 export type Campaign = {
   id: number;
   status: 'draft' | 'scheduled' | 'running' | 'paused' | 'finished' | 'cancelled';
   created_at: string;
   name: string;
+  subject?: string;
+  tags?: string[];
+  lists?: { id: number; name: string }[];
   body?: string;
 };
 
@@ -47,6 +53,14 @@ export class Listmonk {
       out.push(...(d.results ?? []));
       if (!d.results?.length || out.length >= d.total) return out;
     }
+  }
+
+  campaign(id: number) {
+    return this.request<Campaign>('GET', `/api/campaigns/${id}`);
+  }
+
+  deleteCampaign(id: number) {
+    return this.request<unknown>('DELETE', `/api/campaigns/${id}`);
   }
 
   template(id: number) {

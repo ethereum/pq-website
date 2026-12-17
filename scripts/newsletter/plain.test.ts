@@ -101,7 +101,7 @@ test('acronymsOnce: spells out an acronym only the first time, in email order', 
     entry('b', 'More', 'All Core Devs Consensus (ACDC) #194 follows, with Ethereum Improvement Proposal (EIP) 8483.'),
     entry('c', 'Unchanged', 'Nothing to do here.'),
   ]);
-  assert.equal(a.text, 'All Core Devs Consensus (ACDC) #193 meets. Ethereum Improvement Proposal (EIP) 8558 is out.');
+  assert.equal(a.text, 'All Core Devs Consensus (ACDC) #193 meets. EIP-8558 is out.');
   assert.equal(b.text, 'ACDC #194 follows, with EIP-8483.');
   assert.equal(c.text, 'Nothing to do here.');
 });

@@ -185,7 +185,8 @@ export function apply(entries: Entry[], answer: Answer, glossary: Term[]): Omit<
 
 /** Spells out each acronym only where it first appears, as the site does on a page: after
  *  "All Core Devs Consensus (ACDC)" the email says "ACDC". The entries are taken in the order they
- *  appear in the email, title then text. "EIP 8558" that this leaves becomes "EIP-8558". */
+ *  appear in the email, title then text. A numbered proposal is never spelled out: "Ethereum
+ *  Improvement Proposal (EIP) 8558" and "EIP 8558" become "EIP-8558", as in the titles. */
 export function acronymsOnce(entries: Entry[]): Entry[] {
   const seen = new Set<string>();
   const once = (s: string) => {
@@ -202,11 +203,16 @@ export function acronymsOnce(entries: Entry[]): Entry[] {
       out += s.slice(from, start) + acr;
       from = m.index + m[0].length;
     }
-    return (out + s.slice(from)).replace(/\bEIP (\d+)/g, 'EIP-$1');
+    return out + s.slice(from);
   };
+  const numbered = (s: string) =>
+    s
+      .replace(/\bEthereum Improvement Proposals? \(EIPs?\)[\s-]*(\d+)/g, 'EIP-$1')
+      .replace(/\bEthereum Request for Comments? \(ERCs?\)[\s-]*(\d+)/g, 'ERC-$1')
+      .replace(/\b(EIP|ERC) (\d+)/g, '$1-$2');
   return entries.map((e) => {
-    const title = once(e.title);
-    const text = once(e.text);
+    const title = once(numbered(e.title));
+    const text = once(numbered(e.text));
     return title === e.title && text === e.text ? e : { ...e, title, text };
   });
 }
