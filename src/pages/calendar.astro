@@ -18,8 +18,8 @@
 // unless something in view falls on one. Below 900px the sheet is a list of the days that have
 // something on them.
 // Without JavaScript every week from the first is shown, with no controls.
-// A first version, kept out of search and the navigation (no entry in src/config/site.ts or
-// src/lib/seo.ts, and no Markdown twin) until its design is settled.
+// Its place in the menus is in src/config/site.ts, its title, description and share card in
+// src/lib/seo.ts, and its Markdown twin in src/lib/page-md.ts.
 import MissionLayout from '../layouts/MissionLayout.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
 import { calendarWeeks, monday } from '../lib/calendar';
@@ -72,19 +72,13 @@ const own = (u: string) => u.replace(/^https:\/\/pq\.ethereum\.org(?=\/)/, '');
 const ext = (u: string) => !own(u).startsWith('/');
 ---
 
-<MissionLayout
-  title="Post Quantum Calendar"
-  description="The post-quantum Ethereum calls, events and milestones on one calendar, by week, fortnight or month."
-  activeNav="events"
-  rail={false}
-  noindex
->
+<MissionLayout page="calendar" activeNav="calendar" rail={false}>
   <Fragment set:html={calArtDefs() + `<style>${CAL_ART_CSS}</style>`} />
   <section class="cal-page" aria-labelledby="h-cal">
     <div class="wrap">
       <div class="cal" data-cal data-view="week" data-weekends={weekendsInView ? '' : undefined}>
         <header class="cal-mast">
-          <h1 id="h-cal" class="sr-only">Post Quantum Calendar</h1>
+          <h1 id="h-cal" class="sr-only">Post-quantum calendar</h1>
           <div class="cal-nav">
             <div class="cal-pager" role="group" aria-label="Move through the calendar">
               <button class="pq-btn quiet" type="button" data-cal-today>Today</button>

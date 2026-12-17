@@ -11,7 +11,8 @@ import { UPDATE_SOURCES } from '../data/update-sources';
 import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
 import { LAST_UPDATED_DISPLAY } from '../config/site';
-import { ordered, pqai, fmtDate, positionDate } from './pqai';
+import { ordered, pqai, fmtDate, positionDate, BUILD_NOW } from './pqai';
+import { calendarWeeks, type CalItem } from './calendar';
 import { announcements } from './announcements';
 import { faqSlug } from './faq-slug';
 import { faqGroups } from './faq-groups';
@@ -234,6 +235,22 @@ async function events() {
   ].join('\n');
 }
 
+/** The calendar as the page has it: each week's items under the week, from this week on, then the
+ *  weeks before it, newest first. A week with nothing on it is left out. */
+async function calendar() {
+  const today = new Date(BUILD_NOW).toISOString().slice(0, 10);
+  const line = (i: CalItem) => `- ${fmtDate(i.date)}${i.time ? `, ${i.time} UTC` : ''}${i.when ? ` (target: ${i.when})` : ''}: ${i.href ? `[${i.title}](${i.href.startsWith('/') ? SITE + i.href : i.href})` : i.title}${i.text ? `. ${i.text}` : ''}`;
+  const weeks = (await calendarWeeks()).map((w) => ({ w, items: w.days.flatMap((d) => d.items) })).filter((x) => x.items.length);
+  const block = (list: typeof weeks) => list.flatMap(({ w, items }) => ['', `### ${w.label}`, '', ...items.map(line)]);
+  const ahead = weeks.filter(({ w }) => w.days[6].date >= today), before = weeks.filter(({ w }) => w.days[6].date < today).reverse();
+  return [
+    await head('calendar', 'Calendar'),
+    '', '## This week and after', ...(ahead.length ? block(ahead) : ['', 'Nothing scheduled.']),
+    ...(before.length ? ['', '## Earlier', ...block(before)] : []),
+    '', `Times are UTC. Calendar feed: ${SITE}/events.ics. All events: ${SITE}/events/`,
+  ].join('\n');
+}
+
 async function resources() {
   const posts = await announcements();
   const { resources: briefs } = await pqai();
@@ -328,7 +345,7 @@ async function glossary() {
 }
 
 const BUILDERS: Record<PageId, () => Promise<string>> = {
-  home, 'for-you': forYou, roadmap, updates, transition, resources, events, library, videos, faq, glossary, cambridge,
+  home, 'for-you': forYou, roadmap, updates, transition, resources, events, calendar, library, videos, faq, glossary, cambridge,
 };
 
 /** The Markdown of one page, ending in a newline. */
