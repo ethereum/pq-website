@@ -90,7 +90,7 @@ const ext = (u: string) => !own(u).startsWith('/');
         </header>
 
         <div class="cal-sheet">
-          <div class="cal-binding" aria-hidden="true"></div>
+          <div class="cal-binding" aria-hidden="true"><span class="cal-pin"></span></div>
           <div class="cal-head" aria-hidden="true">
             {WEEKDAYS.map((d, i) => <span class="cal-wd font-mono text-mono-label" data-dow={i}>{d}</span>)}
           </div>
@@ -198,7 +198,14 @@ const ext = (u: string) => !own(u).startsWith('/');
 
   /* The sheet: an ink outline, a strip of punched holes along its top, then the weekday names. */
   .cal-sheet { border: 1px solid var(--text); background: var(--bg); }
-  .cal-binding { height: 28px; background: radial-gradient(circle at 50% 50%, var(--bg) 0 3.5px, var(--text) 3.5px 4.5px, transparent 5px) center / 32px 100%; background-repeat: space no-repeat; }
+  /* The binding: small holes either side of a larger one, where the pin goes. The large one is cut
+     out of the middle of the sheet's top edge, its centre on the edge: a half circle that breaks the
+     edge, which runs on around it (the half of its ring above the edge is clipped away). */
+  .cal-binding { display: grid; grid-template-columns: 1fr 64px 1fr; height: 38px; }
+  .cal-binding::before, .cal-binding::after { content: ''; background: radial-gradient(circle at 50% 9.5px, var(--bg) 0 3.5px, var(--text) 3.5px 4.5px, transparent 5px) center / 32px 100%; background-repeat: space no-repeat; }
+  .cal-pin { justify-self: center; box-sizing: border-box; width: 32px; height: 32px; margin-top: -16px; border: 1px solid var(--text); border-radius: 50%; background: var(--bg); clip-path: inset(15px 0 0 0); }
+  /* The blocks are a step off the page, on --card; their sides, and the rest of the sheet, are the
+     page's colour. */
   .cal-head { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
   .cal-wd { padding: 0 12px 10px; color: var(--text-secondary); }
   @media (min-width: 900px) { .cal:not([data-weekends]) :is(.cal-wd, .cal-day):is([data-dow='5'], [data-dow='6']) { display: none; } }
