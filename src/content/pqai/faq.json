@@ -203,5 +203,17 @@
       "eip8479",
       "pqai0"
     ]
+  },
+  {
+    "id": "gas-cost",
+    "group": "your-eth",
+    "order": 11,
+    "question": "Will post-quantum transactions cost more?",
+    "answer": "They will use more gas at first, but that does not have to mean higher fees.\n\nPost-quantum signatures are much larger than today’s, and under Frame transactions (EIP-8141), scheduled for Hegotá, each transaction carries its own. Developers’ early estimate is about 200,000 to 300,000 gas for one signature’s data.\n\nThe fee you pay is the gas used multiplied by the gas price. Glamsterdam, the upgrade before Hegotá, is expected to raise the block gas limit, which lowers the gas price when demand is the same.\n\nA later proposal (EIP-8288) would replace the individual signatures in a block with one shared proof, bringing the estimate down to about 20,000 to 30,000 gas. It is a draft with no upgrade assigned. All of these figures may change.\n\nFor the wider trade-offs, including costs for validators, see <a href=\"/faq/#q-what-are-the-economic-trade-offs-of-migrating-to\">What will migrating cost?</a>",
+    "refs": [
+      "eip8141",
+      "eip8288",
+      "pqai-call1"
+    ]
   }
 ]
