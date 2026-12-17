@@ -229,7 +229,10 @@ const ext = (u: string) => !own(u).startsWith('/');
   .cal-day[data-dow='0'] { border-left: 0; }
   /* A day that has passed is hatched out, as a box near the picked one is in the plan's diagram. */
   .cal-day.is-past { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--hatch, var(--line)) 6px 7px); }
-  .cal-day.is-today { box-shadow: inset 0 0 0 2px var(--accent); }
+  /* Today: an accent ring, an outline astride the day's edge, so it covers the rules around the day
+     (the ink one over the week, the faint ones between days) and none shows beside it. Lifted, so
+     the next day and the next week do not draw their rules back over it. */
+  .cal-day.is-today { position: relative; z-index: 1; outline: 2px solid var(--accent); outline-offset: -1px; }
   /* In a month, the days of the months either side step back. */
   .cal-day.is-out .cal-num { color: var(--text-secondary); }
 
@@ -249,14 +252,14 @@ const ext = (u: string) => !own(u).startsWith('/');
 
   /* A block: its face, then its right side (::before, the dot grid) and its underside (::after,
      the vertical hatch), each a strip skewed 45 degrees so the two meet at the far corner. */
-  .cal-block { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 var(--d) var(--d) 0; padding: 12px; border: var(--bw) solid var(--text); background: var(--bg); transition: transform 200ms var(--lift); }
+  .cal-block { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 var(--d) var(--d) 0; padding: 12px; border: var(--bw) solid var(--text); background: var(--card); transition: transform 200ms var(--lift), background-color 200ms var(--lift); }
   .cal-block::before, .cal-block::after { content: ''; position: absolute; box-sizing: border-box; border: var(--bw) solid var(--text); transform-origin: 0 0; pointer-events: none; }
   .cal-block::before { top: calc(-1 * var(--bw)); bottom: calc(-1 * var(--bw)); left: calc(100% + var(--bw)); width: var(--d); border-left: 0; transform: skewY(45deg); background: radial-gradient(circle, var(--text-secondary) 0 0.6px, transparent 0.8px) 0 0 / 4px 4px, var(--bg); }
   .cal-block::after { left: calc(-1 * var(--bw)); right: calc(-1 * var(--bw)); top: calc(100% + var(--bw)); height: var(--d); border-top: 0; transform: skewX(45deg); background: repeating-linear-gradient(90deg, var(--text-secondary) 0 0.6px, transparent 0.6px 4px), var(--bg); }
   /* Where the block meets the sheet: a hatched contact shadow, seen only once the block lifts. */
   .cal-item::after { content: ''; position: absolute; inset: var(--d) 0 0 var(--d); z-index: 0; opacity: 0; background: repeating-linear-gradient(-60deg, var(--text-secondary) 0 0.7px, transparent 0.7px 3px); transition: opacity 200ms var(--lift); pointer-events: none; }
   @media (hover: hover) and (pointer: fine) {
-    .cal-day:not(.is-past) .cal-item:has(.cal-link):hover .cal-block { transform: translate(-3px, -3px); }
+    .cal-day:not(.is-past) .cal-item:has(.cal-link):hover .cal-block { transform: translate(-3px, -3px); background: color-mix(in srgb, var(--hover-tint, var(--text)) var(--hover-amt, 6%), var(--card)); }
     .cal-day:not(.is-past) .cal-item:has(.cal-link):hover::after { opacity: 1; }
   }
   .cal-day:not(.is-past) .cal-item:has(.cal-link:active) .cal-block { transform: translate(2px, 2px); transition-duration: 100ms; }
@@ -266,7 +269,8 @@ const ext = (u: string) => !own(u).startsWith('/');
     .cal-day .cal-item::after { opacity: 0 !important; }
   }
   /* A passed item lies flat on the sheet. */
-  .is-past .cal-block { --d: 0px; border-color: var(--text-secondary); }
+  /* A past block sits back: flat, on the page's colour and not a card's, its outline and its drawing gray. */
+  .is-past .cal-block { --d: 0px; border-color: var(--text-secondary); background: var(--bg); }
   .is-past .cal-block::before, .is-past .cal-block::after { display: none; }
   .is-past :is(.cal-name, .cal-link) { color: var(--text-secondary); }
 
@@ -275,7 +279,8 @@ const ext = (u: string) => !own(u).startsWith('/');
      fortnight. */
   .cal-art { display: none; width: 100%; aspect-ratio: 16 / 9; margin-bottom: 2px; color: var(--text); pointer-events: none; }
   .cal-art :global(svg) { display: block; width: 100%; height: 100%; overflow: visible; }
-  .is-past .cal-art { color: var(--text-secondary); }
+  /* The drawings are inked in --text (src/lib/cal-art.ts), so a past one is given gray for it. */
+  .is-past .cal-art { --text: var(--text-secondary); }
 
   .cal-time { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; margin: 0; font-size: var(--fs-mono-label); color: var(--text-secondary); }
   /* The same moment on the reader's own clock (set by the script), past a rule. */
@@ -320,7 +325,7 @@ const ext = (u: string) => !own(u).startsWith('/');
     .cal-week-label { position: static; width: auto; height: auto; clip-path: none; padding: 14px 12px 0; color: var(--text-secondary); }
     .cal-empty { display: block; margin: 0; padding: 6px 12px 14px; }
     .cal-days { display: block; }
-    .cal .cal-day { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; min-height: 0; padding: 14px 12px; border-left: 0; background: none; box-shadow: none; }
+    .cal .cal-day { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; min-height: 0; padding: 14px 12px; border-left: 0; background: none; outline: 0; }
     .cal .cal-day { scroll-margin-top: calc(var(--head-h, 0px) + 12px); }
     /* A rule between one listed day and the next. */
     .cal .cal-day:is(:not([data-n='0']), .is-today) ~ .cal-day { border-top: 1px solid var(--line); }
