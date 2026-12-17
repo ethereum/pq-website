@@ -170,6 +170,7 @@ const ext = (u: string) => !own(u).startsWith('/');
         </div>
 
         <aside id="cal-panel" class="cal-panel" aria-label="Event details" data-cal-panel data-t-forkcast="Call page on Forkcast" data-t-watch="Watch on Forkcast" data-t-agenda="Agenda" data-t-page="Event page" data-t-plan="The plan">
+          <span class="cal-panel-bar" aria-hidden="true"><span></span></span>
           <p class="cal-panel-top"><button type="button" class="cal-panel-x font-mono text-mono-label font-medium uppercase" data-cal-close>Close</button></p>
           <div class="cal-panel-body" aria-live="polite">
             <div class="cal-panel-art" data-p-art aria-hidden="true" hidden></div>
@@ -487,11 +488,25 @@ const ext = (u: string) => !own(u).startsWith('/');
      200ms. Closed, it is out of reach of the keyboard and of screen readers (visibility). */
   .cal-panel {
     position: fixed; z-index: 80; left: 0; right: 0; bottom: 0; max-height: calc(50vh + 40px); max-height: calc(50dvh + 40px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
-    padding: 20px var(--gutter, 20px) calc(24px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line);
+    padding: 20px var(--gutter, 20px) 0; background: var(--bg); border-top: 1px solid var(--line);
     visibility: hidden; transform: translateY(100%); transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 200ms;
   }
   .cal-panel.is-open { visibility: visible; transform: none; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
   :global(html:not(.js)) .cal-panel { display: none; }
+  /* The sheet says there is more under its edge: its last lines fade into the page color until the
+     end is reached (the fade is also the sheet's foot, 24px and the screen's own inset, so it reaches
+     the sheet's bottom edge), and a thumb down its right edge shows how far along it is (drawn, as a phone
+     shows its own only while a finger moves; a mouse gets the browser's, thin). */
+  .cal-panel::after { content: ''; position: sticky; bottom: 0; display: block; height: calc(72px + env(safe-area-inset-bottom)); margin-top: -48px; margin-inline: calc(-1 * var(--gutter, 20px)); background: linear-gradient(to bottom, transparent, var(--bg) 64px); pointer-events: none; opacity: 0; transition: opacity 150ms ease-out; }
+  .cal-panel[data-more]::after { opacity: 1; }
+  .cal-panel-bar { position: sticky; top: 20px; z-index: 1; display: block; height: 0; pointer-events: none; }
+  .cal-panel-bar span { position: absolute; top: 0; right: calc(6px - var(--gutter, 20px)); width: 2px; height: var(--thumb-h, 0px); background: var(--text-secondary); transform: translateY(var(--thumb-y, 0px)); opacity: 0; transition: opacity 150ms ease-out; }
+  @media (hover: none), (pointer: coarse) {
+    .cal-panel { scrollbar-width: none; }
+    .cal-panel::-webkit-scrollbar { display: none; }
+    .cal-panel[data-scroll] .cal-panel-bar span { opacity: 1; }
+  }
+  @media (hover: hover) and (pointer: fine) { .cal-panel { scrollbar-width: thin; scrollbar-color: var(--text-secondary) transparent; } }
   .cal-panel-top { display: flex; justify-content: flex-end; margin: -12px 0 4px; }
   .cal-panel-x { min-height: 44px; padding: 0; background: none; border: 0; color: var(--text-secondary); cursor: pointer; transition: color 150ms ease-out; }
   .cal-panel-x:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; color: var(--text); }
@@ -511,9 +526,10 @@ const ext = (u: string) => !own(u).startsWith('/');
   .cal-panel-links :global(.pq-link) { min-height: 32px; }
   @media (min-width: 1280px) {
     .cal-panel-art { width: min(100%, 320px); }
+    .cal-panel::after, .cal-panel-bar { display: none; }
     .cal-panel { top: var(--head-h); left: auto; width: 300px; max-height: none; padding: 24px 24px 32px; border-top: 0; border-left: 1px solid var(--line); transform: translateX(100%); }
   }
-  @media (prefers-reduced-motion: reduce) { .cal-panel, .cal-panel.is-open, .cal-panel-x { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .cal-panel, .cal-panel.is-open, .cal-panel-x, .cal-panel::after, .cal-panel-bar span { transition: none; } }
 
   /* Below 900px: a list. Each week is named, and only the days with something on them are listed
      (and today), weekend or not: the day on the left, its items beside it, each saying everything. */
@@ -877,6 +893,19 @@ const ext = (u: string) => !own(u).startsWith('/');
     const slot = (k: string) => panel.querySelector<HTMLElement>(`[data-p-${k}]`)!;
     const longDay = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
     let picked: HTMLElement | null = null;
+    // Whether the panel has more than it shows (data-scroll), whether some of it is still under its
+    // edge (data-more), and where its thumb is: 8px clear of each end, 32px tall at least.
+    const gauge = () => {
+      const h = panel.clientHeight, over = panel.scrollHeight - h;
+      panel.toggleAttribute('data-scroll', over > 1);
+      panel.toggleAttribute('data-more', over - panel.scrollTop > 1);
+      if (over <= 1) return;
+      const track = h - 16, thumb = Math.max(32, (track * h) / (h + over));
+      panel.style.setProperty('--thumb-h', `${thumb}px`);
+      panel.style.setProperty('--thumb-y', `${8 - parseFloat(getComputedStyle(panel).paddingTop) + ((track - thumb) * panel.scrollTop) / over}px`);
+    };
+    panel.addEventListener('scroll', gauge, { passive: true });
+    addEventListener('resize', () => { if (picked) gauge(); });
     function closePanel(refocus = false) {
       if (!picked) return;
       const was = picked;
@@ -925,6 +954,7 @@ const ext = (u: string) => !own(u).startsWith('/');
       item.querySelector('.cal-link')?.setAttribute('aria-expanded', 'true');
       panel.scrollTop = 0;
       panel.classList.add('is-open');
+      gauge();
     }
     for (const link of root.querySelectorAll<HTMLElement>('[data-cal-open]')) {
       link.setAttribute('aria-controls', 'cal-panel');
