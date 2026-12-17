@@ -56,6 +56,7 @@ conventions you can't see from the code.
 npm run check                           # astro check
 npm run build && npm run lint:copy      # build, then the copy lint
 npm run test:faq                        # the built FAQ, as a crawler gets it
+npm run test:llms                       # every llms-full.txt section links an id its page renders
 npm run test:edge                       # tests for netlify/lib
 ```
 
