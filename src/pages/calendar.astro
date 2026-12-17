@@ -224,6 +224,16 @@ const ext = (u: string) => !own(u).startsWith('/');
     .cal-month { order: -1; flex-basis: 100%; }
     .cal-mast .pq-btn { padding-inline: 12px; }
   }
+  /* In the list (below 900px) the controls stay in reach: stuck under the site's header, across the
+     screen, on the page color, with a rule under them once the page has moved. On a phone the month
+     over them is not kept: it goes up under the header and the row of controls stops below it.
+     --mast-h: the row's height there, for where a day stops under it. */
+  @media (max-width: 899px) {
+    .cal { --mast-h: 69px; }
+    :global(.js) .cal-mast { position: sticky; top: var(--head-h, 0px); z-index: 60; margin: -12px calc(-1 * var(--gutter, 20px)) 8px; padding: 12px var(--gutter, 20px); background: var(--bg); border-bottom: 1px solid transparent; }
+    :global(html.js.is-scrolled) .cal-mast { border-bottom-color: var(--line); }
+  }
+  @media (max-width: 639px) { :global(.js) .cal-mast { top: calc(var(--head-h, 0px) - var(--fs-h3) * var(--lh-h3) - 12px); } }
   .cal-step:disabled { cursor: default; color: var(--text-secondary); }
   .cal-step:disabled:hover { opacity: 1; transform: none; border-color: var(--line); }
   .cal-prev :global(svg) { transform: scaleX(-1); }
@@ -514,6 +524,7 @@ const ext = (u: string) => !own(u).startsWith('/');
     .cal-days { display: block; }
     .cal .cal-day { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; min-height: 0; padding: 14px 12px; border-left: 0; background: none; outline: 0; }
     .cal .cal-day { scroll-margin-top: calc(var(--head-h, 0px) + 12px); }
+    :global(.js) .cal .cal-day { scroll-margin-top: calc(var(--head-h, 0px) + var(--mast-h) + 12px); }
     /* A rule between one listed day and the next. */
     .cal .cal-day:is(:not([data-n='0']), .is-today, [data-hol]) ~ .cal-day { border-top: 1px solid var(--line); }
     .cal .cal-day::before { display: none; }
