@@ -118,7 +118,7 @@ async function home() {
     '',
     ...calls.map(eventLine),
     '',
-    `Call schedule: https://forkcast.org/calls/. All events: ${SITE}/events/`,
+    `Calendar: ${SITE}/calendar/. All events: ${SITE}/events/`,
     '',
     '## PQAI27: The Mission',
     '',
@@ -126,7 +126,7 @@ async function home() {
     '',
     'New cryptography, hardened code and no one left behind, built in the open by everyone who wants Ethereum to last for centuries.',
     '',
-    `More: [What to do](${SITE}/for-you/), [The plan](${SITE}/plan/), [Updates](${SITE}/updates/).`,
+    `More: [What to do](${SITE}/for-you/), [The plan](${SITE}/plan/), [Calendar](${SITE}/calendar/).`,
   ].join('\n');
 }
 
