@@ -8,7 +8,7 @@
 // A block that has its day to itself carries its series' drawing (src/lib/cal-art.ts): an engine for
 // ACDE, a metronome for ACDC and so on. A one-off event and a milestone have none.
 // Each item links out from its name, and has at most one chip: its brief.
-// Views, from a dropdown: a week, a fortnight (the default) or a month. The less time on
+// Views, from a dropdown: a week (the default), a fortnight or a month. The less time on
 // the sheet, the taller the rows and the more each block says. Saturday and Sunday are left off
 // unless something in view falls on one. Below 900px the sheet is a list of the days that have
 // something on them.
@@ -25,7 +25,7 @@ import { icon } from '../lib/icons';
 const weeks = await calendarWeeks();
 const today = new Date(BUILD_NOW).toISOString().slice(0, 10);
 const startIdx = Math.max(0, weeks.findIndex((w) => w.start === monday(today)));
-const shown = weeks.slice(startIdx, startIdx + 2);
+const shown = weeks.slice(startIdx, startIdx + 1);
 const weekendsInView = shown.some((w) => w.days.some((d) => d.dow > 4 && d.items.length > 0));
 
 const at = (d: string) => new Date(`${d}T00:00:00Z`);
@@ -56,22 +56,22 @@ const ext = (u: string) => !own(u).startsWith('/');
   <Fragment set:html={calArtDefs()} />
   <section class="cal-page" aria-labelledby="h-cal">
     <div class="wrap">
-      <div class="cal" data-cal data-view="fortnight" data-weekends={weekendsInView ? '' : undefined}>
+      <div class="cal" data-cal data-view="week" data-weekends={weekendsInView ? '' : undefined}>
         <header class="cal-mast">
           <h1 id="h-cal" class="sr-only">Post Quantum Calendar</h1>
           <div class="cal-nav">
             <div class="cal-pager" role="group" aria-label="Move through the calendar">
               <button class="pq-btn quiet" type="button" data-cal-today>Today</button>
               <button class="pq-btn quiet cal-step cal-prev" type="button" data-cal-step="-1" aria-label="Earlier" disabled={startIdx === 0}><Fragment set:html={icon('arrow-right')} /></button>
-              <button class="pq-btn quiet cal-step" type="button" data-cal-step="1" aria-label="Later" disabled={startIdx + 2 >= weeks.length}><Fragment set:html={icon('arrow-right')} /></button>
+              <button class="pq-btn quiet cal-step" type="button" data-cal-step="1" aria-label="Later" disabled={startIdx + 1 >= weeks.length}><Fragment set:html={icon('arrow-right')} /></button>
             </div>
             <p class="cal-month font-serif" data-cal-title aria-live="polite">{span}</p>
           </div>
           <!-- How much time is on the sheet: the dropdown the updates feed has (UpdatesFeed.astro). -->
           <div class="cal-dd" data-cal-dd>
-            <button type="button" class="pq-btn quiet cal-dd-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="cal-dd-menu"><span class="sr-only">Show: </span><span data-cal-dd-label>Fortnight</span><Fragment set:html={icon('chevron-down', { size: 16, class: 'cal-dd-ic' })} /></button>
+            <button type="button" class="pq-btn quiet cal-dd-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="cal-dd-menu"><span class="sr-only">Show: </span><span data-cal-dd-label>Week</span><Fragment set:html={icon('chevron-down', { size: 16, class: 'cal-dd-ic' })} /></button>
             <div class="cal-dd-menu" id="cal-dd-menu" role="menu" aria-label="How much of the calendar to show">
-              {VIEWS.map(([id, label]) => <button type="button" role="menuitemradio" aria-checked={id === 'fortnight' ? 'true' : 'false'} tabindex="-1" data-cal-view={id}>{label}</button>)}
+              {VIEWS.map(([id, label]) => <button type="button" role="menuitemradio" aria-checked={id === 'week' ? 'true' : 'false'} tabindex="-1" data-cal-view={id}>{label}</button>)}
             </div>
           </div>
         </header>
@@ -82,7 +82,7 @@ const ext = (u: string) => !own(u).startsWith('/');
             {WEEKDAYS.map((d, i) => <span class="cal-wd font-mono text-mono-label" data-dow={i}>{d}</span>)}
           </div>
           {weeks.map((w, wi) => (
-            <section class:list={['cal-week', { on: wi >= startIdx && wi < startIdx + 2 }]} data-week={w.start} aria-labelledby={`wk-${w.start}`}>
+            <section class:list={['cal-week', { on: wi === startIdx }]} data-week={w.start} aria-labelledby={`wk-${w.start}`}>
               <h2 id={`wk-${w.start}`} class="cal-week-label font-mono text-mono-label">{w.label}</h2>
               {w.days.every((d) => d.items.length === 0) && <p class="cal-empty font-body text-small text-text-secondary">Nothing scheduled</p>}
               <ol class="cal-days list-none">
@@ -353,7 +353,7 @@ const ext = (u: string) => !own(u).startsWith('/');
       el.hidden = false;
     }
     const home = weekOf(today);
-    let view: View = 'fortnight';
+    let view: View = 'week';
     let at = home; // the first week in view (week, fortnight)
     let month = today.slice(0, 7); // the month in view (month)
 
