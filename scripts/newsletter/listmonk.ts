@@ -84,7 +84,7 @@ export class Listmonk {
     return this.request<boolean>('POST', `/api/campaigns/${id}/test`, { ...c, subscribers: emails });
   }
 
-  status(id: number, status: 'scheduled' | 'running') {
+  status(id: number, status: 'scheduled' | 'running' | 'draft') {
     return this.request<unknown>('PUT', `/api/campaigns/${id}/status`, { status });
   }
 }

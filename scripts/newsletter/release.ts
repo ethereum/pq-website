@@ -22,8 +22,7 @@
 // 3. Picks the entries that have taken place, are not in an earlier issue and are at most
 //    NEWSLETTER_LOOKBACK_DAYS (21) old. Stops if there are none.
 // 3b. With the INFERENCE_* settings, rewrites the entries in plain language (plain.ts) and writes what
-//    it changed to plain.json beside the issue. An issue that went through it is always left as a
-//    draft, whatever NEWSLETTER_AUTO_SEND says.
+//    it changed to plain.json beside the issue (attached to the run).
 // 4. Checks the campaign template has no tracking (no TrackView, no TrackLink) and has an unsubscribe
 //    link. Stops if not.
 // 5. Creates the campaign, publishes it to listmonk's public archive and sends a test copy to
@@ -118,7 +117,7 @@ async function main() {
   const everyDays = num('NEWSLETTER_EVERY_DAYS', 7);
   const lookbackDays = num('NEWSLETTER_LOOKBACK_DAYS', 21);
   const holdHours = num('NEWSLETTER_HOLD_HOURS', 12);
-  let autoSend = env.NEWSLETTER_AUTO_SEND?.trim() === 'true';
+  const autoSend = env.NEWSLETTER_AUTO_SEND?.trim() === 'true';
 
   // 1. The site's data, as deployed.
   const updates = await readJson<{ url: string; entries: Entry[] }>(from, 'api/updates.json');
@@ -138,7 +137,7 @@ async function main() {
   // A draft is an issue no one has reviewed yet: making another would pile up unsent copies of the
   // same entries. --force does not skip this; delete or start the draft first.
   const waiting = live.find((c) => c.status === 'draft');
-  if (waiting) return stop(`"${waiting.name}" (campaign ${waiting.id}) is still a draft waiting for review: send or delete it (run "Update email" with "send the draft" or "delete the draft").`);
+  if (waiting) return stop(`"${waiting.name}" (campaign ${waiting.id}) is still a draft waiting for review: send or delete it (run "Update email" with "send the draft" or "delete the issue").`);
 
   const last = live[0];
   if (last && !args.force) {
@@ -169,10 +168,6 @@ async function main() {
       : `${p.model}: ${p.report.length - kept.length} of ${p.report.length} entries rewritten; summary ${p.summary ? 'added' : `left out (${p.summaryReason})`}`;
     log(`plain language ${head}`);
     plainLines.push('', `Plain language ${head}`, ...(p.error ? [] : kept.map((x) => `- kept the site's wording for ${x.id}: ${x.reason}`)));
-    if (autoSend) {
-      autoSend = false;
-      log('the plain-language pass is on, so the issue is left as a draft for review');
-    }
   }
 
   const issue: Issue = { date: today, entries, progress, updatesUrl: updates.url, summary: summaryText, featured: num('NEWSLETTER_FEATURED', 6) };
@@ -232,9 +227,9 @@ async function main() {
   if (autoSend) await lm!.status(created.id, holdHours > 0 ? 'scheduled' : 'running');
   const list = await lm!.list(listId).catch(() => undefined);
   const when = !autoSend
-    ? `draft, waiting for review: read the test copy, then run "Update email" with "send the draft" (or "delete the draft") and campaign ${created.id}`
+    ? `draft, waiting for review: read the test copy, then run "Update email" with "send the draft" (or "delete the issue") and campaign ${created.id}`
     : holdHours > 0
-      ? `scheduled for ${sendAt.toISOString().slice(0, 16).replace('T', ' ')} UTC`
+      ? `scheduled for ${sendAt.toISOString().slice(0, 16).replace('T', ' ')} UTC: to stop it, run "Update email" with "stop the scheduled issue" and campaign ${created.id}`
       : 'sending now';
   log(`${when}${list ? `; ${list.subscriber_count} subscribers on "${list.name}"` : ''}`);
   await summary([
