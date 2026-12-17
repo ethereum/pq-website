@@ -1,8 +1,7 @@
 // The plain-language pass: an LLM copy-edits each entry's title and text so it reads well in an email
-// (the record is terse, and posts from elsewhere come with teaser titles), and writes a short summary
-// for the top of the email. It keeps the technical terms. Optional: release.ts runs it only
-// when the INFERENCE_* settings are there, and an issue that went through it is always left as a draft
-// for someone to read before it is sent.
+// (the record is terse, and posts from elsewhere come with teaser titles). It keeps the technical
+// terms. Optional: release.ts runs it only when the INFERENCE_* settings are there, and the reviewers'
+// test copy shows the result before the issue goes out.
 //
 // The model only rewords. Dates, links, ids and the order of the entries are never its to change, and
 // every rewrite passes check() before it is used: it may not bring in a number, a month, a name or a
@@ -24,9 +23,9 @@ export type Inference = { url: string; key: string; models: string[] };
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
 export type Report = { id: string; status: 'rewritten' | 'kept'; reason?: string; before: { title: string; text: string }; after: { title: string; text: string } };
-export type PlainResult = { model?: string; summary?: string; summaryReason?: string; entries: Entry[]; report: Report[]; error?: string };
+export type PlainResult = { model?: string; entries: Entry[]; report: Report[]; error?: string };
 
-const LIMITS = { title: 90, text: 480, summary: 560 };
+const LIMITS = { title: 90, text: 480 };
 
 // ---- Checks ---------------------------------------------------------------------------------------
 
@@ -121,12 +120,10 @@ Accuracy comes first:
 - Add no facts: no number, date, name, place or outcome that the entry doesn't state.
 - Keep every uncertainty. A proposal, draft, target or open question stays one. Never say something was decided, agreed, approved, scheduled, launched or shipped unless the entry says it.
 
-Also write "summary": two or three sentences, at most 70 words, for the top of the email on the most important of these updates. No greeting, nothing about "this week", no fact that isn't in an entry.
-
 Style: American English. No em dashes and no " - " as a dash: use a comma, a colon or two sentences. No hype, no rhetorical questions, no "not X, but Y". Never use: delve, crucial, pivotal, robust, seamless, landscape, leverage, unlock, navigate, journey, ensure, foster, holistic, empower, realm, very, truly, importantly, ultimately. Dates day first: "26 January 2027". Write Ethereum, ether, ETH, Mainnet, onchain, proof-of-stake.
 
 Answer with JSON only, in this shape, with every entry's id exactly as given:
-{"summary": "...", "entries": [{"id": "...", "title": "...", "text": "..."}]}
+{"entries": [{"id": "...", "title": "...", "text": "..."}]}
 
 Glossary:
 ${glossary.map((g) => `- ${g.term}: ${g.text}`).join('\n')}`;
@@ -137,7 +134,7 @@ ${glossary.map((g) => `- ${g.term}: ${g.text}`).join('\n')}`;
   ];
 }
 
-type Answer = { summary?: unknown; entries?: { id?: unknown; title?: unknown; text?: unknown }[] };
+type Answer = { entries?: { id?: unknown; title?: unknown; text?: unknown }[] };
 
 /** The model's answer, as JSON: the first {...} in its reply (models sometimes wrap it in a fence). */
 export function parse(content: string): Answer | null {
@@ -152,7 +149,7 @@ export function parse(content: string): Answer | null {
   }
 }
 
-/** The entries with each rewrite that passes check() applied, and the summary if it passes too. */
+/** The entries with each rewrite that passes check() applied. */
 export function apply(entries: Entry[], answer: Answer, glossary: Term[]): Omit<PlainResult, 'model'> {
   const context = glossary.map((g) => `${g.term} ${g.text}`).join(' ');
   const byId = new Map(answer.entries!.map((a) => [String(a.id ?? ''), a]));
@@ -176,11 +173,7 @@ export function apply(entries: Entry[], answer: Answer, glossary: Term[]): Omit<
     report.push({ id: e.id, status: 'rewritten', before, after });
     return { ...e, ...after };
   });
-
-  const all = entries.map(sourceOf).join(' ');
-  const s = typeof answer.summary === 'string' ? answer.summary.trim() : '';
-  const summaryReason = s ? check(all, s, context, LIMITS.summary) : 'missing from the answer';
-  return { entries: out, report, ...(summaryReason ? { summaryReason } : { summary: s }) };
+  return { entries: out, report };
 }
 
 /** Spells out each acronym only where it first appears, as the site does on a page: after

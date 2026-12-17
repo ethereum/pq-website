@@ -54,32 +54,29 @@ test('check: style rules and size', () => {
 });
 
 test('parse: takes the JSON out of a fenced answer, refuses junk', () => {
-  assert.deepEqual(parse('```json\n{"summary":"s","entries":[]}\n```'), { summary: 's', entries: [] });
+  assert.deepEqual(parse('```json\n{"entries":[]}\n```'), { entries: [] });
   assert.equal(parse('no json here'), null);
-  assert.equal(parse('{"summary":"s"}'), null);
+  assert.equal(parse('{"other":"s"}'), null);
 });
 
 test('apply: uses passing rewrites, keeps the rest, never changes ids, dates or links', () => {
   const entries = [entry('rec-1', 'Glamsterdam activates on Hoodi', SRC), entry('rec-2', 'A title', 'A text.')];
-  const r = apply(entries, { summary: 'Glamsterdam activated on Hoodi.', entries: [{ id: 'rec-1', title: 'Glamsterdam activates on the Hoodi testnet.', text: 'The upgrade activated on Hoodi, a test network.' }] }, GLOSSARY);
+  const r = apply(entries, { entries: [{ id: 'rec-1', title: 'Glamsterdam activates on the Hoodi testnet.', text: 'The upgrade activated on Hoodi, a test network.' }] }, GLOSSARY);
   assert.equal(r.entries[0].title, 'Glamsterdam activates on the Hoodi testnet');
   assert.equal(r.entries[0].url, entries[0].url);
   assert.equal(r.entries[0].date, entries[0].date);
   assert.equal(r.entries[1], entries[1]);
   assert.deepEqual(r.report.map((x) => x.status), ['rewritten', 'kept']);
-  assert.equal(r.summary, 'Glamsterdam activated on Hoodi.');
 
-  const bad = apply(entries, { summary: 'Approved by 9 teams.', entries: [{ id: 'rec-1', title: 'Glamsterdam is approved', text: 'x' }] }, GLOSSARY);
+  const bad = apply(entries, { entries: [{ id: 'rec-1', title: 'Glamsterdam is approved', text: 'x' }] }, GLOSSARY);
   assert.equal(bad.entries[0], entries[0]);
   assert.match(bad.report[0].reason!, /^title says something settled/);
-  assert.equal(bad.summary, undefined);
-  assert.ok(bad.summaryReason);
 });
 
 test('plainLanguage: falls back to the second model, and to the site wording when both fail', async () => {
   const entries = [entry('rec-1', 'Glamsterdam activates on Hoodi', SRC)];
   const calls: string[] = [];
-  const ok = { choices: [{ message: { content: JSON.stringify({ summary: 'Glamsterdam activated on Hoodi.', entries: [{ id: 'rec-1', title: 'Glamsterdam activates on Hoodi', text: 'The upgrade activated on Hoodi.' }] }) } }] };
+  const ok = { choices: [{ message: { content: JSON.stringify({ entries: [{ id: 'rec-1', title: 'Glamsterdam activates on Hoodi', text: 'The upgrade activated on Hoodi.' }] }) } }] };
   const fetchFn = async (url: string, init?: RequestInit) => {
     const model = JSON.parse(String(init!.body)).model as string;
     calls.push(`${url} ${model}`);

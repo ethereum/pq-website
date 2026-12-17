@@ -154,23 +154,23 @@ async function main() {
 
   // 3b. Plain language.
   const inf = inference();
-  let summaryText: string | undefined;
   const plainLines: string[] = [];
   if (inf) {
     const glossary = (JSON.parse(await readFile(join(HERE, '../../src/content/pqai/glossary.json'), 'utf8')) as Term[]).map(({ term, text }) => ({ term, text }));
     const p = await plainLanguage(entries, glossary, inf);
     entries = p.entries;
-    summaryText = p.summary;
-    await writeFile(join(out, 'plain.json'), `${JSON.stringify({ model: p.model, error: p.error, summary: p.summary, summaryReason: p.summaryReason, entries: p.report }, null, 2)}\n`);
+    await writeFile(join(out, 'plain.json'), `${JSON.stringify({ model: p.model, error: p.error, entries: p.report }, null, 2)}\n`);
     const kept = p.report.filter((x) => x.status === 'kept');
     const head = p.error
       ? `not used: ${p.error}`
-      : `${p.model}: ${p.report.length - kept.length} of ${p.report.length} entries rewritten; summary ${p.summary ? 'added' : `left out (${p.summaryReason})`}`;
+      : `${p.model}: ${p.report.length - kept.length} of ${p.report.length} entries rewritten`;
     log(`plain language ${head}`);
     plainLines.push('', `Plain language ${head}`, ...(p.error ? [] : kept.map((x) => `- kept the site's wording for ${x.id}: ${x.reason}`)));
   }
 
-  const issue: Issue = { date: today, entries, progress, updatesUrl: updates.url, summary: summaryText, featured: num('NEWSLETTER_FEATURED', 6) };
+  // The edition: the issues that went out (or are on their way) before this one, plus one.
+  const edition = live.filter((c) => ['scheduled', 'running', 'paused', 'finished'].includes(c.status)).length + 1;
+  const issue: Issue = { date: today, entries, progress, updatesUrl: updates.url, edition, featured: num('NEWSLETTER_FEATURED', 6) };
   const r = render(issue);
   const template = await readFile(join(HERE, 'campaign-template.html'), 'utf8');
   await writeFile(join(out, 'body.html'), r.html);

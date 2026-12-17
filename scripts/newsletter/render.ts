@@ -2,9 +2,14 @@
 // and /api/progress.json (the steps on the bar on /roadmap/). Pure: no network, no files. Used by
 // release.ts and by the preview at /dev/newsletter/.
 //
-// The body is the inside of the email only. The frame (page colour, width, footer with the
-// unsubscribe link) is the listmonk campaign template, campaign-template.html, which wraps it. Both
-// are Go templates in listmonk, so "{{" never reaches them from the data (see esc()).
+// The body is the inside of the email only. The frame (page colour, width, the banner, the fonts,
+// the footer with the unsubscribe link) is the listmonk campaign template, campaign-template.html,
+// which wraps it. Both are Go templates in listmonk, so "{{" never reaches them from the data (see
+// esc()).
+//
+// Type is the site's: Figtree (Black for headings and titles) and JetBrains Mono for labels, loaded
+// by the template from pq.ethereum.org. Clients that don't load web fonts (Gmail, Outlook on Windows)
+// fall back to the system sans and mono.
 //
 // Email clients drop most CSS: every style is inline and the layout is tables. As on the site's
 // narrow layout, the bar stands upright beside the steps, filled up to "Today"; it is table cells
@@ -51,8 +56,8 @@ export type Issue = {
   progress: Progress;
   /** https://pq.ethereum.org/updates/ */
   updatesUrl: string;
-  /** Optional: a few sentences under the intro, from the plain-language pass (plain.ts). */
-  summary?: string;
+  /** Optional: the issue's number ("Edition #001"): the issues sent before it, plus one. */
+  edition?: number;
   /** Optional: how many entries are shown in full. The rest follow as a short list of linked titles,
    *  so every entry is still in the issue (and counted as sent). All in full when not set. */
   featured?: number;
@@ -71,9 +76,10 @@ const C = {
   track: '#eadcf0',
   onAccent: '#ffffff',
 };
-const SERIF = "Georgia, 'Times New Roman', serif";
-const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
+const SANS = "Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
+/** Figtree Black, as the site's headings. */
+const BLACK = `font-family:${SANS};font-weight:900;`;
 
 /** HTML-escaped, with "{" as an entity so no "{{" can reach listmonk's template engine. */
 export const esc = (s: string) =>
@@ -110,8 +116,11 @@ export const subject = (issue: Issue) => `${NAME}, ${fmtDate(issue.date, false)}
 
 const count = (n: number) => (n === 1 ? '1 update' : `${n} updates`);
 
+/** "Edition #001" */
+export const edition = (n: number) => `Edition #${String(n).padStart(3, '0')}`;
+
 export function render(issue: Issue): Rendered {
-  const { entries, progress: p, updatesUrl, date, summary } = issue;
+  const { entries, progress: p, updatesUrl, date } = issue;
   const top = issue.featured && issue.featured > 0 ? entries.slice(0, issue.featured) : entries;
   const rest = entries.slice(top.length);
   if (!entries.length) throw new Error('render: an issue needs at least one entry');
@@ -132,7 +141,7 @@ export function render(issue: Issue): Rendered {
   const step = (s: Step, bg: string, o: { done?: boolean; target?: boolean } = {}) => `
       <tr><td width="8" style="${BAR}background:${bg};">&nbsp;</td>${gap}<td style="padding:8px 0;">
         <p style="margin:0 0 2px;font-family:${MONO};font-size:11px;line-height:16px;letter-spacing:0.12em;text-transform:uppercase;color:${o.target ? C.accent : C.quiet};">${o.target ? 'Target: ' : ''}${esc(s.when)}</p>
-        <p style="margin:0;font-family:${SANS};font-size:16px;line-height:22px;font-weight:bold;color:${o.done ? C.quiet : C.ink};">${esc(s.label)}</p>
+        <p style="margin:0;${BLACK}font-size:16px;line-height:22px;color:${o.done ? C.quiet : C.ink};">${esc(s.label)}</p>
       </td></tr>`;
   const today = `
       <tr><td width="8" style="${BAR}"><table role="presentation" width="8" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
@@ -156,18 +165,16 @@ export function render(issue: Issue): Rendered {
   const entryHtml = (e: Entry) => `
           <tr><td style="padding:20px 0;border-top:1px solid ${C.line};">
             <p style="margin:0 0 6px;font-family:${MONO};font-size:11px;line-height:16px;letter-spacing:0.12em;text-transform:uppercase;color:${C.quiet};">${esc(fmtDate(e.date))} &middot; ${esc(e.kind)}</p>
-            <p style="margin:0 0 8px;font-family:${SERIF};font-size:20px;line-height:26px;color:${C.ink};"><a href="${esc(tagged(e.url, site, date, e.id))}" style="color:${C.ink};text-decoration:underline;text-decoration-color:${C.line};">${esc(e.title)}</a></p>
+            <p style="margin:0 0 8px;${BLACK}font-size:20px;line-height:26px;color:${C.ink};"><a href="${esc(tagged(e.url, site, date, e.id))}" style="color:${C.ink};text-decoration:underline;">${esc(e.title)}</a></p>
             ${e.text ? `<p style="margin:0;font-family:${SANS};font-size:15px;line-height:23px;color:${C.quiet};">${esc(e.text)}</p>` : ''}
           </td></tr>`;
 
   const html = `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#ffffff;">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
   <tr><td style="padding:0 0 28px;">
-    ${label(`Update · ${fmtDate(date)}`, C.accent)}
-    <h1 style="margin:0 0 12px;font-family:${SERIF};font-size:30px;line-height:36px;font-weight:normal;color:${C.ink};">What changed</h1>
-    <p style="margin:0;font-family:${SANS};font-size:16px;line-height:24px;color:${C.quiet};">${esc(intro)}</p>${
-      summary ? `\n    <p style="margin:12px 0 0;font-family:${SANS};font-size:16px;line-height:24px;color:${C.ink};">${esc(summary)}</p>` : ''
-    }
+    ${label(`${issue.edition ? edition(issue.edition) : 'Update'} · ${fmtDate(date)}`, C.accent)}
+    <h1 style="margin:0 0 12px;${BLACK}font-size:32px;line-height:38px;letter-spacing:-0.01em;color:${C.ink};">The latest</h1>
+    <p style="margin:0;font-family:${SANS};font-size:16px;line-height:24px;color:${C.quiet};">${esc(intro)}</p>
   </td></tr>
   <tr><td style="padding:24px;border:1px solid ${C.line};">
     ${label('Where the plan stands')}
@@ -175,7 +182,7 @@ export function render(issue: Issue): Rendered {
     <p style="margin:12px 0 0;font-family:${SANS};font-size:14px;line-height:21px;color:${C.quiet};">In order; nothing after today has a set place in time. <a href="${esc(planUrl)}" style="color:${C.accent};">See the plan</a></p>
   </td></tr>
   <tr><td style="padding:28px 0 0;">
-    ${label('Updates')}
+    ${label(issue.featured && rest.length ? 'Top updates' : 'Updates')}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">${top.map(entryHtml).join('')}
     </table>
   </td></tr>${
@@ -197,10 +204,10 @@ export function render(issue: Issue): Rendered {
 
   const rule = '-'.repeat(48);
   const text = [
-    `${NAME.toUpperCase()}, ${fmtDate(date).toUpperCase()}`,
+    `${NAME.toUpperCase()}, ${issue.edition ? `${edition(issue.edition).toUpperCase()}, ` : ''}${fmtDate(date).toUpperCase()}`,
     '',
+    'THE LATEST',
     plain(intro),
-    ...(summary ? ['', plain(summary)] : []),
     '',
     'WHERE THE PLAN STANDS',
     `Done, ${plain(p.done.when)}: ${plain(p.done.label)}`,
@@ -210,7 +217,7 @@ export function render(issue: Issue): Rendered {
     `Target, ${plain(p.target.when)}: ${plain(p.target.label)}`,
     `See the plan: ${planUrl}`,
     '',
-    'UPDATES',
+    issue.featured && rest.length ? 'TOP UPDATES' : 'UPDATES',
     ...top.flatMap((e) => [
       rule,
       `${fmtDate(e.date)} · ${e.kind}`,
