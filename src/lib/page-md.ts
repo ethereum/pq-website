@@ -179,8 +179,10 @@ async function roadmap() {
   for (const c of PATH_COLUMNS) {
     const when = c.when ?? (c.whenBy && PATH_SCENARIOS.map((sc) => `${c.whenBy![sc.id]} (${sc.label})`).join(' or '));
     const tag = c.tag ?? (c.tagBy && PATH_SCENARIOS.map((sc) => `${c.tagBy![sc.id]} (${sc.label})`).join(' or '));
-    out.push('', `### ${[c.fork, when, tag].filter(Boolean).join(' · ')}${c.only ? ` (${scenario(c.only)} only)` : ''}`, '', link('roadmap', 'h-path'), '');
-    for (const n of PATH_NODES.filter((x) => x.col === c.id)) {
+    const nodes = PATH_NODES.filter((x) => x.col === c.id);
+    // #path-<id> selects that box on load, switching scenario if it is on one path only.
+    out.push('', `### ${[c.fork, when, tag].filter(Boolean).join(' · ')}${c.only ? ` (${scenario(c.only)} only)` : ''}`, '', link('roadmap', nodes[0] ? `path-${nodes[0].id}` : 'h-path'), '');
+    for (const n of nodes) {
       const until = n.when ? `, ${n.when}` : n.until ? `, to ${PATH_COLUMNS.find((x) => x.id === n.until)!.fork}` : '';
       const marks = [PATH_ROWS.find((r) => r.id === n.row)!.label + until, ...[n.badge ?? PATH_KINDS[n.kind].label].filter((l) => l !== n.when), ...(n.marks ?? []), ...(n.ready ? [`${PATH_READY} ${n.ready}`] : [])].join(', ');
       const steps = n.steps ? ` Steps: ${n.steps.map((st) => `${st.label}: ${st.text}`).join('; ')}.` : '';
