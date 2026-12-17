@@ -204,7 +204,7 @@ const ext = (u: string) => !own(u).startsWith('/');
   .cal[data-weekends] { --cols: 7; }
   .cal-week[data-view='week'] { --row: 494px; }
   .cal-week[data-view='fortnight'] { --row: 396px; }
-  .cal-week[data-view='month'] { --row: 172px; --d: 4px; }
+  .cal-week[data-view='month'] { --row: 196px; --d: 4px; }
 
   /* Over the sheet, one row: the month in view, then Today and the two arrows, and at the far end
      the dropdown. The month keeps the width of the longest one ("September 2026"), so turning the
@@ -453,6 +453,15 @@ const ext = (u: string) => !own(u).startsWith('/');
   .cal-week[data-view='month'] .cal-block { padding: 8px 10px; gap: 4px; }
   .cal-week[data-view='month'] .cal-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   @media (min-width: 900px) { .cal-week[data-view='month'] .cal-art { display: block; width: calc(40px * 16 / 9); margin-bottom: 2px; } }
+  /* So that every week of a month is the same height: a sentence is cut at four lines (on its button:
+     a cut on the name does not reach into a button), and of two items in a day each has no drawing and one
+     line of its name. */
+  .cal-week[data-view='month'] .cal-item[data-kind='milestone'] .cal-name { display: block; overflow: visible; }
+  .cal-week[data-view='month'] button.cal-link { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+  @media (min-width: 900px) {
+    .cal-week[data-view='month'] .cal-day:not([data-n='0'], [data-n='1']) .cal-art { display: none; }
+    .cal-week[data-view='month'] .cal-day:not([data-n='0'], [data-n='1']) .cal-name { -webkit-line-clamp: 1; }
+  }
   /* A narrow day (seven across): the line goes. */
   @container (max-width: 200px) {
     .cal-day[data-n] .cal-text { display: none !important; }
