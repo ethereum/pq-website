@@ -169,7 +169,7 @@ const ext = (u: string) => !own(u).startsWith('/');
           ))}
         </div>
 
-        <aside id="cal-panel" class="cal-panel" aria-label="Event details" data-cal-panel data-t-forkcast="Call page on Forkcast" data-t-agenda="Agenda" data-t-page="Event page" data-t-plan="The plan">
+        <aside id="cal-panel" class="cal-panel" aria-label="Event details" data-cal-panel data-t-forkcast="Call page on Forkcast" data-t-watch="Watch on Forkcast" data-t-agenda="Agenda" data-t-page="Event page" data-t-plan="The plan">
           <p class="cal-panel-top"><button type="button" class="cal-panel-x font-mono text-mono-label font-medium uppercase" data-cal-close>Close</button></p>
           <div class="cal-panel-body" aria-live="polite">
             <div class="cal-panel-art" data-p-art aria-hidden="true" hidden></div>
@@ -895,7 +895,9 @@ const ext = (u: string) => !own(u).startsWith('/');
       // Where it links: its own page (by what that is), then the call's Forkcast page and its agenda.
       // Each is the site's standalone text link (.pq-link), which draws its own arrow, up and right
       // for one that leaves the site, and underlines the two as one.
-      const links = ([[d.href, panel.dataset[d.link === 'forkcast' ? 'tForkcast' : d.link === 'plan' ? 'tPlan' : d.link === 'agenda' ? 'tAgenda' : 'tPage']], [d.forkcast, panel.dataset.tForkcast], [d.agenda, panel.dataset.tAgenda]] as [string | undefined, string | undefined][]).filter(([href]) => href);
+      // A call that has been held is on Forkcast to watch.
+      const fork = item.closest('.cal-day')?.classList.contains('is-past') ? 'tWatch' : 'tForkcast';
+      const links = ([[d.href, panel.dataset[d.link === 'forkcast' ? fork : d.link === 'plan' ? 'tPlan' : d.link === 'agenda' ? 'tAgenda' : 'tPage']], [d.forkcast, panel.dataset[fork]], [d.agenda, panel.dataset.tAgenda]] as [string | undefined, string | undefined][]).filter(([href]) => href);
       slot('links').replaceChildren(...links.map(([href, label]) => {
         const a = document.createElement('a'), name = document.createElement('span');
         a.href = href!; a.className = 'pq-link';
