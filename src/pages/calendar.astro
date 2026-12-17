@@ -7,7 +7,12 @@
 // square, two share it in halves. An item that has passed lies flat.
 // A block that has its day to itself carries its series' drawing (src/lib/cal-art.ts): an engine for
 // ACDE, a metronome for ACDC and so on. A one-off event and a milestone have none.
-// Each item links out from its name, and has at most one chip: its brief.
+// An item's brief and its links are in its panel, not on its block.
+// A day the world over marks (Christmas, the New Year) has its name under its number, and two of them
+// a drawing that moves. A fork's target is on the last weekday of its period, in a dashed frame.
+// An item opens in a panel beside the page, as a box of the plan's diagram does (PqPath.astro): its
+// drawing, its time (UTC and the reader's own), its name and day, what it says, its brief and where
+// it links.
 // Views, from a dropdown: a week (the default), a fortnight or a month. The less time on
 // the sheet, the taller the rows and the more each block says. Saturday and Sunday are left off
 // unless something in view falls on one. Below 900px the sheet is a list of the days that have
@@ -18,7 +23,7 @@
 import MissionLayout from '../layouts/MissionLayout.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
 import { calendarWeeks, monday } from '../lib/calendar';
-import { calArt, calArtDefs } from '../lib/cal-art';
+import { calArt, calArtDefs, calDayArt, CAL_ART_CSS } from '../lib/cal-art';
 import { BUILD_NOW } from '../lib/pqai';
 import { icon } from '../lib/icons';
 
@@ -53,6 +58,14 @@ const spanText = (a: string, b: string) => {
   return f(b).formatRange(at(a), at(b)).replace(/\s*–\s*/, a.slice(0, 7) === b.slice(0, 7) ? '–' : ' – ');
 };
 const weekSpan = (w?: (typeof weeks)[number]) => w && spanText(w.days[0].date, w.days[w.days.some((d) => d.dow > 4 && d.items.length > 0) ? 6 : 4].date);
+// The same, in figures, for a phone: "28/12 – 1/1/27". A year only where it is not this one.
+const dm = (d: string, year: boolean) => `${Number(d.slice(8))}/${Number(d.slice(5, 7))}${year ? `/${d.slice(2, 4)}` : ''}`;
+const figures = (a: string, b: string) => `${dm(a, a.slice(0, 4) !== today.slice(0, 4) && a.slice(0, 4) !== b.slice(0, 4))} – ${dm(b, b.slice(0, 4) !== today.slice(0, 4))}`;
+const weekFigures = (w?: (typeof weeks)[number]) => w && figures(w.days[0].date, w.days[w.days.some((d) => d.dow > 4 && d.items.length > 0) ? 6 : 4].date);
+// An empty week says when the next item is: the first one after it.
+const allItems = weeks.flatMap((w) => w.days.flatMap((d) => d.items));
+const nextAfter = (w: (typeof weeks)[number]) => allItems.find((i) => i.date > w.days[6].date)?.date;
+const oneDay = (d: string) => (d.slice(0, 4) === today.slice(0, 4) ? dayRangeNoYear : dayRange).format(at(d));
 
 // This site's own pages (the Cambridge workshop) open here, by path; the rest in a new tab.
 const own = (u: string) => u.replace(/^https:\/\/pq\.ethereum\.org(?=\/)/, '');
@@ -66,7 +79,7 @@ const ext = (u: string) => !own(u).startsWith('/');
   rail={false}
   noindex
 >
-  <Fragment set:html={calArtDefs()} />
+  <Fragment set:html={calArtDefs() + `<style>${CAL_ART_CSS}</style>`} />
   <section class="cal-page" aria-labelledby="h-cal">
     <div class="wrap">
       <div class="cal" data-cal data-view="week" data-weekends={weekendsInView ? '' : undefined}>
@@ -97,11 +110,16 @@ const ext = (u: string) => !own(u).startsWith('/');
           {weeks.map((w, wi) => (
             <section class:list={['cal-week', { on: wi === startIdx }]} data-week={w.start} aria-labelledby={`wk-${w.start}`}>
               <h2 id={`wk-${w.start}`} class="cal-week-label font-mono text-mono-label">{w.label}</h2>
-              {w.days.every((d) => d.items.length === 0) && <p class="cal-empty font-body text-small text-text-secondary">Nothing scheduled</p>}
-              {w.days.every((d) => d.items.length === 0) && <p class="cal-none font-body"><span>Nothing scheduled yet this week</span></p>}
+              {w.days.every((d) => d.items.length === 0 && !d.holiday) && <p class="cal-empty font-body text-small text-text-secondary"><span>Nothing scheduled</span>{nextAfter(w) && <span class="cal-next">Next event <a class="cal-next-link no-underline" href={`#d-${nextAfter(w)}`} data-cal-goto={nextAfter(w)}><time datetime={nextAfter(w)}>{oneDay(nextAfter(w)!)}</time><Fragment set:html={icon('arrow-right')} /></a></span>}</p>}
+              {w.days.every((d) => d.items.length === 0 && !(d.holiday && d.dow < 5)) && (
+                <p class="cal-none font-body">
+                  <span>Nothing scheduled yet this week</span>
+                  {nextAfter(w) && <span class="cal-next">Next event <a class="cal-next-link no-underline" href={`#d-${nextAfter(w)}`} data-cal-goto={nextAfter(w)}><time datetime={nextAfter(w)}>{oneDay(nextAfter(w)!)}</time><Fragment set:html={icon('arrow-right')} /></a></span>}
+                </p>
+              )}
               <ol class="cal-days list-none">
                 {w.days.map((d) => (
-                  <li class:list={['cal-day', { 'is-past': d.date < today, 'is-today': d.date === today }]} data-date={d.date} data-dow={d.dow} data-n={Math.min(d.items.length, 3)}>
+                  <li id={`d-${d.date}`} class:list={['cal-day', { 'is-past': d.date < today, 'is-today': d.date === today }]} data-date={d.date} data-dow={d.dow} data-n={Math.min(d.items.length, 3)} data-hol={d.holiday?.id}>
                     <p class="cal-date">
                       <time datetime={d.date}>
                         <span class="sr-only">{longDate(d.date)}</span>
@@ -111,18 +129,27 @@ const ext = (u: string) => !own(u).startsWith('/');
                       </time>
                       <span class="cal-today-tag font-mono text-mono-label">Today</span>
                     </p>
+                    {d.holiday && (
+                      <div class="cal-hol">
+                        <p class="cal-hol-name font-body">{d.holiday.name}</p>
+                        {d.holiday.art && <div class="cal-hol-art" aria-hidden="true" set:html={calDayArt(d.holiday.art)} />}
+                      </div>
+                    )}
                     {d.items.length > 0 && (
                       <ul class="cal-items list-none">
                         {d.items.map((i) => { const art = calArt(i.code); return (
-                          <li class="cal-item" data-kind={i.kind}>
+                          <li class="cal-item" data-kind={i.kind} data-date={i.date} data-start={i.time ? i.start : undefined} data-href={i.href && own(i.href)} data-forkcast={i.forkcast && i.forkcast !== i.href ? i.forkcast : undefined} data-agenda={i.agenda} data-link={i.kind === 'goal' ? 'plan' : i.href && i.href === i.forkcast ? 'forkcast' : i.hrefIs ?? 'page'}>
                             <article class="cal-block">
                               {art && <div class="cal-art" aria-hidden="true" set:html={art} />}
                               {i.time && <p class="cal-time font-mono text-mono-data"><time datetime={i.start}>{i.time} UTC</time><span class="cal-local" data-cal-local={i.start} hidden></span></p>}
+                              {i.when && <p class="cal-time font-mono text-mono-data">Target: {i.when}</p>}
+                              {/* The name opens the item's panel; without the script it is the item's link, where it has one. */}
                               {i.href
-                                ? <h3 class="cal-name font-body"><a class="cal-link no-underline" href={own(i.href)} target={ext(i.href) ? '_blank' : undefined} rel={ext(i.href) ? 'noopener' : undefined}><span class="link-draw">{i.title}</span></a></h3>
-                                : <p class="cal-name font-body">{i.title}</p>}
+                                ? <h3 class="cal-name font-body"><a class="cal-link no-underline" href={own(i.href)} target={ext(i.href) ? '_blank' : undefined} rel={ext(i.href) ? 'noopener' : undefined} data-cal-open><span class="link-draw">{i.title}</span></a></h3>
+                                : <p class="cal-name font-body"><button type="button" class="cal-link" data-cal-open>{i.title}</button></p>}
                               {i.text && <p class="cal-text font-body text-small text-text-secondary">{i.text}</p>}
-                              {i.ref && <p class="cal-chips"><BriefChip id={i.ref} /></p>}
+                              {/* The brief: not shown on the block, copied into the panel. */}
+                              {i.ref && <p class="cal-chips" hidden><BriefChip id={i.ref} /></p>}
                             </article>
                           </li>
                         ); })}
@@ -137,10 +164,31 @@ const ext = (u: string) => !own(u).startsWith('/');
         <div class="cal-foot" role="group" aria-label="Move through the calendar">
           {STEPS.map(([by, week, fortnight, month]) => (
             <button class:list={['pq-btn quiet cal-step', { 'cal-prev': by < 0 }]} type="button" data-cal-step={by} data-cal-foot data-t-week={week} data-t-fortnight={fortnight} data-t-month={month} disabled={by < 0 ? startIdx === 0 : startIdx + 1 >= weeks.length}>
-              {by < 0 && <Fragment set:html={icon('arrow-right')} />}<span class="sr-only" data-cal-step-name>{weekSpan(weeks[startIdx + by]) && `${week}: `}</span><span data-cal-step-label>{weekSpan(weeks[startIdx + by]) ?? week}</span>{by > 0 && <Fragment set:html={icon('arrow-right')} />}
+              {by < 0 && <Fragment set:html={icon('arrow-right')} />}<span class="sr-only" data-cal-step-name>{weekSpan(weeks[startIdx + by]) && `${week}: `}</span><span class="cal-step-long" data-cal-step-label>{weekSpan(weeks[startIdx + by]) ?? week}</span><span class="cal-step-short" data-cal-step-short aria-hidden="true">{weekFigures(weeks[startIdx + by]) ?? week}</span>{by > 0 && <Fragment set:html={icon('arrow-right')} />}
             </button>
           ))}
         </div>
+
+        <aside id="cal-panel" class="cal-panel" aria-label="Event details" data-cal-panel data-t-forkcast="Call page on Forkcast" data-t-agenda="Agenda" data-t-page="Event page" data-t-plan="The plan">
+          <p class="cal-panel-top"><button type="button" class="cal-panel-x font-mono text-mono-label font-medium uppercase" data-cal-close>Close</button></p>
+          <div class="cal-panel-body" aria-live="polite">
+            <div class="cal-panel-art" data-p-art aria-hidden="true" hidden></div>
+            <div class="cal-panel-id">
+              <p class="cal-time font-mono text-mono-data" data-p-time hidden></p>
+              <h2 class="font-serif text-h3" data-p-title></h2>
+              <p class="font-body text-small text-text-secondary" data-p-date></p>
+            </div>
+            <p class="font-body text-small" data-p-text hidden></p>
+            <div data-p-briefs hidden>
+              <h3 class="pq-label mb-2">Briefs</h3>
+              <p class="cal-panel-chips" data-p-chips></p>
+            </div>
+            <div data-p-more hidden>
+              <h3 class="pq-label">More details</h3>
+              <p class="cal-panel-links" data-p-links></p>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   </section>
@@ -151,10 +199,11 @@ const ext = (u: string) => !own(u).startsWith('/');
      --row: a week's height, by view. --cols: five days, or seven with the weekend. */
   .cal-page { padding-top: clamp(20px, 2.5vw, 32px); padding-bottom: var(--sp-section); }
   /* --fs-line: an item's line of description, 14px. The type scale has no step between 13px and 16px. */
-  .cal { --d: 7px; --bw: 1.5px; --cols: 5; --row: 288px; --fs-line: 14px; --lift: cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .cal { --d: 7px; --bw: 1.5px; --cols: 5; --row: 288px; --fs-line: 14px; --lift: cubic-bezier(0.2, 0.7, 0.2, 1); --goal-hover: color-mix(in srgb, var(--text) 5%, var(--feature-wash)); }
+  :global(:root[data-theme='light']) .cal { --goal-hover: color-mix(in srgb, var(--card) 40%, var(--feature-wash)); }
   .cal[data-weekends] { --cols: 7; }
   .cal[data-view='week'] { --row: 460px; }
-  .cal[data-view='month'] { --row: 148px; --d: 4px; }
+  .cal[data-view='month'] { --row: 172px; --d: 4px; }
 
   /* Over the sheet, one row: the month in view, then Today and the two arrows, and at the far end
      the dropdown. The month keeps the width of the longest one ("September 2026"), so turning the
@@ -181,6 +230,12 @@ const ext = (u: string) => !own(u).startsWith('/');
      back up to its top. */
   .cal-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 20px; }
   .cal-foot .pq-btn { gap: 8px; }
+  /* On a phone a button's dates are in figures ("28/12 – 1/1/27"); the words stay, for a screen reader. */
+  .cal-step-short { display: none; }
+  @media (max-width: 639px) {
+    .cal-step-short { display: inline; }
+    .cal-step-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
   .cal { scroll-margin-top: calc(var(--head-h, 0px) + 12px); }
 
   /* The dropdown, as the updates feed's is: a button with the view's name, and a menu under it. */
@@ -201,10 +256,11 @@ const ext = (u: string) => !own(u).startsWith('/');
   .cal-sheet { border: 1px solid var(--text); background: var(--bg); }
   /* The binding: small holes either side of a larger one, where the pin goes. The large one is cut
      out of the middle of the sheet's top edge, its centre on the edge: a half circle that breaks the
-     edge, which runs on around it (the half of its ring above the edge is clipped away). */
+     edge, which runs on around it. It is the lower half only, laid over the edge (and not a circle
+     clipped at the edge, which leaves a faint line across the gap where the edge falls between pixels). */
   .cal-binding { display: grid; grid-template-columns: 1fr 64px 1fr; height: 38px; }
   .cal-binding::before, .cal-binding::after { content: ''; background: radial-gradient(circle at 50% 9.5px, var(--bg) 0 3.5px, var(--text) 3.5px 4.5px, transparent 5px) center / 32px 100%; background-repeat: space no-repeat; }
-  .cal-pin { justify-self: center; box-sizing: border-box; width: 32px; height: 32px; margin-top: -16px; border: 1px solid var(--text); border-radius: 50%; background: var(--bg); clip-path: inset(15px 0 0 0); }
+  .cal-pin { justify-self: center; box-sizing: border-box; width: 32px; height: 17px; margin-top: -1px; border: 1px solid var(--text); border-top: 0; border-radius: 0 0 16px 16px; background: var(--bg); }
   /* The blocks are a step off the page, on --card; their sides, and the rest of the sheet, are the
      page's colour. */
   .cal-head { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
@@ -214,25 +270,35 @@ const ext = (u: string) => !own(u).startsWith('/');
   /* A week: an ink rule over it, its days ruled apart faintly. Its name is read out, and seen in the list. */
   :global(.js) .cal-week:not(.on) { display: none; }
   .cal-week { position: relative; border-top: 1px solid var(--text); }
+
   .cal-week-label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .cal-empty, .cal-dow { display: none; }
   /* A week with nothing on it, in any view, unless it is all behind us: a line across the
      middle of its days, a step smaller in a fortnight and another in a month, as the rows shorten. It is as wide
      as the week: a paragraph in main is otherwise held to 68ch. (The list below 900px has .cal-empty.) */
-  .cal-none { display: none; position: absolute; inset: 0; max-width: none; place-items: center; margin: 0; pointer-events: none; text-align: center; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 400; color: var(--text-secondary); }
-  .cal-none span { padding: 4px 12px; background: var(--bg); }
-  @media (min-width: 900px) { .cal-week:has(.cal-day:not(.is-past)) .cal-none { display: grid; } }
+  .cal-none { display: none; position: absolute; z-index: 2; inset: 0; max-width: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin: 0; pointer-events: none; text-align: center; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 400; color: var(--text-secondary); }
+  .cal-none > span { padding: 4px 12px; background: var(--bg); }
+  @media (min-width: 900px) { .cal-week:has(.cal-day:not(.is-past)) .cal-none { display: flex; } }
   .cal[data-view='fortnight'] .cal-none { font-size: var(--fs-lead); line-height: var(--lh-lead); }
-  .cal[data-view='month'] .cal-none { font-size: var(--fs-body); line-height: var(--lh-lead); }
+  .cal[data-view='month'] .cal-none { gap: 0; font-size: var(--fs-body); line-height: var(--lh-lead); }
+  /* Under it, smaller: when the next item is, its day in the accent with an arrow, which turns the
+     sheet to it. */
+  .cal-next { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-small); line-height: var(--lh-small); }
+  .cal-next-link { display: inline-flex; align-items: center; gap: 6px; margin: -10px 0; padding: 10px 0; color: var(--accent); pointer-events: auto; }
+  .cal-next-link :global(svg) { transition: transform 200ms var(--lift); }
+  .cal-next-link:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) { .cal-next-link:hover :global(svg) { transform: translateX(3px); } }
+  @media (prefers-reduced-motion: reduce) { .cal-next-link :global(svg) { transition: none; } }
   .cal-days { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); margin: 0; padding: 0; }
   .cal-day { container-type: inline-size; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: var(--row); padding: 10px 12px 12px; border-left: 1px solid var(--line); }
   .cal-day[data-dow='0'] { border-left: 0; }
   /* A day that has passed is hatched out, as a box near the picked one is in the plan's diagram. */
   .cal-day.is-past { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--hatch, var(--line)) 6px 7px); }
-  /* Today: an accent ring, an outline astride the day's edge, so it covers the rules around the day
-     (the ink one over the week, the faint ones between days) and none shows beside it. Lifted, so
-     the next day and the next week do not draw their rules back over it. */
-  .cal-day.is-today { position: relative; z-index: 1; outline: 2px solid var(--accent); outline-offset: -1px; }
+  /* Today: the light accent fill a milestone of the plan's diagram has, and round it a rule in the
+     accent, the weight of the rules it lies over (the ink one over the week, the faint ones between
+     days), so none shows beside it. Lifted, so the next day and week do not draw theirs back over it. */
+  .cal-day.is-today { position: relative; z-index: 1; background: var(--feature-wash); }
+  .cal-day.is-today::before { content: ''; position: absolute; inset: -1px; border: 1px solid var(--feature-accent); pointer-events: none; }
   /* In a month, the days of the months either side step back. */
   .cal-day.is-out .cal-num { color: var(--text-secondary); }
 
@@ -245,6 +311,33 @@ const ext = (u: string) => !own(u).startsWith('/');
   .is-today .cal-num { color: var(--accent); font-weight: 900; }
   /* "Today" in words only in the list, which has no outlined square to say it. */
   .cal-today-tag { display: none; color: var(--accent); }
+
+  /* A day marked the world over: its name under its number, set as the empty week's line is (regular,
+     gray), a step smaller as the rows shorten. Its drawing, where it has one, takes what is left of
+     the day, unless the day has items too. A past one is gray and still. */
+  .cal-hol { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+  .cal-hol-name { margin: 0; max-width: none; font-size: var(--fs-lead); line-height: 1.2; font-weight: 400; color: var(--text-secondary); }
+  .cal[data-view='fortnight'] .cal-hol-name { font-size: var(--fs-body); }
+  .cal[data-view='month'] .cal-hol-name { font-size: var(--fs-small); }
+  .cal-hol-art { flex: 1 1 0; min-height: 0; pointer-events: none; }
+  .cal-hol-art :global(svg) { display: block; width: 100%; height: 100%; overflow: visible; }
+  .cal-day:not([data-n='0']) .cal-hol { flex: none; }
+  .cal-day:not([data-n='0']) .cal-hol-art { display: none; }
+  .is-past .cal-hol-art { --text: var(--text-secondary); }
+  /* On Christmas Day the star lights (it fills with the ink, and its rays with it) while the day is
+     under the pointer, or once the tree is tapped; a second tap puts it out. The drawing's own
+     colours are inline styles, hence !important. */
+  .cal-day:is([data-hol='christmas-day'], [data-hol='new-years-eve']) .cal-hol-art { pointer-events: auto; }
+  .cal-day:is([data-hol='christmas-day'], [data-hol='new-years-eve']):not(.is-past) .cal-hol-art { cursor: pointer; }
+  .cal-hol-art :global(:is(.ca-star, .ca-rays)) { transition: fill 200ms ease-out, stroke 200ms ease-out; }
+  .cal-day[data-hol='christmas-day'].is-lit:not(.is-past) :global(.ca-star) { fill: var(--text) !important; }
+  .cal-day[data-hol='christmas-day'].is-lit:not(.is-past) :global(.ca-rays) { stroke: var(--text) !important; stroke-width: 1.25 !important; }
+  @media (hover: hover) and (pointer: fine) {
+    .cal-day[data-hol='christmas-day']:not(.is-past):hover :global(.ca-star) { fill: var(--text) !important; }
+    .cal-day[data-hol='christmas-day']:not(.is-past):hover :global(.ca-rays) { stroke: var(--text) !important; stroke-width: 1.25 !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cal-hol-art :global(:is(.ca-star, .ca-rays)) { transition: none; } }
+  .is-past .cal-hol-art :global(*) { animation: none; }
 
   /* The day's items share its height: one takes it all, two take half each. */
   .cal-items { flex: 1; display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; min-width: 0; }
@@ -273,6 +366,17 @@ const ext = (u: string) => !own(u).startsWith('/');
   .is-past .cal-block { --d: 0px; border-color: var(--text-secondary); background: var(--bg); }
   .is-past .cal-block::before, .is-past .cal-block::after { display: none; }
   .is-past :is(.cal-name, .cal-link) { color: var(--text-secondary); }
+  /* The item whose panel is open keeps the fill it has under the pointer. */
+  .cal-item.is-picked .cal-block { background: color-mix(in srgb, var(--hover-tint, var(--text)) var(--hover-amt, 6%), var(--card)); }
+  /* A goal is not a date in the diary: flat on the sheet, in a dashed frame, in the accent and on the
+     light accent fill, as a milestone of the plan's diagram is. A past one is gray, as any block. */
+  .cal-item[data-kind='goal'] .cal-block { --d: 0px; border-style: dashed; border-color: var(--feature-accent); background: var(--feature-wash); }
+  .is-past .cal-item[data-kind='goal'] .cal-block { border-color: var(--text-secondary); background: var(--bg); }
+  /* Under the pointer (and with its panel open) a goal keeps its fill, a touch lighter, and does not
+     take a block's gray one. */
+  .cal-day:not(.is-past) .cal-item[data-kind='goal'].is-picked .cal-block { background: var(--goal-hover); }
+  @media (hover: hover) and (pointer: fine) { .cal-day:not(.is-past) .cal-item[data-kind='goal']:has(.cal-link):hover .cal-block { background: var(--goal-hover); } }
+  .cal-item[data-kind='goal'] .cal-block::before, .cal-item[data-kind='goal'] .cal-block::after { display: none; }
 
   /* The drawing: across the block, nine sixteenths as tall, in the ink. A series whose drawing is
      not drawn yet keeps its place, in a dashed frame. Shown on a day's only item, in a week or a
@@ -287,20 +391,21 @@ const ext = (u: string) => !own(u).startsWith('/');
   .cal-local { padding-left: 8px; border-left: 1px solid var(--line); line-height: 1.1; }
   .cal-name { margin: 0; max-width: 100%; font-weight: 700; font-size: var(--fs-small); line-height: 1.25; letter-spacing: -0.01em; overflow-wrap: break-word; text-wrap: balance; }
   .cal-link { color: inherit; }
-  /* The whole block opens the item; its chips stay their own targets, above it. */
+  /* The line drawn under a name: 1px under its own line of text, not the 3px a link has elsewhere,
+     which on a name of two lines puts it nearer the line below. It also keeps it inside the name's
+     own box, so the month's two-line cut does not clip it. */
+  .cal-name :global(.link-draw) { padding-bottom: 1px; }
+  button.cal-link { margin: 0; padding: 0; background: none; border: 0; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+  /* The whole block opens the item's panel; its chips stay their own targets, above it. */
   .cal-link::after { content: ''; position: absolute; inset: 0; }
   .cal-link:focus-visible { outline: none; }
   .cal-block:has(.cal-link:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
   .cal-text { display: none; margin: 0; font-size: var(--fs-line); line-height: 1.45; }
-  .cal-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: auto 0 0; padding-top: 4px; max-width: 100%; position: relative; z-index: 1; }
-  /* A chip never runs past its block: a long brief name is cut short. */
-  .cal-chips :global(.pq-chip) { max-width: 100%; min-width: 0; }
-  .cal-chips :global(.pq-chip > span:not(.arrow-ext)) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* A milestone is a sentence, not a name: set as text. */
   .cal-item[data-kind='milestone'] .cal-name { font-weight: 500; letter-spacing: 0; line-height: var(--lh-small); text-wrap: pretty; }
 
   /* How much a block says, by how much room it has. Every block in a week or a fortnight has its
-     name, its time and its brief. A day's only item also has its drawing and its line; one of two
+     name and its time. A day's only item also has its drawing and its line; one of two
      has its line, cut shorter. */
   .cal:is([data-view='week'], [data-view='fortnight']) .cal-day[data-n='1'] .cal-art { display: block; }
   .cal[data-view='fortnight'] .cal-day[data-n='1'] .cal-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
@@ -308,41 +413,79 @@ const ext = (u: string) => !own(u).startsWith('/');
   /* A week: a day's only item says everything, and one of two has six lines. */
   .cal[data-view='week'] .cal-day[data-n='1'] .cal-text { display: block; }
   .cal[data-view='week'] .cal-day[data-n='2'] .cal-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
-  /* A month: name and time, two lines of the name at most, no brief. */
+  /* A month: its drawing, small (40px tall), then its time on both clocks and its name, two lines
+     of it at most. */
   .cal[data-view='month'] .cal-block { padding: 8px 10px; gap: 4px; }
   .cal[data-view='month'] .cal-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  .cal[data-view='month'] :is(.cal-chips, .cal-local) { display: none; }
+  @media (min-width: 900px) { .cal[data-view='month'] .cal-art { display: block; width: calc(40px * 16 / 9); margin-bottom: 2px; } }
   /* A narrow day (seven across): the line goes. */
   @container (max-width: 200px) {
     .cal-day[data-n] .cal-text { display: none !important; }
     .cal-block { padding: 10px; }
   }
 
+  /* An item's details, fixed beside the page as a box's are on the plan (.pp-sheet in PqPath.astro):
+     a sheet along the bottom of the screen, at most half its height and scrolling inside itself; from
+     1280px a panel down the right, under the nav, 300px wide (the plan's is 360px: this one holds less). In over 300ms with a strong ease-out, out over
+     200ms. Closed, it is out of reach of the keyboard and of screen readers (visibility). */
+  .cal-panel {
+    position: fixed; z-index: 80; left: 0; right: 0; bottom: 0; max-height: 50vh; max-height: 50dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    padding: 20px var(--gutter, 20px) calc(24px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line);
+    visibility: hidden; transform: translateY(100%); transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 200ms;
+  }
+  .cal-panel.is-open { visibility: visible; transform: none; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+  :global(html:not(.js)) .cal-panel { display: none; }
+  .cal-panel-top { display: flex; justify-content: flex-end; margin: -12px 0 4px; }
+  .cal-panel-x { min-height: 44px; padding: 0; background: none; border: 0; color: var(--text-secondary); cursor: pointer; transition: color 150ms ease-out; }
+  .cal-panel-x:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; color: var(--text); }
+  @media (hover: hover) and (pointer: fine) { .cal-panel-x:hover { color: var(--text); } }
+  .cal-panel-body { display: grid; gap: 20px; }
+  .cal-panel-body > * { margin-block: 0; max-width: none; }
+  .cal-panel-body [hidden] { display: none; }
+  /* The drawing, larger than on its block: across the panel, up to 320px. */
+  .cal-panel-art { width: min(100%, 320px); aspect-ratio: 16 / 9; }
+  .cal-panel-art :global(svg) { display: block; width: 100%; height: 100%; overflow: visible; }
+  /* Its time as its block has it (UTC, a rule, the reader's own clock), its name, then its day. */
+  .cal-panel-id { display: grid; gap: 8px; }
+  .cal-panel-id > * { margin: 0; max-width: none; }
+  .cal-panel-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* The links, one to a line; each is 44px tall, so the heading over them sits closer. */
+  .cal-panel-links { display: grid; justify-items: start; margin-top: -8px; }
+  @media (min-width: 1280px) {
+    .cal-panel { top: var(--head-h); left: auto; width: 300px; max-height: none; padding: 24px 24px 32px; border-top: 0; border-left: 1px solid var(--line); transform: translateX(100%); }
+  }
+  @media (prefers-reduced-motion: reduce) { .cal-panel, .cal-panel.is-open, .cal-panel-x { transition: none; } }
+
   /* Below 900px: a list. Each week is named, and only the days with something on them are listed
      (and today), weekend or not: the day on the left, its items beside it, each saying everything. */
   @media (max-width: 899px) {
     .cal-head { display: none; }
     .cal-week-label { position: static; width: auto; height: auto; clip-path: none; padding: 14px 12px 0; color: var(--text-secondary); }
-    .cal-empty { display: block; margin: 0; padding: 6px 12px 14px; }
+    .cal-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; max-width: none; margin: 0; padding: 6px 12px 14px; }
     .cal-days { display: block; }
     .cal .cal-day { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; min-height: 0; padding: 14px 12px; border-left: 0; background: none; outline: 0; }
     .cal .cal-day { scroll-margin-top: calc(var(--head-h, 0px) + 12px); }
     /* A rule between one listed day and the next. */
-    .cal .cal-day:is(:not([data-n='0']), .is-today) ~ .cal-day { border-top: 1px solid var(--line); }
+    .cal .cal-day:is(:not([data-n='0']), .is-today, [data-hol]) ~ .cal-day { border-top: 1px solid var(--line); }
+    .cal .cal-day::before { display: none; }
+    .cal-hol, .cal-items { grid-column: 2; }
     /* Each week is a sheet of its own, a gap from the last; the first hangs from the binding. */
     .cal-sheet { border: 0; background: none; }
     .cal-binding { border: 1px solid var(--text); border-bottom: 0; background-color: var(--bg); }
     .cal-week { margin-top: 20px; border: 1px solid var(--text); background: var(--bg); }
     .cal-head + .cal-week, .cal-week.on:not(.cal-week.on ~ .cal-week) { margin-top: 0; }
-    .cal .cal-day[data-n='0']:not(.is-today) { display: none; }
+    .cal .cal-day[data-n='0']:not(.is-today, [data-hol]) { display: none; }
     .is-today .cal-today-tag { display: inline; }
     .cal-date { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; }
     .cal-date time { flex-direction: column; gap: 2px; }
     .cal-dow { display: inline; color: var(--text-secondary); }
     .cal-mon { display: none; }
-    .cal .cal-day .cal-art { display: none; }
+    /* A day's only item has its drawing, 96px tall at most; a marked day's is 160px tall. */
+    .cal[data-view] .cal-day[data-n] .cal-art { display: none; }
+    .cal[data-view] .cal-day[data-n='1'] .cal-art { display: block; width: min(100%, calc(96px * 16 / 9)); }
+    .cal[data-view] .cal-hol-name { font-size: var(--fs-body); }
+    .cal-hol-art { flex: none; width: calc(160px * 4 / 5); height: 160px; }
     .cal .cal-day .cal-text { display: block !important; overflow: visible; }
-    .cal .cal-day .cal-chips { display: flex; }
     .cal .cal-day .cal-name { display: block; }
     .cal .cal-block { padding: 12px; gap: 8px; }
     .cal-month { white-space: normal; }
@@ -434,7 +577,7 @@ const ext = (u: string) => !own(u).startsWith('/');
       for (const btn of footBtns) {
         const by = Number(btn.dataset.calStep);
         const name = btn.dataset[view === 'week' ? 'tWeek' : view === 'fortnight' ? 'tFortnight' : 'tMonth']!;
-        let dates = '';
+        let dates = '', figures = '';
         if (!btn.disabled && byMonth()) dates = short.format(utc(`${addMonth(month, by)}-01`));
         else if (!btn.disabled) {
           const ta = Math.max(0, Math.min(a + by * size(), weeks.length - size()));
@@ -446,11 +589,16 @@ const ext = (u: string) => !own(u).startsWith('/');
           dates = d0.slice(0, 4) !== d1.slice(0, 4)
             ? `${f(d0).format(utc(d0))} – ${f(d1).format(utc(d1))}`
             : f(d1).formatRange(utc(d0), utc(d1)).replace(/\s*–\s*/, d0.slice(0, 7) === d1.slice(0, 7) ? '–' : ' – ');
+          // On a phone, in figures: "28/12 – 1/1/27".
+          const dm = (d: string, year: boolean) => `${Number(d.slice(8))}/${Number(d.slice(5, 7))}${year ? `/${d.slice(2, 4)}` : ''}`;
+          const y = today.slice(0, 4);
+          figures = `${dm(d0, d0.slice(0, 4) !== y && d0.slice(0, 4) !== d1.slice(0, 4))} – ${dm(d1, d1.slice(0, 4) !== y)}`;
         }
-        const sr = btn.querySelector<HTMLElement>('[data-cal-step-name]')!, label = btn.querySelector<HTMLElement>('[data-cal-step-label]')!;
-        const srText = dates ? `${name}: ` : '', text = dates || name;
+        const sr = btn.querySelector<HTMLElement>('[data-cal-step-name]')!, label = btn.querySelector<HTMLElement>('[data-cal-step-label]')!, brief = btn.querySelector<HTMLElement>('[data-cal-step-short]')!;
+        const srText = dates ? `${name}: ` : '', text = dates || name, figs = figures || text;
         if (sr.textContent !== srText) sr.textContent = srText;
         if (label.textContent !== text) label.textContent = text;
+        if (brief.textContent !== figs) brief.textContent = figs;
       }
       // One month in full; from one month into another, both in three letters.
       const from = byMonth() ? `${month}-01` : inView[0].dataset.date!;
@@ -468,11 +616,13 @@ const ext = (u: string) => !own(u).startsWith('/');
       if (byMonth() && !was) month = hasToday ? today.slice(0, 7) : days[a * 7 + 3].dataset.date!.slice(0, 7);
       else if (!byMonth() && was) at = hasToday ? home : a;
       else if (!byMonth()) at = a;
+      closePanel();
       render();
     };
     for (const btn of stepBtns) {
       btn.addEventListener('click', () => {
         const by = Number(btn.dataset.calStep);
+        closePanel();
         if (view === 'month') month = addMonth(month, by);
         else at = range()[0] + by * size();
         render();
@@ -488,7 +638,123 @@ const ext = (u: string) => !own(u).startsWith('/');
       if (!list.matches) return;
       root!.querySelector<HTMLElement>('.cal-day.is-today')?.scrollIntoView({ block: 'start', behavior: smooth && !still.matches ? 'smooth' : 'auto' });
     };
-    root.querySelector('[data-cal-today]')!.addEventListener('click', () => { at = home; month = today.slice(0, 7); render(); toToday(true); });
+    root.querySelector('[data-cal-today]')!.addEventListener('click', () => { at = home; month = today.slice(0, 7); closePanel(); render(); toToday(true); });
+
+    // "Next event" in an empty week: its day as the reader's language and year have it, and a press
+    // turns the sheet to that day (in the list, the page goes to it too).
+    for (const a of root.querySelectorAll<HTMLAnchorElement>('[data-cal-goto]')) {
+      const d = a.dataset.calGoto!, t = a.querySelector('time')!;
+      const text = (d.slice(0, 4) === today.slice(0, 4) ? dayRangeNoYear : dayRange).format(utc(d));
+      if (t.textContent !== text) t.textContent = text;
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        at = weekOf(d); month = d.slice(0, 7);
+        closePanel();
+        render();
+        const day = root!.querySelector<HTMLElement>(`.cal-day[data-date="${d}"]`);
+        if (list.matches) day?.scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' });
+        day?.querySelector<HTMLElement>('.cal-link')?.focus({ preventScroll: true });
+      });
+    }
+
+    // Christmas Day: a tap on the tree lights its star, and another puts it out (a pointer over the
+    // day lights it without a tap).
+    for (const tree of root.querySelectorAll<HTMLElement>('.cal-day[data-hol="christmas-day"] .cal-hol-art')) tree.addEventListener('click', () => tree.closest('.cal-day')!.classList.toggle('is-lit'));
+
+    // New Year's Eve: a finale. With the pointer coming over the day, or a tap on the fireworks, every
+    // shell goes up at once: each part's loop is put back to its start. Their loops are of different
+    // lengths, so the volleys after it spread out again by themselves. Nothing happens where nothing
+    // moves (a past day, or a reader who asks for less motion).
+    for (const day of root.querySelectorAll<HTMLElement>('.cal-day[data-hol="new-years-eve"]')) {
+      let last = -Infinity;
+      const finale = () => {
+        if (performance.now() - last < 1500) return;
+        last = performance.now();
+        for (const part of day.querySelectorAll('.cal-hol-art :is(.ca-burst, .ca-trail)')) {
+          for (const a of part.getAnimations()) {
+            const t = a.effect?.getTiming();
+            // A loop starts where its delay and one turn of it add up.
+            if (t && typeof t.duration === 'number') a.currentTime = (t.delay ?? 0) + t.duration;
+          }
+        }
+      };
+      day.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') finale(); });
+      day.querySelector('.cal-hol-art')?.addEventListener('click', finale);
+    }
+
+    // An item's panel. A press on an item fills the one panel from it (its drawing, name, words and
+    // brief are copied from the block, so they are in the page's language) and opens it; a press on
+    // the same item, on Close, outside the panel or Escape closes it. A press with a modifier key
+    // follows the item's link, as it does without the script.
+    const panel = root.querySelector<HTMLElement>('[data-cal-panel]')!;
+    const slot = (k: string) => panel.querySelector<HTMLElement>(`[data-p-${k}]`)!;
+    const longDay = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    let picked: HTMLElement | null = null;
+    function closePanel(refocus = false) {
+      if (!picked) return;
+      const was = picked;
+      picked.classList.remove('is-picked');
+      picked.querySelector('.cal-link')?.setAttribute('aria-expanded', 'false');
+      picked = null;
+      panel.classList.remove('is-open');
+      if (refocus) was.querySelector<HTMLElement>('.cal-link')?.focus();
+    }
+    function openPanel(item: HTMLElement) {
+      if (picked === item) { closePanel(); return; }
+      closePanel();
+      const d = item.dataset;
+      slot('date').textContent = longDay.format(utc(d.date!));
+      slot('title').textContent = item.querySelector('.cal-link')!.textContent;
+      const art = item.querySelector('.cal-art svg');
+      slot('art').replaceChildren(...(art ? [art.cloneNode(true)] : []));
+      slot('art').hidden = !art;
+      // Its time, as its block has it: UTC, and past a rule the reader's own clock.
+      const time = item.querySelector('.cal-time');
+      slot('time').replaceChildren(...(time ? [...time.childNodes].map((n) => n.cloneNode(true)) : []));
+      slot('time').hidden = !time;
+      const text = item.querySelector('.cal-text')?.textContent ?? '';
+      slot('text').textContent = text;
+      slot('text').hidden = !text;
+      const chips = [...item.querySelectorAll('.cal-chips > *')].map((c) => c.cloneNode(true));
+      slot('chips').replaceChildren(...chips);
+      slot('briefs').hidden = !chips.length;
+      // Where it links: its own page (by what that is), then the call's Forkcast page and its agenda.
+      // Each is the site's standalone text link (.pq-link), which draws its own arrow, up and right
+      // for one that leaves the site, and underlines the two as one.
+      const links = ([[d.href, panel.dataset[d.link === 'forkcast' ? 'tForkcast' : d.link === 'plan' ? 'tPlan' : d.link === 'agenda' ? 'tAgenda' : 'tPage']], [d.forkcast, panel.dataset.tForkcast], [d.agenda, panel.dataset.tAgenda]] as [string | undefined, string | undefined][]).filter(([href]) => href);
+      slot('links').replaceChildren(...links.map(([href, label]) => {
+        const a = document.createElement('a'), name = document.createElement('span');
+        a.href = href!; a.className = 'pq-link';
+        name.textContent = label ?? '';
+        a.append(name);
+        if (!href!.startsWith('/')) { a.target = '_blank'; a.rel = 'noopener'; }
+        return a;
+      }));
+      slot('more').hidden = !links.length;
+      picked = item;
+      item.classList.add('is-picked');
+      item.querySelector('.cal-link')?.setAttribute('aria-expanded', 'true');
+      panel.scrollTop = 0;
+      panel.classList.add('is-open');
+    }
+    for (const link of root.querySelectorAll<HTMLElement>('[data-cal-open]')) {
+      link.setAttribute('aria-controls', 'cal-panel');
+      link.setAttribute('aria-expanded', 'false');
+      link.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        openPanel(link.closest<HTMLElement>('.cal-item')!);
+      });
+    }
+    panel.querySelector('[data-cal-close]')!.addEventListener('click', () => closePanel(true));
+    document.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      if (!picked || panel.contains(t) || t.closest('[data-cal-open], dialog, #pqToast')) return;
+      closePanel();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && picked && !menuOpen() && !document.querySelector('dialog[open]')) closePanel(panel.contains(document.activeElement) || picked.contains(document.activeElement));
+    });
 
     // The dropdown: its button opens and closes the menu; a choice, a press outside it or Escape
     // closes it; the arrow keys move through the choices.

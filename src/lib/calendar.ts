@@ -6,11 +6,17 @@
 //   item: the hand-set entry's words, with the other source's time and links.
 // - Milestones: the dated entries of src/content/pqai/dates.json on a day with no call or event. A
 //   day that has its call already says what happened there.
-// An item with no day ("Weekly", "H1 2027") is left out: a calendar has nowhere to put it.
+// - Goals: the forks' target periods, read from the plan's diagram (PATH_COLUMNS in
+//   src/data/pq-path.ts), each on the last weekday of its period ("Q1 2027" is on 31 March). Izar has
+//   one for each consensus path, and says which.
+// - Holidays: the few days marked the world over (HOLIDAYS). They belong to the day, not to its
+//   items: a day's count, and the next event, leave them out.
+// Any other item with no day ("Weekly", "H1 2027") is left out: a calendar has nowhere to put it.
 import { ordered, BUILD_NOW, isoFromWhen } from './pqai';
+import { PATH_COLUMNS, PATH_SCENARIOS } from '../data/pq-path';
 import { upcomingCallRows, heldCallRows } from './call-rows';
 
-export type CalKind = 'consensus' | 'execution' | 'testing' | 'signatures' | 'interop' | 'community' | 'milestone';
+export type CalKind = 'consensus' | 'execution' | 'testing' | 'signatures' | 'interop' | 'community' | 'milestone' | 'goal';
 export type CalItem = {
   id: string;
   /** YYYY-MM-DD (UTC). */
@@ -28,13 +34,19 @@ export type CalItem = {
   code?: string;
   /** A milestone's claim type ("decision", "target"): its mark. */
   claim?: string;
+  /** What `href` is, when that is known: a call still to come links to its agenda. */
+  hrefIs?: 'agenda';
   /** The agenda, when the title links to Forkcast. */
   agenda?: string;
   forkcast?: string;
   /** A brief to open. */
   ref?: string;
+  /** A goal's period, as the plan's diagram gives it ("Q1 2027"). */
+  when?: string;
 };
-export type CalDay = { date: string; dow: number; day: number; month: string; items: CalItem[] };
+/** A day marked the world over; `art` names its drawing (src/lib/cal-art.ts). */
+export type CalHoliday = { id: string; name: string; art?: 'tree' | 'fireworks' };
+export type CalDay = { date: string; dow: number; day: number; month: string; items: CalItem[]; holiday?: CalHoliday };
 export type CalWeek = { start: string; label: string; days: CalDay[] };
 
 const DAY = 86_400_000;
@@ -68,6 +80,38 @@ const codeOf = (title: string) =>
 const callKey = (date: string, title: string) => { const n = title.match(/#(\d+)/)?.[1]; return n ? `${date}#${Number(n)}` : ''; };
 const timeOf = (start?: string) => (start && start.length > 10 ? new Date(start).toISOString().slice(11, 16) : undefined);
 
+/** The days marked, by month and day. Boxing Day is left out: it is not kept everywhere. */
+const HOLIDAYS: Record<string, CalHoliday> = {
+  '12-24': { id: 'christmas-eve', name: 'Christmas Eve' },
+  '12-25': { id: 'christmas-day', name: 'Christmas Day', art: 'tree' },
+  '12-31': { id: 'new-years-eve', name: "New Year's Eve", art: 'fireworks' },
+  '01-01': { id: 'new-years-day', name: "New Year's Day" },
+};
+
+/** The last weekday of a period the plan names: "Q1 2027" or "Apr 2027". */
+function periodEnd(when: string): string | null {
+  const qm = when.match(/^Q([1-4]) (\d{4})$/), mm = when.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{4})$/);
+  const year = Number(qm?.[2] ?? mm?.[2]), month = qm ? Number(qm[1]) * 3 : mm ? 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(mm[1]) / 3 + 1 : 0;
+  if (!month) return null;
+  let t = Date.UTC(year, month, 0);
+  while ([0, 6].includes(new Date(t).getUTCDay())) t -= DAY;
+  return ymd(t);
+}
+/** The forks' targets: Hegotá and Izar, the two the plan dates. */
+function goals(): CalItem[] {
+  const out: CalItem[] = [];
+  for (const c of PATH_COLUMNS) {
+    if (c.id !== 'h' && c.id !== 'i') continue;
+    const each: { when: string; path?: string }[] = c.whenBy ? PATH_SCENARIOS.map((sc) => ({ when: c.whenBy![sc.id], path: sc.label })) : c.when ? [{ when: c.when }] : [];
+    for (const g of each) {
+      const date = periodEnd(g.when);
+      if (!date) continue;
+      out.push({ id: `goal-${c.id}-${date}`, date, start: date, title: c.fork, text: g.path ? `If ${g.path} is chosen.` : '', href: '/plan/', kind: 'goal', when: g.when });
+    }
+  }
+  return out;
+}
+
 let built: Promise<CalItem[]> | undefined;
 /** Every dated item, oldest first; within a day, by time. */
 export const calendarItems = () => (built ??= build());
@@ -89,7 +133,7 @@ async function build(): Promise<CalItem[]> {
     const date = d.start.slice(0, 10);
     const had = byKey.get(callKey(date, d.title));
     if (had) { had.time ??= timeOf(d.start); if (had.time) had.start = d.start; had.agenda ??= had.href === d.url ? undefined : d.url; continue; }
-    add({ id: `call-${date}-${d.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, date, time: timeOf(d.start), start: d.start, title: d.title, text: '', href: d.url, kind: kindOf(d.title), code: codeOf(d.title) });
+    add({ id: `call-${date}-${d.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, date, time: timeOf(d.start), start: d.start, title: d.title, text: '', href: d.url, hrefIs: 'agenda', kind: kindOf(d.title), code: codeOf(d.title) });
   }
   for (const h of await heldCallRows(Infinity)) {
     const had = byKey.get(callKey(h.date, h.data.title));
@@ -103,6 +147,7 @@ async function build(): Promise<CalItem[]> {
     if (!date || taken.has(date)) continue;
     items.push({ id: m.id, date, time: timeOf(d.start), start: d.start ?? date, title: d.text, text: '', kind: 'milestone', claim: d.claim, ref: d.ref });
   }
+  items.push(...goals());
   return items.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99').localeCompare(b.time ?? '99'));
 }
 
@@ -127,7 +172,7 @@ export async function calendarWeeks(now = BUILD_NOW): Promise<CalWeek[]> {
   for (let w = first; w <= last; w += 7 * DAY) {
     const days = Array.from({ length: 7 }, (_, i) => {
       const t = w + i * DAY, date = ymd(t);
-      return { date, dow: i, day: new Date(t).getUTCDate(), month: fmt(t, { month: 'short' }), items: byDay.get(date) ?? [] };
+      return { date, dow: i, day: new Date(t).getUTCDate(), month: fmt(t, { month: 'short' }), items: byDay.get(date) ?? [], holiday: HOLIDAYS[date.slice(5)] };
     });
     const end = w + 6 * DAY;
     const sameMonth = new Date(w).getUTCMonth() === new Date(end).getUTCMonth();
