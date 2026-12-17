@@ -6,6 +6,8 @@
 // --text-secondary; solid parts in the ink.
 // Each drawing is scaled to fit a 160 x 90 frame (the block's width, nine sixteenths as tall) with
 // its geometry, not its viewBox, so the pattern pitch and the line weights are the same on all.
+// The days the calendar marks (Christmas Day, New Year's Eve) have a drawing of their own, taller, and
+// those have parts that move.
 // They are decorative: the item's name is the text beside them.
 import { box, disc, face, hull, iso, line, sil, type Face, type FaceKind, type Pt, type V3 } from './iso';
 
@@ -226,11 +228,142 @@ function telephone(): Face[] {
   ];
 }
 
+const K30 = 1 / (2 * Math.cos(Math.PI / 6));
+/** A point `sx` to the right of c and `sy` above it as the viewer sees it: for a shape that faces the viewer. */
+const scr = (c: V3, sx: number, sy: number): V3 => [c[0] + sx * K30, c[1] - sx * K30, c[2] + sy];
+/** A circle facing the viewer. */
+const round = (c: V3, r: number, n = 14): V3[] => Array.from({ length: n + 1 }, (_, i) => scr(c, r * Math.cos((TAU * i) / n), r * Math.sin((TAU * i) / n)));
+/** Several strokes or shapes as one face, so that they move as one. */
+const many = (k: FaceKind, cls: string | undefined, parts: Face[]): Face => ({ k, cls, d: parts.map((x) => x.d).join('') });
+
+/** A face with the point it grows from (a firework's centre), as the viewer sees it. */
+type Part = Face & { o?: Pt; /** When in its loop it starts, and how long the loop is, in seconds. */ at?: number; loop?: number };
+
+/** Christmas Day: a fir in a pot. Four tiers of branches, each a steep cone with a ragged skirt, a
+ *  garland of tinsel down each, baubles hung on them, a star on top with its rays, three wrapped
+ *  gifts at its foot and snow coming down round it. The classes are what moves
+ *  (CAL_ART_CSS): the baubles light in turn, the star's rays pulse, the snow falls. */
+function tree(): Face[] {
+  const tiers = [{ z: 1.9, r: 2.05, h: 2.7 }, { z: 3.55, r: 1.7, h: 2.5 }, { z: 5.05, r: 1.32, h: 2.3 }, { z: 6.4, r: 0.95, h: 2.15 }];
+  /** A point on a tier: `a` round it (45 degrees is its front), `t` of the way up it. */
+  const on = (i: number, a: number, t: number): V3 => { const { z, r, h } = tiers[i]; return [r * (1 - t) * Math.cos(a), r * (1 - t) * Math.sin(a), z + h * t]; };
+  const f: Face[] = [...disc(0, 0, 0, 0.8, 0.9), seg('detail', ...flat(0, 0, 0.62, 0.8, -Math.PI / 4, (3 * Math.PI) / 4, 14)), ...disc(0, 0, 0.9, 0.26, 1.2)];
+  const hang: [number, number, number][][] = [
+    [[0.1, 0.2, 0], [0.95, 0.16, 1], [1.7, 0.22, 2], [0.5, 0.5, 1]],
+    [[-0.1, 0.18, 1], [0.85, 0.16, 2], [1.75, 0.2, 0]],
+    [[0.2, 0.18, 2], [1.4, 0.18, 0], [0.8, 0.48, 1]],
+    [[0.3, 0.2, 0], [1.3, 0.2, 1]],
+  ];
+  tiers.forEach((tr, i) => {
+    // The skirt: the half of the rim the viewer sees, its branch tips out and down, the gaps in and up.
+    const tips = 5 + (tiers.length - i), n = tips * 2;
+    const rim = (from: number, to: number): V3[] => Array.from({ length: to - from + 1 }, (_, k) => {
+      const j = from + k, a = (3 * Math.PI) / 4 - (Math.PI * j) / n, tip = j % 2 === 0;
+      return [tr.r * (tip ? 1 : 0.8) * Math.cos(a), tr.r * (tip ? 1 : 0.8) * Math.sin(a), tr.z + (tip ? -0.16 : 0.1)] as V3;
+    });
+    const apex: V3 = [0, 0, tr.z + tr.h];
+    f.push(face('left', [apex, ...rim(0, n / 2)]), face('right', [apex, ...rim(n / 2, n)]), face('sil', [apex, ...rim(0, n)]));
+    // The tinsel: down and round the tier's front, its fringe a zigzag.
+    const m = 22;
+    f.push({ ...face('line', Array.from({ length: m + 1 }, (_, j) => on(i, -0.5 + (2.6 * j) / m, 0.56 - (0.26 * j) / m + (j % 2 ? 0.03 : -0.03)))) });
+    for (const [a, t, lit] of hang[i]) {
+      const p = on(i, a, t), c: V3 = [p[0], p[1], p[2] - 0.28];
+      f.push(seg('detail', p, c), { ...face('ring', round(c, 0.18)), cls: `ca-bauble ca-b${lit}` });
+    }
+  });
+  const top: V3 = [0, 0, 9.15];
+  f.push(many('detail', 'ca-rays', [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = (TAU * i) / 8 + TAU / 16, c = Math.cos(a), s = Math.sin(a); return seg('detail', scr(top, 0.8 * c, 0.8 * s), scr(top, 1.08 * c, 1.08 * s)); })));
+  f.push({ ...face('ring', Array.from({ length: 11 }, (_, i) => { const a = Math.PI / 2 + (Math.PI * i) / 5, r = i % 2 ? 0.26 : 0.64; return scr(top, r * Math.cos(a), r * Math.sin(a)); })), cls: 'ca-star' });
+  // The gifts, in front of the pot: each tied with a ribbon both ways and a bow.
+  const gift = (x: number, y: number, w: number, d: number, h: number): Face[] => {
+    const mx = x + w / 2, my = y + d / 2, t = h, c: V3 = [mx, my, t];
+    return [
+      ...box(x, y, 0, w, d, h),
+      seg('line', [mx, y, t], [mx, y + d, t], [mx, y + d, 0]), seg('line', [x, my, t], [x + w, my, t], [x + w, my, 0]),
+      face('ring', round(scr(c, -0.3, 0.22), 0.26, 12)), face('ring', round(scr(c, 0.3, 0.22), 0.26, 12)), face('solid', round(c, 0.1, 8)),
+    ];
+  };
+  f.push(...gift(-2.7, 0.7, 1.5, 1.5, 1.25), ...gift(1.1, -2.5, 1.3, 1.6, 0.95), ...gift(-0.5, 1.4, 1.7, 1.3, 0.75));
+  // The snow: flakes (six arms) and specks in the air either side of the tree, each on one of four falls.
+  const air: [number, number][] = [[-2.5, 9.6], [2.3, 9.9], [-3.3, 7.9], [3.1, 8.2], [-2.2, 6.6], [2.7, 6.3], [-3.6, 5.2], [3.6, 4.6], [-1.6, 8.4], [1.7, 7.6], [-3.9, 3.4], [3.9, 2.9]];
+  air.forEach(([sx, sy], i) => {
+    const c = scr([0, 0, 0], sx, sy);
+    f.push(i % 3 === 2
+      ? { ...face('solid', round(c, 0.06, 6)), cls: `ca-snow ca-sn${i % 4}` }
+      : many('detail', `ca-snow ca-sn${i % 4}`, [0, 1, 2].map((k) => { const a = (Math.PI * k) / 3 + Math.PI / 6, r = 0.2; return seg('detail', scr(c, -r * Math.cos(a), -r * Math.sin(a)), scr(c, r * Math.cos(a), r * Math.sin(a))); })));
+  });
+  return f;
+}
+
+/** New Year's Eve: fireworks. Eight shells, of five kinds of burst: long rays with a spark at each
+ *  tip, a willow whose arms droop, a ring of sparks, a small crackle, and two rings of dashes. Each
+ *  has the trail it rose on. The classes are what moves: a trail runs up from the foot of the
+ *  drawing and is used up as its burst opens, then the burst fades. */
+function fireworks(): Part[] {
+  const f: Part[] = [];
+  const at = (sx: number, sy: number) => scr([0, 0, 0], sx, sy);
+  const pt = (c: V3, r: number, a: number, drop = 0) => scr(c, r * Math.cos(a), r * Math.sin(a) - drop);
+  const ray = (c: V3, a: number, r0: number, r1: number, k: FaceKind) => seg(k, pt(c, r0, a), pt(c, r1, a));
+  const dots = (c: V3, r: number, n: number, size: number, k: FaceKind, off = 0) => Array.from({ length: n }, (_, j) => face(k, round(pt(c, r, (TAU * (j + off)) / n), size, 6)));
+  const kinds: ((c: V3, r: number) => Face[])[] = [
+    // Long rays, short ones between them, a spark at each tip.
+    (c, r) => [
+      many('detail', '', Array.from({ length: 16 }, (_, j) => ray(c, (TAU * (j + 0.5)) / 16, r * 0.46, r * 0.72, 'detail'))),
+      many('line', '', Array.from({ length: 16 }, (_, j) => ray(c, (TAU * j) / 16, r * 0.3, r * 0.9, 'line'))),
+      many('solid', '', dots(c, r, 16, 0.075, 'solid')),
+    ],
+    // A willow: arms thrown up and out that droop as they go, a spark where each ends.
+    (c, r) => {
+      const arm = (a: number, t: number) => pt(c, r * t, a, r * 0.75 * t * t);
+      const as = Array.from({ length: 11 }, (_, j) => Math.PI * (-0.12 + (1.24 * j) / 10));
+      return [
+        many('line', '', as.map((a) => seg('line', ...Array.from({ length: 9 }, (_, k) => arm(a, 0.2 + (0.8 * k) / 8))))),
+        many('solid', '', as.map((a) => face('solid', round(arm(a, 1.06), 0.07, 6)))),
+      ];
+    },
+    // A ring of sparks round a ring of smaller, open ones.
+    (c, r) => [many('solid', '', dots(c, r, 14, 0.09, 'solid')), many('ring', '', dots(c, r * 0.58, 8, 0.09, 'ring', 0.5)), many('detail', '', [0, 1].map((k) => ray(c, (Math.PI * k) / 2, -r * 0.16, r * 0.16, 'detail')))],
+    // A crackle: a few rays, long and short, and small crosses thrown past them.
+    (c, r) => [
+      many('line', '', Array.from({ length: 8 }, (_, j) => ray(c, (TAU * j) / 8, r * 0.25, r * (j % 2 ? 0.6 : 0.95), 'line'))),
+      many('detail', '', Array.from({ length: 4 }, (_, j) => { const p = pt(c, r * 1.25, (TAU * j) / 4 + TAU / 8); return [seg('detail', scr(p, -0.13, 0), scr(p, 0.13, 0)), seg('detail', scr(p, 0, -0.13), scr(p, 0, 0.13))]; }).flat()),
+    ],
+    // Two rings of dashes, the outer one between the inner one's.
+    (c, r) => [
+      many('line', '', Array.from({ length: 12 }, (_, j) => ray(c, (TAU * j) / 12, r * 0.5, r * 0.72, 'line'))),
+      many('detail', '', Array.from({ length: 12 }, (_, j) => ray(c, (TAU * (j + 0.5)) / 12, r * 0.86, r * 1.08, 'detail'))),
+    ],
+  ];
+  // Each shell: its burst, where it bursts, how big, where along the foot its trail starts, when it
+  // goes up and how long before it goes again. They go in ones and twos, not in step, and no two
+  // loops are the same length, so the order drifts and the show does not repeat.
+  const shells: { kind: number; c: V3; r: number; from: number; at: number; loop: number }[] = [
+    { kind: 0, c: at(-1.6, 7.2), r: 2.2, from: -0.5, at: 0, loop: 5.2 },
+    { kind: 3, c: at(0.6, 5.5), r: 0.5, from: 0.5, at: 0.3, loop: 4.4 },
+    { kind: 1, c: at(2.2, 8.7), r: 1.75, from: 1.0, at: 0.9, loop: 5.6 },
+    { kind: 2, c: at(-3.1, 10.3), r: 0.7, from: -2.3, at: 1.5, loop: 4.8 },
+    { kind: 2, c: at(2.1, 4.5), r: 1.15, from: 1.9, at: 1.8, loop: 5 },
+    { kind: 0, c: at(-0.3, 2.7), r: 0.9, from: -0.9, at: 2.7, loop: 4.6 },
+    { kind: 3, c: at(-2.7, 3.7), r: 0.8, from: -1.7, at: 3.1, loop: 5.4 },
+    { kind: 4, c: at(-0.7, 10.5), r: 0.95, from: 0.2, at: 3.9, loop: 5 },
+  ];
+  for (const { kind, c, r, from, at: start, loop } of shells) {
+    const o = iso(...c), foot = at(from, 0), bow = scr(lerp(foot, c, 0.55), from < scr(c, 0, 0)[0] ? 0.5 : -0.5, 0);
+    // One unbroken line, so that a stretch of it can run its length.
+    f.push({ ...face('line', Array.from({ length: 17 }, (_, j) => { const t = j / 16; return lerp(lerp(foot, bow, t), lerp(bow, c, t), t); })), k: 'detail', cls: 'ca-trail', at: start, loop });
+    for (const part of kinds[kind](c, r)) f.push({ ...part, cls: 'ca-burst', o, at: start, loop });
+  }
+  return f;
+}
+
 /** Series, by its short name (src/lib/calendar.ts), to its drawing. */
 const ART: Record<string, () => Face[]> = {
   ACDE: engine, ACDC: metronome, ACDT: dummy, PQTS: seal, PQI: rope, 'PQ-CL': pad, 'PQ-EL': lockCore, PQAI: telephone,
 };
 export const CAL_ART_CODES = Object.keys(ART);
+/** The drawings for the days the calendar marks: taller than a series' (160 x 200), as the day is theirs. */
+const DAY_ART: Record<string, () => (Face | Part)[]> = { tree, fireworks };
+export const CAL_DAY_ART = Object.keys(DAY_ART);
 
 const W = 160, H = 90, PAD = 5;
 /** Absolute points of the kit's compact path data (M, then relative l, z). */
@@ -260,29 +393,65 @@ const STYLE: Partial<Record<FaceKind, string>> = {
   solid: 'fill:var(--text);stroke:var(--text);stroke-width:.5',
 };
 
+/** Faces as inline SVG, scaled with their geometry to fit a w x h frame and centered in it. A face's
+ *  `cls` is its path's class. */
+function draw(faces: (Face | Part)[], w: number, h: number, pad: number): string {
+  const all = faces.flatMap((f) => pathPts(f.d));
+  const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0]));
+  const y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1]));
+  const s = Math.min((w - 2 * pad) / (x1 - x0), (h - 2 * pad) / (y1 - y0));
+  const ox = (w - (x1 - x0) * s) / 2, oy = (h - (y1 - y0) * s) / 2;
+  const paths = faces.map((f) => {
+    const d = f.d.split('M').filter(Boolean).map((part) => 'M' + pathPts('M' + part).map(([a, b]) => `${q((a - x0) * s + ox)} ${q((b - y0) * s + oy)}`).join('L') + (/z\s*$/.test(part) ? 'Z' : '')).join('');
+    // A part that grows from a point says where it is; a trail's length is 1, so that it can be run along.
+    const { o, at, loop } = f as Part, origin = o ? `;transform-origin:${q((o[0] - x0) * s + ox)}px ${q((o[1] - y0) * s + oy)}px` : '';
+    // A part with a loop of its own starts part-way through it, so the page opens mid-show.
+    const timing = loop ? `;animation-duration:${loop}s;animation-delay:${(at ?? 0) - loop}s` : '';
+    return `<path${f.cls ? ` class="${f.cls}"` : ''}${f.cls?.includes('ca-trail') ? ' pathLength="1"' : ''} d="${d}" style="${STYLE[f.k] ?? STYLE.line};stroke-linejoin:round;stroke-linecap:round${origin}${timing}"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false">${paths}</svg>`;
+}
+
 const cache = new Map<string, string>();
 /** The drawing for a series as inline SVG, or undefined when the series has none. Needs calArtDefs()
  *  once in the page. */
 export function calArt(code?: string): string | undefined {
   if (!code || !ART[code]) return undefined;
-  if (cache.has(code)) return cache.get(code);
-  const faces = ART[code]();
-  const all = faces.flatMap((f) => pathPts(f.d));
-  const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0]));
-  const y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1]));
   // The metronome is tall and narrow: it takes less margin, so that it is drawn larger.
-  const pad = code === 'ACDC' ? 1.5 : PAD;
-  const s = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0));
-  // Centered in the frame.
-  const ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2;
-  const paths = faces.map((f) => {
-    const d = f.d.split('M').filter(Boolean).map((part) => 'M' + pathPts('M' + part).map(([a, b]) => `${q((a - x0) * s + ox)} ${q((b - y0) * s + oy)}`).join('L') + (/z\s*$/.test(part) ? 'Z' : '')).join('');
-    return `<path d="${d}" style="${STYLE[f.k] ?? STYLE.line};stroke-linejoin:round;stroke-linecap:round"/>`;
-  }).join('');
-  const svg = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">${paths}</svg>`;
-  cache.set(code, svg);
-  return svg;
+  if (!cache.has(code)) cache.set(code, draw(ART[code](), W, H, code === 'ACDC' ? 1.5 : PAD));
+  return cache.get(code);
 }
+/** The drawing for a marked day ("tree", "fireworks"), in its 160 x 200 frame. */
+export function calDayArt(id?: string): string | undefined {
+  if (!id || !DAY_ART[id]) return undefined;
+  const key = `day:${id}`;
+  if (!cache.has(key)) cache.set(key, draw(DAY_ART[id](), 160, 200, PAD));
+  return cache.get(key);
+}
+
+/** What moves in the marked days' drawings, once per page (still for a reader who asks for less
+ *  motion: each drawing is whole without it). On the tree the baubles light in turn, the star's rays
+ *  pulse and the snow falls (the tinsel is still). Each firework's trail runs up from the foot (a short
+ *  stretch of its line, which is used up at the top), then its burst opens from its centre and fades. */
+export const CAL_ART_CSS = `
+@media (prefers-reduced-motion: no-preference) {
+  .ca-bauble { animation: ca-lit 2.4s steps(1, end) infinite; }
+  .ca-b1 { animation-delay: -0.8s; }
+  .ca-b2 { animation-delay: -1.6s; }
+  .ca-rays { transform-box: fill-box; transform-origin: center; animation: ca-pulse 2.4s ease-in-out infinite; }
+  .ca-snow { animation: ca-fall 4.2s linear infinite; }
+  .ca-sn1 { animation-duration: 5.4s; animation-delay: -1.3s; }
+  .ca-sn2 { animation-duration: 3.6s; animation-delay: -2.2s; }
+  .ca-sn3 { animation-duration: 4.8s; animation-delay: -3.5s; }
+  .ca-burst { animation: ca-open 5s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
+  .ca-trail { stroke-dasharray: 0.34 2; animation: ca-trail 5s cubic-bezier(0.3, 0.6, 0.4, 1) infinite; }
+}
+@keyframes ca-lit { 0% { fill: var(--text); } 33.3%, 100% { fill: var(--bg); } }
+@keyframes ca-pulse { 0%, 100% { transform: scale(0.72); opacity: 0.35; } 50% { transform: scale(1); opacity: 1; } }
+@keyframes ca-fall { 0% { transform: translate(2px, -16px); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translate(-2px, 18px); opacity: 0; } }
+@keyframes ca-trail { 0% { stroke-dashoffset: 0.34; opacity: 1; } 22% { stroke-dashoffset: -1; opacity: 1; } 22.1%, 100% { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes ca-open { 0%, 19% { transform: scale(0.05); opacity: 0; } 22% { opacity: 1; } 52% { transform: scale(1); opacity: 1; } 78%, 100% { transform: scale(1.05); opacity: 0; } }
+`;
 
 /** The two face patterns the drawings fill with, once per page. */
 export const calArtDefs = () =>
