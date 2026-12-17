@@ -254,13 +254,13 @@ const ext = (u: string) => !own(u).startsWith('/');
   @media (prefers-reduced-motion: reduce) { .cal-dd-menu, .cal-dd[data-open] .cal-dd-menu { transition: none; transform: none; } .cal-dd-btn :global(.cal-dd-ic) { transition: none; } }
 
   /* The sheet: an ink outline, a strip of punched holes along its top, then the weekday names. */
-  .cal-sheet { border: 1px solid var(--text); background: var(--bg); }
+  .cal-sheet { position: relative; border: 1px solid var(--text); background: var(--bg); }
   /* The binding: small holes either side of a larger one, where the pin goes. The large one is cut
      out of the middle of the sheet's top edge, its centre on the edge: a half circle that breaks the
      edge, which runs on around it. It is the lower half only, laid over the edge (and not a circle
      clipped at the edge, which leaves a faint line across the gap where the edge falls between pixels). */
-  .cal-binding { display: grid; grid-template-columns: 1fr 64px 1fr; height: 38px; }
-  .cal-binding::before, .cal-binding::after { content: ''; background: radial-gradient(circle at 50% var(--hole-y, 9.5px), var(--bg) 0 3.5px, var(--text) 3.5px 4.5px, transparent 5px) center / var(--hole, 32px) 100%; background-repeat: space no-repeat; }
+  .cal-binding { position: relative; display: grid; grid-template-columns: 1fr 64px 1fr; height: 38px; }
+  .cal-binding::before, .cal-binding::after, .cal-binding-gap { content: ''; background: radial-gradient(circle at 50% var(--hole-y, 9.5px), var(--bg) 0 3.5px, var(--text) 3.5px 4.5px, transparent 5px) center / var(--hole, 32px) 100%; background-repeat: space no-repeat; }
   /* At 900px and up the holes stand wider apart: twelve a side on the widest sheet (567px a side). */
   @media (min-width: 900px) { .cal-binding { --hole: 47px; --hole-y: 11.5px; } }
   .cal-pin { justify-self: center; box-sizing: border-box; width: 32px; height: 17px; margin-top: -1px; border: 1px solid var(--text); border-top: 0; border-radius: 0 0 16px 16px; background: var(--bg); }
@@ -274,6 +274,25 @@ const ext = (u: string) => !own(u).startsWith('/');
   :global(.js) .cal-week:not(.on) { display: none; }
   .cal-week { position: relative; border-top: 1px solid var(--text); }
 
+  /* Turning a week or a fortnight (the script's `turn`, at 900px and up): time is one strip, seven days to a week,
+     and the sheet shows five of them. Everything on the sheet moves along it together, a week's
+     seven days: the week that leaves and the week that comes, the weekday names over them, and the
+     binding with its holes and its cutout, so the Saturday and Sunday between two weeks pass through.
+     .is-leaving: the part going (a week, or a copy of the names or the binding), lifted out of the
+     flow where it stood. .is-seven: the week, or the names, on the left of the pair, laid out with
+     its weekend, seven fifths of the sheet wide. .cal-binding-gap: holes over that weekend.
+     The calendar clips the strip at the sheet's sides. */
+  .cal.is-turning { overflow-x: clip; }
+  :global(.js) .cal-week.is-leaving:not(.on) { display: block; position: absolute; left: 0; width: 100%; pointer-events: none; }
+  :is(.cal-head, .cal-binding).is-leaving { position: absolute; left: 0; width: 100%; pointer-events: none; }
+  .cal-week.is-seven, :global(.js) .cal-week.is-seven.is-leaving:not(.on), .cal-head.is-seven { width: 140%; }
+  .cal-week.is-seven .cal-days, .cal-head.is-seven { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .cal .cal-week.is-seven .cal-day:is([data-dow='5'], [data-dow='6']) { display: flex; }
+  .cal .cal-head.is-seven .cal-wd:is([data-dow='5'], [data-dow='6']) { display: block; }
+  .cal-week.is-seven .cal-none { right: calc(100% * 2 / 7); }
+  .cal-binding-gap { position: absolute; top: 0; left: 100%; width: 40%; height: 100%; }
+  /* A rule before each Monday while the weeks are side by side (the sheet's edge stands for it otherwise). */
+  .cal.is-turning .cal-day[data-dow='0'] { box-shadow: inset 1px 0 var(--line); }
   .cal-week-label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .cal-empty, .cal-dow { display: none; }
   /* A week with nothing on it, in any view, unless it is all behind us: a line across the
@@ -619,15 +638,77 @@ const ext = (u: string) => !own(u).startsWith('/');
       else if (!byMonth() && was) at = hasToday ? home : a;
       else if (!byMonth()) at = a;
       closePanel();
+      endTurn();
       render();
     };
+    // Turning a week or a fortnight, at 900px and up: everything on the sheet slides as one strip
+    // (see .is-turning in the styles), over 625ms, easing in and out. Ahead goes left, back goes right. The
+    // weeks that leave and the ones that come are both in the page, row for row; the weekday names and the binding are one
+    // each, so a copy of each leaves while the real one comes. A turn begun while one is running
+    // ends that one where it was going first. The new week can be used at once.
+    const sheet = root.querySelector<HTMLElement>('.cal-sheet')!;
+    const binding = sheet.querySelector<HTMLElement>('.cal-binding')!, head = sheet.querySelector<HTMLElement>('.cal-head')!;
+    let turning: { anims: Animation[]; old: HTMLElement[]; next: HTMLElement[]; made: HTMLElement[] } | null = null;
+    function endTurn() {
+      if (!turning) return;
+      const { anims, old, next, made } = turning;
+      turning = null;
+      for (const a of anims) a.cancel();
+      for (const el of made) el.remove();
+      for (const w of [...old, ...next]) { w.classList.remove('is-leaving', 'is-seven'); w.style.removeProperty('top'); w.style.removeProperty('min-height'); }
+      head.classList.remove('is-seven');
+      root!.classList.remove('is-turning');
+    }
+    function turn(by: number, change: () => void) {
+      endTurn();
+      const slide = view !== 'month' && !list.matches && !still.matches;
+      const old = weeks.slice(...range()), was = old.map((w) => [w.offsetTop, w.offsetHeight]);
+      change();
+      render();
+      const next = weeks.slice(...range());
+      if (!slide || next.some((w) => old.includes(w))) return;
+      // Five days on the sheet: the strip moves seven days, and whatever is on the left of each pair
+      // has its weekend laid out. Seven on the sheet: a sheet's width, and nothing more to show.
+      const five = !root!.hasAttribute('data-weekends'), far = sheet.clientWidth * (five ? 1.4 : 1) * (by > 0 ? 1 : -1);
+      const made: HTMLElement[] = [];
+      /** A copy of a part of the sheet's head, standing where the part is, to leave as the part comes. */
+      const ghost = (el: HTMLElement) => {
+        const g = el.cloneNode(true) as HTMLElement;
+        g.style.top = `${el.offsetTop}px`;
+        g.classList.add('is-leaving');
+        el.after(g);
+        made.push(g);
+        return g;
+      };
+      const bindingOut = ghost(binding), headOut = ghost(head);
+      old.forEach((w, i) => { w.style.top = `${was[i][0]}px`; w.classList.add('is-leaving'); });
+      // A week that comes is at least as tall as the one going from its row, until the turn is over.
+      next.forEach((w, i) => { w.style.minHeight = `${was[i][1]}px`; });
+      if (five) {
+        for (const w of by > 0 ? old : next) w.classList.add('is-seven');
+        (by > 0 ? headOut : head).classList.add('is-seven');
+        const gap = document.createElement('span');
+        gap.className = 'cal-binding-gap';
+        // The page's styles are scoped: the new span takes the binding's scope.
+        for (const a of binding.attributes) if (a.name.startsWith('data-astro-cid')) gap.setAttribute(a.name, '');
+        (by > 0 ? bindingOut : binding).append(gap);
+        made.push(gap);
+      }
+      root!.classList.add('is-turning');
+      const timing: KeyframeAnimationOptions = { duration: 625, easing: 'ease-in-out' };
+      const leave = [{ transform: 'translateX(0)' }, { transform: `translateX(${-far}px)` }], come = [{ transform: `translateX(${far}px)` }, { transform: 'translateX(0)' }];
+      const anims = [...[...old, bindingOut, headOut].map((el) => el.animate(leave, timing)), ...[...next, binding, head].map((el) => el.animate(come, timing))];
+      const mine = (turning = { anims, old, next, made });
+      anims[anims.length - 1].finished.then(() => { if (turning === mine) endTurn(); }, () => { /* cancelled by the next turn */ });
+    }
     for (const btn of stepBtns) {
       btn.addEventListener('click', () => {
         const by = Number(btn.dataset.calStep);
         closePanel();
-        if (view === 'month') month = addMonth(month, by);
-        else at = range()[0] + by * size();
-        render();
+        turn(by, () => {
+          if (view === 'month') month = addMonth(month, by);
+          else at = range()[0] + by * size();
+        });
         // From under the sheet, back to its top: what is new starts there.
         if (btn.hasAttribute('data-cal-foot') && root!.getBoundingClientRect().top < 0) root!.scrollIntoView({ block: 'start' });
       });
@@ -640,7 +721,7 @@ const ext = (u: string) => !own(u).startsWith('/');
       if (!list.matches) return;
       root!.querySelector<HTMLElement>('.cal-day.is-today')?.scrollIntoView({ block: 'start', behavior: smooth && !still.matches ? 'smooth' : 'auto' });
     };
-    root.querySelector('[data-cal-today]')!.addEventListener('click', () => { at = home; month = today.slice(0, 7); closePanel(); render(); toToday(true); });
+    root.querySelector('[data-cal-today]')!.addEventListener('click', () => { at = home; month = today.slice(0, 7); closePanel(); endTurn(); render(); toToday(true); });
 
     // "Next event" in an empty week: its day as the reader's language and year have it, and a press
     // turns the sheet to that day (in the list, the page goes to it too).
@@ -652,6 +733,7 @@ const ext = (u: string) => !own(u).startsWith('/');
         e.preventDefault();
         at = weekOf(d); month = d.slice(0, 7);
         closePanel();
+        endTurn();
         render();
         const day = root!.querySelector<HTMLElement>(`.cal-day[data-date="${d}"]`);
         if (list.matches) day?.scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' });
