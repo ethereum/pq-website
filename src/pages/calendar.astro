@@ -260,7 +260,9 @@ const ext = (u: string) => !own(u).startsWith('/');
      edge, which runs on around it. It is the lower half only, laid over the edge (and not a circle
      clipped at the edge, which leaves a faint line across the gap where the edge falls between pixels). */
   .cal-binding { display: grid; grid-template-columns: 1fr 64px 1fr; height: 38px; }
-  .cal-binding::before, .cal-binding::after { content: ''; background: radial-gradient(circle at 50% 9.5px, var(--bg) 0 3.5px, var(--text) 3.5px 4.5px, transparent 5px) center / 32px 100%; background-repeat: space no-repeat; }
+  .cal-binding::before, .cal-binding::after { content: ''; background: radial-gradient(circle at 50% var(--hole-y, 9.5px), var(--bg) 0 3.5px, var(--text) 3.5px 4.5px, transparent 5px) center / var(--hole, 32px) 100%; background-repeat: space no-repeat; }
+  /* At 900px and up the holes stand wider apart: twelve a side on the widest sheet (567px a side). */
+  @media (min-width: 900px) { .cal-binding { --hole: 47px; --hole-y: 11.5px; } }
   .cal-pin { justify-self: center; box-sizing: border-box; width: 32px; height: 17px; margin-top: -1px; border: 1px solid var(--text); border-top: 0; border-radius: 0 0 16px 16px; background: var(--bg); }
   /* The blocks are a step off the page, on --card; their sides, and the rest of the sheet, are the
      page's colour. */
