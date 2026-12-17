@@ -793,7 +793,7 @@
     "label": "17 Dec 2026",
     "claim": "decision",
     "title": "Hegotá schedules two account migration proposals",
-    "text": "All Core Devs Execution (ACDE) #251 schedules EIP-7851 and EIP-8151 for account migration. It also schedules EIP-8163, an opcode reservation. It declines SETCODEFROM (EIP-8298) and a separate custom sweep threshold for validators (EIP-8148). Teams target 29 December for a specification freeze.",
+    "text": "All Core Devs Execution (ACDE) #251 schedules EIP-7851 and EIP-8151 for account migration. It also schedules EIP-8163, an opcode reservation. It declines SETCODEFROM (EIP-8298) and a separate custom sweep threshold for validators (EIP-8148). The call sets 29 December as the target for a specification freeze and says this cannot be guaranteed.",
     "refs": [
       "acde251",
       "metafork",

@@ -170,3 +170,9 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Current:** “Roadmap: leanDA sampling (Izar) → PQAI L1 (J*)”
 - **Suggested:** “Draft roadmap: leanDA sampling and PQAI L1 milestone (I*)”
 - **Reason:** The 14 December draft puts both milestones at I*. [Strawmap](https://strawmap.org/)
+
+## /transition/, Execution layer status line
+
+- **Current:** “Frames is scheduled for Hegotá. The migration proposals are still being tested.”
+- **Suggested:** “Frames and the two migration proposals (EIP-7851 and EIP-8151) are scheduled for Hegotá. Testing continues on devnets.”
+- **Reason:** All Core Devs Execution #251 scheduled EIP-7851 and EIP-8151 for Hegotá on 17 December. [ACDE #251 transcript, 00:42:15 and 00:42:39](https://github.com/ethereum/pm/blob/b00119d7cbd3e42cac19e80454572b7cd60456bb/.github/ACDbot/artifacts/acde/2026-12-17_251/transcript_corrected.vtt)

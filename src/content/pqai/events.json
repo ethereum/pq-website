@@ -195,12 +195,12 @@
     }
   },
   {
-    "id": "event-2352",
+    "id": "event-acde252",
     "order": 15,
     "when": "29 Dec 2026",
     "state": "Scheduled",
     "title": "ACDE #252",
-    "text": "All Core Devs Execution (ACDE) moved this call to Tuesday 29 December at 14:00 UTC. Teams are aiming to freeze the Hegotá specification at this call.",
+    "text": "All Core Devs Execution (ACDE) moved this call to Tuesday 29 December at 14:00 UTC. ACDE #251 set this call as the target for a Hegotá specification freeze, which it said cannot be guaranteed.",
     "url": "https://forkcast.org/calls/acde/251/",
     "ref": "acde251",
     "start": "2026-12-29T14:00:00Z"
