@@ -548,6 +548,19 @@
     ]
   },
   {
+    "id": "rec-49",
+    "category": "ecosystem",
+    "order": 34.5,
+    "date": "2026-12-14",
+    "label": "14 Dec 2026",
+    "claim": "position",
+    "title": "Celo outlines its post-quantum readiness target",
+    "text": "Celo Core Co. presents its plan for post-quantum and post-AI security and targets the end of the first half of 2027 for Celo.",
+    "refs": [
+      "celo-pqai"
+    ]
+  },
+  {
     "id": "rec-37",
     "category": "research",
     "order": 35,
@@ -643,6 +656,105 @@
     "refs": [
       "acdt107",
       "acdc193"
+    ]
+  },
+  {
+    "id": "rec-43",
+    "category": "research",
+    "order": 41,
+    "date": "2026-12-15",
+    "label": "15 Dec 2026",
+    "claim": "prototype",
+    "title": "Heze development spec adds post-quantum consolidation requests",
+    "text": "The consensus-specs repository merges the shared request layout. The development spec can record a validator's post-quantum keys or a request to consolidate into an active target. A later fork defines how the stored requests take effect.",
+    "refs": [
+      "eip8483",
+      "pqcl10"
+    ]
+  },
+  {
+    "id": "rec-44",
+    "category": "research",
+    "order": 42,
+    "date": "2026-12-16",
+    "label": "16 Dec 2026",
+    "claim": "session",
+    "title": "Networking call reviews post-quantum proof relay tests",
+    "text": "A networking report by Kamil Salakhiev finds that, at higher committee counts, Woof with announce and pull reduced the time small nodes waited to verify aggregate proofs in three comparative ethPandaOps devnet runs. GossipSub was faster for supernodes in the same tests.",
+    "refs": [
+      "p2p13",
+      "pq-devnet-4"
+    ]
+  },
+  {
+    "id": "rec-45",
+    "category": "ecosystem",
+    "order": 43,
+    "date": "2026-12-16",
+    "label": "16 Dec 2026",
+    "claim": "session",
+    "title": "Ethereum Institutional holds its post-quantum webinar",
+    "text": "The organizers publish a recording covering the transition plan, the institutional view and steps institutions can take to prepare.",
+    "refs": [
+      "ethlabs-week-25"
+    ]
+  },
+  {
+    "id": "rec-46",
+    "category": "research",
+    "order": 44,
+    "date": "2026-12-16",
+    "label": "16 Dec 2026",
+    "claim": "proposal",
+    "title": "Drafts propose a slashing cap and a higher validator balance limit",
+    "text": "Ethereum Improvement Proposal (EIP) 8560 proposes a limit of one validator index per attestation in a slashing proof, starting with Glamsterdam. EIP-8561 separately proposes letting compounding validators opt in to a limit of up to 8,192 ETH. Both drafts await agreement.",
+    "refs": [
+      "eip8560",
+      "eip8561",
+      "acdc193"
+    ]
+  },
+  {
+    "id": "rec-47",
+    "category": "research",
+    "order": 45,
+    "date": "2026-12-16",
+    "label": "16 Dec 2026",
+    "claim": "proposal",
+    "title": "Registration draft adopts the shared 80-byte request field",
+    "text": "The revised Ethereum Improvement Proposal (EIP) 8483 lets a validator use the field for key registration data or a consolidation target. Builders register 40 bytes. The running Hegotá devnet uses the earlier registration contract.",
+    "refs": [
+      "eip8483",
+      "pqcl10"
+    ]
+  },
+  {
+    "id": "rec-48",
+    "category": "research",
+    "order": 46,
+    "date": "2026-12-16",
+    "label": "16 Dec 2026",
+    "claim": "proposal",
+    "title": "Two signature-related proposals are published",
+    "text": "Ethereum Improvement Proposal (EIP) 8559 proposes a way to transfer leanXMSS signing history between clients. EIP-8538 proposes built-in verifiers for a standardized hash-based signature scheme. Both are published drafts.",
+    "refs": [
+      "eip8559",
+      "eip8538"
+    ]
+  },
+  {
+    "id": "rec-50",
+    "category": "research",
+    "order": 47,
+    "date": "2026-12-16",
+    "label": "16 Dec 2026",
+    "claim": "prototype",
+    "title": "Four clients finalize in local PQ Orbit tests",
+    "text": "ethPandaOps reports that four clients finalized together in local orb-devnet-0 tests. Separate drafts outline transition tests using aggregated consensus on pq-devnet-5 and PQ Orbit on orb-devnet-1. The transition drafts have no launch dates.",
+    "refs": [
+      "pq-orbit",
+      "eip8530",
+      "p2p13"
     ]
   }
 ]
