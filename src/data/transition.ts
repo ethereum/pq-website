@@ -84,9 +84,9 @@ export const AFFECTS: Record<string, { id: string; label: string }[]> = {
 
 /** Planning status, under "Layer by layer": how far to trust the fork placement and the dates, and when it was checked. */
 export const PLANNING = [
-  'Fork placement (Hegotá, Izar, J*) follows the EF Protocol strawmap and is provisional. The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2), and the final Hegotá scope is due at ACDE #251 on 17 December. Ethlabs\' pqai27 sets a broader ambition: an Ethereum that is post-quantum, and plausibly post-AI, in 2027.',
+  'Fork placement (Hegotá, Izar, J*) follows the EF Protocol strawmap and is provisional. The Ethereum Foundation favors Hegotá on Mainnet in the first quarter of 2027 (PQAI #2). All Core Devs Execution (ACDE) #251 scheduled account migration proposals EIP-7851 and EIP-8151 on 17 December. Teams are targeting 29 December for a specification freeze. Hegotá has no Mainnet activation date. Ethlabs\' pqai27 sets a broader ambition: an Ethereum that is post-quantum, and plausibly post-AI, in 2027.',
 ];
-export const STATUS_CHECKED = '14 Dec 2026';
+export const STATUS_CHECKED = '17 Dec 2026';
 
 /** The fork path of the one change that has none. */
 export const NO_FORK = 'Continuous, not tied to any fork';
@@ -95,8 +95,8 @@ export const NO_FORK = 'Continuous, not tied to any fork';
 export const SIZES = [
   { name: 'ECDSA', detail: 'secp256k1: r, s and v, as in transactions today', bytes: 65, source: 'Ethereum transactions' },
   { name: 'BLS', detail: 'BLS12-381, a compressed G2 point', bytes: 96, source: 'the consensus specifications' },
-  { name: 'leanXMSS', detail: '144-bit single-tree set, also the EIP-8483 proof of possession. ACDC #193 reported about 1.8 KiB, down from 2.2 KiB. Final attestation parameters are open', bytes: 1894, source: 'the leanVM bindings-v0.23.0-beta.3 prerelease, the EIP-8483 draft and ACDC #193 (01:08:38)' },
-  { name: 'leanSPHINCS', detail: 'Stateless set specified in the 11 December Frames draft. The leanSPHINCS project reports 143-bit single-user security. The scheme is under audit', bytes: 5646, source: 'the leanSPHINCS repository and the EIP-8141 draft' },
+  { name: 'leanXMSS', detail: '144-bit single-tree set used on the first joint Hegotá devnet. The next devnet draft uses a 2,264-byte signature for proof of possession. Final attestation parameters are open', bytes: 1894, source: 'the leanVM bindings v0.23.0-beta.3 prerelease and the hegota-devnet-1 draft' },
+  { name: 'leanSPHINCS', detail: 'Stateless set used on the first joint Hegotá devnet. The next devnet draft uses a 6,772-byte signature. The scheme is under audit', bytes: 5646, source: 'the EIP-8141 draft and the hegota-devnet-1 draft' },
 ] as const;
 /** A size with its thousands separator, and against ECDSA's ("37×"; one decimal below ten). */
 export const bytes = (n: number) => n.toLocaleString('en-US');
