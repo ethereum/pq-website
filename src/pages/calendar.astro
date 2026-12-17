@@ -108,7 +108,7 @@ const ext = (u: string) => !own(u).startsWith('/');
             {WEEKDAYS.map((d, i) => <span class="cal-wd font-mono text-mono-label" data-dow={i}>{d}</span>)}
           </div>
           {weeks.map((w, wi) => (
-            <section class:list={['cal-week', { on: wi === startIdx }]} data-week={w.start} aria-labelledby={`wk-${w.start}`}>
+            <section class:list={['cal-week', { on: wi === startIdx }]} data-view="week" data-week={w.start} aria-labelledby={`wk-${w.start}`}>
               <h2 id={`wk-${w.start}`} class="cal-week-label font-mono text-mono-label">{w.label}</h2>
               {w.days.every((d) => d.items.length === 0 && !d.holiday) && <p class="cal-empty font-body text-small text-text-secondary"><span>Nothing scheduled</span>{nextAfter(w) && <span class="cal-next">Next event <a class="cal-next-link no-underline" href={`#d-${nextAfter(w)}`} data-cal-goto={nextAfter(w)}><time datetime={nextAfter(w)}>{oneDay(nextAfter(w)!)}</time><Fragment set:html={icon('arrow-right')} /></a></span>}</p>}
               {w.days.every((d) => d.items.length === 0 && !(d.holiday && d.dow < 5)) && (
@@ -202,9 +202,9 @@ const ext = (u: string) => !own(u).startsWith('/');
   .cal { --d: 7px; --bw: 1.5px; --cols: 5; --row: 288px; --fs-line: 14px; --lift: cubic-bezier(0.2, 0.7, 0.2, 1); --goal-hover: color-mix(in srgb, var(--text) 5%, var(--feature-wash)); }
   :global(:root[data-theme='light']) .cal { --goal-hover: color-mix(in srgb, var(--card) 40%, var(--feature-wash)); }
   .cal[data-weekends] { --cols: 7; }
-  .cal[data-view='week'] { --row: 494px; }
-  .cal[data-view='fortnight'] { --row: 396px; }
-  .cal[data-view='month'] { --row: 172px; --d: 4px; }
+  .cal-week[data-view='week'] { --row: 494px; }
+  .cal-week[data-view='fortnight'] { --row: 396px; }
+  .cal-week[data-view='month'] { --row: 172px; --d: 4px; }
 
   /* Over the sheet, one row: the month in view, then Today and the two arrows, and at the far end
      the dropdown. The month keeps the width of the longest one ("September 2026"), so turning the
@@ -274,6 +274,20 @@ const ext = (u: string) => !own(u).startsWith('/');
   :global(.js) .cal-week:not(.on) { display: none; }
   .cal-week { position: relative; border-top: 1px solid var(--text); }
 
+  /* Changing the view. A week that comes onto the sheet (the second of a fortnight, the rest of a
+     month) comes down into place as it fades in, its blocks growing the last little way with it:
+     one move, 320ms, the weeks of a month 40ms apart. The script's `setView` moves every row's
+     height with it: a week that comes opens, a week that goes (.is-going, still laid out) closes. */
+  @keyframes cal-week-in { from { opacity: 0; transform: translateY(-16px); } }
+  @keyframes cal-block-in { from { transform: scale(0.96); } }
+  :global(.js) .cal-week.is-going:not(.on) { display: block; pointer-events: none; }
+  .cal-week.is-in { animation: cal-week-in 320ms var(--lift) both; animation-delay: calc(var(--i, 0) * 40ms); }
+  .cal-week.is-in .cal-block { animation: cal-block-in 320ms var(--lift) both; animation-delay: calc(var(--i, 0) * 40ms); }
+  @media (prefers-reduced-motion: reduce) {
+    @keyframes cal-week-in { from { opacity: 0; } }
+    .cal-week.is-in .cal-block { animation: none; }
+  }
+
   /* Turning a week or a fortnight (the script's `turn`, at 900px and up): time is one strip, seven days to a week,
      and the sheet shows five of them. Everything on the sheet moves along it together, a week's
      seven days: the week that leaves and the week that comes, the weekday names over them, and the
@@ -301,8 +315,8 @@ const ext = (u: string) => !own(u).startsWith('/');
   .cal-none { display: none; position: absolute; z-index: 2; inset: 0; max-width: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin: 0; pointer-events: none; text-align: center; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 400; color: var(--text-secondary); }
   .cal-none > span { padding: 4px 12px; background: var(--bg); }
   @media (min-width: 900px) { .cal-week:has(.cal-day:not(.is-past)) .cal-none { display: flex; } }
-  .cal[data-view='fortnight'] .cal-none { font-size: var(--fs-lead); line-height: var(--lh-lead); }
-  .cal[data-view='month'] .cal-none { gap: 0; font-size: var(--fs-body); line-height: var(--lh-lead); }
+  .cal-week[data-view='fortnight'] .cal-none { font-size: var(--fs-lead); line-height: var(--lh-lead); }
+  .cal-week[data-view='month'] .cal-none { gap: 0; font-size: var(--fs-body); line-height: var(--lh-lead); }
   /* Under it, smaller: when the next item is, its day in the accent with an arrow, which turns the
      sheet to it. */
   .cal-next { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-small); line-height: var(--lh-small); }
@@ -339,8 +353,8 @@ const ext = (u: string) => !own(u).startsWith('/');
      the day, unless the day has items too. A past one is gray and still. */
   .cal-hol { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
   .cal-hol-name { margin: 0; max-width: none; font-size: var(--fs-lead); line-height: 1.2; font-weight: 400; color: var(--text-secondary); }
-  .cal[data-view='fortnight'] .cal-hol-name { font-size: var(--fs-body); }
-  .cal[data-view='month'] .cal-hol-name { font-size: var(--fs-small); }
+  .cal-week[data-view='fortnight'] .cal-hol-name { font-size: var(--fs-body); }
+  .cal-week[data-view='month'] .cal-hol-name { font-size: var(--fs-small); }
   .cal-hol-art { flex: 1 1 0; min-height: 0; pointer-events: none; }
   .cal-hol-art :global(svg) { display: block; width: 100%; height: 100%; overflow: visible; }
   .cal-day:not([data-n='0']) .cal-hol { flex: none; }
@@ -429,16 +443,16 @@ const ext = (u: string) => !own(u).startsWith('/');
   /* How much a block says, by how much room it has. Every block in a week or a fortnight has its
      name and its time. A day's only item also has its drawing and its line; one of two
      has its line, cut shorter. */
-  .cal:is([data-view='week'], [data-view='fortnight']) .cal-day[data-n='1'] .cal-art { display: block; }
-  .cal[data-view='fortnight'] .cal-day[data-n='1'] .cal-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-  .cal[data-view='fortnight'] .cal-day[data-n='2'] .cal-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .cal-week:is([data-view='week'], [data-view='fortnight']) .cal-day[data-n='1'] .cal-art { display: block; }
+  .cal-week[data-view='fortnight'] .cal-day[data-n='1'] .cal-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+  .cal-week[data-view='fortnight'] .cal-day[data-n='2'] .cal-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   /* A week: four lines of an item's line at most, so that every week is the same height. */
-  .cal[data-view='week'] .cal-day:is([data-n='1'], [data-n='2']) .cal-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+  .cal-week[data-view='week'] .cal-day:is([data-n='1'], [data-n='2']) .cal-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
   /* A month: its drawing, small (40px tall), then its time on both clocks and its name, two lines
      of it at most. */
-  .cal[data-view='month'] .cal-block { padding: 8px 10px; gap: 4px; }
-  .cal[data-view='month'] .cal-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  @media (min-width: 900px) { .cal[data-view='month'] .cal-art { display: block; width: calc(40px * 16 / 9); margin-bottom: 2px; } }
+  .cal-week[data-view='month'] .cal-block { padding: 8px 10px; gap: 4px; }
+  .cal-week[data-view='month'] .cal-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  @media (min-width: 900px) { .cal-week[data-view='month'] .cal-art { display: block; width: calc(40px * 16 / 9); margin-bottom: 2px; } }
   /* A narrow day (seven across): the line goes. */
   @container (max-width: 200px) {
     .cal-day[data-n] .cal-text { display: none !important; }
@@ -502,9 +516,9 @@ const ext = (u: string) => !own(u).startsWith('/');
     .cal-dow { display: inline; color: var(--text-secondary); }
     .cal-mon { display: none; }
     /* A day's only item has its drawing, 96px tall at most; a marked day's is 160px tall. */
-    .cal[data-view] .cal-day[data-n] .cal-art { display: none; }
-    .cal[data-view] .cal-day[data-n='1'] .cal-art { display: block; width: min(100%, calc(96px * 16 / 9)); }
-    .cal[data-view] .cal-hol-name { font-size: var(--fs-body); }
+    .cal-week[data-view] .cal-day[data-n] .cal-art { display: none; }
+    .cal-week[data-view] .cal-day[data-n='1'] .cal-art { display: block; width: min(100%, calc(96px * 16 / 9)); }
+    .cal-week[data-view] .cal-hol-name { font-size: var(--fs-body); }
     .cal-hol-art { flex: none; width: calc(160px * 4 / 5); height: 160px; }
     .cal .cal-day .cal-text { display: block !important; overflow: visible; }
     .cal .cal-day .cal-name { display: block; }
@@ -581,7 +595,8 @@ const ext = (u: string) => !own(u).startsWith('/');
 
     function render() {
       const [a, b] = range();
-      weeks.forEach((w, i) => w.classList.toggle('on', i >= a && i < b));
+      // Each week in view is laid out for the view (a week that is going keeps the one it had).
+      weeks.forEach((w, i) => { const on = i >= a && i < b; w.classList.toggle('on', on); if (on) w.dataset.view = view; });
       const inView = days.slice(a * 7, b * 7);
       // Saturday and Sunday are on the sheet only when something in view falls on one.
       const wk = inView.some((d) => Number(d.dataset.dow) > 4 && d.dataset.n !== '0');
@@ -639,8 +654,55 @@ const ext = (u: string) => !own(u).startsWith('/');
       else if (!byMonth()) at = a;
       closePanel();
       endTurn();
+      const daysOf = (w: HTMLElement) => w.querySelector<HTMLElement>('.cal-days')!;
+      const before = new Map(weeks.filter((w) => w.classList.contains('on')).map((w) => [w, [w.offsetHeight, daysOf(w).offsetHeight]]));
       render();
+      // The weeks this brings onto the sheet come in (.is-in), in order, a few at most apart. At
+      // 900px and up every row also goes from the height it had to the height it has, all at once
+      // (320ms): a week that comes opens from nothing and pushes what is under it down, a week
+      // that goes (.is-going) closes as it fades the way it came, and a week that stays moves to
+      // its place between them, its days changing height.
+      const move = !list.matches && !still.matches, anims: Animation[] = [], rows: HTMLElement[] = [];
+      const timing: KeyframeAnimationOptions = { duration: 320, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' };
+      let i = 0;
+      for (const w of weeks) {
+        w.classList.remove('is-in');
+        const on = w.classList.contains('on'), was = before.get(w);
+        if (!on && !was) continue;
+        if (on && !was) {
+          w.style.setProperty('--i', String(Math.min(i++, 4)));
+          void w.offsetWidth; // so that a week brought back in again starts over
+          w.classList.add('is-in');
+        }
+        if (!move) continue;
+        if (!on) w.classList.add('is-going');
+        w.style.overflow = 'clip';
+        rows.push(w);
+        // A week that stays: its days go from one height to the other, and its blocks with them.
+        if (on && was) {
+          const to = daysOf(w).offsetHeight;
+          if (to !== was[1]) anims.push(daysOf(w).animate([{ height: `${was[1]}px` }, { height: `${to}px` }], timing));
+          continue;
+        }
+        const from = was?.[0] ?? 0, to = on ? w.offsetHeight : 0;
+        const edge = (h: number) => ({ height: `${h}px`, borderTopWidth: h ? '1px' : '0px' });
+        anims.push(w.animate(on ? [edge(from), edge(to)] : [{ ...edge(from), opacity: 1, transform: 'none' }, { ...edge(0), opacity: 0, transform: 'translateY(-16px)' }], timing));
+      }
+      if (!anims.length) { for (const w of rows) w.style.removeProperty('overflow'); return; }
+      const mine = (changing = { anims, rows });
+      anims[anims.length - 1].finished.then(() => { if (changing === mine) endChange(); }, () => { /* cancelled by the next change */ });
     };
+    let changing: { anims: Animation[]; rows: HTMLElement[] } | null = null;
+    /** Ends a change of view where it was going. */
+    function endChange() {
+      if (!changing) return;
+      const { anims, rows } = changing;
+      changing = null;
+      for (const a of anims) a.cancel();
+      for (const w of rows) { w.classList.remove('is-going'); w.style.removeProperty('overflow'); }
+    }
+    for (const w of weeks) w.addEventListener('animationend', (e) => { if (e.target === w) w.classList.remove('is-in'); });
+
     // Turning a week or a fortnight, at 900px and up: everything on the sheet slides as one strip
     // (see .is-turning in the styles), over 625ms, easing in and out. Ahead goes left, back goes right. The
     // weeks that leave and the ones that come are both in the page, row for row; the weekday names and the binding are one
@@ -650,6 +712,7 @@ const ext = (u: string) => !own(u).startsWith('/');
     const binding = sheet.querySelector<HTMLElement>('.cal-binding')!, head = sheet.querySelector<HTMLElement>('.cal-head')!;
     let turning: { anims: Animation[]; old: HTMLElement[]; next: HTMLElement[]; made: HTMLElement[] } | null = null;
     function endTurn() {
+      endChange();
       if (!turning) return;
       const { anims, old, next, made } = turning;
       turning = null;
@@ -664,6 +727,7 @@ const ext = (u: string) => !own(u).startsWith('/');
       const slide = view !== 'month' && !list.matches && !still.matches;
       const old = weeks.slice(...range()), was = old.map((w) => [w.offsetTop, w.offsetHeight]);
       change();
+      for (const w of weeks) w.classList.remove('is-in');
       render();
       const next = weeks.slice(...range());
       if (!slide || next.some((w) => old.includes(w))) return;
