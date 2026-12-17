@@ -22,9 +22,9 @@ const idsOf = (path) => {
 const pages = read('llms-full.txt').split(/\n---\n/);
 const rows = [];
 for (const chunk of pages) {
-  const page = chunk.match(/^- Page: (\S+)$/m)?.[1];
-  if (!page?.startsWith(SITE)) continue;
-  const path = new URL(page).pathname;
+  const page = URL.parse(chunk.match(/^- Page: (\S+)$/m)?.[1] ?? '');
+  if (page?.origin !== SITE) continue;
+  const path = page.pathname;
   const lines = chunk.split('\n');
   let sections = 0, links = 0, resolved = 0;
   for (let i = 0; i < lines.length; i++) {
