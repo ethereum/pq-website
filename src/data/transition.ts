@@ -84,9 +84,9 @@ export const AFFECTS: Record<string, { id: string; label: string }[]> = {
 
 /** Planning status, under "Layer by layer": how far to trust the fork placement and the dates, and when it was checked. */
 export const PLANNING = [
-  'Fork placement (Hegotá, Izar, J*) follows the EF Protocol strawmap and is provisional. The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2), and the final Hegotá scope is due at ACDE #251 on 17 December. Ethlabs\' pqai27 sets a broader ambition: an Ethereum that is post-quantum, and plausibly post-AI, in 2027.',
+  'Fork placement (Hegotá, Izar, J*) follows the EF Protocol strawmap and is provisional. The EF favours Hegotá on Mainnet in Q1 2027 (PQAI #2). ACDE #251 on 17 December settled most of Hegotá\'s scope, and a spec freeze is targeted for ACDE #252 on 29 December. Ethlabs\' pqai27 sets a broader ambition: an Ethereum that is post-quantum, and plausibly post-AI, in 2027.',
 ];
-export const STATUS_CHECKED = '14 Dec 2026';
+export const STATUS_CHECKED = '17 Dec 2026';
 
 /** The fork path of the one change that has none. */
 export const NO_FORK = 'Continuous, not tied to any fork';
