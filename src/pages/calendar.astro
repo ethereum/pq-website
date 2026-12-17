@@ -625,6 +625,24 @@ const ext = (u: string) => !own(u).startsWith('/');
     let at = home; // the first week in view (week, fortnight)
     let month = today.slice(0, 7); // the month in view (month)
 
+    // ?weekend=2026-12-19 puts the next item on that day and opens the sheet there, to check a
+    // Saturday or a Sunday while no item falls on one. Only in this reader's page.
+    const trial = new URLSearchParams(location.search).get('weekend') ?? '';
+    const trialDay = /^\d{4}-\d\d-\d\d$/.test(trial) ? days.find((d) => d.dataset.date === trial) : undefined;
+    const trialItem = trialDay && [...root.querySelectorAll<HTMLElement>('.cal-item:not([data-kind="goal"])')].find((i) => i.dataset.date! >= today && i.dataset.date !== trial);
+    if (trialDay && trialItem) {
+      const from = trialItem.closest<HTMLElement>('.cal-day')!, was = trialItem.parentElement!;
+      const count = (d: HTMLElement) => { d.dataset.n = String(Math.min(d.querySelectorAll('.cal-item').length, 3)); };
+      let ul = trialDay.querySelector('.cal-items');
+      if (!ul) { ul = was.cloneNode(false) as Element; trialDay.append(ul); }
+      ul.append(trialItem);
+      if (!was.children.length) was.remove();
+      trialItem.dataset.date = trial;
+      count(from); count(trialDay);
+      for (const p of trialDay.closest('.cal-week')!.querySelectorAll('.cal-empty, .cal-none')) p.remove();
+      at = weekOf(trial); month = trial.slice(0, 7);
+    }
+
     const byMonth = () => view === 'month';
     const size = () => (view === 'week' ? 1 : 2);
     /** The weeks in view: from, and up to but not including. */
