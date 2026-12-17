@@ -621,7 +621,10 @@ const ext = (u: string) => !own(u).startsWith('/');
       el.hidden = false;
     }
     const home = weekOf(today);
+    // The view the reader last chose is kept (localStorage) and is the one the page opens in.
+    const VIEW_KEY = 'pq-cal-view';
     let view: View = 'week';
+    try { const v = localStorage.getItem(VIEW_KEY); if (v === 'fortnight' || v === 'month') view = v; } catch { /* no storage: a week */ }
     let at = home; // the first week in view (week, fortnight)
     let month = today.slice(0, 7); // the month in view (month)
 
@@ -1002,7 +1005,7 @@ const ext = (u: string) => !own(u).startsWith('/');
       if (open && focus) (opts.find((o) => o.getAttribute('aria-checked') === 'true') ?? opts[0])?.focus();
     };
     ddBtn.addEventListener('click', () => setMenu(!menuOpen()));
-    opts.forEach((o) => o.addEventListener('click', () => { setView(o.dataset.calView as View); setMenu(false); ddBtn.focus(); }));
+    opts.forEach((o) => o.addEventListener('click', () => { setView(o.dataset.calView as View); try { localStorage.setItem(VIEW_KEY, view); } catch { /* no storage */ } setMenu(false); ddBtn.focus(); }));
     document.addEventListener('pointerdown', (e) => { if (menuOpen() && !dd.contains(e.target as Node)) setMenu(false); });
     dd.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && menuOpen()) { setMenu(false); ddBtn.focus(); return; }
