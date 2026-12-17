@@ -77,6 +77,9 @@ const ext = (u: string) => !own(u).startsWith('/');
   <section class="cal-page" aria-labelledby="h-cal">
     <div class="wrap">
       <div class="cal" data-cal data-view="week" data-weekends={weekendsInView ? '' : undefined}>
+        {/* A reader who last chose a fortnight or a month: the week the page is built with is not
+            shown while the script lays that view out (.cal[data-cal-wait], lifted at its first render). */}
+        <script is:inline>try { var v = localStorage.getItem('pq-cal-view'); if (v === 'fortnight' || v === 'month') document.currentScript.parentElement.setAttribute('data-cal-wait', ''); } catch (e) { /* no storage: a week */ }</script>
         <header class="cal-mast">
           <h1 id="h-cal" class="sr-only">Post-quantum calendar</h1>
           <div class="cal-nav">
@@ -197,6 +200,7 @@ const ext = (u: string) => !own(u).startsWith('/');
   .cal { --d: 7px; --bw: 1.5px; --cols: 5; --row: 288px; --fs-line: 14px; --lift: cubic-bezier(0.2, 0.7, 0.2, 1); --goal-hover: color-mix(in srgb, var(--text) 5%, var(--feature-wash)); }
   :global(:root[data-theme='light']) .cal { --goal-hover: color-mix(in srgb, var(--card) 40%, var(--feature-wash)); }
   .cal[data-weekends] { --cols: 7; }
+  .cal[data-cal-wait] { visibility: hidden; }
   .cal-week[data-view='week'] { --row: 494px; }
   .cal-week[data-view='fortnight'] { --row: 396px; }
   .cal-week[data-view='month'] { --row: 196px; --d: 4px; }
@@ -1012,6 +1016,7 @@ const ext = (u: string) => !own(u).startsWith('/');
     dd.addEventListener('focusout', (e) => { if (menuOpen() && !dd.contains(e.relatedTarget as Node)) setMenu(false); });
 
     render();
+    root.removeAttribute('data-cal-wait');
     if (!location.hash) {
       const t = root.querySelector<HTMLElement>('.cal-day.is-today');
       if (t && t.getBoundingClientRect().top > innerHeight * 0.6) toToday(false);
