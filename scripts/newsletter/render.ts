@@ -182,7 +182,6 @@ export function render(issue: Issue): Rendered {
     <p style="margin:12px 0 0;font-family:${SANS};font-size:14px;line-height:21px;color:${C.quiet};">In order; nothing after today has a set place in time. <a href="${esc(planUrl)}" style="color:${C.accent};">See the plan</a></p>
   </td></tr>
   <tr><td style="padding:28px 0 0;">
-    ${label(issue.featured && rest.length ? 'Top updates' : 'Updates')}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">${top.map(entryHtml).join('')}
     </table>
   </td></tr>${
@@ -217,7 +216,6 @@ export function render(issue: Issue): Rendered {
     `Target, ${plain(p.target.when)}: ${plain(p.target.label)}`,
     `See the plan: ${planUrl}`,
     '',
-    issue.featured && rest.length ? 'TOP UPDATES' : 'UPDATES',
     ...top.flatMap((e) => [
       rule,
       `${fmtDate(e.date)} · ${e.kind}`,
