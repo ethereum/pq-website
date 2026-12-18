@@ -1,6 +1,5 @@
-// War mode: an Easter egg. Hold W, A and R together, tap the homepage's headline three times on a
-// touch screen, or press the switch in the footer, and the page
-// goes to war: the accent turns red and the headings are stencilled (html[data-war], set before
+// War mode: an Easter egg. Hold W, A and R together, or tap the homepage's headline three times on a
+// touch screen, and the page goes to war (a switch in the footer, there while it is on, turns it off): the accent turns red and the headings are stencilled (html[data-war], set before
 // first paint by the script in BaseLayout; the colors and type are in src/styles/global.css), and
 // as the reader scrolls, blood lands on the page and stays there.
 //

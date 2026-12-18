@@ -37,8 +37,7 @@ import PqaiLogo from '../assets/svg/PqaiLogo.astro';
   <!-- The last line: when the site was last updated. -->
   <div class="foot-last font-mono text-mono-label uppercase text-text-secondary mt-6">
     <p class="whitespace-nowrap">Last updated: {LAST_UPDATED_DISPLAY}</p>
-    <!-- War mode (src/lib/war.ts): shown on a touch screen, where W, A and R cannot be held, and
-         wherever the mode is on, so it can be turned off. -->
+    <!-- War mode (src/lib/war.ts): shown only while the mode is on, so it can be turned off. -->
     <button type="button" class="war-toggle pq-focus" role="switch" aria-checked="false" data-war-toggle><span>War mode</span><span class="war-sw" aria-hidden="true"></span></button>
   </div>
 </div>
@@ -101,7 +100,6 @@ import PqaiLogo from '../assets/svg/PqaiLogo.astro';
      is a 44px target that takes no more room than the line of text beside it. */
   .foot-last { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; }
   .war-toggle { display: none; align-items: center; gap: 10px; min-height: 44px; margin: -13px 0; padding: 0; background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
-  @media (pointer: coarse) { .war-toggle { display: inline-flex; } }
   :global(:root[data-war]) .war-toggle { display: inline-flex; }
   /* The switch: a square knob in an outlined track, as square as the rest of the site. */
   .war-sw { position: relative; flex: none; width: 30px; height: 16px; border: 1px solid currentColor; transition: background-color 150ms ease-out, border-color 150ms ease-out; }
