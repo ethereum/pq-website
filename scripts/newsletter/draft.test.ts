@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { handleDraft } from './draft.ts';
 import type { Campaign } from './listmonk.ts';
 
-const DRAFT: Campaign = { id: 5, status: 'draft', created_at: '', name: 'Post-quantum Ethereum update, 2026-12-17', subject: 'Update, 17 Dec', tags: ['pqai-updates'], lists: [{ id: 21, name: 'PQAI27 updates' }] };
+const DRAFT: Campaign = { id: 5, status: 'draft', created_at: '', name: 'Post-quantum and AI-era Ethereum update, 2026-12-17', subject: 'Update, 17 Dec', tags: ['pqai-updates'], lists: [{ id: 21, name: 'Ethereum Post-Quantum and AI updates' }] };
 
 function fake(c: Campaign | undefined) {
   const calls: string[] = [];
