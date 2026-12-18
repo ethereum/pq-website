@@ -293,6 +293,9 @@
   }
 }
 @media print { .war-layer { display: none; } }
+/* Three taps on the homepage's headline turn the mode on (src/lib/war.ts): on a touch screen the
+   taps neither zoom the page nor select the words. */
+@media (pointer: coarse) { .hero-title { touch-action: manipulation; -webkit-user-select: none; user-select: none; } }
 
 /* While the theme changes, nothing fades: every element takes its new colors in the same frame. */
 html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }

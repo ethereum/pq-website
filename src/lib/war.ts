@@ -1,4 +1,5 @@
-// War mode: an Easter egg. Hold W, A and R together, or press the switch in the footer, and the page
+// War mode: an Easter egg. Hold W, A and R together, tap the homepage's headline three times on a
+// touch screen, or press the switch in the footer, and the page
 // goes to war: the accent turns red and the headings are stencilled (html[data-war], set before
 // first paint by the script in BaseLayout; the colors and type are in src/styles/global.css), and
 // as the reader scrolls, blood lands on the page and stays there.
@@ -263,6 +264,17 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { held.delete(e.code); if (held.size < 3) fired = false; });
 addEventListener('blur', () => { held.clear(); fired = false; });
+
+// On a touch screen, where no keys can be held: three quick taps on the homepage's headline. A finger
+// that scrolls ends in pointercancel, not pointerup, so only taps are counted.
+const TAP_GAP = 500;
+let taps = 0, lastTap = 0;
+document.querySelector<HTMLElement>('.hero-title')?.addEventListener('pointerup', (e) => {
+  if (e.pointerType !== 'touch') return;
+  taps = e.timeStamp - lastTap < TAP_GAP ? taps + 1 : 1;
+  lastTap = e.timeStamp;
+  if (taps === 3) { taps = 0; setWar(!warOn()); }
+});
 
 document.querySelectorAll<HTMLElement>('[data-war-toggle]').forEach((b) => b.addEventListener('click', () => setWar(!warOn())));
 // Another tab turned it on or off.
