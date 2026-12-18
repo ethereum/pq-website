@@ -11,6 +11,9 @@
 //                             Without it, the public API is used and the list must stay public.
 import { readSignup, precheck, verifyPow, createChallenge, subscribe, MESSAGES, type Outcome } from '../lib/subscribe.ts';
 import { NEWSLETTER_ENABLED, NEWSLETTER_LIST_UUID, NEWSLETTER_LIST_ID, LISTMONK_URL } from '../../src/config/newsletter.ts';
+import { LOCALES } from '../../i18n/config.mjs';
+
+const LANGS = ['en', ...LOCALES.map((l) => l.code)];
 
 declare const Netlify: { env: { get(name: string): string | undefined } };
 
@@ -36,7 +39,7 @@ export default async (request: Request) => {
   } catch {
     return reply({ ok: false, status: 400, message: MESSAGES.email });
   }
-  const signup = readSignup(fields);
+  const signup = readSignup(fields, LANGS);
   const early = precheck(signup);
   if (early) return reply(early);
   if (!signup.pow) return reply({ ok: false, status: 400, message: 'Sign-up needs JavaScript. Turn it on and try again.' });
@@ -53,6 +56,7 @@ export default async (request: Request) => {
         token: Netlify.env.get('LISTMONK_SUBSCRIBE_TOKEN'),
       },
       fetch,
+      signup.lang,
     ),
   );
 };

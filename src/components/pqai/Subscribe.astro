@@ -100,6 +100,7 @@ const done = NEWSLETTER_DOUBLE_OPTIN
         if (wait > 0) await new Promise((r) => setTimeout(r, wait));
         const body = new FormData(form);
         body.set('pow', solution);
+        body.set('lang', document.documentElement.lang); // 'en', 'zh-Hans', 'es': kept with the subscriber
         const res = await fetch(form.action, { method: 'POST', body, headers: { accept: 'application/json' } });
         const reply = (await res.json()) as { ok: boolean; message: string };
         work = null; // a challenge is used once
