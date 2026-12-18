@@ -3,7 +3,7 @@
     "id": "fork-0",
     "order": 0,
     "fork": "Hegotá (mid 2027 estimate)",
-    "milestone": "“max PQAI”: leanXMSS registrations, leanSPHINCS frame, offchain leanVM proofs. Account migration is considered for inclusion.",
+    "milestone": "“max PQAI”: leanXMSS registrations, leanSPHINCS frame, offchain leanVM proofs. The 17 December execution call scheduled two account migration proposals (EIP-7851 and EIP-8151).",
     "layer": "Execution + consensus"
   },
   {
