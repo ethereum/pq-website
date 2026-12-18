@@ -852,7 +852,7 @@
     "label": "17 Dec 2026",
     "claim": "prototype",
     "title": "Two releases support the next Hegotá devnet",
-    "text": "leanVM bindings v0.25.0 aligns its leanXMSS format with the standalone verifier. Consensus-specs v1.7.0 includes the updated key registration layout. The next joint devnet draft pins both releases. Its execution test release is pending.",
+    "text": "leanVM bindings v0.25.0 aligns its leanXMSS format with lean-xmss at 627950c. Consensus-specs v1.7.0 includes the updated key registration layout. The next joint devnet draft pins both releases. Its execution test release is pending.",
     "refs": [
       "leanvm",
       "hegota-devnet-1",

@@ -1295,7 +1295,7 @@
     "source": "ethereum/pm #2346, author comment (18 Dec, 19:39 UTC)",
     "checked": "2026-12-18",
     "state": "new",
-    "note": "The edited agenda still gives 22 December at 14:00 UTC. The request for confirmation is public. The call has yet to take place.",
+    "note": "The edited agenda still gives 22 December at 14:00 UTC. The call has yet to take place.",
     "url": "https://github.com/ethereum/pm/issues/2346#issuecomment-7851377439"
   },
   {
@@ -1415,7 +1415,7 @@
     "source": "ethereum/EIPs d80f23fc (18 Dec)",
     "checked": "2026-12-18",
     "state": "new",
-    "note": "EIP-8526 specifies SHAKE256 with a 40-byte output as an alternative to SHA-256 for Simple Serialize (SSZ) trees. The proposal to use SSZ for Frame transactions is still open. The next Hegotá devnet draft uses Recursive Length Prefix (RLP).",
+    "note": "EIP-8526 switches its alternative hash for Simple Serialize (SSZ) trees from Keccak-256 to SHAKE256 with a 40-byte output. The proposal to use SSZ for Frame transactions is still open. The next Hegotá devnet draft uses Recursive Length Prefix (RLP).",
     "url": "https://github.com/ethereum/EIPs/commit/d80f23fc578b1e63b28b485b057a5a4fe75dea63"
   },
   {

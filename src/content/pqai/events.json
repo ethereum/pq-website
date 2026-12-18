@@ -163,7 +163,7 @@
     "when": "18 Dec 2026",
     "state": "Held",
     "title": "Post-quantum consensus breakout #11",
-    "text": "The breakout agreed to pause attester slashings from Glamsterdam until Izar and keep proposer slashings in effect. It kept the draft post-quantum key registration fee at 0.0005 ETH.",
+    "text": "The breakout agreed to pause attester slashings from Glamsterdam until Izar and keep proposer slashings, pending confirmation on the next consensus call. It kept the draft 0.0005 ETH registration fee and may revisit it on 22 December.",
     "url": "https://github.com/ethereum/pm/issues/2351",
     "ref": "pqcl11",
     "start": "2026-12-18T14:00:00Z",
