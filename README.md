@@ -31,7 +31,7 @@ Contributions are welcome, whether you fix a typo, correct an outdated date, sug
 | [Updates](https://pq.ethereum.org/updates/) | Official announcements from the EF blog and a dated record of progress |
 | [Transition](https://pq.ethereum.org/transition/) | What changes at each protocol layer, what it costs, how the lanes fit together |
 | [What to do](https://pq.ethereum.org/for-you/) | Guidance by role: holders, wallets, apps, rollups, client teams and more |
-| [Resources](https://pq.ethereum.org/resources/) | [Events](https://pq.ethereum.org/events/), [Library](https://pq.ethereum.org/library/) (briefs, repositories, papers) and [Videos](https://pq.ethereum.org/videos/) |
+| [Resources](https://pq.ethereum.org/resources/) | [Calendar](https://pq.ethereum.org/calendar/) (calls, events and milestones by week), [Events](https://pq.ethereum.org/events/), [Library](https://pq.ethereum.org/library/) (briefs, repositories, papers) and [Videos](https://pq.ethereum.org/videos/) |
 | [FAQ](https://pq.ethereum.org/faq/) and [Glossary](https://pq.ethereum.org/glossary/) | Plain answers and definitions |
 
 Every brief also has its own page at `/briefs/<id>/`. Machine-readable versions are at [`/llms.txt`](https://pq.ethereum.org/llms.txt), [`/api/updates.json`](https://pq.ethereum.org/api/updates.json) and [`/events.ics`](https://pq.ethereum.org/events.ics).
@@ -68,6 +68,7 @@ npm run dev            # http://localhost:4321
 | `npm run lint:copy` | Checks the built copy against the style guide. Run it after `build` |
 | `npm run test:faq` | Checks the built FAQ: every answer in the HTML, its headings, and the same questions in the JSON-LD, `/api/faq.json` and `/faq.md`. Run it after `build` |
 | `npm run test:edge` | Tests the Netlify edge functions. Only needed if you change `netlify/` |
+| `npm run test:newsletter` | Tests the update email's plain-language checks. Only needed if you change `scripts/newsletter/` |
 
 The build reads a few public feeds (the EF blog, call records). To build offline, set `PQAI_FEED=off`. The email sign-up needs production secrets, so the form does not work locally.
 
@@ -165,7 +166,7 @@ Long-form explainers live in `src/content/explainers/` (MDX) but are not built u
 <details>
 <summary><strong>Update emails</strong></summary>
 
-A weekly email with new /updates/ entries is built by `.github/workflows/newsletter.yml` and `scripts/newsletter/`, and sent through the EF's self-hosted listmonk. The sign-up form posts to the edge function in `netlify/edge-functions/subscribe.ts`. Secrets live only in Netlify and in GitHub settings, never in the repository. Issues are left as drafts for a person to review before sending. Setup and release details are in the header comments of those files.
+A weekly email with new /updates/ entries is built by `.github/workflows/newsletter.yml` and `scripts/newsletter/`, and sent through the EF's self-hosted listmonk. The sign-up form posts to the edge function in `netlify/edge-functions/subscribe.ts`. Secrets live only in Netlify and in GitHub settings, never in the repository. Issues are left as drafts for a person to review before sending. An optional pass (`scripts/newsletter/plain.ts`) has the EF's inference service reword the entries in plain language; each rewrite is checked so it adds no number, date, name or decision, and falls back to the site's wording when it does. Setup and release details are in the header comments of those files.
 
 </details>
 

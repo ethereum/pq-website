@@ -6,7 +6,7 @@
 //
 // Build-time settings (Netlify environment):
 // - NEWSLETTER_LIST_UUID: the list's public UUID (it is in the form's HTML, so not a secret).
-//   Defaults to the "PQAI27 updates" list (id 21, made by scripts/newsletter/setup.ts). Set it to
+//   Defaults to the "Ethereum Post-Quantum and AI updates" list (id 21, made by scripts/newsletter/setup.ts). Set it to
 //   "off" to hide the sign-up form and leave /subscribed/ unbuilt.
 // - NEWSLETTER_LIST_ID: the same list's numeric id, used by the sign-up function. Defaults to 21.
 // - LISTMONK_URL: the listmonk instance. Defaults to https://listmonk.ethereum.org.
@@ -17,7 +17,7 @@
 const g = globalThis as { process?: { env: Record<string, string | undefined> }; Netlify?: { env: { toObject(): Record<string, string> } } };
 const env: Record<string, string | undefined> = g.process?.env ?? g.Netlify?.env.toObject() ?? {};
 
-/** listmonk's "PQAI27 updates" list (public). */
+/** listmonk's "Ethereum Post-Quantum and AI updates" list (public). */
 const LIST_UUID = 'b0cd2f94-6d26-402c-a8e6-0bef71185e84';
 
 export const NEWSLETTER_LIST_UUID = env.NEWSLETTER_LIST_UUID?.trim() || LIST_UUID;
@@ -27,4 +27,4 @@ export const LISTMONK_URL = (env.LISTMONK_URL || 'https://listmonk.ethereum.org'
 /** Must match the list's opt-in setting in listmonk: true while it is "double", when listmonk emails a
  *  confirmation link first; false once it is "single", when the reader is subscribed straight away.
  *  The form's reply and the /subscribed/ page follow it. */
-export const NEWSLETTER_DOUBLE_OPTIN = false;
+export const NEWSLETTER_DOUBLE_OPTIN = true;

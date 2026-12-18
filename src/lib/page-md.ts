@@ -11,7 +11,8 @@ import { UPDATE_SOURCES } from '../data/update-sources';
 import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
 import { LAST_UPDATED_DISPLAY } from '../config/site';
-import { ordered, pqai, fmtDate, positionDate } from './pqai';
+import { ordered, pqai, fmtDate, positionDate, BUILD_NOW } from './pqai';
+import { calendarWeeks, type CalItem } from './calendar';
 import { announcements } from './announcements';
 import { faqSlug } from './faq-slug';
 import { faqGroups } from './faq-groups';
@@ -31,6 +32,9 @@ export const plain = (html: string) =>
 const abs = (h: string) => (/^https?:/.test(h) ? h : `${SITE}${h}`);
 /** A brief cited in Markdown links its own page. */
 const briefUrl = (id: string) => `${SITE}/briefs/${id}/`;
+/** A section's link: the id its page renders for that section (scripts/check-llms.mjs checks it). A
+ *  section the page shows only in its header links #main-content. */
+const link = (page: PageId, id: string) => `- Link: ${SITE}${PAGES[page].path}#${id}`;
 
 async function briefLinks(ids: string[]) {
   const { R } = await pqai();
@@ -82,11 +86,17 @@ async function home() {
     '',
     '## The target',
     '',
+    link('home', 'start'),
+    '',
     await targetLines(),
     '',
     '## Where we stand today',
     '',
+    link('home', 'h-what-to-do'),
+    '',
     '### Users',
+    '',
+    link('home', 'holding-eth'),
     '',
     'For most individual holders, there is nothing you need to do today. If you hold a significant amount of assets, you should [review best practices](https://x.com/drakefjustin/status/2128545577956782355). There is no known practical attack arising from these developments that compromises Ethereum.',
     '',
@@ -97,11 +107,15 @@ async function home() {
     '',
     '### Developers',
     '',
+    link('home', 'h-what-to-do'),
+    '',
     'The work is public, and you can follow it or join it. Wallets, apps, rollups and clients all have changes ahead. The first post-quantum devnets have launched, and the specs and calls are open to everyone.',
     '',
     `More: [What to do](${SITE}/for-you/), [The plan](${SITE}/plan/), [Updates](${SITE}/updates/)`,
     '',
     "## We've done this before",
+    '',
+    link('home', 'h-before'),
     '',
     "In September 2022, The Merge swapped Ethereum's engine with the chain live: no downtime, no lost funds. The same open process, run by many independent teams, is now upgrading its cryptography.",
     '',
@@ -109,23 +123,29 @@ async function home() {
     '',
     '## Latest updates',
     '',
+    link('home', 'h-latest'),
+    '',
     ...latest.map((r) => `- ${r.when}, ${CATS[r.cat]}: [${r.title}](${SITE}/updates/#${r.id})`),
     '',
     '## Upcoming public calls',
+    '',
+    link('home', 'h-calls'),
     '',
     'Ethereum has always been built in the open. The calls where its upgrades are debated and decided are public, and anyone can listen in, read the agenda and contribute.',
     '',
     ...calls.map(eventLine),
     '',
-    `Call schedule: https://forkcast.org/calls/. All events: ${SITE}/events/`,
+    `Calendar: ${SITE}/calendar/. All events: ${SITE}/events/`,
     '',
     '## PQAI27: The Mission',
+    '',
+    link('home', 'h-mission'),
     '',
     'To carry Ethereum safely into the age of quantum computing and AI.',
     '',
     'New cryptography, hardened code and no one left behind, built in the open by everyone who wants Ethereum to last for centuries.',
     '',
-    `More: [What to do](${SITE}/for-you/), [The plan](${SITE}/plan/), [Updates](${SITE}/updates/).`,
+    `More: [What to do](${SITE}/for-you/), [The plan](${SITE}/plan/), [Calendar](${SITE}/calendar/).`,
   ].join('\n');
 }
 
@@ -136,10 +156,10 @@ async function forYou() {
   for (const g of GROUPS) {
     const people = personas.filter((p) => p.data.group === g.id).sort((a, b) => rank(a.data.urgency) - rank(b.data.urgency));
     if (!people.length) continue;
-    out.push('', `## ${g.title}`, '', g.desc);
+    out.push('', `## ${g.title}`, '', link('for-you', `h-${g.id}`), '', g.desc);
     for (const p of people) {
       const d = p.data;
-      out.push('', `### ${d.name}`, '', `- Status: ${URGENCY[d.urgency].label} (${URGENCY[d.urgency].note})`, `- For you if: ${d.who}`, `- Link: ${SITE}/for-you/#${p.id}`, '', '**What to do now**', '', ...d.actions.flatMap((a) => typeof a === 'string' ? [`- ${a}`] : [`- **${a.lead}**`, ...a.points.map((pt) => `  - ${pt}`)]), ...(d.check ? ['', `**${d.check.title}**`, '', d.check.text, '', `[${d.check.link.label}](${abs(d.check.link.href)})`] : []), '', '**What changes for you**', '', d.changes);
+      out.push('', `### ${d.name}`, '', `- Status: ${URGENCY[d.urgency].label} (${URGENCY[d.urgency].note})`, `- For you if: ${d.who}`, link('for-you', p.id), '', '**What to do now**', '', ...d.actions.flatMap((a) => typeof a === 'string' ? [`- ${a}`] : [`- **${a.lead}**`, ...a.points.map((pt) => `  - ${pt}`)]), ...(d.check ? ['', `**${d.check.title}**`, '', d.check.text, '', `[${d.check.link.label}](${abs(d.check.link.href)})`] : []), '', '**What changes for you**', '', d.changes);
       const reads = [...d.links.map((l) => `[${l.label}](${abs(l.href)})`)];
       const briefs = await briefLinks(d.briefs);
       if (reads.length || briefs) out.push('', `**Read more:** ${[...reads, briefs].filter(Boolean).join(', ')}`);
@@ -151,17 +171,19 @@ async function forYou() {
 async function roadmap() {
   const positions = (await ordered('positions')).sort((a, b) => positionDate(b.data.when).localeCompare(positionDate(a.data.when)));
   const forks = await ordered('forks');
-  const out = [await head('roadmap', 'The plan'), '', '## The target', '', await targetLines()];
-  out.push('', '## Fork sequence', '', 'Post-quantum milestones and timing estimates from the 14 December 2026 draft Strawmap (https://strawmap.org). In PQAI #2, the Ethereum Foundation favors releasing Hegotá on Mainnet in Q1 2027. Ethlabs targets H1 2027 for PQAI.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
-  out.push('', '## The path to a post-quantum L1', '', 'The EF Protocol draft roadmap traces post-quantum work layer by layer, from today\'s devnets to an Ethereum secured by hash-based cryptography.');
+  const out = [await head('roadmap', 'The plan'), '', '## The target', '', link('roadmap', 'main-content'), '', await targetLines()];
+  out.push('', '## Fork sequence', '', link('roadmap', 'main-content'), '', 'Post-quantum milestones and timing estimates from the 14 December 2026 draft Strawmap (https://strawmap.org). In PQAI #2, the Ethereum Foundation favors releasing Hegotá on Mainnet in Q1 2027. Ethlabs targets H1 2027 for PQAI.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
+  out.push('', '## The path to a post-quantum L1', '', link('roadmap', 'h-path'), '', 'The EF Protocol draft roadmap traces post-quantum work layer by layer, from today\'s devnets to an Ethereum secured by hash-based cryptography.');
   out.push('', `${PATH_SCENARIO_INTRO}: ${PATH_SCENARIOS.map((sc) => `**${sc.label}** (${sc.note.charAt(0).toLowerCase()}${sc.note.slice(1, -1)})`).join(' or ')}. ${PATH_SCENARIO_STATUS} Steps on one path only are marked "If PQ Gasper" or "If PQ Orbit".`);
   const scenario = (id?: string) => PATH_SCENARIOS.find((sc) => sc.id === id)?.label;
   const title = (id: string) => PATH_NODES.find((n) => n.id === id)!.title;
   for (const c of PATH_COLUMNS) {
     const when = c.when ?? (c.whenBy && PATH_SCENARIOS.map((sc) => `${c.whenBy![sc.id]} (${sc.label})`).join(' or '));
     const tag = c.tag ?? (c.tagBy && PATH_SCENARIOS.map((sc) => `${c.tagBy![sc.id]} (${sc.label})`).join(' or '));
-    out.push('', `### ${[c.fork, when, tag].filter(Boolean).join(' · ')}${c.only ? ` (${scenario(c.only)} only)` : ''}`, '');
-    for (const n of PATH_NODES.filter((x) => x.col === c.id)) {
+    const nodes = PATH_NODES.filter((x) => x.col === c.id);
+    // #path-<id> selects that box on load, switching scenario if it is on one path only.
+    out.push('', `### ${[c.fork, when, tag].filter(Boolean).join(' · ')}${c.only ? ` (${scenario(c.only)} only)` : ''}`, '', link('roadmap', nodes[0] ? `path-${nodes[0].id}` : 'h-path'), '');
+    for (const n of nodes) {
       const until = n.when ? `, ${n.when}` : n.until ? `, to ${PATH_COLUMNS.find((x) => x.id === n.until)!.fork}` : '';
       const marks = [PATH_ROWS.find((r) => r.id === n.row)!.label + until, ...[n.badge ?? PATH_KINDS[n.kind].label].filter((l) => l !== n.when), ...(n.marks ?? []), ...(n.ready ? [`${PATH_READY} ${n.ready}`] : [])].join(', ');
       const steps = n.steps ? ` Steps: ${n.steps.map((st) => `${st.label}: ${st.text}`).join('; ')}.` : '';
@@ -174,9 +196,9 @@ async function roadmap() {
   }
   out.push('', `**${PATH_MARKER.label}.** ${PATH_MARKER_AFTER}: ${PATH_SCENARIOS.map((sc) => `${sc.label}: ${PATH_MARKER.after[sc.id]}`).join(' ')}`);
   out.push('', PATH_NOTE);
-  out.push('', '## Proposals', '', 'Everyone agrees on the goal. The discussion is about order and risk.', '');
+  out.push('', '## Proposals', '', link('roadmap', 'h-debate'), '', 'Everyone agrees on the goal. The discussion is about order and risk.', '');
   for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${fmtDate(positionDate(p.data.when))}): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);
-  out.push('', '## Devnets', '', table(['Devnet', 'Layer', 'Status', 'Launched', 'What it tests', 'Link'], DEVNETS_SHOWN.map((d) => [d.name, d.layer === 'Both' ? 'Consensus and execution' : d.layer, d.status, d.launched ?? 'Not yet', d.tests, `[${d.source}](${d.href})`])));
+  out.push('', '## Devnets', '', link('roadmap', 'h-devnets'), '', table(['Devnet', 'Layer', 'Status', 'Launched', 'What it tests', 'Link'], DEVNETS_SHOWN.map((d) => [d.name, d.layer === 'Both' ? 'Consensus and execution' : d.layer, d.status, d.launched ?? 'Not yet', d.tests, `[${d.source}](${d.href})`])));
   return out.join('\n');
 }
 
@@ -184,21 +206,22 @@ async function transition() {
   const { layers, map, L, R } = await pqai();
   const ai = (await ordered('threats')).find((t) => t.id === 'ai')!.data.text;
   const locks = await ordered('locks');
-  const out = [await head('transition', 'Transition'), '', '## Overview', '', OVERVIEW.map((p) => (typeof p === 'string' ? p : ai)).join('\n\n'), '', OVERVIEW_NOTE];
-  out.push('', '## The four things that change');
+  const out = [await head('transition', 'Transition'), '', '## Overview', '', link('transition', 'main-content'), '', OVERVIEW.map((p) => (typeof p === 'string' ? p : ai)).join('\n\n'), '', OVERVIEW_NOTE];
+  out.push('', '## The four things that change', '', link('transition', 'main-content'));
   for (const l of locks) {
     const lane = layers.find((x) => x.data.lock === l.data.name);
-    out.push('', `### ${l.data.name}: ${l.data.lane}`, '', `- Today: ${l.data.guards}`, `- Risk: ${l.data.risk}`, `- Plan: ${l.data.replacement}`, ...(lane ? [`- Lane: ${SITE}/transition/#row4-${lane.id}`] : []), `- Sources: ${await briefLinks(l.data.refs)}`);
+    out.push('', `### ${l.data.name}: ${l.data.lane}`, '', `- Today: ${l.data.guards}`, `- Risk: ${l.data.risk}`, `- Plan: ${l.data.replacement}`, link('transition', `layer4-${l.id}`), ...(lane ? [`- Lane: ${SITE}/transition/#row4-${lane.id}`] : []), `- Sources: ${await briefLinks(l.data.refs)}`);
   }
-  out.push('', '## Protocol layers', '', LAYERS_INTRO, '', ...PLANNING.flatMap((t) => [t, '']), `Status checked ${STATUS_CHECKED}.`);
-  for (const [name, layer] of [['Execution Layer', LAYERS.execution], ['Consensus Layer', LAYERS.consensus], ['Data Layer', LAYERS.data]] as const) {
-    out.push('', `### ${name}`, '', layer.description, '', `Status: ${layer.status}`, '', layer.roadmap, '', `More: ${await briefLinks(layer.links.map((l) => l.id))}`);
+  out.push('', '## Protocol layers', '', link('transition', 'h-layers'), '', LAYERS_INTRO, '', ...PLANNING.flatMap((t) => [t, '']), `Status checked ${STATUS_CHECKED}.`);
+  // Each layer's text is its lock's card on the page (as ORIGINAL in src/pages/transition.astro).
+  for (const [name, layer, lock] of [['Execution Layer', LAYERS.execution, 'ecdsa'], ['Consensus Layer', LAYERS.consensus, 'bls'], ['Data Layer', LAYERS.data, 'kzg']] as const) {
+    out.push('', `### ${name}`, '', link('transition', `layer4-${lock}`), '', layer.description, '', `Status: ${layer.status}`, '', layer.roadmap, '', `More: ${await briefLinks(layer.links.map((l) => l.id))}`);
   }
-  out.push('', '## Where the work stands');
+  out.push('', '## Where the work stands', '', link('transition', 'map'));
   const STAGES = [['live', 'Live'], ['scope', 'In scope for a fork'], ['draft', 'Draft'], ['proto', 'Early work'], ['declined', 'Declined']] as const;
   for (const m of map) {
     const d = m.data;
-    out.push('', `### ${L[d.lane].name} lane`, '', `From "${d.from}" to "${d.to}".`, '');
+    out.push('', `### ${L[d.lane].name} lane`, '', link('transition', `row4-${d.lane}`), '', `From "${d.from}" to "${d.to}".`, '');
     if (d.spec.length) out.push(`- Specification: ${await briefLinks(d.spec)}`);
     for (const [k, label] of STAGES) if (d[k].length) out.push(`- ${label}: ${await briefLinks(d[k])}`);
     if (d.scope.length) out.push(`- Hegotá status: ${d.scope.map((id) => `${R[id].short}: ${R[id].status ?? 'no status'}`).join('; ')}`);
@@ -212,15 +235,15 @@ async function updates() {
   const rows = await updateRows([...chronology].reverse(), await feedPosts());
   const posts = await announcements();
   const out = [await head('updates', 'Updates')];
-  if (posts.length) out.push('', '## Latest announcement', '', `[${posts[0].title}](${posts[0].url}), ${fmtDate(posts[0].date)}, on the Ethereum Foundation blog.`);
-  out.push('', '## All updates', '', 'Newest first. Each entry has its date, its kind and its sources.');
+  if (posts.length) out.push('', '## Latest announcement', '', link('updates', 'main-content'), '', `[${posts[0].title}](${posts[0].url}), ${fmtDate(posts[0].date)}, on the Ethereum Foundation blog.`);
+  out.push('', '## All updates', '', link('updates', 'h-record'), '', 'Newest first. Each entry has its date, its kind and its sources.');
   for (const r of rows) {
-    out.push('', `### ${r.title}`, '', `- Date: ${r.when}${r.future ? ' (scheduled)' : ''}`, `- Kind: ${CATS[r.cat]}`, `- Link: ${SITE}/updates/#${r.id}`);
+    out.push('', `### ${r.title}`, '', `- Date: ${r.when}${r.future ? ' (scheduled)' : ''}`, `- Kind: ${CATS[r.cat]}`, link('updates', r.id));
     if (r.src.length) out.push(`- Sources: ${r.src.map((x) => `[${x.label}](${x.href})`).join(', ')}`);
     // The record's own entries, in full; a post read from a feed is linked, not reprinted.
     if (ids.has(r.id)) out.push('', plain(r.text));
   }
-  out.push('', '## Sources', '', ...UPDATE_SOURCES.map((s) => `- [${s.label}](${s.href})`));
+  out.push('', '## Sources', '', link('updates', 'h-sources'), '', ...UPDATE_SOURCES.map((s) => `- [${s.label}](${s.href})`));
   return out.join('\n');
 }
 
@@ -228,9 +251,25 @@ async function events() {
   const upcoming = await upcomingEvents(31);
   return [
     await head('events', 'Events and calls'),
-    '', '## Upcoming calls', '', ...(upcoming.length ? upcoming.map(eventLine) : ['None in the next month.']),
-    '', '## Past events', '', ...(await pastEvents()).map(eventLine),
+    '', '## Upcoming calls', '', link('events', 'h-calls'), '', ...(upcoming.length ? upcoming.map(eventLine) : ['None in the next month.']),
+    '', '## Past events', '', link('events', 'h-past'), '', ...(await pastEvents()).map(eventLine),
     '', `Calendar feed: ${SITE}/events.ics`,
+  ].join('\n');
+}
+
+/** The calendar as the page has it: each week's items under the week, from this week on, then the
+ *  weeks before it, newest first. A week with nothing on it is left out. */
+async function calendar() {
+  const today = new Date(BUILD_NOW).toISOString().slice(0, 10);
+  const line = (i: CalItem) => `- ${fmtDate(i.date)}${i.time ? `, ${i.time} UTC` : ''}${i.when ? ` (target: ${i.when})` : ''}: ${i.href ? `[${i.title}](${i.href.startsWith('/') ? SITE + i.href : i.href})` : i.title}${i.text ? `. ${i.text}` : ''}`;
+  const weeks = (await calendarWeeks()).map((w) => ({ w, items: w.days.flatMap((d) => d.items) })).filter((x) => x.items.length);
+  const block = (list: typeof weeks) => list.flatMap(({ w, items }) => ['', `### ${w.label}`, '', ...items.map(line)]);
+  const ahead = weeks.filter(({ w }) => w.days[6].date >= today), before = weeks.filter(({ w }) => w.days[6].date < today).reverse();
+  return [
+    await head('calendar', 'Calendar'),
+    '', '## This week and after', ...(ahead.length ? block(ahead) : ['', 'Nothing scheduled.']),
+    ...(before.length ? ['', '## Earlier', ...block(before)] : []),
+    '', `Times are UTC. Calendar feed: ${SITE}/events.ics. All events: ${SITE}/events/`,
   ].join('\n');
 }
 
@@ -239,11 +278,11 @@ async function resources() {
   const { resources: briefs } = await pqai();
   return [
     await head('resources', 'Resources'),
-    '', '## Events', '', '### Upcoming calls', '', ...(await upcomingEvents(Infinity)).slice(0, 3).map(eventLine), '', `All events: ${SITE}/events/. The Cambridge workshop: ${SITE}${CAMBRIDGE_PATH}`,
-    '', '## Documents', '', '### Announcements', '', ...posts.map((p) => `- ${fmtDate(p.date)}: [${p.title}](${p.url})`),
-    '', '### Repositories and papers', '', ...resourceCards().map((c) => `- [${c.title}](${c.href})${c.text ? `: ${c.text}` : ''}`),
+    '', '## Events', '', link('resources', 'h-events'), '', '### Upcoming calls', '', link('resources', 'h-events'), '', ...(await upcomingEvents(Infinity)).slice(0, 3).map(eventLine), '', `All events: ${SITE}/events/. The Cambridge workshop: ${SITE}${CAMBRIDGE_PATH}`,
+    '', '## Documents', '', link('resources', 'h-docs'), '', '### Announcements', '', link('resources', 'h-docs'), '', ...posts.map((p) => `- ${fmtDate(p.date)}: [${p.title}](${p.url})`),
+    '', '### Repositories and papers', '', link('resources', 'h-docs'), '', ...resourceCards().map((c) => `- [${c.title}](${c.href})${c.text ? `: ${c.text}` : ''}`),
     '', `Search all ${briefs.length} briefs: ${SITE}/library/. All updates: ${SITE}/updates/`,
-    '', '## Videos', '', ...videoCards().map((c) => `- [${c.title}](${c.href})`), ...playlistCards().map((c) => `- [${c.title}](${c.href})`),
+    '', '## Videos', '', link('resources', 'h-videos'), '', ...videoCards().map((c) => `- [${c.title}](${c.href})`), ...playlistCards().map((c) => `- [${c.title}](${c.href})`),
   ].join('\n');
 }
 
@@ -280,15 +319,15 @@ async function library() {
   const { resources: briefs, R, C, L, research } = await pqai();
   const log = await ordered('log');
   const rows = [...briefs].sort((a, b) => b.data.date.localeCompare(a.data.date) || a.data.title.localeCompare(b.data.title));
-  const out = [await head('library', 'Library'), '', `## ${briefs.length} briefs`, '', `Each brief is a dated snapshot, last checked ${fmtDate(research.checked)}, not a live monitor. Fork stage and document status are separate fields. JSON: ${SITE}/api/briefs.json`];
+  const out = [await head('library', 'Library'), '', `## ${briefs.length} briefs`, '', link('library', 'h-index'), '', `Each brief is a dated snapshot, last checked ${fmtDate(research.checked)}, not a live monitor. Fork stage and document status are separate fields. JSON: ${SITE}/api/briefs.json`];
   for (const r of rows) out.push('', briefBlock(r.id, '###', { R, C, L }));
-  out.push('', '## Repositories and papers', '', ...resourceCards().map((c) => `- [${c.title}](${c.href})${c.text ? `: ${c.text}` : ''}`));
-  out.push('', '## Sources', '', ...UPDATE_SOURCES.map((s) => `- [${s.label}](${s.href})`), '', table(['Claim', 'Source', 'Checked', 'State'], log.map((l) => [l.data.what + (l.data.note ? ` (${l.data.note})` : ''), `[${l.data.source}](${l.data.url})`, fmtDate(l.data.checked), l.data.state])));
+  out.push('', '## Repositories and papers', '', link('library', 'h-resources'), '', ...resourceCards().map((c) => `- [${c.title}](${c.href})${c.text ? `: ${c.text}` : ''}`));
+  out.push('', '## Sources', '', link('library', 'h-sources'), '', ...UPDATE_SOURCES.map((s) => `- [${s.label}](${s.href})`), '', table(['Claim', 'Source', 'Checked', 'State'], log.map((l) => [l.data.what + (l.data.note ? ` (${l.data.note})` : ''), `[${l.data.source}](${l.data.url})`, fmtDate(l.data.checked), l.data.state])));
   return out.join('\n');
 }
 
 async function videos() {
-  return [await head('videos', 'Videos'), '', '## Recordings', '', ...videoCards().map((c) => `- [${c.title}](${c.href})`), '', '## Playlists', '', ...playlistCards().map((c) => `- [${c.title}](${c.href})`)].join('\n');
+  return [await head('videos', 'Videos'), '', '## Recordings', '', link('videos', 'h-recordings'), '', ...videoCards().map((c) => `- [${c.title}](${c.href})`), '', '## Playlists', '', link('videos', 'h-playlists'), '', ...playlistCards().map((c) => `- [${c.title}](${c.href})`)].join('\n');
 }
 
 async function faq() {
@@ -299,8 +338,8 @@ async function faq() {
   // brief itself, so an answer read on its own still says where it comes from.
   const sources = (refs: string[]) => refs.length ? ['', 'Sources:', ...refs.map((id) => `- [${R[id].title}](${R[id].url || `${SITE}/briefs/${id}/`}), brief: ${SITE}/briefs/${id}/`)] : [];
   for (const g of await faqGroups()) {
-    out.push('', `## ${g.title}`);
-    for (const q of g.entries) out.push('', `### ${q.question}`, '', plain(q.answer), ...sources(q.refs), '', `Link: ${SITE}/faq/#q-${faqSlug(q.was ?? q.question)}`);
+    out.push('', `## ${g.title}`, '', link('faq', g.id));
+    for (const q of g.entries) out.push('', `### ${q.question}`, '', link('faq', `q-${faqSlug(q.was ?? q.question)}`), '', plain(q.answer), ...sources(q.refs));
   }
   return out.join('\n');
 }
@@ -309,7 +348,7 @@ async function cambridge() {
   const p = PAGES.cambridge;
   const out = [`# 2nd Annual Post-Quantum Research Workshop`, '', `> ${p.description}`, '', `- Page: ${SITE}${p.path}`, `- Location: ${workshop.city}`, '- Dates: 10–12 October 2026 (held)', `- Recordings: ${RECORDINGS_URL}`];
   for (const day of days) {
-    out.push('', `## ${day.label}, ${fmtDate(day.date, 'long')}`, '', `Tracks: ${Object.entries(day.tracks).map(([room, t]) => `${workshop.rooms[room as keyof typeof workshop.rooms]}: ${t}`).join('; ')}`, '');
+    out.push('', `## ${day.label}, ${fmtDate(day.date, 'long')}`, '', link('cambridge', `${day.id}-heading`), '', `Tracks: ${Object.entries(day.tracks).map(([room, t]) => `${workshop.rooms[room as keyof typeof workshop.rooms]}: ${t}`).join('; ')}`, '');
     for (const s of [...day.sessions].sort((a, b) => a.start.localeCompare(b.start) || a.room.localeCompare(b.room))) {
       const who = s.speakers.map((sp) => (sp.role ? `${sp.name} (${sp.role})` : sp.name)).join(', ');
       out.push(`- ${s.start}–${s.end}, ${workshop.rooms[s.room]}, ${s.kind}: ${s.title}${who ? `. ${who}` : ''}${s.video ? `. [Recording](${recordingUrl(s.video)})` : ''}`);
@@ -321,7 +360,7 @@ async function cambridge() {
 async function glossary() {
   const out = [await head('glossary', 'Glossary')];
   for (const t of await ordered('glossary')) {
-    out.push('', `## ${t.data.term}`, '', t.data.text, '', `- Link: ${SITE}/glossary/#${t.id}`);
+    out.push('', `## ${t.data.term}`, '', t.data.text, '', link('glossary', t.id));
     if (t.data.see) out.push(`- More: [${t.data.see.label}](${abs(t.data.see.href)})`);
     if (t.data.refs.length) out.push(`- Sources: ${await briefLinks(t.data.refs)}`);
   }
@@ -329,7 +368,7 @@ async function glossary() {
 }
 
 const BUILDERS: Record<PageId, () => Promise<string>> = {
-  home, 'for-you': forYou, roadmap, updates, transition, resources, events, library, videos, faq, glossary, cambridge,
+  home, 'for-you': forYou, roadmap, updates, transition, resources, events, calendar, library, videos, faq, glossary, cambridge,
 };
 
 /** The Markdown of one page, ending in a newline. */

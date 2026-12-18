@@ -35,7 +35,7 @@ const latest = (...d: string[]) => [...d].sort().at(-1)!;
 export const modified = (id: PageId) =>
   id === 'updates' ? latest(LAST_UPDATED, LATEST_ENTRY, LATEST_POST) : id === 'resources' ? latest(LAST_UPDATED, LATEST_POST) : LAST_UPDATED;
 
-export type PageId = 'home' | 'for-you' | 'roadmap' | 'updates' | 'transition' | 'resources' | 'events' | 'library' | 'videos' | 'faq' | 'glossary' | 'cambridge';
+export type PageId = 'home' | 'for-you' | 'roadmap' | 'updates' | 'transition' | 'resources' | 'events' | 'calendar' | 'library' | 'videos' | 'faq' | 'glossary' | 'cambridge';
 
 export type PageMeta = {
   path: string;
@@ -100,6 +100,14 @@ export const PAGES: Record<PageId, PageMeta> = {
     parent: 'resources',
     title: 'Post-quantum Ethereum events and public calls',
     description: 'Upcoming Ethereum protocol calls, every post-quantum call held, and past events such as the Cambridge research workshop, with a calendar feed.',
+  },
+  calendar: {
+    path: '/calendar/',
+    name: 'Calendar',
+    card: { title: 'Post-quantum Ethereum calendar', line: 'Calls, events and milestones, week by week.' },
+    parent: 'resources',
+    title: 'Post-quantum Ethereum calendar: calls, events and milestones',
+    description: 'Every post-quantum Ethereum call, event and milestone on one calendar, by week, fortnight or month, with times in UTC and your own time zone.',
   },
   library: {
     path: '/library/',
