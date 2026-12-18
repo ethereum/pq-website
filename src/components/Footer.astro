@@ -108,8 +108,9 @@ import PqaiLogo from '../assets/svg/PqaiLogo.astro';
   .war-toggle[aria-checked='true'] .war-sw { background: var(--accent); border-color: var(--accent); }
   .war-toggle[aria-checked='true'] .war-sw::after { transform: translateX(14px); background: var(--on-accent); }
   @media (prefers-reduced-motion: reduce) { .war-sw, .war-sw::after { transition: none; } }
-  /* In war mode the sky behind the footer turns from purple to red. */
-  :global(:root[data-war]) .foot::before { filter: hue-rotate(68deg) saturate(1.15); }
+  /* In war mode the picture is another one, by night and by day: the same scene with the volcano
+     awake (public/footer-sky-war.webp and footer-sky-war-volcano.webp, --foot-img;
+     src/styles/global.css). */
   .foot-cols { display: grid; gap: 24px 32px; }
   @media (min-width: 640px) { .foot-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (min-width: 1024px) {

@@ -268,6 +268,10 @@
   --purple-vivid: oklch(62% 0.25 28);
 }
 :root[data-war] ::selection { background: var(--accent); color: var(--on-accent); }
+/* The footer's picture: the same scene with the volcano awake, by night in red and black, and by
+   day in a light theme (src/components/Footer.astro). */
+:root[data-war] { --foot-img: url('/footer-sky-war.webp'); }
+:root[data-war][data-theme='light'] { --foot-img: url('/footer-sky-war-volcano.webp'); }
 
 /* Headings and titles are stencilled: Big Shoulders Stencil (SIL Open Font Licence, latin subset),
    in capitals. A condensed face, so a heading is never wider than it was and nothing wraps anew. */
