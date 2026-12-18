@@ -286,7 +286,7 @@
    --war-drift each way, set for each stain), so the words it lies behind come clear of it. Tied to
    the scroll by the browser, off the main thread; where that is not supported, or reduced motion is
    asked for, the stain lies still. */
-@keyframes war-drift { from { translate: 0 calc(var(--war-drift, 0px) * -1); } to { translate: 0 var(--war-drift, 0px); } }
+@keyframes war-drift { from { translate: 0 calc(var(--war-drift) * -1); } to { translate: 0 var(--war-drift); } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .war-splat canvas { animation: war-drift linear both; animation-timeline: view(); }

@@ -1,7 +1,8 @@
 // War mode: an Easter egg. Hold W, A and R together, or tap the homepage's headline three times on a
-// touch screen, and the page goes to war (a switch in the footer, there while it is on, turns it off): the accent turns red and the headings are stencilled (html[data-war], set before
-// first paint by the script in BaseLayout; the colors and type are in src/styles/global.css), and
-// as the reader scrolls, blood lands on the page and stays there.
+// touch screen, and the page goes to war (a switch in the footer, there while it is on, turns it
+// off): the accent turns red and the headings are stencilled (html[data-war], set before first
+// paint by the script in BaseLayout; the colors and type are in src/styles/global.css), and as the
+// reader scrolls, blood lands on the page and stays there.
 //
 // The blood's shapes are cut from a photograph of real spatter (public/war/stain-*.webp, fetched
 // only once the mode is on); src/lib/war-splat.ts paints each one for the page, and says where the
@@ -17,7 +18,6 @@ import { paintScar, paintStain, streakMask, type Mask, type Raster } from './war
 
 const KEY = 'pq-war';
 const root = document.documentElement;
-const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** The most stains on one page, the most of them that are scars, and how far the reader scrolls between two (px). */
 const MOST = 12, MOST_SCARS = 3;
@@ -160,7 +160,6 @@ async function land(first = false) {
   if (!t) { ready ??= r; return; }
   const el = document.createElement('div');
   el.className = 'war-splat';
-  if (still.matches) el.style.animation = 'none';
   el.style.setProperty('--war-drift', `${between(DRIFT[0], DRIFT[1]).toFixed(1)}vh`);
   show(el, r.image, r.spec.scale);
   const p: Placed = { ...r.spec, el, anchor: t.el, fx: t.fx, fy: t.fy, dark: r.dark };
