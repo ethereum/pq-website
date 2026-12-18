@@ -392,7 +392,7 @@
   "Compare proof delivery across the three runs before choosing the networking design.": "Compara la entrega de pruebas en las tres rondas antes de elegir el diseño de red.",
   "Compare the registry and recovery interface against native-AA requirements; specify each candidate algorithm separately.": "Comparar el registro y la interfaz de recuperación con los requisitos de AA nativa; especificar cada algoritmo candidato por separado.",
   "Compressing many post-quantum signatures into a single succinct proof to restore the scalability lost without BLS's native aggregation. A SNARK is a succinct non-interactive argument of knowledge: a short proof that is quick to check.": "Comprimir muchas firmas poscuánticas en una sola prueba sucinta para recuperar la escalabilidad que se pierde sin la agregación nativa de BLS. Un SNARK es un argumento de conocimiento sucinto no interactivo: una prueba corta que se verifica rápido.",
-  "Confirm by email, and unsubscribe at any time. No tracking pixels.": "Confirmas por correo electrónico y puedes darte de baja cuando quieras. Sin píxeles de seguimiento.",
+  "Confirm by email, and unsubscribe at any time. No tracking pixels.": "Confirma tu suscripción por correo electrónico; puedes darte de baja cuando quieras. Sin píxeles de seguimiento.",
   "Confirmed": "Confirmado",
   "Consensus": "Consenso",
   "Consensus Layer": "Capa de consenso",
