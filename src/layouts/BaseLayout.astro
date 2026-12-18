@@ -120,6 +120,10 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
       import '../lib/war';
     </script>
     <script>
+      // Quantum Defender, the other Easter egg: Q and D held together open the game.
+      import '../lib/defender';
+    </script>
+    <script>
       // Register the service worker site-wide so a visit to any page makes /cambridge/ available offline.
       if (import.meta.env.PROD && 'serviceWorker' in navigator) {
         window.addEventListener('load', () => {
