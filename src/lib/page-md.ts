@@ -159,7 +159,7 @@ async function forYou() {
     out.push('', `## ${g.title}`, '', link('for-you', `h-${g.id}`), '', g.desc);
     for (const p of people) {
       const d = p.data;
-      out.push('', `### ${d.name}`, '', `- Status: ${URGENCY[d.urgency].label} (${URGENCY[d.urgency].note})`, `- For you if: ${d.who}`, link('for-you', p.id), '', '**What to do now**', '', ...d.actions.map((a) => `- ${a}`), '', '**What changes for you**', '', d.changes);
+      out.push('', `### ${d.name}`, '', `- Status: ${URGENCY[d.urgency].label} (${URGENCY[d.urgency].note})`, `- For you if: ${d.who}`, link('for-you', p.id), '', '**What to do now**', '', ...d.actions.flatMap((a) => typeof a === 'string' ? [`- ${a}`] : [`- **${a.lead}**`, ...a.points.map((pt) => `  - ${pt}`)]), '', '**What changes for you**', '', d.changes);
       const reads = [...d.links.map((l) => `[${l.label}](${abs(l.href)})`)];
       const briefs = await briefLinks(d.briefs);
       if (reads.length || briefs) out.push('', `**Read more:** ${[...reads, briefs].filter(Boolean).join(', ')}`);
