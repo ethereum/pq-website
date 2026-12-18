@@ -16,12 +16,12 @@ test('readSignup trims and lower-cases the address', () => {
 });
 
 test('precheck: a filled bot trap looks like success and stops the sign-up', () => {
-  assert.deepEqual(precheck({ email: 'a@b.org', nonce: 'bot', pow: '' }), { ok: true, status: 200, message: '' });
+  assert.deepEqual(precheck({ email: 'a@b.org', nonce: 'bot', pow: '', lang: 'en' }), { ok: true, status: 200, message: '' });
 });
 
 test('precheck: refuses broken or unusual addresses, lets plain ones through', () => {
-  for (const email of ['nope', '', 'a@b', "o'brien@x.org", 'a b@x.org', 'a@x..org']) assert.equal(precheck({ email, nonce: '', pow: '' })?.status, 400, email);
-  assert.equal(precheck({ email: 'first.last+pq@sub.example.org', nonce: '', pow: '' }), null);
+  for (const email of ['nope', '', 'a@b', "o'brien@x.org", 'a b@x.org', 'a@x..org']) assert.equal(precheck({ email, nonce: '', pow: '', lang: 'en' })?.status, 400, email);
+  assert.equal(precheck({ email: 'first.last+pq@sub.example.org', nonce: '', pow: '', lang: 'en' }), null);
 });
 
 test('proof of work: a solved challenge passes once MIN_SOLVE_MS has gone by', async () => {
@@ -81,6 +81,40 @@ test('subscribe: an existing subscriber is added unconfirmed and sent the confir
   assert.equal((await subscribe('a@b.org', LM, fetchFn)).ok, true);
   assert.deepEqual(calls, ['POST /api/subscribers', 'GET /api/subscribers', 'PUT /api/subscribers/lists', 'POST /api/subscribers/7/optin']);
   assert.deepEqual(added, { ids: [7], action: 'add', target_list_ids: [21], status: 'unconfirmed' });
+});
+
+test('subscribe: with our confirmation email, a new address is created on no list, added unconfirmed and sent ours', async () => {
+  const bodies: Record<string, unknown> = {};
+  const { calls, fetchFn } = fake({
+    'POST /api/subscribers': (b) => ((bodies.created = b), [200, { data: { id: 9 } }]),
+    'PUT /api/subscribers/lists': (b) => ((bodies.added = b), [200, { data: true }]),
+    'POST /api/tx': (b) => ((bodies.tx = b), [200, { data: true }]),
+  });
+  assert.equal((await subscribe('a@b.org', { ...LM, confirmTemplateId: 12 }, fetchFn)).ok, true);
+  assert.deepEqual(calls, ['POST /api/subscribers', 'PUT /api/subscribers/lists', 'POST /api/tx']);
+  assert.deepEqual(bodies.created, { email: 'a@b.org', name: 'a', status: 'enabled', lists: [], attribs: { lang: 'en' }, preconfirm_subscriptions: false });
+  assert.deepEqual(bodies.added, { ids: [9], action: 'add', target_list_ids: [21], status: 'unconfirmed' });
+  assert.deepEqual(bodies.tx, { subscriber_id: 9, template_id: 12 });
+});
+
+test('subscribe: with our confirmation email, an existing subscriber is sent ours, not listmonk\'s', async () => {
+  const { calls, fetchFn } = fake({
+    'POST /api/subscribers': () => [409],
+    'GET /api/subscribers': () => [200, { data: { results: [{ id: 7, status: 'enabled', lists: [] }] } }],
+    'PUT /api/subscribers/lists': () => [200, { data: true }],
+    'POST /api/tx': () => [200, { data: true }],
+  });
+  assert.equal((await subscribe('a@b.org', { ...LM, confirmTemplateId: 12 }, fetchFn)).ok, true);
+  assert.deepEqual(calls, ['POST /api/subscribers', 'GET /api/subscribers', 'PUT /api/subscribers/lists', 'POST /api/tx']);
+});
+
+test('subscribe: a confirmation email listmonk refuses to send is reported', async () => {
+  const { fetchFn } = fake({
+    'POST /api/subscribers': () => [200, { data: { id: 9 } }],
+    'PUT /api/subscribers/lists': () => [200, { data: true }],
+    'POST /api/tx': () => [403, { message: 'permission denied' }],
+  });
+  assert.equal((await subscribe('a@b.org', { ...LM, confirmTemplateId: 12 }, fetchFn)).status, 502);
 });
 
 test('subscribe: a subscriber already confirmed on the list is left alone', async () => {

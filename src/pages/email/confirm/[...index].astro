@@ -1,0 +1,15 @@
+---
+// Where the confirm link in our emails leads (src/components/pqai/EmailAction.astro). noindex, linked from
+// no page, left out of the sitemap and the translations. Built only while the sign-up form is shown.
+import MissionLayout from '../../../layouts/MissionLayout.astro';
+import EmailAction from '../../../components/pqai/EmailAction.astro';
+import { NEWSLETTER_ENABLED } from '../../../config/newsletter';
+
+export function getStaticPaths() {
+  return NEWSLETTER_ENABLED ? [{ params: { index: undefined } }] : [];
+}
+---
+
+<MissionLayout title="Confirm your subscription | PQAI27 | pq.ethereum.org" description="Confirm your subscription to the weekly update on post-quantum and AI-era Ethereum." activeNav="updates" noindex rail={false}>
+  <EmailAction kind="confirm" />
+</MissionLayout>

@@ -1,0 +1,90 @@
+---
+// The confirm and unsubscribe pages (src/pages/email/): where the links in our confirmation email
+// and in each issue lead. The link carries listmonk's UUIDs (?s= the subscriber, and for unsubscribe
+// ?c= the issue). Nothing happens on opening the link, so a mail scanner that follows it confirms or
+// unsubscribes no one: the reader presses the button, the page posts to /api/confirm or
+// /api/unsubscribe (netlify/edge-functions/subscription.ts), and shows the outcome in place. The
+// UUIDs are taken off the address as the page loads. Needs JavaScript.
+import Subscribe from './Subscribe.astro';
+
+interface Props {
+  kind: 'confirm' | 'unsubscribe';
+}
+const { kind } = Astro.props;
+const T = {
+  confirm: {
+    ask: { h: 'Confirm your subscription', p: 'Get the weekly update on post-quantum and AI-era Ethereum: what changed, and where the plan stands. Confirm and the next one will reach you.', button: 'Confirm subscription' },
+    done: { h: "You're subscribed", p: 'The next weekly update will reach you by email. Each one has a link to unsubscribe.' },
+  },
+  unsubscribe: {
+    ask: { h: 'Unsubscribe from the weekly update?', p: "You'll stop getting the weekly update on post-quantum and AI-era Ethereum. Other emails from the Ethereum Foundation aren't affected.", button: 'Unsubscribe' },
+    done: { h: "You're unsubscribed", p: "You won't get the weekly update any more. Changed your mind? Sign up again here." },
+  },
+}[kind];
+---
+
+<section class="sec">
+  <div class="wrap" data-email-action={kind}>
+    <p class="pq-label mb-4">Updates by email</p>
+    <div data-state="ask">
+      <h1 class="font-serif text-h1 mb-6">{T.ask.h}</h1>
+      <p class="font-body text-body text-text-secondary measure mb-10">{T.ask.p}</p>
+      <noscript><p class="font-body text-body measure mb-10">This needs JavaScript. Turn it on and reload the page.</p></noscript>
+      <button type="button" class="pq-btn accent lg" data-go>{T.ask.button}</button>
+    </div>
+    <div data-state="done" hidden>
+      <h1 class="font-serif text-h1 mb-6" tabindex="-1">{T.done.h}</h1>
+      <p class="font-body text-body text-text-secondary measure mb-10">{T.done.p}</p>
+      {kind === 'unsubscribe' ? <Subscribe id="email-unsub" class="mb-10" /> : null}
+      <a href="/updates/" class="pq-btn">See all updates</a>
+    </div>
+    <div data-state="error" hidden>
+      <h1 class="font-serif text-h1 mb-6" tabindex="-1">That didn't work</h1>
+      <p class="font-body text-body text-text-secondary measure mb-10" data-error></p>
+      <a href="/updates/" class="pq-btn">See all updates</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const INVALID = "This link isn't valid any more. Sign up again from any page on pq.ethereum.org to get a new one.";
+  const DOWN = "That didn't work just now. Try again in a minute.";
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-email-action]')) {
+    const kind = root.dataset.emailAction as 'confirm' | 'unsubscribe';
+    const q = new URLSearchParams(location.search);
+    const body = { s: q.get('s') ?? '', c: q.get('c') ?? '' };
+    // The UUIDs stay in memory only: off the address bar, the history and any later referrer.
+    if (location.search) history.replaceState(history.state, '', location.pathname);
+
+    const show = (state: 'ask' | 'done' | 'error', message?: string) => {
+      for (const el of root.querySelectorAll<HTMLElement>('[data-state]')) el.hidden = el.dataset.state !== state;
+      if (state === 'error') root.querySelector('[data-error]')!.textContent = message || DOWN;
+      if (state !== 'ask') root.querySelector<HTMLElement>(`[data-state="${state}"] h1`)?.focus();
+    };
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuid.test(body.s) || (kind === 'unsubscribe' && !uuid.test(body.c))) {
+      show('error', INVALID);
+      continue;
+    }
+
+    const button = root.querySelector<HTMLButtonElement>('[data-go]')!;
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        const res = await fetch(`/api/${kind}`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) });
+        const reply = (await res.json()) as { ok: boolean; message: string };
+        if (reply.ok) show('done');
+        else show('error', reply.message);
+      } catch {
+        show('error', DOWN);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  [data-state] :is(h1):focus { outline: none; }
+</style>

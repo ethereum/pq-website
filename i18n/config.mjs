@@ -20,7 +20,7 @@ export const LOCALES = [
 
 /** Pages that stay English only (path prefixes). Explainers are drafts by their author; /cambridge/ is
  *  protected content about a past event; the rest are internal or transactional. */
-export const EXCLUDE = ['/cambridge/', '/learn/', '/design/', '/dev/', '/subscribed/'];
+export const EXCLUDE = ['/cambridge/', '/learn/', '/design/', '/dev/', '/subscribed/', '/email/'];
 
 /** Attributes whose values are copy. `data-t-*` is the convention for words a client script shows
  *  (read them with el.dataset.t…, never as string literals in the script). */

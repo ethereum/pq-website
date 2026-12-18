@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<!--
+  listmonk transactional template: the email that asks a new reader to confirm their address
+  (netlify/lib/subscribe.ts sends it when NEWSLETTER_CONFIRM_TEMPLATE_ID is set). templates.ts keeps
+  it up to date in listmonk, under the name and subject it gives. Its button leads to /email/confirm/
+  on pq.ethereum.org with the subscriber's UUID; that page confirms the subscription when the reader
+  presses its button, so a mail scanner opening the link confirms nothing.
+  Same look as the issues (campaign-template.html). No tracking. (No template tags in this comment:
+  listmonk would run them.)
+-->
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <title>Confirm your subscription</title>
+  <style>
+    @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 300 900; src: url('https://pq.ethereum.org/fonts/figtree-var.woff2') format('woff2'); }
+    @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 800; src: url('https://pq.ethereum.org/fonts/jetbrains-mono-var.woff2') format('woff2'); }
+    body { margin: 0; padding: 0; background: #f3e3f7; }
+    a { color: #8F31A6; }
+    @media (max-width: 620px) { .pq-card { padding: 28px 20px !important; } .pq-foot { padding: 20px !important; } }
+  </style>
+</head>
+<body style="margin:0;padding:0;background:#f3e3f7;">
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#ffffff;">One click to start the weekly update on post-quantum and AI-era Ethereum.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;background:#f3e3f7;">
+    <tr>
+      <td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;max-width:600px;">
+          <tr>
+            <td style="padding:0;background:#151515;font-size:0;line-height:0;">
+              <a href="https://pq.ethereum.org/" style="display:block;text-decoration:none;"><img src="https://pq.ethereum.org/email/banner.jpg" width="600" alt="PQAI27: post-quantum and AI-era Ethereum" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:#ffffff;font-family:Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;line-height:28px;" /></a>
+            </td>
+          </tr>
+          <tr>
+            <td class="pq-card" style="padding:36px 40px;background:#ffffff;font-family:Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+              <p style="margin:0 0 12px;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:11px;line-height:16px;letter-spacing:0.12em;text-transform:uppercase;color:#8F31A6;">Updates by email</p>
+              <h1 style="margin:0 0 12px;font-family:Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:900;font-size:32px;line-height:38px;letter-spacing:-0.01em;color:#171717;">Confirm your subscription</h1>
+              <p style="margin:0 0 28px;font-size:16px;line-height:24px;color:#5f5a55;">You asked for the weekly update from pq.ethereum.org: what changed in the work on post-quantum and AI-era Ethereum, and where the plan stands. Confirm your address and the next one will reach you.</p>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>
+                <td style="background:#8F31A6;"><a href="https://pq.ethereum.org/email/confirm/?s={{ .Subscriber.UUID }}" style="display:inline-block;padding:14px 24px;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:12px;line-height:16px;font-weight:bold;letter-spacing:0.12em;text-transform:uppercase;color:#ffffff;text-decoration:none;">Confirm subscription</a></td>
+              </tr></table>
+              <p style="margin:28px 0 0;font-size:14px;line-height:21px;color:#5f5a55;">Nothing is sent until you confirm. Didn't sign up? Ignore this email and you won't hear from us.</p>
+            </td>
+          </tr>
+          <tr>
+            <td class="pq-foot" style="padding:20px 40px;font-family:Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#5f5a55;">
+              Sent by the Ethereum Foundation for
+              <a href="https://pq.ethereum.org/" style="color:#8F31A6;">pq.ethereum.org</a>, because this address was entered in its sign-up form.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
