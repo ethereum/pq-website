@@ -159,7 +159,7 @@ async function forYou() {
     out.push('', `## ${g.title}`, '', link('for-you', `h-${g.id}`), '', g.desc);
     for (const p of people) {
       const d = p.data;
-      out.push('', `### ${d.name}`, '', `- Status: ${URGENCY[d.urgency].label} (${URGENCY[d.urgency].note})`, `- For you if: ${d.who}`, link('for-you', p.id), '', '**What to do now**', '', ...d.actions.flatMap((a) => typeof a === 'string' ? [`- ${a}`] : [`- **${a.lead}**`, ...a.points.map((pt) => `  - ${pt}`)]), '', '**What changes for you**', '', d.changes);
+      out.push('', `### ${d.name}`, '', `- Status: ${URGENCY[d.urgency].label} (${URGENCY[d.urgency].note})`, `- For you if: ${d.who}`, link('for-you', p.id), '', '**What to do now**', '', ...d.actions.flatMap((a) => typeof a === 'string' ? [`- ${a}`] : [`- **${a.lead}**`, ...a.points.map((pt) => `  - ${pt}`)]), ...(d.check ? ['', `**${d.check.title}**`, '', d.check.text, '', `[${d.check.link.label}](${abs(d.check.link.href)})`] : []), '', '**What changes for you**', '', d.changes);
       const reads = [...d.links.map((l) => `[${l.label}](${abs(l.href)})`)];
       const briefs = await briefLinks(d.briefs);
       if (reads.length || briefs) out.push('', `**Read more:** ${[...reads, briefs].filter(Boolean).join(', ')}`);
@@ -294,6 +294,7 @@ function briefBlock(id: string, level: '#' | '###', { R, C, L }: Lookups) {
   const out = [`${level} ${d.title}`, '', `- Kind: ${d.kind}`, `- Lane: ${L[d.layer].name}`, `- Claim: ${C[d.claim].label}`, `- Status: ${d.status}`, `- Document: ${d.document}`, `- Date: ${fmtDate(d.date)}`, `- Author: ${d.author}`, `- Source: ${d.url}`];
   if (d.discussion) out.push(`- Discussion: ${d.discussion}`);
   if (d.evidence && d.evidence !== d.url) out.push(`- Status evidence: ${d.evidence}`);
+  if (d.tool) out.push(`- ${d.tool.label}: ${d.tool.href}`);
   if (d.flag) out.push(`- Flag: ${d.flag}${d.flagLink ? ` (${d.flagLink.label}: ${abs(d.flagLink.href)})` : ''}`);
   const calls = callLinks(d.summary, d.detail, d.update, d.caveat, d.next);
   if (calls.length) out.push(`- Calls: ${calls.map((c) => `[${c.label}](${c.href})`).join(', ')}`);

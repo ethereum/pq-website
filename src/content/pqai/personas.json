@@ -56,9 +56,16 @@
           "Test token permits (EIP-2612) and transfer authorizations (EIP-3009) against a migrated account. A participant on the 15 December community call reported that both, signed with the old key, reverted in a test on the first Hegotá devnet under the EIP-8151 rules."
         ]
       },
-      "Check whether your contracts take the signer from ecRecover when the signed message does not include the account. A participant on the 15 December community call said some protocols are built this way, which leaves wallets to verify nested or rehashed signatures correctly.",
-      "Look up your contracts in the pq-chain-analysis findings on EIP-8151. The analysis works from decompiled bytecode and is best effort, so a clean result is no guarantee."
+      "Check whether your contracts take the signer from ecRecover when the signed message does not include the account. A participant on the 15 December community call said some protocols are built this way, which leaves wallets to verify nested or rehashed signatures correctly."
     ],
+    "check": {
+      "title": "Check your contract exposure",
+      "text": "Check an address against the pq-chain-analysis findings on EIP-8151. Note: these are best effort. A contract with no finding isn’t cleared.",
+      "link": {
+        "label": "Check your contracts",
+        "href": "https://ethereum.github.io/pq-chain-analysis/"
+      }
+    },
     "learn": [
       {
         "label": "Frame transactions",
@@ -105,6 +112,14 @@
       "If supporting stateful schemes, design recovery and backups for their keys before shipping them.",
       "Join the public transaction-signature breakout calls."
     ],
+    "check": {
+      "title": "Check your contract exposure",
+      "text": "Check an address against the pq-chain-analysis findings on EIP-8151. Note: these are best effort. A contract with no finding isn’t cleared.",
+      "link": {
+        "label": "Check your contracts",
+        "href": "https://ethereum.github.io/pq-chain-analysis/"
+      }
+    },
     "learn": [
       {
         "label": "Frame transactions",
@@ -328,6 +343,14 @@
       "Plan how each one would rotate to a post-quantum scheme through your own upgrade path.",
       "Ask your multisig and wallet providers about their post-quantum plans."
     ],
+    "check": {
+      "title": "Check your contract exposure",
+      "text": "Check an address against the pq-chain-analysis findings on EIP-8151. Note: these are best effort. A contract with no finding isn’t cleared.",
+      "link": {
+        "label": "Check your contracts",
+        "href": "https://ethereum.github.io/pq-chain-analysis/"
+      }
+    },
     "learn": [
       {
         "label": "Frame transactions",
