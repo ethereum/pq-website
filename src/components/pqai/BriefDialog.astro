@@ -13,6 +13,7 @@ const briefs = Object.fromEntries(
       ['Primary source', d.url],
       ['Discussion', d.discussion],
       ['Status evidence', d.evidence],
+      [d.tool?.label, d.tool?.href],
     ].filter(([, u], i, all) => u && all.findIndex(([, v]) => v === u) === i);
     return [
       r.id,

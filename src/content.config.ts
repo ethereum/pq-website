@@ -87,6 +87,8 @@ const resources = defineCollection({
     url: z.string().url(),
     discussion: optionalUrl,
     evidence: optionalUrl,
+    /** A tool readers can use on this brief's subject, listed after its other links. */
+    tool: z.object({ label: z.string(), href: z.string().url() }).optional(),
     next: z.string(),
     caveat: z.string(),
     /** A correction or change made after the source was published, shown as its own section in the brief. */
@@ -163,7 +165,10 @@ const personas = defineCollection({
     name: z.string(),
     who: z.string(),
     changes: z.string(),
-    actions: z.array(z.string()).min(1),
+    /** A point is a sentence or two. One that needs more is a `lead` (shown in bold) with its `points` nested under it. */
+    actions: z.array(z.union([z.string(), z.object({ lead: z.string(), points: z.array(z.string()).min(1) })])).min(1),
+    /** In the "What to do now" box, under a line after the points: a tool this reader can use today, as a title, a sentence and one link. */
+    check: z.object({ title: z.string(), text: z.string(), link: z.object({ label: z.string(), href: z.string() }) }).optional(),
     /** "How it works": explainers on /learn/ that matter for this reader. */
     learn: z.array(z.object({ label: z.string(), href: z.string() })).optional().default([]),
     links: z.array(z.object({ label: z.string(), href: z.string() })),

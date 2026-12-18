@@ -277,6 +277,10 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8151",
     "discussion": "https://ethereum-magicians.org/t/eip-8151-account-code-restricted-ecrecover/27690",
     "evidence": "https://forkcast.org/api/eips/8151.json",
+    "tool": {
+      "label": "Contract lookup",
+      "href": "https://ethereum.github.io/pq-chain-analysis/"
+    },
     "next": "Wallet and app teams can review flows that depend on ecRecover alone. A separate draft proposes a VOUCH instruction. The hegota-devnet-1 draft keeps the existing vouching mechanism for this test.",
     "caveat": "The proposal remains a draft. Hegotá has no Mainnet activation date.",
     "claim": "decision",

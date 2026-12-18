@@ -25,6 +25,7 @@ async function pageSummaries() {
     roadmap: 'The H1 2027 target, progress toward it, the post-quantum fork sequence, and the open debates on order and risk',
     updates: 'The record of decisions, research and ecosystem news since 7 September 2026, with the PQAI posts on the Ethereum Foundation blog',
     events: 'Upcoming public calls from the ethereum/pm agendas, past post-quantum calls from Forkcast, and workshops, including Cambridge (archive: https://pq.ethereum.org/cambridge/, 10–12 October 2026)',
+    calendar: 'Every dated call, event and milestone on one calendar, by week, fortnight or month, with each time in UTC and the reader\'s own time zone',
     library: `Specifications, repositories and papers, searchable: a filterable index of ${Object.keys(R).length} briefs, ways to get involved by role, and the sources last verified`,
   } as Record<string, string>;
 }

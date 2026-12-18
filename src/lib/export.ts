@@ -22,7 +22,7 @@ export async function briefsExport() {
     resources: resources.map(({ id, data: d }) => ({
       id, kind: d.kind, layer: d.layer, title: d.title, status: d.status, document: d.document, claim: d.claim, date: d.date,
       author: d.author, summary: d.summary, detail: d.detail, ...(d.update ? { update: d.update } : {}), caveat: d.caveat, next: d.next,
-      links: { source: d.url, discussion: d.discussion, evidence: d.evidence },
+      links: { source: d.url, discussion: d.discussion, evidence: d.evidence, ...(d.tool ? { tool: d.tool.href } : {}) },
     })),
     chronology: chronology.map((c) => ({ date: c.data.date, label: c.data.label, claim: c.data.claim, title: c.data.title, text: c.data.text, refs: c.data.refs, ...(c.data.future ? { future: true } : {}) })),
     recheck_log: log.map((l) => ({ claim: l.data.what, source: l.data.source, checked: l.data.checked, state: l.data.state, note: l.data.note, url: l.data.url })),
