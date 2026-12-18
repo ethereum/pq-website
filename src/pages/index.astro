@@ -379,12 +379,14 @@ const webSiteSchema = {
         if (!o) return;
         const cs = getComputedStyle(words[0]);
         o.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; o.textBaseline = 'alphabetic'; o.fillStyle = '#000';
+        const upper = cs.textTransform === 'uppercase';
         masks = words.map((w, n) => {
           o.clearRect(0, 0, cw, ch);
           // The baseline: the foot of an empty inline box put on the word's line.
           const probe = document.createElement('span'); probe.style.cssText = 'display:inline-block;width:0;height:0';
           w.append(probe); const base = probe.getBoundingClientRect().bottom - sr.top; probe.remove();
-          for (const e of letters[n]) o.fillText(e.textContent ?? '', e.getBoundingClientRect().left - sr.left, base);
+          // Drawn as the page shows them: in capitals where the headline is set in capitals (war mode).
+          for (const e of letters[n]) o.fillText(upper ? (e.textContent ?? '').toUpperCase() : e.textContent ?? '', e.getBoundingClientRect().left - sr.left, base);
           const d = o.getImageData(0, 0, cw, ch).data, m = new Uint8Array(cols * rows);
           for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
             const px = Math.min(cw - 1, Math.round(x * pitch + pitch / 2)), py = Math.min(ch - 1, Math.round(y * pitch + pitch / 2));
