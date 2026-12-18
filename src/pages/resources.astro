@@ -2,7 +2,7 @@
 // Resources on one page: what matters most
 // from /events/, /library/ and /videos/, which stay as they are and are linked from here. Events: the
 // calls still to come. Documents: the official announcements, then the repositories and papers.
-// Videos: the playlists. Community: explainers written outside the team.
+// Videos: the single recordings, then the playlists. Community: explainers written outside the team.
 // Labels and links only, as on the homepage.
 import MissionLayout from '../layouts/MissionLayout.astro';
 import PageHeader from '../components/pqai/PageHeader.astro';
@@ -10,7 +10,7 @@ import HeroCard from '../components/pqai/HeroCard.astro';
 import SectionBar from '../components/SectionBar.astro';
 import EventList from '../components/pqai/EventList.astro';
 import LinkCards from '../components/pqai/LinkCards.astro';
-import { resourceCards, playlistCards } from '../data/resources';
+import { resourceCards, playlistCards, videoCards } from '../data/resources';
 import { ordered, pqai, fmtDate, BUILD_NOW } from '../lib/pqai';
 import { timeState } from '../lib/event-time';
 import { announcements } from '../lib/announcements';
@@ -29,6 +29,7 @@ const dateModified = [modified('resources'), posts[0]?.date ?? ''].sort().at(-1)
 const { resources: briefs } = await pqai();
 // The playlists as cards: those from the resource links, then the Cambridge workshop recordings.
 const playlists = playlistCards();
+const recordings = videoCards();
 // Community: in-depth technical explainers, each with a sentence on what it is and its author.
 // Hidden for now: the two links open for Ethereum Foundation accounts only.
 const SHOW_COMMUNITY = false;
@@ -110,10 +111,14 @@ const sections = [
     </div>
   </section>
 
-  <!-- VIDEOS: the playlists -->
+  <!-- VIDEOS: the single recordings, then the playlists -->
   <section class="sec" id="videos" aria-labelledby="h-videos">
     <div class="wrap">
       <h2 id="h-videos" class="font-serif text-h2 text-balance sp-head fade-in">Videos</h2>
+      <div class="rs-group">
+        <h3 class="pq-label mb-4 fade-in">Recordings</h3>
+        <LinkCards cards={recordings} />
+      </div>
       <div class="rs-group">
         <h3 class="pq-label mb-4 fade-in">Playlists</h3>
         <LinkCards cards={playlists} />

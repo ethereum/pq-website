@@ -129,24 +129,33 @@
     "id": "event-ethinst-livestream",
     "order": 10,
     "when": "16 Dec 2026",
-    "state": "Scheduled",
+    "state": "Held",
     "title": "The institutional path to PQAI readiness",
     "short": "Ethereum Institutional livestream",
-    "text": "Ethereum Institutional hosts a one-hour livestream at 14:00 UTC on preparing for the post-quantum transition.",
+    "text": "Ethereum Institutional hosted a webinar on post-quantum readiness. The recording covers Ethereum's plan and what institutions can do to prepare.",
     "url": "https://x.com/ethereuminsti/status/2131429762971107769",
     "ref": "ethlabs-week-25",
-    "start": "2026-12-16T14:00:00Z"
+    "start": "2026-12-16T14:00:00Z",
+    "outcome": {
+      "label": "Recording (email required)",
+      "url": "https://ethereuminstitutional.org/events/webinars/the-institutional-path-to-pqai-readiness-a-live-webinar-on-december-16"
+    }
   },
   {
     "id": "event-acde251",
     "order": 11,
     "when": "17 Dec 2026",
-    "state": "Scheduled",
+    "state": "Held",
     "title": "ACDE #251",
-    "text": "All Core Devs Execution (ACDE) meets at 14:00 UTC to settle Hegotá scope.",
+    "text": "All Core Devs Execution (ACDE) scheduled EIP-7851 and EIP-8151 for Hegotá, declined EIP-8148 and EIP-8298, and confirmed the Glamsterdam Mainnet date.",
     "url": "https://github.com/ethereum/pm/issues/2336",
-    "ref": "acde250",
-    "start": "2026-12-17T14:00:00Z"
+    "ref": "acde251",
+    "start": "2026-12-17T14:00:00Z",
+    "forkcast": "https://forkcast.org/calls/acde/251/",
+    "outcome": {
+      "label": "Recording and notes",
+      "url": "https://forkcast.org/calls/acde/251/"
+    }
   },
   {
     "id": "event-pqcl11",
@@ -154,9 +163,9 @@
     "when": "18 Dec 2026",
     "state": "Scheduled",
     "title": "Post-quantum consensus breakout #11",
-    "text": "The next consensus working session starts at 14:00 UTC. The public agenda gives no topics beyond the working session.",
+    "text": "The consensus working session starts at 14:00 UTC. The 17 December execution call asked consensus client teams to discuss the Glamsterdam slashing rules here.",
     "url": "https://github.com/ethereum/pm/issues/2351",
-    "ref": "pqcl10",
+    "ref": "eip8560",
     "start": "2026-12-18T14:00:00Z"
   },
   {
@@ -169,5 +178,31 @@
     "url": "https://github.com/ethereum/pm/issues/2346",
     "ref": "pqcl10",
     "start": "2026-12-22T14:00:00Z"
+  },
+  {
+    "id": "event-celo-pqai",
+    "order": 14,
+    "when": "14 Dec 2026",
+    "state": "Held",
+    "title": "Celo's post-quantum AMA",
+    "text": "Celo Core Co. outlined its plan for post-quantum and post-AI security, with a target of the end of the first half of 2027 for Celo.",
+    "url": "https://x.com/Celo/status/2132607830213714405",
+    "ref": "celo-pqai",
+    "start": "2026-12-14",
+    "outcome": {
+      "label": "Celo's post",
+      "url": "https://x.com/Celo/status/2132607830213714405"
+    }
+  },
+  {
+    "id": "event-acde252",
+    "order": 15,
+    "when": "29 Dec 2026",
+    "state": "Scheduled",
+    "title": "ACDE #252",
+    "text": "All Core Devs Execution (ACDE) moved this call to Tuesday 29 December at 14:00 UTC. ACDE #251 set this call as the target for a Hegotá specification freeze, which it said cannot be guaranteed.",
+    "url": "https://forkcast.org/calls/acde/251/",
+    "ref": "acde251",
+    "start": "2026-12-29T14:00:00Z"
   }
 ]
