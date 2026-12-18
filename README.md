@@ -31,7 +31,7 @@ Contributions are welcome, whether you fix a typo, correct an outdated date, sug
 | [Updates](https://pq.ethereum.org/updates/) | Official announcements from the EF blog and a dated record of progress |
 | [Transition](https://pq.ethereum.org/transition/) | What changes at each protocol layer, what it costs, how the lanes fit together |
 | [What to do](https://pq.ethereum.org/for-you/) | Guidance by role: holders, wallets, apps, rollups, client teams and more |
-| [Resources](https://pq.ethereum.org/resources/) | [Events](https://pq.ethereum.org/events/), [Library](https://pq.ethereum.org/library/) (briefs, repositories, papers) and [Videos](https://pq.ethereum.org/videos/) |
+| [Resources](https://pq.ethereum.org/resources/) | [Calendar](https://pq.ethereum.org/calendar/) (calls, events and milestones by week), [Events](https://pq.ethereum.org/events/), [Library](https://pq.ethereum.org/library/) (briefs, repositories, papers) and [Videos](https://pq.ethereum.org/videos/) |
 | [FAQ](https://pq.ethereum.org/faq/) and [Glossary](https://pq.ethereum.org/glossary/) | Plain answers and definitions |
 
 Every brief also has its own page at `/briefs/<id>/`. Machine-readable versions are at [`/llms.txt`](https://pq.ethereum.org/llms.txt), [`/api/updates.json`](https://pq.ethereum.org/api/updates.json) and [`/events.ics`](https://pq.ethereum.org/events.ics).
