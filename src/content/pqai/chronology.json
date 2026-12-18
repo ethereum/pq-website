@@ -843,5 +843,78 @@
       "eip8483",
       "hegota-devnet-1"
     ]
+  },
+  {
+    "id": "rec-57",
+    "category": "research",
+    "order": 54,
+    "date": "2026-12-17",
+    "label": "17 Dec 2026",
+    "claim": "prototype",
+    "title": "Two releases support the next Hegotá devnet",
+    "text": "leanVM bindings v0.25.0 aligns its leanXMSS format with the standalone verifier. Consensus-specs v1.7.0 includes the updated key registration layout. The next joint devnet draft pins both releases. Its execution test release is pending.",
+    "refs": [
+      "leanvm",
+      "hegota-devnet-1",
+      "eip8483"
+    ]
+  },
+  {
+    "id": "rec-58",
+    "category": "research",
+    "order": 55,
+    "date": "2026-12-18",
+    "label": "18 Dec 2026",
+    "claim": "session",
+    "title": "Consensus breakout agrees to pause attester slashings",
+    "text": "The post-quantum consensus breakout agrees to pause attester slashings from Glamsterdam until Izar and keep proposer slashings in effect. The revised Ethereum Improvement Proposal (EIP) 8560 reflects the agreement, which awaits formal confirmation. The breakout keeps the draft key registration fee at 0.0005 ETH.",
+    "refs": [
+      "pqcl11",
+      "eip8560",
+      "eip8483"
+    ]
+  },
+  {
+    "id": "rec-59",
+    "category": "research",
+    "order": 56,
+    "date": "2026-12-18",
+    "label": "18 Dec 2026",
+    "claim": "proposal",
+    "title": "Key registration draft adds the standalone verifier",
+    "text": "The revised Ethereum Improvement Proposal (EIP) 8483 updates the registration contract code and addresses. The draft also adds a fixed block-level access list allowance for system operations. The running joint Hegotá devnet uses the earlier contract.",
+    "refs": [
+      "eip8483",
+      "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-60",
+    "category": "research",
+    "order": 57,
+    "date": "2026-12-18",
+    "label": "18 Dec 2026",
+    "claim": "proposal",
+    "title": "The Frames draft lowers the base transaction cost",
+    "text": "Ethereum Improvement Proposal (EIP) 8141 lowers the base cost from 12,000 to 9,000 gas. It clarifies that frame data costs still count toward the transaction cost. The verification gas cap covers execution gas.",
+    "refs": [
+      "eip8141",
+      "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-61",
+    "category": "research",
+    "order": 58,
+    "date": "2026-12-18",
+    "label": "18 Dec 2026",
+    "claim": "proposal",
+    "title": "The VOUCH instruction is published as a draft",
+    "text": "Ethereum Improvement Proposal (EIP) 8565 proposes a dedicated instruction for a migrated account to vouch for a signature check in the same transaction. The draft of the next Hegotá devnet includes it for testing.",
+    "refs": [
+      "eip8565",
+      "eip8151",
+      "hegota-devnet-1"
+    ]
   }
 ]

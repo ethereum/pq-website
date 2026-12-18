@@ -176,3 +176,9 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Current:** “Frames is scheduled for Hegotá. The migration proposals are still being tested.”
 - **Suggested:** “Frames and the two migration proposals (EIP-7851 and EIP-8151) are scheduled for Hegotá. Testing continues on devnets.”
 - **Reason:** All Core Devs Execution #251 scheduled EIP-7851 and EIP-8151 for Hegotá on 17 December. [ACDE #251 transcript, 00:42:15 and 00:42:39](https://github.com/ethereum/pm/blob/b00119d7cbd3e42cac19e80454572b7cd60456bb/.github/ACDbot/artifacts/acde/2026-12-17_251/transcript_corrected.vtt)
+
+### Frame transactions / Base gas in the worked example (18 Dec 2026)
+
+- **Current:** “On top of the frames, the transaction pays a fixed cost computed from its contents alone: 12,000 gas, plus 475 per frame, plus the bytes it carries, plus 2,800 per ECDSA signature, plus 6,000 per frame that sends ETH to another account.”
+- **Suggested:** “The draft sets a base cost of 9,000 gas for a Frame transaction. The transaction also pays for each frame, the data it carries, signature checks and frames that send ETH to another account.” Recalculate Figure 6 and its worked example from the same draft revision.
+- **Reason:** The draft lowers the intrinsic base cost from 12,000 to 9,000 gas. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/cd68a8f704038dd75361225044e852582f1d4ed1)

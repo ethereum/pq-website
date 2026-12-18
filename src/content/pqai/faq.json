@@ -125,13 +125,14 @@
     "group": "transition",
     "order": 4,
     "question": "What has actually been decided for Hegotá?",
-    "answer": "Frame transactions are scheduled for Hegotá, along with two Ethereum Improvement Proposals (EIPs) that help retire old account keys. All Core Devs Execution (ACDE) #251 scheduled the two account migration proposals, EIP-7851 and EIP-8151, on 17 December 2026. The consensus call declined fork-choice enforced inclusion lists (FOCIL) on 10 December.\n\nThat consensus call also scheduled validator key registration (EIP-8483). Once Hegotá activates, validators and builders can register post-quantum keys ahead of a later consensus upgrade. Registration alone does not switch consensus to post-quantum signatures or change how wallets work. The choice of post-quantum consensus design is still open.\n\nThe 11 December Hegotá meta-EIP predates the execution decisions. ACDE #251 set 29 December as the target for a Hegotá specification freeze, which the call said cannot be guaranteed. Hegotá has no Mainnet activation date.",
+    "answer": "Frame transactions are scheduled for Hegotá, along with two Ethereum Improvement Proposals (EIPs) that help retire old account keys. All Core Devs Execution (ACDE) #251 scheduled the two account migration proposals, EIP-7851 and EIP-8151, on 17 December 2026. The separate VOUCH proposal (EIP-8565) is in the next devnet draft and still awaits a decision for Hegotá. The consensus call declined fork-choice enforced inclusion lists (FOCIL) on 10 December.\n\nThat consensus call also scheduled validator key registration (EIP-8483). Once Hegotá activates, validators and builders can register post-quantum keys ahead of a later consensus upgrade. Registration alone does not switch consensus to post-quantum signatures or change how wallets work. The choice of post-quantum consensus design is still open.\n\nThe 11 December Hegotá meta-EIP predates the execution decisions. ACDE #251 set 29 December as the target for a Hegotá specification freeze, which the call said cannot be guaranteed. Hegotá has no Mainnet activation date.",
     "refs": [
       "acde251",
       "metafork",
       "eip8141",
       "eip7851",
       "eip8151",
+      "eip8565",
       "eip8483",
       "eip7805"
     ]
