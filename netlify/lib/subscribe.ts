@@ -91,7 +91,10 @@ export async function verifyPow(pow: string, key: string, now: number): Promise<
 // ---- listmonk -------------------------------------------------------------------------------------
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
-export type Listmonk = { url: string; listId: number; listUuid: string; user?: string; token?: string };
+/** `confirmTemplateId`: listmonk's id of our confirmation email (scripts/newsletter/confirm-template.html,
+ *  a transactional template). With it, sign-up sends that email itself; without it, listmonk sends
+ *  its own (the same for every list on the instance). */
+export type Listmonk = { url: string; listId: number; listUuid: string; user?: string; token?: string; confirmTemplateId?: number };
 
 function interpret(status: number): Outcome {
   if (status >= 200 && status < 300) return { ok: true, status: 200, message: '' };
@@ -100,10 +103,12 @@ function interpret(status: number): Outcome {
   return { ok: false, status: 502, message: MESSAGES.down };
 }
 
-/** Puts the address on the list, unconfirmed: the list is double opt-in, so listmonk emails a
- *  confirmation link and sends nothing else until it is followed. A new subscriber gets the language
- *  of the page they signed up on as the attribute `lang`, for issues in other languages later; an
- *  existing one's attributes are left alone (other EF lists share them). Never throws. */
+/** Puts the address on the list, unconfirmed, and has a confirmation link emailed: the list is double
+ *  opt-in, so nothing else is sent until the link is followed. The email is ours when
+ *  `confirmTemplateId` is set (its link goes to /email/confirm/ on this site), listmonk's otherwise.
+ *  A new subscriber gets the language of the page they signed up on as the attribute `lang`, for
+ *  issues in other languages later; an existing one's attributes are left alone (other EF lists
+ *  share them). Never throws. */
 export async function subscribe(email: string, lm: Listmonk, fetchFn: Fetch, lang = 'en'): Promise<Outcome> {
   const json = { 'content-type': 'application/json' };
   const call = (path: string, init: RequestInit = {}) => fetchFn(`${lm.url}${path}`, { ...init, signal: AbortSignal.timeout(10_000) });
@@ -114,13 +119,37 @@ export async function subscribe(email: string, lm: Listmonk, fetchFn: Fetch, lan
     }
     const auth = { ...json, authorization: `token ${lm.user}:${lm.token}` };
     const name = email.split('@')[0];
-    // A new subscriber: listmonk sends the confirmation email itself.
+    const ours = Number.isInteger(lm.confirmTemplateId) && lm.confirmTemplateId! > 0;
+    // Adding to the list, unconfirmed, through this call sends no email by itself.
+    const add = async (id: number) => {
+      const added = await call('/api/subscribers/lists', {
+        method: 'PUT',
+        headers: auth,
+        body: JSON.stringify({ ids: [id], action: 'add', target_list_ids: [lm.listId], status: 'unconfirmed' }),
+      });
+      return added.ok ? null : interpret(added.status);
+    };
+    // Our confirmation email (a transactional message, to this one subscriber), or listmonk's.
+    const sendConfirmation = async (id: number) => {
+      const sent = ours
+        ? await call('/api/tx', { method: 'POST', headers: auth, body: JSON.stringify({ subscriber_id: id, template_id: lm.confirmTemplateId }) })
+        : await call(`/api/subscribers/${id}/optin`, { method: 'POST', headers: auth, body: '{}' });
+      return interpret(sent.status);
+    };
+
+    // A new subscriber. With listmonk's email, created on the list: listmonk sends it. With ours,
+    // created on no list (so listmonk sends nothing), then added and sent ours.
     const created = await call('/api/subscribers', {
       method: 'POST',
       headers: auth,
-      body: JSON.stringify({ email, name, status: 'enabled', lists: [lm.listId], attribs: { lang }, preconfirm_subscriptions: false }),
+      body: JSON.stringify({ email, name, status: 'enabled', lists: ours ? [] : [lm.listId], attribs: { lang }, preconfirm_subscriptions: false }),
     });
-    if (created.status !== 409) return interpret(created.status);
+    if (created.status !== 409) {
+      if (!ours || !created.ok) return interpret(created.status);
+      const id = ((await created.json()) as { data?: { id?: number } }).data?.id;
+      if (!id) return interpret(500);
+      return (await add(id)) ?? (await sendConfirmation(id));
+    }
 
     // Already a subscriber (of this or another EF list): find them. The address has passed EMAIL
     // above, so it holds no quote; doubling quotes is a second guard.
@@ -134,17 +163,9 @@ export async function subscribe(email: string, lm: Listmonk, fetchFn: Fetch, lan
     // sees the usual reply.
     if (sub.status === 'blocklisted') return { ok: true, status: 200, message: '' };
     if (sub.lists?.some((l) => l.id === lm.listId && l.subscription_status === 'confirmed')) return { ok: true, status: 200, message: '' };
-    // Otherwise add them unconfirmed (or back, after an unsubscribe) and send the confirmation email,
-    // which adding to a list through the API doesn't do by itself. Signing up again while unconfirmed
-    // sends it again.
-    const added = await call('/api/subscribers/lists', {
-      method: 'PUT',
-      headers: auth,
-      body: JSON.stringify({ ids: [sub.id], action: 'add', target_list_ids: [lm.listId], status: 'unconfirmed' }),
-    });
-    if (!added.ok) return interpret(added.status);
-    const optin = await call(`/api/subscribers/${sub.id}/optin`, { method: 'POST', headers: auth, body: '{}' });
-    return interpret(optin.status);
+    // Otherwise add them unconfirmed (or back, after an unsubscribe) and send the confirmation email.
+    // Signing up again while unconfirmed sends it again.
+    return (await add(sub.id)) ?? (await sendConfirmation(sub.id));
   } catch {
     return interpret(0);
   }

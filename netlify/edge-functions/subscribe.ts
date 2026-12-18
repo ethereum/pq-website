@@ -9,6 +9,11 @@
 //   LISTMONK_SUBSCRIBE_USER   listmonk API user that adds subscribers to the list. With it set, the
 //   LISTMONK_SUBSCRIBE_TOKEN  list can be private, so this function is the only way to sign up.
 //                             Without it, the public API is used and the list must stay public.
+// Netlify environment (variable):
+//   NEWSLETTER_CONFIRM_TEMPLATE_ID  listmonk's id of our confirmation email (made from
+//                             scripts/newsletter/confirm-template.html by the "Update email"
+//                             workflow). With it set, the API user sends that email (it needs
+//                             tx:send); without it, listmonk sends its own.
 import { readSignup, precheck, verifyPow, createChallenge, subscribe, MESSAGES, type Outcome } from '../lib/subscribe.ts';
 import { NEWSLETTER_ENABLED, NEWSLETTER_LIST_UUID, NEWSLETTER_LIST_ID, LISTMONK_URL } from '../../src/config/newsletter.ts';
 import { LOCALES } from '../../i18n/config.mjs';
@@ -54,6 +59,7 @@ export default async (request: Request) => {
         listUuid: NEWSLETTER_LIST_UUID,
         user: Netlify.env.get('LISTMONK_SUBSCRIBE_USER'),
         token: Netlify.env.get('LISTMONK_SUBSCRIBE_TOKEN'),
+        confirmTemplateId: Number(Netlify.env.get('NEWSLETTER_CONFIRM_TEMPLATE_ID')) || undefined,
       },
       fetch,
       signup.lang,
