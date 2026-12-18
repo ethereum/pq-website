@@ -90,6 +90,13 @@
   [headers.values]
     Cache-Control = "no-cache"
 
+# The update emails' fonts and banner (scripts/newsletter/campaign-template.html) load from here in
+# mail clients and on listmonk's "view in a browser" page, another origin: fonts need CORS for that.
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
 [[headers]]
   for = "/_astro/*"
   [headers.values]

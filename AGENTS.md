@@ -27,6 +27,11 @@ conventions you can't see from the code.
 - The homepage timeline's devnets step (`RECENT` in `src/components/pqai/HomeProgress.astro`) is
   protected too: it reads "Post-quantum devnets live" and stays that length. Never lengthen or reword
   it in a content sync.
+- The plan diagram on `/plan/` is exempt from the primary-source rule and protected: its columns,
+  dates, tracks, marker, boxes and their text (the `PATH_*` data in `src/data/pq-path.ts`) are set by
+  the team and are in flux, from the team's annotations and feedback and not from published sources.
+  Never add to, remove from or reword it in a content sync or a review pass; it changes only when the
+  team asks. The devnet table in the same file (`DEVNETS`) is not exempt.
 - Leave `LAST_UPDATED` in `src/config/site.ts` alone unless asked: it marks material content edits.
 - Pages are translated after the build into `/zh/` and `/es/` (`docs/i18n.md`). Copy a script shows
   lives in `src/lib/ui-text.ts` (read with the page global `pqUi()`) or in a `data-t-*` attribute, never in a string
@@ -51,6 +56,7 @@ conventions you can't see from the code.
 npm run check                           # astro check
 npm run build && npm run lint:copy      # build, then the copy lint
 npm run test:faq                        # the built FAQ, as a crawler gets it
+npm run test:llms                       # every llms-full.txt section links an id its page renders
 npm run test:edge                       # tests for netlify/lib
 ```
 

@@ -2,11 +2,17 @@
 // (Settings > Users in listmonk). Only what release.ts needs; setup.ts makes its other calls through
 // request().
 
+/** The tag on every issue's campaign: how the release finds earlier issues. */
+export const TAG = 'pqai-updates';
+
 export type Campaign = {
   id: number;
   status: 'draft' | 'scheduled' | 'running' | 'paused' | 'finished' | 'cancelled';
   created_at: string;
   name: string;
+  subject?: string;
+  tags?: string[];
+  lists?: { id: number; name: string }[];
   body?: string;
 };
 
@@ -49,6 +55,14 @@ export class Listmonk {
     }
   }
 
+  campaign(id: number) {
+    return this.request<Campaign>('GET', `/api/campaigns/${id}`);
+  }
+
+  deleteCampaign(id: number) {
+    return this.request<unknown>('DELETE', `/api/campaigns/${id}`);
+  }
+
   template(id: number) {
     return this.request<{ id: number; name: string; body: string }>('GET', `/api/templates/${id}`);
   }
@@ -70,7 +84,7 @@ export class Listmonk {
     return this.request<boolean>('POST', `/api/campaigns/${id}/test`, { ...c, subscribers: emails });
   }
 
-  status(id: number, status: 'scheduled' | 'running') {
+  status(id: number, status: 'scheduled' | 'running' | 'draft') {
     return this.request<unknown>('PUT', `/api/campaigns/${id}/status`, { status });
   }
 }

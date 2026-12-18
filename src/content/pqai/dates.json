@@ -141,15 +141,28 @@
     "id": "date-16",
     "order": 14,
     "when": "17 Dec 2026",
+    "state": "Done",
+    "claim": "decision",
+    "text": "All Core Devs Execution (ACDE) #251 schedules EIP-7851 and EIP-8151 for Hegotá and declines EIP-8148 and EIP-8298.",
+    "ref": "acde251",
+    "start": "2026-12-17T14:00:00Z",
+    "outcome": {
+      "label": "Recording and notes",
+      "url": "https://forkcast.org/calls/acde/251/"
+    }
+  },
+  {
+    "id": "date-24",
+    "order": 15,
+    "when": "21–23 Dec 2026",
     "state": "Scheduled",
-    "claim": "checkpoint",
-    "text": "All Core Devs Execution (ACDE) #251, 14:00 UTC. The call is due to settle Hegotá scope.",
-    "ref": "acde250",
-    "start": "2026-12-17T14:00:00Z"
+    "claim": "target",
+    "text": "The second joint Hegotá devnet targets this launch window, subject to updated specifications and client releases.",
+    "ref": "hegota-devnet-1"
   },
   {
     "id": "date-19",
-    "order": 15,
+    "order": 16,
     "when": "22 Dec 2026",
     "state": "Scheduled",
     "claim": "session",
@@ -158,8 +171,28 @@
     "start": "2026-12-22T14:00:00Z"
   },
   {
+    "id": "date-25",
+    "order": 17,
+    "when": "29 Dec 2026",
+    "state": "Scheduled",
+    "claim": "checkpoint",
+    "text": "All Core Devs Execution #252 at 14:00 UTC. ACDE #251 set this call as the target for a Hegotá specification freeze, which it said cannot be guaranteed.",
+    "ref": "acde251",
+    "start": "2026-12-29T14:00:00Z"
+  },
+  {
+    "id": "date-26",
+    "order": 18,
+    "when": "26 Jan 2027",
+    "state": "Scheduled",
+    "claim": "decision",
+    "text": "Glamsterdam is scheduled for Mainnet at 14:40:23 UTC in the consensus configuration.",
+    "ref": "acde251",
+    "start": "2027-01-26T14:40:23Z"
+  },
+  {
     "id": "date-12",
-    "order": 16,
+    "order": 19,
     "when": "H1 2027",
     "state": "Target",
     "claim": "target",
