@@ -49,9 +49,14 @@
       "List every place your contracts verify a signature: ecrecover, permits and custom verifiers.",
       "Don't assume an account is controlled by a single ECDSA key.",
       "Follow Frame transactions (EIP-8141), which let accounts adopt new signature schemes.",
-      "Don't hard-code the gas cost of ecRecover. Contracts that did are why EIP-8151 lowers its price.",
-      "Test token permits (EIP-2612) and transfer authorizations (EIP-3009) against a migrated account. A participant on the 15 December community call reported that both, signed with the old key, reverted on the first Hegotá devnet under the EIP-8151 rules.",
-      "Check whether your contracts take the signer from ecRecover when the signed message does not include the account.",
+      {
+        "lead": "Recheck every ecRecover call against EIP-8151.",
+        "points": [
+          "Don't forward a fixed amount of gas. EIP-8151 lowers the base charge from 3,000 to 2,800 gas, but a successful recovery adds a code check. The total is 3,000 gas when the signer's address is already warm and 5,900 when it is cold, so a call that forwards a fixed 3,000 can run out of gas.",
+          "Test token permits (EIP-2612) and transfer authorizations (EIP-3009) against a migrated account. A participant on the 15 December community call reported that both, signed with the old key, reverted in a test on the first Hegotá devnet under the EIP-8151 rules."
+        ]
+      },
+      "Check whether your contracts take the signer from ecRecover when the signed message does not include the account. A participant on the 15 December community call said some protocols are built this way, which leaves wallets to verify nested or rehashed signatures correctly.",
       "Look up your contracts in the pq-chain-analysis findings on EIP-8151. The analysis works from decompiled bytecode and is best effort, so a clean result is no guarantee."
     ],
     "learn": [
@@ -91,7 +96,7 @@
         "lead": "Take part in the wallet standardization work before you ship a post-quantum account.",
         "points": [
           "The 15 December community call asked wallet teams to wait until the shared standard is final.",
-          "leanSPHINCS and the rules for where keys are stored are not settled.",
+          "The rules for where keys are stored are not settled. A participant on the call expected the leanSPHINCS specification to be frozen that week, with audits continuing after.",
           "A wallet that ships early risks being incompatible with the rest.",
           "Launching before the fork, once the standard is agreed, is still open."
         ]
