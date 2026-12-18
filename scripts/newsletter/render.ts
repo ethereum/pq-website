@@ -17,7 +17,7 @@
 // campaign parameters (mtm_*), so visits from an email are counted, cookieless, with the site's
 // other visits; nothing identifies the reader, and there is no tracking pixel and no redirect.
 //
-// The copy is in plain words ("Post-quantum Ethereum update"), not the mission's name: readers
+// The copy is in plain words ("Post-quantum and AI-era Ethereum update"), not the mission's name: readers
 // search for the former, and the subject line is the first thing they see.
 
 export type Entry = {
@@ -94,7 +94,7 @@ export function fmtDate(iso: string, year = true) {
 }
 
 /** The issue's name: in the subject, and over the body. */
-const NAME = 'Post-quantum Ethereum update';
+const NAME = 'Post-quantum and AI-era Ethereum update';
 
 /** A link to this site, with the issue's Matomo campaign parameters. Other sites' links are left alone. */
 export function tagged(url: string, site: string, issue: string, content: string) {
@@ -111,7 +111,7 @@ export function tagged(url: string, site: string, issue: string, content: string
  *  series' number ("PQAI #2: "), which means nothing in an inbox. */
 const lead = (entries: Entry[]) => (entries.find((e) => e.category === 'announcements') ?? entries[0]).title.replace(/^PQAI\s*#\d+:\s*/, '');
 
-/** "Post-quantum Ethereum update, 10 Dec" */
+/** "Post-quantum and AI-era Ethereum update, 10 Dec" */
 export const subject = (issue: Issue) => `${NAME}, ${fmtDate(issue.date, false)}`;
 
 const count = (n: number) => (n === 1 ? '1 update' : `${n} updates`);
@@ -126,7 +126,7 @@ export function render(issue: Issue): Rendered {
   if (!entries.length) throw new Error('render: an issue needs at least one entry');
   const site = updatesUrl;
   const oldest = entries[entries.length - 1].date;
-  const intro = `${count(entries.length)} on post-quantum Ethereum since ${fmtDate(oldest)}.`;
+  const intro = `${count(entries.length)} on post-quantum and AI-era Ethereum since ${fmtDate(oldest)}.`;
   const n = entries.length;
   const preheader = `${lead(entries)}${n > 1 ? ` + ${n - 1} more` : ''}. Next milestone: ${p.next.label}, ${p.next.when}.`;
   const allUrl = tagged(updatesUrl, site, date, 'all-updates');
