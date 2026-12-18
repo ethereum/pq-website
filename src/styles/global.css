@@ -247,8 +247,8 @@
 :root[data-theme='light'] .tag-live { background: var(--live); color: var(--bg); }
 
 /* ---- War mode ------------------------------------------------------------------------------------
-   An Easter egg (src/lib/war.ts): html[data-war], over either theme. Nothing moves: the same pages
-   in other colors and another face, with blood on them.
+   An Easter egg (src/lib/war.ts): html[data-war], over either theme. The same pages in other
+   colors and another face, with blood on them.
 
    The accent is red. The purple scale is given red values stop for stop (OKLCH, hue 27, blood
    red), so every role built on it follows: the accent, the boxes, the gradients, the progress bars.
@@ -282,6 +282,16 @@
 .war-splat canvas { display: block; }
 @keyframes war-hit { from { clip-path: circle(3%); opacity: 0.6; } to { clip-path: circle(75%); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .war-splat { animation: none; } }
+/* Parallax: a stain drifts behind the text as it crosses the screen, slower than the page (by
+   --war-drift each way, set for each stain), so the words it lies behind come clear of it. Tied to
+   the scroll by the browser, off the main thread; where that is not supported, or reduced motion is
+   asked for, the stain lies still. */
+@keyframes war-drift { from { translate: 0 calc(var(--war-drift, 0px) * -1); } to { translate: 0 var(--war-drift, 0px); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .war-splat canvas { animation: war-drift linear both; animation-timeline: view(); }
+  }
+}
 @media print { .war-layer { display: none; } }
 
 /* While the theme changes, nothing fades: every element takes its new colors in the same frame. */

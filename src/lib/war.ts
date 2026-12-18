@@ -10,7 +10,8 @@
 //
 // The blood lies on the page itself, behind everything on it: one layer under the content, so text,
 // cards and figures stay clean on top of it. Each stain is tied to the line of text it fell behind
-// and follows it when the page is laid out again.
+// and follows it when the page is laid out again. As it crosses the screen it drifts behind the text,
+// slower than the page (CSS, in global.css), so no line stays covered.
 
 import { paintScar, paintStain, streakMask, type Mask, type Raster } from './war-splat';
 
@@ -23,6 +24,8 @@ const MOST = 12, MOST_SCARS = 3;
 const GAP = [520, 1050] as const;
 /** How many shapes there are (public/war/stain-1.webp and on). */
 const STAMPS = 6;
+/** How far a stain drifts each way from where it fell as it crosses the screen (vh): each its own, for depth. */
+const DRIFT = [7, 16] as const;
 
 export const warOn = () => root.dataset.war === 'on';
 
@@ -158,6 +161,7 @@ async function land(first = false) {
   const el = document.createElement('div');
   el.className = 'war-splat';
   if (still.matches) el.style.animation = 'none';
+  el.style.setProperty('--war-drift', `${between(DRIFT[0], DRIFT[1]).toFixed(1)}vh`);
   show(el, r.image, r.spec.scale);
   const p: Placed = { ...r.spec, el, anchor: t.el, fx: t.fx, fy: t.fy, dark: r.dark };
   place(p);
