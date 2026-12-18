@@ -19,10 +19,11 @@ const { activeNav = '' } = Astro.props;
 const here = NAV_ALIAS[activeNav] ?? activeNav;
 const inResources = RESOURCES_IDS.includes(activeNav);
 const forYou = activeNav === FOR_YOU.id;
+import PqaiLogo from '../assets/svg/PqaiLogo.astro';
 ---
 
 <nav class="site-head surface-swap wrap-pad sticky top-0 z-[100] bg-bg border-b border-line h-[var(--head-h)] max-lg:py-1 flex items-center gap-6" aria-label="Main">
- <a href="/" class="font-serif text-h3 no-underline text-text whitespace-nowrap" aria-current={activeNav === 'home' ? 'page' : undefined}>PQAI<span style="color: var(--logo-accent)">27</span></a>
+ <a href="/" class="head-logo text-text" aria-label="PQAI27" aria-current={activeNav === 'home' ? 'page' : undefined}><PqaiLogo /></a>
 
   <!-- Desktop: the links -->
   <ul class="nav-menus relative hidden lg:flex list-none items-stretch self-stretch -mb-px ml-auto" role="list">
@@ -102,6 +103,10 @@ const forYou = activeNav === FOR_YOU.id;
 <div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
 
 <style is:global>
+  /* The logo, its letters as tall as the wordmark it replaced: Figtree's capitals are 0.7 of the
+     type size (--fs-h3), and the letters fill 48.09 of the drawing's 52 units, so 0.757 of it. */
+  .head-logo { display: block; flex: none; }
+  .head-logo svg { display: block; height: calc(var(--fs-h3) * 0.757); width: auto; }
   /* At the top of a page the header is clear, with no rule under it. Once the page is scrolled
      (html.is-scrolled, set by the script) it is filled, with its rule. It is also filled while the
      mobile menu is open, and it keeps its inverted surface over an inverted band. */

@@ -84,6 +84,9 @@
   color-scheme: dark;
   --feature: color-mix(in srgb, var(--purple-950) 50%, black);
   --feature-strong: color-mix(in srgb, var(--purple-950) 60%, black);
+  /* The plan diagram's purple fills (the north star, the callout and, at half strength, the bands
+     behind them): the accent purple laid thinly over the page, greyer than --feature. */
+  --feature-wash: color-mix(in srgb, var(--purple-400) 10%, var(--bg));
   --feature-text: var(--purple-50);
   --feature-text-secondary: var(--purple-200);
   --feature-line: color-mix(in srgb, var(--purple-200) 30%, transparent);
@@ -154,6 +157,7 @@
 
   --feature: var(--purple-100);
   --feature-strong: var(--purple-100);
+  --feature-wash: var(--feature);
   --feature-text: var(--purple-950);
   --feature-text-secondary: var(--purple-800);
   --feature-line: color-mix(in srgb, var(--purple-800) 25%, transparent);

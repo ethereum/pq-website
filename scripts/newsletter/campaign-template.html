@@ -7,7 +7,8 @@
   where listmonk's "content" template tag is. (No template tags in this comment: listmonk would run them.)
 
   No tracking pixel and no redirected (tracked) links: release.ts refuses to send with a template
-  that has either.
+  that has either. The banner (public/email/banner.jpg) and the fonts load from pq.ethereum.org, at
+  the same address for every reader, so they identify no one.
 -->
 <head>
   <meta charset="utf-8" />
@@ -16,33 +17,36 @@
   <meta name="supported-color-schemes" content="light" />
   <title>{{ .Campaign.Subject }}</title>
   <style>
-    body { margin: 0; padding: 0; background: #f4f2ee; }
+    @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 300 900; src: url('https://pq.ethereum.org/fonts/figtree-var.woff2') format('woff2'); }
+    @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 800; src: url('https://pq.ethereum.org/fonts/jetbrains-mono-var.woff2') format('woff2'); }
+    body { margin: 0; padding: 0; background: #f3e3f7; }
     a { color: #8F31A6; }
-    @media (max-width: 620px) { .pq-card { padding: 24px 20px !important; } }
+    @media (max-width: 620px) { .pq-card { padding: 28px 20px !important; } .pq-foot { padding: 20px !important; } }
   </style>
 </head>
-<body style="margin:0;padding:0;background:#f4f2ee;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;background:#f4f2ee;">
+<body style="margin:0;padding:0;background:#f3e3f7;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;background:#f3e3f7;">
     <tr>
       <td align="center" style="padding:32px 12px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;max-width:600px;">
           <tr>
-            <td style="padding:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:24px;color:#171717;">
-              <a href="https://pq.ethereum.org/" style="color:#171717;text-decoration:none;">Post-Quantum Ethereum</a>
+            <td style="padding:0;background:#151515;font-size:0;line-height:0;">
+              <a href="https://pq.ethereum.org/" style="display:block;text-decoration:none;"><img src="https://pq.ethereum.org/email/banner.jpg" width="600" alt="PQAI27: post-quantum Ethereum" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:#ffffff;font-family:Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;line-height:28px;" /></a>
             </td>
           </tr>
           <tr>
-            <td class="pq-card" style="padding:36px 40px;background:#ffffff;border:1px solid #e4e0da;">
+            <td class="pq-card" style="padding:36px 40px;background:#ffffff;">
               {{ template "content" . }}
             </td>
           </tr>
           <tr>
-            <td style="padding:20px 4px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#5f5a55;">
-              You are getting this because you signed up for updates at pq.ethereum.org. Sent every week
+            <td class="pq-foot" style="padding:20px 40px;font-family:Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#5f5a55;">
+              You are getting this because you signed up for updates at
+              <a href="https://pq.ethereum.org/" style="color:#8F31A6;">pq.ethereum.org</a>. Sent every week
               with &#10084;&#65039; from the Ethereum Foundation.<br />
-              <a href="{{ UnsubscribeURL }}" style="color:#5f5a55;">Unsubscribe</a>
+              <a href="{{ UnsubscribeURL }}" style="color:#8F31A6;">Unsubscribe</a>
               &nbsp;&middot;&nbsp;
-              <a href="{{ MessageURL }}" style="color:#5f5a55;">View in a browser</a>
+              <a href="{{ MessageURL }}" style="color:#8F31A6;">View in a browser</a>
             </td>
           </tr>
         </table>

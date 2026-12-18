@@ -100,8 +100,9 @@ api.forEach((q, n) => {
   if (q.url !== `${SITE}/faq/#${i.id}`) fail(`/api/faq.json ${n + 1}: url ${q.url} is not the question's anchor`);
 });
 
-// /faq.md: each question is a ### heading, its answer the text up to its sources or its link.
-const md = [...read('faq.md').matchAll(/^### (.+)\n\n([\s\S]*?)\n\n(?:Sources:\n[\s\S]*?\n\n)?Link: (\S+)$/gm)];
+// /faq.md: each question is a ### heading, then its link, then its answer: the text up to its
+// sources or the next heading.
+const md = read('faq.md').split(/^### /m).slice(1).map((s) => s.match(/^(.+)\n\n- Link: (\S+)\n\n([\s\S]*?)(?:\n\nSources:\n[\s\S]*?)?(?:\n\n## [\s\S]*)?\n*$/)).filter(Boolean).map(([, q, url, a]) => [, q, a, url]);
 if (md.length !== items.length) fail(`/faq.md has ${md.length} questions, the page ${items.length}`);
 md.forEach(([, q, a, url], n) => {
   const i = items[n];

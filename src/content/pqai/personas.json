@@ -36,7 +36,7 @@
     "urgency": "prepare",
     "name": "App & smart contract developers",
     "who": "You write contracts or build apps that check signatures.",
-    "changes": "When an account moves to post-quantum keys, contracts that still accept its old Elliptic Curve Digital Signature Algorithm (ECDSA) signature, such as token permits through ecrecover, keep a legacy path open. EIP-8151, considered for Hegotá, restricts ecRecover for accounts with regular code. Custom ECDSA verifiers need separate attention. Larger signatures could also raise gas costs.",
+    "changes": "When an account moves to post-quantum keys, contracts that still accept its old Elliptic Curve Digital Signature Algorithm (ECDSA) signature, such as token permits through ecrecover, keep a legacy path open. EIP-8151, scheduled for Hegotá, restricts ecRecover for accounts with regular code. Custom ECDSA verifiers need separate attention. Larger signatures could also raise gas costs.",
     "actions": [
       "List every place your contracts verify a signature: ecrecover, permits and custom verifiers.",
       "Don't assume an account is controlled by a single ECDSA key.",
