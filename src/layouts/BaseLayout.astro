@@ -71,6 +71,8 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
         } catch (e) {}
         d.dataset.themePref = pref;
         d.dataset.theme = pref === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
+        // War mode (src/lib/war.ts), if the reader left it on.
+        try { if (localStorage.getItem('pq-war') === 'on') d.dataset.war = 'on'; } catch (e) {}
       })();
       // UI text for client scripts (src/ui-globals.d.ts): read from the page's [data-ui-text] blocks,
       // which the translated pages carry in their own language.
@@ -112,6 +114,10 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
     <script>
       // Matomo events (src/lib/analytics.ts): a no-op where the snippet above is not on the page.
       import '../lib/analytics';
+    </script>
+    <script>
+      // War mode, the Easter egg: W, A and R held together, or the switch in the footer.
+      import '../lib/war';
     </script>
     <script>
       // Register the service worker site-wide so a visit to any page makes /cambridge/ available offline.

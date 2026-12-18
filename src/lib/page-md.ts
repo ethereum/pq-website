@@ -258,17 +258,18 @@ async function events() {
 }
 
 /** The calendar as the page has it: each week's items under the week, from this week on, then the
- *  weeks before it, newest first. A week with nothing on it is left out. */
+ *  weeks before it, newest first. A week with nothing on it is left out. Each week links its own
+ *  heading on the page (wk- and its Monday); the two groups have none of their own and link the title. */
 async function calendar() {
   const today = new Date(BUILD_NOW).toISOString().slice(0, 10);
   const line = (i: CalItem) => `- ${fmtDate(i.date)}${i.time ? `, ${i.time} UTC` : ''}${i.when ? ` (target: ${i.when})` : ''}: ${i.href ? `[${i.title}](${i.href.startsWith('/') ? SITE + i.href : i.href})` : i.title}${i.text ? `. ${i.text}` : ''}`;
   const weeks = (await calendarWeeks()).map((w) => ({ w, items: w.days.flatMap((d) => d.items) })).filter((x) => x.items.length);
-  const block = (list: typeof weeks) => list.flatMap(({ w, items }) => ['', `### ${w.label}`, '', ...items.map(line)]);
+  const block = (list: typeof weeks) => list.flatMap(({ w, items }) => ['', `### ${w.label}`, '', link('calendar', `wk-${w.start}`), '', ...items.map(line)]);
   const ahead = weeks.filter(({ w }) => w.days[6].date >= today), before = weeks.filter(({ w }) => w.days[6].date < today).reverse();
   return [
     await head('calendar', 'Calendar'),
-    '', '## This week and after', ...(ahead.length ? block(ahead) : ['', 'Nothing scheduled.']),
-    ...(before.length ? ['', '## Earlier', ...block(before)] : []),
+    '', '## This week and after', '', link('calendar', 'h-cal'), ...(ahead.length ? block(ahead) : ['', 'Nothing scheduled.']),
+    ...(before.length ? ['', '## Earlier', '', link('calendar', 'h-cal'), ...block(before)] : []),
     '', `Times are UTC. Calendar feed: ${SITE}/events.ics. All events: ${SITE}/events/`,
   ].join('\n');
 }
