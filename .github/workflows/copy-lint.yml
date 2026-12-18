@@ -27,6 +27,8 @@ jobs:
       # The FAQ as a crawler gets it: every answer in the HTML, its outline, and the same questions in
       # the JSON-LD, /api/faq.json and /faq.md (scripts/check-faq.mjs).
       - run: npm run test:faq
+      # Every section of llms-full.txt has a `- Link:` to an id its page renders (scripts/check-llms.mjs).
+      - run: npm run test:llms
       # Warns about expected dates that have passed (scripts/check-dates.mjs). Advisory: never fails the job.
       - run: npm run test:dates && npm run check:dates
         continue-on-error: true

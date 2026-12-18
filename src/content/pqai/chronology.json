@@ -756,5 +756,92 @@
       "eip8530",
       "p2p13"
     ]
+  },
+  {
+    "id": "rec-51",
+    "category": "research",
+    "order": 48,
+    "date": "2026-12-16",
+    "label": "16 Dec 2026",
+    "claim": "prototype",
+    "title": "Izar gains a shared development specification",
+    "text": "The consensus-specs repository adds Izar as the common base for the PQ Gasper and PQ Orbit proposals. The choice between the designs remains open.",
+    "refs": [
+      "izar-spec",
+      "eip8530",
+      "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-52",
+    "category": "research",
+    "order": 49,
+    "date": "2026-12-17",
+    "label": "17 Dec 2026",
+    "claim": "prototype",
+    "title": "orb-devnet-0 produces blocks and finalizes",
+    "text": "The public explorer records genesis at 00:04:48 UTC and shows finalized epochs. This devnet tests PQ Orbit from genesis.",
+    "refs": [
+      "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-53",
+    "category": "announcements",
+    "order": 50,
+    "date": "2026-12-17",
+    "label": "17 Dec 2026",
+    "claim": "decision",
+    "title": "Hegotá schedules two account migration proposals",
+    "text": "All Core Devs Execution (ACDE) #251 schedules EIP-7851 and EIP-8151 for account migration. It also schedules EIP-8163, an opcode reservation. It declines SETCODEFROM (EIP-8298) and a separate custom sweep threshold for validators (EIP-8148). The call sets 29 December as the target for a specification freeze and says this cannot be guaranteed.",
+    "refs": [
+      "acde251",
+      "metafork",
+      "eip7851",
+      "eip8151",
+      "eip8298"
+    ]
+  },
+  {
+    "id": "rec-54",
+    "category": "announcements",
+    "order": 51,
+    "date": "2026-12-17",
+    "label": "17 Dec 2026",
+    "claim": "decision",
+    "title": "Glamsterdam gets a Mainnet date",
+    "text": "The execution call confirms 26 January 2027. The consensus configuration schedules activation at epoch 505,600, 14:40:23 UTC. The call asks the next consensus breakout to take up the proposed slashing limits.",
+    "refs": [
+      "acde251",
+      "eip8560"
+    ]
+  },
+  {
+    "id": "rec-55",
+    "category": "research",
+    "order": 52,
+    "date": "2026-12-17",
+    "label": "17 Dec 2026",
+    "claim": "proposal",
+    "title": "The Frames draft changes what wallets sign",
+    "text": "EIP-8141 adopts a 40-byte SHAKE256 signing hash and removes access to that hash through the TXPARAM instruction. The next joint devnet draft targets 21–23 December. The fork encoding remains open.",
+    "refs": [
+      "eip8141",
+      "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-56",
+    "category": "research",
+    "order": 53,
+    "date": "2026-12-17",
+    "label": "17 Dec 2026",
+    "claim": "prototype",
+    "title": "The next devnet registration contracts merge",
+    "text": "The system contract repository merges the validator and builder registration contracts with a shared leanXMSS verifier. Work to align the EIP bytecode and execution test fixtures continues.",
+    "refs": [
+      "eip8483",
+      "hegota-devnet-1"
+    ]
   }
 ]

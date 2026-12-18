@@ -1,19 +1,32 @@
 # The update emails (scripts/newsletter/release.ts): once a week, build the next issue from the live
-# site and hand it to listmonk as a draft, with a test copy to the reviewers. Someone reads it and
-# starts it in listmonk; no further issue is made while a draft waits. With NEWSLETTER_AUTO_SEND=true
-# the issue is instead scheduled after a hold (NEWSLETTER_HOLD_HOURS, 12 by default) and goes out
-# unless someone unschedules or deletes it. At most one issue every 7 days, and none when nothing is
-# new (that run ends with "No issue").
+# site and hand it to listmonk, with a test copy to the reviewers. At most one issue every 7 days, and
+# none when nothing is new (that run ends with "No issue").
+#   - By default the issue waits as a draft. Someone reads the test copy and runs this workflow by
+#     hand with "send the draft" (or "delete the issue") and the campaign number from the run's
+#     summary (scripts/newsletter/draft.ts). No further issue is made while a draft waits.
+#   - With NEWSLETTER_AUTO_SEND=true it is scheduled after a hold (NEWSLETTER_HOLD_HOURS, 12 by
+#     default) and goes out on its own unless someone runs "stop the scheduled issue" or "delete the
+#     issue" first.
 #
-# Off until the repository variable NEWSLETTER_ENABLED is "true". Settings live in the
-# "newsletter" environment (Settings > Environments):
+# Off until the repository variable NEWSLETTER_ENABLED is "true". Started by hand, every action but
+# "build" can always run. Settings live in the "newsletter" environment (Settings > Environments):
 #   secrets:   LISTMONK_API_USER, LISTMONK_API_TOKEN, and optionally NEWSLETTER_REVIEWERS (kept
 #              secret so the addresses are not shown in the repository settings)
 #   variables: LISTMONK_URL, NEWSLETTER_LIST_ID, NEWSLETTER_TEMPLATE_ID, and optionally
 #              NEWSLETTER_FROM, NEWSLETTER_AUTO_SEND, NEWSLETTER_HOLD_HOURS
+# Optional plain-language pass (scripts/newsletter/plain.ts), on when the first three are set:
+#   secret:    INFERENCE_API_KEY
+#   variables: INFERENCE_URL, INFERENCE_CHAT_MODEL, and optionally INFERENCE_FALLBACK_MODEL
 #
-# Run by hand from the Actions tab: "dry run" builds the issue and attaches it to the run without
-# touching listmonk; "force" skips the 7-day spacing (to send a second issue the same week).
+# Run by hand from the Actions tab, with "action":
+#   dry run                   build the issue and attach it to the run; change nothing in listmonk
+#   build                     what the weekly run does: the issue and a test copy
+#   send the draft            send the waiting draft to the list now
+#   stop the scheduled issue  with NEWSLETTER_AUTO_SEND: turn the scheduled issue back into a draft
+#   delete the issue          delete the waiting draft or the scheduled issue
+# (these three need the campaign number, from the summary of the run that made the issue)
+# "copy-edit" off builds the issue in the site's own wording, without the plain-language pass.
+# "force" skips the 7-day spacing for a build (to make a second issue the same week).
 name: Update email
 on:
   schedule:
@@ -22,14 +35,28 @@ on:
     - cron: '0 2 * * 2'
   workflow_dispatch:
     inputs:
-      dry_run:
-        description: Build the issue only; change nothing in listmonk
-        type: boolean
-        default: true
+      action:
+        description: What to do
+        type: choice
+        options:
+          - dry run
+          - build
+          - send the draft
+          - stop the scheduled issue
+          - delete the issue
+        default: dry run
+      campaign:
+        description: 'Send or delete: the campaign number, from the summary of the run that made the draft'
+        type: string
+        required: false
       force:
-        description: Ignore the 7-day spacing
+        description: 'Build: ignore the 7-day spacing'
         type: boolean
         default: false
+      copy_edit:
+        description: 'Build: copy-edit the entries with the inference service'
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -37,7 +64,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: vars.NEWSLETTER_ENABLED == 'true'
+    if: vars.NEWSLETTER_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.action != 'build')
     runs-on: ubuntu-latest
     environment: newsletter
     timeout-minutes: 10
@@ -46,9 +73,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - name: Build and send the next issue
+      - name: Build the next issue
+        if: github.event_name != 'workflow_dispatch' || inputs.action == 'dry run' || inputs.action == 'build'
         env:
-          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.action == 'dry run' }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
           LISTMONK_URL: ${{ vars.LISTMONK_URL }}
           LISTMONK_API_USER: ${{ secrets.LISTMONK_API_USER }}
@@ -59,11 +87,25 @@ jobs:
           NEWSLETTER_REVIEWERS: ${{ secrets.NEWSLETTER_REVIEWERS }}
           NEWSLETTER_AUTO_SEND: ${{ vars.NEWSLETTER_AUTO_SEND }}
           NEWSLETTER_HOLD_HOURS: ${{ vars.NEWSLETTER_HOLD_HOURS }}
+          INFERENCE_URL: ${{ (github.event_name != 'workflow_dispatch' || inputs.copy_edit) && vars.INFERENCE_URL || '' }}
+          INFERENCE_API_KEY: ${{ secrets.INFERENCE_API_KEY }}
+          INFERENCE_CHAT_MODEL: ${{ vars.INFERENCE_CHAT_MODEL }}
+          INFERENCE_FALLBACK_MODEL: ${{ vars.INFERENCE_FALLBACK_MODEL }}
         run: |
           flags=()
           [ "$DRY_RUN" = "true" ] && flags+=(--dry-run)
           [ "$FORCE" = "true" ] && flags+=(--force)
           node scripts/newsletter/release.ts "${flags[@]}"
+      - name: Send, stop or delete the issue
+        if: github.event_name == 'workflow_dispatch' && (inputs.action == 'send the draft' || inputs.action == 'stop the scheduled issue' || inputs.action == 'delete the issue')
+        env:
+          ACTION: ${{ inputs.action == 'send the draft' && 'send' || inputs.action == 'stop the scheduled issue' && 'stop' || 'delete' }}
+          CAMPAIGN: ${{ inputs.campaign }}
+          LISTMONK_URL: ${{ vars.LISTMONK_URL }}
+          LISTMONK_API_USER: ${{ secrets.LISTMONK_API_USER }}
+          LISTMONK_API_TOKEN: ${{ secrets.LISTMONK_API_TOKEN }}
+          NEWSLETTER_LIST_ID: ${{ vars.NEWSLETTER_LIST_ID }}
+        run: node scripts/newsletter/draft.ts "$ACTION" "$CAMPAIGN"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
