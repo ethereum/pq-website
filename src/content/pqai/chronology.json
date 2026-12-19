@@ -916,5 +916,47 @@
       "eip8151",
       "hegota-devnet-1"
     ]
+  },
+  {
+    "id": "rec-62",
+    "category": "research",
+    "order": 59,
+    "date": "2026-12-19",
+    "label": "19 Dec 2026",
+    "claim": "proposal",
+    "title": "The Frames draft sets a lower gas floor for built-in proofs",
+    "text": "Ethereum Improvement Proposal (EIP) 8141 sets a floor of 48 gas per byte for proofs checked by its built-in verifiers. Other encoded frame bytes keep a floor of 64 gas per byte. Final pricing is still open.",
+    "refs": [
+      "eip8141",
+      "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-63",
+    "category": "research",
+    "order": 60,
+    "date": "2026-12-19",
+    "label": "19 Dec 2026",
+    "claim": "proposal",
+    "title": "The alternative Frames hashing proposal keeps the network encoding",
+    "text": "An open proposal keeps Recursive Length Prefix (RLP) for sending Frame transactions and uses Simple Serialize (SSZ) tree hashes for signing and for transaction and receipt commitments. Hegotá has yet to settle the hashing rules.",
+    "refs": [
+      "eip8141",
+      "acde251"
+    ]
+  },
+  {
+    "id": "rec-64",
+    "category": "research",
+    "order": 61,
+    "date": "2026-12-19",
+    "label": "19 Dec 2026",
+    "claim": "prototype",
+    "title": "leanVM changes the test key interface on its development branch",
+    "text": "The development branch changes how clients specify the size of a shortened leanXMSS test key. The second joint Hegotá devnet draft still pins bindings v0.25.0, which predates the change.",
+    "refs": [
+      "leanvm",
+      "hegota-devnet-1"
+    ]
   }
 ]

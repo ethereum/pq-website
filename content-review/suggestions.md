@@ -182,3 +182,9 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Current:** “On top of the frames, the transaction pays a fixed cost computed from its contents alone: 12,000 gas, plus 475 per frame, plus the bytes it carries, plus 2,800 per ECDSA signature, plus 6,000 per frame that sends ETH to another account.”
 - **Suggested:** “The draft sets a base cost of 9,000 gas for a Frame transaction. The transaction also pays for each frame, the data it carries, signature checks and frames that send ETH to another account.” Recalculate Figure 6 and its worked example from the same draft revision.
 - **Reason:** The draft lowers the intrinsic base cost from 12,000 to 9,000 gas. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/cd68a8f704038dd75361225044e852582f1d4ed1)
+
+### Frame transactions / Gas floor in the worked example (19 Dec 2026)
+
+- **Current:** “When the payer light turns on, the payer reserves the worst case: the fixed cost plus every frame’s full budget.”
+- **Suggested:** “When the payer light turns on, the payer reserves enough gas to cover the higher of two amounts. One is the intrinsic gas plus the frames' gas budgets. The other is the minimum gas charge for encoded frame bytes plus the frames' state gas budgets.”
+- **Reason:** The worked example should account for the gas floor. The draft applies 48 gas per proof byte for built-in verifiers and 64 gas per byte for other encoded frame bytes. Use the same draft revision for this change and the base cost correction above. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/cb3cde07849e7e8066789c44a5cffac3e66cad48)
