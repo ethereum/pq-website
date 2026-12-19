@@ -186,5 +186,5 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 ### Frame transactions / Gas floor in the worked example (19 Dec 2026)
 
 - **Current:** “When the payer light turns on, the payer reserves the worst case: the fixed cost plus every frame’s full budget.”
-- **Suggested:** “When the payer light turns on, the payer reserves enough gas to cover the higher of two amounts. One is the intrinsic gas plus the frames' gas budgets. The other is the minimum gas charge for encoded frame bytes plus the frames' state gas budgets.”
+- **Suggested:** “When the payer light turns on, the payer reserves the larger of two amounts: the fixed cost plus every frame’s full budget, or a minimum charge for the transaction’s size plus every frame’s state budget. The minimum charge is 9,000 gas plus a per-byte rate for the frames’ encoded bytes.”
 - **Reason:** The worked example should account for the gas floor. The draft applies 48 gas per proof byte for built-in verifiers and 64 gas per byte for other encoded frame bytes. Use the same draft revision for this change and the base cost correction above. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/cb3cde07849e7e8066789c44a5cffac3e66cad48)

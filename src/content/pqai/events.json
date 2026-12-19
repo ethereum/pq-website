@@ -216,7 +216,7 @@
     "when": "21 Dec 2026",
     "state": "Scheduled",
     "title": "ACDT #108",
-    "text": "All Core Devs Testing (ACDT) #108 meets on 21 December at 14:00 UTC. The agenda is open. A contributor requested time to discuss Frame transaction behavior and gas accounting.",
+    "text": "All Core Devs Testing (ACDT) #108 meets on 21 December at 14:00 UTC. One contributor asked the call to decide whether the VOUCH instruction, Ethereum Improvement Proposal (EIP) 8565, joins the second joint Hegotá devnet. Another asked for time on SELFDESTRUCT in Frame transactions and on frame gas accounting. The agenda has no other items yet.",
     "url": "https://github.com/ethereum/pm/issues/2348",
     "ref": "hegota-devnet-1",
     "start": "2026-12-21T14:00:00Z"

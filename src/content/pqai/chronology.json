@@ -952,8 +952,8 @@
     "date": "2026-12-19",
     "label": "19 Dec 2026",
     "claim": "prototype",
-    "title": "leanVM changes the test key interface on its development branch",
-    "text": "The development branch changes how clients specify the size of a shortened leanXMSS test key. The second joint Hegotá devnet draft still pins bindings v0.25.0, which predates the change.",
+    "title": "leanVM aligns pruned leanXMSS keys with the specification",
+    "text": "The development branch now builds a pruned leanXMSS key, which keeps fewer one-time signing leaves, from the specification's size parameter instead of a range of leaves. Signatures, public keys and verification are unchanged. The second joint Hegotá devnet draft still pins bindings v0.25.0, which predates the change.",
     "refs": [
       "leanvm",
       "hegota-devnet-1"

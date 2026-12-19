@@ -1531,11 +1531,11 @@
   {
     "id": "log-154",
     "order": 154,
-    "what": "leanVM changes the shortened leanXMSS test key interface",
+    "what": "leanVM aligns pruned leanXMSS keys with the specification",
     "source": "leanEthereum/leanVM ce9d18fe, pull request 1230 (19 Dec)",
     "checked": "2026-12-19",
     "state": "new",
-    "note": "The development branch takes a key size parameter in place of a range for shortened test keys. The devnet draft still pins bindings v0.25.0.",
+    "note": "The development branch takes the specification's size parameter instead of a range of leaves for pruned keys. Signatures, public keys and verification are unchanged. The devnet draft still pins bindings v0.25.0.",
     "url": "https://github.com/leanEthereum/leanVM/commit/ce9d18fe2679781bd3e575182234dc4372b176ea"
   },
   {
@@ -1545,7 +1545,7 @@
     "source": "ethereum/consensus-specs pull request 6037 at b3ba0609 (19 Dec)",
     "checked": "2026-12-19",
     "state": "new",
-    "note": "The open proposal adds tests for validator and builder registrations, including builder exits. The proposal remains under review.",
+    "note": "The open proposal keeps validator and builder post-quantum registrations after exit. This revision adds tests for retained registrations, including builder exits.",
     "url": "https://github.com/ethereum/consensus-specs/commit/b3ba0609ed19a99915c25940f875a3a4fc98396e"
   },
   {
@@ -1561,11 +1561,11 @@
   {
     "id": "log-157",
     "order": 157,
-    "what": "The testing call receives two requests about Frames",
-    "source": "ethereum/pm issue 2348, comments (19 Dec)",
+    "what": "The testing call receives three requests about the next devnet",
+    "source": "ethereum/pm issue 2348, comments (18–19 Dec)",
     "checked": "2026-12-19",
     "state": "new",
-    "note": "All Core Devs Testing #108 is scheduled for 21 December at 14:00 UTC. A contributor requested discussion of the draft behavior of SELFDESTRUCT within frames and a proposal for consistent gas accounting. The agenda is open.",
+    "note": "All Core Devs Testing #108 is scheduled for 21 December at 14:00 UTC. One contributor asked the call to decide whether EIP-8565 joins hegota-devnet-1. Another requested discussion of SELFDESTRUCT within frames and a proposal for consistent gas accounting. The agenda body is still TBD.",
     "url": "https://github.com/ethereum/pm/issues/2348"
   }
 ]
