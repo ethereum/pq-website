@@ -7,6 +7,8 @@
 //   click     <section id> | nav | footer | page   link: pathname + hash; [data-track] button: its value
 //   faq       open                 the item's id (q-<slug>), or its question (80 characters)
 //   scroll    section              the homepage section's id, once per section per page view
+//   newsletter subscribe           the page's path, when the sign-up form's request is accepted
+//                                  (sent from Subscribe.astro; an address already on the list counts too)
 
 type Paq = unknown[][];
 declare global {

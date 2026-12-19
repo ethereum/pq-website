@@ -67,8 +67,15 @@ export class Listmonk {
     return this.request<{ id: number; name: string; body: string }>('GET', `/api/templates/${id}`);
   }
 
+  /** The list's own counts. listmonk caches these ("cache slow queries"), so they can be days old. */
   list(id: number) {
     return this.request<{ id: number; name: string; subscriber_count: number; subscriber_statuses?: Record<string, number> }>('GET', `/api/lists/${id}`);
+  }
+
+  /** How many of the list's subscribers have this subscription status, counted now (needs subscribers:get). */
+  async count(listId: number, status: 'confirmed' | 'unconfirmed' | 'unsubscribed') {
+    const q = new URLSearchParams({ list_id: String(listId), subscription_status: status, per_page: '1' });
+    return (await this.request<{ total: number }>('GET', `/api/subscribers?${q}`)).total;
   }
 
   createCampaign(c: Record<string, unknown>) {

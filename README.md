@@ -181,8 +181,12 @@ Matomo (site 45) runs on production only, with cookies off. The snippet in `src/
 | `click` | As above | The button's `data-track` value | A button marked `data-track` |
 | `faq` | `open` | The item's id (`q-<slug>`) | An answer opened on /faq/ |
 | `scroll` | `section` | The section's id | A homepage section reaches the middle of the screen, once per page view |
+| `newsletter` | `subscribe` | Pathname | The sign-up form's request is accepted |
 
-AI assistants that fetch pages for a user run no JavaScript; the edge function `netlify/edge-functions/matomo-ai-tracker.ts` records those fetches server-side when `MATOMO_AI_TRACKER_ENABLED` is set.
+The edge function `netlify/edge-functions/matomo-ai-tracker.ts` records two things server-side, where the snippet can't see them:
+
+- AI assistants that fetch pages for a user, which run no JavaScript, when `MATOMO_AI_TRACKER_ENABLED` is set.
+- Clicks from the update email, which tracker blockers would hide (`netlify/lib/matomo-email.ts`), on pq.ethereum.org only. Each is an event: category `email`, action the issue's date, name the entry's id. Only a navigation the reader started counts, not a mail scanner's visit.
 
 </details>
 
