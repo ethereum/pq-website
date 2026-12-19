@@ -6,7 +6,9 @@
 // small proof of work is fetched and solved in the background once the reader focuses the form. The
 // form needs JavaScript for that; without it, the function answers with a plain-text note.
 // On success the button's label blurs out and a check blurs in in its place, for DONE_MS, then the
-// label returns; the reply under the field says the same in words.
+// label returns; the reply under the field says the same in words. It is also a Matomo event
+// (newsletter / subscribe / the page's path), so sign-ups can be counted by page; nothing about the
+// reader is sent.
 // Nothing is rendered until NEWSLETTER_LIST_UUID is set.
 import { NEWSLETTER_ENABLED, NEWSLETTER_DOUBLE_OPTIN } from '../../config/newsletter';
 import { icon } from '../../lib/icons';
@@ -40,6 +42,8 @@ const done = NEWSLETTER_DOUBLE_OPTIN
 )}
 
 <script>
+  import { track } from '../../lib/analytics';
+
   // The proof of work (see netlify/lib/subscribe.ts): find n so that SHA-256(salt + n) is the
   // challenge. Fetched and started the first time the reader focuses the form, so it is usually done
   // by the time they press Subscribe. A challenge lasts 10 minutes; an older one is replaced.
@@ -106,6 +110,7 @@ const done = NEWSLETTER_DOUBLE_OPTIN
         work = null; // a challenge is used once
         if (reply.ok) {
           show(form.dataset.tNlDone ?? '', true);
+          track('newsletter', 'subscribe', location.pathname);
           celebrate();
           form.reset();
         } else show(reply.message, false);
