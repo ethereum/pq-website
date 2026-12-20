@@ -1,7 +1,7 @@
 // node --test netlify/lib/matomo-email.test.ts (npm run test:edge)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildEmailHit, CAMPAIGN } from './matomo-email.ts';
+import { buildEmailHit, hitRequest, CAMPAIGN } from './matomo-email.ts';
 import { MATOMO_CAMPAIGN } from '../../scripts/newsletter/render.ts';
 
 const at = new Date(Date.UTC(2026, 11, 25, 14, 3, 9));
@@ -15,7 +15,7 @@ test('the campaign name matches the one the email puts on its links', () => {
 });
 
 test('a reader following a link from the email is an event, by issue and entry', () => {
-  const hit = buildEmailHit(req(link), ok, 45, at, () => 0.5);
+  const hit = buildEmailHit(req(link), ok, 45, at, { random: () => 0.5 });
   assert.ok(hit);
   assert.equal(hit.url, 'https://pq.ethereum.org/updates/', 'no query, so no second campaign visit');
   assert.equal(hit.e_c, 'email');
@@ -49,4 +49,20 @@ test('odd values in the link are not passed on', () => {
   const hit = buildEmailHit(req(`https://pq.ethereum.org/?mtm_campaign=${CAMPAIGN}&mtm_kwd=<script>&mtm_content=${'x'.repeat(65)}`), ok, 45, at);
   assert.equal(hit?.e_a, 'unknown');
   assert.equal(hit?.e_n, 'unknown');
+});
+
+test('the reader\'s IP is passed on only when given (with a token), and a token is sent in a POST body', async () => {
+  const hit = buildEmailHit(req(link), ok, 45, at, { ip: '203.0.113.7' });
+  assert.equal(hit?.cip, '203.0.113.7');
+  const plain = hitRequest('https://m.example/', buildEmailHit(req(link), ok, 45, at)!);
+  assert.equal(new URL(plain.url).pathname, '/matomo.php');
+  assert.equal(new URL(plain.url).searchParams.get('e_c'), 'email');
+  assert.equal(plain.init.method, undefined, 'GET');
+  const auth = hitRequest('https://m.example/', hit!, 'secret-token');
+  assert.equal(auth.url, 'https://m.example/matomo.php', 'nothing in the URL');
+  assert.equal(auth.init.method, 'POST');
+  const body = new URLSearchParams(String(auth.init.body));
+  assert.equal(body.get('token_auth'), 'secret-token');
+  assert.equal(body.get('cip'), '203.0.113.7');
+  assert.equal(body.get('e_n'), 'rec-56');
 });

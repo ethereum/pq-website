@@ -11,8 +11,13 @@
 // Events report (category "email"): each event is also a visit of its own (new_visit, a random
 // visitor id), filed as a direct entry, so readers who click at the same time through the same edge
 // server aren't merged, at the cost of one extra direct visit per click. The Campaigns report shows
-// only what the snippet saw. Nothing identifies the reader: no IP address is passed on (Matomo sees
-// the edge server's), and the browser's user agent is sent only so Matomo doesn't file it as a bot.
+// only what the snippet saw.
+//
+// Matomo's spam protection drops tracking requests from cloud IP ranges, which include the edge
+// servers'. So with MATOMO_API_TOKEN (a token with write access to the site) the event is sent
+// authenticated, by POST, with the reader's IP address as `cip`, as the page's snippet would send
+// it; Matomo then anonymizes it as it does every visit's. Without a token nothing is passed on but
+// the browser's user agent (so Matomo doesn't file the click as a bot), and Matomo drops the event.
 //
 // Mail security scanners open the links in an email before the reader does. Only a navigation the
 // person started counts: Sec-Fetch-Dest "document" and Sec-Fetch-User "?1", which browsers send
@@ -20,7 +25,7 @@
 // say it is headless or a bot. A scanner driving a full browser can still get through. Browsers
 // without these headers (Safari before 16.4) are not counted.
 import type { Hit } from './matomo-ai.ts';
-import { matomoTime } from './matomo-ai.ts';
+import { hitUrl, matomoTime } from './matomo-ai.ts';
 
 /** The campaign name on the email's links (MATOMO_CAMPAIGN in scripts/newsletter/render.ts). */
 export const CAMPAIGN = 'pqai-updates';
@@ -34,7 +39,13 @@ export const AUTOMATED = /HeadlessChrome|bot\b|crawl|spider|scan|preview|python|
 const clean = (v: string | null) => (v && /^[\w.-]{1,64}$/.test(v) ? v : '');
 
 /** The event for one request, or null when it isn't a reader's click from the update email. */
-export function buildEmailHit(request: Request, response: Response, siteId: number, at: Date, random = Math.random): Hit | null {
+export function buildEmailHit(
+  request: Request,
+  response: Response,
+  siteId: number,
+  at: Date,
+  { ip, random = Math.random }: { ip?: string; random?: () => number } = {},
+): Hit | null {
   if (request.method.toUpperCase() !== 'GET') return null;
   const url = new URL(request.url);
   if (url.hostname !== HOST || url.searchParams.get('mtm_campaign') !== CAMPAIGN) return null;
@@ -59,5 +70,16 @@ export function buildEmailHit(request: Request, response: Response, siteId: numb
     cdt: matomoTime(at),
     ua,
     send_image: 0,
+    ...(ip ? { cip: ip } : {}),
   };
+}
+
+/** The request that sends a hit: with a token, a POST with everything in the body (so the token never
+ *  appears in a URL, which a token limited to secure requests refuses); without one, a GET. */
+export function hitRequest(base: string, hit: Hit, token?: string): { url: string; init: RequestInit } {
+  if (!token) return { url: hitUrl(base, hit), init: {} };
+  const url = new URL(hitUrl(base, {}));
+  url.search = '';
+  const body = new URLSearchParams(Object.entries({ ...hit, token_auth: token }).map(([k, v]) => [k, String(v)]));
+  return { url: url.toString(), init: { method: 'POST', body, headers: { 'content-type': 'application/x-www-form-urlencoded' } } };
 }
