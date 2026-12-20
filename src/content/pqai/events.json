@@ -206,8 +206,19 @@
     "state": "Scheduled",
     "title": "ACDE #252",
     "text": "All Core Devs Execution (ACDE) moved this call to Tuesday 29 December at 14:00 UTC. ACDE #251 set this call as the target for a Hegotá specification freeze, which it said cannot be guaranteed.",
-    "url": "https://forkcast.org/calls/acde/251/",
+    "url": "https://github.com/ethereum/pm/issues/2353",
     "ref": "acde251",
     "start": "2026-12-29T14:00:00Z"
+  },
+  {
+    "id": "event-acdt108",
+    "order": 16,
+    "when": "21 Dec 2026",
+    "state": "Scheduled",
+    "title": "ACDT #108",
+    "text": "All Core Devs Testing (ACDT) #108 meets on 21 December at 14:00 UTC. One contributor asked the call to decide whether the VOUCH instruction, Ethereum Improvement Proposal (EIP) 8565, joins the second joint Hegotá devnet. Another asked for time on SELFDESTRUCT in Frame transactions and on frame gas accounting. The agenda has no other items yet.",
+    "url": "https://github.com/ethereum/pm/issues/2348",
+    "ref": "hegota-devnet-1",
+    "start": "2026-12-21T14:00:00Z"
   }
 ]
