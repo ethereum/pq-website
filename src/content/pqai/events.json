@@ -205,7 +205,7 @@
     "when": "29 Dec 2026",
     "state": "Scheduled",
     "title": "ACDE #252",
-    "text": "All Core Devs Execution (ACDE) moved this call to Tuesday 29 December at 14:00 UTC. ACDE #251 set 29 December as the target for freezing the Hegotá specification if the work is ready.",
+    "text": "All Core Devs Execution (ACDE) moved this call to Tuesday 29 December at 14:00 UTC. ACDE #251 set 29 December as the target for freezing the Hegotá specification. It said the freeze could slip if questions remain unresolved.",
     "url": "https://github.com/ethereum/pm/issues/2353",
     "ref": "acde251",
     "start": "2026-12-29T14:00:00Z"

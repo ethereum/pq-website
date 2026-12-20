@@ -114,7 +114,7 @@
     "claim": "decision",
     "short": "8141 Frames",
     "learn": "/learn/frame-transactions/",
-    "update": "The 18 December draft lowered the base cost of a Frame transaction to 9,000 gas and clarified that the verification gas cap covers execution gas. On 19 December, the draft set a floor of 48 gas per proof byte for built-in verifiers and adopted the 32-byte signing hash as the transaction ID. The ID covers proof lengths and claims and stays the same if proof bytes of the same length change. Other encoded frame bytes keep a floor of 64 gas per byte. The next devnet draft plans to test 40-byte leanSPHINCS keys and 6,772-byte signatures. The larger native verifier remains under review.",
+    "update": "The 18 December draft lowered the base cost of a Frame transaction to 9,000 gas and clarified that the verification gas cap covers execution gas. On 19 December, the draft set a floor of 48 gas per proof byte for built-in verifiers and adopted the 32-byte signing hash as the transaction ID. The ID covers proof lengths and claims and stays the same if a proof is replaced with another of the same length. Other encoded frame bytes keep a floor of 64 gas per byte. The next devnet draft plans to test 40-byte leanSPHINCS keys and 6,772-byte signatures. The larger native verifier remains under review.",
     "flagLink": {
       "label": "leanSPHINCS parameters and sizes: ethereum/lean-sphincs",
       "href": "https://github.com/ethereum/lean-sphincs"
@@ -1349,7 +1349,7 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8560",
     "discussion": "https://ethereum-magicians.org/t/eip-8560-temporarily-disable-attester-slashings/30800",
     "evidence": "https://github.com/ethereum/EIPs/commit/a70daaeae4ecb77d68a3643e2c8d1f2dc39a23e7",
-    "next": "On 18 December, an author asked All Core Devs Consensus (ACDC) #194, scheduled for 22 December, to confirm the breakout agreement. A separate request for the 21 December testing call asks for a test plan and discussion of possible deployments to Sepolia and Hoodi.",
+    "next": "On 18 December, an author asked All Core Devs Consensus (ACDC) #194, scheduled for 22 December, to confirm the breakout agreement. A separate request for the 21 December testing call asks to discuss the test plan and any plans to deploy the pause to Sepolia and Hoodi.",
     "caveat": "The proposal reflects a working-session agreement and awaits formal confirmation.",
     "claim": "proposal",
     "short": "8560 Attester slashing pause",
@@ -1483,7 +1483,7 @@
     "date": "2026-12-16",
     "author": "Consensus-specs contributors",
     "url": "https://github.com/ethereum/consensus-specs/commit/16d41698f890079bacc7e7f8e3b37661b4c55e67",
-    "next": "The 15 December consensus breakout planned to discuss the two designs on 22 December and proposed making a choice at the first consensus call of 2027. A proposal under review would let pending chains of validator consolidations reach their final registered validator at the upgrade.",
+    "next": "The 15 December consensus breakout planned to discuss the two designs on 22 December and proposed making a choice at the first consensus call of 2027. A proposal under review would let pending chains of validator consolidations reach the last validator in the chain, which must have registered its own key, at the upgrade.",
     "caveat": "The consensus design and Izar activation date remain open.",
     "claim": "prototype",
     "short": "Izar development spec"
@@ -1531,7 +1531,7 @@
     "kind": "Discussions",
     "layer": "governance",
     "title": "Ethlabs / Week 26 update",
-    "summary": "Ethlabs urges wallet teams to wait for shared account standards and makes its case for selecting PQ Orbit.",
+    "summary": "Ethlabs urges wallet teams to wait for shared account standards and argues that PQ Orbit offers a safe path to post-quantum consensus.",
     "detail": "Ethlabs describes work on a portable post-quantum account for Frame transactions and Ethereum Request for Comments (ERC) 4337. It encourages wallet teams to wait for the signature scheme and account standards to settle. Ethlabs also reports on the first PQ Orbit devnet and says it wants a choice on the path to post-quantum consensus before the holidays.",
     "url": "https://ethlabs.org/updates/week-26.html",
     "status": "Ethlabs position, 20 Dec",

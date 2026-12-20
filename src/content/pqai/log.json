@@ -975,7 +975,7 @@
     "source": "ethereum/consensus-specs at af30c331, pull request 5987 (15 Dec)",
     "checked": "2026-12-16",
     "state": "new",
-    "note": "The merged development specification distinguishes a key registration from a consolidation, which requires an active target registered for itself. A later fork defines how to apply the requests. v1.7.0-beta.6 predates this change.",
+    "note": "The merged development specification distinguishes a key registration from a consolidation, whose active target must have registered its own key. A later fork defines how to apply the requests. v1.7.0-beta.6 predates this change.",
     "url": "https://github.com/ethereum/consensus-specs/commit/af30c331f9ce515a4b55092e6e57f7e053ddc823"
   },
   {
@@ -1492,7 +1492,7 @@
     "id": "log-150",
     "order": 150,
     "what": "The signing-hash and tree-hashing drafts revise their specifications",
-    "source": "ethereum/EIPs dbc45695 and 608e014c (18–19 Dec UTC)",
+    "source": "ethereum/EIPs dbc45695 and 608e014c (18 Dec and 19 Dec UTC)",
     "checked": "2026-12-19",
     "state": "new",
     "note": "EIP-6493 adopts SHAKE256 with a 40-byte output. EIP-8526 adds tree-proof guidance for lists, bitlists and unions. The open Frames hashing proposal uses these drafts.",
@@ -1555,7 +1555,7 @@
     "source": "ethereum/pm issue 2353 (19 Dec, edited 17:28 UTC)",
     "checked": "2026-12-20",
     "state": "new",
-    "note": "The agenda lists 29 December at 14:00 UTC, with Glamsterdam and Hegotá. The previous execution call set 29 December as the target for freezing the Hegotá specification if the work is ready.",
+    "note": "The agenda lists 29 December at 14:00 UTC, with Glamsterdam and Hegotá. The previous execution call set 29 December as the target for freezing the Hegotá specification. It said the freeze could slip if questions remain unresolved.",
     "url": "https://github.com/ethereum/pm/issues/2353"
   },
   {
@@ -1615,7 +1615,7 @@
     "source": "ethereum/pm issue 2348, comments (20 Dec, 19:45 and 20:37 UTC)",
     "checked": "2026-12-20",
     "state": "new",
-    "note": "One contributor requested a test plan for the attester slashing pause and discussion of possible Sepolia and Hoodi deployments. Another flagged the revised Frames tree-hashing proposal for testing. The requests do not establish a deployment or fork decision.",
+    "note": "One contributor asked to discuss the test plan for the attester slashing pause and any plans to deploy it to Sepolia and Hoodi. Another noted that the tree-hashing proposal now uses SHAKE256/320 and shared tools for comparing it before the 29 December execution call. SSZ frames are not part of hegota-devnet-1. The requests do not establish a deployment or fork decision.",
     "url": "https://github.com/ethereum/pm/issues/2348"
   }
 ]

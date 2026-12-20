@@ -190,7 +190,7 @@
     "when": "29 Dec 2026",
     "state": "Scheduled",
     "claim": "checkpoint",
-    "text": "All Core Devs Execution #252 at 14:00 UTC. ACDE #251 set 29 December as the target for freezing the Hegotá specification if the work is ready.",
+    "text": "All Core Devs Execution #252 at 14:00 UTC. ACDE #251 set 29 December as the target for freezing the Hegotá specification. It said the freeze could slip if questions remain unresolved.",
     "ref": "acde251",
     "start": "2026-12-29T14:00:00Z"
   },

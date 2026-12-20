@@ -105,7 +105,7 @@
           "The 15 December community call asked wallet teams to wait until the shared standard is final.",
           "The rules for where keys are stored are not settled. A participant on the call expected the leanSPHINCS specification to be frozen that week, with audits continuing after.",
           "Wallets that ship early may use an account design that other wallets and tools do not support.",
-          "Whether wallets can launch before the fork once the standard is final remains undecided."
+          "Wallets can still launch before the fork once the standard is final. A speaker on the call gave January as an example."
         ]
       },
       "Prototype account migration on Frame transactions now, so users can move without a flag day.",
