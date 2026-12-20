@@ -34,6 +34,7 @@ test('a mail app\'s built-in browser counts, with or without Sec-Fetch headers',
   assert.ok(buildEmailHit(req(link, inApp), ok, 45, at), 'no Sec-Fetch-User (Gmail, Outlook, Apple Mail)');
   assert.ok(buildEmailHit(req(link, { 'user-agent': 'Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Mobile/15E148' }), ok, 45, at), 'no Sec-Fetch headers at all');
   assert.equal(skipReason(req(link, inApp), ok), null);
+  assert.ok(buildEmailHit(req(link, { 'sec-fetch-dest': 'empty', 'sec-fetch-mode': 'same-origin', 'user-agent': click['user-agent'] }), ok, 45, at), 'fetched by the site\'s service worker');
 });
 
 test('scanners, prefetches, redirects, previews and other links are not counted', () => {

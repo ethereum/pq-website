@@ -21,7 +21,8 @@
 //
 // Mail security scanners open the links in an email before the reader does. A request counts unless
 // its user agent says it is headless, a bot or an HTTP library, it is a prefetch, or it asks for
-// something other than a page (Sec-Fetch-Dest). Sec-Fetch-User isn't required: the browsers built
+// something other than a page (Sec-Fetch-Dest other than "document", or "empty" as the site's
+// service worker sends it). Sec-Fetch-User isn't required: the browsers built
 // into mail apps (Gmail, Outlook, Apple Mail) open links without it, so requiring it dropped most
 // readers. A scanner driving a full browser with an ordinary user agent is counted.
 //
@@ -50,8 +51,10 @@ export function skipReason(request: Request, response: Response): string | null 
   // Only the page itself, so a redirect (/roadmap/ to /plan/) is counted once, where it lands.
   if (response.status < 200 || response.status >= 300) return `status ${response.status}`;
   const h = request.headers;
+  // "empty" too: the site's service worker (src/sw/sw.js) fetches pages itself for readers who have
+  // visited before, and that request is sent with Sec-Fetch-Dest "empty", not "document".
   const dest = h.get('sec-fetch-dest');
-  if (dest && dest !== 'document') return `dest ${dest.slice(0, 20)}`;
+  if (dest && dest !== 'document' && dest !== 'empty') return `dest ${dest.slice(0, 20)}`;
   if (/prefetch|prerender/i.test(`${h.get('sec-purpose') ?? ''} ${h.get('purpose') ?? ''}`)) return 'prefetch';
   const ua = h.get('user-agent') ?? '';
   if (!ua) return 'no user agent';
