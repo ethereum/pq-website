@@ -1,7 +1,7 @@
 // node --test netlify/lib/matomo-email.test.ts (npm run test:edge)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildEmailHit, hitRequest, CAMPAIGN } from './matomo-email.ts';
+import { buildEmailHit, hitRequest, skipReason, CAMPAIGN } from './matomo-email.ts';
 import { MATOMO_CAMPAIGN } from '../../scripts/newsletter/render.ts';
 
 const at = new Date(Date.UTC(2026, 11, 25, 14, 3, 9));
@@ -29,10 +29,14 @@ test('a reader following a link from the email is an event, by issue and entry',
   assert.equal('cip' in hit, false, 'no IP address');
 });
 
+test('a mail app\'s built-in browser counts, with or without Sec-Fetch headers', () => {
+  const { 'sec-fetch-user': _, ...inApp } = click;
+  assert.ok(buildEmailHit(req(link, inApp), ok, 45, at), 'no Sec-Fetch-User (Gmail, Outlook, Apple Mail)');
+  assert.ok(buildEmailHit(req(link, { 'user-agent': 'Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Mobile/15E148' }), ok, 45, at), 'no Sec-Fetch headers at all');
+  assert.equal(skipReason(req(link, inApp), ok), null);
+});
+
 test('scanners, prefetches, redirects, previews and other links are not counted', () => {
-  const { 'sec-fetch-user': _, ...scanner } = click;
-  assert.equal(buildEmailHit(req(link, scanner), ok, 45, at), null, 'no Sec-Fetch-User');
-  assert.equal(buildEmailHit(req(link, {}), ok, 45, at), null, 'no Sec-Fetch headers');
   assert.equal(buildEmailHit(req(link, { ...click, 'sec-purpose': 'prefetch;prerender' }), ok, 45, at), null);
   assert.equal(buildEmailHit(req(link, { ...click, 'sec-fetch-dest': 'image' }), ok, 45, at), null);
   assert.equal(buildEmailHit(req(link, click, 'HEAD'), ok, 45, at), null);
@@ -43,6 +47,9 @@ test('scanners, prefetches, redirects, previews and other links are not counted'
   assert.equal(buildEmailHit(req(link.replace('pq.ethereum.org', 'deploy-preview-1--pq-website.netlify.app')), ok, 45, at), null);
   assert.equal(buildEmailHit(req(link.replace(CAMPAIGN, 'other')), ok, 45, at), null);
   assert.equal(buildEmailHit(req('https://pq.ethereum.org/updates/'), ok, 45, at), null);
+  assert.equal(skipReason(req(link, { ...click, 'user-agent': 'curl/8.5' }), ok), 'automated user agent');
+  assert.equal(skipReason(req(link.replace('pq.ethereum.org', 'x.netlify.app')), ok), 'host');
+  assert.equal(skipReason(req(link), new Response(null, { status: 302 })), 'status 302');
 });
 
 test('odd values in the link are not passed on', () => {

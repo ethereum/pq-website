@@ -19,11 +19,14 @@
 // it; Matomo then anonymizes it as it does every visit's. Without a token nothing is passed on but
 // the browser's user agent (so Matomo doesn't file the click as a bot), and Matomo drops the event.
 //
-// Mail security scanners open the links in an email before the reader does. Only a navigation the
-// person started counts: Sec-Fetch-Dest "document" and Sec-Fetch-User "?1", which browsers send
-// when someone follows a link and most scanners and prefetches don't, from a user agent that doesn't
-// say it is headless or a bot. A scanner driving a full browser can still get through. Browsers
-// without these headers (Safari before 16.4) are not counted.
+// Mail security scanners open the links in an email before the reader does. A request counts unless
+// its user agent says it is headless, a bot or an HTTP library, it is a prefetch, or it asks for
+// something other than a page (Sec-Fetch-Dest). Sec-Fetch-User isn't required: the browsers built
+// into mail apps (Gmail, Outlook, Apple Mail) open links without it, so requiring it dropped most
+// readers. A scanner driving a full browser with an ordinary user agent is counted.
+//
+// skipReason() says why a request isn't counted; the edge function puts the outcome in a response
+// header (x-pq-email-click) and logs one line per click, with no personal data.
 import type { Hit } from './matomo-ai.ts';
 import { hitUrl, matomoTime } from './matomo-ai.ts';
 
@@ -38,6 +41,24 @@ export const AUTOMATED = /HeadlessChrome|bot\b|crawl|spider|scan|preview|python|
 /** An issue date or entry id as it appears in the links; anything else is dropped. */
 const clean = (v: string | null) => (v && /^[\w.-]{1,64}$/.test(v) ? v : '');
 
+/** Why a request isn't counted as a reader's click from the update email, or null when it is. */
+export function skipReason(request: Request, response: Response): string | null {
+  if (request.method.toUpperCase() !== 'GET') return 'method';
+  const url = new URL(request.url);
+  if (url.searchParams.get('mtm_campaign') !== CAMPAIGN) return 'campaign';
+  if (url.hostname !== HOST) return 'host';
+  // Only the page itself, so a redirect (/roadmap/ to /plan/) is counted once, where it lands.
+  if (response.status < 200 || response.status >= 300) return `status ${response.status}`;
+  const h = request.headers;
+  const dest = h.get('sec-fetch-dest');
+  if (dest && dest !== 'document') return `dest ${dest.slice(0, 20)}`;
+  if (/prefetch|prerender/i.test(`${h.get('sec-purpose') ?? ''} ${h.get('purpose') ?? ''}`)) return 'prefetch';
+  const ua = h.get('user-agent') ?? '';
+  if (!ua) return 'no user agent';
+  if (AUTOMATED.test(ua)) return 'automated user agent';
+  return null;
+}
+
 /** The event for one request, or null when it isn't a reader's click from the update email. */
 export function buildEmailHit(
   request: Request,
@@ -46,16 +67,9 @@ export function buildEmailHit(
   at: Date,
   { ip, random = Math.random }: { ip?: string; random?: () => number } = {},
 ): Hit | null {
-  if (request.method.toUpperCase() !== 'GET') return null;
+  if (skipReason(request, response)) return null;
   const url = new URL(request.url);
-  if (url.hostname !== HOST || url.searchParams.get('mtm_campaign') !== CAMPAIGN) return null;
-  // Only the page itself, so a redirect (/roadmap/ to /plan/) is counted once, where it lands.
-  if (response.status < 200 || response.status >= 300) return null;
-  const h = request.headers;
-  if (h.get('sec-fetch-dest') !== 'document' || h.get('sec-fetch-user') !== '?1') return null;
-  if (/prefetch|prerender/i.test(`${h.get('sec-purpose') ?? ''} ${h.get('purpose') ?? ''}`)) return null;
-  const ua = h.get('user-agent') ?? '';
-  if (!ua || AUTOMATED.test(ua)) return null;
+  const ua = request.headers.get('user-agent') ?? '';
   const page = `${url.origin}${url.pathname}`;
   const id = Array.from({ length: 16 }, () => Math.floor(random() * 16).toString(16)).join('');
   return {
