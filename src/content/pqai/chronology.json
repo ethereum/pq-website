@@ -958,5 +958,33 @@
       "leanvm",
       "hegota-devnet-1"
     ]
+  },
+  {
+    "id": "rec-65",
+    "category": "research",
+    "order": 62,
+    "date": "2026-12-19",
+    "label": "19 Dec 2026",
+    "claim": "proposal",
+    "title": "The Frames draft uses the signing hash as the transaction ID",
+    "text": "The published Frame transaction draft uses the first 32 bytes of the signing hash as the transaction ID. The hash covers the claim and the proof’s length. The second Hegotá devnet draft calls for the same ID, and its execution fixtures have yet to confirm the change.",
+    "refs": [
+      "eip8141",
+      "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-66",
+    "category": "announcements",
+    "order": 63,
+    "date": "2026-12-20",
+    "label": "20 Dec 2026",
+    "claim": "position",
+    "title": "Ethlabs publishes its week 26 update",
+    "text": "Ethlabs urges wallet teams to wait for shared account standards. It reports on the first PQ Orbit devnet and argues for choosing a direction for post-quantum consensus before the holidays.",
+    "refs": [
+      "ethlabs-week-26",
+      "pq-orbit"
+    ]
   }
 ]
