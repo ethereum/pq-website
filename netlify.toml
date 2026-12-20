@@ -102,9 +102,10 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# AI assistants fetching pages for a user, recorded in Matomo (netlify/edge-functions/matomo-ai-tracker.ts).
-# Off unless MATOMO_AI_TRACKER_ENABLED = "true" is set for the deploy context in Netlify. Declared here,
-# not inline, so it runs before the Markdown function and records the page's own address.
+# Server-side Matomo tracking (netlify/edge-functions/matomo-ai-tracker.ts): AI assistants fetching pages
+# for a user (off unless MATOMO_AI_TRACKER_ENABLED = "true" is set for the deploy context in Netlify), and
+# clicks from the update email (on pq.ethereum.org only). Declared here, not inline, so it runs before the
+# Markdown function and records the page's own address.
 [[edge_functions]]
   function = "matomo-ai-tracker"
   path = "/*"

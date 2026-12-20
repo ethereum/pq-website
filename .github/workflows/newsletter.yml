@@ -30,9 +30,9 @@
 name: Update email
 on:
   schedule:
-    # Tuesdays 02:00 UTC: the draft is ready for review that morning (with NEWSLETTER_AUTO_SEND and
-    # the 12-hour hold, it goes out around 14:00 UTC).
-    - cron: '0 2 * * 2'
+    # Fridays 02:00 UTC: the draft is ready for review that morning (with NEWSLETTER_AUTO_SEND and
+    # the 12-hour hold, it goes out around 14:00 UTC, leaving reviewers most of the day to stop it).
+    - cron: '0 2 * * 5'
   workflow_dispatch:
     inputs:
       action:
