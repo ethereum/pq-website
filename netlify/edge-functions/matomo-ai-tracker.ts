@@ -8,7 +8,7 @@
 // Declared in netlify.toml so it runs before the Markdown function and sees the page's own address.
 // Fails open: the response is never held up or changed, and a tracking error is only logged.
 import { buildHit, hitUrl, DEFAULTS } from '../lib/matomo-ai.ts';
-import { buildEmailHit, hitRequest, CAMPAIGN } from '../lib/matomo-email.ts';
+import { buildEmailHit, hitRequest, skipReason, CAMPAIGN } from '../lib/matomo-email.ts';
 
 declare const Netlify: { env: { get: (name: string) => string | undefined } };
 type Context = { next: () => Promise<Response>; waitUntil: (p: Promise<unknown>) => void; ip?: string };
@@ -34,11 +34,22 @@ export default async (request: Request, context: Context) => {
   // domain is proxied by Cloudflare, so the reader is in CF-Connecting-IP; Netlify's own is Cloudflare's.
   const ip = token ? request.headers.get('cf-connecting-ip')?.trim() || context.ip : undefined;
   const emailHit = buildEmailHit(request, response, siteId, new Date(start), { ip });
+  if (!request.url.includes(`mtm_campaign=${CAMPAIGN}`)) return response;
+  // A click from the email: say what happened, in a header and in the function's log (no personal data).
+  const outcome = emailHit ? `sent; auth=${token ? 'yes' : 'no'}; ip=${ip ? 'yes' : 'no'}` : `skipped; ${skipReason(request, response)}`;
   if (emailHit) {
     const r = hitRequest(base, emailHit, token);
-    send(r.url, r.init);
+    context.waitUntil(
+      fetch(r.url, { ...r.init, signal: AbortSignal.timeout(DEFAULTS.timeoutMs) })
+        .then((res) => console.log(`email click: ${outcome}; Matomo HTTP ${res.status}`))
+        .catch((err) => console.warn(`email click: ${outcome}; Matomo error:`, err instanceof Error ? err.message : err)),
+    );
+  } else {
+    console.log(`email click: ${outcome}`);
   }
-  return response;
+  const out = new Response(response.body, response);
+  out.headers.set('x-pq-email-click', outcome);
+  return out;
 };
 
 export const config = { onError: 'bypass' };
