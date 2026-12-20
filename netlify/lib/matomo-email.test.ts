@@ -1,0 +1,52 @@
+// node --test netlify/lib/matomo-email.test.ts (npm run test:edge)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildEmailHit, CAMPAIGN } from './matomo-email.ts';
+import { MATOMO_CAMPAIGN } from '../../scripts/newsletter/render.ts';
+
+const at = new Date(Date.UTC(2026, 11, 25, 14, 3, 9));
+const ok = new Response('x', { status: 200 });
+const click = { 'sec-fetch-dest': 'document', 'sec-fetch-user': '?1', 'user-agent': 'Mozilla/5.0 Firefox/146.0' };
+const link = `https://pq.ethereum.org/updates/?mtm_campaign=${CAMPAIGN}&mtm_kwd=2026-12-25&mtm_medium=email&mtm_content=rec-56#rec-56`;
+const req = (url: string, headers: Record<string, string> = click, method = 'GET') => new Request(url, { method, headers });
+
+test('the campaign name matches the one the email puts on its links', () => {
+  assert.equal(CAMPAIGN, MATOMO_CAMPAIGN);
+});
+
+test('a reader following a link from the email is an event, by issue and entry', () => {
+  const hit = buildEmailHit(req(link), ok, 45, at, () => 0.5);
+  assert.ok(hit);
+  assert.equal(hit.url, 'https://pq.ethereum.org/updates/', 'no query, so no second campaign visit');
+  assert.equal(hit.e_c, 'email');
+  assert.equal(hit.e_a, '2026-12-25');
+  assert.equal(hit.e_n, 'rec-56');
+  assert.equal(hit.idsite, 45);
+  assert.equal(hit.cdt, '2026-12-25 14:03:09');
+  assert.equal(hit._id, '8888888888888888');
+  assert.equal(hit.new_visit, 1, 'readers clicking at once are not merged into one visit');
+  assert.equal(hit.ua, 'Mozilla/5.0 Firefox/146.0');
+  assert.equal('cip' in hit, false, 'no IP address');
+});
+
+test('scanners, prefetches, redirects, previews and other links are not counted', () => {
+  const { 'sec-fetch-user': _, ...scanner } = click;
+  assert.equal(buildEmailHit(req(link, scanner), ok, 45, at), null, 'no Sec-Fetch-User');
+  assert.equal(buildEmailHit(req(link, {}), ok, 45, at), null, 'no Sec-Fetch headers');
+  assert.equal(buildEmailHit(req(link, { ...click, 'sec-purpose': 'prefetch;prerender' }), ok, 45, at), null);
+  assert.equal(buildEmailHit(req(link, { ...click, 'sec-fetch-dest': 'image' }), ok, 45, at), null);
+  assert.equal(buildEmailHit(req(link, click, 'HEAD'), ok, 45, at), null);
+  for (const ua of ['', 'Mozilla/5.0 HeadlessChrome/140.0', 'Mozilla/5.0 (compatible; Googlebot/2.1)', 'python-requests/2.32', 'curl/8.5']) {
+    assert.equal(buildEmailHit(req(link, { ...click, 'user-agent': ua }), ok, 45, at), null, ua || 'no user agent');
+  }
+  assert.equal(buildEmailHit(req(link), new Response(null, { status: 302, headers: { location: '/plan/' } }), 45, at), null);
+  assert.equal(buildEmailHit(req(link.replace('pq.ethereum.org', 'deploy-preview-1--pq-website.netlify.app')), ok, 45, at), null);
+  assert.equal(buildEmailHit(req(link.replace(CAMPAIGN, 'other')), ok, 45, at), null);
+  assert.equal(buildEmailHit(req('https://pq.ethereum.org/updates/'), ok, 45, at), null);
+});
+
+test('odd values in the link are not passed on', () => {
+  const hit = buildEmailHit(req(`https://pq.ethereum.org/?mtm_campaign=${CAMPAIGN}&mtm_kwd=<script>&mtm_content=${'x'.repeat(65)}`), ok, 45, at);
+  assert.equal(hit?.e_a, 'unknown');
+  assert.equal(hit?.e_n, 'unknown');
+});

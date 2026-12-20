@@ -15,7 +15,9 @@
 // narrow layout, the bar stands upright beside the steps, filled up to "Today"; it is table cells
 // (no image, so it shows with images off and loads nothing remote). Links to this site carry Matomo
 // campaign parameters (mtm_*), so visits from an email are counted, cookieless, with the site's
-// other visits; nothing identifies the reader, and there is no tracking pixel and no redirect.
+// other visits, and each click is also counted by the server as an "email" event (netlify/lib/
+// matomo-email.ts), which tracker blockers don't hide. Nothing identifies the reader, and there is
+// no tracking pixel and no redirect.
 //
 // The copy is in plain words ("Post-quantum and AI-era Ethereum update"), not the mission's name: readers
 // search for the former, and the subject line is the first thing they see.

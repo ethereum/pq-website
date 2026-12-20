@@ -14,7 +14,7 @@
     "test:llms": "node scripts/check-llms.mjs",
     "check:dates": "node scripts/check-dates.mjs",
     "test:dates": "node --test scripts/check-dates.test.mjs",
-    "test:edge": "node --test netlify/lib/negotiate.test.ts netlify/lib/matomo-ai.test.ts netlify/lib/subscribe.test.ts",
+    "test:edge": "node --test netlify/lib/negotiate.test.ts netlify/lib/matomo-ai.test.ts netlify/lib/matomo-email.test.ts netlify/lib/subscribe.test.ts",
     "test:newsletter": "node --test scripts/newsletter/plain.test.ts scripts/newsletter/draft.test.ts",
     "i18n": "node scripts/i18n/cli.mjs",
     "test:i18n": "node --test scripts/i18n/*.test.mjs"

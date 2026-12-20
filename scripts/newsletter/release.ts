@@ -30,6 +30,9 @@
 //    test copy and sends it (or deletes it; the next weekly run makes it again), with draft.ts or in
 //    listmonk. With NEWSLETTER_AUTO_SEND=true it is instead scheduled NEWSLETTER_HOLD_HOURS (12) from
 //    now, and goes out unless someone unschedules or deletes it; with a hold of 0, straight away.
+// Every build or dry run with listmonk credentials also writes the list's subscriber counts to its summary (a
+// weekly record in the Actions history). Exact counts need subscribers:get; without it they are the
+// list's own counts, which listmonk caches and can be days old.
 //
 // Settings (environment):
 //   LISTMONK_URL             https://listmonk.ethereum.org
@@ -80,9 +83,12 @@ const num = (name: string, fallback?: number) => {
   return n;
 };
 const log = (s: string) => console.log(`[newsletter] ${s}`);
+/** The list's subscriber counts, added to the summary once read. */
+let counted: string | undefined;
 /** A line in the run's summary on GitHub, where there is one. */
 const summary = async (lines: string[]) => {
-  if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
+  const all = counted ? [...lines, '', counted] : lines;
+  if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY, `${all.join('\n')}\n`);
 };
 const stop = async (why: string) => {
   log(why);
@@ -109,6 +115,23 @@ function inference(): Inference | undefined {
   return undefined;
 }
 
+/** "Subscribers: 49 confirmed, 7 waiting to confirm, 0 unsubscribed", or undefined if listmonk can't say. */
+async function subscribers(lm: Listmonk, listId: number): Promise<string | undefined> {
+  const label = { confirmed: 'confirmed', unconfirmed: 'waiting to confirm', unsubscribed: 'unsubscribed' } as const;
+  try {
+    const keys = Object.keys(label) as (keyof typeof label)[];
+    const n = await Promise.all(keys.map((k) => lm.count(listId, k)));
+    return `Subscribers: ${keys.map((k, i) => `${n[i]} ${label[k]}`).join(', ')}`;
+  } catch (err) {
+    // Usually no subscribers:get: the list's own counts, which listmonk caches.
+    log(`exact subscriber counts not read (${(err as Error).message}); using the list's cached counts`);
+    const list = await lm.list(listId).catch(() => undefined);
+    const st = list?.subscriber_statuses;
+    if (!st) return undefined;
+    return `Subscribers (listmonk's cached count, can be days old): ${Object.entries(st).map(([k, v]) => `${v} ${label[k as keyof typeof label] ?? k}`).join(', ')}`;
+  }
+}
+
 async function main() {
   const dry = args['dry-run'];
   const today = args.today ?? new Date().toISOString().slice(0, 10);
@@ -119,16 +142,22 @@ async function main() {
   const holdHours = num('NEWSLETTER_HOLD_HOURS', 12);
   const autoSend = env.NEWSLETTER_AUTO_SEND?.trim() === 'true';
 
+  const user = env.LISTMONK_API_USER?.trim();
+  const token = env.LISTMONK_API_TOKEN?.trim();
+  const lm = user && token ? new Listmonk(env.LISTMONK_URL || 'https://listmonk.ethereum.org', user, token) : undefined;
+  if (!lm && !dry) throw new Error('LISTMONK_API_USER and LISTMONK_API_TOKEN are needed (or use --dry-run)');
+  // The counts first, so even a run that fails on the site's data records them.
+  if (lm && env.NEWSLETTER_LIST_ID?.trim()) {
+    counted = await subscribers(lm, num('NEWSLETTER_LIST_ID'));
+    if (counted) log(counted);
+  }
+
   // 1. The site's data, as deployed.
   const updates = await readJson<{ url: string; entries: Entry[] }>(from, 'api/updates.json');
   const progress = await readJson<Progress>(from, 'api/progress.json');
   log(`read ${updates.entries.length} entries from ${from}`);
 
   // 2. Earlier issues.
-  const user = env.LISTMONK_API_USER?.trim();
-  const token = env.LISTMONK_API_TOKEN?.trim();
-  const lm = user && token ? new Listmonk(env.LISTMONK_URL || 'https://listmonk.ethereum.org', user, token) : undefined;
-  if (!lm && !dry) throw new Error('LISTMONK_API_USER and LISTMONK_API_TOKEN are needed (or use --dry-run)');
   const past: Campaign[] = lm ? await lm.campaigns(TAG) : [];
   const live = past.filter((c) => c.status !== 'cancelled');
   const sent = new Set(live.filter((c) => ['scheduled', 'running', 'paused', 'finished'].includes(c.status)).flatMap((c) => idsIn(c.body ?? '')));
@@ -225,18 +254,16 @@ async function main() {
   }
 
   if (autoSend) await lm!.status(created.id, holdHours > 0 ? 'scheduled' : 'running');
-  const list = await lm!.list(listId).catch(() => undefined);
   const when = !autoSend
     ? `draft, waiting for review: read the test copy, then run "Update email" with "send the draft" (or "delete the issue") and campaign ${created.id}`
     : holdHours > 0
       ? `scheduled for ${sendAt.toISOString().slice(0, 16).replace('T', ' ')} UTC: to stop it, run "Update email" with "stop the scheduled issue" and campaign ${created.id}`
       : 'sending now';
-  log(`${when}${list ? `; ${list.subscriber_count} subscribers on "${list.name}"` : ''}`);
+  log(when);
   await summary([
     `**${r.subject}**: ${when}`,
     '',
     `Campaign: ${admin}`,
-    ...(list ? [`Subscribers on the list: ${list.subscriber_count}${list.subscriber_statuses ? ` (${Object.entries(list.subscriber_statuses).map(([k, v]) => `${v} ${k}`).join(', ')})` : ''}`] : []),
     '',
     ...entries.map((e) => `- ${e.date} ${e.title}`),
     ...plainLines,
