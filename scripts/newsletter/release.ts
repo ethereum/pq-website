@@ -30,7 +30,7 @@
 //    test copy and sends it (or deletes it; the next weekly run makes it again), with draft.ts or in
 //    listmonk. With NEWSLETTER_AUTO_SEND=true it is instead scheduled NEWSLETTER_HOLD_HOURS (12) from
 //    now, and goes out unless someone unschedules or deletes it; with a hold of 0, straight away.
-// Every run with listmonk credentials also writes the list's subscriber counts to its summary (a
+// Every build or dry run with listmonk credentials also writes the list's subscriber counts to its summary (a
 // weekly record in the Actions history). Exact counts need subscribers:get; without it they are the
 // list's own counts, which listmonk caches and can be days old.
 //
@@ -122,8 +122,9 @@ async function subscribers(lm: Listmonk, listId: number): Promise<string | undef
     const keys = Object.keys(label) as (keyof typeof label)[];
     const n = await Promise.all(keys.map((k) => lm.count(listId, k)));
     return `Subscribers: ${keys.map((k, i) => `${n[i]} ${label[k]}`).join(', ')}`;
-  } catch {
-    // No subscribers:get: the list's own counts, which listmonk caches.
+  } catch (err) {
+    // Usually no subscribers:get: the list's own counts, which listmonk caches.
+    log(`exact subscriber counts not read (${(err as Error).message}); using the list's cached counts`);
     const list = await lm.list(listId).catch(() => undefined);
     const st = list?.subscriber_statuses;
     if (!st) return undefined;
@@ -141,20 +142,22 @@ async function main() {
   const holdHours = num('NEWSLETTER_HOLD_HOURS', 12);
   const autoSend = env.NEWSLETTER_AUTO_SEND?.trim() === 'true';
 
+  const user = env.LISTMONK_API_USER?.trim();
+  const token = env.LISTMONK_API_TOKEN?.trim();
+  const lm = user && token ? new Listmonk(env.LISTMONK_URL || 'https://listmonk.ethereum.org', user, token) : undefined;
+  if (!lm && !dry) throw new Error('LISTMONK_API_USER and LISTMONK_API_TOKEN are needed (or use --dry-run)');
+  // The counts first, so even a run that fails on the site's data records them.
+  if (lm && env.NEWSLETTER_LIST_ID?.trim()) {
+    counted = await subscribers(lm, num('NEWSLETTER_LIST_ID'));
+    if (counted) log(counted);
+  }
+
   // 1. The site's data, as deployed.
   const updates = await readJson<{ url: string; entries: Entry[] }>(from, 'api/updates.json');
   const progress = await readJson<Progress>(from, 'api/progress.json');
   log(`read ${updates.entries.length} entries from ${from}`);
 
   // 2. Earlier issues.
-  const user = env.LISTMONK_API_USER?.trim();
-  const token = env.LISTMONK_API_TOKEN?.trim();
-  const lm = user && token ? new Listmonk(env.LISTMONK_URL || 'https://listmonk.ethereum.org', user, token) : undefined;
-  if (!lm && !dry) throw new Error('LISTMONK_API_USER and LISTMONK_API_TOKEN are needed (or use --dry-run)');
-  if (lm && env.NEWSLETTER_LIST_ID?.trim()) {
-    counted = await subscribers(lm, num('NEWSLETTER_LIST_ID'));
-    if (counted) log(counted);
-  }
   const past: Campaign[] = lm ? await lm.campaigns(TAG) : [];
   const live = past.filter((c) => c.status !== 'cancelled');
   const sent = new Set(live.filter((c) => ['scheduled', 'running', 'paused', 'finished'].includes(c.status)).flatMap((c) => idsIn(c.body ?? '')));

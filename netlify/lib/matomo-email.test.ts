@@ -24,6 +24,7 @@ test('a reader following a link from the email is an event, by issue and entry',
   assert.equal(hit.idsite, 45);
   assert.equal(hit.cdt, '2026-12-25 14:03:09');
   assert.equal(hit._id, '8888888888888888');
+  assert.equal(hit.new_visit, 1, 'readers clicking at once are not merged into one visit');
   assert.equal(hit.ua, 'Mozilla/5.0 Firefox/146.0');
   assert.equal('cip' in hit, false, 'no IP address');
 });
@@ -35,6 +36,9 @@ test('scanners, prefetches, redirects, previews and other links are not counted'
   assert.equal(buildEmailHit(req(link, { ...click, 'sec-purpose': 'prefetch;prerender' }), ok, 45, at), null);
   assert.equal(buildEmailHit(req(link, { ...click, 'sec-fetch-dest': 'image' }), ok, 45, at), null);
   assert.equal(buildEmailHit(req(link, click, 'HEAD'), ok, 45, at), null);
+  for (const ua of ['', 'Mozilla/5.0 HeadlessChrome/140.0', 'Mozilla/5.0 (compatible; Googlebot/2.1)', 'python-requests/2.32', 'curl/8.5']) {
+    assert.equal(buildEmailHit(req(link, { ...click, 'user-agent': ua }), ok, 45, at), null, ua || 'no user agent');
+  }
   assert.equal(buildEmailHit(req(link), new Response(null, { status: 302, headers: { location: '/plan/' } }), 45, at), null);
   assert.equal(buildEmailHit(req(link.replace('pq.ethereum.org', 'deploy-preview-1--pq-website.netlify.app')), ok, 45, at), null);
   assert.equal(buildEmailHit(req(link.replace(CAMPAIGN, 'other')), ok, 45, at), null);

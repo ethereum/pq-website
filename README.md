@@ -186,7 +186,7 @@ Matomo (site 45) runs on production only, with cookies off. The snippet in `src/
 The edge function `netlify/edge-functions/matomo-ai-tracker.ts` records two things server-side, where the snippet can't see them:
 
 - AI assistants that fetch pages for a user, which run no JavaScript, when `MATOMO_AI_TRACKER_ENABLED` is set.
-- Clicks from the update email, which tracker blockers would hide (`netlify/lib/matomo-email.ts`), on pq.ethereum.org only. Each is an event: category `email`, action the issue's date, name the entry's id. Only a navigation the reader started counts, not a mail scanner's visit.
+- Clicks from the update email, which tracker blockers would hide (`netlify/lib/matomo-email.ts`), on pq.ethereum.org only. Each is an event: category `email`, action the issue's date, name the entry's id. Only a navigation the reader started counts, which leaves out most mail scanners. Read it as Total events: each click is also its own direct-entry visit.
 
 </details>
 

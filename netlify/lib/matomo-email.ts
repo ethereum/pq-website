@@ -6,16 +6,19 @@
 //   category  action                 name
 //   email     <issue date> (mtm_kwd)  <entry id> (mtm_content)
 //
-// The event carries the page's address without its query, so it doesn't count as a second campaign
-// visit beside the one the page's own snippet records (when it isn't blocked); the Events report is
-// the full count, the Campaigns report only what the snippet saw. Nothing identifies the reader: no
-// IP address is passed on (Matomo sees the edge server's), the visitor id is random for each click,
-// and the browser's user agent is sent only so Matomo doesn't file the click as a bot.
+// The event carries the page's address without its query, so it isn't a second campaign visit beside
+// the one the page's own snippet records (when it isn't blocked). Read it as Total events in the
+// Events report (category "email"): each event is also a visit of its own (new_visit, a random
+// visitor id), filed as a direct entry, so readers who click at the same time through the same edge
+// server aren't merged, at the cost of one extra direct visit per click. The Campaigns report shows
+// only what the snippet saw. Nothing identifies the reader: no IP address is passed on (Matomo sees
+// the edge server's), and the browser's user agent is sent only so Matomo doesn't file it as a bot.
 //
 // Mail security scanners open the links in an email before the reader does. Only a navigation the
 // person started counts: Sec-Fetch-Dest "document" and Sec-Fetch-User "?1", which browsers send
-// when someone follows a link and which scanners and prefetches don't. Browsers without these
-// headers (Safari before 16.4) are not counted.
+// when someone follows a link and most scanners and prefetches don't, from a user agent that doesn't
+// say it is headless or a bot. A scanner driving a full browser can still get through. Browsers
+// without these headers (Safari before 16.4) are not counted.
 import type { Hit } from './matomo-ai.ts';
 import { matomoTime } from './matomo-ai.ts';
 
@@ -23,6 +26,9 @@ import { matomoTime } from './matomo-ai.ts';
 export const CAMPAIGN = 'pqai-updates';
 /** Where clicks are counted: production only, so previews send nothing. */
 export const HOST = 'pq.ethereum.org';
+
+/** User agents of automated browsers and link checkers. */
+export const AUTOMATED = /HeadlessChrome|bot\b|crawl|spider|scan|preview|python|curl|wget|go-http|java\//i;
 
 /** An issue date or entry id as it appears in the links; anything else is dropped. */
 const clean = (v: string | null) => (v && /^[\w.-]{1,64}$/.test(v) ? v : '');
@@ -37,6 +43,8 @@ export function buildEmailHit(request: Request, response: Response, siteId: numb
   const h = request.headers;
   if (h.get('sec-fetch-dest') !== 'document' || h.get('sec-fetch-user') !== '?1') return null;
   if (/prefetch|prerender/i.test(`${h.get('sec-purpose') ?? ''} ${h.get('purpose') ?? ''}`)) return null;
+  const ua = h.get('user-agent') ?? '';
+  if (!ua || AUTOMATED.test(ua)) return null;
   const page = `${url.origin}${url.pathname}`;
   const id = Array.from({ length: 16 }, () => Math.floor(random() * 16).toString(16)).join('');
   return {
@@ -47,8 +55,9 @@ export function buildEmailHit(request: Request, response: Response, siteId: numb
     e_a: clean(url.searchParams.get('mtm_kwd')) || 'unknown',
     e_n: clean(url.searchParams.get('mtm_content')) || 'unknown',
     _id: id,
+    new_visit: 1,
     cdt: matomoTime(at),
-    ua: h.get('user-agent') ?? '',
+    ua,
     send_image: 0,
   };
 }
