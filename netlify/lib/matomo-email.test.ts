@@ -1,7 +1,7 @@
 // node --test netlify/lib/matomo-email.test.ts (npm run test:edge)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildEmailHit, hitRequest, skipReason, CAMPAIGN } from './matomo-email.ts';
+import { buildEmailHit, hitRequest, network, readerId, signals, skipReason, CAMPAIGN } from './matomo-email.ts';
 import { MATOMO_CAMPAIGN } from '../../scripts/newsletter/render.ts';
 
 const at = new Date(Date.UTC(2026, 11, 25, 14, 3, 9));
@@ -61,7 +61,7 @@ test('odd values in the link are not passed on', () => {
 
 test('the reader\'s IP is passed on only when given (with a token), and a token is sent in a POST body', async () => {
   const hit = buildEmailHit(req(link), ok, 45, at, { ip: '203.0.113.7' });
-  assert.equal(hit?.cip, '203.0.113.7');
+  assert.equal(hit?.cip, '203.0.113.0', 'the network only');
   const plain = hitRequest('https://m.example/', buildEmailHit(req(link), ok, 45, at)!);
   assert.equal(new URL(plain.url).pathname, '/matomo.php');
   assert.equal(new URL(plain.url).searchParams.get('e_c'), 'email');
@@ -71,6 +71,46 @@ test('the reader\'s IP is passed on only when given (with a token), and a token 
   assert.equal(auth.init.method, 'POST');
   const body = new URLSearchParams(String(auth.init.body));
   assert.equal(body.get('token_auth'), 'secret-token');
-  assert.equal(body.get('cip'), '203.0.113.7');
+  assert.equal(body.get('cip'), '203.0.113.0');
   assert.equal(body.get('e_n'), 'rec-56');
+});
+
+test('with a reader id, a click is that reader\'s visit, not one of its own', () => {
+  const hit = buildEmailHit(req(link), ok, 45, at, { ip: '203.0.113.7', reader: '0123456789abcdef' });
+  assert.equal(hit?.cid, '0123456789abcdef');
+  assert.equal('new_visit' in hit!, false, 'clicks within 30 minutes are one visit');
+  assert.equal('_id' in hit!, false);
+});
+
+test('a reader id is the same for one reader of one issue, and different for the next issue', async () => {
+  const ua = click['user-agent'];
+  const a = await readerId('k', '2026-12-25', '203.0.113.7', ua);
+  assert.match(a, /^[0-9a-f]{16}$/);
+  assert.equal(await readerId('k', '2026-12-25', '203.0.113.7', ua), a);
+  assert.notEqual(await readerId('k', '2027-01-01', '203.0.113.7', ua), a, 'not followed from issue to issue');
+  assert.equal(await readerId('k', '2026-12-25', '203.0.113.8', ua), a, 'same /24');
+  assert.notEqual(await readerId('k', '2026-12-25', '203.0.114.7', ua), a, 'another /24');
+  const v6 = await readerId('k', '2026-12-25', '2a02:a420:2282:7d00:1c2b:3a4d:5e6f:7081', ua);
+  assert.equal(await readerId('k', '2026-12-25', '2a02:a420:2282:7d00:aaaa:bbbb:cccc:dddd', ua), v6, 'a rotated IPv6 address on the same /64');
+  assert.notEqual(await readerId('k', '2026-12-25', '203.0.113.7', `${ua} x`), a);
+  assert.notEqual(await readerId('other key', '2026-12-25', '203.0.113.7', ua), a);
+});
+
+test('the log gets the request\'s Sec-Fetch headers and no values from the request beyond them', () => {
+  assert.equal(signals(req(link, { ...click, 'sec-fetch-mode': 'navigate', 'sec-fetch-site': 'none', 'accept-language': 'nl-NL' })), 'fetch=navigate/none/document/?1; lang=yes');
+  assert.equal(signals(req(link, { 'user-agent': 'x' })), 'fetch=-/-/-/-; lang=no');
+  assert.equal(signals(req(link, { ...click, 'sec-fetch-mode': 'a b;c=d<script>' })), 'fetch=abcdscript/-/document/?1; lang=no');
+});
+
+test('addresses are cut to their network', () => {
+  assert.equal(network('203.0.113.77', 3, 3), '203.0.113.0');
+  assert.equal(network('::ffff:203.0.113.77', 3, 3), '203.0.113.0');
+  assert.equal(network('2a02:a420:2282:7d00:1c2b:3a4d:5e6f:7081', 3, 3), '2a02:a420:2282::');
+  assert.equal(network('2a02:a420:2282:7d00:1c2b:3a4d:5e6f:7081', 3, 4), '2a02:a420:2282:7d00::');
+  assert.equal(network('2001:db8::1', 3, 4), '2001:db8:0:0::');
+});
+
+test('a click from the public archive of an issue is not a reader of the email', () => {
+  assert.equal(skipReason(req(link, { ...click, referer: 'https://listmonk.ethereum.org/' }), ok), 'archive');
+  assert.equal(skipReason(req(link, { ...click, referer: 'https://mail.example.org/' }), ok), null);
 });

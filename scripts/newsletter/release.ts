@@ -245,7 +245,10 @@ async function main() {
   const reviewers = (env.NEWSLETTER_REVIEWERS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (reviewers.length) {
     try {
-      await lm!.test(created.id, campaign, reviewers);
+      // The test copy's links carry "<date>-test" as the issue, so reviewers' clicks before the send
+      // aren't counted as readers' (scripts/newsletter/clicks.ts reports only the issue's own date).
+      const mark = (s: string) => s.replaceAll(`mtm_kwd=${today}`, `mtm_kwd=${today}-test`);
+      await lm!.test(created.id, { ...campaign, body: mark(r.html), altbody: mark(String(campaign.altbody)) }, reviewers);
       log(`test copy sent to ${reviewers.length} reviewer(s)`);
     } catch (err) {
       // A failed test copy does not hold the issue back; the run's summary says so.
