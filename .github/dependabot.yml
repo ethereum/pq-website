@@ -9,11 +9,12 @@ updates:
     # limit, so advisories still open PRs while minor and patch churn does not.
     open-pull-requests-limit: 0
     # Astro majors are a manual migration (Astro 7 + Tailwind 4); remove once done.
+    # Security updates only honour `versions`, not `update-types`.
     ignore:
       - dependency-name: "astro"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@astrojs/*"
-        update-types: ["version-update:semver-major"]
+        versions: [">=6.0.0"]
+      - dependency-name: "@astrojs/mdx"
+        versions: [">=5.0.0"]
     groups:
       security-production:
         applies-to: security-updates
