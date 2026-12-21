@@ -1636,7 +1636,7 @@
     "checked": "2026-12-21",
     "state": "new",
     "note": "The merged draft defines delegation to default code and stores the signature scheme and public key in the account. Devnet execution tests for keyed accounts remain in development.",
-    "url": "https://github.com/ethereum/EIPs/commit/7b9b4acd4"
+    "url": "https://github.com/ethereum/EIPs/commit/7b9b4acd4085f006500432e5e839712243ff7b1c"
   },
   {
     "id": "log-165",
@@ -1656,7 +1656,7 @@
     "checked": "2026-12-21",
     "state": "new",
     "note": "The merged verifier draft uses 40-byte public keys and messages, 6,772-byte signatures and a draft verification charge of 23,500 gas. The previous devnet uses the earlier verifier.",
-    "url": "https://github.com/ethereum/EIPs/commit/4f04861db"
+    "url": "https://github.com/ethereum/EIPs/commit/4f04861db98989304507e1bce87ae11e0de4f33f"
   },
   {
     "id": "log-167",
@@ -1691,11 +1691,11 @@
   {
     "id": "log-170",
     "order": 170,
-    "what": "The testing call reports that orb-devnet-0 shut down",
+    "what": "The testing call reports a disk issue on orb-devnet-0",
     "source": "ethereum/pm 2104cca5, corrected transcript (21 Dec, 00:12–00:15)",
     "checked": "2026-12-21",
     "state": "confirmed",
-    "note": "Nodes ran out of disk space because the deployment lacked a blob expiry setting. Two clients have images for orb-devnet-1. The next test awaits the choice of a fork for PQ Orbit, compatible specifications and a decision on the bindings and registration contracts.",
+    "note": "Some nodes ran out of disk space because the deployment lacked a blob expiry setting. ethPandaOps changed the setting on 19 December, and the explorer still shows finalized epochs on 21 December. Two clients have images for orb-devnet-1. The next test awaits the choice of a fork for PQ Orbit, compatible specifications and a decision on the bindings and registration contracts.",
     "url": "https://github.com/ethereum/pm/blob/2104cca5f8c40e71cb617826a3d0e9bfcad4fdc1/.github/ACDbot/artifacts/acdt/2026-12-21_108/transcript_corrected.vtt"
   },
   {
@@ -1716,12 +1716,12 @@
     "checked": "2026-12-21",
     "state": "new",
     "note": "The merged draft retains the same-transaction source restriction even if account deletion is disabled, and clarifies which rules protocol calls share at the same block access index. ACDE #251 declined EIP-8298 for Hegotá.",
-    "url": "https://github.com/ethereum/EIPs/commit/fe87cdec8"
+    "url": "https://github.com/ethereum/EIPs/commit/fe87cdec84fe63ad65fe6976fb9268d81a1beb0c"
   },
   {
     "id": "log-173",
     "order": 173,
-    "what": "ACDC #194 publishes decisions for consideration",
+    "what": "The ACDC #194 agenda lists decisions for 22 December",
     "source": "ethereum/pm issue 2346, agenda revised 21 Dec at 18:02 UTC",
     "checked": "2026-12-21",
     "state": "new",
@@ -1745,17 +1745,17 @@
     "source": "ethereum/EIPs #12998 at af606a12 (21 Dec snapshot)",
     "checked": "2026-12-21",
     "state": "new",
-    "note": "The open proposal separates validator and builder registration proof domains, corrects contract and specification behavior and requires payment of the exact fee. It leaves the deployed bytecode and addresses unchanged.",
+    "note": "The open proposal separates validator and builder registration proof domains, corrects contract and specification behavior and requires payment of the exact fee. Bytecode and contract addresses are to be updated separately.",
     "url": "https://github.com/ethereum/EIPs/pull/12998"
   },
   {
     "id": "log-176",
     "order": 176,
-    "what": "The testing breakout discusses a registration cutoff before Izar",
+    "what": "The testing breakout tentatively agrees on a registration cutoff before Izar",
     "source": "ethereum/pm 2104cca5, consensus breakout transcript (21 Dec, 00:31–01:19)",
     "checked": "2026-12-21",
     "state": "new",
-    "note": "Participants discussed pausing registration before Izar and canceling the fork automatically if the cutoff checkpoint fails to finalize. The breakout left the mechanism and parameters open.",
+    "note": "Participants tentatively agreed to stop counting registrations at a cutoff before Izar and to cancel the fork automatically if the cutoff checkpoint fails to finalize. The specification and parameters are open.",
     "url": "https://github.com/ethereum/pm/blob/2104cca5f8c40e71cb617826a3d0e9bfcad4fdc1/.github/ACDbot/artifacts/acdt/2026-12-21_108/transcript_cl.vtt"
   },
   {
@@ -1775,7 +1775,7 @@
     "source": "Ethereum Research post 26501 (21 Dec, edited 18:00 UTC), EIP-8141 at 19ca3abf",
     "checked": "2026-12-21",
     "state": "new",
-    "note": "The benchmark distinguishes the verifier charge from the minimum charge for encoded proof data. It confirms that the earlier 290,000 gas example used the smaller signature. The 6,772-byte signature alone contributes about 325,000 gas to the draft data minimum.",
+    "note": "The benchmark distinguishes the verifier charge from the minimum charge for encoded proof data. It says the earlier 290,000 gas example fits the smaller signature. The 6,772-byte signature alone contributes about 325,000 gas to the draft data minimum.",
     "url": "https://ethresear.ch/t/what-does-a-post-quantum-transfer-cost-under-eip-8141-and-how-much-of-it-is-verification/26501"
   }
 ]

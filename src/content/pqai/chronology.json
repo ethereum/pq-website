@@ -1058,8 +1058,8 @@
     "date": "2026-12-21",
     "label": "21 Dec 2026",
     "claim": "prototype",
-    "title": "Testing call reports the first PQ Orbit devnet shutdown",
-    "text": "The testing call reports that orb-devnet-0 shut down after nodes ran out of disk space. The deployment lacked a setting to expire old blobs. The next PQ Orbit devnet has no launch date and awaits a decision on which fork will activate PQ Orbit.",
+    "title": "Testing call reports a disk issue on the first PQ Orbit devnet",
+    "text": "ethPandaOps reported that some orb-devnet-0 nodes ran out of disk space because blob expiry was not set. The next PQ Orbit devnet has no launch date and awaits a decision on which fork will activate PQ Orbit.",
     "refs": [
       "acdt108",
       "pq-orbit"

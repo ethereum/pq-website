@@ -185,7 +185,7 @@
     "when": "21–23 Dec 2026",
     "state": "Scheduled",
     "claim": "target",
-    "text": "The test release was targeted for 21 December. The execution test branch includes the updated tests. The fixture release and devnet launch are still unconfirmed. The launch target is 21–23 December.",
+    "text": "The test release was targeted for 21 December. The execution test branch includes the Frame, VOUCH, SENDALL and registration tests. The fixture release and devnet launch are still unconfirmed. The launch target is 21–23 December.",
     "ref": "hegota-devnet-1"
   },
   {
@@ -194,7 +194,7 @@
     "when": "22 Dec 2026",
     "state": "Scheduled",
     "claim": "session",
-    "text": "All Core Devs Consensus #194 meets on 22 December at 14:00 UTC. ACDC #194 will review the Glamsterdam attester slashing pause, decide the draft key registration fee and discuss PQ Orbit. The agenda allows an Izar design decision if enough client developers attend, are ready to decide and have no significant blocking objections. The call will also consider scheduling EIP-4758 for Hegotá.",
+    "text": "All Core Devs Consensus #194 meets on 22 December at 14:00 UTC. ACDC #194 is set to formalize the attester slashing pause for Glamsterdam, decide the draft key registration fee and discuss PQ Orbit. The agenda allows an Izar design decision if enough client developers attend, are ready to decide and have no significant blocking objections. The call will also consider scheduling EIP-4758 for Hegotá.",
     "ref": "acdt108",
     "start": "2026-12-22T14:00:00Z"
   },

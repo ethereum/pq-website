@@ -25,7 +25,7 @@
     "when": "Tue, Fri",
     "state": "Recurring",
     "title": "PQ-CL breakouts",
-    "text": "Post-quantum consensus-layer (PQ-CL) working sessions, with agendas on ethereum/pm.",
+    "text": "Post-quantum consensus-layer (PQ-CL) working sessions, with agendas on ethereum/pm. The 21 December testing call paused the sessions until 5 January 2027.",
     "url": "https://github.com/ethereum/pm/issues/2339",
     "forkcast": "https://forkcast.org/calls/pqcl/",
     "ref": "pqcl8"
@@ -179,7 +179,7 @@
     "when": "22 Dec 2026",
     "state": "Scheduled",
     "title": "ACDC #194",
-    "text": "All Core Devs Consensus (ACDC) #194 meets on 22 December at 14:00 UTC. ACDC #194 will review the Glamsterdam attester slashing pause, decide the draft key registration fee and discuss PQ Orbit. The agenda allows an Izar design decision if enough client developers attend, are ready to decide and have no significant blocking objections. The call will also consider scheduling EIP-4758 for Hegotá.",
+    "text": "All Core Devs Consensus (ACDC) #194 meets on 22 December at 14:00 UTC. ACDC #194 is set to formalize the attester slashing pause for Glamsterdam, decide the draft key registration fee and discuss PQ Orbit. The agenda allows an Izar design decision if enough client developers attend, are ready to decide and have no significant blocking objections. The call will also consider scheduling EIP-4758 for Hegotá.",
     "url": "https://github.com/ethereum/pm/issues/2346",
     "ref": "acdt108",
     "start": "2026-12-22T14:00:00Z"
@@ -216,7 +216,7 @@
     "when": "21 Dec 2026",
     "state": "Held",
     "title": "ACDT #108",
-    "text": "All Core Devs Testing (ACDT) #108 agreed to test VOUCH and SENDALL in the second joint Hegotá devnet. The call will revisit Frame gas accounting on 28 December. The consensus breakout planned tests of the attester slashing pause on Sepolia and Hoodi once enough operators update.",
+    "text": "All Core Devs Testing (ACDT) #108 agreed to test VOUCH and SENDALL in the second joint Hegotá devnet. The call kept the current Frame gas accounting for that devnet and asked teams to review a reservoir gas proposal for the following one. The consensus breakout planned tests of the attester slashing pause on Sepolia and Hoodi once enough operators update.",
     "url": "https://github.com/ethereum/pm/issues/2348",
     "ref": "acdt108",
     "start": "2026-12-21T14:00:00Z",
@@ -227,23 +227,12 @@
     }
   },
   {
-    "id": "event-pqcl12",
-    "order": 17,
-    "when": "22 Dec 2026",
-    "state": "Scheduled",
-    "title": "Post-quantum consensus breakout #12",
-    "text": "The agenda lists a post-quantum consensus working session on 22 December at 14:00 UTC.",
-    "url": "https://github.com/ethereum/pm/issues/2352",
-    "ref": "pqcl11",
-    "start": "2026-12-22T14:00:00Z"
-  },
-  {
     "id": "event-acdt109",
     "order": 18,
     "when": "28 Dec 2026",
     "state": "Scheduled",
     "title": "ACDT #109",
-    "text": "All Core Devs Testing meets on 28 December at 14:00 UTC. The 21 December call set the next testing call as a checkpoint for Frame gas accounting.",
+    "text": "All Core Devs Testing meets on 28 December at 14:00 UTC. The hegota-devnet-1 draft lists the final Frame base charge among the items pending decisions at this call.",
     "url": "https://github.com/ethereum/pm/issues/2354",
     "ref": "acdt108",
     "start": "2026-12-28T14:00:00Z"

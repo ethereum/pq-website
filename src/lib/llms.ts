@@ -93,7 +93,7 @@ PQAI #2 explains the EF's Hegotá target (https://blog.ethereum.org/2026/12/08/p
 ## Key projects
 
 - **leanVM**: The minimal zkVM for aggregating post-quantum signatures, for consensus (leanXMSS) and execution (leanSPHINCS)
-- **Signature parameters**: The 21 December EIP-8141 draft uses 40-byte leanSPHINCS public keys and 6,772-byte signatures. The second joint Hegotá devnet targets leanVM bindings v0.25.0. The first joint devnet uses the earlier 36-byte keys and 1,894-byte leanXMSS and 5,646-byte leanSPHINCS signatures.
+- **Signature parameters**: The 21 December EIP-8141 draft uses 40-byte leanSPHINCS public keys and 6,772-byte signatures. The second joint Hegotá devnet targets leanVM bindings v0.25.0, with 40-byte public keys and 2,264-byte leanXMSS signatures. The first joint devnet uses the earlier 36-byte keys and 1,894-byte leanXMSS and 5,646-byte leanSPHINCS signatures.
 - **EthLib**: a formally verified Lean 4 version of Ethereum's consensus, execution and cryptographic primitives, converted from the consensus-specs and execution-specs with the help of AI. The specifications, written and hardened by protocol experts, are the source, and getting the consensus-specs production-ready is the bottleneck. The EthLib README documents a test suite for the bindings. The archived leanSpec repository is a historical reference
 - **EIP-8530 (PQ Gasper)**: replaces BLS with XMSS in the consensus layer, aggregated in STARK proofs (leanVM); validators that have not registered through EIP-8483 are exited at the fork
 - **PQ Orbit** (first presented as FastPath): proposed path to post-quantum consensus without leanVM. The published EIP-8558 draft uses up to 6,144 core seats and 2,048 sampled seats
