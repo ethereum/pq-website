@@ -32,8 +32,7 @@
 //    now, and goes out unless someone unschedules or deletes it; with a hold of 0, straight away.
 // Every build or dry run with listmonk credentials also writes the list's subscriber counts to its summary (a
 // weekly record in the Actions history). Exact counts need subscribers:get; without it they are the
-// list's own counts, which listmonk caches and can be days old. With MATOMO_TOKEN it also writes who
-// clicked through from the last issue sent (clicks.ts): readers, clicks and the entries they read.
+// list's own counts, which listmonk caches and can be days old.
 //
 // Settings (environment):
 //   LISTMONK_URL             https://listmonk.ethereum.org
@@ -48,8 +47,6 @@
 //   NEWSLETTER_EVERY_DAYS    7
 //   NEWSLETTER_LOOKBACK_DAYS 21
 //   NEWSLETTER_FEATURED      6: entries shown in full; the rest are listed by title, linked
-//   MATOMO_TOKEN             optional: a Matomo token with view access to the site, for the click
-//                            report (secret in CI); MATOMO_URL and MATOMO_SITE_ID as in clicks.ts
 //   INFERENCE_URL, INFERENCE_API_KEY, INFERENCE_CHAT_MODEL, INFERENCE_FALLBACK_MODEL
 //                            optional: the plain-language pass (see plain.ts); off unless the first three are set
 import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
@@ -59,7 +56,6 @@ import { parseArgs } from 'node:util';
 import { render, pick, idsIn, preview, type Entry, type Progress, type Issue } from './render.ts';
 import { Listmonk, TAG, type Campaign } from './listmonk.ts';
 import { plainLanguage, type Inference, type Term } from './plain.ts';
-import { clickReport, matomoEnv } from './clicks.ts';
 
 /** listmonk's tracking tags: {{ TrackView }} (the pixel), {{ TrackLink "…" }} and the url@TrackLink shorthand. */
 const TRACKING = /\{\{-?\s*Track(View|Link)\b|@TrackLink\b/;
@@ -87,11 +83,11 @@ const num = (name: string, fallback?: number) => {
   return n;
 };
 const log = (s: string) => console.log(`[newsletter] ${s}`);
-/** The list's subscriber counts and the last issue's clicks, added to the summary once read. */
-const notes: string[] = [];
+/** The list's subscriber counts, added to the summary once read. */
+let counted: string | undefined;
 /** A line in the run's summary on GitHub, where there is one. */
 const summary = async (lines: string[]) => {
-  const all = notes.length ? [...lines, ...notes.flatMap((n) => ['', n])] : lines;
+  const all = counted ? [...lines, '', counted] : lines;
   if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY, `${all.join('\n')}\n`);
 };
 const stop = async (why: string) => {
@@ -152,11 +148,8 @@ async function main() {
   if (!lm && !dry) throw new Error('LISTMONK_API_USER and LISTMONK_API_TOKEN are needed (or use --dry-run)');
   // The counts first, so even a run that fails on the site's data records them.
   if (lm && env.NEWSLETTER_LIST_ID?.trim()) {
-    const counted = await subscribers(lm, num('NEWSLETTER_LIST_ID'));
-    if (counted) {
-      log(counted);
-      notes.push(counted);
-    }
+    counted = await subscribers(lm, num('NEWSLETTER_LIST_ID'));
+    if (counted) log(counted);
   }
 
   // 1. The site's data, as deployed.
@@ -169,20 +162,6 @@ async function main() {
   const live = past.filter((c) => c.status !== 'cancelled');
   const sent = new Set(live.filter((c) => ['scheduled', 'running', 'paused', 'finished'].includes(c.status)).flatMap((c) => idsIn(c.body ?? '')));
   log(`${past.length} earlier issue(s); ${sent.size} entries already sent`);
-
-  // Who clicked through from the last issue that went out. Never stops the run.
-  const matomo = matomoEnv();
-  const lastSent = live.find((c) => ['running', 'paused', 'finished'].includes(c.status))?.name.match(/\d{4}-\d{2}-\d{2}$/)?.[0];
-  if (matomo && lastSent) {
-    const titles = new Map(updates.entries.map((e) => [e.id, e.title]));
-    try {
-      const clicks = await clickReport(lastSent, today, matomo.token, { titles, base: matomo.base, siteId: matomo.siteId });
-      log(clicks.split('\n\n')[0]);
-      notes.push(clicks);
-    } catch (err) {
-      log(`click report not read: ${(err as Error).message}`);
-    }
-  }
 
   // A draft is an issue no one has reviewed yet: making another would pile up unsent copies of the
   // same entries. --force does not skip this; delete or start the draft first.
@@ -266,7 +245,10 @@ async function main() {
   const reviewers = (env.NEWSLETTER_REVIEWERS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (reviewers.length) {
     try {
-      await lm!.test(created.id, campaign, reviewers);
+      // The test copy's links carry "<date>-test" as the issue, so reviewers' clicks before the send
+      // aren't counted as readers' (scripts/newsletter/clicks.ts reports only the issue's own date).
+      const mark = (s: string) => s.replaceAll(`mtm_kwd=${today}`, `mtm_kwd=${today}-test`);
+      await lm!.test(created.id, { ...campaign, body: mark(r.html), altbody: mark(String(campaign.altbody)) }, reviewers);
       log(`test copy sent to ${reviewers.length} reviewer(s)`);
     } catch (err) {
       // A failed test copy does not hold the issue back; the run's summary says so.
