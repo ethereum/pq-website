@@ -114,7 +114,7 @@
     "claim": "decision",
     "short": "8141 Frames",
     "learn": "/learn/frame-transactions/",
-    "update": "On 21 December, the draft added the larger leanSPHINCS verifier and delegation to default account code that reads the signature scheme and public key from account storage. A later revision removed the Frame-specific SELFDESTRUCT ban after the testing call agreed to test EIP-4758, which keeps the balance transfer and disables account deletion. The draft retains the 48-gas floor per built-in proof byte and the 64-gas floor per other encoded frame byte. The draft base charge is 9,000 gas. The second joint Hegotá devnet draft keeps 12,000 gas for testing.",
+    "update": "On 21 December, the draft added the larger leanSPHINCS verifier and delegation to default account code that reads the signature scheme and public key from account storage. A later revision removed the Frame-specific SELFDESTRUCT ban after the testing call agreed to test EIP-4758, which keeps the balance transfer and disables account deletion. The draft keeps a minimum charge of 48 gas per proof byte for built-in verifiers and 64 gas per byte for other encoded frame data. The draft base charge is 9,000 gas. The second joint Hegotá devnet draft keeps 12,000 gas for testing.",
     "flagLink": {
       "label": "leanSPHINCS parameters and sizes: ethereum/lean-sphincs",
       "href": "https://github.com/ethereum/lean-sphincs"
@@ -191,7 +191,7 @@
     "author": "leanEthereum contributors",
     "date": "2026-12-20",
     "update": "Bindings v0.26.0 shipped on 20 December with a new size budget for nodes in recursive proofs. The release also changes how functions derive a pruned leanXMSS secret key from a seed. The functions take the specification’s size parameter in place of a range of leaves.",
-    "next": "The first joint Hegotá devnet uses bindings v0.23.0-beta.3. The 21 December testing call confirmed that the second joint devnet still targets v0.25.0 for compatibility.",
+    "next": "The first joint Hegotá devnet uses bindings v0.23.0-beta.3. In the 21 December testing call chat, a leanVM contributor said v0.26.0 is not compatible with the second joint devnet, which stays on v0.25.0.",
     "caveat": "Bindings v0.26.0 is available for testing. The leanVM README describes the project as work in progress.",
     "discussion": "",
     "document": "",
@@ -241,7 +241,7 @@
     "caveat": "The proposal remains a draft. Hegotá has no Mainnet activation date.",
     "claim": "decision",
     "short": "7851 SETSELFDELEGATE",
-    "update": "The 17 December draft allows SETSELFDELEGATE in initialization code. The 21 December revision moves signature vouching to EIP-8565. The Frame transaction draft now specifies delegation to default account code that reads a stored signature scheme and public key."
+    "update": "The 17 December draft allows SETSELFDELEGATE in initialization code. The 21 December revision updates its wallet guidance: ecRecover vouching for a migrated account now depends on EIP-8565. The Frame transaction draft now specifies delegation to default account code that reads a stored signature scheme and public key."
   },
   {
     "id": "eip8298",

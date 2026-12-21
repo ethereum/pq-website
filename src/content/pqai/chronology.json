@@ -995,7 +995,7 @@
     "label": "20 Dec 2026",
     "claim": "prototype",
     "title": "leanVM releases bindings v0.26.0",
-    "text": "The release changes the size budget for nodes in recursive proofs and the input for deriving pruned leanXMSS keys. The second joint Hegotá devnet still targets bindings v0.25.0.",
+    "text": "The release adds a size budget for nodes in recursive proofs and changes the input for deriving pruned leanXMSS keys. The second joint Hegotá devnet still targets bindings v0.25.0.",
     "refs": [
       "leanvm",
       "hegota-devnet-1"

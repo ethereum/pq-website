@@ -1622,10 +1622,10 @@
     "id": "log-163",
     "order": 163,
     "what": "leanVM publishes bindings v0.26.0",
-    "source": "leanEthereum/leanVM bindings-v0.26.0 at 5693a0f8 (20 Dec)",
+    "source": "leanEthereum/leanVM bindings-v0.26.0 at 5693a0f8 (20 Dec), ethereum/pm 2104cca5 chat.txt (00:26:41)",
     "checked": "2026-12-21",
     "state": "new",
-    "note": "The release includes a new proof node size budget and the pruned-key function change. ACDT #108 confirmed that hegota-devnet-1 still targets v0.25.0 for compatibility.",
+    "note": "The release includes a new proof node size budget and the pruned-key function change. In the ACDT #108 chat, a leanVM contributor said v0.26.0 is not compatible and hegota-devnet-1 should stay on v0.25.0.",
     "url": "https://github.com/leanEthereum/leanVM/releases/tag/bindings-v0.26.0"
   },
   {
@@ -1662,7 +1662,7 @@
     "id": "log-167",
     "order": 167,
     "what": "ACDT #108 selects VOUCH and SENDALL for hegota-devnet-1",
-    "source": "ethereum/pm 2104cca5, corrected transcript (21 Dec, 00:42 and 01:07)",
+    "source": "ethereum/pm 2104cca5, corrected transcript (21 Dec, 00:44 and 01:08)",
     "checked": "2026-12-21",
     "state": "confirmed",
     "note": "The call selected EIP-8565 and EIP-4758 for testing. EIP-4758 preserves the balance transfer and disables account deletion. Hegotá scheduling for both proposals remains open.",
