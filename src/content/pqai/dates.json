@@ -171,7 +171,7 @@
     "when": "21–23 Dec 2026",
     "state": "Scheduled",
     "claim": "target",
-    "text": "The second joint Hegotá devnet targets a 21 December build cut and this launch window, subject to updated specifications, execution fixtures, tooling and client releases.",
+    "text": "The second joint Hegotá devnet targets a 21 December build cut and a launch on 21–23 December. The launch depends on completing the specification changes, releasing the execution fixtures, updating the tooling and releasing compatible clients.",
     "ref": "hegota-devnet-1"
   },
   {
@@ -190,7 +190,7 @@
     "when": "29 Dec 2026",
     "state": "Scheduled",
     "claim": "checkpoint",
-    "text": "All Core Devs Execution #252 at 14:00 UTC. ACDE #251 set this call as the target for a Hegotá specification freeze, which it said cannot be guaranteed.",
+    "text": "All Core Devs Execution #252 at 14:00 UTC. ACDE #251 set 29 December as the target for freezing the Hegotá specification. It said the freeze could slip if questions remain unresolved.",
     "ref": "acde251",
     "start": "2026-12-29T14:00:00Z"
   },
