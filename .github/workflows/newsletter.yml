@@ -14,6 +14,9 @@
 #              secret so the addresses are not shown in the repository settings)
 #   variables: LISTMONK_URL, NEWSLETTER_LIST_ID, NEWSLETTER_TEMPLATE_ID, and optionally
 #              NEWSLETTER_FROM, NEWSLETTER_AUTO_SEND, NEWSLETTER_HOLD_HOURS
+# Optional click report (scripts/newsletter/clicks.ts): who clicked through from the last issue
+# sent, in each run's summary:
+#   secret:    MATOMO_TOKEN (a Matomo token with view access to the site)
 # Optional plain-language pass (scripts/newsletter/plain.ts), on when the first three are set:
 #   secret:    INFERENCE_API_KEY
 #   variables: INFERENCE_URL, INFERENCE_CHAT_MODEL, and optionally INFERENCE_FALLBACK_MODEL
@@ -87,6 +90,7 @@ jobs:
           NEWSLETTER_REVIEWERS: ${{ secrets.NEWSLETTER_REVIEWERS }}
           NEWSLETTER_AUTO_SEND: ${{ vars.NEWSLETTER_AUTO_SEND }}
           NEWSLETTER_HOLD_HOURS: ${{ vars.NEWSLETTER_HOLD_HOURS }}
+          MATOMO_TOKEN: ${{ secrets.MATOMO_TOKEN }}
           INFERENCE_URL: ${{ (github.event_name != 'workflow_dispatch' || inputs.copy_edit) && vars.INFERENCE_URL || '' }}
           INFERENCE_API_KEY: ${{ secrets.INFERENCE_API_KEY }}
           INFERENCE_CHAT_MODEL: ${{ vars.INFERENCE_CHAT_MODEL }}

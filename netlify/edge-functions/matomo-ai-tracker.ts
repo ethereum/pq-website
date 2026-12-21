@@ -8,7 +8,7 @@
 // Declared in netlify.toml so it runs before the Markdown function and sees the page's own address.
 // Fails open: the response is never held up or changed, and a tracking error is only logged.
 import { buildHit, hitUrl, DEFAULTS } from '../lib/matomo-ai.ts';
-import { buildEmailHit, hitRequest, skipReason, CAMPAIGN } from '../lib/matomo-email.ts';
+import { buildEmailHit, hitRequest, issueOf, readerId, signals, skipReason, CAMPAIGN } from '../lib/matomo-email.ts';
 
 declare const Netlify: { env: { get: (name: string) => string | undefined } };
 type Context = { next: () => Promise<Response>; waitUntil: (p: Promise<unknown>) => void; ip?: string };
@@ -33,10 +33,17 @@ export default async (request: Request, context: Context) => {
   // The reader's IP only goes with an authenticated hit: Matomo ignores `cip` without a token. The
   // domain is proxied by Cloudflare, so the reader is in CF-Connecting-IP; Netlify's own is Cloudflare's.
   const ip = token ? request.headers.get('cf-connecting-ip')?.trim() || context.ip : undefined;
-  const emailHit = buildEmailHit(request, response, siteId, new Date(start), { ip });
   if (!request.url.includes(`mtm_campaign=${CAMPAIGN}`)) return response;
-  // A click from the email: say what happened, in a header and in the function's log (no personal data).
-  const outcome = emailHit ? `sent; auth=${token ? 'yes' : 'no'}; ip=${ip ? 'yes' : 'no'}` : `skipped; ${skipReason(request, response)}`;
+  // One visitor id per reader and issue (see matomo-email.ts); none without a token and an address.
+  const reader = token && ip && !skipReason(request, response)
+    ? await readerId(token, issueOf(new URL(request.url)), ip, request.headers.get('user-agent') ?? '').catch(() => undefined)
+    : undefined;
+  const emailHit = buildEmailHit(request, response, siteId, new Date(start), { ip, reader });
+  // A click from the email: say what happened, in a header and in the function's log (no personal
+  // data: the reader id's first characters, to see one reader's clicks together, and the headers).
+  const outcome = emailHit
+    ? `sent; auth=${token ? 'yes' : 'no'}; ip=${ip ? 'yes' : 'no'}; reader=${reader ? reader.slice(0, 6) : 'none'}; ${signals(request)}`
+    : `skipped; ${skipReason(request, response)}; ${signals(request)}`;
   if (emailHit) {
     const r = hitRequest(base, emailHit, token);
     context.waitUntil(
