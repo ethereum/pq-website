@@ -88,6 +88,37 @@ export const PLANNING = [
 ];
 export const STATUS_CHECKED = '17 Dec 2026';
 
+/** "How an existing account could upgrade" on /transition/: the one-transaction migration proposed on
+ *  ethresear.ch on 21 Dec 2026, checked against EIP-8141, EIP-7851 and EIP-7702 as published that day.
+ *  Research, not a decision: keep it labeled as proposed. Where the post and an EIP differ (where the
+ *  key is stored), the EIP's text is given. HTML: the page renders it, the Markdown twin converts the links. */
+const POST = 'https://ethresear.ch/t/no-need-to-move-out-from-eoa-to-pq-in-one-transaction/26495';
+const eip = (n: number) => `<a href="https://eips.ethereum.org/EIPS/eip-${n}" target="_blank" rel="noopener">EIP-${n}</a>`;
+export const UPGRADE = {
+  heading: 'How an existing account could upgrade',
+  intro: `A <a href="${POST}" target="_blank" rel="noopener">research post published on 21 December</a> proposes how an existing account could move to a post-quantum key in one transaction, using Frame transactions (${eip(8141)}). It is a proposal. Its author says some details are still open, and parts of it have no specification change yet.`,
+  steps: [
+    'The account’s current ECDSA key signs the transaction one last time.',
+    'The new post-quantum key signs the same transaction, which proves the owner holds it.',
+    'The new key is recorded onchain. The post proposes a shared Keystore contract, while the current EIP-8141 draft stores the key in the account’s own storage.',
+    `The account turns its old ECDSA key off for good (${eip(7851)}).`,
+  ],
+  outcome: 'The address stays the same, so tokens, NFTs, ENS names, approvals and DeFi positions stay where they are. Moving ETH to a new address would leave all of those behind.',
+  why7702: {
+    heading: 'Why EIP-7702 alone is not enough',
+    text: [
+      `${eip(7702)} lets an account run code, but its old ECDSA key stays valid and can replace that code at any time. EIP-7851 adds a second kind of delegation, marked by the prefix 0xef0101. Once an account has it, the old key can no longer authorize transactions or EIP-7702 changes, and nothing turns it back on.`,
+      'ACDE #251 scheduled EIP-7851 for Hegotá on 17 December. The post gives no date for the migration it describes.',
+    ],
+  },
+  open: {
+    heading: 'What if ECDSA is broken first?',
+    text: `In the proposal, the old ECDSA key authorizes the migration. A <a href="${POST}/2" target="_blank" rel="noopener">reply to the post</a> points out that an attacker who can forge ECDSA signatures could migrate an account that has not moved yet to a key of their own. It asks whether such migrations should stop at a cutoff, or accept only a post-quantum key the owner committed to in advance. This is an open question.`,
+  },
+  holders: 'For most holders there is nothing to do today. What you will need to do depends on your wallet and the kind of account you have, so follow your wallet provider’s own announcements. Treat anyone who contacts you offering to migrate your account as a likely scam, and never share your private keys or seed phrase.',
+  source: { label: 'Proposed, 21 Dec 2026: read the post', href: POST },
+};
+
 /** The fork path of the one change that has none. */
 export const NO_FORK = 'Continuous, not tied to any fork';
 

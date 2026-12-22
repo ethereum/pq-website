@@ -986,5 +986,20 @@
       "ethlabs-week-26",
       "pq-orbit"
     ]
+  },
+  {
+    "id": "rec-72",
+    "category": "research",
+    "order": 69,
+    "date": "2026-12-21",
+    "label": "21 Dec 2026",
+    "claim": "proposal",
+    "title": "Research post sets out how existing accounts could move to post-quantum keys",
+    "text": "A post on ethresear.ch proposes how an existing account could move to a post-quantum key in one transaction and keep its address. It uses Frame transactions (EIP-8141), EIP-7851 and a shared Keystore contract. It is a proposal with open questions, including how to stop an attacker who can forge ECDSA signatures from migrating accounts first.",
+    "refs": [
+      "eoa-pq-one-tx",
+      "eip8141",
+      "eip7851"
+    ]
   }
 ]

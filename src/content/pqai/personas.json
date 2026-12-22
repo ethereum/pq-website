@@ -56,7 +56,15 @@
           "Test token permits (EIP-2612) and transfer authorizations (EIP-3009) against a migrated account. A participant on the 15 December community call reported that both, signed with the old key, reverted in a test on the first Hegotá devnet under the EIP-8151 rules."
         ]
       },
-      "Check whether your contracts take the signer from ecRecover when the signed message does not include the account. A participant on the 15 December community call said some protocols are built this way, which leaves wallets to verify nested or rehashed signatures correctly."
+      "Check whether your contracts take the signer from ecRecover when the signed message does not include the account. A participant on the 15 December community call said some protocols are built this way, which leaves wallets to verify nested or rehashed signatures correctly.",
+      {
+        "lead": "Plan for accounts that move to post-quantum keys and keep their address.",
+        "points": [
+          "A migrated account holds a short delegation as its code, and under EIP-8151 ecRecover returns nothing for it. Contracts that ask the account itself check its signature through ERC-1271 (isValidSignature).",
+          "Contracts that only use ecRecover, such as many EIP-2612 permits, cannot ask the account. EIP-8565 proposes a VOUCH instruction that lets a migrated account approve one exact signature for them.",
+          "There is an open gap. A 21 December research post proposes that accounts on the EIP-8141 default code answer ERC-1271 calls. The published EIP-8141 draft says a call to such an account runs empty code, so an ERC-1271 check against it gets no reply."
+        ]
+      }
     ],
     "check": {
       "title": "Check your contract exposure",

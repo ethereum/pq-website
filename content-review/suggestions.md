@@ -188,3 +188,26 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Current:** “When the payer light turns on, the payer reserves the worst case: the fixed cost plus every frame’s full budget.”
 - **Suggested:** “When the payer light turns on, the payer reserves the larger of two amounts: the fixed cost plus every frame’s full budget, or a minimum charge for the transaction’s size plus every frame’s state budget. The minimum charge is 9,000 gas plus a per-byte rate for the frames’ encoded bytes.”
 - **Reason:** The worked example should account for the gas floor. The draft applies 48 gas per proof byte for built-in verifiers and 64 gas per byte for other encoded frame bytes. Use the same draft revision for this change and the base cost correction above. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/cb3cde07849e7e8066789c44a5cffac3e66cad48)
+
+## /faq/, proposed EOA migration (src/content/pqai/faq.json, 22 Dec 2026)
+
+These answers are not in the protected list in `scripts/copy-protected.mjs`, but they carry the FAQ's
+holder guidance, so the changes are suggested here for the PQ team to approve.
+
+### "Do I need to move my ETH because of quantum computers?" (id `move-eth`)
+
+- **Current:** “Ethereum developers and wallet teams are building ways for accounts to use post-quantum signatures. What you will need to do depends on your wallet and the kind of account you have. Watch your wallet’s own app and official channels for post-quantum options.”
+- **Suggested:** “Ethereum developers and wallet teams are building ways for accounts to use post-quantum signatures. Moving ETH to a new address would not move your tokens, NFTs, ENS names, approvals or DeFi positions, which stay with the old address. What you will need to do depends on your wallet and the kind of account you have. Watch your wallet’s own app and official channels for post-quantum options.”
+- **Reason:** Adds the point from the 21 December research post without changing the answer's conclusion ("Not today"). [ethresear.ch, 21 Dec 2026](https://ethresear.ch/t/no-need-to-move-out-from-eoa-to-pq-in-one-transaction/26495)
+
+### "Will Ethereum automatically upgrade my wallet?" (id `auto-upgrade`)
+
+- **Current:** “Frame transactions (EIP-8141), scheduled for the Hegotá upgrade, let an account use a new signature scheme. They do not switch your account for you or move existing accounts.”
+- **Suggested:** “Frame transactions (EIP-8141), scheduled for the Hegotá upgrade, let an account use a new signature scheme. They do not switch your account for you. A <a href="https://ethresear.ch/t/no-need-to-move-out-from-eoa-to-pq-in-one-transaction/26495" target="_blank" rel="noopener">research post published on 21 December</a> proposes a way for an existing account to adopt a post-quantum key in a single transaction while keeping its address.”
+- **Reason:** “or move existing accounts” is out of date. The published EIP-8141 draft specifies a set-key operation, which turns off the ECDSA key of an account without code and stores a new key in it, at the same address. The proposed one-transaction migration is research. Keep the first paragraph ("Ethereum will not move your account to post-quantum signatures automatically") and the last ("depends on your wallet and the kind of account you have"). Do not add that some wallets may handle this automatically: no source says so. [EIP-8141, "Keyed accounts"](https://eips.ethereum.org/EIPS/eip-8141)
+
+### "What happens if quantum computers arrive before Ethereum is ready?" (id `quantum-emergency`), optional
+
+- **Current:** “These are planning and research documents, not approved procedures, and none can promise that every account’s funds are recovered.”
+- **Suggested:** Add before it: “In the migration proposed on 21 December, the old ECDSA key authorizes the move to a post-quantum key. A reply notes that after ECDSA can be forged, an attacker could migrate an account first, and asks whether such migrations should stop at a cutoff or accept only a key committed in advance. This is open.”
+- **Reason:** The answer does not conflict with the new /transition/ section, which raises this question. Adding it here would connect the two. [Reply on ethresear.ch](https://ethresear.ch/t/no-need-to-move-out-from-eoa-to-pq-in-one-transaction/26495/2)

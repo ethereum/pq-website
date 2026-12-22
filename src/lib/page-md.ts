@@ -4,7 +4,7 @@
 // page, in the page's order. Nothing new is written here; the few lines of homepage copy that live in
 // src/pages/index.astro are repeated below and must move with it. llms-full.txt is these pages joined.
 import { GROUPS, URGENCY } from './reader-groups';
-import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, PLANNING, STATUS_CHECKED } from '../data/transition';
+import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, PLANNING, STATUS_CHECKED, UPGRADE } from '../data/transition';
 import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS, PATH_READY, PATH_MARKER, PATH_MARKER_AFTER, PATH_NOTE, DEVNETS_SHOWN } from '../data/pq-path';
 import { resourceCards, playlistCards, videoCards } from '../data/resources';
 import { UPDATE_SOURCES } from '../data/update-sources';
@@ -217,6 +217,9 @@ async function transition() {
   for (const [name, layer, lock] of [['Execution Layer', LAYERS.execution, 'ecdsa'], ['Consensus Layer', LAYERS.consensus, 'bls'], ['Data Layer', LAYERS.data, 'kzg']] as const) {
     out.push('', `### ${name}`, '', link('transition', `layer4-${lock}`), '', layer.description, '', `Status: ${layer.status}`, '', layer.roadmap, '', `More: ${await briefLinks(layer.links.map((l) => l.id))}`);
   }
+  // The proposed one-transaction migration, after the layers as on the page.
+  const U = UPGRADE;
+  const upgrade = ['', `## ${U.heading}`, '', link('transition', 'h-upgrade'), '', plain(U.intro), '', ...U.steps.map((t, i) => `${i + 1}. ${plain(t)}`), '', U.outcome, '', `### ${U.why7702.heading}`, '', link('transition', 'why-7702'), '', ...U.why7702.text.flatMap((t) => [plain(t), '']), `### ${U.open.heading}`, '', link('transition', 'ecdsa-first'), '', plain(U.open.text), '', `${U.holders} [What to do as an ETH holder](${SITE}/for-you/#holders)`, '', `[${U.source.label}](${U.source.href})`];
   out.push('', '## Where the work stands', '', link('transition', 'map'));
   const STAGES = [['live', 'Live'], ['scope', 'In scope for a fork'], ['draft', 'Draft'], ['proto', 'Early work'], ['declined', 'Declined']] as const;
   for (const m of map) {
@@ -226,6 +229,7 @@ async function transition() {
     for (const [k, label] of STAGES) if (d[k].length) out.push(`- ${label}: ${await briefLinks(d[k])}`);
     if (d.scope.length) out.push(`- Hegotá status: ${d.scope.map((id) => `${R[id].short}: ${R[id].status ?? 'no status'}`).join('; ')}`);
   }
+  out.push(...upgrade);
   return out.join('\n');
 }
 
