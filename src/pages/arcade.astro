@@ -4,12 +4,13 @@
 // the rack under it has a card for each game, the screen plays a recording of the one picked (which is what says what the game is), and the deck has a stick, a coin slot and buttons. Left and right (the keys, the arrows
 // beside the screen, a swipe or the stick) change the game. Play drops a coin in the slot, the picture closes in on the screen and goes dark, and the game
 // opens in its dialog over the page, fetched then.
-// Typing G twice anywhere on the site comes here (src/lib/arcade.ts). Not linked from the nav or the
+// Typing G twice anywhere on the site comes here, or three taps on the homepage's timeline on a touch screen (src/lib/arcade.ts). Not linked from the nav or the
 // footer, noindex, and left out of the sitemap (astro.config.mjs).
 import MissionLayout from '../layouts/MissionLayout.astro';
 import TowersGame from '../components/arcade/TowersGame.astro';
 import { icon } from '../lib/icons';
 import PqaiLogo from '../assets/svg/PqaiLogo.astro';
+import { ARCADE, cardAlt } from '../lib/seo';
 
 const GAMES = [
   {
@@ -28,7 +29,7 @@ const GAMES = [
 // The deck's buttons, as a player's right hand finds them: three in an arc and one under the first.
 const BUTTONS = [[0.75, 0.42], [1.8, 0.1], [2.85, 0], [0.2, 1.62]];
 ---
-<MissionLayout title="Arcade | pq.ethereum.org" description="Short games about Ethereum's move to post-quantum cryptography." activeNav="" rail={false} noindex>
+<MissionLayout title={ARCADE.title} description={ARCADE.description} image={ARCADE.image} imageAlt={cardAlt(ARCADE.card, ARCADE.path)} activeNav="" rail={false} noindex>
   <div class="arc" data-arcade data-game={GAMES[0].id}>
     <div class="arc-cab">
       <span class="arc-side l" aria-hidden="true"></span><span class="arc-side r" aria-hidden="true"></span>

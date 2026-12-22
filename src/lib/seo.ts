@@ -159,8 +159,20 @@ export const markdownPath = (id: PageId) => (id === 'home' ? '/index.md' : `${PA
 export const ogImage = (id: PageId) => `/og/${id}.png`;
 /** The share image's alt text: the subject ("Post-quantum and AI security", which the image itself no
  *  longer carries), the words on it, and what the drawing shows. */
-export const ogAlt = (id: PageId) =>
-  `Post-quantum and AI security. ${PAGES[id].card.title}. ${PAGES[id].card.line} pq.ethereum.org${PAGES[id].path.replace(/\/$/, '')}. Beside it, a padlock with the Ethereum mark as its keyhole, inside an Ethereum-shaped field of hash bits.`;
+export const cardAlt = (card: PageMeta['card'], path: string) =>
+  `Post-quantum and AI security. ${card.title}. ${card.line} pq.ethereum.org${path.replace(/\/$/, '')}. Beside it, a padlock with the Ethereum mark as its keyhole, inside an Ethereum-shaped field of hash bits.`;
+export const ogAlt = (id: PageId) => cardAlt(PAGES[id].card, PAGES[id].path);
+
+/** The arcade (/arcade/, the site's games). It is not indexed, so it is not one of PAGES: it has no
+ *  Markdown twin, breadcrumb or llms entry. A link to it that is shared still has a title, a
+ *  description and a card of its own (src/pages/og/arcade.png.ts). */
+export const ARCADE = {
+  path: '/arcade/',
+  card: { title: 'PQAI27 Arcade', line: 'Three short games about post-quantum Ethereum.' },
+  title: 'PQAI27 Arcade: three games about post-quantum Ethereum',
+  description: "Q-Day, Relock and Quantum Defender: three short games about Ethereum's move to post-quantum cryptography. Play in the browser, on a keyboard or a phone.",
+  image: '/og/arcade.png',
+};
 
 /** The page's id from its path, for pages that render outside MissionLayout. */
 export const pageFromPath = (pathname: string) => PAGE_IDS.find((id) => PAGES[id].path === pathname.replace(/\/?$/, '/'));
