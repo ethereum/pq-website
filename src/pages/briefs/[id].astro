@@ -11,6 +11,7 @@ import { pqai, fmtDate } from '../../lib/pqai';
 import { SITE, SITE_IMAGE, PAGES } from '../../lib/seo';
 import { EXPLAINERS_ENABLED } from '../../config/explainers';
 import { callLinks } from '../../lib/call-links';
+import SubscribeEnd from '../../components/pqai/SubscribeEnd.astro';
 
 export const getStaticPaths = (async () => {
   const { resources } = await pqai();
@@ -137,6 +138,8 @@ const label = 'font-mono text-mono-label font-medium uppercase text-text-seconda
       </div>
     </div>
   </article>
+  <!-- The end of the brief: the sign-up for the weekly email. -->
+  <SubscribeEnd />
 </MissionLayout>
 
 <style>

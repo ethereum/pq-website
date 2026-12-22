@@ -166,7 +166,7 @@ Long-form explainers live in `src/content/explainers/` (MDX) but are not built u
 <details>
 <summary><strong>Update emails</strong></summary>
 
-A weekly email with new /updates/ entries is built by `.github/workflows/newsletter.yml` and `scripts/newsletter/`, and sent through the EF's self-hosted listmonk. The sign-up form posts to the edge function in `netlify/edge-functions/subscribe.ts`. Secrets live only in Netlify and in GitHub settings, never in the repository. Issues are left as drafts for a person to review before sending. An optional pass (`scripts/newsletter/plain.ts`) has the EF's inference service reword the entries in plain language; each rewrite is checked so it adds no number, date, name or decision, and falls back to the site's wording when it does. Setup and release details are in the header comments of those files.
+A weekly email with new /updates/ entries is built by `.github/workflows/newsletter.yml` and `scripts/newsletter/`, and sent through the EF's self-hosted listmonk. The sign-up forms (`src/components/pqai/Subscribe.astro`: in the footer, the /updates/ banner, a card where reading ends on briefs, /plan/ and /faq/, and a corner prompt once a reader has scrolled past a page's header) post to the edge function in `netlify/edge-functions/subscribe.ts`. Secrets live only in Netlify and in GitHub settings, never in the repository. Issues are left as drafts for a person to review before sending. An optional pass (`scripts/newsletter/plain.ts`) has the EF's inference service reword the entries in plain language; each rewrite is checked so it adds no number, date, name or decision, and falls back to the site's wording when it does. Setup and release details are in the header comments of those files.
 
 </details>
 
@@ -181,7 +181,8 @@ Matomo (site 45) runs on production only, with cookies off. The snippet in `src/
 | `click` | As above | The button's `data-track` value | A button marked `data-track` |
 | `faq` | `open` | The item's id (`q-<slug>`) | An answer opened on /faq/ |
 | `scroll` | `section` | The section's id | A homepage section reaches the middle of the screen, once per page view |
-| `newsletter` | `subscribe` | Pathname | The sign-up form's request is accepted |
+| `newsletter` | `subscribe` | The form (`footer`, `banner`, `card`, `prompt`), then the pathname | A sign-up form's request is accepted |
+| `newsletter` | `prompt shown`, `prompt closed` | Pathname | The corner sign-up prompt first shows, or is closed, in a page view |
 
 The edge function `netlify/edge-functions/matomo-ai-tracker.ts` records two things server-side, where the snippet can't see them:
 
