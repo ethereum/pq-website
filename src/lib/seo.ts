@@ -168,8 +168,8 @@ export const ogAlt = (id: PageId) => cardAlt(PAGES[id].card, PAGES[id].path);
  *  description and a card of its own (src/pages/og/arcade.png.ts). */
 export const ARCADE = {
   path: '/arcade/',
-  card: { title: 'PQAI27 Arcade', line: 'Three short games about post-quantum Ethereum.' },
-  title: 'PQAI27 Arcade: three games about post-quantum Ethereum',
+  card: { title: 'PQAI Arcade', line: 'Three short games about post-quantum Ethereum.' },
+  title: 'PQAI Arcade: three games about post-quantum Ethereum',
   description: "Q-Day, Relock and Quantum Defender: three short games about Ethereum's move to post-quantum cryptography. Play in the browser, on a keyboard or a phone.",
   image: '/og/arcade.png',
 };
