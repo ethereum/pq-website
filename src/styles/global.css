@@ -304,34 +304,22 @@
 @media (pointer: coarse) { .hero-progress { touch-action: manipulation; } }
 
 /* ---- Quantum Defender ------------------------------------------------------------------------------
-   An Easter egg (src/lib/defender.ts): a game in a dialog that covers the page. A bar of labels
-   across the top (the game's name, the level, the score, the lives, the best score, the switch
-   between its versions, Close), the
-   field under it on a canvas, and the game's messages over the middle of the field. */
+   An Easter egg (src/lib/defender.ts): a game in a dialog that covers the page. The field on a canvas, the games' row of
+   buttons across its top (.gm-top) with the lives under it, and the game's messages over the middle of the field. */
 .qd { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--text); overflow: hidden; }
 .qd[open] { display: flex; flex-direction: column; }
 .qd:focus { outline: none; }
-.qd-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 12px 20px; border-bottom: 1px solid var(--line); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.qd-name { color: var(--text); }
-.qd-hud [hidden] { display: none; }
-/* The versions: buttons side by side, the one in play filled. */
-.qd-versions { display: flex; margin-left: auto; }
-.qd-version { padding: 4px 10px; border: 1px solid var(--line); color: var(--text-secondary); }
-.qd-version + .qd-version { border-left: 0; }
-.qd-version:hover { color: var(--text); }
-.qd-version[aria-pressed='true'] { background: var(--text); border-color: var(--text); color: var(--bg); }
-.qd-version:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.qd-close { padding: 4px 10px; border: 1px solid var(--line); color: var(--text); }
-.qd-close:hover { border-color: var(--text); }
-.qd-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The lives, under the row of buttons across the top. */
+.qd-lives { position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 54px); left: 14px; margin: 0; color: var(--text-secondary); font-variant-numeric: tabular-nums; pointer-events: none; }
+.qd-help .pq-btn { margin-top: 20px; min-height: 44px; }
 /* A finger on the field plays the game: it does not scroll or zoom the page, or select anything. */
 .qd-canvas { display: block; flex: 1; min-height: 0; width: 100%; touch-action: none; -webkit-user-select: none; user-select: none; }
 .qd-msg { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; padding: 0 20px; text-align: center; pointer-events: none; }
 .qd-msg[hidden] { display: none; }
 .qd-msg-sub { color: var(--text-secondary); white-space: pre-line; }
 .qd-msg-sub:empty { display: none; }
-/* When the last level is cleared: the site's line and the homepage's two ways on, which can be clicked. */
-.qd-msg-tag { max-width: 30ch; margin: 0 auto; }
+/* When the run is won: the site's line and the homepage's two ways on, which can be clicked. */
+.qd-msg-tag { max-width: 44ch; margin: 0 auto; text-wrap: balance; }
 .qd-msg-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 8px 0; pointer-events: auto; }
 .qd-msg :is(.qd-msg-tag, .qd-msg-cta)[hidden] { display: none; }
 

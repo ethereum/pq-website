@@ -1,88 +1,41 @@
-// Quantum Defender, the game (opened by src/lib/defender.ts). A fixed shooter in a <dialog> that
-// covers the page: the Ethereum mark at the foot of the field, moved with the left and right arrow
-// keys and fired with space. Three levels, each harder than the last; a score for every enemy shot.
+// Quantum Defender, the game (opened by src/lib/defender.ts and from the arcade). A shooter in a
+// <dialog> that covers the page, one run of a minute or two, with lives and no score.
 //
-// What comes down the field is the hero's two threats (src/components/pqai/HeroLock.astro):
-//   qubits   an atom, a dot with two crossed orbits. Each is in two places at once: it is plain in
-//            one and faint in the other, and changes over on its own beat. Only the plain one can be
-//            shot; a shot passes through the faint one. Just before it changes over, the faint one
-//            brightens.
-//   agents   machines, of three kinds. A coder (a box on legs) shoots back. A knot (a hexagon) is
-//            armoured and takes two shots. A loop leaves the formation and dives at the mark (from
-//            the second level).
-// Blocks cross the field between the mark and the formation, on rails: they stop every shot, the
-// mark's and the agents' alike. Every ninth enemy shot drops a padlock; caught, it raises the field
-// round the mark (the hero's Ethereum-shaped one), which takes one hit.
-//
-// The drawings are flat, in the rules of the calendar's (src/lib/cal-art.ts): outlines 1.25px and
-// inner lines 1px in --text, detail 0.75px in --text-secondary, a vertical hatch and a dot grid at a
-// 4px pitch for fills, solid parts in the ink. Shots, impacts and the field are in the accent. Each
-// drawing is painted once to a canvas of its own and stamped from there.
-//
-// There are three versions, switched in the bar across the top (the choice is kept), each with its
-// own best score. V1 is the game as above: three levels, one formation each. V2 is V1 with more in it:
-//   bits     an enemy shot breaks into hash bits, which scatter and fade.
-//   combo    every six hits in a row without a wasted shot raise what an enemy is worth, to five times.
-//   leanVM   a second thing to catch (a chip), from the second level: it aggregates. One line goes
-//            up the whole width of the field, through the blocks, and strikes the first row it meets.
-//   the last a quantum computer, at the end of the third level: one large atom in four places at
-//            once. It shoots in threes and sends loops down.
-// V3 is another game on the same drawings, about pace. Two clocks pull against each other:
-//   the march  the formation moves sideways in steps, as one, and at a wall drops a step and turns.
-//              The fewer of it are left, the shorter the wait between steps.
-//   the timer  a bar across the top, draining. Each enemy shot adds a little back, to the full bar
-//              and no further. When it runs out the formation drops a step and its gaps are filled
-//              from above, outermost columns first: fewer each time in a level. In its last three
-//              seconds the bar flashes and the places to be filled are outlined.
-// So shooting fast speeds the march, and shooting slowly brings reinforcements. Three shots of the
-// mark's are in the air at a time, at most. Four covers of bits stand over the mark and are worn away by every
-// shot and by the formation. A chip crosses the top now and then: shot, it scores and adds five
-// seconds, past the full bar. Clearing a level scores the seconds left, doubled if no reinforcements came.
+// The floor is half a circle that runs off into the distance, drawn as the calendar's illustrations
+// are (src/lib/defender-art.ts). Its middle is far away, under the quantum computer (a dilution
+// refrigerator); its rim is near, across the foot of the screen, and on it stand four locks (ECDSA,
+// BLS, KZG, Code), each at the foot of a lane to the middle. The Ethereum mark goes round the floor
+// inside the locks, moved with the left and right arrow keys, and fires at the middle with space.
+//   qubits   come out along the lanes, each in two lanes at once: plain in one and faint in the other,
+//            changing over on its own beat. Only the plain one can be shot. One that reaches a lock
+//            costs a life. They are the atom of the other two games, with its orbits round a ball.
+//   agents   come part of the way, cross from lane to lane, and shoot at the mark.
+//   locks    do nothing as they are. A lock is upgraded by the mark standing in its lane: a ring
+//            closes round its foot for as long as the mark is there, and keeps what it has when the
+//            mark leaves. Upgraded, it grows into a new drawing, takes the name of what replaced it,
+//            and sends a beam up its lane that clears it.
+// So stopping what comes down a lane is also what upgrades its lock, and the mark has to go from lane
+// to lane. More comes, and faster, as the run goes on. With the fourth lock upgraded every beam is on
+// at once and the floor is cleared.
 
-type Kind = 'qubit' | 'coder' | 'knot' | 'loop';
-interface Enemy { kind: Kind; col: number; row: number; hp: number; phase: number; mode: 'form' | 'dive' | 'return'; x: number; y: number; t: number; once?: boolean }
-interface Shot { x: number; y: number; vy: number; vx?: number }
+import { UPGRADES, agent, fridge, lockOld } from './defender-art';
+import { createSound } from './relock/sound';
+import { gameTop } from './game-top';
+import type { Face, FaceKind } from './iso';
+
 interface Ring { x: number; y: number; t: number; round: boolean }
-interface Level { waves: Kind[][]; boss?: boolean; time: number; sway: number; flip: number; fire: number; shot: number; dive: number; chains: { n: number; v: number }[] }
-
-// Each level: its formations, one after another, each as its rows from the top; how long a formation takes to come down to the mark (s); how
-// fast it sways; how long a qubit stays in one place (s); the wait between the agents' shots (s) and
-// their speed (px/s); the wait between dives (s, 0 for none); and its rails of blocks, each with a
-// number of blocks and a speed (px/s, negative to the left).
-const LEVELS: Level[] = [
-  { waves: [['qubit', 'qubit', 'coder', 'coder', 'coder']], time: 80, sway: 0.5, flip: 1.5, fire: 2.6, shot: 190, dive: 0, chains: [{ n: 2, v: 34 }] },
-  { waves: [['loop', 'qubit', 'qubit', 'knot', 'coder', 'coder']], time: 78, sway: 0.65, flip: 1.15, fire: 1.4, shot: 230, dive: 4, chains: [{ n: 3, v: 46 }, { n: 2, v: -38 }] },
-  { waves: [['loop', 'loop', 'qubit', 'qubit', 'knot', 'knot', 'coder']], time: 76, sway: 0.8, flip: 0.85, fire: 0.9, shot: 270, dive: 2.4, chains: [{ n: 3, v: 60 }, { n: 3, v: -50 }, { n: 2, v: 42 }] },
-];
-/** V2's levels. The last ends with the quantum computer. */
-const LEVELS_2: Level[] = [
-  { waves: [['qubit', 'qubit', 'knot', 'coder', 'coder']], time: 72, sway: 0.55, flip: 1.4, fire: 2, shot: 200, dive: 0, chains: [{ n: 2, v: 34 }] },
-  { waves: [['loop', 'qubit', 'qubit', 'knot', 'coder', 'coder']], time: 70, sway: 0.7, flip: 1.1, fire: 1.2, shot: 240, dive: 3.2, chains: [{ n: 3, v: 46 }, { n: 2, v: -38 }] },
-  { waves: [['loop', 'loop', 'qubit', 'qubit', 'knot', 'knot', 'coder']], boss: true, time: 68, sway: 0.8, flip: 0.85, fire: 0.85, shot: 280, dive: 2.2, chains: [{ n: 3, v: 60 }, { n: 3, v: -50 }, { n: 2, v: 42 }] },
-];
-// V3's numbers. Where there are three, they are: the first level's, the change each level, the limit.
-const V3 = {
-  rows: ['qubit', 'loop', 'loop', 'coder', 'coder'] as Kind[], points: [30, 20, 20, 10, 10],
-  maxCols: 12, top: 78, stepX: 10, drop: 19, // the formation: its width, its top row, a step sideways and a step down (px)
-  baseStep: 0.9, minStep: 0.03, curve: 1, // the wait between steps: baseStep with every enemy alive, times (alive / all) ^ curve
-  timerMax: [28, -3, 20], back: [0.6, -0.05, 0.3], warn: 3, // the timer (s), what a shot enemy adds back, and the warning
-  fill: 8, fillLess: 2, fillMin: 2, arrive: 1, // how many gaps the level's first wave fills, how many fewer each later one, and how long they take to fly in
-  fire: [1.1, -0.15, 0.5], maxShots: 3, shot: 230, // the wait between the formation's shots, how many are in the air at most, their speed
-  flip: [1.3, -0.15, 1], // how long a qubit stays in one place
-  chipEvery: [20, 30], chipSpeed: 110, chipTime: 5, chipScores: [50, 100, 150, 300], over: 1.5, // the chip: how often, how fast, what it adds, and how far past full the timer may go
-  levels: 3, respawn: 1, bullets: 3, cooldown: 0.2, // the mark's shots: how many in the air at once, and the wait between two
-  cover: { n: 4, cols: 14, rows: 8, pitch: 4, bite: 6 }, // covers: how many, their cells, and how far round a hit the cells go (px)
+// Where there are five numbers, there is one for each stretch of the run (`wave` seconds each; the last goes on).
+const V = {
+  lanes: [-1.15, -0.39, 0.39, 1.15], lives: 5, // the lanes' angles (rad, 0 towards the reader)
+  markR: 0.86, reach: 1.45, speed: 2, cooldown: 0.4, bullet: 1.5, // the mark: how far out it is, how far round it goes, its speed (rad/s), the wait between shots, their speed
+  hitTh: 0.15, hitR: 0.05, // how near in angle (rad) and in distance a shot must be
+  laneHalf: 0.22, upTime: 8, // how near a lane's angle the mark must be to be in it, and how long in it upgrades its lock (s)
+  wave: 18, calm: 2.5, finale: 1.5, // a stretch's length (s), the wait before the first qubit, and how long the last beams are on
+  qEvery: [1.8, 1.2, 0.85, 0.6, 0.45], qSpeed: [0.12, 0.13, 0.14, 0.15, 0.18], flip: 1.3, // qubits: the wait between two, their speed, how long one stays in a lane
+  aEvery: [4, 3.2, 2.6, 2.2, 1.8], aMax: [2, 3, 4, 5, 6], aSpeed: 0.2, aTurn: 0.9, aStay: [0.8, 2.2], aFire: 2.6, shot: 0.55, // agents: the wait, how many at once, their speed out and across (rad/s), how long one stays in a lane, the wait between shots, a shot's speed
+  beamEvery: 2.4, beam: 0.45, // an upgraded lock: the wait between beams and how long one is on
+  press: { q: 0.15, a: 1, lanes: 0.8 }, // each upgrade: how much shorter the wait between qubits gets, how many more agents there may be, and how likely a new threat is to pick lanes still to be upgraded
 };
-const tune = ([first, per, limit]: number[], level: number) => (per < 0 ? Math.max(limit, first + per * level) : Math.min(limit, first + per * level));
-const SCORE: Record<Kind, number> = { coder: 10, knot: 20, qubit: 30, loop: 40 };
-const BEST_KEY = 'pq-defender-best', VERSION_KEY = 'pq-defender-version';
-const BOSS_HP = 26, BOSS_SCORE = 500, BOSS_SITES = 4, BOSS_FLIP = 1.25;
-
-const FIELD_MAX = 900; // the field's greatest width; a wider screen has stars either side of it
-const SX = 46, SY = 38, TOP = 64; // the formation's pitch, and its top row's height
-const SPEED = 360, COOLDOWN = 0.32, BULLET = 620; // the mark's speed, the wait between its shots, their speed
-const LIVES = 3, DROP_EVERY = 9;
-const BLOCK_W = 46, BLOCK_H = 20;
 const RING_MS = 520;
 const TAU = Math.PI * 2;
 
@@ -95,31 +48,23 @@ export function openDefender() {
   el.className = 'qd';
   el.tabIndex = -1;
   el.setAttribute('aria-label', pqUi('defTitle'));
-  const hud = document.createElement('div');
-  hud.className = 'qd-hud font-mono text-mono-label';
-  const span = (cls?: string) => { const s = document.createElement('span'); if (cls) s.className = cls; hud.append(s); return s; };
-  const titleEl = span('qd-name'), levelEl = span(), scoreEl = span(), comboEl = span(), livesEl = span(), bestEl = span();
-  titleEl.textContent = pqUi('defTitle');
-  // The versions: a row of buttons, the one in play pressed.
-  const versions = document.createElement('div');
-  versions.className = 'qd-versions';
-  versions.setAttribute('role', 'group');
-  versions.setAttribute('aria-label', pqUi('defVersion'));
-  const versionBtns = ([['defV1', 1], ['defV2', 2], ['defV3', 3]] as const).map(([key, n]) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'qd-version font-mono text-mono-label';
-    b.textContent = pqUi(key);
-    b.addEventListener('click', () => setVersion(n));
-    versions.append(b);
-    return b;
-  });
-  hud.append(versions);
-  const closeBtn = document.createElement('button');
-  closeBtn.type = 'button';
-  closeBtn.className = 'qd-close font-mono text-mono-label';
-  closeBtn.textContent = pqUi('close');
-  hud.append(closeBtn);
+  // Sound: the other games' synth and their remembered on or off.
+  const snd = createSound();
+  // The row across the top, as every game has it: How to play, the theme, the sound and Close. The
+  // lives are under it. A press on the row leaves the keys with the game.
+  const { top, how: howBtn, close: closeBtn } = gameTop(snd);
+  top.addEventListener('click', () => el.focus({ preventScroll: true }));
+  const livesEl = document.createElement('p');
+  livesEl.className = 'qd-lives font-mono text-mono-label';
+  // "How to play": the keys, on a card of its own. The game waits while it is open.
+  const help = document.createElement('dialog');
+  help.className = 'rl-help qd-help';
+  help.setAttribute('aria-labelledby', 'qd-help-title');
+  const helpTitle = document.createElement('h2'), helpKeys = document.createElement('p'), goBtn = document.createElement('button');
+  helpTitle.id = 'qd-help-title'; helpTitle.className = 'font-serif text-h3'; helpTitle.tabIndex = -1; helpTitle.textContent = pqUi('rlHow');
+  helpKeys.className = 'text-small';
+  goBtn.type = 'button'; goBtn.className = 'pq-btn accent';
+  help.append(helpTitle, helpKeys, goBtn);
   const canvas = document.createElement('canvas');
   canvas.className = 'qd-canvas';
   canvas.setAttribute('aria-hidden', 'true');
@@ -129,38 +74,37 @@ export function openDefender() {
   const msgTitle = document.createElement('p'), msgSub = document.createElement('p');
   msgTitle.className = 'qd-msg-title font-serif text-h2';
   msgSub.className = 'qd-msg-sub font-mono text-mono-data';
-  // For a reader who clears the last level: the site's line, and the homepage's two ways on.
+  // For a reader who wins: the line under the headline (the other games' too), Play again and the way to the arcade.
   const msgTag = document.createElement('p'), msgCta = document.createElement('div');
   msgTag.className = 'qd-msg-tag font-body text-lead';
   msgTag.textContent = pqUi('defTagline');
   msgCta.className = 'qd-msg-cta';
-  for (const [key, path, cls] of [['defCtaDo', '/for-you/', 'pq-btn accent'], ['defCtaPlan', '/plan/', 'pq-btn']] as const) {
-    const a = document.createElement('a');
-    a.href = pqPath(path); a.className = cls; a.textContent = pqUi(key);
-    msgCta.append(a);
-  }
+  const againBtn = document.createElement('button'), arcadeLink = document.createElement('a');
+  againBtn.type = 'button'; againBtn.className = 'pq-btn accent'; againBtn.textContent = pqUi('defPlayAgain');
+  againBtn.addEventListener('click', () => { newGame(); el.focus({ preventScroll: true }); });
+  arcadeLink.href = pqPath('/arcade/'); arcadeLink.className = 'pq-btn'; arcadeLink.textContent = pqUi('arcade');
+  msgCta.append(againBtn, arcadeLink);
   msg.append(msgTitle, msgTag, msgCta, msgSub);
-  el.append(hud, canvas, msg);
+  el.append(canvas, msg, top, livesEl, help);
   document.body.append(el);
   const got = canvas.getContext('2d');
   if (!got) { el.remove(); dialog = null; return; }
   const ctx: CanvasRenderingContext2D = got;
 
   // ---- Colors and drawings ------------------------------------------------------------------------
-  let ink = '', second = '', bg = '', accent = '', amber = '', red = '', hudFont = '', hudSpacing = '0px';
+  let ink = '', second = '', bg = '', accent = '', red = '', hudFont = '', hudSpacing = '0px';
   let dpr = 1;
-  const sprites = new Map<string, HTMLCanvasElement>();
+  const artSprites = new Map<string, { c: HTMLCanvasElement; ox: number; oy: number; w: number; h: number }>();
   const readColors = () => {
     const cs = getComputedStyle(el);
     ink = cs.color; bg = cs.backgroundColor;
     second = cs.getPropertyValue('--text-secondary').trim() || ink;
     accent = cs.getPropertyValue('--accent').trim() || ink;
-    amber = cs.getPropertyValue('--urg-prepare').trim() || ink;
     red = cs.getPropertyValue('--urg-act').trim() || accent;
     // (Not the `font` shorthand: it is empty where a face has tabular figures set, as the bar's has.)
-    const hs = getComputedStyle(hud);
+    const hs = getComputedStyle(livesEl);
     hudFont = `${hs.fontWeight} ${hs.fontSize} ${hs.fontFamily}`; hudSpacing = hs.letterSpacing;
-    sprites.clear(); textures.clear();
+    textures.clear(); artSprites.clear();
   };
   const textures = new Map<boolean, CanvasPattern | string>();
   const texture = (g: CanvasRenderingContext2D, dots: boolean) => { let t = textures.get(dots); if (!t) { t = makeTexture(g, dots); textures.set(dots, t); } return t; };
@@ -179,11 +123,11 @@ export function openDefender() {
     p.setTransform(new DOMMatrix([4 / tile.width, 0, 0, 4 / tile.width, 0, 0]));
     return p;
   };
-  type Fill = 'bg' | 'hatch' | 'dots' | 'solid' | 'accent' | null;
+  type Fill = 'bg' | 'hatch' | 'dots' | 'solid' | null;
   type Stroke = 'sil' | 'line' | 'detail' | 'dash' | 'heavy' | null;
   /** The calendar's rules, on a canvas: fill and stroke the current path. */
   const paint = (g: CanvasRenderingContext2D, fill: Fill, stroke: Stroke) => {
-    if (fill) { g.fillStyle = fill === 'bg' ? bg : fill === 'solid' ? ink : fill === 'accent' ? accent : texture(g, fill === 'dots'); g.fill(); }
+    if (fill) { g.fillStyle = fill === 'bg' ? bg : fill === 'solid' ? ink : texture(g, fill === 'dots'); g.fill(); }
     if (!stroke) return;
     g.setLineDash(stroke === 'dash' ? [2, 2] : []);
     g.strokeStyle = stroke === 'detail' || stroke === 'dash' ? second : ink;
@@ -191,661 +135,318 @@ export function openDefender() {
     g.stroke();
     g.setLineDash([]);
   };
-  const poly = (g: CanvasRenderingContext2D, pts: number[][], close = true) => {
-    g.beginPath();
-    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-    if (close) g.closePath();
-  };
-  const rect = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) => { g.beginPath(); g.rect(x, y, w, h); };
-  const circle = (g: CanvasRenderingContext2D, x: number, y: number, r: number) => { g.beginPath(); g.arc(x, y, r, 0, TAU); };
 
-  // The Ethereum mark (256 x 417), 38px tall, about its middle.
-  const U = 38 / 417;
-  const m = (a: number, b: number) => [(a - 128) * U, (b - 208) * U];
-  const DRAW: Record<string, { w: number; h: number; paint: (g: CanvasRenderingContext2D) => void }> = {
-    // The mark: each piece hatched to the left of its ridge and dotted to the right.
-    mark: { w: 30, h: 44, paint: (g) => {
-      poly(g, [m(128, 6), m(6, 212), m(128, 284)]); paint(g, 'hatch', null);
-      poly(g, [m(128, 6), m(250, 212), m(128, 284)]); paint(g, 'dots', null);
-      poly(g, [m(6, 238), m(128, 310), m(128, 411)]); paint(g, 'hatch', null);
-      poly(g, [m(250, 238), m(128, 310), m(128, 411)]); paint(g, 'dots', null);
-      poly(g, [m(6, 212), m(128, 156), m(250, 212)], false); paint(g, null, 'detail');
-      poly(g, [m(128, 6), m(128, 284)], false); paint(g, null, 'line');
-      poly(g, [m(128, 310), m(128, 411)], false); paint(g, null, 'line');
-      poly(g, [m(128, 6), m(6, 212), m(128, 284), m(250, 212)]); paint(g, null, 'sil');
-      poly(g, [m(6, 238), m(128, 310), m(250, 238), m(128, 411)]); paint(g, null, 'sil');
-    } },
-    // A coder: a dotted box on four legs, an arm each side, two eyes.
-    coder: { w: 42, h: 32, paint: (g) => {
-      for (const x of [-10, -4, 4, 10]) { poly(g, [[x, 8], [x, 13]], false); paint(g, null, 'line'); }
-      for (const x of [-19, 15]) { rect(g, x, -5, 4, 7); paint(g, 'bg', 'line'); }
-      rect(g, -15, -12, 30, 20); paint(g, 'dots', 'sil');
-      for (const x of [-8, 4]) { rect(g, x, -7, 4, 6); paint(g, 'solid', null); }
-      poly(g, [[-9, 4], [9, 4]], false); paint(g, null, 'detail');
-    } },
-    // A knot: a hatched hexagon round a plain one, a dot at its middle.
-    knot: { w: 36, h: 36, paint: (g) => {
-      poly(g, hex(15, 0)); paint(g, 'hatch', 'sil');
-      poly(g, hex(8, Math.PI / 6)); paint(g, 'bg', 'line');
-      circle(g, 0, 0, 2); paint(g, 'solid', null);
-    } },
-    // The same with its armour shot off: plain, and cracked.
-    knotHit: { w: 36, h: 36, paint: (g) => {
-      poly(g, hex(15, 0)); paint(g, 'bg', 'sil');
-      poly(g, [[-9, -8], [-3, -2], [-7, 3], [1, 9]], false); paint(g, null, 'dash');
-      poly(g, hex(8, Math.PI / 6)); paint(g, null, 'detail');
-      circle(g, 0, 0, 2); paint(g, 'solid', null);
-    } },
-    // A loop: one heavy line through a figure of eight, a dot in each half.
-    loop: { w: 44, h: 26, paint: (g) => {
-      const a = 18;
-      poly(g, Array.from({ length: 49 }, (_, i) => { const t = (TAU * i) / 48, d = 1 + Math.sin(t) ** 2; return [(a * Math.cos(t)) / d, (a * 1.5 * Math.sin(t) * Math.cos(t)) / d]; }));
-      paint(g, null, 'heavy');
-      for (const x of [-10, 10]) { circle(g, x, 0, 1.6); paint(g, 'solid', null); }
-    } },
-    // A block: a plain box with an inked header and two lines of detail.
-    block: { w: BLOCK_W + 4, h: BLOCK_H + 4, paint: (g) => {
-      rect(g, -BLOCK_W / 2, -BLOCK_H / 2, BLOCK_W, BLOCK_H); paint(g, 'bg', 'sil');
-      rect(g, -BLOCK_W / 2, -BLOCK_H / 2, BLOCK_W, 5); paint(g, 'solid', null);
-      poly(g, [[-BLOCK_W / 2 + 5, 0], [BLOCK_W / 2 - 5, 0]], false); paint(g, null, 'detail');
-      poly(g, [[-BLOCK_W / 2 + 5, 5], [BLOCK_W / 2 - 16, 5]], false); paint(g, null, 'detail');
-    } },
-    // leanVM: a chip, hatched, with three pins a side and its core in the accent.
-    chip: { w: 32, h: 32, paint: (g) => {
-      for (const o of [-6, 0, 6]) { poly(g, [[-13, o], [-9, o]], false); paint(g, null, 'line'); poly(g, [[9, o], [13, o]], false); paint(g, null, 'line'); poly(g, [[o, -13], [o, -9]], false); paint(g, null, 'line'); poly(g, [[o, 9], [o, 13]], false); paint(g, null, 'line'); }
-      rect(g, -9, -9, 18, 18); paint(g, 'hatch', 'sil');
-      rect(g, -3.5, -3.5, 7, 7); paint(g, 'accent', null);
-    } },
-    // The padlock: a dotted body, a heavy shackle, the keyhole (the mark's outline) in the accent.
-    padlock: { w: 26, h: 32, paint: (g) => {
-      g.beginPath(); g.moveTo(-6, -2); g.lineTo(-6, -6); g.arc(0, -6, 6, Math.PI, 0); g.lineTo(6, -2); paint(g, null, 'heavy');
-      rect(g, -10, -2, 20, 15); paint(g, 'dots', 'sil');
-      poly(g, [[0, 1], [3.5, 5.5], [0, 10], [-3.5, 5.5]]); paint(g, 'accent', null);
-    } },
-  };
-  function hex(r: number, turn: number): number[][] { return Array.from({ length: 6 }, (_, i) => [r * Math.cos(turn + (TAU * i) / 6), r * Math.sin(turn + (TAU * i) / 6)]); }
-  /** Stamp a drawing with its middle at (x, y). */
-  const stamp = (name: string, x: number, y: number) => {
-    const d = DRAW[name];
-    let c = sprites.get(name);
-    if (!c) {
-      c = document.createElement('canvas');
-      c.width = Math.round(d.w * dpr); c.height = Math.round(d.h * dpr);
-      const g = c.getContext('2d');
-      if (g) { g.scale(dpr, dpr); g.translate(d.w / 2, d.h / 2); g.lineJoin = 'round'; g.lineCap = 'round'; d.paint(g); }
-      sprites.set(name, c);
+  // The drawings (src/lib/defender-art.ts) are path data from the isometric kit. Each is painted once
+  // to a canvas of its own at the size it is wanted, by the calendar's rules, and stamped from there.
+  type Poly = { pts: number[][]; closed: boolean };
+  const polys = (d: string): Poly[] => d.split('M').filter(Boolean).map((part) => {
+    const [head, rest = ''] = part.replace(/z/g, '').split('l');
+    const nums = (t: string) => (t.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+    let [x, y] = nums(head);
+    const pts = [[x, y]], r = nums(rest);
+    for (let i = 0; i + 1 < r.length; i += 2) { x += r[i]; y += r[i + 1]; pts.push([x, y]); }
+    return { pts, closed: /z\s*$/.test(part) };
+  });
+  const ART: Record<string, () => Face[]> = { fridge, lockOld, up0: UPGRADES[0], up1: UPGRADES[1], up2: UPGRADES[2], up3: UPGRADES[3], agent };
+  const artFaces = new Map<string, { k: FaceKind; accent: boolean; polys: Poly[] }[]>();
+  /** A drawing at `u` px to the kit's unit: its canvas, and where in it the middle of its foot is. */
+  const art = (name: string, u: number, lit = false) => {
+    const key = `${name}@${u}${lit ? '+' : ''}`;
+    const had = artSprites.get(key);
+    if (had) return had;
+    let faces = artFaces.get(name);
+    if (!faces) { faces = ART[name]().map((f) => ({ k: f.k, accent: f.cls === 'qd-accent', polys: polys(f.d) })); artFaces.set(name, faces); }
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const f of faces) for (const p of f.polys) for (const [x, y] of p.pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const pad = 3, w = (x1 - x0) * u + pad * 2, h = (y1 - y0) * u + pad * 2;
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr);
+    const g = c.getContext('2d');
+    // (`lit`: its lines and solid parts in the accent, as a lock is while it is being upgraded.)
+    const keep = ink;
+    if (lit) ink = accent;
+    if (g) {
+      g.scale(dpr, dpr); g.lineJoin = 'round'; g.lineCap = 'round';
+      for (const f of faces) {
+        g.beginPath();
+        for (const p of f.polys) {
+          p.pts.forEach(([x, y], i) => { const X = (x - x0) * u + pad, Y = (y - y0) * u + pad; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); });
+          if (p.closed) g.closePath();
+        }
+        if (f.accent) { g.fillStyle = accent; g.fill(); }
+        else if (f.k === 'top' || f.k === 'ring') paint(g, 'bg', 'line');
+        else if (f.k === 'left') paint(g, 'hatch', 'line');
+        else if (f.k === 'right') paint(g, 'dots', 'line');
+        else if (f.k === 'solid') paint(g, 'solid', null);
+        else paint(g, null, f.k === 'sil' ? 'sil' : f.k === 'shackle' ? 'heavy' : f.k === 'detail' ? 'detail' : f.k === 'dash' ? 'dash' : 'line');
+      }
     }
-    ctx.drawImage(c, x - d.w / 2, y - d.h / 2, d.w, d.h);
+    ink = keep;
+    const made = { c, ox: -x0 * u + pad, oy: -y0 * u + pad, w, h };
+    artSprites.set(key, made);
+    return made;
   };
+  /** Set a drawing down with the middle of its foot on (x, y), `s` times its size. */
+  const place = (name: string, u: number, x: number, y: number, s = 1, lit = false) => { const a = art(name, u, lit); ctx.drawImage(a.c, x - a.ox * s, y - a.oy * s, a.w * s, a.h * s); };
 
   // ---- State ----------------------------------------------------------------------------------------
-  let CW = 0, CH = 0, FW = 0, OX = 0; // the canvas, the field's width, and where the field starts
-  let cols = 8;
-  let state: 'ready' | 'intro' | 'play' | 'over' | 'won' = 'ready';
-  let ver = 3, v2 = false, v3 = true;
-  const pick = (n: number) => { ver = n === 1 || n === 2 ? n : 3; v2 = ver === 2; v3 = ver === 3; };
-  try { pick(Number(localStorage.getItem(VERSION_KEY))); } catch { /* private mode: V3 */ }
+  // A point of the floor is an angle (0 towards the reader, a quarter turn either way to the back
+  // corners) and a distance from the middle, 0 to 1.
+  interface Foe { kind: 'qubit' | 'agent'; a: number; b: number; th: number; r: number; home: number; phase: number; fire: number; age: number; to: number; stay: number }
+  interface Bolt { x: number; y: number; vx: number; vy: number; from: 'mark' | 'agent' }
+  let CW = 0, CH = 0;
+  let state: 'ready' | 'play' | 'over' | 'won' = 'ready';
   let since = 0; // seconds in this state
-  let level = 0, score = 0, lives = LIVES, kills = 0;
-  let best = 0;
-  const bestKey = () => (ver === 1 ? BEST_KEY : `${BEST_KEY}-${ver}`); // each version has its own best score
-  const readBest = () => { best = 0; try { best = Number(localStorage.getItem(bestKey())) || 0; } catch { /* private mode: no best score */ } };
-  readBest();
-  let clock = 0; // seconds of play in this level: the blocks go by it
-  let wt = 0, wave = 0; // seconds of this formation, and which of the level's it is
-  let streak = 0, drops = 0; // hits in a row; things dropped so far
-  let boss: { hp: number; site: number; to: number; t: number; fire: number; send: number } | null = null;
-  let bossDone = false;
-  let agg: { y: number } | null = null; // leanVM's line, on its way up
+  let lives = V.lives, clock = 0, cool = 0, safe = 0;
+  let mth = 0; // the mark's angle
+  let finale = -1; // seconds of the last beams, from when the fourth lock is upgraded
+  let foes: Foe[] = [], bolts: Bolt[] = [], rings: Ring[] = [];
   let parts: { x: number; y: number; vx: number; vy: number; t: number }[] = [];
-  // V3: where the formation is (px from the middle, px down) and which way it goes; the wait to its
-  // next step; the timer and its two numbers for this level; the level's waves so far; the pauses
-  // while a wave arrives and while the mark comes back; the chip; the covers; the "+0.6" marks.
-  let fx = 0, fy = 0, dir = 1, stepIn = 0, total = 1;
-  let timer = 0, tMax = 15, back = 0.6, waves = 0, arrive = 0, respawn = 0, bonus = 0;
-  let chip: { x: number; dir: number } | null = null, chipIn = 0;
-  let covers: { x: number; y: number; cells: Uint8Array }[] = [];
-  let pops: { x: number; y: number; t: number; text: string }[] = [];
-  let barX = 20; // where the timer's bar starts, after its label
-  let waveAt = -1e9; // when the last wave came (frame clock): the field's edges flash and the field shakes
-  let px = 0, cool = 0, safe = 0, shield = false;
-  let enemies: Enemy[] = [], bullets: Shot[] = [], shots: Shot[] = [], rings: Ring[] = [];
-  let pickup: { x: number; y: number; vm: boolean } | null = null;
-  let fireIn = 0, diveIn = 0, descent = 0;
+  const fresh = () => V.lanes.map(() => ({ prog: 0, up: false, cool: 0, beam: 0, upAt: -1e9, hitAt: -1e9 }));
+  let towers = fresh();
+  let nextQ = 0, nextA = 0, bornAt = -1e9;
   let stars: { x: number; y: number; r: number; a: number; v: number }[] = [];
   const keys = new Set<string>();
   // A touch screen: a finger on the field moves the mark to it and fires for as long as it is down;
-  // a tap starts a game. `aim` is where the finger is on the field, or null with none down.
+  // a tap starts a game. `aim` is where the finger is on the canvas, or null with none down.
   const touch = matchMedia('(pointer: coarse)').matches;
   let aim: number | null = null;
   const firing = () => keys.has('Space') || aim !== null;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LOCK_NAMES = ['def4Ecdsa', 'def4Bls', 'def4Kzg', 'def4Code'] as const;
+  const UP_NAMES = ['def5Sign', 'def5Xmss', 'def5Da', 'def5Proof'] as const;
+  const upsN = () => towers.filter((t) => t.up).length;
 
-  /** How many columns the field takes: an even number (a qubit has two), from 6 to 14. */
-  const fit = () => Math.max(6, Math.min(14, 2 * Math.floor((FW - 110) / (2 * SX))));
-  const py = () => CH - 44; // the mark's height on the field
-  const lv = () => (v2 ? LEVELS_2 : LEVELS)[level];
-  const mult = () => (v2 ? Math.min(5, 1 + Math.floor(streak / 6)) : 1);
-  const hudText = () => {
-    levelEl.textContent = pqUi('defLevel', { n: level + 1 });
-    scoreEl.textContent = pqUi('defScore', { n: score });
-    comboEl.textContent = pqUi('defCombo', { n: mult() });
-    comboEl.hidden = !v2;
-    livesEl.textContent = pqUi('defLives', { n: lives });
-    versionBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(ver === i + 1)));
-    bestEl.textContent = pqUi('defBest', { n: best });
-  };
+  const hudText = () => { livesEl.textContent = pqUi('defLives', { n: lives }); };
   const say = (title: string, sub = '', won = false) => { msgTitle.textContent = title; msgSub.textContent = sub; msg.hidden = !title; msgTag.hidden = msgCta.hidden = !won; };
   const enter = (s: typeof state) => {
     state = s; since = 0;
-    if (s === 'ready') say(pqUi('defTitle'), `${pqUi(touch ? 'defStartTouch' : 'defStart')}\n${pqUi(touch ? 'defKeysTouch' : 'defKeys')}`);
-    else if (s === 'intro') say(pqUi('defLevel', { n: level + 1 }), bonus ? pqUi('defBonus', { n: bonus }) : '');
+    if (s === 'won') say(pqUi('def4LiveLine'), '', true);
+    else if (s === 'ready') say(pqUi('defTitle'), `${pqUi(touch ? 'defStartTouch' : 'defStart')}\n${pqUi(touch ? 'defKeysTouch' : 'defKeys')}`);
     else if (s === 'over') say(pqUi('defOver'), pqUi(touch ? 'defAgainTouch' : 'defAgain'));
-    else if (s === 'won') say(pqUi('defWon'), bonus ? `${pqUi('defBonus', { n: bonus })}\n${pqUi(touch ? 'defAgainTouch' : 'defAgain')}` : pqUi(touch ? 'defAgainTouch' : 'defAgain'), true);
     else say('');
   };
+  const end = (won: boolean) => { hudText(); enter(won ? 'won' : 'over'); if (won) snd.win(); else { snd.lose(); snd.buzz(90); } };
 
-  /** Where an enemy in the formation is: `site` 1 is a qubit's other place, one column on. */
-  const at = (e: Enemy, site = 0): [number, number] => {
-    if (v3) {
-      // In its slot of the marching formation; one still flying in (t from 1 to 0) is above it.
-      const y = V3.top + e.row * SY + fy;
-      return [FW / 2 + fx + (e.col + site - (cols - 1) / 2) * SX, y - e.t * e.t * (y + 40)];
-    }
-    const room = Math.max(0, (FW - (cols - 1) * SX) / 2 - 28);
-    return [FW / 2 + room * Math.sin(wt * lv().sway) + (e.col + site - (cols - 1) / 2) * SX, TOP + e.row * SY + descent * wt];
+  // ---- The floor ------------------------------------------------------------------------------------
+  // The middle of the half circle is far away, at the horizon under the quantum computer; its rim is
+  // near, across the foot of the screen. A thing at distance r from the middle is drawn `s` times its
+  // size, and is so much of the way down the floor. Every angle's line runs straight to the middle.
+  const K5 = 1.4, S05 = 1 / (1 + K5), RIM5 = 1.07, NAME5 = 1.043; // (the names run round the floor at NAME5, between the locks and its edge)
+  const T_RIM5 = (1 / (1 + K5 * (1 - RIM5)) - S05) / (1 - S05); // how far down the floor its edge is, past the locks
+  let curve5 = 0.42; // how much of the floor's length the rim's curve takes: less on a tall, narrow screen, where the floor is long
+  let cx = 0, w5 = 0, hy5 = 0, ny5 = 0, t5 = 10, f5 = 8; // the middle; half the rim's width, the horizon, the rim's nearest point, the units of the locks and of the quantum computer
+  const p5 = (th: number, r: number): [number, number, number] => {
+    const s = 1 / (1 + K5 * (1 - r)), t = (s - S05) / (1 - S05);
+    return [cx + w5 * Math.sin(th) * t, hy5 + (ny5 - hy5) * t * (1 - curve5 * (1 - Math.cos(th))), s * (0.8 + 0.2 * Math.cos(th))];
   };
-  /** Which of its two places a qubit is in, and how near it is to changing over (0 to 1). */
-  const where = (e: Enemy): [number, number] => { const u = (wt + e.phase) / (v3 ? tune(V3.flip, level) : lv().flip); return [Math.floor(u) % 2, u % 1]; };
+  const wpos = (th: number, r: number): [number, number] => [r * Math.sin(th), r * Math.cos(th)];
+  const cu = () => t5 * 0.85; // the unit of the mark and of what comes at it
+  /** Where on the screen a point of the floor is, `lift` px over it (as drawn at the rim). */
+  const pt = (th: number, r: number, lift = 0): [number, number] => { const [x, y, s] = p5(th, r); return [x, y - lift * s]; };
+  /** Which of its two lanes a qubit is in, and how near it is to changing over. */
+  const laneOf = (o: Foe): [number, number] => { const u = (clock + o.phase) / V.flip; return [Math.floor(u) % 2 ? o.b : o.a, u % 1]; };
+  const foeTh = (o: Foe) => (o.kind === 'qubit' ? V.lanes[laneOf(o)[0]] : o.th);
+  const burst = (x: number, y: number, n: number) => {
+    if (reduced) return;
+    for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 150 * (0.3 + Math.random() * 0.7); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: performance.now() }); }
+  };
+  /** Is this one in lock i's lane, where its beam goes? */
+  const inLane = (o: Foe, i: number) => {
+    if (o.kind === 'qubit') return laneOf(o)[0] === i && o.r > 0.1;
+    const [x, y] = wpos(o.th, o.r), s = Math.sin(V.lanes[i]), c = Math.cos(V.lanes[i]);
+    return x * s + y * c > 0.08 && Math.abs(x * c - y * s) < 0.09;
+  };
+  const slay = (o: Foe) => {
+    const [x, y] = pt(foeTh(o), o.r, (o.kind === 'qubit' ? 2.6 : 1.5) * cu());
+    foes = foes.filter((p) => p !== o);
+    rings.push({ x, y, t: performance.now(), round: o.kind === 'qubit' });
+    burst(x, y, 8);
+    if (o.kind === 'qubit') snd.bounce(); else snd.pop();
+  };
+  /** A lane for something new, other than `not`: mostly one whose lock is still to be upgraded, so that
+   *  what comes goes where the mark is still needed. */
+  const oneLane = (not: number) => {
+    const all = V.lanes.map((_, i) => i).filter((i) => i !== not), open = all.filter((i) => !towers[i].up);
+    const from = open.length && open.length < all.length && Math.random() < V.press.lanes ? open : all;
+    return from[Math.floor(Math.random() * from.length)];
+  };
+  const twoLanes = (): [number, number] => { const a = oneLane(-1); return [a, oneLane(a)]; };
+  /** The lane the mark is in, or -1 between two. */
+  const markLane = () => V.lanes.findIndex((th) => Math.abs(mth - th) < V.laneHalf);
 
-  const startWave = (n: number) => {
-    wave = n; wt = 0;
-    const L = lv(), rows = L.waves[n];
-    enemies = [];
-    rows.forEach((kind, row) => {
-      for (let col = 0; col < cols; col += kind === 'qubit' ? 2 : 1) {
-        enemies.push({ kind, col, row, hp: kind === 'knot' ? 2 : 1, phase: Math.random() * L.flip * 2, mode: 'form', x: 0, y: 0, t: 0 });
-      }
-    });
-    // The formation comes down so that its lowest row reaches the mark in the level's time.
-    descent = Math.max(2, (py() - 34 - (TOP + (rows.length - 1) * SY)) / L.time);
-    fireIn = L.fire; diveIn = L.dive;
-  };
-  const startLevel = (n: number) => {
-    level = n; clock = 0;
-    boss = null; bossDone = false; agg = null;
-    bullets = []; shots = []; rings = []; parts = []; pickup = null;
-    startWave(0);
+  // ---- The rules ------------------------------------------------------------------------------------
+  const newGame = () => {
+    lives = V.lives; safe = 0; clock = 0; cool = 0; mth = 0; finale = -1;
+    foes = []; bolts = []; rings = []; parts = [];
+    towers = fresh();
+    nextQ = V.calm; nextA = V.aEvery[0]; bornAt = -1e9;
     hudText();
-    enter('intro');
+    enter('play');
+    snd.wake(); snd.layer(0);
   };
-  const newGame = () => { score = 0; lives = LIVES; kills = 0; streak = 0; drops = 0; bonus = 0; shield = false; safe = 0; respawn = 0; px = FW / 2; if (v3) { cols = Math.min(V3.maxCols, fit()); startLevel3(0); } else startLevel(0); };
-  const end = (won: boolean) => {
-    if (score > best) { best = score; try { localStorage.setItem(bestKey(), String(best)); } catch { /* private mode */ } }
-    hudText();
-    enter(won ? 'won' : 'over');
-  };
-  const nextLevel = () => { if (level + 1 < LEVELS.length) startLevel(level + 1); else end(true); };
-  /** Another version: back to the start, with its own best score. */
-  function setVersion(n: number) {
-    if (n !== ver) {
-      pick(n);
-      try { localStorage.setItem(VERSION_KEY, String(ver)); } catch { /* private mode: it lasts for this game */ }
-      level = 0; score = 0; lives = LIVES; streak = 0; bonus = 0; enemies = []; boss = null;
-      readBest();
-      hudText();
-      enter('ready');
-    }
-    el.focus();
-  }
-  /** Hash bits thrown from (x, y): V2's mark of a hit. */
-  const scatter = (x: number, y: number, n: number, speed = 150) => {
-    if (!v2 || reduced) return;
-    for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = speed * (0.3 + Math.random() * 0.7); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: performance.now() }); }
-  };
-  /** Where the last enemy's place `i` is. */
-  const bossAt = (i: number): [number, number] => [(FW * (i + 0.5)) / BOSS_SITES, 104 + 10 * Math.sin(clock * 1.3 + i * 1.7)];
-  const hitBoss = (n: number) => {
-    if (!boss) return;
-    const [x, y] = bossAt(boss.site);
-    boss.hp -= n;
-    rings.push({ x, y, t: performance.now(), round: true });
-    scatter(x, y, 6);
-    if (boss.hp > 0) return;
-    score += BOSS_SCORE * mult();
-    scatter(x, y, 60, 320);
-    for (const e of enemies) scatter(e.x, e.y, 8);
-    enemies = []; shots = []; boss = null; bossDone = true;
-    hudText();
-  };
-
-  /** A rail's blocks: where each one's middle is. They leave one side and come in at the other. */
-  const blocks = (i: number): [number, number][] => {
-    const c = lv().chains[i], span = FW + BLOCK_W * 2, y = py() - 78 - i * 44;
-    return Array.from({ length: c.n }, (_, j) => {
-      const x = (((clock * c.v + (j * span) / c.n + i * 97) % span) + span) % span;
-      return [x - BLOCK_W, y] as [number, number];
-    });
-  };
-  const blocked = (x: number, y: number) => lv().chains.some((_, i) => blocks(i).some(([bx, by]) => Math.abs(x - bx) < BLOCK_W / 2 + 1 && Math.abs(y - by) < BLOCK_H / 2 + 4));
-
-  const kill = (e: Enemy, x: number, y: number) => {
-    enemies = enemies.filter((o) => o !== e);
-    score += SCORE[e.kind] * mult(); kills++;
-    rings.push({ x, y, t: performance.now(), round: e.kind === 'qubit' });
-    scatter(x, y, 12);
-    if (kills % DROP_EVERY === 0 && !pickup) {
-      // A padlock, or (V2, from the second level) every other time leanVM; no padlock while the field is up.
-      const vmOk = v2 && level >= 1 && !agg, vm = vmOk && (shield || drops % 2 === 1);
-      if (vm || !shield) { pickup = { x, y, vm }; drops++; }
-    }
-    hudText();
-  };
-  const struck = () => {
+  const lose = (x: number, y: number) => {
     if (safe > 0) return;
-    streak = 0;
-    rings.push({ x: px, y: py(), t: performance.now(), round: false });
-    if (shield) { shield = false; safe = 0.6; return; }
-    lives--; safe = 1.5;
+    rings.push({ x, y, t: performance.now(), round: false });
+    lives--; safe = 1.2;
+    snd.brk(); snd.buzz(35);
     hudText();
     if (lives <= 0) end(false);
   };
-
-  let shownCombo = 0;
-  const hudCombo = () => { if (v2 && mult() !== shownCombo) { shownCombo = mult(); comboEl.textContent = pqUi('defCombo', { n: shownCombo }); } };
-
   const step = (dt: number) => {
-    // The mark moves in every state but the last two, so the keys can be tried before the start.
-    if (state !== 'over' && state !== 'won' && respawn <= 0) {
-      // The keys, or a finger on the field: the mark goes to where the finger is, a little faster than the keys take it.
+    if (state !== 'over' && state !== 'won') {
+      // The keys take the mark round the floor; a finger takes it to the angle the finger is at.
       const go = (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0);
-      const by = aim === null ? go * SPEED * dt : Math.max(-SPEED * 1.6 * dt, Math.min(SPEED * 1.6 * dt, aim - px));
-      px = Math.min(FW - 18, Math.max(18, px + by));
+      const to = aim === null ? null : Math.asin(Math.max(-1, Math.min(1, (aim - cx) / (p5(Math.PI / 2, V.markR)[0] - cx))));
+      const by = to === null ? go * V.speed * dt : Math.max(-V.speed * 1.6 * dt, Math.min(V.speed * 1.6 * dt, to - mth));
+      mth = Math.max(-V.reach, Math.min(V.reach, mth + by));
     }
-    if (state === 'intro' && since > 1.4) enter('play');
     if (state !== 'play') return;
-    if (v3) { step3(dt); return; }
-    clock += dt; wt += dt;
-    const L = lv(), y0 = py();
-    cool -= dt; safe -= dt;
-    if (firing() && cool <= 0) { bullets.push({ x: px, y: y0 - 22, vy: -BULLET }); cool = COOLDOWN; }
+    const now = performance.now();
+    clock += dt; cool -= dt; safe -= dt;
+    const wave = Math.min(V.qEvery.length - 1, Math.floor(clock / V.wave)), [mx, my] = wpos(mth, V.markR);
+    if (firing() && cool <= 0) { bolts.push({ x: mx * 0.94, y: my * 0.94, vx: (-mx / V.markR) * V.bullet, vy: (-my / V.markR) * V.bullet, from: 'mark' }); cool = V.cooldown; snd.shot(); }
 
-    // The agents shoot: a coder if there is one in the formation, or else a knot.
-    fireIn -= dt;
-    if (fireIn <= 0) {
-      const inForm = enemies.filter((e) => e.mode === 'form');
-      const from = inForm.filter((e) => e.kind === 'coder');
-      const pool = from.length ? from : inForm.filter((e) => e.kind === 'knot');
-      if (pool.length) { const [x, y] = at(pool[Math.floor(Math.random() * pool.length)]); shots.push({ x, y: y + 14, vy: L.shot }); }
-      fireIn = L.fire * (0.6 + Math.random() * 0.8);
-    }
-    // A loop dives.
-    if (L.dive) {
-      diveIn -= dt;
-      if (diveIn <= 0) {
-        const loops = enemies.filter((e) => e.kind === 'loop' && e.mode === 'form');
-        if (loops.length) { const e = loops[Math.floor(Math.random() * loops.length)]; [e.x, e.y] = at(e); e.mode = 'dive'; e.t = 0; }
-        diveIn = L.dive * (0.7 + Math.random() * 0.6);
+    // The lock whose lane the mark is in is being upgraded, for as long as the mark is there.
+    const at = markLane();
+    if (at >= 0 && !towers[at].up && finale < 0) {
+      const t = towers[at];
+      t.prog += dt / V.upTime;
+      if (t.prog >= 1) {
+        const [x, y] = pt(V.lanes[at], 1, 2 * t5);
+        t.prog = 1; t.up = true; t.upAt = now; t.cool = 0.4;
+        rings.push({ x, y, t: now, round: true }); burst(x, y, 16);
+        snd.batch(3); snd.buzz(12);
       }
     }
-    for (const e of enemies) {
-      if (e.mode === 'dive') {
-        e.t += dt;
-        e.y += 190 * dt;
-        e.x += (Math.sign(px - e.x) * 70 + Math.cos(e.t * 5) * 90) * dt;
-        if (e.y > CH + 30) { if (e.once) { enemies = enemies.filter((o) => o !== e); continue; } e.y = -30; e.mode = 'return'; }
-        else if (Math.abs(e.x - px) < 24 && Math.abs(e.y - y0) < 26) { const [x, y] = [e.x, e.y]; kill(e, x, y); struck(); }
-      } else if (e.mode === 'return') {
-        const [tx, ty] = at(e), d = Math.hypot(tx - e.x, ty - e.y);
-        if (d < 6) e.mode = 'form';
-        else { e.x += ((tx - e.x) / d) * 240 * dt; e.y += ((ty - e.y) / d) * 240 * dt; }
-      } else if (at(e)[1] >= y0 - 34) { end(false); return; } // the formation has reached the mark
-    }
+    // The end: with the fourth lock upgraded every beam is on at once, and the floor is cleared.
+    if (finale < 0 && upsN() === towers.length) { finale = 0; for (const t of towers) t.beam = V.finale; }
+    if (finale >= 0 && (finale += dt) >= V.finale) { foes = []; bolts = []; end(true); return; }
 
-    // The last enemy: it changes place, shoots in threes and sends loops down.
-    if (boss) {
-      boss.t += dt;
-      if (boss.t >= BOSS_FLIP) { boss.t = 0; boss.site = boss.to; boss.to = (boss.site + 1 + Math.floor(Math.random() * (BOSS_SITES - 1))) % BOSS_SITES; }
-      const [bx, by] = bossAt(boss.site);
-      boss.fire -= dt;
-      if (boss.fire <= 0) { for (const vx of [-70, 0, 70]) shots.push({ x: bx, y: by + 30, vy: L.shot, vx }); boss.fire = 1; }
-      boss.send -= dt;
-      if (boss.send <= 0) { for (const dx of [-22, 22]) enemies.push({ kind: 'loop', col: 0, row: 0, hp: 1, phase: 0, mode: 'dive', x: bx + dx, y: by + 20, t: Math.random() * 3, once: true }); boss.send = 5; }
-    }
-
-    // The mark's shots: a block stops one; so does an enemy, but for a qubit's faint place. A shot
-    // that hits nothing ends the run of hits.
-    bullets = bullets.filter((b) => {
-      b.y += b.vy * dt;
-      if (b.y < -12) { streak = 0; return false; }
-      if (blocked(b.x, b.y)) { streak = 0; rings.push({ x: b.x, y: b.y, t: performance.now(), round: false }); return false; }
-      if (boss) { const [x, y] = bossAt(boss.site); if (Math.abs(b.x - x) < 30 && Math.abs(b.y - y) < 24) { streak++; hitBoss(1); return false; } }
-      for (const e of enemies) {
-        const [x, y] = e.mode === 'form' ? at(e, e.kind === 'qubit' ? where(e)[0] : 0) : [e.x, e.y];
-        if (Math.abs(b.x - x) > 16 || Math.abs(b.y - y) > 14) continue;
-        streak++;
-        if (--e.hp <= 0) kill(e, x, y); else { rings.push({ x, y, t: performance.now(), round: false }); scatter(x, y, 4); }
-        return false;
+    // What the quantum computer sends: more, and faster, as the run goes on.
+    if (finale < 0) {
+      if ((nextQ -= dt) <= 0) {
+        nextQ = V.qEvery[wave] * (1 - V.press.q * upsN());
+        const [a, b] = twoLanes();
+        foes.push({ kind: 'qubit', a, b, th: 0, r: 0.06, home: 0, phase: Math.random() * V.flip * 2, fire: 0, age: 0, to: 0, stay: 0 });
+        bornAt = now;
+        snd.atom();
       }
-      return true;
-    });
-    // leanVM's line: up the field, through the blocks, to the first row it meets (or the last enemy).
-    if (agg) {
-      agg.y -= BULLET * 0.8 * dt;
-      const y = agg.y, row = enemies.filter((e) => e.mode === 'form' && Math.abs(at(e)[1] - y) < 14);
-      if (row.length) {
-        for (const e of row) { const [ex, ey] = at(e, e.kind === 'qubit' ? where(e)[0] : 0); if (--e.hp <= 0) kill(e, ex, ey); else rings.push({ x: ex, y: ey, t: performance.now(), round: false }); }
-        agg = null;
-      } else if (boss && Math.abs(bossAt(boss.site)[1] - y) < 20) { hitBoss(4); agg = null; }
-      else if (y < -10) agg = null;
-    }
-    // The agents' shots.
-    shots = shots.filter((s) => {
-      s.y += s.vy * dt; s.x += (s.vx ?? 0) * dt;
-      if (s.y > CH + 12 || blocked(s.x, s.y)) return false;
-      if (Math.abs(s.x - px) < 13 && Math.abs(s.y - y0) < 20) { struck(); return false; }
-      return true;
-    });
-    if (state !== 'play') return;
-    if (pickup) {
-      pickup.y += 100 * dt;
-      if (Math.abs(pickup.x - px) < 24 && Math.abs(pickup.y - y0) < 28) { if (pickup.vm) agg = { y: y0 - 30 }; else shield = true; pickup = null; }
-      else if (pickup.y > CH + 20) pickup = null;
-    }
-    hudCombo();
-    if (boss || enemies.length) return;
-    // The formation is gone: the level's next one, then (V2's last level) the last enemy, then the next level.
-    if (wave + 1 < L.waves.length) startWave(wave + 1);
-    else if (L.boss && !bossDone) boss = { hp: BOSS_HP, site: 0, to: 2, t: 0, fire: 1.5, send: 4 };
-    else nextLevel();
-  };
-
-  // ---- V3 --------------------------------------------------------------------------------------------
-  /** Every slot of the formation: a qubit takes two columns. */
-  const slots = () => V3.rows.flatMap((kind, row) => Array.from({ length: kind === 'qubit' ? cols / 2 : cols }, (_, i) => ({ kind, row, col: kind === 'qubit' ? i * 2 : i })));
-  const enlist = (sl: { kind: Kind; row: number; col: number }, flying: boolean): Enemy => ({ kind: sl.kind, col: sl.col, row: sl.row, hp: 1, phase: Math.random() * 3, mode: 'form', x: 0, y: 0, t: flying ? 1 : 0 });
-  /** The gaps the next wave fills: outermost columns first, then from the top row down. */
-  const plan = () => {
-    const taken = new Set(enemies.map((e) => e.row * 100 + e.col));
-    const out = (sl: { kind: Kind; col: number }) => Math.min(sl.col, cols - (sl.kind === 'qubit' ? 2 : 1) - sl.col);
-    return slots().filter((sl) => !taken.has(sl.row * 100 + sl.col)).sort((a, b) => out(a) - out(b) || a.row - b.row).slice(0, Math.max(V3.fillMin, V3.fill - V3.fillLess * waves));
-  };
-  const startLevel3 = (n: number) => {
-    level = n; clock = 0; wt = 0;
-    tMax = tune(V3.timerMax, n); back = tune(V3.back, n); timer = tMax;
-    waves = 0; arrive = 0; fx = 0; fy = n * V3.drop; dir = 1; stepIn = V3.baseStep;
-    enemies = slots().map((sl) => enlist(sl, false)); total = enemies.length;
-    bullets = []; shots = []; rings = []; parts = []; pops = []; pickup = null; boss = null; agg = null;
-    chip = null; chipIn = V3.chipEvery[0] + Math.random() * (V3.chipEvery[1] - V3.chipEvery[0]);
-    fireIn = tune(V3.fire, n);
-    // The covers, whole again: evenly across the field, over the mark.
-    const c = V3.cover, w = c.cols * c.pitch;
-    covers = Array.from({ length: c.n }, (_, i) => ({ x: (FW * (i + 0.5)) / c.n - w / 2, y: py() - 100, cells: new Uint8Array(c.cols * c.rows).fill(1) }));
-    hudText();
-    enter('intro');
-  };
-  /** Wear the covers away round (x, y), `r` px each way. True if there was anything there. */
-  const bite = (x: number, y: number, rx: number, ry = rx) => {
-    const c = V3.cover;
-    let any = false;
-    for (const cv of covers) {
-      if (x < cv.x - rx || x > cv.x + c.cols * c.pitch + rx || y < cv.y - ry || y > cv.y + c.rows * c.pitch + ry) continue;
-      for (let i = 0; i < cv.cells.length; i++) {
-        if (!cv.cells[i]) continue;
-        const dx = cv.x + ((i % c.cols) + 0.5) * c.pitch - x, dy = cv.y + (Math.floor(i / c.cols) + 0.5) * c.pitch - y;
-        if (Math.abs(dx) <= rx && Math.abs(dy) <= ry) { cv.cells[i] = 0; any = true; }
+      if ((nextA -= dt) <= 0) {
+        nextA = V.aEvery[wave] * (1 - V.press.q * upsN());
+        if (foes.filter((o) => o.kind === 'agent').length < V.aMax[wave] + V.press.a * upsN()) {
+          const to = oneLane(-1);
+          foes.push({ kind: 'agent', a: 0, b: 0, th: V.lanes[to] * 0.5, r: 0.06, home: 0.45 + Math.random() * 0.3, phase: 0, fire: 1.4, age: 0, to, stay: 0.6 });
+          snd.squad();
+        }
       }
     }
-    return any;
-  };
-  /** Is there cover at (x, y)? */
-  const covered = (x: number, y: number) => {
-    const c = V3.cover;
-    return covers.some((cv) => { const i = Math.floor((x - cv.x) / c.pitch), j = Math.floor((y - cv.y) / c.pitch); return i >= 0 && i < c.cols && j >= 0 && j < c.rows && cv.cells[j * c.cols + i] === 1; });
-  };
-  /** A shot that went from y0 to y1 at x: if it met cover on the way, the cover is worn there. */
-  const meets = (x: number, y0: number, y1: number) => {
-    const n = Math.max(1, Math.ceil(Math.abs(y1 - y0) / 3));
-    for (let i = 1; i <= n; i++) { const y = y0 + ((y1 - y0) * i) / n; if (covered(x, y)) { bite(x, y, V3.cover.bite); return true; } }
-    return false;
-  };
-  const addTime = (s: number, limit: number, x: number, y: number) => {
-    timer = Math.max(timer, Math.min(limit, timer + s));
-    pops.push({ x, y, t: performance.now(), text: `+${Number(s.toFixed(2))}` });
-  };
-  const kill3 = (e: Enemy, x: number, y: number) => {
-    enemies = enemies.filter((o) => o !== e);
-    score += V3.points[e.row]; kills++;
-    rings.push({ x, y, t: performance.now(), round: e.kind === 'qubit' });
-    addTime(back, tMax, x, y);
-    hudText();
-  };
-  const struck3 = () => {
-    if (safe > 0) return;
-    rings.push({ x: px, y: py(), t: performance.now(), round: false });
-    lives--;
-    hudText();
-    if (lives <= 0) { end(false); return; }
-    // A short wait for the mark to come back, with the field clear of shots; the timer waits too.
-    respawn = V3.respawn; safe = V3.respawn + 1; shots = []; bullets = [];
-  };
-  const step3 = (dt: number) => {
-    const y0 = py();
-    safe -= dt;
-    if (respawn > 0) { respawn -= dt; return; }
-    clock += dt; wt += dt;
-    cool -= dt;
-    if (firing() && cool <= 0 && bullets.length < V3.bullets) { bullets.push({ x: px, y: y0 - 22, vy: -BULLET }); cool = V3.cooldown; }
-    for (const e of enemies) if (e.t > 0) e.t = Math.max(0, e.t - dt / V3.arrive);
-
-    // The march: a step sideways, or at a wall a step down and a turn. The fewer are left, the sooner the next.
-    stepIn -= dt;
-    if (stepIn <= 0) {
-      stepIn = Math.max(V3.minStep, V3.baseStep * (enemies.length / total) ** V3.curve);
-      const lo = Math.min(...enemies.map((e) => e.col)), hi = Math.max(...enemies.map((e) => e.col + (e.kind === 'qubit' ? 1 : 0)));
-      const edge = FW / 2 + fx + ((dir > 0 ? hi : lo) - (cols - 1) / 2) * SX + dir * (18 + V3.stepX);
-      if (edge > FW - 6 || edge < 6) { fy += V3.drop; dir = -dir; } else fx += dir * V3.stepX;
-    }
-    // The timer: it waits while a wave flies in. Out of time: a step down, and the gaps are filled.
-    if (arrive > 0) arrive -= dt; else timer -= dt;
-    if (timer <= 0) {
-      const gaps = plan();
-      fy += V3.drop;
-      for (const sl of gaps) enemies.push(enlist(sl, true));
-      waves++; timer = tMax; arrive = V3.arrive; waveAt = performance.now();
-    }
-    for (const e of enemies) {
-      const [x, y] = at(e);
-      if (!e.t && y >= y0 - 30) { end(false); return; } // the formation has reached the mark
-      bite(x + (e.kind === 'qubit' ? SX / 2 : 0), y, e.kind === 'qubit' ? 16 + SX / 2 : 16, 13);
-    }
-
-    // The formation shoots: from the lowest of a column, one time in three the column nearest the mark.
-    fireIn -= dt;
-    if (fireIn <= 0 && shots.length < V3.maxShots) {
-      const lowest = new Map<number, Enemy>();
-      for (const e of enemies) { if (e.t) continue; const o = lowest.get(e.col); if (!o || e.row > o.row) lowest.set(e.col, e); }
-      const from = [...lowest.values()].map((e) => ({ e, p: at(e, e.kind === 'qubit' ? where(e)[0] : 0) }));
-      if (from.length) {
-        const near = Math.random() < 1 / 3;
-        const one = near ? from.reduce((a, b) => (Math.abs(b.p[0] - px) < Math.abs(a.p[0] - px) ? b : a)) : from[Math.floor(Math.random() * from.length)];
-        shots.push({ x: one.p[0], y: one.p[1] + 14, vy: V3.shot + 20 * level });
-      }
-      fireIn = tune(V3.fire, level) * (0.7 + Math.random() * 0.6);
-    }
-    // The chip crosses the top.
-    if (chip) { chip.x += chip.dir * V3.chipSpeed * dt; if (chip.x < -40 || chip.x > FW + 40) chip = null; }
-    else if ((chipIn -= dt) <= 0) { const d = Math.random() < 0.5 ? 1 : -1; chip = { x: d > 0 ? -30 : FW + 30, dir: d }; chipIn = V3.chipEvery[0] + Math.random() * (V3.chipEvery[1] - V3.chipEvery[0]); }
-
-    bullets = bullets.filter((b) => {
-      const from = b.y;
-      b.y += b.vy * dt;
-      if (b.y < -12 || meets(b.x, from, b.y)) return false;
-      if (chip && Math.abs(b.x - chip.x) < 18 && Math.abs(b.y - 42) < 16) {
-        score += V3.chipScores[Math.floor(Math.random() * V3.chipScores.length)];
-        rings.push({ x: chip.x, y: 42, t: performance.now(), round: false });
-        addTime(V3.chipTime, tMax * V3.over, chip.x, 42);
-        chip = null;
-        hudText();
-        return false;
-      }
-      for (const e of enemies) {
-        const [x, y] = at(e, e.kind === 'qubit' ? where(e)[0] : 0);
-        if (Math.abs(b.x - x) > 16 || Math.abs(b.y - y) > 14) continue;
-        kill3(e, x, y);
-        return false;
-      }
-      return true;
-    });
-    shots = shots.filter((s) => {
-      const from = s.y;
-      s.y += s.vy * dt;
-      if (s.y > CH + 12 || meets(s.x, from, s.y)) return false;
-      if (Math.abs(s.x - px) < 13 && Math.abs(s.y - y0) < 20) { struck3(); return false; }
-      return true;
-    });
-    if (state !== 'play' || enemies.length) return;
-    // Cleared: the seconds left score, twice over if no wave came. Then the next level.
-    bonus = Math.floor(Math.max(0, timer)) * 100 * (waves ? 1 : 2);
-    score += bonus;
-    if (level + 1 < V3.levels) startLevel3(level + 1); else end(true);
-  };
-  /** V3's part of the picture under the enemies: the timer's bar, the covers, the chip, the places a wave will fill. */
-  const draw3 = (now: number) => {
-    // The bar: the accent, amber under half, and in the last seconds red, dashed and flashing. What is past full is a thin line under it, in the ink.
-    // Its label is to its left, set as the bar of labels above is.
-    const label = pqUi('defReinforcements').toLocaleUpperCase(pqLang());
-    ctx.font = hudFont; ctx.letterSpacing = hudSpacing; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = second;
-    ctx.fillText(label, 20, 15.5);
-    ctx.textBaseline = 'alphabetic';
-    barX = 20 + ctx.measureText(label).width + 12;
-    const x0 = barX, w = FW - 20 - barX, f = Math.max(0, timer / tMax), warn = timer <= V3.warn && state === 'play';
-    ctx.strokeStyle = second; ctx.lineWidth = 0.75;
-    ctx.strokeRect(x0, 12, w, 6);
-    ctx.fillStyle = warn ? red : f < 0.5 ? amber : accent;
-    if (warn) {
-      ctx.globalAlpha = reduced || Math.floor(now / 160) % 2 ? 1 : 0.35;
-      for (let x = 0; x < w * f; x += 8) ctx.fillRect(x0 + x, 12, Math.min(5, w * f - x), 6);
-      ctx.globalAlpha = 1;
-    } else ctx.fillRect(x0, 12, w * Math.min(1, f), 6);
-    if (f > 1) { ctx.fillStyle = ink; ctx.fillRect(x0, 20, w * Math.min(1, (f - 1) / (V3.over - 1)), 2); }
-    // The places the wave will fill, where they will be once the formation has dropped.
-    if (warn && arrive <= 0) {
-      ctx.strokeStyle = red; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
-      for (const sl of plan()) {
-        const x = FW / 2 + fx + (sl.col - (cols - 1) / 2) * SX, y = V3.top + sl.row * SY + fy + V3.drop;
-        ctx.beginPath();
-        if (sl.kind === 'qubit') { ctx.arc(x, y, 12, 0, TAU); ctx.moveTo(x + SX + 12, y); ctx.arc(x + SX, y, 12, 0, TAU); } else ctx.rect(x - 14, y - 10, 28, 20);
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
-    }
-    ctx.fillStyle = ink;
-    const c = V3.cover;
-    for (const cv of covers) for (let i = 0; i < cv.cells.length; i++) if (cv.cells[i]) ctx.fillRect(cv.x + (i % c.cols) * c.pitch, cv.y + Math.floor(i / c.cols) * c.pitch, c.pitch - 1, c.pitch - 1);
-    if (chip) stamp('chip', chip.x, 42);
-  };
-  /** Over everything: the time each shot enemy adds, flying to the bar. */
-  const drawPops = (now: number) => {
-    ctx.font = hudFont; ctx.letterSpacing = hudSpacing; ctx.textAlign = 'center'; ctx.fillStyle = ink;
-    const tx = barX + (FW - 20 - barX) * Math.min(1, Math.max(0, timer / tMax));
-    pops = pops.filter((p) => {
-      const v = (now - p.t) / 700;
-      if (v >= 1) return false;
-      const e = v * v;
-      ctx.globalAlpha = 1 - e;
-      ctx.fillText(p.text, p.x + (tx - p.x) * e, p.y - 16 + (26 - (p.y - 16)) * e);
-      return true;
-    });
-    ctx.globalAlpha = 1;
-  };
-
-  const draw = (now: number) => {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, CW, CH);
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.fillStyle = second;
-    for (const s of stars) { ctx.globalAlpha = s.a; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill(); }
-    ctx.globalAlpha = 1;
-    ctx.translate(OX, 0);
-    // The field's edges, where the screen is wider than it.
-    if (OX > 0) { ctx.strokeStyle = second; ctx.lineWidth = 0.75; ctx.setLineDash([2, 2]); for (const x of [0, FW]) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CH); ctx.stroke(); } ctx.setLineDash([]); }
-    const y0 = py();
-    if (state === 'ready') { stamp('mark', px, y0); return; }
-    // A wave has just come (V3): the field's edges flash, and the field shakes.
-    const hit = v3 ? (now - waveAt) / 400 : 1;
-    if (hit < 1) {
-      ctx.strokeStyle = red; ctx.lineWidth = 3; ctx.globalAlpha = 1 - hit;
-      for (const x of [1.5, FW - 1.5]) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CH); ctx.stroke(); }
-      ctx.globalAlpha = 1;
-      if (!reduced) ctx.translate(0, Math.sin(now / 16) * 4 * (1 - hit));
-    }
-    if (v3) draw3(now);
-
-    // The rails and their blocks.
-    if (!v3) lv().chains.forEach((_, i) => {
-      const bs = blocks(i);
-      ctx.strokeStyle = second; ctx.lineWidth = 0.75; ctx.setLineDash([2, 2]);
-      ctx.beginPath(); ctx.moveTo(0, bs[0][1]); ctx.lineTo(FW, bs[0][1]); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, FW, CH); ctx.clip();
-      for (const [x, y] of bs) stamp('block', x, y);
-      ctx.restore();
-    });
-    if (pickup) stamp(pickup.vm ? 'chip' : 'padlock', pickup.x, pickup.y);
-
-    // The enemies. In the level's first moments they fade in.
-    const fadeIn = Math.min(1, (state === 'intro' ? since : wt + 0.1) / 0.8);
-    /** A qubit's atom: two orbits crossed at 60 degrees either side of upright, turning, round a dot. */
-    const atom = (x: number, y: number, a: number, turn: number) => {
-      ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1;
-      ctx.globalAlpha = a * fadeIn;
-      for (const tilt of [-1.0472, 1.0472]) { ctx.beginPath(); ctx.ellipse(x, y, 13, 5, turn + tilt, 0, TAU); ctx.stroke(); }
-      ctx.beginPath(); ctx.arc(x, y, 2.6, 0, TAU); ctx.fill();
-    };
-    for (const e of enemies) {
-      if (e.kind === 'qubit') {
-        const [site, u] = where(e), turn = reduced ? 0 : clock * 1.4 + e.phase;
-        const [gx, gy] = at(e, 1 - site), [x, y] = at(e, site);
-        // The faint one brightens, flickering, as the change comes.
-        atom(gx, gy, u > 0.82 ? (Math.sin(now / 28) > 0 ? 0.6 : 0.25) : 0.2, turn);
-        atom(x, y, 1, turn);
-        ctx.globalAlpha = 1;
+    for (const o of [...foes]) {
+      o.age += dt;
+      if (o.kind === 'qubit') {
+        // A qubit that reaches the rim is at the lock of the lane it is in: a life.
+        o.r += V.qSpeed[wave] * dt;
+        if (o.r < 0.93) continue;
+        const i = laneOf(o)[0], [x, y] = pt(V.lanes[i], 1, 2 * t5);
+        foes = foes.filter((p) => p !== o);
+        if (safe <= 0) { towers[i].hitAt = now; lose(x, y); }
         continue;
       }
-      const [x, y] = e.mode === 'form' ? at(e) : [e.x, e.y];
-      ctx.globalAlpha = fadeIn;
-      stamp(e.kind === 'knot' && e.hp < 2 ? 'knotHit' : e.kind, x, y);
-    }
-    ctx.globalAlpha = 1;
-
-    // The last enemy: a large atom at each of its places, plain in one; the place it goes to next
-    // flickers as the change comes. Over it, what it has left.
-    if (boss) {
-      const b = boss;
-      for (let i = 0; i < BOSS_SITES; i++) {
-        const [x, y] = bossAt(i), here = i === b.site;
-        ctx.globalAlpha = here ? 1 : i === b.to && b.t > BOSS_FLIP * 0.75 ? (Math.sin(now / 28) > 0 ? 0.6 : 0.25) : 0.14;
-        ctx.strokeStyle = ink; ctx.lineWidth = 1.25;
-        const turn = reduced ? 0 : clock * 0.9;
-        for (const tilt of [0, 1.0472, -1.0472]) { ctx.beginPath(); ctx.ellipse(x, y, 34, 12, turn + tilt, 0, TAU); ctx.stroke(); }
-        circle(ctx, x, y, 8); paint(ctx, here ? 'dots' : 'bg', 'sil');
-        circle(ctx, x, y, 3); paint(ctx, 'solid', null);
+      // An agent comes out to its distance, and goes from lane to lane: across to one, a wait in it, then on to another.
+      if (o.r < o.home) o.r += V.aSpeed * dt;
+      const d = V.lanes[o.to] - o.th, by = V.aTurn * dt;
+      if (Math.abs(d) > by) o.th += Math.sign(d) * by;
+      else {
+        o.th = V.lanes[o.to];
+        if ((o.stay -= dt) <= 0) { o.to = oneLane(o.to); o.stay = V.aStay[0] + Math.random() * (V.aStay[1] - V.aStay[0]); }
       }
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = second; ctx.lineWidth = 0.75;
-      ctx.beginPath(); ctx.moveTo(FW / 2 - 80, 36); ctx.lineTo(FW / 2 + 80, 36); ctx.stroke();
-      ctx.strokeStyle = accent; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(FW / 2 - 80, 36); ctx.lineTo(FW / 2 - 80 + 160 * Math.max(0, b.hp / BOSS_HP), 36); ctx.stroke();
+      // It shoots at where the mark is.
+      if (o.r >= o.home * 0.7 && (o.fire -= dt) <= 0) {
+        o.fire = V.aFire * (0.7 + Math.random() * 0.6);
+        const [x, y] = wpos(o.th, o.r), far = Math.hypot(mx - x, my - y) || 1;
+        bolts.push({ x, y, vx: ((mx - x) / far) * V.shot, vy: ((my - y) / far) * V.shot, from: 'agent' });
+        snd.bite();
+      }
     }
-    // leanVM's line.
-    if (agg) {
-      ctx.strokeStyle = accent; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, agg.y); ctx.lineTo(FW, agg.y); ctx.stroke();
-      ctx.lineWidth = 1; ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(0, agg.y + 7); ctx.lineTo(FW, agg.y + 7); ctx.stroke();
-      ctx.setLineDash([]); ctx.globalAlpha = 1;
+    if (state !== 'play') return;
+
+    // The locks. One as it is today does nothing. An upgraded one sends a beam when something is in
+    // its lane, which clears the lane for as long as it is on.
+    towers.forEach((t, i) => {
+      if (!t.up) return;
+      const there = foes.filter((o) => inLane(o, i));
+      t.cool -= dt;
+      if (t.beam > 0) { t.beam -= dt; for (const o of there) slay(o); return; }
+      if (t.cool > 0 || !there.length) return;
+      t.beam = V.beam; t.cool = V.beamEvery;
+      snd.stamp();
+    });
+
+    // Shots: the mark's goes all the way to the middle and stops at the first thing in line with it
+    // (a qubit only in the lane it is in); an agent's stops at the mark.
+    bolts = bolts.filter((b) => {
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      const r = Math.hypot(b.x, b.y);
+      if (b.from === 'agent') {
+        if (Math.hypot(b.x - mx, b.y - my) < 0.06) { lose(...pt(mth, V.markR, 2.9 * cu())); return false; }
+        return r < 1.15 && b.y > -0.05;
+      }
+      if (r < 0.04) return false;
+      const bth = Math.atan2(b.x, b.y);
+      for (const o of foes) {
+        if (Math.abs(o.r - r) > V.hitR || Math.abs(foeTh(o) - bth) > V.hitTh) continue;
+        slay(o);
+        return false;
+      }
+      return true;
+    });
+  };
+
+  // ---- Drawing --------------------------------------------------------------------------------------
+  // The Ethereum mark as it is (256 x 417): six faces, each let through as much as the logo's is, so
+  // that what is behind the mark shows through it.
+  const GLYPH: [number[][], number][] = [
+    [[[128, 6], [6, 212], [128, 156]], 0.3], [[[128, 6], [250, 212], [128, 156]], 0.55],
+    [[[6, 212], [128, 156], [128, 284]], 0.5], [[[250, 212], [128, 156], [128, 284]], 0.8],
+    [[[6, 238], [128, 310], [128, 411]], 0.3], [[[250, 238], [128, 310], [128, 411]], 0.55],
+  ];
+  /** The mark standing with its foot at (x, foot), `h` tall: the one the reader moves. */
+  const glyph = (x: number, foot: number, h: number) => {
+    const k = h / 417;
+    ctx.fillStyle = ink; ctx.strokeStyle = ink; ctx.lineWidth = 1;
+    for (const [pts, a] of GLYPH) {
+      ctx.beginPath();
+      pts.forEach(([u, v], i) => { const X = x + (u - 128) * k, Y = foot - (417 - v) * k; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+      ctx.closePath();
+      ctx.globalAlpha = a; ctx.fill();
+      ctx.globalAlpha = 1; ctx.stroke();
     }
+  };
+  /** A qubit: the atom of the other two games (two crossed orbits, an electron on each, round the
+   *  nucleus), with depth. The far half of each orbit is behind the nucleus and fainter, the near half
+   *  in front of it, and an electron is larger the nearer it is. */
+  const atom = (x: number, y: number, r: number, spin: number, alpha: number) => {
+    if (alpha <= 0) return;
+    const orbits = [0.9, -0.9].map((tilt, i) => ({ tilt, a: spin * (i ? -1 : 1) + i * 2 }));
+    const half = (o: { tilt: number; a: number }, near: boolean) => {
+      ctx.save(); ctx.rotate(o.tilt);
+      ctx.globalAlpha = alpha * (near ? 1 : 0.45); ctx.lineWidth = Math.max(0.75, r * (near ? 0.1 : 0.06));
+      ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.42, 0, near ? 0 : Math.PI, near ? Math.PI : TAU); ctx.stroke();
+      const depth = Math.sin(o.a);
+      if (depth > 0 === near) { ctx.beginPath(); ctx.arc(Math.cos(o.a) * r, depth * r * 0.42, r * (0.15 + 0.06 * depth), 0, TAU); ctx.fill(); }
+      ctx.restore();
+    };
+    ctx.save(); ctx.translate(x, y); ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineCap = 'butt';
+    for (const o of orbits) half(o, false);
+    // The nucleus: a ball, lit from the top left.
+    ctx.globalAlpha = alpha;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.3, 0, TAU); ctx.fill();
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(-r * 0.1, -r * 0.11, r * 0.09, 0, TAU); ctx.fill();
+    ctx.fillStyle = ink;
+    for (const o of orbits) half(o, true);
+    ctx.restore();
+  };
+  const drawParts = (now: number) => {
     // The bits a hit throws: they slow, and fade.
     ctx.fillStyle = ink;
     parts = parts.filter((p) => {
@@ -857,27 +458,8 @@ export function openDefender() {
       return true;
     });
     ctx.globalAlpha = 1;
-
-    // Shots: the mark's are short lines in the accent; an agent's is a square with a dashed tail.
-    ctx.strokeStyle = accent; ctx.lineWidth = 2;
-    for (const b of bullets) { ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x, b.y + 9); ctx.stroke(); }
-    ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1.2;
-    for (const s of shots) {
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(s.x, s.y - 4); ctx.lineTo(s.x, s.y - 20); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillRect(s.x - 2.2, s.y - 2.2, 4.4, 4.4);
-    }
-
-    // The mark: it blinks while it cannot be hit. Round it, the field, when it is up.
-    if (state !== 'over' && respawn <= 0 && (safe <= 0 || Math.floor(now / 90) % 2 === 0)) stamp('mark', px, y0);
-    if (shield && state !== 'over') {
-      ctx.strokeStyle = accent; ctx.lineWidth = 1;
-      ctx.globalAlpha = reduced ? 0.8 : 0.55 + 0.35 * Math.sin(now / 380);
-      ctx.beginPath(); ctx.moveTo(px, y0 - 34); ctx.lineTo(px + 26, y0 + 1); ctx.lineTo(px, y0 + 34); ctx.lineTo(px - 26, y0 + 1); ctx.closePath(); ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-
+  };
+  const drawRings = (now: number) => {
     // What an impact leaves: a ring for a qubit, a square for the rest, as in the hero.
     ctx.strokeStyle = accent; ctx.lineWidth = 1;
     rings = rings.filter((r) => {
@@ -891,20 +473,210 @@ export function openDefender() {
       return true;
     });
     ctx.globalAlpha = 1;
-    if (v3) drawPops(now);
+  };
+
+  const draw = (now: number) => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, CW, CH);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    const live = state !== 'ready', c = cu(), T = 12, Q = Math.PI / 2;
+    const bob = (phase: number) => (reduced ? 0 : Math.sin(now / 300 + phase) * 2.5);
+    // The stars, all round the floor: only the floor itself is filled, over them.
+    ctx.fillStyle = second;
+    for (const s of stars) { ctx.globalAlpha = s.a * 0.8; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = 1;
+
+    // The floor: from the middle out to the rim. The rim's edge is dotted, as a face to the right is.
+    const rim = Array.from({ length: 49 }, (_, i) => p5(-Q + (Math.PI * i) / 48, RIM5));
+    ctx.beginPath();
+    rim.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    for (let i = rim.length - 1; i >= 0; i--) ctx.lineTo(rim[i][0], rim[i][1] + T * rim[i][2]);
+    ctx.closePath();
+    paint(ctx, 'dots', 'sil');
+    ctx.beginPath(); ctx.moveTo(cx, hy5);
+    for (const [x, y] of rim) ctx.lineTo(x, y);
+    ctx.closePath();
+    paint(ctx, 'bg', 'sil');
+    // The Ethereum mark, flat on the floor between the middle lanes: an outline, which fills with the
+    // accent a quarter at each upgrade, and with all four in beats with the line that joins them.
+    const beat = reduced ? 1 : 0.75 + 0.25 * Math.sin(now / 380), got = live ? upsN() : 0;
+    // (Where the floor is long for its width the mark is wider and shorter on it, so that it is not drawn out.)
+    const drawn = Math.max(1, (ny5 - hy5) / w5 / 1.02), gx = Math.min(1.6, Math.sqrt(drawn)), gy = (gx / drawn) * (drawn > 1 ? 0.8 : 1);
+    const lay = ([u, v]: number[]) => { const X = (u - 128) * 0.00105 * gx, Y = 0.5 + (v - 208) * 0.00105 * gy; return p5(Math.atan2(X, Y), Math.hypot(X, Y)); };
+    for (const [pts, a] of GLYPH) {
+      ctx.beginPath();
+      pts.forEach((q, i) => { const [x, y] = lay(q); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.closePath();
+      if (got) { ctx.fillStyle = accent; ctx.globalAlpha = a * 0.6 * (got / 4) * (got === 4 ? beat : 1); ctx.fill(); }
+      ctx.globalAlpha = got === 4 ? 1 : 0.7; ctx.strokeStyle = got === 4 ? accent : second; ctx.lineWidth = 0.75; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // Upgraded locks that stand next to each other are joined: a line round the rim through the rings
+    // at their feet, which glows and beats, with dashes running along it.
+    if (live) for (let i = 0; i + 1 < towers.length; i++) {
+      if (!towers[i].up || !towers[i + 1].up) continue;
+      const a0 = V.lanes[i], a1 = V.lanes[i + 1];
+      ctx.beginPath();
+      for (let j = 0; j <= 16; j++) { const [x, y] = p5(a0 + ((a1 - a0) * j) / 16, 1); if (j) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+      ctx.strokeStyle = accent; ctx.shadowColor = accent;
+      ctx.lineWidth = 9; ctx.globalAlpha = 0.14 * beat; ctx.stroke();
+      ctx.shadowBlur = 14 * beat; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.9; ctx.stroke();
+      if (!reduced) { ctx.setLineDash([16, 52]); ctx.lineDashOffset = -now / 14; ctx.lineWidth = 3.5; ctx.globalAlpha = 1; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0; }
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    }
+    // Each lock's lane, straight to the middle: dashed. Once its lock is upgraded the lane is held: a
+    // band of the accent on the floor the width of the beam, with pulses running up it from the lock.
+    V.lanes.forEach((th, i) => {
+      const [x1, y1, s1] = p5(th, 0.9), on = live && towers[i].up;
+      if (on) {
+        const d = Math.hypot(cx - x1, hy5 - y1) || 1, nx = (-(hy5 - y1) / d) * 2.2 * t5 * s1, ny = ((cx - x1) / d) * 2.2 * t5 * s1;
+        ctx.fillStyle = accent; ctx.globalAlpha = 0.1 + (towers[i].beam > 0 ? 0.12 : 0);
+        ctx.beginPath(); ctx.moveTo(x1 + nx, y1 + ny); ctx.lineTo(cx, hy5); ctx.lineTo(x1 - nx, y1 - ny); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = accent; ctx.globalAlpha = 0.9;
+        for (let k = 0; k < 5; k++) {
+          const r = 0.9 - (reduced ? k / 5 : (now / 1600 + k / 5) % 1) * 0.86, [x, y, s] = p5(th, r), [xb, yb] = p5(th, Math.min(0.9, r + 0.035));
+          ctx.lineWidth = Math.max(1, 3.5 * s); ctx.beginPath(); ctx.moveTo(xb, yb); ctx.lineTo(x, y); ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = on ? accent : second; ctx.lineWidth = on ? 1 : 0.75; ctx.setLineDash(on ? [] : [2, 4]); ctx.globalAlpha = on ? 0.5 : 0.8;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(cx, hy5); ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    ctx.globalAlpha = 1;
+    // The mark, in a lane, is upgrading its lock: a line on the floor joins the two, with dashes running to the lock.
+    const at = state === 'play' && finale < 0 ? markLane() : -1;
+    if (at >= 0 && !towers[at].up) {
+      const [x0, y0] = p5(mth, V.markR), [x1, y1] = p5(V.lanes[at], 1);
+      ctx.strokeStyle = accent; ctx.lineWidth = 6; ctx.globalAlpha = 0.2;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.lineWidth = 2.5; ctx.globalAlpha = 1;
+      if (!reduced) { ctx.setLineDash([7, 7]); ctx.lineDashOffset = -now / 22; }
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    }
+
+    // The quantum computer, over the middle. A ring opens from its chip as it sends something.
+    const qy = hy5 - f5 * 0.5;
+    place('fridge', f5, cx, qy);
+    const sent = (now - bornAt) / 500;
+    if (live && sent < 1) { ctx.strokeStyle = accent; ctx.lineWidth = 1; ctx.globalAlpha = 1 - sent; ctx.beginPath(); ctx.ellipse(cx, qy - f5, f5 * (1 + 2.4 * sent), f5 * 0.58 * (1 + 2.4 * sent), 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+
+    const shadow = (x: number, y: number, w: number) => {
+      ctx.fillStyle = second; ctx.globalAlpha = 0.26;
+      ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.34, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+    };
+    // Everything that stands on the floor, furthest first.
+    const items: [number, () => void][] = [];
+    for (const o of foes) {
+      const fade = Math.min(1, o.age / 0.4);
+      if (o.kind === 'qubit') {
+        // In two lanes at once: plain in one, faint in the other, which brightens as the change comes.
+        const [inL, u] = laneOf(o);
+        for (const l of [o.a, o.b]) {
+          const [x, y, s] = p5(V.lanes[l], o.r), here = l === inL;
+          items.push([y, () => {
+            if (here) shadow(x, y, c * 1.3 * s);
+            atom(x, y - (2.6 * c - bob(o.phase)) * s, 1.7 * c * s, reduced ? o.phase : now / 420 + o.phase, fade * (here ? 1 : u > 0.8 ? (Math.sin(now / 28) > 0 ? 0.6 : 0.25) : 0.2));
+            ctx.globalAlpha = 1;
+          }]);
+        }
+      } else {
+        const [x, y, s] = p5(o.th, o.r);
+        items.push([y, () => { shadow(x, y, c * 1.6 * s); ctx.globalAlpha = fade; place('agent', c * 1.1, x, y, s); ctx.globalAlpha = 1; }]);
+      }
+    }
+    for (const b of bolts) {
+      const th = Math.atan2(b.x, b.y), r = Math.hypot(b.x, b.y), [x, y, s] = p5(th, r), up = (b.from === 'agent' ? 1.5 : 2.4) * c * s;
+      items.push([y, () => {
+        if (b.from === 'agent') { ctx.fillStyle = ink; ctx.fillRect(x - 3 * s, y - up - 3 * s, 6 * s, 6 * s); shadow(x, y, 5 * s); return; }
+        // The mark's shot is a short line the way it is going.
+        const [x1, y1, s1] = p5(th, r + 0.05);
+        ctx.strokeStyle = accent; ctx.lineWidth = Math.max(1, 3 * s);
+        ctx.beginPath(); ctx.moveTo(x, y - up); ctx.lineTo(x1, y1 - 2.4 * c * s1); ctx.stroke();
+      }]);
+    }
+    V.lanes.forEach((th, i) => {
+      const [x, y, s] = p5(th, 1), t = towers[i], upgraded = live && t.up;
+      items.push([y, () => {
+        // Round the foot of a lock, a ring that closes as it is upgraded: heavier while the mark is in its lane. Round an upgraded one, a whole ring.
+        const hit = (now - t.hitAt) / 450, sx = x + (hit < 1 && !reduced ? Math.sin(now / 14) * 3 * (1 - hit) : 0);
+        const due = live ? t.prog : 0;
+        if (due > 0) { ctx.strokeStyle = accent; ctx.lineWidth = upgraded ? 1 : i === at ? 3.5 : 2; ctx.globalAlpha = upgraded || i === at ? 1 : 0.6; ctx.beginPath(); ctx.ellipse(x, y, t5 * 3.7 * s, t5 * 1.7 * s, 0, -Q, -Q + TAU * Math.min(1, due)); ctx.stroke(); ctx.globalAlpha = 1; }
+        // An upgraded lock grows into its new drawing.
+        const g = (now - t.upAt) / 500, grow = !upgraded || g >= 1 || reduced ? 1 : 0.5 + 0.5 * (1 + 2.7 * (g - 1) ** 3 + 1.7 * (g - 1) ** 2);
+        place(upgraded ? `up${i}` : 'lockOld', t5, sx, y, grow * s, !upgraded && i === at);
+        if (hit < 1) { ctx.strokeStyle = red; ctx.lineWidth = 2; ctx.globalAlpha = 1 - hit; ctx.beginPath(); ctx.ellipse(x, y, t5 * 3.7 * s, t5 * 1.7 * s, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+      }]);
+    });
+    if (state !== 'over') {
+      const [x, y, s] = p5(mth, V.markR);
+      items.push([y, () => { shadow(x, y, c * 1.5 * s); if (safe <= 0 || Math.floor(now / 90) % 2 === 0) glyph(x, y + (bob(0) - 0.5 * c) * s, 5.6 * c * s); }]);
+    }
+    items.sort((p, q) => p[0] - q[0]);
+    for (const [, paintIt] of items) paintIt();
+
+    // The beams: from an upgraded lock up its lane to the middle, narrowing with the distance.
+    towers.forEach((t, i) => {
+      if (t.beam <= 0 || !live) return;
+      const [x0, y0, s0] = p5(V.lanes[i], 0.95), [x1, y1, s1] = p5(V.lanes[i], 0.04), up = 2.4 * c;
+      const a = Math.min(1, t.beam / 0.15), d = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / d, ny = (x1 - x0) / d;
+      ctx.fillStyle = accent;
+      for (const [w, alpha] of [[9, 0.18], [4.5, 0.4], [1.6, 1]]) {
+        ctx.globalAlpha = alpha * a;
+        ctx.beginPath();
+        ctx.moveTo(x0 + nx * w * s0, y0 - up * s0 + ny * w * s0); ctx.lineTo(x1 + nx * w * s1, y1 - up * s1 + ny * w * s1);
+        ctx.lineTo(x1 - nx * w * s1, y1 - up * s1 - ny * w * s1); ctx.lineTo(x0 - nx * w * s0, y0 - up * s0 - ny * w * s0);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    });
+
+    // Below each lock, what it is: its name, and once it is upgraded the name of what replaced it. The
+    // names run round the floor just inside its edge, each letter turned to the edge.
+    ctx.font = hudFont; ctx.letterSpacing = '0px'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    const gap = parseFloat(hudSpacing) || 0;
+    /** How many px a radian is along the names' line at angle a, and which way the line runs there. */
+    const run = (a: number): [number, number] => { const [x0, y0] = p5(a - 0.01, NAME5), [x1, y1] = p5(a + 0.01, NAME5); return [Math.hypot(x1 - x0, y1 - y0) / 0.02, Math.atan2(y1 - y0, x1 - x0)]; };
+    V.lanes.forEach((th, i) => {
+      const upgraded = live && towers[i].up, chars = [...pqUi(upgraded ? UP_NAMES[i] : LOCK_NAMES[i])], ws = chars.map((ch) => ctx.measureText(ch).width);
+      const total = ws.reduce((p, q) => p + q, 0) + gap * (chars.length - 1), span = total / run(th)[0];
+      let a = Math.max(-Q + 0.03, Math.min(Q - 0.03 - span, th - span / 2));
+      ctx.fillStyle = upgraded ? ink : second;
+      chars.forEach((ch, j) => {
+        a += ws[j] / 2 / run(a)[0];
+        const [x, y] = p5(a, NAME5), [v, turn] = run(a);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(turn); ctx.fillText(ch, 0, 0); ctx.restore();
+        a += (ws[j] / 2 + gap) / v;
+      });
+    });
+    ctx.textBaseline = 'alphabetic';
+    drawParts(now);
+    drawRings(now);
+    // Before a run and after one the picture is faint, so that the message over it can be read.
+    if (state !== 'play') { ctx.fillStyle = bg; ctx.globalAlpha = 0.8; ctx.fillRect(0, 0, CW, CH); ctx.globalAlpha = 1; }
   };
 
   // ---- Layout, the loop and the keys ------------------------------------------------------------------
   const layout = () => {
-    const was = FW;
     CW = canvas.clientWidth; CH = canvas.clientHeight;
     if (!CW || !CH) return;
     const d = Math.min(window.devicePixelRatio || 1, 2);
-    if (d !== dpr) { dpr = d; sprites.clear(); }
+    if (d !== dpr) { dpr = d; textures.clear(); artSprites.clear(); }
     canvas.width = Math.round(CW * dpr); canvas.height = Math.round(CH * dpr);
-    FW = Math.min(CW, FIELD_MAX); OX = (CW - FW) / 2;
-    if (state === 'ready') cols = fit(); // set before a game, and kept through it
-    px = was ? Math.min(FW - 18, Math.max(18, (px * FW) / was)) : FW / 2;
+    // The rim across the whole canvas, the middle under the quantum computer.
+    cx = CW / 2;
+    w5 = Math.max(60, Math.min((CW / 2 - 20) / T_RIM5, 760));
+    t5 = Math.round(Math.max(9.5, Math.min(16, w5 / 30)) * 2) / 2;
+    // The quantum computer is under the buttons across the top, no larger than suits the floor's width;
+    // the floor has the rest of the height. Where that makes it long for its width (a phone held
+    // upright) the rim's curve stays a low half circle across the foot of the screen, no more than
+    // about a third of the way up, and the floor's sides run straight from it to the middle.
+    const head = 68, fit = Math.max(4, Math.min(10, (CH * 0.26) / 20, w5 / 20));
+    const foot = CH - 46, long = Math.max(80, Math.min(foot - head - 19.6 * fit, 4.6 * w5));
+    hy5 = foot - long; ny5 = hy5 + long / T_RIM5;
+    f5 = Math.round(Math.max(4, Math.min(fit, (hy5 - head) / 19.6)) * 2) / 2;
+    curve5 = Math.min(0.42, Math.min(0.3 * CH, 1.25 * w5) / long);
     const n = Math.max(40, Math.min(220, Math.round((CW * CH) / 6000)));
     stars = Array.from({ length: n }, () => ({ x: Math.random() * CW, y: Math.random() * CH, r: 0.5 + Math.random() * 0.9, a: 0.12 + Math.random() * 0.4, v: 5 + Math.random() * 12 }));
   };
@@ -915,17 +687,18 @@ export function openDefender() {
     last = now;
     since += dt;
     if (!reduced) for (const s of stars) s.y = (s.y + s.v * dt) % CH;
-    if (CW && CH) { step(dt); draw(now); }
+    if (CW && CH) { if (!help.open) step(dt); draw(now); }
     raf = requestAnimationFrame(frame);
   };
 
   const GAME_KEYS = ['ArrowLeft', 'ArrowRight', 'Space'];
+  const canStart = () => state === 'ready' || ((state === 'over' || state === 'won') && since > 0.6);
   const onKeyDown = (e: KeyboardEvent) => {
     if (!GAME_KEYS.includes(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault();
     keys.add(e.code);
     // Space starts a game, and another once one has ended (not at once, so a held key does not).
-    if (e.code === 'Space' && !e.repeat && (state === 'ready' || ((state === 'over' || state === 'won') && since > 0.6))) { cols = fit(); newGame(); }
+    if (e.code === 'Space' && !e.repeat && canStart()) newGame();
   };
   const onKeyUp = (e: KeyboardEvent) => { if (GAME_KEYS.includes(e.code)) { e.preventDefault(); keys.delete(e.code); } };
   const onBlur = () => { keys.clear(); aim = null; };
@@ -941,9 +714,9 @@ export function openDefender() {
     e.preventDefault();
     if (e.type === 'pointerdown') {
       canvas.setPointerCapture(e.pointerId);
-      if (state === 'ready' || ((state === 'over' || state === 'won') && since > 0.6)) { cols = fit(); newGame(); }
+      if (canStart()) newGame();
     } else if (aim === null) return;
-    aim = e.clientX - canvas.getBoundingClientRect().left - OX;
+    aim = e.clientX - canvas.getBoundingClientRect().left;
   };
   const offFinger = (e: PointerEvent) => { if (e.pointerType !== 'mouse') aim = null; };
   canvas.addEventListener('pointerdown', onFinger);
@@ -951,11 +724,21 @@ export function openDefender() {
   canvas.addEventListener('pointerup', offFinger);
   canvas.addEventListener('pointercancel', offFinger);
   closeBtn.addEventListener('click', () => el.close());
+  howBtn.addEventListener('click', () => {
+    if (help.open) return;
+    keys.clear(); aim = null;
+    helpKeys.textContent = pqUi(touch ? 'defKeysTouch' : 'defKeys');
+    goBtn.textContent = pqUi(state === 'play' ? 'rlResume' : 'rlStart');
+    help.showModal();
+  });
+  goBtn.addEventListener('click', () => { const go = state !== 'play' && canStart(); help.close(); if (go) newGame(); });
+  help.addEventListener('close', () => el.focus({ preventScroll: true }));
   el.addEventListener('close', () => {
     cancelAnimationFrame(raf);
     watch.disconnect();
     removeEventListener('blur', onBlur);
     removeEventListener('themechange', onTheme);
+    snd.close();
     el.remove();
     dialog = null;
   });
