@@ -1832,7 +1832,7 @@
     "id": "log-184",
     "order": 184,
     "what": "ACDC #194 schedules PQ Orbit for Izar",
-    "source": "ethereum/pm 8428d91c, corrected transcript (22 Dec, 01:06–01:08, 01:17–01:23 and 01:25–01:26)",
+    "source": "ethereum/pm 8428d91c, corrected transcript (22 Dec, 00:59–01:02, 01:06–01:08, 01:17–01:23 and 01:25–01:26)",
     "checked": "2026-12-22",
     "state": "confirmed",
     "note": "The call named PQ Orbit the lead change for Izar and agreed to test activation at the Izar fork in orb-devnet-1. The current peer-to-peer stack is the baseline. The call left the final design parameters and activation date open.",

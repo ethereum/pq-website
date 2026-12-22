@@ -495,7 +495,7 @@
     "status": "Working session, 18 Nov",
     "author": "PQ consensus participants",
     "date": "2026-11-18",
-    "next": "The draft PQ Gasper specification is EIP-8530. ACDC #194 later chose PQ Orbit as the first post-quantum consensus design, scheduled for Izar.",
+    "next": "The draft PQ Gasper specification is EIP-8530. All Core Devs Consensus (ACDC) #194 later chose PQ Orbit as the first post-quantum consensus design, scheduled for Izar.",
     "caveat": "Working-session directions are not Mainnet commitments. Taken from Forkcast's summary, not checked against the recording.",
     "discussion": "https://ethereum-magicians.org/t/pq-cl-breakout-2-november-18-2026/30422",
     "document": "",
@@ -1152,7 +1152,7 @@
     "author": "Justin Traglia, Mikhail Kalinin, Kevaundray Wedderburn, Potuz",
     "discussion": "https://ethereum-magicians.org/t/eip-8530-post-quantum-consensus-signatures/30592",
     "evidence": "",
-    "next": "On 22 December, ACDC #194 selected PQ Orbit for Izar. EIP-8530 remains a draft for consensus with signature aggregation, with no fork assigned.",
+    "next": "On 22 December, All Core Devs Consensus (ACDC) #194 selected PQ Orbit for Izar. EIP-8530 remains a draft for consensus with signature aggregation, with no fork assigned.",
     "caveat": "A draft with no fork assigned. The EIP itself names STARK proofs, not leanVM; the PQ Orbit post describes PQ Gasper as using leanVM to aggregate signatures.",
     "claim": "proposal",
     "short": "8530 PQ Gasper (uses leanVM)",
@@ -1180,7 +1180,7 @@
       "label": "First presented as FastPath at PQ-CL #8",
       "href": "/briefs/pqcl8/"
     },
-    "update": "Ethereum Improvement Proposal (EIP) 8558 was published as a draft on 15 December. It limits each block to 1,024 attestation signatures, counting signatures in slashings. The experimental consensus-specs branch uses 7,168 core and 1,024 sampled seats, while the published draft allows up to 6,144 core seats and 2,048 sampled seats. An open EIP revision proposes matching the experimental branch. On 22 December, ACDC #194 scheduled PQ Orbit as the lead change for Izar. The call treated the existing peer-to-peer stack as the baseline while leaving room to test improvements."
+    "update": "Ethereum Improvement Proposal (EIP) 8558 was published as a draft on 15 December. It limits each block to 1,024 attestation signatures, counting signatures in slashings. The experimental consensus-specs branch uses 7,168 core and 1,024 sampled seats, while the published draft allows up to 6,144 core seats and 2,048 sampled seats. An open EIP revision proposes matching the experimental branch. On 22 December, All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit as the lead change for Izar. The call treated the existing peer-to-peer stack as the baseline while leaving room to test improvements."
   },
   {
     "id": "acdc193",
@@ -1236,7 +1236,7 @@
     "discussion": "https://github.com/ethpandaops/pq-devnets/pull/96",
     "evidence": "https://github.com/ethpandaops/pq-devnets/commit/37dacc978da73c2e4276e75b30647ac5bce98519",
     "next": "Compare proof delivery across the three runs before choosing the networking design.",
-    "caveat": "The run tested how clients relay aggregation proofs. ACDC #194 later selected PQ Orbit for Izar.",
+    "caveat": "The run tested how clients relay aggregation proofs. All Core Devs Consensus (ACDC) #194 later selected PQ Orbit for Izar.",
     "claim": "prototype",
     "short": "pq-devnet-4"
   },
@@ -1271,7 +1271,7 @@
     "author": "Ethlabs",
     "date": "2026-12-13",
     "next": "Follow the registration design and the Hegotá scope discussion.",
-    "caveat": "Q1 2027 is the authors' target for PQ Orbit. ACDC #194 scheduled PQ Orbit for Izar on 22 December and set no activation date.",
+    "caveat": "Q1 2027 is the authors' target for PQ Orbit. All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit for Izar on 22 December and set no activation date.",
     "discussion": "",
     "document": "",
     "evidence": "https://x.com/ethereuminsti/status/2131429762971107769",
@@ -1487,7 +1487,7 @@
     "caveat": "Izar has no Mainnet activation date.",
     "claim": "prototype",
     "short": "Izar development spec",
-    "update": "On 22 December, ACDC #194 selected PQ Orbit and agreed to stage Izar in two upgrades. A preparatory fork would stop processing key registrations roughly 1,000 epochs before Izar. An open consensus-specs pull request proposes rules for retaining registrations and processing pending consolidations."
+    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 selected PQ Orbit and agreed to stage Izar in two upgrades. A preparatory fork would stop processing key registrations roughly 1,000 epochs before Izar. An open consensus-specs pull request proposes rules for retaining registrations and processing pending consolidations."
   },
   {
     "id": "pqcl11",
@@ -1539,7 +1539,7 @@
     "status": "Ethlabs position, 20 Dec",
     "author": "Ethlabs",
     "date": "2026-12-20",
-    "next": "On 22 December, ACDC #194 held a PQ Orbit deep dive and selected PQ Orbit for Izar.",
+    "next": "On 22 December, All Core Devs Consensus (ACDC) #194 held a PQ Orbit deep dive and selected PQ Orbit for Izar.",
     "caveat": "The account standard remains open. The publication expresses Ethlabs’ position.",
     "discussion": "",
     "document": "",
@@ -1560,7 +1560,7 @@
     "url": "https://forkcast.org/calls/acdt/108/",
     "discussion": "https://github.com/ethereum/pm/issues/2348",
     "evidence": "https://github.com/ethereum/pm/blob/2104cca5f8c40e71cb617826a3d0e9bfcad4fdc1/.github/ACDbot/artifacts/acdt/2026-12-21_108/transcript_corrected.vtt",
-    "next": "On 22 December, ACDC #194 scheduled EIP-4758 for Hegotá and EIP-8560 for Glamsterdam. Teams are reviewing a reservoir gas proposal for a later devnet. The 29 December execution call targets a decision on Frame hashing.",
+    "next": "On 22 December, All Core Devs Consensus (ACDC) #194 scheduled EIP-4758 for Hegotá and EIP-8560 for Glamsterdam. Teams are reviewing a reservoir gas proposal for a later devnet. The 29 December execution call targets a decision on Frame hashing.",
     "caveat": "The 21 December devnet decisions applied to testing. The execution fixtures shipped on 22 December. The devnet launch and testnet rollout dates remain open.",
     "claim": "session",
     "short": "ACDT #108",

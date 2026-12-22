@@ -100,13 +100,14 @@
     "group": "validators",
     "order": 13,
     "question": "Will validators need new keys?",
-    "answer": "Validators are expected to need new, post-quantum signing keys in place of today’s BLS keys, but nothing is live yet. On 22 December 2026, All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit, which uses these keys, for the Izar upgrade.\n\nThe Hegotá upgrade is scheduled to include EIP-8483, which lets validators and builders register a post-quantum (leanXMSS) public key ahead of time, with proof that they control it (a proof of possession). Validators register through the execution address in their withdrawal credentials, and builders through their execution address. Registration does not replace BLS keys or switch consensus over: a later upgrade will decide how registered keys are used. Under one proposed design, PQ Gasper (EIP-8530), a draft not scheduled for any upgrade, validators that have not registered would be exited at the fork. Since 23 November, test networks (pq-devnet-0 onward) have run validators with hash-based signatures in place of BLS. Under the current drafts, a validator still on 0x00 (BLS) withdrawal credentials has to switch to an execution withdrawal address before it can register.\n\nUnlike today’s keys, the new keys are built from one-time parts that must never be used twice, so each key has to keep track of what it has signed and must never run on two machines at once. See the guidance for <a href=\"/for-you/#stakers\">stakers</a> and <a href=\"/for-you/#pools\">staking pools</a>.",
+    "answer": "Validators are expected to need new, post-quantum signing keys in place of today’s BLS keys, but nothing is live yet. On 22 December 2026, All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit, which uses these keys, for the Izar upgrade.\n\nThe Hegotá upgrade is scheduled to include EIP-8483, which lets validators and builders register a post-quantum (leanXMSS) public key ahead of time, with proof that they control it (a proof of possession). Validators register through the execution address in their withdrawal credentials, and builders through their execution address. Registration does not replace BLS keys or switch consensus over. Under the PQ Orbit draft (EIP-8558), validators move to their registered keys at the Izar fork, and validators that have not registered are exited. The PQ Gasper draft (EIP-8530), which no upgrade has scheduled, also exits validators that have not registered. Since 23 November, test networks (pq-devnet-0 onward) have run validators with hash-based signatures in place of BLS. Under the current drafts, a validator still on 0x00 (BLS) withdrawal credentials has to switch to an execution withdrawal address before it can register.\n\nUnlike today’s keys, the new keys are built from one-time parts that must never be used twice, so each key has to keep track of what it has signed and must never run on two machines at once. See the guidance for <a href=\"/for-you/#stakers\">stakers</a> and <a href=\"/for-you/#pools\">staking pools</a>.",
     "refs": [
       "eip8483",
       "metafork",
       "eip8530",
       "pqai2",
-      "acdc194"
+      "acdc194",
+      "pq-orbit"
     ]
   },
   {
