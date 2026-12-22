@@ -166,37 +166,51 @@
     }
   },
   {
+    "id": "date-28",
+    "when": "21 Dec 2026",
+    "state": "Done",
+    "claim": "session",
+    "text": "All Core Devs Testing #108 selects VOUCH and SENDALL for the second joint Hegotá devnet. The consensus breakout plans tests of the attester slashing pause on Sepolia and Hoodi.",
+    "ref": "acdt108",
+    "start": "2026-12-21T14:00:00Z",
+    "outcome": {
+      "label": "Recording and notes",
+      "url": "https://forkcast.org/calls/acdt/108/"
+    },
+    "order": 16
+  },
+  {
     "id": "date-24",
-    "order": 16,
+    "order": 17,
     "when": "21–23 Dec 2026",
     "state": "Scheduled",
     "claim": "target",
-    "text": "The second joint Hegotá devnet targets a 21 December build cut and a launch on 21–23 December. The launch depends on completing the specification changes, releasing the execution fixtures, updating the tooling and releasing compatible clients.",
+    "text": "The test release was targeted for 21 December. The execution test branch includes the Frame, VOUCH, SENDALL and registration tests. The fixture release and devnet launch are still unconfirmed. The launch target is 21–23 December.",
     "ref": "hegota-devnet-1"
   },
   {
     "id": "date-19",
-    "order": 17,
+    "order": 18,
     "when": "22 Dec 2026",
     "state": "Scheduled",
     "claim": "session",
-    "text": "All Core Devs Consensus #194, 14:00 UTC. PQ-CL #10 planned a public Q&A on PQ Orbit and PQ Gasper for this call. A formal choice was proposed for the first consensus call of 2027. An EIP-8560 author has asked the call to confirm the breakout agreement on attester slashings.",
-    "ref": "pqcl10",
+    "text": "All Core Devs Consensus (ACDC) #194 meets on 22 December at 14:00 UTC. ACDC #194 is set to formalize the attester slashing pause for Glamsterdam, decide the draft key registration fee and discuss PQ Orbit. The agenda allows an Izar design decision if enough client developers attend, are ready to decide and have no significant blocking objections. The call will also consider scheduling EIP-4758 for Hegotá.",
+    "ref": "acdt108",
     "start": "2026-12-22T14:00:00Z"
   },
   {
     "id": "date-25",
-    "order": 18,
+    "order": 19,
     "when": "29 Dec 2026",
     "state": "Scheduled",
     "claim": "checkpoint",
-    "text": "All Core Devs Execution #252 at 14:00 UTC. ACDE #251 set 29 December as the target for freezing the Hegotá specification. It said the freeze could slip if questions remain unresolved.",
+    "text": "All Core Devs Execution #252 meets on 29 December at 14:00 UTC. The call is the conditional target for the Hegotá specification freeze and for a decision on linear or Simple Serialize (SSZ) tree hashing for Frame transactions.",
     "ref": "acde251",
     "start": "2026-12-29T14:00:00Z"
   },
   {
     "id": "date-26",
-    "order": 19,
+    "order": 20,
     "when": "26 Jan 2027",
     "state": "Scheduled",
     "claim": "decision",
@@ -206,7 +220,7 @@
   },
   {
     "id": "date-12",
-    "order": 20,
+    "order": 21,
     "when": "H1 2027",
     "state": "Target",
     "claim": "target",

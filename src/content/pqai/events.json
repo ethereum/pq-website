@@ -25,7 +25,7 @@
     "when": "Tue, Fri",
     "state": "Recurring",
     "title": "PQ-CL breakouts",
-    "text": "Post-quantum consensus-layer (PQ-CL) working sessions, with agendas on ethereum/pm.",
+    "text": "Post-quantum consensus-layer (PQ-CL) working sessions, with agendas on ethereum/pm. The 21 December testing call paused the sessions until 5 January 2027.",
     "url": "https://github.com/ethereum/pm/issues/2339",
     "forkcast": "https://forkcast.org/calls/pqcl/",
     "ref": "pqcl8"
@@ -179,9 +179,9 @@
     "when": "22 Dec 2026",
     "state": "Scheduled",
     "title": "ACDC #194",
-    "text": "All Core Devs Consensus (ACDC) #194 meets on Tuesday 22 December at 14:00 UTC. The updated agenda lists Glamsterdam and Hegotá. PQ-CL #10 planned a public Q&A on PQ Orbit and PQ Gasper for this call. A formal choice was proposed for the first consensus call of 2027. An author of Ethereum Improvement Proposal (EIP) 8560 asked the call to confirm the breakout agreement on attester slashings.",
+    "text": "All Core Devs Consensus (ACDC) #194 meets on 22 December at 14:00 UTC. ACDC #194 is set to formalize the attester slashing pause for Glamsterdam, decide the draft key registration fee and discuss PQ Orbit. The agenda allows an Izar design decision if enough client developers attend, are ready to decide and have no significant blocking objections. The call will also consider scheduling EIP-4758 for Hegotá.",
     "url": "https://github.com/ethereum/pm/issues/2346",
-    "ref": "pqcl10",
+    "ref": "acdt108",
     "start": "2026-12-22T14:00:00Z"
   },
   {
@@ -205,7 +205,7 @@
     "when": "29 Dec 2026",
     "state": "Scheduled",
     "title": "ACDE #252",
-    "text": "All Core Devs Execution (ACDE) moved this call to Tuesday 29 December at 14:00 UTC. ACDE #251 set 29 December as the target for freezing the Hegotá specification. It said the freeze could slip if questions remain unresolved.",
+    "text": "All Core Devs Execution (ACDE) #252 meets on 29 December at 14:00 UTC. The call is the conditional target for the Hegotá specification freeze and for a decision on linear or Simple Serialize (SSZ) tree hashing for Frame transactions.",
     "url": "https://github.com/ethereum/pm/issues/2353",
     "ref": "acde251",
     "start": "2026-12-29T14:00:00Z"
@@ -214,11 +214,27 @@
     "id": "event-acdt108",
     "order": 16,
     "when": "21 Dec 2026",
-    "state": "Scheduled",
+    "state": "Held",
     "title": "ACDT #108",
-    "text": "All Core Devs Testing (ACDT) #108 meets on 21 December at 14:00 UTC. Contributors requested a decision on whether to test the VOUCH instruction (EIP-8565) in the second joint Hegotá devnet and discussion of SELFDESTRUCT in Frame transactions, frame gas accounting and the revised tree-hashing proposal. A contributor also requested discussion of testing the attester slashing pause and possible deployments to Sepolia and Hoodi. The agenda body still lists no topics.",
+    "text": "All Core Devs Testing (ACDT) #108 agreed to test VOUCH and SENDALL in the second joint Hegotá devnet. The call kept the current Frame gas accounting for that devnet and asked teams to review a reservoir gas proposal for the following one. The consensus breakout planned tests of the attester slashing pause on Sepolia and Hoodi once enough operators update.",
     "url": "https://github.com/ethereum/pm/issues/2348",
-    "ref": "hegota-devnet-1",
-    "start": "2026-12-21T14:00:00Z"
+    "ref": "acdt108",
+    "start": "2026-12-21T14:00:00Z",
+    "forkcast": "https://forkcast.org/calls/acdt/108/",
+    "outcome": {
+      "label": "Recording and notes",
+      "url": "https://forkcast.org/calls/acdt/108/"
+    }
+  },
+  {
+    "id": "event-acdt109",
+    "order": 18,
+    "when": "28 Dec 2026",
+    "state": "Scheduled",
+    "title": "ACDT #109",
+    "text": "All Core Devs Testing meets on 28 December at 14:00 UTC. The hegota-devnet-1 draft lists the final Frame base charge among the items pending decisions at this call.",
+    "url": "https://github.com/ethereum/pm/issues/2354",
+    "ref": "acdt108",
+    "start": "2026-12-28T14:00:00Z"
   }
 ]

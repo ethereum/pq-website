@@ -188,3 +188,15 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Current:** “When the payer light turns on, the payer reserves the worst case: the fixed cost plus every frame’s full budget.”
 - **Suggested:** “When the payer light turns on, the payer reserves the larger of two amounts: the fixed cost plus every frame’s full budget, or a minimum charge for the transaction’s size plus every frame’s state budget. The minimum charge is 9,000 gas plus a per-byte rate for the frames’ encoded bytes.”
 - **Reason:** The worked example should account for the gas floor. The draft applies 48 gas per proof byte for built-in verifiers and 64 gas per byte for other encoded frame bytes. Use the same draft revision for this change and the base cost correction above. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/cb3cde07849e7e8066789c44a5cffac3e66cad48)
+
+### Frame transactions / Native proof verifier (21 Dec 2026)
+
+- **Current:** “Where do signatures go? In the transaction’s `signatures` list. Each entry is `[scheme, signer, msg, signature]`: the method (scheme 1 is ECDSA), the signing account (empty means the sender), the message signed (empty means the whole transaction), and the signature bytes. Ethereum checks every entry before the first frame runs, and the transaction is invalid if one fails. Check frames can then read which entries were checked.”
+- **Suggested:** “A native leanSPHINCS proof frame carries a 40-byte public key, a 40-byte message and a 6,772-byte signature. The draft charges 23,500 gas for verification. A separate minimum charge accounts for the bytes in the transaction.”
+- **Reason:** The 21 December EIP-8141 draft supersedes the smaller verifier described in the earlier proof frame suggestion. The first joint devnet uses the earlier parameters, and the second devnet’s execution fixtures are still pending. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/4f04861db98989304507e1bce87ae11e0de4f33f)
+
+### llms.txt / Execution layer summary (21 Dec 2026)
+
+- **Current:** “The published leanSPHINCS parameters (github.com/ethereum/lean-sphincs) give a 36-byte public key and a 5,646-byte signature; the scheme is under audit. The route for retiring existing ECDSA keys is still open.”
+- **Suggested:** “The 21 December Frame transaction draft verifies leanSPHINCS signatures of 6,772 bytes with 40-byte public keys. The first joint Hegotá devnet uses the earlier 36-byte keys and 5,646-byte signatures. The scheme is under audit. Hegotá is scheduled to include EIP-7851 and EIP-8151. The testing call selected EIP-8565 for the second joint devnet.”
+- **Reason:** The latest Frames draft and the first joint devnet use different verifier revisions. The 17 December execution call scheduled the two migration proposals, and the 21 December testing call selected VOUCH for devnet testing. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/4f04861db98989304507e1bce87ae11e0de4f33f), [ACDE #251](https://forkcast.org/calls/acde/251/), [ACDT #108](https://forkcast.org/calls/acdt/108/)
