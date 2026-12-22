@@ -163,7 +163,7 @@
     "when": "18 Dec 2026",
     "state": "Held",
     "title": "Post-quantum consensus breakout #11",
-    "text": "The breakout agreed to pause attester slashings from Glamsterdam until Izar and keep proposer slashings, pending confirmation on the next consensus call. It kept the draft 0.0005 ETH registration fee and may revisit it on 22 December.",
+    "text": "The breakout agreed to pause attester slashings from Glamsterdam until Izar and keep proposer slashings, pending formal confirmation. The breakout kept the draft 0.0005 ETH registration fee at that meeting.",
     "url": "https://github.com/ethereum/pm/issues/2351",
     "ref": "pqcl11",
     "start": "2026-12-18T14:00:00Z",
@@ -177,12 +177,17 @@
     "id": "event-acdc194",
     "order": 13,
     "when": "22 Dec 2026",
-    "state": "Scheduled",
+    "state": "Held",
     "title": "ACDC #194",
-    "text": "All Core Devs Consensus (ACDC) #194 meets on 22 December at 14:00 UTC. ACDC #194 is set to formalize the attester slashing pause for Glamsterdam, decide the draft key registration fee and discuss PQ Orbit. The agenda allows an Izar design decision if enough client developers attend, are ready to decide and have no significant blocking objections. The call will also consider scheduling EIP-4758 for Hegotá.",
+    "text": "All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit as the lead change for Izar. The call confirmed the attester slashing pause for Glamsterdam, chose a zero registration fee for EIP-8483 and scheduled EIP-4758 for Hegotá.",
     "url": "https://github.com/ethereum/pm/issues/2346",
-    "ref": "acdt108",
-    "start": "2026-12-22T14:00:00Z"
+    "ref": "acdc194",
+    "start": "2026-12-22T14:00:00Z",
+    "forkcast": "https://forkcast.org/calls/acdc/194/",
+    "outcome": {
+      "label": "Recording and notes",
+      "url": "https://forkcast.org/calls/acdc/194/"
+    }
   },
   {
     "id": "event-celo-pqai",
@@ -232,7 +237,7 @@
     "when": "28 Dec 2026",
     "state": "Scheduled",
     "title": "ACDT #109",
-    "text": "All Core Devs Testing meets on 28 December at 14:00 UTC. The hegota-devnet-1 draft lists the final Frame base charge among the items pending decisions at this call.",
+    "text": "All Core Devs Testing meets on 28 December at 14:00 UTC. The hegota-devnet-1 draft lists the choice between a 9,000 and 12,000 gas Frame base charge among the items pending decisions.",
     "url": "https://github.com/ethereum/pm/issues/2354",
     "ref": "acdt108",
     "start": "2026-12-28T14:00:00Z"
