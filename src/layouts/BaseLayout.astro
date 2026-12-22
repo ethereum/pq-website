@@ -124,6 +124,10 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
       import '../lib/defender';
     </script>
     <script>
+      // The arcade: typing G twice goes to /arcade/, where the games are.
+      import '../lib/arcade';
+    </script>
+    <script>
       // Register the service worker site-wide so a visit to any page makes /cambridge/ available offline.
       if (import.meta.env.PROD && 'serviceWorker' in navigator) {
         window.addEventListener('load', () => {
