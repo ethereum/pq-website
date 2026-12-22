@@ -29,7 +29,7 @@ const GAMES = [
 // The deck's buttons, as a player's right hand finds them: three in an arc and one under the first.
 const BUTTONS = [[0.75, 0.42], [1.8, 0.1], [2.85, 0], [0.2, 1.62]];
 ---
-<MissionLayout title={ARCADE.title} description={ARCADE.description} image={ARCADE.image} imageAlt={cardAlt(ARCADE.card, ARCADE.path)} activeNav="" rail={false} noindex>
+<MissionLayout title={ARCADE.title} description={ARCADE.description} image={ARCADE.image} imageAlt={cardAlt(ARCADE.card, ARCADE.path)} activeNav="" rail={false} prompt={false} noindex>
   <div class="arc" data-arcade data-game={GAMES[0].id}>
     <div class="arc-cab">
       <span class="arc-side l" aria-hidden="true"></span><span class="arc-side r" aria-hidden="true"></span>
