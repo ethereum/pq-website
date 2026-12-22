@@ -1544,5 +1544,24 @@
     "evidence": "",
     "claim": "position",
     "short": "Ethlabs Week 26"
+  },
+  {
+    "id": "eoa-pq-one-tx",
+    "kind": "Research",
+    "layer": "accounts",
+    "title": "ethresear.ch / No need to move out: from EOA to PQ in one transaction",
+    "summary": "A research post proposes how an existing account could switch to a post-quantum key in one transaction and keep its address, balances and history.",
+    "detail": "The proposed migration is a Frame transaction (EIP-8141). The old ECDSA key signs it one last time, the new post-quantum key signs it to prove possession, the new key is recorded, and the account takes an EIP-7851 delegation that turns its ECDSA key off. The post records the key in a shared Keystore contract, set out in a draft ERC with no number. The published EIP-8141 draft stores the key in the account’s own storage. The post proposes that accounts on the default code answer ERC-1271 signature checks. The published EIP-8141 draft says a call to such an account runs empty code, so an ERC-1271 check gets no reply. Contracts that use only ecRecover would rely on the VOUCH instruction (EIP-8565).",
+    "url": "https://ethresear.ch/t/no-need-to-move-out-from-eoa-to-pq-in-one-transaction/26495",
+    "status": "Research proposal, 21 Dec",
+    "document": "",
+    "claim": "proposal",
+    "date": "2026-12-21",
+    "author": "Nero_eth, ethresear.ch",
+    "discussion": "",
+    "evidence": "",
+    "next": "Replies to the post ask whether ECDSA-authorized migration should stop at a cutoff or accept only a post-quantum key committed in advance, and whether the default code can answer ERC-1271 calls. The post says some of the default code has no specification change yet.",
+    "caveat": "Research, not a specification. The post says details are still open, and it gives no date for the migration flow.",
+    "short": "EOA to PQ in one transaction"
   }
 ]

@@ -6,7 +6,7 @@ import PageHeader from '../components/pqai/PageHeader.astro';
 import LaneMap from '../components/pqai/LaneMap.astro';
 import { pqai, ordered } from '../lib/pqai';
 import { icon } from '../lib/icons';
-import { LAYERS_INTRO, LAYERS, AFFECTS, NO_FORK, PLANNING, STATUS_CHECKED } from '../data/transition';
+import { LAYERS_INTRO, LAYERS, AFFECTS, NO_FORK, PLANNING, STATUS_CHECKED, UPGRADE } from '../data/transition';
 
 const { layers } = await pqai();
 
@@ -146,6 +146,30 @@ const LINKS: Record<string, { href: string; label: string; brief: string }[] | u
     </div>
   </section>
 
+  <!-- HOW AN EXISTING ACCOUNT COULD UPGRADE: the one-transaction migration proposed on ethresear.ch
+       (21 Dec 2026), labeled as proposed, with why EIP-7702 alone falls short and the open question on
+       ECDSA-authorized migration. Text in src/data/transition.ts (UPGRADE). -->
+  <section class="sec" id="upgrade" aria-labelledby="h-upgrade">
+    <div class="wrap">
+      <div class="grid grid-cols-12 gap-x-0 lg:gap-x-8 gap-y-6 sp-head">
+        <h2 id="h-upgrade" class="col-span-12 lg:col-span-5 font-serif text-h2 text-balance fade-in">{UPGRADE.heading}</h2>
+        <div class="tr-upgrade col-span-12 lg:col-span-7 fade-in">
+          <p class="font-body text-body" set:html={UPGRADE.intro} />
+          <ol class="tr-upgrade-steps font-body text-body">
+            {UPGRADE.steps.map((t) => <li set:html={t} />)}
+          </ol>
+          <p class="font-body text-body">{UPGRADE.outcome}</p>
+          <h3 id="why-7702" class="font-serif text-h3">{UPGRADE.why7702.heading}</h3>
+          {UPGRADE.why7702.text.map((t) => <p class="font-body text-body" set:html={t} />)}
+          <h3 id="ecdsa-first" class="font-serif text-h3">{UPGRADE.open.heading}</h3>
+          <p class="font-body text-body" set:html={UPGRADE.open.text} />
+          <p class="font-body text-body">{UPGRADE.holders} <a href="/for-you/#holders" class="pq-link body"><span>What to do as an ETH holder</span></a></p>
+          <p class="tr-checked font-mono text-mono-label uppercase text-text-secondary"><a href={UPGRADE.source.href} target="_blank" rel="noopener">{UPGRADE.source.label}</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- CLOSING ACTION: the routing button and where to go next, as the homepage closes. -->
   <section class="sec" id="next" aria-labelledby="h-next">
     <div class="wrap fade-in">
@@ -194,6 +218,12 @@ const LINKS: Record<string, { href: string; label: string; brief: string }[] | u
   .tr-planning p { margin: 0; }
   .tr-planning p:not(.tr-checked) { font-size: 14px; line-height: 1.5; }
   .tr-checked { letter-spacing: var(--ls-mono-label); }
+  /* How an existing account could upgrade: running text with its links underlined, numbered steps,
+     and two subheadings. */
+  .tr-upgrade > * + * { margin-top: 16px; }
+  .tr-upgrade h3 { margin-top: 40px; }
+  .tr-upgrade :is(p, li) a:not(.pq-link) { text-decoration: underline; text-underline-offset: 4px; }
+  .tr-upgrade-steps { list-style: decimal; padding-left: 1.4rem; display: grid; gap: 8px; max-width: 68ch; }
   .tr-plans h2 { font-size: var(--fs-lead); line-height: 1.3; margin-bottom: 10px; }
   .tr-plans p { margin: 0; max-width: none; }
   @media (min-width: 640px) { .tr-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
