@@ -7,6 +7,7 @@ import Footer from '../components/Footer.astro';
 import SideNav from '../components/SideNav.astro';
 import SectionBar from '../components/SectionBar.astro';
 import BriefDialog from '../components/pqai/BriefDialog.astro';
+import SubscribePrompt from '../components/pqai/SubscribePrompt.astro';
 import { PAGES, type PageId } from '../lib/seo';
 
 interface Props {
@@ -30,9 +31,11 @@ interface Props {
   sectionBar?: boolean;
   /** The side rail from 1024px. Off on pages that follow the homepage and have none. */
   rail?: boolean;
+  /** The corner sign-up prompt (SubscribePrompt.astro). Off on the page a sign-up leads to. */
+  prompt?: boolean;
 }
 
-const { page, activeNav, sections = [], structuredData, webPage, noindex = false, sectionBar = false, rail = true, image, imageAlt, markdown, type } = Astro.props;
+const { page, activeNav, sections = [], structuredData, webPage, noindex = false, sectionBar = false, rail = true, prompt = true, image, imageAlt, markdown, type } = Astro.props;
 const title = page ? PAGES[page].title : Astro.props.title ?? 'Post-Quantum Ethereum';
 const description = page ? PAGES[page].description : Astro.props.description;
 ---
@@ -50,6 +53,7 @@ const description = page ? PAGES[page].description : Astro.props.description;
   <hr />
   <Footer />
   <BriefDialog />
+  {prompt && <SubscribePrompt />}
 
   <script>
     import { initFade } from '../lib/fade';

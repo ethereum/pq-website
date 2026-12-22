@@ -1,0 +1,173 @@
+---
+// The corner sign-up prompt: a small bar, bottom right on wide screens and across the bottom on
+// phones, that opens into the sign-up form (Subscribe.astro, variant "prompt").
+// When it shows: once the reader has scrolled past the page's header into the content, and never on
+// arrival; it goes again when they scroll back to the top, and while one of the page's own sign-up
+// forms is on screen (the footer's, a closing banner, the card at the end of a page), so there are
+// never two at once. Not for a reader who arrived from the email (mtm_campaign=pqai-updates), for the
+// rest of that visit, nor in a browser that has signed up or closed it in the last 90 days
+// (src/lib/nl-state.ts).
+// It is not modal: no scrim, focus stays where it is, and the page scrolls under it. It is a labelled
+// region after the page in the tab order. Subscribe opens the form and moves focus to the field; the X
+// or Esc closes it. After a sign-up it says "Check your inbox" in place of the form.
+// Matomo: newsletter / prompt shown and newsletter / prompt closed (with the page's path), once each
+// per page view, beside the subscribe event every form sends, so its rate can be worked out.
+// Without JavaScript it stays hidden.
+import Subscribe from './Subscribe.astro';
+import { NEWSLETTER_ENABLED } from '../../config/newsletter';
+import { icon } from '../../lib/icons';
+---
+{NEWSLETTER_ENABLED && (
+  <aside class="nlp" aria-labelledby="nlp-label" data-nlp hidden>
+    <div class="nlp-bar" data-nlp-bar>
+      <div class="nlp-text">
+        <p id="nlp-label" class="nlp-title font-body">Get the latest every week</p>
+        <p class="nlp-sub font-body">One email, every Friday.</p>
+      </div>
+      <button type="button" class="pq-btn accent nlp-open" aria-expanded="false" aria-controls="nlp-panel" data-nlp-open>Subscribe</button>
+    </div>
+    <div class="nlp-panel" id="nlp-panel" data-nlp-panel hidden>
+      <Subscribe id="prompt" variant="prompt" />
+    </div>
+    <div class="nlp-done" tabindex="-1" data-nlp-done hidden>
+      <span class="nlp-check" set:html={icon('checkmark-outline', { size: 24 })} />
+      <div class="nlp-text">
+        <p class="nlp-title font-body">Check your inbox</p>
+        <p class="nlp-sub font-body">Use the link we sent to confirm your address.</p>
+      </div>
+    </div>
+    <button type="button" class="nlp-close" aria-label="Close" data-nlp-close set:html={icon('close', { size: 20 })} />
+  </aside>
+)}
+
+<script>
+  import { track } from '../../lib/analytics';
+  import { nlState, setNlState } from '../../lib/nl-state';
+
+  const FROM_EMAIL = 'pq-nl-email'; // sessionStorage: this visit came from the email
+  const root = document.querySelector<HTMLElement>('[data-nlp]');
+
+  const fromEmail = () => {
+    try {
+      if (new URLSearchParams(location.search).get('mtm_campaign') === 'pqai-updates') sessionStorage.setItem(FROM_EMAIL, '1');
+      return sessionStorage.getItem(FROM_EMAIL) === '1';
+    } catch {
+      return false;
+    }
+  };
+
+  if (root && !nlState() && !fromEmail()) {
+    const bar = root.querySelector<HTMLElement>('[data-nlp-bar]')!;
+    const panel = root.querySelector<HTMLElement>('[data-nlp-panel]')!;
+    const doneEl = root.querySelector<HTMLElement>('[data-nlp-done]')!;
+    const open = root.querySelector<HTMLButtonElement>('[data-nlp-open]')!;
+    const close = root.querySelector<HTMLButtonElement>('[data-nlp-close]')!;
+    const field = panel.querySelector<HTMLInputElement>('input[type="email"]');
+
+    // The page's header: the prompt shows once it has scrolled out of view above. Pages without one
+    // (a brief) use their first heading.
+    const anchor = document.querySelector('main .page-hero, main .hero') ?? document.querySelector('main h1');
+    let past = !anchor;
+    const forms = new Set<Element>(); // the page's own sign-up forms now on screen
+    let shown = false;
+    let closed = false;
+
+    const update = () => {
+      if (closed) return;
+      const keep = root.contains(document.activeElement) && document.activeElement !== document.body;
+      const on = keep || (past && forms.size === 0);
+      root.toggleAttribute('data-in', on);
+      root.inert = !on;
+      if (on && !shown) {
+        shown = true;
+        track('newsletter', 'prompt shown', location.pathname);
+      }
+    };
+
+    if (anchor) {
+      new IntersectionObserver(([e]) => {
+        past = !e.isIntersecting && e.boundingClientRect.bottom <= 0;
+        update();
+      }).observe(anchor);
+    }
+    const formWatch = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? forms.add(e.target) : forms.delete(e.target);
+      update();
+    });
+    document.querySelectorAll('form[data-nl]').forEach((f) => { if (!root.contains(f)) formWatch.observe(f); });
+
+    const dismiss = () => {
+      closed = true;
+      root.removeAttribute('data-in');
+      root.inert = true;
+      setNlState('closed');
+      track('newsletter', 'prompt closed', location.pathname);
+    };
+
+    open.addEventListener('click', () => {
+      bar.hidden = true;
+      panel.hidden = false;
+      open.setAttribute('aria-expanded', 'true');
+      root.dataset.open = '';
+      field?.focus();
+    });
+    close.addEventListener('click', dismiss);
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape') dismiss(); });
+    root.addEventListener('focusout', () => queueMicrotask(update));
+    root.addEventListener('nl:subscribed', () => {
+      panel.hidden = true;
+      doneEl.hidden = false;
+      delete root.dataset.open;
+      root.dataset.done = '';
+      doneEl.focus();
+    });
+
+    root.hidden = false;
+    root.inert = true;
+    update();
+  }
+</script>
+
+<style>
+  /* Wide screens: a card bottom right, 24px in. Over the page and under the nav's menu (z 98+). */
+  .nlp {
+    position: fixed; right: 24px; bottom: 24px; z-index: 90; width: 390px; max-width: calc(100vw - 48px);
+    padding: 20px; background: var(--card); color: var(--text); border: 1px solid var(--line);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.24);
+    opacity: 0; transform: translateY(8px); visibility: hidden;
+    transition: opacity 200ms ease-out, transform 200ms ease-out, visibility 0s linear 200ms;
+  }
+  .nlp[data-in] { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+  @media (prefers-reduced-motion: reduce) { .nlp, .nlp[data-in] { transition: none; transform: none; } }
+  .nlp p { margin: 0; max-width: none; }
+
+  /* The bar, and "Check your inbox" after a sign-up: the words, then the button; the X on the right. */
+  .nlp-bar, .nlp-done { display: flex; align-items: center; gap: 12px; padding-right: 32px; }
+  .nlp-done { outline: none; }
+  .nlp-bar[hidden], .nlp-done[hidden], .nlp-panel[hidden] { display: none; }
+  .nlp-text { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+  .nlp-title { font-size: var(--fs-small); line-height: 1.3; font-weight: 700; }
+  .nlp-sub { font-size: 13px; line-height: 1.4; color: var(--text-secondary); }
+  .nlp-open { height: 40px; padding-inline: 16px; }
+  .nlp-check { flex: none; display: grid; color: var(--live); }
+
+  /* The X: 20px, in a 40px target, centred on the bar's row; top right once the form is open. */
+  .nlp-close {
+    position: absolute; right: 10px; top: 50%; translate: 0 -50%; width: 40px; height: 40px;
+    display: grid; place-items: center; padding: 0; background: none; border: 0; color: var(--text-secondary); cursor: pointer;
+  }
+  .nlp-close:hover { color: var(--text); }
+  .nlp-close:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
+  .nlp[data-open] .nlp-close { top: 8px; translate: none; }
+
+  /* Phones: a bar across the bottom, its top edge the only line. */
+  @media (max-width: 639px) {
+    .nlp {
+      right: 0; bottom: 0; left: 0; width: auto; max-width: none;
+      padding: 16px 16px max(28px, calc(16px + env(safe-area-inset-bottom)));
+      border-width: 1px 0 0; box-shadow: none;
+    }
+    .nlp-close { right: 6px; }
+    .nlp[data-done] .nlp-close, .nlp:not([data-open]) .nlp-close { top: calc(50% - 6px); }
+  }
+</style>

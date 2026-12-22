@@ -8,6 +8,7 @@ import FaqToc from '../components/FaqToc.astro';
 import BriefChip from '../components/pqai/BriefChip.astro';
 import { assertUniqueSlugs, faqSlug } from '../lib/faq-slug';
 import { faqGroups } from '../lib/faq-groups';
+import SubscribeEnd from '../components/pqai/SubscribeEnd.astro';
 
 const SITE_URL = 'https://pq.ethereum.org';
 // Every answer, in page order: the newer entries by group, then the original answers by theirs.
@@ -60,6 +61,9 @@ const faqPage = {
       </div>
     </div>
   </section>
+
+  <!-- After the last answer: the sign-up for the weekly email. -->
+  <SubscribeEnd />
 
   <style>
     /* One column, 40px wider than an answer's lines (52ch in FaqItem; the same face and size here,

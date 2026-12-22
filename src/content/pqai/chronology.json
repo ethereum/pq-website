@@ -843,5 +843,226 @@
       "eip8483",
       "hegota-devnet-1"
     ]
+  },
+  {
+    "id": "rec-57",
+    "category": "research",
+    "order": 54,
+    "date": "2026-12-17",
+    "label": "17 Dec 2026",
+    "claim": "prototype",
+    "title": "Two releases support the next Hegotá devnet",
+    "text": "leanVM bindings v0.25.0 aligns its leanXMSS format with lean-xmss at 627950c. Consensus-specs v1.7.0 includes the updated key registration layout. The next joint devnet draft pins both releases. Its execution test release is pending.",
+    "refs": [
+      "leanvm",
+      "hegota-devnet-1",
+      "eip8483"
+    ]
+  },
+  {
+    "id": "rec-58",
+    "category": "research",
+    "order": 55,
+    "date": "2026-12-18",
+    "label": "18 Dec 2026",
+    "claim": "session",
+    "title": "Consensus breakout agrees to pause attester slashings",
+    "text": "The post-quantum consensus breakout agrees to pause attester slashings from Glamsterdam until Izar and keep proposer slashings in effect. The revised Ethereum Improvement Proposal (EIP) 8560 reflects the agreement, which awaits formal confirmation. The breakout keeps the draft key registration fee at 0.0005 ETH.",
+    "refs": [
+      "pqcl11",
+      "eip8560",
+      "eip8483"
+    ]
+  },
+  {
+    "id": "rec-59",
+    "category": "research",
+    "order": 56,
+    "date": "2026-12-18",
+    "label": "18 Dec 2026",
+    "claim": "proposal",
+    "title": "Key registration draft adds the standalone verifier",
+    "text": "The revised Ethereum Improvement Proposal (EIP) 8483 updates the registration contract code and addresses. The draft also adds a fixed block-level access list allowance for system operations. The running joint Hegotá devnet uses the earlier contract.",
+    "refs": [
+      "eip8483",
+      "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-60",
+    "category": "research",
+    "order": 57,
+    "date": "2026-12-18",
+    "label": "18 Dec 2026",
+    "claim": "proposal",
+    "title": "The Frames draft lowers the base transaction cost",
+    "text": "Ethereum Improvement Proposal (EIP) 8141 lowers the base cost from 12,000 to 9,000 gas. It clarifies that frame data costs still count toward the transaction cost. The verification gas cap covers execution gas.",
+    "refs": [
+      "eip8141",
+      "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-61",
+    "category": "research",
+    "order": 58,
+    "date": "2026-12-18",
+    "label": "18 Dec 2026",
+    "claim": "proposal",
+    "title": "The VOUCH instruction is published as a draft",
+    "text": "Ethereum Improvement Proposal (EIP) 8565 proposes a dedicated instruction for a migrated account to vouch for a signature check in the same transaction. The draft of the next Hegotá devnet includes it for testing.",
+    "refs": [
+      "eip8565",
+      "eip8151",
+      "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-62",
+    "category": "research",
+    "order": 59,
+    "date": "2026-12-19",
+    "label": "19 Dec 2026",
+    "claim": "proposal",
+    "title": "The Frames draft sets a lower gas floor for built-in proofs",
+    "text": "Ethereum Improvement Proposal (EIP) 8141 sets a floor of 48 gas per byte for proofs checked by its built-in verifiers. Other encoded frame bytes keep a floor of 64 gas per byte. Final pricing is still open.",
+    "refs": [
+      "eip8141",
+      "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-63",
+    "category": "research",
+    "order": 60,
+    "date": "2026-12-19",
+    "label": "19 Dec 2026",
+    "claim": "proposal",
+    "title": "The alternative Frames hashing proposal keeps the network encoding",
+    "text": "An open proposal keeps Recursive Length Prefix (RLP) for sending Frame transactions and uses Simple Serialize (SSZ) tree hashes for signing and for transaction and receipt commitments. Hegotá has yet to settle the hashing rules.",
+    "refs": [
+      "eip8141",
+      "acde251"
+    ]
+  },
+  {
+    "id": "rec-64",
+    "category": "research",
+    "order": 61,
+    "date": "2026-12-19",
+    "label": "19 Dec 2026",
+    "claim": "prototype",
+    "title": "leanVM aligns pruned leanXMSS keys with the specification",
+    "text": "The development branch now builds a pruned leanXMSS key, which keeps fewer one-time signing leaves, from the specification's size parameter instead of a range of leaves. Signatures, public keys and verification are unchanged. The second joint Hegotá devnet draft still pins bindings v0.25.0, which predates the change.",
+    "refs": [
+      "leanvm",
+      "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-65",
+    "category": "research",
+    "order": 62,
+    "date": "2026-12-19",
+    "label": "19 Dec 2026",
+    "claim": "proposal",
+    "title": "The Frames draft uses the signing hash as the transaction ID",
+    "text": "The published Frame transaction draft uses the first 32 bytes of the signing hash as the transaction ID. The hash covers the claim and the proof’s length. The second Hegotá devnet draft calls for the same ID, and its execution fixtures have yet to confirm the change.",
+    "refs": [
+      "eip8141",
+      "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-66",
+    "category": "announcements",
+    "order": 63,
+    "date": "2026-12-20",
+    "label": "20 Dec 2026",
+    "claim": "position",
+    "title": "Ethlabs publishes its week 26 update",
+    "text": "Ethlabs urges wallet teams to wait for shared account standards. It reports on the first PQ Orbit devnet and argues for choosing a direction for post-quantum consensus before the holidays.",
+    "refs": [
+      "ethlabs-week-26",
+      "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-67",
+    "category": "research",
+    "order": 64,
+    "date": "2026-12-20",
+    "label": "20 Dec 2026",
+    "claim": "prototype",
+    "title": "leanVM releases bindings v0.26.0",
+    "text": "The release adds a size budget for nodes in recursive proofs and changes the input for deriving pruned leanXMSS keys. The second joint Hegotá devnet still targets bindings v0.25.0.",
+    "refs": [
+      "leanvm",
+      "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-68",
+    "category": "research",
+    "order": 65,
+    "date": "2026-12-21",
+    "label": "21 Dec 2026",
+    "claim": "proposal",
+    "title": "Frames draft adds the larger leanSPHINCS verifier and default account",
+    "text": "The published Frame transaction draft verifies 6,772-byte signatures with 40-byte public keys and messages. It specifies how an account can delegate to default code that uses a signature scheme and public key stored in the account.",
+    "refs": [
+      "eip8141",
+      "eip7851"
+    ]
+  },
+  {
+    "id": "rec-69",
+    "category": "research",
+    "order": 66,
+    "date": "2026-12-21",
+    "label": "21 Dec 2026",
+    "claim": "session",
+    "title": "Testing call selects VOUCH and SENDALL for the next Hegotá devnet",
+    "text": "All Core Devs Testing (ACDT) #108 selects the dedicated VOUCH instruction and SENDALL for hegota-devnet-1. SENDALL keeps the balance transfer from SELFDESTRUCT and disables account deletion. The call keeps linear hashing for the devnet and defers a proposed change to Frame gas accounting for further review.",
+    "refs": [
+      "acdt108",
+      "hegota-devnet-1",
+      "eip8565"
+    ],
+    "calls": [
+      {
+        "label": "ACDT #108",
+        "forkcast": "https://forkcast.org/calls/acdt/108/",
+        "agenda": "https://github.com/ethereum/pm/issues/2348"
+      }
+    ]
+  },
+  {
+    "id": "rec-70",
+    "category": "research",
+    "order": 67,
+    "date": "2026-12-21",
+    "label": "21 Dec 2026",
+    "claim": "session",
+    "title": "Testing breakout plans tests for the attester slashing pause",
+    "text": "ethPandaOps agrees to coordinate the Hoodi rollout when client releases are ready. Sepolia and Hoodi tests are planned after enough operators update. Formal confirmation for Glamsterdam and testnet rollout dates are pending.",
+    "refs": [
+      "acdt108",
+      "eip8560"
+    ]
+  },
+  {
+    "id": "rec-71",
+    "category": "research",
+    "order": 68,
+    "date": "2026-12-21",
+    "label": "21 Dec 2026",
+    "claim": "prototype",
+    "title": "Testing call reports a disk issue on the first PQ Orbit devnet",
+    "text": "ethPandaOps reported that some orb-devnet-0 nodes ran out of disk space because blob expiry was not set. The next PQ Orbit devnet has no launch date and awaits a decision on which fork will activate PQ Orbit.",
+    "refs": [
+      "acdt108",
+      "pq-orbit"
+    ]
   }
 ]

@@ -10,7 +10,7 @@ export function getStaticPaths() {
 }
 ---
 
-<MissionLayout title={`${NEWSLETTER_DOUBLE_OPTIN ? 'Check your inbox' : "You're subscribed"} | PQAI27 | pq.ethereum.org`} description="Sign-up for the post-quantum Ethereum updates by email." activeNav="updates" noindex rail={false}>
+<MissionLayout title={`${NEWSLETTER_DOUBLE_OPTIN ? 'Check your inbox' : "You're subscribed"} | PQAI27 | pq.ethereum.org`} description="Sign-up for the post-quantum Ethereum updates by email." activeNav="updates" noindex rail={false} prompt={false}>
   <section class="sec">
     <div class="wrap">
       <p class="pq-label mb-4">Updates by email</p>
