@@ -300,11 +300,11 @@
 /* Three taps on the homepage's headline turn the mode on (src/lib/war.ts): on a touch screen the
    taps neither zoom the page nor select the words. */
 @media (pointer: coarse) { .hero-title { touch-action: manipulation; -webkit-user-select: none; user-select: none; } }
-/* Three taps on the homepage's timeline open Quantum Defender (src/lib/defender.ts): the taps do not zoom the page. */
+/* Three taps on the homepage's timeline go to the arcade (src/lib/arcade.ts): the taps do not zoom the page. */
 @media (pointer: coarse) { .hero-progress { touch-action: manipulation; } }
 
 /* ---- Quantum Defender ------------------------------------------------------------------------------
-   An Easter egg (src/lib/defender.ts): a game in a dialog that covers the page. The field on a canvas, the games' row of
+   One of the arcade's games (src/pages/arcade.astro): a game in a dialog that covers the page. The field on a canvas, the games' row of
    buttons across its top (.gm-top) with the lives under it, and the game's messages over the middle of the field. */
 .qd { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--text); overflow: hidden; }
 .qd[open] { display: flex; flex-direction: column; }

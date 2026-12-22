@@ -1,4 +1,4 @@
-// Quantum Defender, the game (opened by src/lib/defender.ts and from the arcade). A shooter in a
+// Quantum Defender, the game (opened from the arcade, src/pages/arcade.astro). A shooter in a
 // <dialog> that covers the page, one run of a minute or two, with lives and no score.
 //
 // The floor is half a circle that runs off into the distance, drawn as the calendar's illustrations
