@@ -18,7 +18,7 @@ current text, the suggested text and the reason.
 ## /transition/, Consensus layer status
 
 - **Current:** “The consensus design is still under discussion.”
-- **Suggested:** “PQ Orbit is scheduled for Izar. Its final parameters and activation date are still open.”
+- **Suggested:** “PQ Orbit is scheduled for Izar. PQ Orbit's final parameters and the Izar activation date are still open.”
 - **Reason:** All Core Devs Consensus #194 chose PQ Orbit as the lead change for Izar on 22 December. [ACDC #194 corrected transcript, 01:06–01:08](https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt)
 
 - **Current:** “Another proposal explores launching without it.”

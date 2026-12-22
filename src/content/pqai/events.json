@@ -237,7 +237,7 @@
     "when": "28 Dec 2026",
     "state": "Scheduled",
     "title": "ACDT #109",
-    "text": "All Core Devs Testing meets on 28 December at 14:00 UTC. The hegota-devnet-1 draft lists the choice between a 9,000 and 12,000 gas Frame base charge among the items pending decisions.",
+    "text": "All Core Devs Testing meets on 28 December at 14:00 UTC. The hegota-devnet-1 draft lists the choice between a 9,000 and 12,000 gas Frame base charge among the items pending decisions at ACDT #109.",
     "url": "https://github.com/ethereum/pm/issues/2354",
     "ref": "acdt108",
     "start": "2026-12-28T14:00:00Z"

@@ -1073,7 +1073,7 @@
     "label": "22 Dec 2026",
     "claim": "prototype",
     "title": "Execution fixtures ship for the second joint Hegotá devnet",
-    "text": "The release covers dedicated VOUCH, SENDALL, updated registration contracts and changes to Frame transactions. It retains the 12,000 gas Frame base charge and the 0.0005 ETH registration fee for testing. ethPandaOps targets 22–23 December for launch.",
+    "text": "The release covered the dedicated VOUCH instruction, SENDALL, the updated registration contracts and changes to Frame transactions. It kept the 12,000 gas Frame base charge and the 0.0005 ETH registration fee for testing.",
     "refs": [
       "hegota-devnet-1",
       "eip8141",
