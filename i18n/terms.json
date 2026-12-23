@@ -265,6 +265,24 @@
     {
       "en": "ACDT",
       "keep": true
+    },
+    {
+      "en": "Relock",
+      "zh": "换锁",
+      "es": "Cambio de cerraduras",
+      "note": "The arcade game's title (/arcade/): replacing old locks with post-quantum ones."
+    },
+    {
+      "en": "Quantum Defender",
+      "zh": "量子守卫",
+      "es": "Defensor cuántico",
+      "note": "The arcade game's title (/arcade/)."
+    },
+    {
+      "en": "Arcade",
+      "zh": "街机厅",
+      "es": "Arcade",
+      "note": "The site's games page (/arcade/), as in 'PQAI Arcade' (es: Arcade de PQAI). es keeps 'Arcade': the Spanish alternatives are regional."
     }
   ]
 }

@@ -22,6 +22,8 @@ interface Props {
   webPage?: Record<string, unknown>;
   imageAlt?: string;
   markdown?: string;
+  /** Only for a page outside src/lib/seo.ts with a card of its own (the arcade): the card's words. */
+  card?: { title: string; line: string };
   activeNav: string;
   sections?: { id: string; label: string }[];
   structuredData?: object | object[];
@@ -35,12 +37,12 @@ interface Props {
   prompt?: boolean;
 }
 
-const { page, activeNav, sections = [], structuredData, webPage, noindex = false, sectionBar = false, rail = true, prompt = true, image, imageAlt, markdown, type } = Astro.props;
+const { page, activeNav, sections = [], structuredData, webPage, noindex = false, sectionBar = false, rail = true, prompt = true, image, imageAlt, markdown, type, card } = Astro.props;
 const title = page ? PAGES[page].title : Astro.props.title ?? 'Post-Quantum Ethereum';
 const description = page ? PAGES[page].description : Astro.props.description;
 ---
 
-<BaseLayout title={title} description={description} image={image} imageAlt={imageAlt} markdown={markdown} type={type} structuredData={structuredData} webPage={webPage} noindex={noindex}>
+<BaseLayout title={title} description={description} image={image} imageAlt={imageAlt} markdown={markdown} type={type} structuredData={structuredData} webPage={webPage} noindex={noindex} card={card}>
   <slot name="head" slot="head" />
   <Nav activeNav={activeNav} />
   {rail && sections.length >= 2 && <SideNav sections={sections} />}
