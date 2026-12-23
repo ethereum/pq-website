@@ -15,6 +15,22 @@ current text, the suggested text and the reason.
 - **Suggested:** "The transition is not a single event. It is a coordinated, multi-layer migration that will unfold across several forks."
 - **Reason:** The same feedback. The suggested text also drops the em dash.
 
+## /transition/, Consensus layer status
+
+- **Current:** “The consensus design is still under discussion.”
+- **Suggested:** “PQ Orbit is scheduled for Izar. PQ Orbit's final parameters and the Izar activation date are still open.”
+- **Reason:** All Core Devs Consensus #194 chose PQ Orbit as the lead change for Izar on 22 December. [ACDC #194 corrected transcript, 01:06–01:08](https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt)
+
+- **Current:** “Another proposal explores launching without it.”
+- **Suggested:** “PQ Orbit uses individual post-quantum signatures for the Izar upgrade.”
+- **Reason:** The current sentence describes the selected design as a candidate. [ACDC #194 corrected transcript, 01:06–01:08](https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt)
+
+## llms.txt, Consensus layer summary
+
+- **Current:** “Replacing BLS with hash-based signatures (leanXMSS). SNARK-based aggregation via leanVM to restore scalability lost without BLS native aggregation.”
+- **Suggested:** “Izar is scheduled to replace BLS signatures with individual post-quantum signatures (leanXMSS) under PQ Orbit. Work on aggregation with leanVM continues.”
+- **Reason:** All Core Devs Consensus #194 chose PQ Orbit, which uses individual validator signatures, as the lead change for Izar. [ACDC #194 corrected transcript, 01:06–01:08](https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt)
+
 ## /faq/, "How is work prioritized between execution layer and consensus layer?" (src/data/faq.ts)
 
 - **Current:** "a minimal zkVM for aggregation (leanMultisig)"

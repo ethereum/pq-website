@@ -3,14 +3,14 @@
     "id": "fork-0",
     "order": 0,
     "fork": "Hegotá (mid 2027 estimate)",
-    "milestone": "“max PQAI”: leanXMSS registrations, leanSPHINCS frame, offchain leanVM proofs. The 17 December execution call scheduled two account migration proposals (EIP-7851 and EIP-8151).",
+    "milestone": "“max PQAI”: leanXMSS registrations, leanSPHINCS frame, offchain leanVM proofs. The 17 December execution call scheduled two account migration proposals (EIP-7851 and EIP-8151). The 22 December consensus call scheduled EIP-4758.",
     "layer": "Execution + consensus"
   },
   {
     "id": "fork-1",
     "order": 1,
     "fork": "I* / Izar",
-    "milestone": "“max PQAI”: leanXMSS attestations, leanDA sampling, mempool aggregation and PQAI L1.",
+    "milestone": "“max PQAI”: leanXMSS attestations, leanDA sampling, mempool aggregation and PQAI L1. The 22 December consensus call scheduled PQ Orbit as the lead change for Izar and agreed to a preparatory fork that stops processing post-quantum key registrations. Izar has no Mainnet activation date.",
     "layer": "All layers"
   }
 ]

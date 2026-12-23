@@ -12,8 +12,8 @@
     "id": "stands",
     "order": 1,
     "heading": "Where it stands",
-    "statement": "The first post-quantum pieces are entering fork scope. The first post-quantum consensus is being chosen.",
-    "text": "Frame transactions, two account migration proposals (EIP-7851 and EIP-8151) and validator post-quantum (PQ) key registration (EIP-8483) are scheduled for Hegotá. Validators and builders will be able to register post-quantum keys ahead of a later consensus upgrade. The registration contract accepts requests before Hegotá once it is deployed, and the consensus layer records them from Hegotá. Fork-choice enforced inclusion lists (FOCIL) were declined on 10 December. All Core Devs Execution (ACDE) #251 set 29 December as the target for a Hegotá specification freeze, which the call said cannot be guaranteed. The choice between PQ Gasper (EIP-8530) and PQ Orbit for the first post-quantum consensus remains open.",
+    "statement": "Hegotá will prepare Ethereum for post-quantum consensus. PQ Orbit is scheduled for Izar.",
+    "text": "Frame transactions, account migration proposals EIP-7851 and EIP-8151, and post-quantum key registration (EIP-8483) are scheduled for Hegotá. Validators and builders can register keys once the contract is deployed, and the consensus layer will record them from Hegotá. On 22 December, core developers chose a zero registration fee, scheduled EIP-4758 for Hegotá and selected PQ Orbit as the lead change for Izar. The conditional target for a Hegotá specification freeze is 29 December. Both forks have yet to receive Mainnet activation dates.",
     "linkLabel": "Updates",
     "href": "/updates/"
   },
