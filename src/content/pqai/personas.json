@@ -237,7 +237,7 @@
     "urgency": "watch",
     "name": "Solo stakers",
     "who": "You run your own validators.",
-    "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS). PQ Orbit, scheduled for Izar, carries them individually, without aggregation. Validators will be able to register post-quantum keys ahead of time: EIP-8483, scheduled for Hegotá, registers them through the execution withdrawal address. Existing validators are untouched until the switch.",
+    "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS). Under PQ Orbit, scheduled for Izar, blocks carry each attester’s signature individually, without aggregation. Validators will be able to register post-quantum keys ahead of time: EIP-8483, scheduled for Hegotá, registers them through the execution withdrawal address. Existing validators are untouched until the switch.",
     "actions": [
       "Nothing is live yet. Follow EIP-8483 to see how key registration will work.",
       "Expect stateful signing keys: one key must never sign from two machines."
@@ -260,7 +260,7 @@
     "urgency": "prepare",
     "name": "Staking pools & operators",
     "who": "You run validators for others, at scale.",
-    "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS). PQ Orbit, scheduled for Izar, carries them individually, without aggregation. Every validator must register its own post-quantum key (EIP-8483) to take part after the PQAI fork: registration is per validator, not per operator. Under the PQ Orbit draft (EIP-8558), as under PQ Gasper (EIP-8530), validators that have not registered are exited at the fork. At your scale that means key generation, registration and rotation across many validators. Stateful hash-based keys change failover, because two machines signing with copies of one key can reuse one-time signatures and compromise it.",
+    "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS). Under PQ Orbit, scheduled for Izar, blocks carry each attester’s signature individually, without aggregation. Every validator must register its own post-quantum key (EIP-8483) to take part after the PQAI fork: registration is per validator, not per operator. Under the PQ Orbit draft (EIP-8558), as under PQ Gasper (EIP-8530), validators that have not registered are exited at the fork. At your scale that means key generation, registration and rotation across many validators. Stateful hash-based keys change failover, because two machines signing with copies of one key can reuse one-time signatures and compromise it.",
     "actions": [
       "Register a post-quantum key for every validator you run once EIP-8483 is live, and track which have not.",
       "Plan key management and failover for stateful keys before they are needed.",
