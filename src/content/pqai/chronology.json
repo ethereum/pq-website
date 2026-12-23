@@ -1044,8 +1044,8 @@
     "date": "2026-12-21",
     "label": "21 Dec 2026",
     "claim": "session",
-    "title": "Testing breakout plans tests for the attester slashing pause",
-    "text": "ethPandaOps agrees to coordinate the Hoodi rollout when client releases are ready. Sepolia and Hoodi tests are planned after enough operators update. Formal confirmation for Glamsterdam and testnet rollout dates are pending.",
+    "title": "The ACDT #108 consensus-layer breakout plans tests for the attester slashing pause",
+    "text": "ethPandaOps agreed to coordinate the Hoodi rollout once client releases were ready. The breakout planned tests on Sepolia and Hoodi after enough operators updated. The pause still needed formal confirmation for Glamsterdam at that meeting.",
     "refs": [
       "acdt108",
       "eip8560"
@@ -1063,6 +1063,45 @@
     "refs": [
       "acdt108",
       "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-73",
+    "category": "research",
+    "order": 70,
+    "date": "2026-12-22",
+    "label": "22 Dec 2026",
+    "claim": "prototype",
+    "title": "Execution fixtures ship for the second joint Hegotá devnet",
+    "text": "The release covered the dedicated VOUCH instruction, SENDALL, the updated registration contracts and changes to Frame transactions. It kept the 12,000 gas Frame base charge and the 0.0005 ETH registration fee for testing.",
+    "refs": [
+      "hegota-devnet-1",
+      "eip8141",
+      "eip8483"
+    ]
+  },
+  {
+    "id": "rec-74",
+    "category": "research",
+    "order": 71,
+    "date": "2026-12-22",
+    "label": "22 Dec 2026",
+    "claim": "decision",
+    "title": "PQ Orbit becomes the lead change for Izar",
+    "text": "All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit as the lead change for Izar. The call confirmed the attester slashing pause for Glamsterdam, chose a zero registration fee for EIP-8483 and scheduled EIP-4758 for Hegotá. The call agreed to stage Izar in two upgrades, starting with a fork that stops processing key registrations. PQ Orbit’s final parameters and the Izar activation date remain open.",
+    "refs": [
+      "acdc194",
+      "pq-orbit",
+      "eip8560",
+      "eip8483",
+      "izar-spec"
+    ],
+    "calls": [
+      {
+        "label": "ACDC #194",
+        "forkcast": "https://forkcast.org/calls/acdc/194/",
+        "agenda": "https://github.com/ethereum/pm/issues/2346"
+      }
     ]
   }
 ]

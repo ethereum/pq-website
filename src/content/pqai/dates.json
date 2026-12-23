@@ -182,21 +182,25 @@
   {
     "id": "date-24",
     "order": 17,
-    "when": "21–23 Dec 2026",
+    "when": "22–23 Dec 2026",
     "state": "Scheduled",
     "claim": "target",
-    "text": "The test release was targeted for 21 December. The execution test branch includes the Frame, VOUCH, SENDALL and registration tests. The fixture release and devnet launch are still unconfirmed. The launch target is 21–23 December.",
+    "text": "The 22 December fixture release includes Frame, VOUCH, SENDALL and registration tests. ethPandaOps targets 22–23 December for launch. Tooling and compatible client builds are still in preparation.",
     "ref": "hegota-devnet-1"
   },
   {
     "id": "date-19",
     "order": 18,
     "when": "22 Dec 2026",
-    "state": "Scheduled",
-    "claim": "session",
-    "text": "All Core Devs Consensus (ACDC) #194 meets on 22 December at 14:00 UTC. ACDC #194 is set to formalize the attester slashing pause for Glamsterdam, decide the draft key registration fee and discuss PQ Orbit. The agenda allows an Izar design decision if enough client developers attend, are ready to decide and have no significant blocking objections. The call will also consider scheduling EIP-4758 for Hegotá.",
-    "ref": "acdt108",
-    "start": "2026-12-22T14:00:00Z"
+    "state": "Done",
+    "claim": "decision",
+    "text": "All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit as the lead change for Izar. The call confirmed the attester slashing pause for Glamsterdam, chose a zero registration fee for EIP-8483 and scheduled EIP-4758 for Hegotá.",
+    "ref": "acdc194",
+    "start": "2026-12-22T14:00:00Z",
+    "outcome": {
+      "label": "Recording and notes",
+      "url": "https://forkcast.org/calls/acdc/194/"
+    }
   },
   {
     "id": "date-25",
