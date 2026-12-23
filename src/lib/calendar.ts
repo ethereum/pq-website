@@ -8,7 +8,7 @@
 //   day that has its call already says what happened there.
 // - Goals: the forks' target periods, read from the plan's diagram (PATH_COLUMNS in
 //   src/data/pq-path.ts), each on the last weekday of its period ("Q1 2027" is on 31 March). A fork
-//   whose date is open (Izar) has none.
+//   with a range of periods, its date open (Izar, "Q1/Q2 2027"), has none.
 // - Holidays: the few days marked the world over (HOLIDAYS). They belong to the day, not to its
 //   items: a day's count, and the next event, leave them out.
 // Any other item with no day ("Weekly", "H1 2027") is left out: a calendar has nowhere to put it.
@@ -97,7 +97,7 @@ function periodEnd(when: string): string | null {
   while ([0, 6].includes(new Date(t).getUTCDay())) t -= DAY;
   return ymd(t);
 }
-/** The forks' targets: the forks the plan gives a period. One with its date open is left out. */
+/** The forks' targets: the forks the plan gives a period. One with a range of periods is left out. */
 function goals(): CalItem[] {
   const out: CalItem[] = [];
   for (const c of PATH_COLUMNS) {

@@ -31,7 +31,7 @@ export const PATH_COLUMNS: { id: PathColumnId; fork: string; when: string; tag: 
   { id: 'now', fork: 'Today', when: 'Dec 2026', tag: 'Devnets' },
   { id: 'pre', fork: 'Pre-fork', when: 'Jan 2027', tag: 'Pre-reg + Glamsterdam' },
   { id: 'h', fork: 'Hegotá', when: 'Q1 2027', tag: 'PQ execution' },
-  { id: 'i', fork: 'Izar', when: 'Q1/Q2 2027, date open', tag: 'L1 PQAI' },
+  { id: 'i', fork: 'Izar', when: 'Q1/Q2 2027', tag: 'L1 PQAI, date open' },
   { id: 'j', fork: 'Later fork', when: 'After leanVM', tag: 'Full PQAI', later: true },
 ];
 
@@ -64,7 +64,7 @@ export const PATH_MARKER_AFTER = 'After leanVM';
 export const PATH_READY = 'Users & apps';
 
 /** The line under the drawing, and under it in the Markdown version. */
-export const PATH_NOTE = 'Review draft of 23 December 2026, from the team\'s annotations. Not yet checked against published sources.';
+export const PATH_NOTE = 'Review draft of 23 December 2026, from the team\'s annotations. The Izar scheduling and the preparatory fork before it are sourced to ACDC #194. Other dates and placements are not yet checked against published sources.';
 
 export type PathNode = {
   id: string;
