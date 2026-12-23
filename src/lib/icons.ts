@@ -19,14 +19,19 @@ import github from '@carbon/icons/svg/32/logo--github.svg?raw';
 import locked from '@carbon/icons/svg/32/locked.svg?raw';
 import map from '@carbon/icons/svg/32/map.svg?raw';
 import roadmap from '@carbon/icons/svg/32/roadmap.svg?raw';
+import rotateClockwise from '@carbon/icons/svg/32/rotate--clockwise.svg?raw';
+import rotateCounterclockwise from '@carbon/icons/svg/32/rotate--counterclockwise.svg?raw';
 import search from '@carbon/icons/svg/32/search.svg?raw';
 import table from '@carbon/icons/svg/32/table.svg?raw';
 import task from '@carbon/icons/svg/32/task.svg?raw';
 import video from '@carbon/icons/svg/32/video.svg?raw';
+import volumeMute from '@carbon/icons/svg/32/volume--mute.svg?raw';
+import volumeUp from '@carbon/icons/svg/32/volume--up.svg?raw';
 
 const ICONS = {
   'arrow-down': arrowDown, 'arrow-right': arrowRight, 'arrow-up-right': arrowUpRight, book, calendar, 'checkmark-outline': checkmarkOutline, 'chevron-down': chevronDown, close, cube, email, github, help, link, list, locked, map, roadmap,
-  search, table, task, video,
+  'rotate-clockwise': rotateClockwise, 'rotate-counterclockwise': rotateCounterclockwise,
+  search, table, task, video, 'volume-mute': volumeMute, 'volume-up': volumeUp,
 } as const;
 export type IconName = keyof typeof ICONS;
 
