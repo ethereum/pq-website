@@ -1140,7 +1140,7 @@
     "label": "23 Dec 2026",
     "claim": "proposal",
     "title": "The attester slashing pause moves to Last Call",
-    "text": "Ethereum Improvement Proposal (EIP) 8560 entered Last Call with a 6 January 2027 deadline. A later revision lists 7 January 2027 for the start of the pause on Mainnet, Hoodi and Sepolia, ahead of Glamsterdam. The pull request for that revision states that client teams agreed to the earlier start. The proposal ends the pause at Izar.",
+    "text": "Ethereum Improvement Proposal (EIP) 8560 entered Last Call with a 6 January 2027 deadline. A later revision lists 7 January 2027 for the start of the pause on Mainnet, Hoodi and Sepolia. On Mainnet, that is ahead of Glamsterdam. The pull request for that revision states that client teams agreed to the earlier start. The proposal ends the pause at Izar.",
     "refs": [
       "eip8560",
       "acdc194"

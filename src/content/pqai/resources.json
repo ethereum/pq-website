@@ -1200,7 +1200,7 @@
     "caveat": "All Core Devs Consensus (ACDC) #193 agreed in principle to limit attester slashings on 10 December and left the cap design open. ACDC #194 confirmed the temporary pause for Glamsterdam on 22 December.",
     "claim": "decision",
     "short": "ACDC #193",
-    "update": "The 18 December breakout agreed to pause attester slashings from Glamsterdam until Izar and retain proposer slashings. The EIP-8560 draft now reflects that agreement."
+    "update": "The 18 December breakout agreed to pause attester slashings from Glamsterdam until Izar and retain proposer slashings. The EIP-8560 draft adopted that agreement on 18 December."
   },
   {
     "id": "pqcl9",
@@ -1340,7 +1340,7 @@
     "kind": "Proposals",
     "layer": "consensus",
     "title": "EIP-8560 / Temporarily disable attester slashings",
-    "summary": "The proposal pauses penalties for conflicting validator votes until Izar. Penalties for conflicting block proposals continue. The latest revision starts the pause on Mainnet on 7 January 2027, ahead of Glamsterdam.",
+    "summary": "The proposal pauses penalties for conflicting validator votes until Izar. Penalties for conflicting block proposals continue. A 23 December revision starts the pause on Mainnet on 7 January 2027, ahead of Glamsterdam.",
     "detail": "Nodes would reject blocks that contain attester slashings and ignore attester slashings received outside blocks. Each network sets its own activation epoch. Izar would restore attester slashings when validators move to post-quantum signatures.",
     "status": "Last Call, start listed for 7 January 2027",
     "document": "Last Call",
@@ -1353,7 +1353,7 @@
     "caveat": "Glamsterdam remains scheduled for Mainnet on 26 January 2027. Izar has no activation date.",
     "claim": "proposal",
     "short": "8560 Attester slashing pause",
-    "update": "All Core Devs Consensus (ACDC) #194 scheduled the pause for Glamsterdam on 22 December. Consensus-specs v1.7.2 contains the rule that starts at Gloas, the consensus-layer part of Glamsterdam. On 23 December, Ethereum Improvement Proposal (EIP) 8560 moved to Last Call. A later revision moved the Mainnet start to 7 January 2027, and its pull request states that client teams agreed to the earlier start. v1.7.2 predates the earlier start. An open consensus-specs edit (pull request 6072) would make the start epoch a setting."
+    "update": "All Core Devs Consensus (ACDC) #194 scheduled the pause for Glamsterdam on 22 December. Consensus-specs v1.7.2 contains the rule that starts at Gloas, the consensus-layer part of Glamsterdam. On 23 December, Ethereum Improvement Proposal (EIP) 8560 moved to Last Call. A later revision moved the Mainnet start to 7 January 2027, and its pull request states that client teams agreed to the earlier start. Consensus-specs v1.7.2 was released before that revision and still starts the pause at Gloas. An open consensus-specs edit (pull request 6072) would make the start epoch a setting."
   },
   {
     "id": "eip8561",
@@ -1503,7 +1503,7 @@
     "url": "https://forkcast.org/calls/pqcl/011/",
     "discussion": "https://github.com/ethereum/pm/issues/2351",
     "evidence": "https://github.com/ethereum/pm/blob/1fd31f2fa58fb26a55313b6d9898229dbe8da03c/.github/ACDbot/artifacts/pqcl/2026-12-18_011/transcript_corrected.vtt",
-    "next": "On 22 December, All Core Devs Consensus #194 confirmed the pause for Glamsterdam and decided to remove the registration fee. A 23 December revision of EIP-8560 lists an earlier Mainnet start, on 7 January 2027.",
+    "next": "On 22 December, All Core Devs Consensus #194 confirmed the pause for Glamsterdam and decided to remove the registration fee. A 23 December revision of Ethereum Improvement Proposal (EIP) 8560 lists an earlier Mainnet start, on 7 January 2027.",
     "caveat": "The breakout made no decision on the deposit contract or consolidation order.",
     "claim": "session",
     "short": "PQ-CL #11"
@@ -1561,7 +1561,7 @@
     "discussion": "https://github.com/ethereum/pm/issues/2348",
     "evidence": "https://github.com/ethereum/pm/blob/2104cca5f8c40e71cb617826a3d0e9bfcad4fdc1/.github/ACDbot/artifacts/acdt/2026-12-21_108/transcript_corrected.vtt",
     "next": "On 22 December, All Core Devs Consensus (ACDC) #194 scheduled EIP-4758 for Hegotá and EIP-8560 for Glamsterdam. Teams are reviewing a reservoir gas proposal for a later devnet. The 29 December execution call targets a decision on Frame hashing.",
-    "caveat": "The 21 December decisions applied to testing. The execution fixtures shipped on 22 December. The devnet launch remains unconfirmed. A later EIP-8560 revision lists 7 January 2027 for activation on Mainnet, Sepolia and Hoodi.",
+    "caveat": "The 21 December decisions applied to testing. The execution fixtures shipped on 22 December. The devnet launch remains unconfirmed. A later EIP-8560 revision lists 7 January 2027 for the start of the attester slashing pause on Mainnet, Hoodi and Sepolia.",
     "claim": "session",
     "short": "ACDT #108",
     "document": ""
@@ -1580,7 +1580,7 @@
     "url": "https://forkcast.org/calls/acdc/194/",
     "discussion": "https://github.com/ethereum/pm/issues/2346",
     "evidence": "https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt",
-    "next": "The zero registration fee and the two-stage Izar upgrade still need specification updates. The next full consensus call is planned for 7 January 2027.",
+    "next": "The zero registration fee and the two-stage Izar upgrade still need specification updates. The next full consensus call is planned for 7 January 2027. A 23 December revision of EIP-8560 lists an earlier Mainnet start for the attester slashing pause, on 7 January 2027.",
     "caveat": "The choice of PQ Orbit establishes fork scope. Final parameters and Izar’s Mainnet activation date remain open. The call scheduled EIP-4758 for Hegotá. Compatibility and security review continues, and the call said it would reverse the decision if problems in those areas prevent shipping.",
     "claim": "decision",
     "short": "ACDC #194"
