@@ -31,8 +31,8 @@ export const LAYERS = {
   },
   consensus: {
     label: 'Consensus Layer',
-    description: 'The plan replaces today’s validator signatures with post-quantum signatures. These larger signatures need new ways to keep the network efficient.\n\nleanVM would combine many signatures into one proof. Another proposal explores launching without it. Stateful validator keys also need safeguards against reusing one-time signatures.',
-    status: 'The consensus design is still under discussion.',
+    description: 'The plan replaces today’s validator signatures with post-quantum signatures. These larger signatures need new ways to keep the network efficient.\n\nleanVM would combine many signatures into one proof. PQ Orbit uses individual post-quantum signatures for the Izar upgrade. Stateful validator keys also need safeguards against reusing one-time signatures.',
+    status: "PQ Orbit is scheduled for Izar. PQ Orbit's final parameters and the Izar activation date are still open.",
     links: [
       { id: 'eip8483', label: 'Registering validator keys (EIP-8483)' },
       { id: 'eip8530', label: 'PQ Gasper, with leanVM (EIP-8530)' },

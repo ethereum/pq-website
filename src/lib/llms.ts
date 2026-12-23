@@ -112,7 +112,7 @@ ${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).jo
 Frame transactions (EIP-8141, scheduled for Hegotá) let accounts set their own validation rules and leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: stateless, hash-based over Keccak-256, carried in proof frames so they can later be aggregated (EIP-8288). The published leanSPHINCS parameters (github.com/ethereum/lean-sphincs) give a 36-byte public key and a 5,646-byte signature; the scheme is under audit. The route for retiring existing ECDSA keys is still open.
 
 ### Consensus Layer
-Replacing BLS with hash-based signatures (leanXMSS). SNARK-based aggregation via leanVM to restore scalability lost without BLS native aggregation.
+Izar is scheduled to replace BLS signatures with individual post-quantum signatures (leanXMSS) under PQ Orbit. Work on aggregation with leanVM continues.
 
 ### Data Layer
 Post-quantum cryptography for blob handling. The role of aggregation at the data layer is still being explored.

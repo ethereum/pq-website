@@ -5,7 +5,7 @@
 // src/pages/index.astro are repeated below and must move with it. llms-full.txt is these pages joined.
 import { GROUPS, URGENCY } from './reader-groups';
 import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, PLANNING, STATUS_CHECKED } from '../data/transition';
-import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_SCENARIOS, PATH_SCENARIO_INTRO, PATH_SCENARIO_STATUS, PATH_READY, PATH_MARKER, PATH_MARKER_AFTER, PATH_NOTE, DEVNETS_SHOWN } from '../data/pq-path';
+import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_STATUS, PATH_READY, PATH_MARKER, PATH_MARKER_AFTER, PATH_NOTE, DEVNETS_SHOWN } from '../data/pq-path';
 import { resourceCards, playlistCards, videoCards } from '../data/resources';
 import { UPDATE_SOURCES } from '../data/update-sources';
 import { days, event as workshop } from '../data/cambridge-agenda';
@@ -173,16 +173,12 @@ async function roadmap() {
   const forks = await ordered('forks');
   const out = [await head('roadmap', 'The plan'), '', '## The target', '', link('roadmap', 'main-content'), '', await targetLines()];
   out.push('', '## Fork sequence', '', link('roadmap', 'main-content'), '', 'Post-quantum milestones and timing estimates from the 14 December 2026 draft Strawmap (https://strawmap.org). In PQAI #2, the Ethereum Foundation favors releasing Hegotá on Mainnet in Q1 2027. Ethlabs targets H1 2027 for PQAI.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
-  out.push('', '## The path to a post-quantum L1', '', link('roadmap', 'h-path'), '', 'The EF Protocol draft roadmap traces post-quantum work layer by layer, from today\'s devnets to an Ethereum secured by hash-based cryptography.');
-  out.push('', `${PATH_SCENARIO_INTRO}: ${PATH_SCENARIOS.map((sc) => `**${sc.label}** (${sc.note.charAt(0).toLowerCase()}${sc.note.slice(1, -1)})`).join(' or ')}. ${PATH_SCENARIO_STATUS} Steps on one path only are marked "If PQ Gasper" or "If PQ Orbit".`);
-  const scenario = (id?: string) => PATH_SCENARIOS.find((sc) => sc.id === id)?.label;
+  out.push('', '## The path to post-quantum consensus', '', link('roadmap', 'h-path'), '', PATH_STATUS, '', 'The EF Protocol draft roadmap traces post-quantum work layer by layer, from today\'s devnets to an Ethereum secured by hash-based cryptography.');
   const title = (id: string) => PATH_NODES.find((n) => n.id === id)!.title;
   for (const c of PATH_COLUMNS) {
-    const when = c.when ?? (c.whenBy && PATH_SCENARIOS.map((sc) => `${c.whenBy![sc.id]} (${sc.label})`).join(' or '));
-    const tag = c.tag ?? (c.tagBy && PATH_SCENARIOS.map((sc) => `${c.tagBy![sc.id]} (${sc.label})`).join(' or '));
     const nodes = PATH_NODES.filter((x) => x.col === c.id);
-    // #path-<id> selects that box on load, switching scenario if it is on one path only.
-    out.push('', `### ${[c.fork, when, tag].filter(Boolean).join(' · ')}${c.only ? ` (${scenario(c.only)} only)` : ''}`, '', link('roadmap', nodes[0] ? `path-${nodes[0].id}` : 'h-path'), '');
+    // #path-<id> selects that box on load.
+    out.push('', `### ${[c.fork, c.when, c.tag].join(' · ')}`, '', link('roadmap', nodes[0] ? `path-${nodes[0].id}` : 'h-path'), '');
     for (const n of nodes) {
       const until = n.when ? `, ${n.when}` : n.until ? `, to ${PATH_COLUMNS.find((x) => x.id === n.until)!.fork}` : '';
       const marks = [PATH_ROWS.find((r) => r.id === n.row)!.label + until, ...[n.badge ?? PATH_KINDS[n.kind].label].filter((l) => l !== n.when), ...(n.marks ?? []), ...(n.ready ? [`${PATH_READY} ${n.ready}`] : [])].join(', ');
@@ -190,11 +186,10 @@ async function roadmap() {
       const holds = n.holds ? ` Holds: ${n.holds.map(title).join(', ')}.` : '';
       const feeds = [...n.from, ...(n.after ?? [])].filter((f) => !n.holds?.includes(f));
       const fed = feeds.length ? ` Fed by: ${feeds.map(title).join(', ')}.` : '';
-      const only = n.only ? `If ${scenario(n.only)}: ` : '';
-      out.push(`- ${only}**${n.long ?? n.title}** (${marks}): ${n.text}${steps}${holds}${fed}`);
+      out.push(`- **${n.long ?? n.title}** (${marks}): ${n.text}${steps}${holds}${fed}`);
     }
   }
-  out.push('', `**${PATH_MARKER.label}.** ${PATH_MARKER_AFTER}: ${PATH_SCENARIOS.map((sc) => `${sc.label}: ${PATH_MARKER.after[sc.id]}`).join(' ')}`);
+  out.push('', `**${PATH_MARKER.label}.** ${PATH_MARKER_AFTER}: ${PATH_MARKER.after}`);
   out.push('', PATH_NOTE);
   out.push('', '## Proposals', '', link('roadmap', 'h-debate'), '', 'Everyone agrees on the goal. The discussion is about order and risk.', '');
   for (const p of positions) out.push(`- **${p.data.head}** (${p.data.who}, ${fmtDate(positionDate(p.data.when))}): ${p.data.text} Source: ${await briefLinks([p.data.ref])}`);
