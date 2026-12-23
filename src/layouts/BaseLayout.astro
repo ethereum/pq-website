@@ -19,6 +19,8 @@ interface Props {
   /** For pages outside src/lib/seo.ts (the brief pages): the image's alt text and the Markdown twin. */
   imageAlt?: string;
   markdown?: string;
+  /** For a page outside src/lib/seo.ts with a card of its own (the arcade): its words, for the translated cards. */
+  card?: { title: string; line: string };
 }
 
 const {
@@ -32,6 +34,7 @@ const {
   webPage,
   imageAlt,
   markdown,
+  card,
 } = Astro.props;
 
 // Indexable pages (src/lib/seo.ts) get their OG image, its alt text, their Markdown twin, a WebPage
@@ -56,7 +59,7 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <BaseHead title={title} description={description} image={ogImg} imageAlt={ogImgAlt} card={page && !image ? PAGES[page].card : undefined} markdown={markdown ?? (page ? markdownPath(page) : undefined)} type={type} publishedDate={publishedDate} noindex={noindex} />
+    <BaseHead title={title} description={description} image={ogImg} imageAlt={ogImgAlt} card={card ?? (page && !image ? PAGES[page].card : undefined)} markdown={markdown ?? (page ? markdownPath(page) : undefined)} type={type} publishedDate={publishedDate} noindex={noindex} />
     {graphSchema && <script type="application/ld+json" set:html={graphSchema} />}
     <script is:inline>
       (function() {
