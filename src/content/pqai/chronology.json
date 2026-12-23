@@ -1059,7 +1059,7 @@
     "label": "21 Dec 2026",
     "claim": "prototype",
     "title": "Testing call reports a disk issue on the first PQ Orbit devnet",
-    "text": "ethPandaOps reported that some orb-devnet-0 nodes ran out of disk space because blob expiry was not set. The next PQ Orbit devnet has no launch date and awaits a decision on which fork will activate PQ Orbit.",
+    "text": "ethPandaOps reported that some orb-devnet-0 nodes ran out of disk space because blob expiry was not set. At the time of the report, the next PQ Orbit devnet had no launch date and still depended on which fork would activate PQ Orbit.",
     "refs": [
       "acdt108",
       "pq-orbit"
@@ -1102,6 +1102,48 @@
         "forkcast": "https://forkcast.org/calls/acdc/194/",
         "agenda": "https://github.com/ethereum/pm/issues/2346"
       }
+    ]
+  },
+  {
+    "id": "rec-75",
+    "category": "research",
+    "order": 72,
+    "date": "2026-12-23",
+    "label": "23 Dec 2026",
+    "claim": "prototype",
+    "title": "Consensus-specs v1.7.2 adds PQ Orbit to Izar",
+    "text": "The development release adds PQ Orbit to Izar, revises the fork transition and adds Izar tests. The orb-devnet-1 draft now targets v1.7.2. The devnet launch and Izar’s Mainnet activation date remain open.",
+    "refs": [
+      "izar-spec",
+      "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-76",
+    "category": "research",
+    "order": 73,
+    "date": "2026-12-23",
+    "label": "23 Dec 2026",
+    "claim": "proposal",
+    "title": "The Minimal Ethereum Keystore draft is published",
+    "text": "Ethereum Improvement Proposal (EIP) 8571 describes a shared contract for account key records. A separate open edit to EIP-8141 would use a shared Keystore contract for the default Frame account code. The new draft has no fork assignment.",
+    "refs": [
+      "eip8571",
+      "eip8141"
+    ]
+  },
+  {
+    "id": "rec-77",
+    "category": "announcements",
+    "order": 74,
+    "date": "2026-12-23",
+    "label": "23 Dec 2026",
+    "claim": "proposal",
+    "title": "The attester slashing pause moves to Last Call",
+    "text": "Ethereum Improvement Proposal (EIP) 8560 entered Last Call with a 6 January 2027 deadline. A later revision recorded client teams’ agreement to start the pause on Mainnet ahead of Glamsterdam and listed 7 January 2027 for Mainnet, Hoodi and Sepolia. The proposal ends the pause at Izar.",
+    "refs": [
+      "eip8560",
+      "acdc194"
     ]
   }
 ]
