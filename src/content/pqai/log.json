@@ -1951,7 +1951,7 @@
   {
     "id": "log-196",
     "order": 196,
-    "what": "An open edit to EIP-8141 (PR #13003) revisits the default account",
+    "what": "An open edit to EIP-8141 (pull request 13003) revisits the default account",
     "source": "ethereum/EIPs pull request 13003 at d85abe2d (21 Dec)",
     "checked": "2026-12-23",
     "state": "new",
@@ -2045,7 +2045,7 @@
     "source": "ethereum/EIPs #13022 at ac34b0a5 (23 Dec, 20:43 UTC)",
     "checked": "2026-12-23",
     "state": "new",
-    "note": "The merged Last Call specification records agreement to start the pause on Mainnet at epoch 501,248 on 7 January 2027 at 06:27:35 UTC, ahead of Gloas. It lists Hoodi and Sepolia for 7 January as well. The pause still ends at Izar.",
+    "note": "The merged revision makes the start of the pause a setting for each network. It lists epoch 501,248 on Mainnet, which begins on 7 January 2027 at 06:27:35 UTC, ahead of Gloas. It lists Hoodi and Sepolia for 7 January 2027 as well. The author's pull request states that client teams agreed to the earlier Mainnet start. The pause still ends at Izar.",
     "url": "https://github.com/ethereum/EIPs/commit/ac34b0a5761332f33805f910d6aab52ccc495954"
   },
   {
