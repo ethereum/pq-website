@@ -237,7 +237,7 @@
     "url": "https://eips.ethereum.org/EIPS/eip-7851",
     "discussion": "https://forkcast.org/calls/pqel/001/",
     "evidence": "https://github.com/ethereum/pm/blob/b00119d7cbd3e42cac19e80454572b7cd60456bb/.github/ACDbot/artifacts/acde/2026-12-17_251/transcript_corrected.vtt",
-    "next": "Execution-specs includes tests for SETSELFDELEGATE. The separate EIP test-vector pull request closed without merging. The 22 December execution fixture release includes tests for keyed accounts and SETSELFDELEGATE.",
+    "next": "Execution-specs includes tests for SETSELFDELEGATE. The separate EIP test-vector pull request closed without merging. The 22 December execution fixture release includes tests for keyed accounts and for SETSELFDELEGATE in initialization code.",
     "caveat": "The proposal remains a draft. Hegotá has no Mainnet activation date.",
     "claim": "decision",
     "short": "7851 SETSELFDELEGATE",
@@ -1180,7 +1180,7 @@
       "label": "First presented as FastPath at PQ-CL #8",
       "href": "/briefs/pqcl8/"
     },
-    "update": "Ethereum Improvement Proposal (EIP) 8558 was published as a draft on 15 December. On 22 December, All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit as the lead change for Izar, with the existing peer-to-peer stack as the baseline. Consensus-specs v1.7.2 added PQ Orbit to the Izar specification on 23 December. The release uses 7,168 core seats and 1,024 sampled seats. The published EIP still lists up to 6,144 core seats and 2,048 sampled seats. An open edit to EIP-8558 proposes changing the counts."
+    "update": "Ethereum Improvement Proposal (EIP) 8558 was published as a draft on 15 December. On 22 December, All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit as the lead change for Izar, with the existing peer-to-peer stack as the baseline. Consensus-specs v1.7.2 added PQ Orbit to the Izar specification on 23 December. The release uses 7,168 core seats and 1,024 sampled seats. The published EIP still lists up to 6,144 core seats and 2,048 sampled seats. An open edit to EIP-8558 proposes the same counts as the release."
   },
   {
     "id": "acdc193",
@@ -1196,7 +1196,7 @@
     "discussion": "https://github.com/ethereum/pm/issues/2322",
     "document": "",
     "evidence": "https://forkcast.org/artifacts/acdc/2026-12-10_193/key_decisions.json",
-    "next": "On 22 December, ACDC #194 confirmed the attester slashing pause (EIP-8560) for Glamsterdam and scheduled PQ Orbit for Izar.",
+    "next": "On 22 December, ACDC #194 confirmed the attester slashing pause (EIP-8560) for Glamsterdam and scheduled PQ Orbit for Izar. A 23 December revision of EIP-8560 lists an earlier Mainnet start, on 7 January 2027.",
     "caveat": "All Core Devs Consensus (ACDC) #193 agreed in principle to limit attester slashings on 10 December and left the cap design open. ACDC #194 confirmed the temporary pause for Glamsterdam on 22 December.",
     "claim": "decision",
     "short": "ACDC #193",
@@ -1340,9 +1340,9 @@
     "kind": "Proposals",
     "layer": "consensus",
     "title": "EIP-8560 / Temporarily disable attester slashings",
-    "summary": "The proposal pauses penalties for conflicting validator votes until Izar. Penalties for conflicting block proposals continue. Client teams agreed to start the pause on 7 January 2027, ahead of Glamsterdam on Mainnet.",
+    "summary": "The proposal pauses penalties for conflicting validator votes until Izar. Penalties for conflicting block proposals continue. The latest revision starts the pause on Mainnet on 7 January 2027, ahead of Glamsterdam.",
     "detail": "Nodes would reject blocks that contain attester slashings and ignore attester slashings received outside blocks. Each network sets its own activation epoch. Izar would restore attester slashings when validators move to post-quantum signatures.",
-    "status": "Activation planned for 7 January 2027",
+    "status": "Last Call, start listed for 7 January 2027",
     "document": "Last Call",
     "date": "2026-12-18",
     "author": "EIP authors",
@@ -1353,7 +1353,7 @@
     "caveat": "Glamsterdam remains scheduled for Mainnet on 26 January 2027. Izar has no activation date.",
     "claim": "proposal",
     "short": "8560 Attester slashing pause",
-    "update": "All Core Devs Consensus (ACDC) #194 scheduled the pause for Glamsterdam on 22 December. Consensus-specs v1.7.2 contains the rule that starts at Gloas, the consensus-layer part of Glamsterdam. On 23 December, Ethereum Improvement Proposal (EIP) 8560 moved to Last Call and a later revision recorded the client teams’ agreement to activate the pause earlier on Mainnet. The release predates this timing change."
+    "update": "All Core Devs Consensus (ACDC) #194 scheduled the pause for Glamsterdam on 22 December. Consensus-specs v1.7.2 contains the rule that starts at Gloas, the consensus-layer part of Glamsterdam. On 23 December, Ethereum Improvement Proposal (EIP) 8560 moved to Last Call. A later revision moved the Mainnet start to 7 January 2027, and its pull request states that client teams agreed to the earlier start. v1.7.2 predates the earlier start. An open consensus-specs edit (pull request 6072) would make the start epoch a setting."
   },
   {
     "id": "eip8561",
@@ -1483,7 +1483,7 @@
     "date": "2026-12-16",
     "author": "Consensus-specs contributors",
     "url": "https://github.com/ethereum/consensus-specs/commit/16d41698f890079bacc7e7f8e3b37661b4c55e67",
-    "next": "The preparatory fork specification is still open. On 21 December, the consensus breakout tentatively agreed to cancel Izar automatically if the registration cutoff checkpoint fails to finalize. A separate proposal on how to process chains of pending validator consolidations remains open.",
+    "next": "The preparatory fork has no specification yet. On 21 December, the consensus breakout tentatively agreed to cancel Izar automatically if the registration cutoff checkpoint fails to finalize. A separate proposal on how to process chains of pending validator consolidations remains open.",
     "caveat": "Izar has no Mainnet activation date.",
     "claim": "prototype",
     "short": "Izar development spec",
@@ -1503,7 +1503,7 @@
     "url": "https://forkcast.org/calls/pqcl/011/",
     "discussion": "https://github.com/ethereum/pm/issues/2351",
     "evidence": "https://github.com/ethereum/pm/blob/1fd31f2fa58fb26a55313b6d9898229dbe8da03c/.github/ACDbot/artifacts/pqcl/2026-12-18_011/transcript_corrected.vtt",
-    "next": "On 22 December, All Core Devs Consensus #194 confirmed the pause for Glamsterdam and decided to remove the registration fee.",
+    "next": "On 22 December, All Core Devs Consensus #194 confirmed the pause for Glamsterdam and decided to remove the registration fee. A 23 December revision of EIP-8560 lists an earlier Mainnet start, on 7 January 2027.",
     "caveat": "The breakout made no decision on the deposit contract or consolidation order.",
     "claim": "session",
     "short": "PQ-CL #11"
@@ -1581,7 +1581,7 @@
     "discussion": "https://github.com/ethereum/pm/issues/2346",
     "evidence": "https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt",
     "next": "The zero registration fee and the two-stage Izar upgrade still need specification updates. The next full consensus call is planned for 7 January 2027.",
-    "caveat": "The choice of PQ Orbit establishes fork scope. Final parameters and Izar’s Mainnet activation date remain open. The call scheduled EIP-4758 for Hegotá and agreed to reverse that decision if security or backward-compatibility problems prevent it from shipping.",
+    "caveat": "The choice of PQ Orbit establishes fork scope. Final parameters and Izar’s Mainnet activation date remain open. The call scheduled EIP-4758 for Hegotá. Compatibility and security review continues, and the call said it would reverse the decision if problems in those areas prevent shipping.",
     "claim": "decision",
     "short": "ACDC #194"
   },
@@ -1591,7 +1591,7 @@
     "layer": "accounts",
     "title": "EIP-8571 / Minimal Ethereum Keystore",
     "summary": "The draft proposes a shared contract that holds account key records. A wallet and the default Frame account code could read the same records.",
-    "detail": "Ethereum Improvement Proposal (EIP) 8571 defines a common format for recording account keys. If a wallet adopts the Keystore, the account could change its wallet code while keeping its address and key records.",
+    "detail": "Ethereum Improvement Proposal (EIP) 8571 defines a common format for recording account keys. An account whose wallet uses the Keystore could change its wallet code while keeping its address and key records.",
     "status": "Draft, no fork assigned",
     "document": "Draft",
     "date": "2026-12-23",
@@ -1600,7 +1600,7 @@
     "discussion": "https://ethereum-magicians.org/t/eip-8571-minimal-ethereum-keystore/30902",
     "evidence": "https://github.com/ethereum/EIPs/commit/4289f36de37548c346516783c44091441c18c423",
     "next": "An open edit to EIP-8141 would use a shared Keystore contract for its default account code and let the code answer some calls.",
-    "caveat": "The published Frame transaction draft still stores the key in the account. The Keystore interface is still under development.",
+    "caveat": "The published Frame transaction draft still stores the key in the account. The Keystore interface is still under development. It is unrelated to the key file format for stateful signing keys in EIP-8310.",
     "claim": "proposal",
     "short": "8571 Minimal Ethereum Keystore"
   }
