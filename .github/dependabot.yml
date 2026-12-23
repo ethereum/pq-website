@@ -8,6 +8,13 @@ updates:
     # Zero means "no version-update PRs". Security PRs are exempt from this
     # limit, so advisories still open PRs while minor and patch churn does not.
     open-pull-requests-limit: 0
+    # Astro majors are a manual migration (Astro 7 + Tailwind 4); remove once done.
+    # Security updates only honour `versions`, not `update-types`.
+    ignore:
+      - dependency-name: "astro"
+        versions: [">=6.0.0"]
+      - dependency-name: "@astrojs/mdx"
+        versions: [">=5.0.0"]
     groups:
       security-production:
         applies-to: security-updates

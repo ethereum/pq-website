@@ -4,6 +4,7 @@ import PageHeader from '../components/pqai/PageHeader.astro';
 import SectionBar from '../components/SectionBar.astro';
 import HomeProgress from '../components/pqai/HomeProgress.astro';
 import PqPath from '../components/pqai/PqPath.astro';
+import { PATH_STATUS } from '../data/pq-path';
 import Positions from '../components/pqai/Positions.astro';
 import DevnetTable from '../components/pqai/DevnetTable.astro';
 import SubscribeEnd from '../components/pqai/SubscribeEnd.astro';
@@ -12,7 +13,7 @@ import SubscribeEnd from '../components/pqai/SubscribeEnd.astro';
 // The page follows the homepage, as /transition/ and /for-you/ do: a serif heading opens each
 // section with no label above it, space alone separates the sections (no rules, no band), the
 // sections are in the section bar at every width (no side rail), and the page closes on its next steps.
-// "The path to a post-quantum L1" (the Strawmap's post-quantum line) takes the place the gate graph had.
+// "The path to post-quantum consensus" (the Strawmap's post-quantum line) takes the place the gate graph had.
 const sections = [
   { id: 'path', label: 'The path' },
   { id: 'debate', label: 'Proposals' },
@@ -37,7 +38,8 @@ const sections = [
   <section class="sec" id="path" aria-labelledby="h-path">
     <div class="wrap">
       <div class="sp-head fade-in">
-        <h2 id="h-path" class="font-serif text-h2 text-balance mb-6">The path to a post-quantum L1</h2>
+        <h2 id="h-path" class="font-serif text-h2 text-balance mb-6">The path to post-quantum consensus</h2>
+        <p class="font-body text-body measure mb-4">{PATH_STATUS}</p>
         <p class="font-body text-body measure">The EF Protocol draft roadmap traces post-quantum work layer by layer, from today's devnets to an Ethereum secured by hash-based cryptography. Select a box to see what feeds it and what it leads to.</p>
       </div>
       <div data-lit><PqPath /></div>

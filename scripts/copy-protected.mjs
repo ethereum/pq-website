@@ -40,8 +40,8 @@ const ORIGINAL = [
   'Wallets need to retire old keys safely. Apps must also address places where those old signatures would still be accepted.',
   'Frames is scheduled for Hegotá. The migration proposals are still being tested.',
   'The plan replaces today’s validator signatures with post-quantum signatures. These larger signatures need new ways to keep the network efficient.',
-  'leanVM would combine many signatures into one proof. Another proposal explores launching without it. Stateful validator keys also need safeguards against reusing one-time signatures.',
-  'The consensus design is still under discussion.',
+  'leanVM would combine many signatures into one proof. PQ Orbit uses individual post-quantum signatures for the Izar upgrade. Stateful validator keys also need safeguards against reusing one-time signatures.',
+  "PQ Orbit is scheduled for Izar. PQ Orbit's final parameters and the Izar activation date are still open.",
   'Ethereum plans to replace today’s blob commitments with post-quantum alternatives. This would protect how the network checks that blob data is available.',
   'The design and rollout are still being developed.',
   // The three roadmap notes: fork letters and milestones updated from strawmap.org (27 Nov 2026) at the

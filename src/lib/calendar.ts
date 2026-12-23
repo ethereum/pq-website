@@ -7,13 +7,13 @@
 // - Milestones: the dated entries of src/content/pqai/dates.json on a day with no call or event. A
 //   day that has its call already says what happened there.
 // - Goals: the forks' target periods, read from the plan's diagram (PATH_COLUMNS in
-//   src/data/pq-path.ts), each on the last weekday of its period ("Q1 2027" is on 31 March). Izar has
-//   one for each consensus path, and says which.
+//   src/data/pq-path.ts), each on the last weekday of its period ("Q1 2027" is on 31 March). A fork
+//   with a range of periods, its date open (Izar, "Q1/Q2 2027"), has none.
 // - Holidays: the few days marked the world over (HOLIDAYS). They belong to the day, not to its
 //   items: a day's count, and the next event, leave them out.
 // Any other item with no day ("Weekly", "H1 2027") is left out: a calendar has nowhere to put it.
 import { ordered, BUILD_NOW, isoFromWhen } from './pqai';
-import { PATH_COLUMNS, PATH_SCENARIOS } from '../data/pq-path';
+import { PATH_COLUMNS } from '../data/pq-path';
 import { upcomingCallRows, heldCallRows } from './call-rows';
 
 export type CalKind = 'consensus' | 'execution' | 'testing' | 'signatures' | 'interop' | 'community' | 'milestone' | 'goal';
@@ -97,17 +97,13 @@ function periodEnd(when: string): string | null {
   while ([0, 6].includes(new Date(t).getUTCDay())) t -= DAY;
   return ymd(t);
 }
-/** The forks' targets: Hegotá and Izar, the two the plan dates. */
+/** The forks' targets: the forks the plan gives a period. One with a range of periods is left out. */
 function goals(): CalItem[] {
   const out: CalItem[] = [];
   for (const c of PATH_COLUMNS) {
     if (c.id !== 'h' && c.id !== 'i') continue;
-    const each: { when: string; path?: string }[] = c.whenBy ? PATH_SCENARIOS.map((sc) => ({ when: c.whenBy![sc.id], path: sc.label })) : c.when ? [{ when: c.when }] : [];
-    for (const g of each) {
-      const date = periodEnd(g.when);
-      if (!date) continue;
-      out.push({ id: `goal-${c.id}-${date}`, date, start: date, title: c.fork, text: g.path ? `If ${g.path} is chosen.` : '', href: '/plan/', kind: 'goal', when: g.when });
-    }
+    const date = periodEnd(c.when);
+    if (date) out.push({ id: `goal-${c.id}-${date}`, date, start: date, title: c.fork, text: '', href: '/plan/', kind: 'goal', when: c.when });
   }
   return out;
 }

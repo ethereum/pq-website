@@ -14,6 +14,7 @@
     "test:llms": "node scripts/check-llms.mjs",
     "check:dates": "node scripts/check-dates.mjs",
     "test:dates": "node --test scripts/check-dates.test.mjs",
+    "test:game": "node --test src/lib/relock/sim.test.ts src/lib/towers/sim.test.ts",
     "test:edge": "node --test netlify/lib/negotiate.test.ts netlify/lib/matomo-ai.test.ts netlify/lib/matomo-email.test.ts netlify/lib/subscribe.test.ts",
     "test:newsletter": "node --test scripts/newsletter/plain.test.ts scripts/newsletter/draft.test.ts scripts/newsletter/clicks.test.ts",
     "i18n": "node scripts/i18n/cli.mjs",
@@ -29,7 +30,7 @@
     "katex": "^0.16.47",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^3.4.19"
   },
   "devDependencies": {
@@ -38,5 +39,8 @@
     "smol-toml": "^1.9.1",
     "subset-font": "^2.10.0",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "sharp": "$sharp"
   }
 }

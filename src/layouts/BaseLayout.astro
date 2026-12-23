@@ -120,6 +120,10 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
       import '../lib/war';
     </script>
     <script>
+      // The arcade, the other Easter egg: typing G twice, or three taps on the homepage's timeline on a touch screen, goes to /arcade/, where the games are.
+      import '../lib/arcade';
+    </script>
+    <script>
       // Register the service worker site-wide so a visit to any page makes /cambridge/ available offline.
       if (import.meta.env.PROD && 'serviceWorker' in navigator) {
         window.addEventListener('load', () => {

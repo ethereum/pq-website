@@ -1,0 +1,368 @@
+---
+// The arcade: the site's games on one cabinet, drawn the way the site's figures are (ink outlines,
+// a vertical hatch on faces in shade, a dot grid on faces to the right). The marquee is the sign,
+// the rack under it has a card for each game, the screen plays a recording of the one picked (which is what says what the game is), and the deck has a stick, a coin slot and buttons. Left and right (the keys, the arrows
+// beside the screen, a swipe or the stick) change the game. Play drops a coin in the slot, the picture closes in on the screen and goes dark, and the game
+// opens in its dialog over the page, fetched then.
+// Typing G twice anywhere on the site comes here, or three taps on the homepage's timeline on a touch screen (src/lib/arcade.ts). Not linked from the nav or the
+// footer, noindex, and left out of the sitemap (astro.config.mjs).
+import MissionLayout from '../layouts/MissionLayout.astro';
+import TowersGame from '../components/arcade/TowersGame.astro';
+import { icon } from '../lib/icons';
+import PqaiLogo from '../assets/svg/PqaiLogo.astro';
+import { ARCADE, cardAlt } from '../lib/seo';
+
+const GAMES = [
+  {
+    id: 'towers', title: 'Q-Day',
+    alt: 'Q-Day: three isometric layers ringed by two lanes, with purple new locks on them, qubits and agents on the lanes, and a quantum computer hanging above.',
+  },
+  {
+    id: 'relock', title: 'Relock',
+    alt: 'Relock: isometric layers tiled with locks, a purple line drawn through a row of old ones, and a quantum computer hanging above.',
+  },
+  {
+    id: 'defender', title: 'Quantum Defender',
+    alt: 'Quantum Defender: a half-round floor running back to a quantum computer, four locks on its rim, and the Ethereum mark firing up a lane at qubits and agents.',
+  },
+];
+// The deck's buttons, as a player's right hand finds them: three in an arc and one under the first.
+const BUTTONS = [[0.75, 0.42], [1.8, 0.1], [2.85, 0], [0.2, 1.62]];
+---
+<MissionLayout title={ARCADE.title} description={ARCADE.description} image={ARCADE.image} imageAlt={cardAlt(ARCADE.card, ARCADE.path)} activeNav="" rail={false} prompt={false} noindex>
+  <div class="arc" data-arcade data-game={GAMES[0].id}>
+    <div class="arc-cab">
+      <span class="arc-side l" aria-hidden="true"></span><span class="arc-side r" aria-hidden="true"></span>
+      <!-- The marquee: the lit sign over the screen, a speaker on each side of it. -->
+      <header class="arc-hood">
+        <svg class="arc-hood-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="h-box" d="M1.6 0H98.4L100 100H0Z" /></svg>
+        <span class="arc-speaker" aria-hidden="true"></span>
+        <h1 class="arc-sign font-serif"><span class="arc-logo" role="img" aria-label="PQAI27"><PqaiLogo /></span><span>Arcade</span></h1>
+        <span class="arc-speaker" aria-hidden="true"></span>
+      </header>
+      <!-- The rack: a card for each game in the cabinet. The one on the screen is lit. -->
+      <div class="arc-rack" role="group" aria-label="Games">
+        {GAMES.map((g, i) => <button type="button" class="arc-slip font-body" data-pick={g.id} aria-pressed={i === 0 ? 'true' : 'false'}><span>{g.title}</span></button>)}
+      </div>
+
+      <!-- The screen, set back in its bezel, with the way to the next game on each side. -->
+      <div class="arc-face">
+        <span class="arc-bz t" aria-hidden="true"></span><span class="arc-bz l" aria-hidden="true"></span><span class="arc-bz r" aria-hidden="true"></span>
+        <button type="button" class="arc-arrow prev" data-step="-1" aria-label="Previous game" set:html={icon('arrow-right')} />
+        <div class="arc-screen">
+          {GAMES.map((g, i) => (
+            <div class="arc-pane" data-for={g.id} hidden={i > 0}>
+              <img class="arc-shot light" src={`/arcade/${g.id}-light.webp`} alt={g.alt} width="1600" height="1000" loading="lazy" decoding="async" />
+              <img class="arc-shot dark" src={`/arcade/${g.id}-dark.webp`} alt={g.alt} width="1600" height="1000" loading="lazy" decoding="async" />
+              <video class="arc-video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+            </div>
+          ))}
+          <span class="arc-glass" aria-hidden="true"></span>
+          <span class="arc-coin-line font-mono text-mono-label" aria-hidden="true">Insert coin</span>
+          <svg class="arc-glare" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2.5 17L9 4M2.5 27L14 4" /></svg>
+        </div>
+        <button type="button" class="arc-arrow next" data-step="1" aria-label="Next game" set:html={icon('arrow-right')} />
+      </div>
+
+      <!-- The deck: the stick, the coin slot and Start, and the buttons. -->
+      <div class="arc-deck">
+        <svg class="arc-deck-top" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="d-tray" d="M3.5 0H96.5L100 100H0Z" />
+        </svg>
+        <div class="arc-stick" aria-hidden="true">
+          <svg viewBox="0 0 120 132">
+            <path class="s-plate" d="M22 92h76l14 30H8z" />
+            <circle class="s-screw" cx="27" cy="97" r="1.6" /><circle class="s-screw" cx="93" cy="97" r="1.6" /><circle class="s-screw" cx="18" cy="116" r="1.6" /><circle class="s-screw" cx="102" cy="116" r="1.6" />
+            <ellipse class="s-washer" cx="60" cy="107" rx="24" ry="8.5" />
+            <ellipse class="s-hole" cx="60" cy="106" rx="8" ry="3" />
+            <g class="s-arm">
+              <path class="s-shaft" d="M57.5 106V54h5v52z" />
+              <circle class="s-ball" cx="60" cy="34" r="24" />
+              <path class="s-shade" d="M60 10a24 24 0 0 1 0 48a34 34 0 0 0 0-48z" />
+              <path class="s-glint" d="M45 27a17 17 0 0 1 10-10" />
+            </g>
+          </svg>
+        </div>
+        <div class="arc-start">
+          <div class="arc-slot" aria-hidden="true">
+            <span class="arc-coin"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" /><circle class="c-in" cx="16" cy="16" r="11" /><path class="c-mark" d="M16 6.5l5.6 9.3L16 19.1l-5.6-3.3zM16 20.6l5.6-3.3L16 25.5l-5.6-8.2z" /></svg></span>
+            <span class="arc-slot-plate"><i></i><b></b></span>
+          </div>
+          <button type="button" class="arc-btn play" data-start aria-label="Start"><span class="b-cap"></span><span class="b-name font-mono text-mono-label">Start</span></button>
+        </div>
+        <div class="arc-buttons" aria-hidden="true">
+          {BUTTONS.map(([x, y]) => <span class="arc-btn" style={`--x:${x};--y:${y}`}><span class="b-cap"></span></span>)}
+        </div>
+        <div class="arc-lip" aria-hidden="true"></div>
+      </div>
+      <div class="arc-base" aria-hidden="true"></div>
+    </div>
+    <div class="arc-dark" aria-hidden="true"></div>
+  </div>
+  <TowersGame />
+</MissionLayout>
+
+<style>
+  /* The stage: one screen tall under the header. The cabinet's top half fills it; its base runs off the
+     bottom. The cabinet is as wide as its screen needs at that height. */
+  .arc { --ink: var(--text); --dim: var(--text-secondary); --hatch: repeating-linear-gradient(90deg, var(--dim) 0 0.75px, transparent 0.75px 5px); --dots: radial-gradient(var(--dim) 0.7px, transparent 0.9px) 0 0 / 4.5px 4.5px; --lit: color-mix(in srgb, var(--accent) 16%, var(--bg));
+    --pad: 14px; --hood: 50px; --rack: 38px; --deck: clamp(118px, 16svh, 156px); --base: 12px; --bz: 20px; --lane: 64px; --side: 18px;
+    --glass: calc(100svh - var(--head-h) - var(--pad) - var(--hood) - var(--rack) - var(--deck) - var(--base) - var(--bz) * 2 - 6px);
+    position: relative; overflow: clip; display: grid; justify-items: center; height: calc(100svh - var(--head-h)); min-height: 540px; padding: var(--pad) var(--gutter) 0; }
+  .arc-cab { position: relative; display: grid; grid-template-rows: var(--hood) var(--rack) minmax(0, 1fr) var(--deck) var(--base); width: min(100%, max(640px, calc(var(--glass) * 16 / 9 + (var(--bz) + var(--lane) + var(--side)) * 2 + 60px))); height: 100%; padding: 0 30px; transform-origin: var(--ox, 50%) var(--oy, 40%); }
+  .arc-cab > * { position: relative; }
+
+  /* The side panels: their front edges, with the trim down each in the accent. */
+  .arc-cab > .arc-side { position: absolute; top: calc(var(--hood) - 1.5px); bottom: 0; width: var(--side); border: 1.5px solid var(--ink); border-bottom: 0; background: var(--bg); }
+  .arc-side.l { left: 30px; background: var(--dots), var(--bg); }
+  .arc-side.r { right: 30px; background: var(--hatch), var(--bg); }
+  .arc-side::after { content: ''; position: absolute; inset: 0 auto 0 50%; width: 2px; margin-left: -1px; background: var(--accent); }
+
+  .arc-hood { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px; margin: 0 -14px; padding: 0 34px; }
+  .arc-hood-bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .arc-hood-bg path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .h-box { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+  .arc-speaker { position: relative; z-index: 1; width: 30px; height: 30px; border: 1.5px solid var(--ink); border-radius: 50%; background: radial-gradient(var(--ink) 1px, transparent 1.3px) 50% 50% / 6px 6px, var(--bg); }
+  .arc-sign { --cap: 22px; position: relative; display: flex; align-items: center; justify-content: center; gap: 0.36em; min-width: 0; margin: 0; font-size: calc(var(--cap) * 1.37); line-height: 1; white-space: nowrap; }
+  .arc-logo { display: block; }
+  .arc-logo :global(svg) { display: block; height: var(--cap); width: auto; }
+
+  /* The rack, in the marquee's shade. */
+  .arc-rack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 var(--side); padding: 5px 8px; border: 1.5px solid var(--ink); border-top: 0; background: var(--hatch), var(--bg); }
+  .arc-slip { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 0 8px; border: 1px solid var(--ink); background: var(--bg); color: var(--text-secondary); font-size: var(--fs-small); line-height: 1.2; font-weight: 700; cursor: pointer; }
+  .arc-slip:hover, .arc-slip:focus-visible { color: var(--text); }
+  .arc-slip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .arc-slip[aria-pressed='true'] { border-color: var(--accent); background: var(--lit); color: var(--text); }
+  .arc-slip:focus-visible, .arc-arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* The bezel: faces running back to the glass. The one above is in shade, the left takes the dots. */
+  .arc-face { display: grid; grid-template-columns: var(--lane) minmax(0, 1fr) var(--lane); align-items: center; justify-items: center; min-height: 0; margin: 0 var(--side); padding: var(--bz); border: 1.5px solid var(--ink); border-top: 0; background: var(--bg); }
+  .arc-face > .arc-bz { position: absolute; inset: 0; }
+  .arc-bz.t { background: var(--hatch); clip-path: polygon(0 0, 100% 0, calc(100% - var(--bz)) var(--bz), var(--bz) var(--bz)); }
+  .arc-bz.l { background: var(--dots); clip-path: polygon(0 0, var(--bz) var(--bz), var(--bz) 100%, 0 100%); }
+  .arc-bz.r { background: var(--hatch); clip-path: polygon(100% 0, 100% 100%, calc(100% - var(--bz)) 100%, calc(100% - var(--bz)) var(--bz)); opacity: 0.6; }
+  .arc-screen { position: relative; z-index: 1; aspect-ratio: 16 / 9; width: 100%; max-height: 100%; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 16px / 18px; background: var(--bg); cursor: pointer; }
+  @supports (width: 1cqh) { .arc-face { container-type: size; } .arc-screen { width: min(100%, calc((100cqh - var(--bz) * 2) * 16 / 9)); } }
+  /* A pane for each game: its recording, which opens from the page's color, so nothing shows before it.
+     The still picture is for a reader who asked for less motion, or when the recording cannot be had. */
+  .arc-pane, .arc-shot, .arc-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .arc-pane { background: var(--bg); }
+  .arc-pane[hidden] { display: none; }
+  .arc-shot { display: none; }
+  .arc-video { opacity: 0; transition: opacity 200ms ease-out; }
+  .arc-video.on { opacity: 1; }
+  :global(:root[data-theme='light']) .arc-pane.still .arc-shot.light, :global(:root:not([data-theme='light'])) .arc-pane.still .arc-shot.dark { display: block; }
+  /* The glass: faint scan lines, and darker toward its corners. */
+  .arc-glass { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--ink) 5%, transparent) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 62%, color-mix(in srgb, var(--ink) 14%, transparent)); }
+  .arc-glare { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .arc-glare path { fill: none; stroke: var(--dim); stroke-width: 0.75; vector-effect: non-scaling-stroke; opacity: 0.7; }
+  /* The line a cabinet shows while nobody plays. */
+  .arc-coin-line { position: absolute; left: 50%; bottom: 7%; z-index: 1; transform: translateX(-50%); padding: 5px 12px; border: 1px solid var(--ink); background: var(--bg); color: var(--text); text-transform: uppercase; white-space: nowrap; animation: arc-blink 1.1s steps(1, end) infinite; }
+  @keyframes arc-blink { 0%, 59% { opacity: 1; } 60%, 100% { opacity: 0; } }
+  .arc.coin .arc-coin-line, .arc.zoom .arc-coin-line { animation: none; opacity: 0; }
+
+  .arc-arrow { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--bg); color: var(--ink); cursor: pointer; }
+  .arc-arrow :global(svg) { width: 20px; height: 20px; fill: currentColor; }
+  .arc-arrow.prev :global(svg) { transform: scaleX(-1); }
+  .arc-arrow:active { background: var(--ink); color: var(--bg); }
+
+  /* The deck: wider than the body and wider still toward the player, with a lip in shade under it. */
+  .arc-deck { --lip: 22px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0 -30px; padding: 0 7% var(--lip); }
+  .arc-deck > .arc-deck-top { position: absolute; inset: 0 0 var(--lip); width: 100%; height: calc(100% - var(--lip)); overflow: visible; }
+  .arc-deck-top path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .d-tray { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+  .arc-deck > .arc-lip { position: absolute; inset: auto 0 0; height: var(--lip); border: 1.5px solid var(--ink); border-radius: 0 0 10px 10px; background: var(--hatch), var(--bg); }
+  /* (Filled, as every part of the cabinet is: nothing behind the page's content, such as war mode's stains, shows through it.) */
+  .arc-base { margin: 0 var(--side); border: 1.5px solid color-mix(in srgb, var(--ink) 60%, var(--bg)); border-top: 0; border-bottom: 0; background: var(--bg); }
+  .arc-base::before { content: ''; position: absolute; inset: 0; background: var(--dots); opacity: 0.6; }
+
+  .arc-stick { position: relative; justify-self: start; width: min(clamp(110px, 11.5vw, 164px), calc(var(--deck) * 0.8)); margin-top: -7%; cursor: pointer; }
+  .arc-stick svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .arc-stick svg * { vector-effect: non-scaling-stroke; }
+  .s-plate { fill: var(--bg); stroke: var(--dim); stroke-width: 0.75; stroke-linejoin: round; }
+  .s-screw { fill: var(--dim); }
+  .s-washer { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+  .s-hole { fill: var(--ink); }
+  .s-arm { transform-origin: 60px 106px; transform: rotate(calc(var(--tilt, 0) * 18deg)); transition: transform 160ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .s-shaft { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+  .s-ball { fill: var(--accent); stroke: var(--ink); stroke-width: 1.5; }
+  .s-shade { fill: color-mix(in srgb, var(--ink) 22%, transparent); }
+  .s-glint { fill: none; stroke: var(--on-accent); stroke-width: 1.5; stroke-linecap: round; }
+
+  /* The start plate, in the middle of the deck: the coin slot, the coin that drops into it, and Play. */
+  .arc-start { --u: min(clamp(60px, 6vw, 84px), calc(var(--deck) * 0.44)); position: relative; display: flex; align-items: center; gap: 22px; padding: 8px 22px 26px; border: 1px solid var(--ink); border-radius: 12px; background: var(--bg); }
+  .arc-slot { position: relative; display: grid; justify-items: center; cursor: pointer; }
+  .arc-slot-plate { display: grid; justify-items: center; align-content: center; gap: 6px; width: 42px; height: 58px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--dots), var(--bg); }
+  .arc-slot-plate i { width: 7px; height: 24px; border-radius: 3.5px; background: var(--ink); box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--ink); }
+  .arc-slot-plate b { width: 12px; height: 8px; border: 1px solid var(--ink); background: var(--bg); }
+  .arc-coin { position: absolute; left: 50%; bottom: 44px; width: 34px; height: 34px; margin-left: -17px; opacity: 0; }
+  .arc-coin svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .arc-coin circle { fill: var(--accent); stroke: var(--ink); stroke-width: 1.5; }
+  .arc-coin .c-in { fill: none; stroke: var(--on-accent); stroke-width: 0.75; }
+  .arc-coin .c-mark { fill: var(--on-accent); }
+  .arc.coin .arc-coin { animation: arc-coin 620ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
+  .arc.coin .arc-slot-plate b { animation: arc-slot 620ms steps(1, end) forwards; }
+  @keyframes arc-coin { 0% { opacity: 0; transform: translateY(-70px) rotateY(0); } 15% { opacity: 1; } 70% { opacity: 1; transform: translateY(-6px) rotateY(80deg); } 100% { opacity: 0; transform: translateY(30px) rotateY(86deg) scaleY(0.4); } }
+  @keyframes arc-slot { 0%, 69% { background: var(--bg); } 70%, 100% { background: var(--accent); border-color: var(--accent); } }
+
+  /* The buttons: a cap on a ring, seen from above and in front. Pressed, the cap goes down. */
+  .arc-buttons { --u: min(clamp(52px, 5.4vw, 76px), calc(var(--deck) * 0.4)); position: relative; justify-self: end; width: calc(var(--u) * 3.9); height: calc(var(--u) * 1.6); margin-top: -4%; }
+  .arc-btn { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u) * 0.56); width: var(--u); height: calc(var(--u) * 0.62); padding: 0; border: 0; background: none; color: inherit; }
+  .arc-btn::before { content: ''; position: absolute; inset: 22% 0 0; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--bg); }
+  .b-cap { position: absolute; inset: 0 12% 30%; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--bg); box-shadow: 0 5px 0 -1px var(--bg), 0 5px 0 0.5px var(--ink); transition: transform 90ms ease-out, box-shadow 90ms ease-out; }
+  .arc-btn.play { position: relative; left: auto; top: auto; flex: none; cursor: pointer; }
+  .arc-btn.play .b-cap { background: var(--accent); box-shadow: 0 5px 0 -1px var(--accent), 0 5px 0 0.5px var(--ink); }
+  .arc-btn.play:active .b-cap, .arc.coin .arc-btn.play .b-cap { transform: translateY(4px); box-shadow: 0 1px 0 -1px var(--accent), 0 1px 0 0.5px var(--ink); }
+  .arc-btn.play:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+  .b-name { position: absolute; left: 50%; top: calc(100% + 2px); transform: translateX(-50%); text-transform: uppercase; }
+
+  /* Starting: the picture closes in on the screen and goes dark. */
+  .arc-dark { position: fixed; inset: 0; z-index: 200; background: var(--arc-black, var(--bg)); opacity: 0; visibility: hidden; pointer-events: none; }
+  :global(:root[data-theme='light']) .arc-dark { --arc-black: var(--text); }
+  .arc.zoom .arc-cab { transition: transform 900ms cubic-bezier(0.7, 0, 0.9, 0.4); transform: translate(var(--tx, 0), var(--ty, 0)) scale(var(--zoom, 2)); }
+  .arc.zoom .arc-dark { visibility: visible; opacity: 1; transition: opacity 500ms ease-in 400ms; }
+  .arc.lift .arc-dark { visibility: visible; opacity: 0; transition: opacity 300ms ease-out, visibility 0s 300ms; }
+
+  @media (max-height: 780px) and (min-width: 721px) { .arc { --hood: 44px; --rack: 34px; --deck: 116px; --bz: 14px; } .arc-sign { --cap: 18px; } .arc-speaker { width: 26px; height: 26px; } .arc-start { gap: 16px; padding: 4px 18px 22px; } .arc-slot-plate { width: 34px; height: 46px; gap: 5px; } .arc-slot-plate i { height: 18px; } .arc-coin { bottom: 36px; } }
+  /* A phone: the same cabinet, as wide as the screen and as tall as it. The glass is squarer, the arrows sit beside the card. */
+  @media (max-width: 720px) {
+    .arc { --pad: 10px; --hood: 44px; --rack: 42px; --deck: minmax(150px, 1fr); --base: 0px; --bz: 9px; --lane: 0px; --side: 8px; min-height: 600px; padding-left: 8px; padding-right: 8px; }
+    .arc-cab { grid-template-rows: var(--hood) var(--rack) auto var(--deck); width: 100%; padding: 0 8px; }
+    .arc-cab > .arc-side { width: var(--side); }
+    .arc-side.l { left: 8px; } .arc-side.r { right: 8px; }
+    .arc-hood { margin: 0 -6px; padding: 0 14px; gap: 10px; }
+    .arc-speaker { visibility: hidden; width: 12px; height: 12px; }
+    .arc-sign { --cap: 18px; }
+    .arc-rack { gap: 4px; padding: 4px; }
+    .arc-slip { padding: 0 4px; font-size: 13px; line-height: 1.15; }
+    .arc-slip span { white-space: normal; text-wrap: balance; }
+    .arc-face { container-type: normal; grid-template-columns: minmax(0, 1fr); }
+    /* The screen is as tall as the height left over a deck of 240px lets it be: from 4:3 up to a quarter taller than it is wide. */
+    .arc-screen { aspect-ratio: auto; width: 100%; height: clamp((100vw - 50px) * 0.75, 100svh - var(--head-h) - 356px, (100vw - 50px) * 1.25); border-radius: 12px; }
+    /* The arrows sit on the glass, at its sides. */
+    .arc-arrow { position: absolute; top: 50%; z-index: 2; width: 40px; height: 40px; margin-top: -20px; }
+    .arc-arrow.prev { left: calc(var(--bz) + 8px); } .arc-arrow.next { right: calc(var(--bz) + 8px); }
+    .arc-deck { --lip: 16px; margin: 0 -8px; padding: 14px 7% calc(var(--lip) + 14px); grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; row-gap: 6px; }
+    .arc-stick { width: 112px; margin-top: 0; }
+    .arc-buttons { --u: 40px; grid-column: 2; grid-row: 1; width: calc(var(--u) * 3.9); height: calc(var(--u) * 1.6); margin-top: 0; }
+    .arc-start { --u: 62px; grid-column: 1 / -1; grid-row: 2; justify-self: center; gap: 16px; padding: 8px 18px 28px; }
+    .arc-slot-plate { width: 40px; height: 56px; } .arc-slot-plate i { height: 24px; }
+    .arc-coin { bottom: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arc.coin .arc-coin, .arc-coin-line { animation: none; }
+    .s-arm, .b-cap { transition: none; }
+    .arc.zoom .arc-cab { transition: none; transform: none; }
+    .arc.zoom .arc-dark { transition: opacity 200ms ease-out; }
+  }
+</style>
+
+<script>
+  // The cabinet: which game it shows, the recording on its screen, and the start (coin, close in, dark, open).
+  const root = document.querySelector<HTMLElement>('[data-arcade]');
+  if (root) {
+    const OPEN: Record<string, () => Promise<void>> = {
+      towers: () => import('../lib/towers/game').then((m) => m.openTowers(document.getElementById('towers') as HTMLDialogElement)),
+      relock: () => import('../lib/relock/game').then((m) => m.openRelock()),
+      defender: () => import('../lib/defender-game').then((m) => m.openDefender()),
+    };
+    const ids = Object.keys(OPEN);
+    const cab = root.querySelector<HTMLElement>('.arc-cab')!, screen = root.querySelector<HTMLElement>('.arc-screen')!;
+    const panes = ids.map((id) => root.querySelector<HTMLElement>(`.arc-pane[data-for="${id}"]`)!), videos = panes.map((p) => p.querySelector('video')!);
+    const play = root.querySelector<HTMLButtonElement>('[data-start]')!, stick = root.querySelector<HTMLElement>('.arc-stick')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+    let at = 0, busy = false;
+
+    // The recordings: one for each game and theme, each in its game's pane. Under reduced motion, or if
+    // one cannot be had, the pane shows its still picture.
+    const theme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+    const srcOf = (i: number) => `/arcade/${ids[i]}-${theme()}.mp4`;
+    const load = (i: number) => { const v = videos[i], src = srcOf(i); if (!v.getAttribute('src')?.endsWith(src)) { v.classList.remove('on'); v.src = src; } };
+    /** Play game i's recording from its start. */
+    function roll(i: number) {
+      const v = videos[i];
+      panes[i].classList.toggle('still', still.matches);
+      if (still.matches) { v.removeAttribute('src'); v.classList.remove('on'); return; }
+      load(i);
+      try { v.currentTime = 0; } catch { /* not loaded yet: it starts at the start */ }
+      v.play().catch(() => {});
+    }
+    videos.forEach((v, i) => {
+      v.addEventListener('playing', () => {
+        v.classList.add('on');
+        // With one playing, the others are fetched, so that a change of game has its picture at once.
+        videos.forEach((o, j) => { if (j !== i && !still.matches) { o.preload = 'auto'; load(j); } });
+      });
+      v.addEventListener('error', () => { if (v.getAttribute('src')) panes[i].classList.add('still'); });
+    });
+    new MutationObserver(() => roll(at)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    // A change of game slides as the calendar's weeks do: ahead, the one on the screen leaves to the left and
+    // the next comes from the right; back, the other way. Over 625ms, leaving fast and settling long.
+    let sliding: Animation[] = [];
+    function show(i: number, dir = 0) {
+      const was = at;
+      at = (i + ids.length) % ids.length;
+      const id = ids[at];
+      root!.dataset.game = id; play.dataset.play = id;
+      for (const a of sliding) a.finish();
+      sliding = [];
+      for (const el of root!.querySelectorAll<HTMLElement>('[data-pick]')) el.setAttribute('aria-pressed', String(el.dataset.pick === id));
+      panes.forEach((p, j) => { p.hidden = j !== at; });
+      roll(at);
+      if (dir) { stick.style.setProperty('--tilt', String(dir)); setTimeout(() => stick.style.setProperty('--tilt', '0'), 180); }
+      if (!dir || was === at || still.matches) { if (was !== at) videos[was].pause(); return; }
+      const out = panes[was], timing: KeyframeAnimationOptions = { duration: 625, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
+      out.hidden = false;
+      sliding = [out.animate([{ transform: 'none' }, { transform: `translateX(${-100 * dir}%)` }], timing), panes[at].animate([{ transform: `translateX(${100 * dir}%)` }, { transform: 'none' }], timing)];
+      sliding[0].onfinish = () => { out.hidden = panes.indexOf(out) !== at; if (out.hidden) videos[was].pause(); };
+    }
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-step]')) b.addEventListener('click', () => { if (!busy) show(at + Number(b.dataset.step), Number(b.dataset.step)); });
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-pick]')) b.addEventListener('click', () => { const i = ids.indexOf(b.dataset.pick ?? ''); if (!busy && i >= 0 && i !== at) show(i, i > at ? 1 : -1); });
+    // The stick: a press on its left or right half.
+    stick.addEventListener('click', (e) => { if (busy) return; const r = stick.getBoundingClientRect(), dir = e.clientX < r.left + r.width / 2 ? -1 : 1; show(at + dir, dir); });
+    // A swipe across the screen.
+    let downX: number | null = null;
+    screen.addEventListener('pointerdown', (e) => { downX = e.clientX; });
+    screen.addEventListener('pointerup', (e) => { if (downX === null || busy) return; const dx = e.clientX - downX; downX = null; if (Math.abs(dx) > 40) show(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); else start(); });
+    // The arrow keys change the game, and 1 to 3 pick one, unless a dialog is open or the reader is typing.
+    addEventListener('keydown', (e) => {
+      const go = e.key === 'Enter' || e.key === ' ', nth = '123'.indexOf(e.key);
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && !go && (nth < 0 || !e.key)) || e.ctrlKey || e.metaKey || e.altKey || e.repeat || busy || document.querySelector('dialog[open]')) return;
+      const t = e.target; if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      // Enter and space start the game on the screen, unless they are pressing a button or following a link.
+      if (go) { if (t instanceof HTMLElement && t.closest('button, a, summary, [role="button"]')) return; e.preventDefault(); start(); return; }
+      // 1, 2 and 3 go straight to a game.
+      if (nth >= 0) { if (nth !== at && nth < ids.length) show(nth, nth > at ? 1 : -1); return; }
+      e.preventDefault(); const dir = e.key === 'ArrowLeft' ? -1 : 1; show(at + dir, dir);
+    });
+
+    // Start: a coin in the slot, the picture closes in on the screen and goes dark, then the game opens over it.
+    async function start() {
+      const open = OPEN[ids[at]];
+      if (!open || busy) return;
+      busy = true;
+      // Nothing keeps the focus, so closing the game does not come back to a ring round Play.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      if (!still.matches) {
+        root!.classList.add('coin'); await wait(680);
+        const s = screen.getBoundingClientRect(), c = cab.getBoundingClientRect();
+        const zoom = Math.max(innerWidth / s.width, innerHeight / s.height) * 1.04;
+        cab.style.setProperty('--ox', `${s.left + s.width / 2 - c.left}px`); cab.style.setProperty('--oy', `${s.top + s.height / 2 - c.top}px`);
+        cab.style.setProperty('--tx', `${innerWidth / 2 - (s.left + s.width / 2)}px`); cab.style.setProperty('--ty', `${innerHeight / 2 - (s.top + s.height / 2)}px`);
+        cab.style.setProperty('--zoom', String(zoom));
+        root!.classList.add('zoom'); await wait(920);
+      } else { root!.classList.add('zoom'); await wait(220); }
+      await open().catch(() => {});
+      // The game is over the page now: put the cabinet back under it and let the dark go.
+      root!.classList.add('lift'); root!.classList.remove('zoom', 'coin');
+      await wait(320);
+      root!.classList.remove('lift'); busy = false;
+    }
+    play.addEventListener('click', start);
+    // The coin slot too: a reader told to insert a coin goes for it.
+    root.querySelector('.arc-slot')?.addEventListener('click', start);
+    show(0);
+  }
+</script>
