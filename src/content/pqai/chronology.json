@@ -1145,5 +1145,59 @@
       "eip8560",
       "acdc194"
     ]
+  },
+  {
+    "id": "rec-78",
+    "category": "research",
+    "order": 75,
+    "date": "2026-12-23",
+    "label": "23 Dec 2026",
+    "claim": "prototype",
+    "title": "Execution fixtures isolate post-quantum key registration",
+    "text": "An execution-specs release lets consensus clients test the post-quantum registration contracts in Ethereum Improvement Proposal (EIP) 8483 separately from Frame transactions.",
+    "refs": [
+      "eip8483"
+    ]
+  },
+  {
+    "id": "rec-79",
+    "category": "research",
+    "order": 76,
+    "date": "2026-12-24",
+    "label": "24 Dec 2026",
+    "claim": "prototype",
+    "title": "Consensus-specs v1.7.3 sets the slashing pause per network",
+    "text": "The release sets the Mainnet start for the attester slashing pause to epoch 501,248. It also removes separate requests for voluntary exits and withdrawal sweep thresholds from the Izar development specification.",
+    "refs": [
+      "eip8560",
+      "izar-spec"
+    ]
+  },
+  {
+    "id": "rec-80",
+    "category": "research",
+    "order": 77,
+    "date": "2026-12-24",
+    "label": "24 Dec 2026",
+    "claim": "prototype",
+    "title": "The orb-devnet-1 draft starts at Izar",
+    "text": "The ethPandaOps draft tests PQ Orbit from genesis and postpones testing the transition from Heze to Izar to a later devnet. orb-devnet-1 has no confirmed launch date.",
+    "refs": [
+      "pq-orbit",
+      "izar-spec"
+    ]
+  },
+  {
+    "id": "rec-81",
+    "category": "research",
+    "order": 78,
+    "date": "2026-12-24",
+    "label": "24 Dec 2026",
+    "claim": "proposal",
+    "title": "The Frame draft allows new accounts to deploy through the public mempool",
+    "text": "Ethereum Improvement Proposal (EIP) 8141 lets a new account deploy itself through the public pool of pending transactions if the account pays for the deployment and uses the factory contract defined in EIP-7997. The change is in the published draft.",
+    "refs": [
+      "eip8141"
+    ]
   }
 ]

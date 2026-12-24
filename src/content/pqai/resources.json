@@ -108,13 +108,13 @@
     "author": "EIP authors & reviewers",
     "url": "https://eips.ethereum.org/EIPS/eip-8141",
     "discussion": "https://ethereum-magicians.org/t/eip-8141-frame-transaction/27617",
-    "evidence": "https://github.com/ethereum/EIPs/commit/19ca3abf6cd6c1ded15cc53ac2dfc9f414987ab0",
-    "next": "All Core Devs Execution #252 targets 29 December for a decision on linear or Simple Serialize (SSZ) tree hashing. The open tree-hashing proposal keeps RLP for transmission. The 28 December testing call is expected to revisit the Frame transaction base charge. The proposed reservoir gas accounting remains under review for the following devnet. The leanSPHINCS audit scope includes multi-user security, quantum security and seed recovery. Two open EIP proposals would specify the leanSPHINCS scheme and its Frame verifier separately.",
+    "evidence": "https://github.com/ethereum/EIPs/commit/ab15ef231550cb202792fa99e16e821ba10fbc7b",
+    "next": "All Core Devs Execution #252 targets 29 December for a decision on linear or Simple Serialize (SSZ) tree hashing. The open tree-hashing proposal keeps RLP for transmission. The 28 December testing call is expected to revisit the Frame transaction base charge. A 24 December edit to the open reservoir gas proposal aligns state charges across transaction types. The testing call plans to review the proposal for a later devnet. The leanSPHINCS audit scope includes multi-user security, quantum security and seed recovery. Two open EIP proposals would specify the leanSPHINCS scheme and its Frame verifier separately.",
     "caveat": "The first joint Hegotá devnet runs the earlier 11 December fixtures. The scheme remains under audit.",
     "claim": "decision",
     "short": "8141 Frames",
     "learn": "/learn/frame-transactions/",
-    "update": "On 21 December, the draft added the larger leanSPHINCS verifier and delegation to default account code that reads the signature scheme and public key from account storage. A later revision removed the Frame-specific SELFDESTRUCT ban after the testing call agreed to test EIP-4758, which keeps the balance transfer and disables account deletion. The draft keeps a minimum charge of 48 gas per proof byte for built-in verifiers and 64 gas per byte for other encoded frame data. The draft base charge is 9,000 gas. The second joint Hegotá devnet fixtures keep 12,000 gas for testing. On 22 December, the draft added guidance for wallets and apps on changes future forks may make to Frame transactions.",
+    "update": "On 21 December, the draft added the larger leanSPHINCS verifier and delegation to default account code that reads the signature scheme and public key from account storage. A later revision removed the Frame-specific SELFDESTRUCT ban after the testing call agreed to test EIP-4758, which keeps the balance transfer and disables account deletion. The draft keeps a minimum charge of 48 gas per proof byte for built-in verifiers and 64 gas per byte for other encoded frame data. The draft base charge is 9,000 gas. The second joint Hegotá devnet fixtures keep 12,000 gas for testing. On 22 December, the draft added guidance for wallets and apps on changes future forks may make to Frame transactions. On 24 December, the draft added a way for a new account to deploy itself with its first Frame transaction through the public pool of pending transactions. The sender must pay for the deployment and use the factory contract defined in EIP-7997.",
     "flagLink": {
       "label": "leanSPHINCS parameters and sizes: ethereum/lean-sphincs",
       "href": "https://github.com/ethereum/lean-sphincs"
@@ -134,11 +134,11 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8483",
     "discussion": "https://ethereum-magicians.org/t/eip-8483-post-quantum-material-registration/30186",
     "evidence": "https://github.com/ethereum/EIPs/commit/113fd3392a07ea82caefceed53ace32b2ae64f8f",
-    "next": "On 22 December, All Core Devs Consensus #194 agreed to remove the registration fee, which the published EIP draft still lists as 0.0005 ETH. The open revision for the following devnet removes the fee and updates the contracts. Any-leaf proof notes remain under review in consensus-specs.",
+    "next": "On 22 December, All Core Devs Consensus #194 agreed to remove the registration fee. The published draft still lists a fee of 0.0005 ETH. The open revision for hegota-devnet-2 removes the fee and updates the contracts. A 24 December edit adds the rationale for removing the fee. The separate consensus-specs pull request on any-leaf proof notes closed without merging.",
     "caveat": "The first joint Hegotá devnet runs the earlier contract. The registration contract accepts requests before Hegotá once it is deployed, and the consensus layer records them from Hegotá. A later fork specifies when the registered keys take effect.",
     "claim": "decision",
     "short": "Validator PQ key registration (EIP-8483)",
-    "update": "The 18 December draft adds the standalone leanXMSS verifier and updates the registration contracts' addresses and bytecode. It also adds a fixed allowance of 12,000 items for system operations in the block-level access list (BAL). Consensus-specs v1.7.0 includes the shared 80-byte registration or consolidation field. The 22 December execution fixture release tests these contracts with the earlier 0.0005 ETH fee."
+    "update": "The 18 December draft adds the standalone leanXMSS verifier and updates the registration contracts' addresses and bytecode. It also adds a fixed allowance of 12,000 items for system operations in the block-level access list (BAL). Consensus-specs v1.7.0 includes the shared 80-byte registration or consolidation field. The 22 December execution fixture release tests these contracts with the earlier 0.0005 ETH fee. A separate 23 December execution fixture release lets consensus clients test the registration contracts without Frame transactions."
   },
   {
     "id": "eip8292",
@@ -1107,7 +1107,7 @@
     "status": "Working session, 8 Dec",
     "author": "PQ execution participants",
     "date": "2026-12-08",
-    "next": "The joint Hegotá devnet launched on 14 December with the leanSPHINCS parameters from the 11 December fixtures. Execution fixtures for the follow-up devnet shipped on 22 December. As of 23 December, there is no public launch record for the follow-up.",
+    "next": "The joint Hegotá devnet launched on 14 December with the leanSPHINCS parameters from the 11 December fixtures. Execution fixtures for the follow-up devnet shipped on 22 December. As of 24 December, there is no public launch record for the follow-up.",
     "caveat": "The breakout selected EIP-7851 for testing. All Core Devs Execution (ACDE) #251 later scheduled it for Hegotá.",
     "discussion": "https://github.com/ethereum/pm/issues/2334",
     "document": "",
@@ -1172,7 +1172,7 @@
     "author": "Caspar, Francesco and Barnabé (Ethlabs)",
     "discussion": "https://github.com/ethereum/EIPs/pull/12904",
     "evidence": "https://eips.ethereum.org/EIPS/eip-8558",
-    "next": "All Core Devs Consensus #194 agreed to test PQ Orbit activation at Izar in orb-devnet-1. The devnet draft targets consensus-specs v1.7.2, leanVM bindings v0.25.0 and updated registration contracts. The launch date remains open. An open proposal, EIP-8576, specifies how light clients could verify PQ Orbit.",
+    "next": "All Core Devs Consensus #194 agreed to test the switch to PQ Orbit at Izar in orb-devnet-1. The 24 December ethPandaOps draft starts the devnet at Izar from genesis and leaves the transition from Heze for a later devnet. The draft targets consensus-specs v1.7.3 and leanVM bindings v0.25.0. The launch date remains open. An open proposal, EIP-8576, specifies how light clients could verify PQ Orbit.",
     "caveat": "EIP-8558 remains a draft. The final PQ Orbit parameters and the Izar activation date are open. Q1 2027 is the authors’ target for PQ Orbit.",
     "claim": "position",
     "short": "PQ Orbit (no leanVM)",
@@ -1251,7 +1251,7 @@
     "status": "Working session, 14 Dec",
     "author": "All Core Devs Testing",
     "date": "2026-12-14",
-    "next": "Execution fixtures for the follow-up devnet shipped on 22 December. The fixtures test the updated signature schemes and Frame transactions with Recursive Length Prefix (RLP) encoding and a 40-byte signing hash. As of 23 December, there is no public launch record for the follow-up.",
+    "next": "Execution fixtures for the follow-up devnet shipped on 22 December. The fixtures test the updated signature schemes and Frame transactions with Recursive Length Prefix (RLP) encoding and a 40-byte signing hash. As of 24 December, there is no public launch record for the follow-up.",
     "caveat": "The devnet tests draft specifications. The fork's hashing rules remain open.",
     "discussion": "https://github.com/ethereum/pm/issues/2342",
     "document": "",
@@ -1340,9 +1340,9 @@
     "kind": "Proposals",
     "layer": "consensus",
     "title": "EIP-8560 / Temporarily disable attester slashings",
-    "summary": "The proposal pauses penalties for conflicting validator votes until Izar. Penalties for conflicting block proposals continue. A 23 December revision starts the pause on Mainnet on 7 January 2027, ahead of Glamsterdam.",
+    "summary": "The proposal pauses penalties for conflicting validator votes until Izar. Penalties for conflicting block proposals continue. A 23 December revision sets 7 January 2027 as the Mainnet start date for the pause, ahead of Glamsterdam.",
     "detail": "Nodes would reject blocks that contain attester slashings and ignore attester slashings received outside blocks. Each network sets its own activation epoch. Izar would restore attester slashings when validators move to post-quantum signatures.",
-    "status": "Last Call, start listed for 7 January 2027",
+    "status": "Last Call, pause listed for 7 Jan 2027",
     "document": "Last Call",
     "date": "2026-12-18",
     "author": "EIP authors",
@@ -1353,7 +1353,7 @@
     "caveat": "Glamsterdam remains scheduled for Mainnet on 26 January 2027. Izar has no activation date.",
     "claim": "proposal",
     "short": "8560 Attester slashing pause",
-    "update": "All Core Devs Consensus (ACDC) #194 scheduled the pause for Glamsterdam on 22 December. Consensus-specs v1.7.2 contains the rule that starts at Gloas, the consensus-layer part of Glamsterdam. On 23 December, Ethereum Improvement Proposal (EIP) 8560 moved to Last Call. A later revision moved the Mainnet start to 7 January 2027, and its pull request states that client teams agreed to the earlier start. Consensus-specs v1.7.2 was released before that revision and still starts the pause at Gloas. An open consensus-specs edit (pull request 6072) would make the start epoch a setting."
+    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 scheduled the pause for Glamsterdam. Consensus-specs v1.7.2 starts the pause at Gloas, the consensus part of Glamsterdam. On 23 December, Ethereum Improvement Proposal (EIP) 8560 moved to Last Call. The pull request for the later revision states that client teams agreed to the earlier Mainnet start. Consensus-specs v1.7.3 sets the start epoch through each network’s configuration. The Mainnet configuration sets epoch 501,248, and Lodestar v2.1.0-rc.2 includes that setting."
   },
   {
     "id": "eip8561",
@@ -1455,7 +1455,7 @@
     "kind": "Implementations",
     "layer": "governance",
     "title": "hegota-devnet-1 / The second joint Hegotá devnet",
-    "summary": "Execution fixtures for the second joint Hegotá devnet shipped on 22 December. ethPandaOps targeted 22–23 December for launch. As of 23 December, there is no public launch record.",
+    "summary": "Execution fixtures for the second joint Hegotá devnet shipped on 22 December. The 22–23 December launch target passed with no public launch record as of 24 December.",
     "detail": "The draft pins leanVM bindings v0.25.0 for 160-bit leanXMSS and leanSPHINCS and tests updated key registration contracts and account migration. The execution test branch uses a linear 40-byte SHAKE256 signing hash for Frame transactions and its first 32 bytes as the transaction ID. The testing call agreed to include VOUCH (EIP-8565) and preserve balance transfers through SENDALL (EIP-4758) without deleting accounts.",
     "status": "Execution fixtures released, launch pending",
     "document": "Draft",
@@ -1464,7 +1464,7 @@
     "author": "ethPandaOps",
     "url": "https://notes.ethereum.org/@ethpandaops/hegota-devnet-1",
     "evidence": "https://github.com/ethereum/execution-specs/commit/370d8cba2b165287e5c99c9828ece9e869358d5a",
-    "next": "The execution fixtures cover the revised Frame hash, keyed accounts, the dedicated VOUCH instruction, SENDALL and the updated registration tests. The deployment draft now targets consensus-specs v1.7.2. The checklist still calls for tooling and at least three compatible client images per layer passing local tests.",
+    "next": "The execution fixtures cover the revised Frame hash, keyed accounts, the dedicated VOUCH instruction, SENDALL and the updated registration tests. The deployment draft targets consensus-specs v1.7.3 and calls for the attester slashing pause to apply from genesis. The launch checklist still calls for tooling updates and at least three compatible client images per layer passing local tests.",
     "caveat": "The fixtures use Recursive Length Prefix (RLP) encoding and keep a 12,000 gas Frame base charge and a 0.0005 ETH registration fee. The devnet draft defers the zero registration fee to hegota-devnet-2. The devnet draft lists the final Frame base charge, 9,000 or 12,000 gas, among items pending decisions at the 28 December testing call. The 29 December execution call targets a decision on Frame hashing for Hegotá.",
     "claim": "prototype",
     "short": "hegota-devnet-1"
@@ -1479,15 +1479,15 @@
     "status": "Released development specification",
     "document": "",
     "discussion": "https://github.com/ethereum/consensus-specs/pull/6039",
-    "evidence": "https://github.com/ethereum/consensus-specs/releases/tag/v1.7.2",
+    "evidence": "https://github.com/ethereum/consensus-specs/releases/tag/v1.7.3",
     "date": "2026-12-16",
     "author": "Consensus-specs contributors",
     "url": "https://github.com/ethereum/consensus-specs/commit/16d41698f890079bacc7e7f8e3b37661b4c55e67",
-    "next": "The preparatory fork has no specification yet. On 21 December, the consensus breakout tentatively agreed to cancel Izar automatically if the registration cutoff checkpoint fails to finalize. A separate proposal on how to process chains of pending validator consolidations remains open.",
+    "next": "The preparatory fork has no specification yet. On 21 December, the consensus breakout tentatively agreed to cancel Izar automatically if the registration cutoff checkpoint fails to finalize. The separate pull request on chains of pending validator consolidations closed without merging on 24 December.",
     "caveat": "Izar has no Mainnet activation date.",
     "claim": "prototype",
     "short": "Izar development spec",
-    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 chose PQ Orbit for Izar and agreed to a preparatory fork that would stop processing key registrations roughly 1,000 epochs before Izar. Consensus-specs v1.7.2 includes PQ Orbit and rules for retaining registrations and processing pending consolidations at Izar. A later change on the development branch removes separate voluntary exit and withdrawal sweep threshold requests. The deposit or a key registration at the upgrade can still set a validator’s sweep threshold."
+    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 chose PQ Orbit for Izar and agreed to a preparatory fork that would stop processing key registrations roughly 1,000 epochs before Izar. Consensus-specs v1.7.2 added PQ Orbit and rules for retaining registrations and processing pending consolidations at Izar. Version 1.7.3 removes separate requests for voluntary exits and withdrawal sweep thresholds. A validator’s deposit can set its withdrawal sweep threshold. A post-quantum key registration can set the threshold when the Izar upgrade applies the registration."
   },
   {
     "id": "pqcl11",
@@ -1561,7 +1561,7 @@
     "discussion": "https://github.com/ethereum/pm/issues/2348",
     "evidence": "https://github.com/ethereum/pm/blob/2104cca5f8c40e71cb617826a3d0e9bfcad4fdc1/.github/ACDbot/artifacts/acdt/2026-12-21_108/transcript_corrected.vtt",
     "next": "On 22 December, All Core Devs Consensus (ACDC) #194 scheduled EIP-4758 for Hegotá and EIP-8560 for Glamsterdam. Teams are reviewing a reservoir gas proposal for a later devnet. The 29 December execution call targets a decision on Frame hashing.",
-    "caveat": "The 21 December decisions applied to testing. The execution fixtures shipped on 22 December. The devnet launch remains unconfirmed. A later EIP-8560 revision lists 7 January 2027 for the start of the attester slashing pause on Mainnet, Hoodi and Sepolia.",
+    "caveat": "On 21 December, the call chose what to test and left fork inclusion to separate decisions. The execution fixtures shipped on 22 December. The devnet launch remains unconfirmed. A later EIP-8560 revision lists 7 January 2027 for the start of the attester slashing pause on Mainnet, Hoodi and Sepolia.",
     "claim": "session",
     "short": "ACDT #108",
     "document": ""
@@ -1581,7 +1581,7 @@
     "discussion": "https://github.com/ethereum/pm/issues/2346",
     "evidence": "https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt",
     "next": "The zero registration fee and the two-stage Izar upgrade still need specification updates. The next full consensus call is planned for 7 January 2027. A 23 December revision of EIP-8560 lists an earlier Mainnet start for the attester slashing pause, on 7 January 2027.",
-    "caveat": "The choice of PQ Orbit establishes fork scope. Final parameters and Izar’s Mainnet activation date remain open. The call scheduled EIP-4758 for Hegotá. Compatibility and security review continues, and the call said it would reverse the decision if problems in those areas prevent shipping.",
+    "caveat": "The choice of PQ Orbit establishes fork scope. Final parameters and Izar’s Mainnet activation date remain open. The call scheduled EIP-4758 for Hegotá. The call said it would reverse the decision if security or backward compatibility problems prevent EIP-4758 from shipping.",
     "claim": "decision",
     "short": "ACDC #194"
   },
@@ -1600,7 +1600,7 @@
     "discussion": "https://ethereum-magicians.org/t/eip-8571-minimal-ethereum-keystore/30902",
     "evidence": "https://github.com/ethereum/EIPs/commit/4289f36de37548c346516783c44091441c18c423",
     "next": "An open edit to EIP-8141 would use a shared Keystore contract for its default account code and let the code answer some calls.",
-    "caveat": "The published Frame transaction draft still stores the key in the account. The Keystore interface is still under development. It is unrelated to the key file format for stateful signing keys in EIP-8310.",
+    "caveat": "The published Frame transaction draft still stores the key in the account. The Keystore interface is still under development. EIP-8571 describes the onchain Keystore. EIP-8310 separately proposes a file format for stateful signing keys.",
     "claim": "proposal",
     "short": "8571 Minimal Ethereum Keystore"
   }
