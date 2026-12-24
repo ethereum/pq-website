@@ -29,6 +29,9 @@
 #   stop the scheduled issue  with NEWSLETTER_AUTO_SEND: turn the scheduled issue back into a draft
 #   delete the issue          delete the waiting draft or the scheduled issue
 # (these three need the campaign number, from the summary of the run that made the issue)
+#   sync templates            update the issue template and the confirmation email in listmonk
+#                             from the repository (scripts/newsletter/templates.ts); a build does
+#                             this first too. Needs templates:manage for the API user.
 # "copy-edit" off builds the issue in the site's own wording, without the plain-language pass.
 # "force" skips the 7-day spacing for a build (to make a second issue the same week).
 name: Update email
@@ -48,6 +51,7 @@ on:
           - send the draft
           - stop the scheduled issue
           - delete the issue
+          - sync templates
         default: dry run
       campaign:
         description: 'Send or delete: the campaign number, from the summary of the run that made the draft'
@@ -77,6 +81,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Sync the templates
+        if: github.event_name != 'workflow_dispatch' || inputs.action == 'build' || inputs.action == 'sync templates'
+        env:
+          LISTMONK_URL: ${{ vars.LISTMONK_URL }}
+          LISTMONK_API_USER: ${{ secrets.LISTMONK_API_USER }}
+          LISTMONK_API_TOKEN: ${{ secrets.LISTMONK_API_TOKEN }}
+          NEWSLETTER_TEMPLATE_ID: ${{ vars.NEWSLETTER_TEMPLATE_ID }}
+        run: node scripts/newsletter/templates.ts
       - name: Build the next issue
         if: github.event_name != 'workflow_dispatch' || inputs.action == 'dry run' || inputs.action == 'build'
         env:

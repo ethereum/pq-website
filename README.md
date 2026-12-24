@@ -68,7 +68,7 @@ npm run dev            # http://localhost:4321
 | `npm run lint:copy` | Checks the built copy against the style guide. Run it after `build` |
 | `npm run test:faq` | Checks the built FAQ: every answer in the HTML, its headings, and the same questions in the JSON-LD, `/api/faq.json` and `/faq.md`. Run it after `build` |
 | `npm run test:edge` | Tests the Netlify edge functions. Only needed if you change `netlify/` |
-| `npm run test:newsletter` | Tests the update email's plain-language checks. Only needed if you change `scripts/newsletter/` |
+| `npm run test:newsletter` | Tests the update email's plain-language checks, draft actions and templates. Only needed if you change `scripts/newsletter/` |
 
 The build reads a few public feeds (the EF blog, call records). To build offline, set `PQAI_FEED=off`. The email sign-up needs production secrets, so the form does not work locally.
 
@@ -166,7 +166,7 @@ Long-form explainers live in `src/content/explainers/` (MDX) but are not built u
 <details>
 <summary><strong>Update emails</strong></summary>
 
-A weekly email with new /updates/ entries is built by `.github/workflows/newsletter.yml` and `scripts/newsletter/`, and sent through the EF's self-hosted listmonk. The sign-up forms (`src/components/pqai/Subscribe.astro`: in the footer, the /updates/ banner, a card where reading ends on briefs, /plan/ and /faq/, and a corner prompt once a reader has scrolled past a page's header) post to the edge function in `netlify/edge-functions/subscribe.ts`. Secrets live only in Netlify and in GitHub settings, never in the repository. Issues are left as drafts for a person to review before sending. An optional pass (`scripts/newsletter/plain.ts`) has the EF's inference service reword the entries in plain language; each rewrite is checked so it adds no number, date, name or decision, and falls back to the site's wording when it does. Setup and release details are in the header comments of those files.
+A weekly email with new /updates/ entries is built by `.github/workflows/newsletter.yml` and `scripts/newsletter/`, and sent through the EF's self-hosted listmonk. The sign-up forms (`src/components/pqai/Subscribe.astro`: in the footer, the /updates/ banner, a card where reading ends on briefs, /plan/ and /faq/, and a corner prompt once a reader has scrolled past a page's header) post to the edge function in `netlify/edge-functions/subscribe.ts`. Readers confirm and unsubscribe on this site too (`/email/confirm/` and `/email/unsubscribe/`, through `netlify/edge-functions/subscription.ts`), and the confirmation email and issue template are kept in listmonk from the repository by `scripts/newsletter/templates.ts`. Secrets live only in Netlify and in GitHub settings, never in the repository. Issues are left as drafts for a person to review before sending. An optional pass (`scripts/newsletter/plain.ts`) has the EF's inference service reword the entries in plain language; each rewrite is checked so it adds no number, date, name or decision, and falls back to the site's wording when it does. Setup and release details are in the header comments of those files.
 
 </details>
 

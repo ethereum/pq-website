@@ -58,6 +58,9 @@ import { Listmonk, TAG, type Campaign } from './listmonk.ts';
 import { plainLanguage, type Inference, type Term } from './plain.ts';
 
 /** listmonk's tracking tags: {{ TrackView }} (the pixel), {{ TrackLink "…" }} and the url@TrackLink shorthand. */
+/** Unsubscribe, on this site (src/pages/email/unsubscribe/), for the plain-text part; the HTML part's
+ *  link is in campaign-template.html. listmonk fills in the issue's and the reader's UUIDs. */
+const UNSUBSCRIBE_URL = 'https://pq.ethereum.org/email/unsubscribe/?c={{ .Campaign.UUID }}&s={{ .Subscriber.UUID }}';
 const TRACKING = /\{\{-?\s*Track(View|Link)\b|@TrackLink\b/;
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 
@@ -217,7 +220,7 @@ async function main() {
   const listId = num('NEWSLETTER_LIST_ID');
   const tpl = await lm!.template(templateId);
   if (TRACKING.test(tpl.body)) throw new Error(`template ${templateId} ("${tpl.name}") tracks readers (TrackView or TrackLink); use campaign-template.html`);
-  if (!/UnsubscribeURL/.test(tpl.body)) throw new Error(`template ${templateId} ("${tpl.name}") has no unsubscribe link`);
+  if (!/UnsubscribeURL|\/email\/unsubscribe\//.test(tpl.body)) throw new Error(`template ${templateId} ("${tpl.name}") has no unsubscribe link`);
   if (TRACKING.test(r.html + r.text)) throw new Error('the issue body contains a tracking tag');
 
   // 5. Create, archive, test, then leave as a draft or schedule.
@@ -231,7 +234,7 @@ async function main() {
     content_type: 'html',
     messenger: 'email',
     body: r.html,
-    altbody: `${r.text}\n\nUnsubscribe: {{ UnsubscribeURL }}\n`,
+    altbody: `${r.text}\n\nUnsubscribe: ${UNSUBSCRIBE_URL}\n`,
     template_id: templateId,
     tags: [TAG],
     ...(env.NEWSLETTER_FROM?.trim() ? { from_email: env.NEWSLETTER_FROM.trim() } : {}),
