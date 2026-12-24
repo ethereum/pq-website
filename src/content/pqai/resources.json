@@ -109,7 +109,7 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8141",
     "discussion": "https://ethereum-magicians.org/t/eip-8141-frame-transaction/27617",
     "evidence": "https://github.com/ethereum/EIPs/commit/ab15ef231550cb202792fa99e16e821ba10fbc7b",
-    "next": "All Core Devs Execution #252 targets 29 December for a decision on linear or Simple Serialize (SSZ) tree hashing. The open tree-hashing proposal keeps RLP for transmission. The 28 December testing call is expected to revisit the Frame transaction base charge. A 24 December edit to the open reservoir gas proposal aligns state charges across transaction types. The testing call plans to review the proposal for a later devnet. The leanSPHINCS audit scope includes multi-user security, quantum security and seed recovery. Two open EIP proposals would specify the leanSPHINCS scheme and its Frame verifier separately.",
+    "next": "All Core Devs Execution #252 targets 29 December for a decision on linear or Simple Serialize (SSZ) tree hashing. The open tree-hashing proposal keeps RLP for transmission. The 28 December testing call is expected to revisit the Frame transaction base charge. A 24 December edit to the open reservoir gas proposal aligns state charges across transaction types. The hegota-devnet-1 draft lists the proposal among items pending decisions at the 28 December testing call, for hegota-devnet-2. The leanSPHINCS audit scope includes multi-user security, quantum security and seed recovery. Two open EIP proposals would specify the leanSPHINCS scheme and its Frame verifier separately.",
     "caveat": "The first joint Hegotá devnet runs the earlier 11 December fixtures. The scheme remains under audit.",
     "claim": "decision",
     "short": "8141 Frames",
@@ -134,7 +134,7 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8483",
     "discussion": "https://ethereum-magicians.org/t/eip-8483-post-quantum-material-registration/30186",
     "evidence": "https://github.com/ethereum/EIPs/commit/113fd3392a07ea82caefceed53ace32b2ae64f8f",
-    "next": "On 22 December, All Core Devs Consensus #194 agreed to remove the registration fee. The published draft still lists a fee of 0.0005 ETH. The open revision for hegota-devnet-2 removes the fee and updates the contracts. A 24 December edit adds the rationale for removing the fee. The separate consensus-specs pull request on any-leaf proof notes closed without merging.",
+    "next": "On 22 December, All Core Devs Consensus #194 agreed to remove the registration fee. The published draft still lists a fee of 0.0005 ETH. The open revision for hegota-devnet-2 removes the fee and updates the contracts. A 24 December edit bases the case for removing the fee on a new spam analysis. The separate consensus-specs pull request on any-leaf proof notes closed without merging.",
     "caveat": "The first joint Hegotá devnet runs the earlier contract. The registration contract accepts requests before Hegotá once it is deployed, and the consensus layer records them from Hegotá. A later fork specifies when the registered keys take effect.",
     "claim": "decision",
     "short": "Validator PQ key registration (EIP-8483)",
@@ -1353,7 +1353,7 @@
     "caveat": "Glamsterdam remains scheduled for Mainnet on 26 January 2027. Izar has no activation date.",
     "claim": "proposal",
     "short": "8560 Attester slashing pause",
-    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 scheduled the pause for Glamsterdam. Consensus-specs v1.7.2 starts the pause at Gloas, the consensus part of Glamsterdam. On 23 December, Ethereum Improvement Proposal (EIP) 8560 moved to Last Call. The pull request for the later revision states that client teams agreed to the earlier Mainnet start. Consensus-specs v1.7.3 sets the start epoch through each network’s configuration. The Mainnet configuration sets epoch 501,248, and Lodestar v2.1.0-rc.2 includes that setting."
+    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 scheduled the pause for Glamsterdam. Consensus-specs v1.7.2 starts the pause at Gloas, the consensus part of Glamsterdam. On 23 December, Ethereum Improvement Proposal (EIP) 8560 moved to Last Call. A later revision on 23 December lists 7 January 2027 as the Mainnet start, ahead of Glamsterdam. The pull request for that revision states that client teams agreed to the earlier start. Consensus-specs v1.7.3 sets the start epoch through each network’s configuration. The Mainnet configuration sets epoch 501,248. Lodestar v2.1.0-rc.2, a release candidate, uses the same epoch."
   },
   {
     "id": "eip8561",
@@ -1478,7 +1478,7 @@
     "detail": "The development spec builds on Heze, the consensus part of Hegotá. It specifies common changes for the two proposed post-quantum approaches, including a draft custom validator sweep threshold. A 17 December update renames the field to max_effective_balance.",
     "status": "Released development specification",
     "document": "",
-    "discussion": "https://github.com/ethereum/consensus-specs/pull/6039",
+    "discussion": "https://github.com/ethereum/consensus-specs/pull/6014",
     "evidence": "https://github.com/ethereum/consensus-specs/releases/tag/v1.7.3",
     "date": "2026-12-16",
     "author": "Consensus-specs contributors",
@@ -1487,7 +1487,7 @@
     "caveat": "Izar has no Mainnet activation date.",
     "claim": "prototype",
     "short": "Izar development spec",
-    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 chose PQ Orbit for Izar and agreed to a preparatory fork that would stop processing key registrations roughly 1,000 epochs before Izar. Consensus-specs v1.7.2 added PQ Orbit and rules for retaining registrations and processing pending consolidations at Izar. Version 1.7.3 removes separate requests for voluntary exits and withdrawal sweep thresholds. A validator’s deposit can set its withdrawal sweep threshold. A post-quantum key registration can set the threshold when the Izar upgrade applies the registration."
+    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 chose PQ Orbit for Izar and agreed to a preparatory fork that would stop processing key registrations roughly 1,000 epochs before Izar. Consensus-specs v1.7.2 added PQ Orbit and rules for retaining registrations and processing pending consolidations at Izar. Version 1.7.3 removes separate requests for voluntary exits and withdrawal sweep thresholds. A validator’s deposit can set its withdrawal sweep threshold. A post-quantum key registration can set the threshold when the Izar upgrade applies the registration. After that, the threshold cannot change."
   },
   {
     "id": "pqcl11",

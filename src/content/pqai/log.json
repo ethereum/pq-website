@@ -685,7 +685,7 @@
     "source": "ethereum/pm ACDT #107 consensus breakout transcript at a340863d (14 Dec)",
     "checked": "2026-12-14",
     "state": "new",
-    "note": "ethPandaOps offered to launch a PQ Orbit devnet from genesis the week of 14 December, while others favored local tests first. A Hegotá-to-Izar transition test targets early January. No launch was confirmed for either pq-devnet-5 or pq-devnet-6. The group favored leaving EIP-8148 out of Hegotá. All Core Devs Execution #251 declined EIP-8148 for Hegotá on 17 December.",
+    "note": "ethPandaOps offered to launch a PQ Orbit devnet from genesis the week of 14 December, while others favored local tests first. A Hegotá-to-Izar transition test targets early January. No launch was confirmed for either pq-devnet-5 or pq-devnet-6. The group favored leaving EIP-8148 out of Hegotá and expected the scope decision on 17 December.",
     "url": "https://github.com/ethereum/pm/blob/a340863da3776f3671515ca64ca3bedbe7e67f90/.github/ACDbot/artifacts/acdt/2026-12-14_107/transcript_cl.vtt"
   },
   {
@@ -2035,7 +2035,7 @@
     "source": "ethereum/consensus-specs #6069 at 0a523c91 (23 Dec, 16:20 UTC)",
     "checked": "2026-12-24",
     "state": "new",
-    "note": "The development branch removes the separate voluntary exit and sweep threshold requests from Izar. A validator’s deposit can set its withdrawal sweep threshold. A post-quantum key registration can set the threshold when the Izar upgrade applies the registration. The change postdates v1.7.2.",
+    "note": "The development branch removes the separate voluntary exit and sweep threshold requests from Izar. A validator’s deposit can set its withdrawal sweep threshold. A post-quantum key registration can set the threshold when the Izar upgrade applies the registration. After that, the threshold cannot change. The change postdates v1.7.2.",
     "url": "https://github.com/ethereum/consensus-specs/commit/0a523c914337c6d275fbac8fed61fecace6a1ff3"
   },
   {
@@ -2125,7 +2125,7 @@
     "source": "ethPandaOps orb-devnet-1 draft (24 Dec), consensus-specs v1.7.3 at f6c55716",
     "checked": "2026-12-24",
     "state": "new",
-    "note": "The draft starts with Izar and PQ Orbit active at genesis. It leaves the transition from Heze and tests of key registration and mass consolidation at the fork for a later devnet. The deployment has no public launch record or launch date.",
+    "note": "The devnet would start with Izar and PQ Orbit active at genesis. It leaves the transition from Heze and tests of key registration and mass consolidation at the fork for a later devnet. The deployment has no public launch record or launch date.",
     "url": "https://notes.ethereum.org/@ethpandaops/orb-devnet-1"
   },
   {
@@ -2141,11 +2141,11 @@
   {
     "id": "log-215",
     "order": 215,
-    "what": "The draft registration contract update explains the zero fee",
+    "what": "The draft registration contract update adds a spam analysis for the zero fee",
     "source": "ethereum/EIPs pull request 12998 at b50ea91e (24 Dec, 19:19 UTC)",
     "checked": "2026-12-24",
     "state": "new",
-    "note": "The hegota-devnet-2 proposal adds a rationale for removing the registration fee. The edit remains open. The published draft and the devnet-1 fixtures still specify the earlier fee.",
+    "note": "The hegota-devnet-2 proposal revises its rationale for removing the registration fee around a new spam analysis. The edit remains open. The published draft and the devnet-1 fixtures still specify the earlier fee.",
     "url": "https://github.com/ethereum/EIPs/pull/12998/commits/b50ea91eda5c21bc84460ad6d244e916a486f0c8"
   },
   {
@@ -2185,7 +2185,7 @@
     "source": "ethereum/EIPs pull request 12981 at 8356d650 (24 Dec, 13:24 UTC)",
     "checked": "2026-12-24",
     "state": "new",
-    "note": "The open proposal uses reservoir gas for state charges when changing account keys, setting delegation and approving a Frame transaction. The 28 December testing call is the next planned review. The hegota-devnet-1 fixtures keep their existing gas accounting.",
+    "note": "The open proposal uses reservoir gas for state charges when changing account keys, setting delegation and approving a Frame transaction. The hegota-devnet-1 draft lists the proposal among items pending decisions at the 28 December testing call, for hegota-devnet-2. The hegota-devnet-1 fixtures keep their existing gas accounting.",
     "url": "https://github.com/ethereum/EIPs/pull/12981/commits/8356d6500b2d022b72735397e8786f3303f2054f"
   }
 ]

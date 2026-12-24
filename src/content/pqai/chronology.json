@@ -1194,7 +1194,7 @@
     "date": "2026-12-24",
     "label": "24 Dec 2026",
     "claim": "proposal",
-    "title": "The Frame draft allows new accounts to deploy through the public mempool",
+    "title": "The Frame draft lets new accounts deploy themselves through the public transaction pool",
     "text": "Ethereum Improvement Proposal (EIP) 8141 lets a new account deploy itself through the public pool of pending transactions if the account pays for the deployment and uses the factory contract defined in EIP-7997. The change is in the published draft.",
     "refs": [
       "eip8141"
