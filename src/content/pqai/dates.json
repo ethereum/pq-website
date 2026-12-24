@@ -228,7 +228,7 @@
     "when": "7 Jan 2027",
     "state": "Scheduled",
     "claim": "target",
-    "text": "Ethereum Improvement Proposal (EIP) 8560 lists 7 January 2027 for the start of the attester slashing pause on Mainnet, Hoodi and Sepolia. The Mainnet epoch begins at 06:27:35 UTC.",
+    "text": "Ethereum Improvement Proposal (EIP) 8560 lists 7 January 2027 for the start of the attester slashing pause on Mainnet, Hoodi and Sepolia. The Mainnet epoch begins at 06:27:35 UTC. Activation depends on client releases that enforce the rule.",
     "ref": "eip8560",
     "start": "2027-01-07T06:27:35Z"
   },

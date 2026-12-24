@@ -1112,7 +1112,7 @@
     "label": "23 Dec 2026",
     "claim": "prototype",
     "title": "Consensus-specs v1.7.2 adds PQ Orbit to Izar",
-    "text": "The development release adds PQ Orbit to Izar, revises the fork transition and adds Izar tests. The orb-devnet-1 draft now targets v1.7.2. The devnet launch and Izar’s Mainnet activation date remain open.",
+    "text": "The development release adds PQ Orbit to Izar, revises the fork transition and adds Izar tests. The orb-devnet-1 draft now targets v1.7.2. PQ Orbit’s final parameters, the devnet launch and Izar’s Mainnet activation date remain open.",
     "refs": [
       "izar-spec",
       "pq-orbit"
@@ -1140,7 +1140,7 @@
     "label": "23 Dec 2026",
     "claim": "proposal",
     "title": "The attester slashing pause moves to Last Call",
-    "text": "Ethereum Improvement Proposal (EIP) 8560 entered Last Call with a 6 January 2027 deadline. A later revision recorded client teams’ agreement to start the pause on Mainnet ahead of Glamsterdam and listed 7 January 2027 for Mainnet, Hoodi and Sepolia. The proposal ends the pause at Izar.",
+    "text": "Ethereum Improvement Proposal (EIP) 8560 entered Last Call with a 6 January 2027 deadline. A later revision lists 7 January 2027 for the start of the pause on Mainnet, Hoodi and Sepolia. On Mainnet, that is ahead of Glamsterdam. The pull request for that revision states that client teams agreed to the earlier start. The proposal ends the pause at Izar.",
     "refs": [
       "eip8560",
       "acdc194"
