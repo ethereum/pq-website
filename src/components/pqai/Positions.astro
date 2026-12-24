@@ -3,7 +3,7 @@
 // with no positions has no tab, so the latest month that has any stays open until a newer one does.
 // In a month, newest first. Each: its title, "by" and who holds it, with its date beside, the text,
 // then its links. With one month there are no tabs; with no script every month is listed.
-// The tabs are the path drawing's (.pp-tab in PqPath.astro), with the month and year alone: they
+// The tabs carry the month and year alone: they
 // stand on a rule, and the open one is outlined on its other three sides and joins the list under it.
 import BriefChip from './BriefChip.astro';
 import { pqai, ordered, fmtDate, positionDate } from '../../lib/pqai';

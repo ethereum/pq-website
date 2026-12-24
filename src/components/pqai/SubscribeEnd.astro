@@ -1,0 +1,31 @@
+---
+// The sign-up where a reader finishes something: the end of a brief, the end of /plan/ before its
+// closing banner, after the last FAQ answer. A section of its own, above the footer (whose own small
+// form is below the sitemap), with the shared form as a card (Subscribe.astro, variant "card").
+// A reader who has signed up in this browser (src/lib/nl-state.ts) doesn't see it: the inline script
+// hides it before it is drawn, so the page doesn't jump.
+import Subscribe from './Subscribe.astro';
+import { NEWSLETTER_ENABLED } from '../../config/newsletter';
+---
+{NEWSLETTER_ENABLED && (
+  <section class="sec nl-end" aria-labelledby="nl-end-h" data-nl-end>
+    <div class="wrap fade-in">
+      <Subscribe id="end" variant="card" />
+    </div>
+  </section>
+)}
+{NEWSLETTER_ENABLED && (
+  <script is:inline>
+    (function () {
+      try {
+        var v = JSON.parse(localStorage.getItem('pq-nl') || 'null');
+        if (v && v.s === 'subscribed') document.querySelectorAll('[data-nl-end]').forEach(function (el) { el.hidden = true; });
+      } catch (e) {}
+    })();
+  </script>
+)}
+
+<style>
+  /* The section before it already ends with a section's space: one gap above the card, not two. */
+  .nl-end { padding-top: 0; }
+</style>

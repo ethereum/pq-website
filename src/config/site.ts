@@ -3,8 +3,8 @@ import { EXPLAINERS_ENABLED } from './explainers';
 import { icon, type IconName } from '../lib/icons';
 
 /** Visible "Last updated" date. Bump on material content edits only, never at build time. */
-export const LAST_UPDATED = '2026-12-17';
-export const LAST_UPDATED_DISPLAY = '17 Dec 2026';
+export const LAST_UPDATED = '2026-12-23';
+export const LAST_UPDATED_DISPLAY = '23 Dec 2026';
 
 /** The site's second version: a small countdown to the target, fixed at the bottom right of every page
  *  (src/components/pqai/Countdown.astro). `false` is the first version, without it. */
@@ -14,7 +14,7 @@ export const SHOW_COUNTDOWN = false;
 export type NavItem = { id: string; label: string; desc: string; href: string; icon: IconName; external?: boolean };
 export type NavGroup = { id: 'main' | 'resources' | 'more'; label: string; items: NavItem[] };
 
-/** The top bar's first three links, after the logo (which is Home) and before Resources, the FAQ and the "What to do" button. */
+/** The top bar's first three links, after the logo (which is Home) and before the Resources menu and the "What to do" button. */
 export const NAV_LINKS: NavItem[] = [
   { id: 'roadmap', label: 'The plan', desc: 'The 2027 target and what has to be done', href: '/plan/', icon: 'roadmap' },
   { id: 'updates', label: 'Updates', desc: 'Announcements and decisions', href: '/updates/', icon: 'list' },
@@ -29,8 +29,19 @@ export const RESOURCES_MENU: NavItem[] = [
   { id: 'videos', label: 'Videos', desc: 'Talks, working calls and workshop recordings', href: '/videos/', icon: 'video' },
 ];
 
-/** The FAQ: the top bar's last link, after Resources. In the footer it stays under "More". */
+/** The FAQ: the last row of the top bar's Resources menu. In the footer it stays under "More". */
 export const FAQ_PAGE: NavItem = { id: 'faq', label: 'FAQ', desc: 'Answers on quantum and AI risk', href: '/faq/', icon: 'help' };
+
+/** The calendar: every call, event and milestone by week. In the Resources menu and the footer. */
+export const CALENDAR_PAGE: NavItem = { id: 'calendar', label: 'Calendar', desc: 'Calls, events and milestones by week', href: '/calendar/', icon: 'calendar' };
+
+/** The top bar's Resources menu, and the same three rows in the mobile menu: the Resources page,
+ *  the calendar, the FAQ. */
+export const RESOURCES_NAV: NavItem[] = [
+  { id: RESOURCES_PAGE.id, label: RESOURCES_PAGE.label, desc: 'Events, documents and videos', href: RESOURCES_PAGE.href, icon: 'book' },
+  CALENDAR_PAGE,
+  FAQ_PAGE,
+];
 
 /** Pages kept out of the top bar (all but the FAQ): the footer's sitemap and the llms files. */
 const NAV_MORE: NavItem[] = [
@@ -47,11 +58,11 @@ export const FOR_YOU = { id: 'for-you', label: 'What to do', cta: 'What to do', 
 /** Every page, in three groups: the footer's sitemap and the llms files. */
 export const NAV_GROUPS: NavGroup[] = [
   { id: 'main', label: 'Mission', items: [...NAV_LINKS, { id: FOR_YOU.id, label: FOR_YOU.label, desc: 'What to do now, by who you are', href: FOR_YOU.href, icon: 'help' }] },
-  { id: 'resources', label: 'Resources', items: [{ id: RESOURCES_PAGE.id, label: 'All resources', desc: 'Events, documents and videos on one page', href: RESOURCES_PAGE.href, icon: 'book' }, ...RESOURCES_MENU] },
+  { id: 'resources', label: 'Resources', items: [{ id: RESOURCES_PAGE.id, label: 'All resources', desc: 'Events, documents and videos on one page', href: RESOURCES_PAGE.href, icon: 'book' }, CALENDAR_PAGE, ...RESOURCES_MENU] },
   { id: 'more', label: 'More', items: NAV_MORE },
 ];
 
-/** Pages that count as Resources in the top bar: its own page, its three pages, and /cambridge/ (Events). */
+/** Pages that count as the Resources page in the menus: its own page, its three pages, and /cambridge/ (Events). */
 export const RESOURCES_IDS = [RESOURCES_PAGE.id, ...RESOURCES_MENU.map((it) => it.id), 'cambridge'];
 
 /** Pages that count as a row: /cambridge/ is Events. */

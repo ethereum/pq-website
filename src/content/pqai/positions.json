@@ -53,11 +53,12 @@
     "who": "Ethlabs (Caspar, Francesco and Barnabé)",
     "when": "10 Dec",
     "head": "Commit to PQ Orbit now",
-    "text": "Ship the first post-quantum consensus without waiting for leanVM: in the post's example, 7K validators with the largest balances and 1K uniformly sampled validators attest each epoch (numbers not final; the 11 December draft EIP uses 6,144 and 2,048, also provisional). The real question is whether the choice between PQ Gasper and PQ Orbit should depend on leanVM's readiness; PQ Orbit gets Ethereum prepared even if leanVM is not ready in time.",
+    "text": "Ship the first post-quantum consensus without waiting for leanVM: in the post's example, 7K validators with the largest balances and 1K uniformly sampled validators attest each epoch (numbers not final; the 11 December draft EIP uses 6,144 and 2,048, also provisional). The real question is whether the choice between PQ Gasper and PQ Orbit should depend on leanVM's readiness; PQ Orbit gets Ethereum prepared even if leanVM is not ready in time. Outcome: All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit for Izar on 22 December 2026.",
     "ref": "pq-orbit",
     "also": [
       "eip8530",
-      "pqcl8"
+      "pqcl8",
+      "acdc194"
     ]
   }
 ]

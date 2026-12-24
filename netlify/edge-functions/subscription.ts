@@ -22,7 +22,9 @@ export default async (request: Request, context: Context) => {
   }
   const lm = { url: LISTMONK_URL, listUuid: NEWSLETTER_LIST_UUID };
   const action = new URL(request.url).pathname.replace(/\/+$/, '');
-  if (action === '/api/confirm') return reply(await confirm(fields.s, lm, fetch, context.ip));
+  // The domain is proxied by Cloudflare, so the reader is in CF-Connecting-IP; Netlify's own is Cloudflare's.
+  const ip = request.headers.get('cf-connecting-ip')?.trim() || context.ip;
+  if (action === '/api/confirm') return reply(await confirm(fields.s, lm, fetch, ip));
   return reply(await unsubscribe(fields.c, fields.s, lm, fetch));
 };
 

@@ -83,7 +83,7 @@
     "group": "your-eth",
     "order": 10,
     "question": "How can I recognize a quantum migration scam?",
-    "answer": "Treat any unexpected message about a quantum migration as a likely scam. For ETH holders, the upgrade never requires you to register your wallet, follow a link someone sends you or share your keys.\n\nWarning signs include a message you didn’t ask for, a request for your private keys or seed phrase, a site asking you to “register” or “migrate” your wallet, a request to connect your wallet to a site you don’t know, and a transaction or signature request you don’t fully understand.\n\nIf you are unsure, stop. Check for announcements in your wallet’s own app or on a website you open yourself, and on the <a href=\"https://blog.ethereum.org/\" target=\"_blank\" rel=\"noopener\">Ethereum Foundation blog</a>. Moving to a post-quantum account will never require you to share your seed phrase."
+    "answer": "Treat any unexpected message about a quantum migration as a likely scam. For ETH holders, the upgrade never requires you to register your wallet, follow a link someone sends you or share your keys.\n\nWarning signs include a message you didn’t ask for, a request for your private keys or seed phrase, a site asking you to “register” or “migrate” your wallet, an offer of a free or discounted migration service, a request to connect your wallet to a site you don’t know, and a transaction or signature request you don’t fully understand.\n\nIf you are unsure, stop. Check for announcements in your wallet’s own app or on a website you open yourself, and on the <a href=\"https://blog.ethereum.org/\" target=\"_blank\" rel=\"noopener\">Ethereum Foundation blog</a>. Moving to a post-quantum account will never require you to share your seed phrase."
   },
   {
     "id": "quantum-emergency",
@@ -100,12 +100,14 @@
     "group": "validators",
     "order": 13,
     "question": "Will validators need new keys?",
-    "answer": "Validators are expected to need new, post-quantum signing keys in place of today’s BLS keys, but nothing is live yet and the consensus design that will use them is still open.\n\nThe Hegotá upgrade is scheduled to include EIP-8483, which lets validators and builders register a post-quantum (leanXMSS) public key ahead of time, with proof that they control it (a proof of possession). Validators register through the execution address in their withdrawal credentials, and builders through their execution address. Registration does not replace BLS keys or switch consensus over: a later upgrade will decide how registered keys are used. Under one proposed design, PQ Gasper (EIP-8530), a draft not scheduled for any upgrade, validators that have not registered would be exited at the fork. Since 23 November, test networks (pq-devnet-0 onward) have run validators with hash-based signatures in place of BLS. Under the current drafts, a validator still on 0x00 (BLS) withdrawal credentials has to switch to an execution withdrawal address before it can register.\n\nUnlike today’s keys, the new keys are built from one-time parts that must never be used twice, so each key has to keep track of what it has signed and must never run on two machines at once. See the guidance for <a href=\"/for-you/#stakers\">stakers</a> and <a href=\"/for-you/#pools\">staking pools</a>.",
+    "answer": "Validators are expected to need new, post-quantum signing keys in place of today’s BLS keys, but nothing is live yet. On 22 December 2026, All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit, which uses these keys, for the Izar upgrade.\n\nThe Hegotá upgrade is scheduled to include EIP-8483, which lets validators and builders register a post-quantum (leanXMSS) public key ahead of time, with proof that they control it (a proof of possession). Validators register through the execution address in their withdrawal credentials, and builders through their execution address. Registration does not replace BLS keys or switch consensus over. Under the PQ Orbit draft (EIP-8558), validators move to their registered keys at the Izar fork, and validators that have not registered are exited. The PQ Gasper draft (EIP-8530), which no upgrade has scheduled, also exits validators that have not registered. Since 23 November, test networks (pq-devnet-0 onward) have run validators with hash-based signatures in place of BLS. Under the current drafts, a validator still on 0x00 (BLS) withdrawal credentials has to switch to an execution withdrawal address before it can register.\n\nUnlike today’s keys, the new keys are built from one-time parts that must never be used twice, so each key has to keep track of what it has signed and must never run on two machines at once. See the guidance for <a href=\"/for-you/#stakers\">stakers</a> and <a href=\"/for-you/#pools\">staking pools</a>.",
     "refs": [
       "eip8483",
       "metafork",
       "eip8530",
-      "pqai2"
+      "pqai2",
+      "acdc194",
+      "pq-orbit"
     ]
   },
   {
@@ -125,13 +127,15 @@
     "group": "transition",
     "order": 4,
     "question": "What has actually been decided for Hegotá?",
-    "answer": "Frame transactions are scheduled for Hegotá, along with two Ethereum Improvement Proposals (EIPs) that help retire old account keys. All Core Devs Execution (ACDE) #251 scheduled the two account migration proposals, EIP-7851 and EIP-8151, on 17 December 2026. The consensus call declined fork-choice enforced inclusion lists (FOCIL) on 10 December.\n\nThat consensus call also scheduled validator key registration (EIP-8483). Once Hegotá activates, validators and builders can register post-quantum keys ahead of a later consensus upgrade. Registration alone does not switch consensus to post-quantum signatures or change how wallets work. The choice of post-quantum consensus design is still open.\n\nThe 11 December Hegotá meta-EIP predates the execution decisions. ACDE #251 set 29 December as the target for a Hegotá specification freeze, which the call said cannot be guaranteed. Hegotá has no Mainnet activation date.",
+    "answer": "Frame transactions are scheduled for Hegotá, along with two Ethereum Improvement Proposals (EIPs) that help retire old account keys. All Core Devs Execution (ACDE) #251 scheduled the two account migration proposals, EIP-7851 and EIP-8151, on 17 December 2026. The 21 December testing call chose the VOUCH instruction (EIP-8565) for the next devnet. VOUCH lets migrated accounts approve individual ecRecover signature checks. EIP-8565 has no Hegotá scheduling decision. The consensus call declined fork-choice enforced inclusion lists (FOCIL) on 10 December.\n\nThat consensus call also scheduled validator key registration (EIP-8483). It lets validators and builders register post-quantum keys ahead of a later consensus upgrade. The registration contract accepts requests before Hegotá once it is deployed, and the consensus layer records them from Hegotá. Registration alone does not switch consensus to post-quantum signatures or change how wallets work. On 22 December, All Core Devs Consensus (ACDC) #194 chose a zero registration fee and scheduled EIP-4758 for Hegotá. The call chose PQ Orbit for Izar, the consensus upgrade after Hegotá.\n\nThe 11 December Hegotá meta-EIP predates the 17 December and 22 December scope decisions. ACDE #251 set 29 December as the target for a Hegotá specification freeze, which the call said cannot be guaranteed. Hegotá has no Mainnet activation date.",
     "refs": [
       "acde251",
+      "acdc194",
       "metafork",
       "eip8141",
       "eip7851",
       "eip8151",
+      "eip8565",
       "eip8483",
       "eip7805"
     ]
@@ -211,7 +215,7 @@
     "group": "your-eth",
     "order": 11,
     "question": "Will post-quantum transactions cost more?",
-    "answer": "They will use more gas at first, but that does not have to mean higher fees.\n\nPost-quantum signatures are much larger than today’s, and under Frame transactions (EIP-8141), scheduled for Hegotá, each transaction carries its own. Developers’ early estimate is about 200,000 to 300,000 gas for one signature’s data.\n\nThe fee you pay is the gas used multiplied by the gas price. Glamsterdam, the upgrade before Hegotá, is expected to raise the block gas limit, which lowers the gas price when demand is the same.\n\nA later proposal (EIP-8288) would replace the individual signatures in a block with one shared proof, bringing the estimate down to about 20,000 to 30,000 gas. It is a draft with no upgrade assigned. All of these figures may change.\n\nFor the wider trade-offs, including costs for validators, see <a href=\"/faq/#q-what-are-the-economic-trade-offs-of-migrating-to\">What will migrating cost?</a>",
+    "answer": "They will use more gas at first, but that does not have to mean higher fees.\n\nPost-quantum signatures are much larger than today’s, and under Frame transactions (EIP-8141), scheduled for Hegotá, each transaction carries its own. EIP-8141 sets a draft minimum charge of 48 gas per byte for signatures checked by its built-in verifiers. The latest draft uses a 6,772-byte leanSPHINCS signature. The signature alone contributes about 325,000 gas to the transaction’s data minimum. The complete transfer also includes the base charge and other encoded frame data.\n\nThe fee you pay is the gas used multiplied by the gas price. Glamsterdam, the upgrade before Hegotá, is expected to raise the block gas limit, which lowers the gas price when demand is the same.\n\nA later proposal (EIP-8288) would replace the individual signatures in a block with one shared proof, bringing the cost of the signature down to about 20,000 to 30,000 gas. It is a draft with no upgrade assigned. All of these figures may change.\n\nFor the wider trade-offs, including costs for validators, see <a href=\"/faq/#q-what-are-the-economic-trade-offs-of-migrating-to\">What will migrating cost?</a>",
     "refs": [
       "eip8141",
       "eip8288",

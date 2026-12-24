@@ -25,6 +25,7 @@ async function pageSummaries() {
     roadmap: 'The H1 2027 target, progress toward it, the post-quantum fork sequence, and the open debates on order and risk',
     updates: 'The record of decisions, research and ecosystem news since 7 September 2026, with the PQAI posts on the Ethereum Foundation blog',
     events: 'Upcoming public calls from the ethereum/pm agendas, past post-quantum calls from Forkcast, and workshops, including Cambridge (archive: https://pq.ethereum.org/cambridge/, 10–12 October 2026)',
+    calendar: 'Every dated call, event and milestone on one calendar, by week, fortnight or month, with each time in UTC and the reader\'s own time zone',
     library: `Specifications, repositories and papers, searchable: a filterable index of ${Object.keys(R).length} briefs, ways to get involved by role, and the sources last verified`,
   } as Record<string, string>;
 }
@@ -92,10 +93,10 @@ PQAI #2 explains the EF's Hegotá target (https://blog.ethereum.org/2026/12/08/p
 ## Key projects
 
 - **leanVM**: The minimal zkVM for aggregating post-quantum signatures, for consensus (leanXMSS) and execution (leanSPHINCS)
-- **Signature parameters**: The 15 December leanVM bindings v0.24.0 use 40-byte public keys and signatures of 2,264 bytes for leanXMSS and 6,772 bytes for leanSPHINCS. The first joint Hegotá devnet uses the earlier 36-byte keys and 1,894-byte leanXMSS and 5,646-byte leanSPHINCS signatures.
+- **Signature parameters**: The 21 December EIP-8141 draft uses 40-byte leanSPHINCS public keys and 6,772-byte signatures. The second joint Hegotá devnet targets leanVM bindings v0.25.0, with 40-byte public keys and 2,264-byte leanXMSS signatures. The first joint devnet uses the earlier 36-byte keys and 1,894-byte leanXMSS and 5,646-byte leanSPHINCS signatures.
 - **EthLib**: a formally verified Lean 4 version of Ethereum's consensus, execution and cryptographic primitives, converted from the consensus-specs and execution-specs with the help of AI. The specifications, written and hardened by protocol experts, are the source, and getting the consensus-specs production-ready is the bottleneck. The EthLib README documents a test suite for the bindings. The archived leanSpec repository is a historical reference
 - **EIP-8530 (PQ Gasper)**: replaces BLS with XMSS in the consensus layer, aggregated in STARK proofs (leanVM); validators that have not registered through EIP-8483 are exited at the fork
-- **PQ Orbit** (first presented as FastPath): proposed path to post-quantum consensus without leanVM. The published EIP-8558 draft uses up to 6,144 core seats and 2,048 sampled seats
+- **PQ Orbit** (first presented as FastPath): scheduled for Izar by All Core Devs Consensus #194 on 22 December 2026. PQ Orbit uses individual post-quantum signatures without leanVM aggregation. The published EIP-8558 draft uses up to 6,144 core seats and 2,048 sampled seats
 - **EIP-8051**: ML-DSA (Dilithium) precompile for execution layer
 - **EIP-8052**: Falcon precompile for execution layer
 
@@ -111,7 +112,7 @@ ${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).jo
 Frame transactions (EIP-8141, scheduled for Hegotá) let accounts set their own validation rules and leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: stateless, hash-based over Keccak-256, carried in proof frames so they can later be aggregated (EIP-8288). The published leanSPHINCS parameters (github.com/ethereum/lean-sphincs) give a 36-byte public key and a 5,646-byte signature; the scheme is under audit. The route for retiring existing ECDSA keys is still open.
 
 ### Consensus Layer
-Replacing BLS with hash-based signatures (leanXMSS). SNARK-based aggregation via leanVM to restore scalability lost without BLS native aggregation.
+Izar is scheduled to replace BLS signatures with individual post-quantum signatures (leanXMSS) under PQ Orbit. Work on aggregation with leanVM continues.
 
 ### Data Layer
 Post-quantum cryptography for blob handling. The role of aggregation at the data layer is still being explored.

@@ -9,8 +9,15 @@
     "changes": "No current quantum computer is known to break Ethereum. Once one exists, any account that has sent a transaction has a public key onchain that could be used to forge its signatures. Accounts that have never revealed a public key are not directly exposed. Past transactions stay valid either way.",
     "actions": [
       "For most individual holders, no migration action is needed today. The migration paths are still being built, and the aim is to make them easy, inexpensive and widely supported. Custodians and operators: see “I hold keys for others” below.",
-      "Be careful with anything sold as making your account quantum-safe now. Ethereum Improvement Proposal (EIP) 7702 delegation alone does not do it. Specialist setups available today carry operational risks, such as being locked out of your own account, and are not recommended for most users.",
-      "Follow your wallet provider's announcements about post-quantum support. Work includes ERC-4337 smart accounts that could provide support before Hegotá, alongside the in-protocol route planned through Frame transactions. A smart account is a new address: moving to one means moving your funds to a new account."
+      "Be careful with anything sold as making your account quantum-safe now, including free or discounted migration services. Ethereum Improvement Proposal (EIP) 7702 delegation alone does not do it. Specialist setups available today can lock you out of your account and are not recommended for most users.",
+      {
+        "lead": "Expect to keep your address.",
+        "points": [
+          "The route planned through Frame transactions upgrades your existing account in place.",
+          "Follow your wallet provider's announcements for support.",
+          "ERC-4337 smart accounts could come before Hegotá, but each is a new address you would have to move funds to."
+        ]
+      }
     ],
     "learn": [
       {
@@ -26,7 +33,8 @@
     ],
     "briefs": [
       "eip7702",
-      "eip8141"
+      "eip8141",
+      "pqai-call1"
     ]
   },
   {
@@ -40,8 +48,24 @@
     "actions": [
       "List every place your contracts verify a signature: ecrecover, permits and custom verifiers.",
       "Don't assume an account is controlled by a single ECDSA key.",
-      "Follow Frame transactions (EIP-8141), which let accounts adopt new signature schemes."
+      "Follow Frame transactions (EIP-8141), which let accounts adopt new signature schemes.",
+      {
+        "lead": "Recheck every ecRecover call against EIP-8151.",
+        "points": [
+          "Don't forward a fixed amount of gas. EIP-8151 lowers the base charge from 3,000 to 2,800 gas, but a successful recovery adds a code check. The total is 3,000 gas when the signer's address is already warm and 5,900 when it is cold, so a call that forwards a fixed 3,000 can run out of gas.",
+          "Test token permits (EIP-2612) and transfer authorizations (EIP-3009) against a migrated account. A participant on the 15 December community call reported that both, signed with the old key, reverted in a test on the first Hegotá devnet under the EIP-8151 rules."
+        ]
+      },
+      "Check whether your contracts take the signer from ecRecover when the signed message does not include the account. A participant on the 15 December community call said some protocols are built this way, which leaves wallets to verify nested or rehashed signatures correctly."
     ],
+    "check": {
+      "title": "Check your contract exposure",
+      "text": "Check an address against the pq-chain-analysis findings on EIP-8151. The analysis may miss affected contracts. Review a contract’s use of signatures even if the lookup shows no findings.",
+      "link": {
+        "label": "Check your contracts",
+        "href": "https://ethereum.github.io/pq-chain-analysis/"
+      }
+    },
     "learn": [
       {
         "label": "Frame transactions",
@@ -52,13 +76,18 @@
       {
         "label": "The transition",
         "href": "/transition/#layers"
+      },
+      {
+        "label": "EIP-8151 findings",
+        "href": "https://github.com/ethereum/pq-chain-analysis"
       }
     ],
     "briefs": [
       "eip8151",
       "eip8141",
       "eip8298",
-      "eip8288"
+      "eip8288",
+      "pqai-call1"
     ]
   },
   {
@@ -70,10 +99,27 @@
     "who": "You build the wallets, smart accounts or multisigs people sign with.",
     "changes": "Frame transactions (EIP-8141), scheduled for Hegotá, let an account adopt a new signature scheme, but they do not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths. Key management depends on the signature scheme. The current Frames proposal verifies leanSPHINCS, a stateless scheme, natively. The published leanSPHINCS parameters limit a key to 340,000 signatures for standard users and 32,610,000 for automated users, so high-volume signers such as paymasters must count theirs and move to a new key before the limit. Stateful schemes such as XMSS require additional safeguards: restoring a seed alone does not make signing safe, and reusing a one-time signing index can compromise the key.",
     "actions": [
+      {
+        "lead": "Take part in the wallet standardization work before you ship a post-quantum account.",
+        "points": [
+          "The 15 December community call asked wallet teams to wait until the shared standard is final.",
+          "The rules for where keys are stored are not settled. A participant on the call expected the leanSPHINCS specification to be frozen that week, with audits continuing after.",
+          "Wallets that ship early may use an account design that other wallets and tools do not support.",
+          "Wallets can still launch before the fork once the standard is final. A speaker on the call gave January as an example."
+        ]
+      },
       "Prototype account migration on Frame transactions now, so users can move without a flag day.",
       "If supporting stateful schemes, design recovery and backups for their keys before shipping them.",
       "Join the public transaction-signature breakout calls."
     ],
+    "check": {
+      "title": "Check your contract exposure",
+      "text": "Check an address against the pq-chain-analysis findings on EIP-8151. The analysis may miss affected contracts. Review a contract’s use of signatures even if the lookup shows no findings.",
+      "link": {
+        "label": "Check your contracts",
+        "href": "https://ethereum.github.io/pq-chain-analysis/"
+      }
+    },
     "learn": [
       {
         "label": "Frame transactions",
@@ -94,7 +140,8 @@
       "eip8141",
       "eip8298",
       "framesdebate",
-      "pqts19"
+      "pqts19",
+      "pqai-call1"
     ]
   },
   {
@@ -134,6 +181,7 @@
     "actions": [
       "Find where your code assumes ECDSA or Boneh–Lynn–Shacham (BLS) key and signature sizes and formats.",
       "Follow the schemes under discussion: hash-based signatures for validators, and the Module-Lattice-Based Digital Signature Algorithm (ML-DSA) precompile proposal, including why it was declined.",
+      "Don't plan on accelerated ML-DSA verification on Ethereum's base layer. The 15 December community call said none will ship, over concerns about the long-term safety of lattice cryptography. Teams that need a National Institute of Standards and Technology (NIST) scheme were pointed to the hash-based SLH-DSA.",
       "Plan for aggregation, which is how large signatures are expected to stay affordable.",
       "Plan for Keccak-256 and its sponge modes in hash-based signature and proof tooling (recommended in PQAI #1)."
     ],
@@ -147,7 +195,8 @@
     "briefs": [
       "eip8355",
       "eip8288",
-      "pqai1"
+      "pqai1",
+      "pqai-call1"
     ]
   },
   {
@@ -188,7 +237,7 @@
     "urgency": "watch",
     "name": "Solo stakers",
     "who": "You run your own validators.",
-    "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS); how they are aggregated depends on the consensus path chosen. Validators will be able to register post-quantum keys ahead of time: EIP-8483, scheduled for Hegotá, registers them through the execution withdrawal address. Existing validators are untouched until the switch.",
+    "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS). Under PQ Orbit, scheduled for Izar, blocks carry each attester’s signature individually, without aggregation. Validators will be able to register post-quantum keys ahead of time: EIP-8483, scheduled for Hegotá, registers them through the execution withdrawal address. Existing validators are untouched until the switch.",
     "actions": [
       "Nothing is live yet. Follow EIP-8483 to see how key registration will work.",
       "Expect stateful signing keys: one key must never sign from two machines."
@@ -211,7 +260,7 @@
     "urgency": "prepare",
     "name": "Staking pools & operators",
     "who": "You run validators for others, at scale.",
-    "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS); how they are aggregated depends on the consensus path chosen. Every validator must register its own post-quantum key (EIP-8483) to take part after the PQAI fork: registration is per validator, not per operator. Under EIP-8530 (PQ Gasper), validators that have not registered are exited at the fork. At your scale that means key generation, registration and rotation across many validators. Stateful hash-based keys change failover, because two machines signing with copies of one key can reuse one-time signatures and compromise it.",
+    "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS). Under PQ Orbit, scheduled for Izar, blocks carry each attester’s signature individually, without aggregation. Every validator must register its own post-quantum key (EIP-8483) to take part after the PQAI fork: registration is per validator, not per operator. Under the PQ Orbit draft (EIP-8558), as under PQ Gasper (EIP-8530), validators that have not registered are exited at the fork. At your scale that means key generation, registration and rotation across many validators. Stateful hash-based keys change failover, because two machines signing with copies of one key can reuse one-time signatures and compromise it.",
     "actions": [
       "Register a post-quantum key for every validator you run once EIP-8483 is live, and track which have not.",
       "Plan key management and failover for stateful keys before they are needed.",
@@ -243,7 +292,7 @@
     "urgency": "act",
     "name": "Client developers",
     "who": "You build or maintain an execution or consensus client.",
-    "changes": "Current work is on PQ Gasper (EIP-8530) and PQ Orbit, as candidates for the first post-quantum consensus; PQ Gasper aggregates signatures with leanVM, PQ Orbit does without it. PQ decoupled consensus follows later as the long-term PQAI design. The consensus-specs and execution-specs, written and hardened by protocol experts, are the source; EthLib converts them into a formally verified Lean 4 version with the help of AI, and means little without solid specifications. Getting the consensus-specs production-ready has been, and is expected to remain, the bottleneck. AI tools find implementation flaws faster than before, so hardening and formal verification are part of the work.",
+    "changes": "All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit for Izar. PQ Orbit uses individual post-quantum signatures. PQ Gasper (EIP-8530), which aggregates signatures with leanVM, remains a draft. PQ decoupled consensus follows later as the long-term PQAI design. The consensus-specs and execution-specs, written and hardened by protocol experts, are the source; EthLib converts them into a formally verified Lean 4 version with the help of AI, and means little without solid specifications. Getting the consensus-specs production-ready has been, and is expected to remain, the bottleneck. AI tools find implementation flaws faster than before, so hardening and formal verification are part of the work.",
     "actions": [
       "Implement against the consensus-specs and execution-specs and run their tests; EthLib gives a formally verified Lean 4 version of them.",
       "Bring bandwidth and latency numbers to the core dev calls.",
@@ -294,6 +343,14 @@
       "Plan how each one would rotate to a post-quantum scheme through your own upgrade path.",
       "Ask your multisig and wallet providers about their post-quantum plans."
     ],
+    "check": {
+      "title": "Check your contract exposure",
+      "text": "Check an address against the pq-chain-analysis findings on EIP-8151. The analysis may miss affected contracts. Review a contract’s use of signatures even if the lookup shows no findings.",
+      "link": {
+        "label": "Check your contracts",
+        "href": "https://ethereum.github.io/pq-chain-analysis/"
+      }
+    },
     "learn": [
       {
         "label": "Frame transactions",

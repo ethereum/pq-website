@@ -121,23 +121,26 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 ### "When will the transition happen?"
 
 - **Current:** "No single fixed date. The target is H1 2027. In its December 2, 2026 statement …" (linked to x.com)
-- **Suggested:** Keep, and add after "The target is H1 2027.": "The EF favors releasing the Hegotá upgrade on Mainnet in Q1 2027, which covers user accounts; consensus paths for the same quarter are being explored. Wallets, applications and other infrastructure will adopt the new protections on their own timelines." Prefer an EF blog link to the X post for the statement, if one exists. Write the date day first, "2 December 2026".
+- **Suggested:** Keep, and add after "The target is H1 2027.": "The EF favors releasing the Hegotá upgrade on Mainnet in Q1 2027, which covers user accounts; PQ Orbit, the first post-quantum consensus, is scheduled for the Izar upgrade after it, which has no Mainnet date. Wallets, applications and other infrastructure will adopt the new protections on their own timelines." Prefer an EF blog link to the X post for the statement, if one exists. Write the date day first, "2 December 2026".
 - **Reason:** It aligns the answer with PQAI #2 and separates the development target, the fork and adoption.
 - **Source:** PQAI #2, 8 Dec 2026, https://blog.ethereum.org/2026/12/08/pqai-2
+- **Updated 23 December 2026:** The suggested text now reflects All Core Devs Consensus #194, which scheduled PQ Orbit for Izar on 22 December. Still pending review. [ACDC #194 corrected transcript, 01:06–01:08](https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt)
 
 ### "How is work split between the execution and consensus layers?"
 
 - **Current:** "evaluation of candidate schemes (Falcon, Dilithium, SPHINCS+)" and "a minimal zkVM for aggregation (leanMultisig)". No data layer.
-- **Suggested:** "At the execution layer: Frame transactions (EIP-8141), scheduled for Hegotá, let accounts adopt new signature schemes; the draft verifies leanSPHINCS, a hash-based scheme, natively, and precompiles for other schemes (ML-DSA, Falcon) are proposed separately; the ML-DSA precompile (EIP-8355) is declined for Hegotá. On the consensus side: leanXMSS signatures (aggregated by leanVM under PQ Gasper; PQ Orbit avoids aggregation), with key registration (EIP-8483) scheduled for Hegotá and the consensus design still open. At the data layer: EIP-8479, a draft, proposes hash-based commitments for blob data. EthLib, a formally verified Lean 4 library, covers consensus, execution and cryptographic primitives." The leanMultisig change is already suggested above.
+- **Suggested:** "At the execution layer: Frame transactions (EIP-8141), scheduled for Hegotá, let accounts adopt new signature schemes; the draft verifies leanSPHINCS, a hash-based scheme, natively, and precompiles for other schemes (ML-DSA, Falcon) are proposed separately; the ML-DSA precompile (EIP-8355) is declined for Hegotá. On the consensus side: leanXMSS signatures, with key registration (EIP-8483) scheduled for Hegotá and PQ Orbit (EIP-8558, a draft that does not aggregate the signatures) scheduled for Izar. PQ Orbit is meant to be temporary, until aggregation with leanVM is ready. At the data layer: EIP-8479, a draft, proposes hash-based commitments for blob data. EthLib, a formally verified Lean 4 library, covers consensus, execution and cryptographic primitives." The leanMultisig change is already suggested above.
 - **Reason:** The candidate list predates the leanSPHINCS choice in the EIP-8141 draft, and the data layer is missing.
 - **Source:** EIP-8141 (draft); EIP-8051, 8052 and 8355 (proposed precompiles); EIP-8483; EIP-8479 (ethereum/EIPs#12604); PQAI #2 (pq-devnet-1: XMSS aggregated by leanVM).
+- **Updated 23 December 2026:** The suggested text now reflects All Core Devs Consensus #194, which scheduled PQ Orbit for Izar on 22 December. Still pending review. [ACDC #194 corrected transcript, 01:06–01:08](https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt)
 
 ### "What limits post-quantum cryptography onchain today?"
 
 - **Current:** "BLS's native aggregation has no post-quantum equivalent — SNARK-based methods are being developed."
-- **Suggested:** "Post-quantum signatures have no aggregation as simple as BLS's. Ethereum's designs aggregate them with proofs (leanVM), and a path in which fewer validators attest each epoch, before aggregation is ready, has also been proposed."
+- **Suggested:** "Post-quantum signatures have no aggregation as simple as BLS's. Ethereum's designs aggregate them with proofs (leanVM), and PQ Orbit, scheduled for the Izar upgrade, has fewer validators attest each epoch until aggregation is ready."
 - **Reason:** It reflects the current consensus work and drops the em dash.
 - **Source:** PQAI #2 (pq-devnet-1); Forkcast, PQ-CL #8; the PQ Orbit proposal on Ethereum Magicians.
+- **Updated 23 December 2026:** The suggested text now reflects All Core Devs Consensus #194, which scheduled PQ Orbit for Izar on 22 December. Still pending review. [ACDC #194 corrected transcript, 01:06–01:08](https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt)
 
 ### "What will migrating cost?"
 
@@ -150,12 +153,6 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Suggested:** Add at the end: "For what a transaction is expected to cost, see <a href="/faq/#q-will-post-quantum-transactions-cost-more">Will post-quantum transactions cost more?</a>"
 - **Reason:** The FAQ now has two answers on cost. This one covers the general trade-offs; the newer one, under "Your ETH and wallet", gives the gas estimates from the 15 December 2026 community call and explains gas used against the fee paid. The newer answer already links here.
 - **Source:** [App and wallet community call](https://forkcast.org/calls/pqai/001/).
-
-## Homepage, progress milestones (src/components/pqai/HomeProgress.astro)
-
-- **Current:** `{ when: 'Q1 2027', label: 'Hegotá: first PQAI upgrade' }, { when: 'Q1/Q2 2027', label: 'Izar: PQ Gasper or PQ Orbit, TBD' }`
-- **Suggested:** `{ when: 'EF preference: Q1 2027', label: 'Hegotá: first PQAI upgrade' }, { when: 'Date open', label: 'Izar: first post-quantum consensus, design open' }`
-- **Reason:** PQAI #2 expresses the Ethereum Foundation's preference for Hegotá. PQAI #2, the 15 December app and wallet call, and PQ-CL #10 discuss different timelines for post-quantum consensus. The design and activation date remain open. [PQAI #2](https://blog.ethereum.org/2026/12/08/pqai-2) · [App and wallet call](https://github.com/ethereum/pm/blob/5c2105f0e267ba628929ab4ed6381677f79ba63b/.github/ACDbot/artifacts/one-off-2343/2026-12-15_001/transcript_corrected.vtt) · [PQ-CL #10](https://forkcast.org/calls/pqcl/010/)
 
 ## /transition/, Protocol layers roadmap notes (src/data/transition.ts)
 
@@ -176,3 +173,27 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Current:** “Frames is scheduled for Hegotá. The migration proposals are still being tested.”
 - **Suggested:** “Frames and the two migration proposals (EIP-7851 and EIP-8151) are scheduled for Hegotá. Testing continues on devnets.”
 - **Reason:** All Core Devs Execution #251 scheduled EIP-7851 and EIP-8151 for Hegotá on 17 December. [ACDE #251 transcript, 00:42:15 and 00:42:39](https://github.com/ethereum/pm/blob/b00119d7cbd3e42cac19e80454572b7cd60456bb/.github/ACDbot/artifacts/acde/2026-12-17_251/transcript_corrected.vtt)
+
+### Frame transactions / Base gas in the worked example (18 Dec 2026)
+
+- **Current:** “On top of the frames, the transaction pays a fixed cost computed from its contents alone: 12,000 gas, plus 475 per frame, plus the bytes it carries, plus 2,800 per ECDSA signature, plus 6,000 per frame that sends ETH to another account.”
+- **Suggested:** “The draft sets a base cost of 9,000 gas for a Frame transaction. The transaction also pays for each frame, the data it carries, signature checks and frames that send ETH to another account.” Recalculate Figure 6 and its worked example from the same draft revision.
+- **Reason:** The draft lowers the intrinsic base cost from 12,000 to 9,000 gas. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/cd68a8f704038dd75361225044e852582f1d4ed1)
+
+### Frame transactions / Gas floor in the worked example (19 Dec 2026)
+
+- **Current:** “When the payer light turns on, the payer reserves the worst case: the fixed cost plus every frame’s full budget.”
+- **Suggested:** “When the payer light turns on, the payer reserves the larger of two amounts: the fixed cost plus every frame’s full budget, or a minimum charge for the transaction’s size plus every frame’s state budget. The minimum charge is 9,000 gas plus a per-byte rate for the frames’ encoded bytes.”
+- **Reason:** The worked example should account for the gas floor. The draft applies 48 gas per proof byte for built-in verifiers and 64 gas per byte for other encoded frame bytes. Use the same draft revision for this change and the base cost correction above. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/cb3cde07849e7e8066789c44a5cffac3e66cad48)
+
+### Frame transactions / Native proof verifier (21 Dec 2026)
+
+- **Current:** “Where do signatures go? In the transaction’s `signatures` list. Each entry is `[scheme, signer, msg, signature]`: the method (scheme 1 is ECDSA), the signing account (empty means the sender), the message signed (empty means the whole transaction), and the signature bytes. Ethereum checks every entry before the first frame runs, and the transaction is invalid if one fails. Check frames can then read which entries were checked.”
+- **Suggested:** “A native leanSPHINCS proof frame carries a 40-byte public key, a 40-byte message and a 6,772-byte signature. The draft charges 23,500 gas for verification. A separate minimum charge accounts for the bytes in the transaction.”
+- **Reason:** The 21 December EIP-8141 draft supersedes the smaller verifier described in the earlier proof frame suggestion. The first joint devnet uses the earlier parameters, and the second devnet’s execution fixtures are still pending. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/4f04861db98989304507e1bce87ae11e0de4f33f)
+
+### llms.txt / Execution layer summary (21 Dec 2026)
+
+- **Current:** “The published leanSPHINCS parameters (github.com/ethereum/lean-sphincs) give a 36-byte public key and a 5,646-byte signature; the scheme is under audit. The route for retiring existing ECDSA keys is still open.”
+- **Suggested:** “The 21 December Frame transaction draft verifies leanSPHINCS signatures of 6,772 bytes with 40-byte public keys. The first joint Hegotá devnet uses the earlier 36-byte keys and 5,646-byte signatures. The scheme is under audit. Hegotá is scheduled to include EIP-7851 and EIP-8151. The testing call selected EIP-8565 for the second joint devnet.”
+- **Reason:** The latest Frames draft and the first joint devnet use different verifier revisions. The 17 December execution call scheduled the two migration proposals, and the 21 December testing call selected VOUCH for devnet testing. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/4f04861db98989304507e1bce87ae11e0de4f33f), [ACDE #251](https://forkcast.org/calls/acde/251/), [ACDT #108](https://forkcast.org/calls/acdt/108/)

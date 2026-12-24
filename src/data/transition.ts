@@ -31,8 +31,8 @@ export const LAYERS = {
   },
   consensus: {
     label: 'Consensus Layer',
-    description: 'The plan replaces today’s validator signatures with post-quantum signatures. These larger signatures need new ways to keep the network efficient.\n\nleanVM would combine many signatures into one proof. Another proposal explores launching without it. Stateful validator keys also need safeguards against reusing one-time signatures.',
-    status: 'The consensus design is still under discussion.',
+    description: 'The plan replaces today’s validator signatures with post-quantum signatures. These larger signatures need new ways to keep the network efficient.\n\nleanVM would combine many signatures into one proof. PQ Orbit uses individual post-quantum signatures for the Izar upgrade. Stateful validator keys also need safeguards against reusing one-time signatures.',
+    status: "PQ Orbit is scheduled for Izar. PQ Orbit's final parameters and the Izar activation date are still open.",
     links: [
       { id: 'eip8483', label: 'Registering validator keys (EIP-8483)' },
       { id: 'eip8530', label: 'PQ Gasper, with leanVM (EIP-8530)' },
@@ -84,9 +84,9 @@ export const AFFECTS: Record<string, { id: string; label: string }[]> = {
 
 /** Planning status, under "Layer by layer": how far to trust the fork placement and the dates, and when it was checked. */
 export const PLANNING = [
-  'Fork placement (Hegotá, Izar, J*) follows the EF Protocol strawmap and is provisional. The Ethereum Foundation favors Hegotá on Mainnet in the first quarter of 2027 (PQAI #2). All Core Devs Execution (ACDE) #251 scheduled account migration proposals EIP-7851 and EIP-8151 on 17 December. The call set 29 December as the target for a specification freeze, which it said cannot be guaranteed. Hegotá has no Mainnet activation date. Ethlabs\' pqai27 sets a broader ambition: an Ethereum that is post-quantum, and plausibly post-AI, in 2027.',
+  'Fork placement (Hegotá, Izar, J*) follows the EF Protocol strawmap and is provisional. The Ethereum Foundation favors Hegotá on Mainnet in the first quarter of 2027 (PQAI #2). All Core Devs Execution (ACDE) #251 scheduled account migration proposals EIP-7851 and EIP-8151 on 17 December. The call set 29 December as the target for a specification freeze, which it said cannot be guaranteed. On 22 December, All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit for Izar and EIP-4758 for Hegotá. Hegotá has no Mainnet activation date. Ethlabs\' pqai27 sets a broader ambition: an Ethereum that is post-quantum, and plausibly post-AI, in 2027.',
 ];
-export const STATUS_CHECKED = '17 Dec 2026';
+export const STATUS_CHECKED = '22 Dec 2026';
 
 /** The fork path of the one change that has none. */
 export const NO_FORK = 'Continuous, not tied to any fork';

@@ -246,6 +246,134 @@
 /* A live devnet's tag is filled in a light theme: green, with its word in the page's color. */
 :root[data-theme='light'] .tag-live { background: var(--live); color: var(--bg); }
 
+/* ---- War mode ------------------------------------------------------------------------------------
+   An Easter egg (src/lib/war.ts): html[data-war], over either theme. The same pages in other
+   colors and another face, with blood on them.
+
+   The accent is red. The purple scale is given red values stop for stop (OKLCH, hue 27, blood
+   red), so every role built on it follows: the accent, the boxes, the gradients, the progress bars.
+   400 is 4.8:1 on the dark page and 950 on it 4.7:1; 700 is 7.2:1 on the light page. */
+:root[data-war] {
+  --purple-50:  oklch(97% 0.013 25);
+  --purple-100: oklch(93.5% 0.032 25);
+  --purple-200: oklch(88% 0.062 25);
+  --purple-300: oklch(79% 0.12 25);
+  --purple-400: oklch(66% 0.23 27);
+  --purple-500: oklch(57% 0.225 27);
+  --purple-600: oklch(51% 0.205 27);
+  --purple-700: oklch(45% 0.18 27);
+  --purple-800: oklch(38% 0.15 27);
+  --purple-900: oklch(31% 0.12 27);
+  --purple-950: oklch(16% 0.05 27);
+  --purple-vivid: oklch(62% 0.25 28);
+}
+:root[data-war] ::selection { background: var(--accent); color: var(--on-accent); }
+/* The footer's picture: the same scene with the volcano awake, by night in red and black, and by
+   day in a light theme (src/components/Footer.astro). */
+:root[data-war] { --foot-img: url('/footer-sky-war.webp'); }
+:root[data-war][data-theme='light'] { --foot-img: url('/footer-sky-war-volcano.webp'); }
+
+/* Headings and titles are stencilled: Big Shoulders Stencil (SIL Open Font Licence, latin subset),
+   in capitals. A condensed face, so a heading is never wider than it was and nothing wraps anew. */
+@font-face { font-family: 'Big Shoulders Stencil'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/big-shoulders-stencil-var.woff2') format('woff2'); }
+:root[data-war] :is(.font-serif, .prose :is(h1, h2, h3), .ex-h2, .ag-dinner-title) { font-family: 'Big Shoulders Stencil', 'Figtree', system-ui, sans-serif; font-weight: 800; letter-spacing: 0.01em; text-transform: uppercase; }
+
+/* The blood. One layer on the page itself, behind everything on it. Its shapes are from a
+   photograph of real spatter, painted for the page by src/lib/war-splat.ts. A stain lands in a
+   moment, from its middle outwards. */
+.war-layer { position: absolute; top: 0; left: 0; width: 100%; overflow: clip; pointer-events: none; z-index: -1; }
+.war-splat { position: absolute; animation: war-hit 160ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+.war-splat canvas { display: block; }
+@keyframes war-hit { from { clip-path: circle(3%); opacity: 0.6; } to { clip-path: circle(75%); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .war-splat { animation: none; } }
+/* Parallax: a stain drifts behind the text as it crosses the screen, slower than the page (by
+   --war-drift each way, set for each stain), so the words it lies behind come clear of it. Tied to
+   the scroll by the browser, off the main thread; where that is not supported, or reduced motion is
+   asked for, the stain lies still. */
+@keyframes war-drift { from { translate: 0 calc(var(--war-drift) * -1); } to { translate: 0 var(--war-drift); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .war-splat canvas { animation: war-drift linear both; animation-timeline: view(); }
+  }
+}
+@media print { .war-layer { display: none; } }
+/* Three taps on the homepage's headline turn the mode on (src/lib/war.ts): on a touch screen the
+   taps neither zoom the page nor select the words. */
+@media (pointer: coarse) { .hero-title { touch-action: manipulation; -webkit-user-select: none; user-select: none; } }
+/* Three taps on the homepage's timeline go to the arcade (src/lib/arcade.ts): the taps do not zoom the page. */
+@media (pointer: coarse) { .hero-progress { touch-action: manipulation; } }
+
+/* ---- Quantum Defender ------------------------------------------------------------------------------
+   One of the arcade's games (src/pages/arcade.astro): a game in a dialog that covers the page. The field on a canvas, the games' row of
+   buttons across its top (.gm-top) with the lives under it, and the game's messages over the middle of the field. */
+.qd { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--text); overflow: hidden; }
+.qd[open] { display: flex; flex-direction: column; }
+.qd:focus { outline: none; }
+/* The lives, under the row of buttons across the top. */
+.qd-lives { position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 54px); left: 14px; margin: 0; color: var(--text-secondary); font-variant-numeric: tabular-nums; pointer-events: none; }
+.qd-help .pq-btn { margin-top: 20px; min-height: 44px; }
+/* A finger on the field plays the game: it does not scroll or zoom the page, or select anything. */
+.qd-canvas { display: block; flex: 1; min-height: 0; width: 100%; touch-action: none; -webkit-user-select: none; user-select: none; }
+.qd-msg { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; padding: 0 20px; text-align: center; pointer-events: none; }
+.qd-msg[hidden] { display: none; }
+.qd-msg-sub { color: var(--text-secondary); white-space: pre-line; }
+.qd-msg-sub:empty { display: none; }
+/* When the run is won: the site's line and the homepage's two ways on, which can be clicked. */
+.qd-msg-tag { max-width: 44ch; margin: 0 auto; text-wrap: balance; }
+.qd-msg-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 8px 0; pointer-events: auto; }
+.qd-msg :is(.qd-msg-tag, .qd-msg-cta)[hidden] { display: none; }
+
+/* ---- The games' top row (src/lib/game-top.ts) -----------------------------------------------------
+   The same in each game, over its canvas: "How to play" on the left; the theme switch, the sound and
+   Close on the right. (Q-Day's is in its own markup, with the same rules.) */
+.gm-top { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 12px; padding-top: max(12px, env(safe-area-inset-top)); pointer-events: none; }
+.gm-top > * { pointer-events: auto; }
+.gm-side { display: flex; gap: 8px; }
+.gm-top .pq-btn { min-height: 44px; justify-content: center; white-space: nowrap; }
+.gm-side .theme-switch { width: 44px; height: 44px; }
+.gm-snd > span { display: none; align-items: center; gap: 6px; }
+.gm-snd[aria-pressed='true'] .gm-on, .gm-snd[aria-pressed='false'] .gm-off { display: inline-flex; }
+
+/* ---- Relock -----------------------------------------------------------------------------------------
+   A game in a dialog that covers the page (opened from the arcade, src/pages/arcade.astro): the board on a canvas, its
+   buttons in the corners clear of the machine in the middle (the two that turn the board at the foot), the result at the foot, and the "How to play" card as a dialog
+   of its own on top. */
+.rl { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--text); overflow: hidden; }
+.rl-canvas { display: block; width: 100%; height: 100%; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.rl-canvas:focus { outline: none; }
+.rl-turns { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; padding: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); pointer-events: none; }
+.rl-turns[hidden] { display: none; }
+.rl-turns > * { pointer-events: auto; }
+.rl .pq-btn { min-height: 44px; justify-content: center; }
+.rl-turn { min-width: 44px; padding: 6px 10px; gap: 8px; }
+/* Each turn button names its key, where there is a keyboard to press it on. */
+.rl-key { display: none; font: inherit; color: var(--text-secondary); }
+@media (hover: hover) and (pointer: fine) { .rl-key { display: inline; } }
+/* While the game is open the page behind it does not scroll, and shows no scroll bar. */
+html:has(.rl[open]) { overflow: hidden; }
+.rl-end { position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: 12px; padding: 16px 16px max(20px, env(safe-area-inset-bottom)); text-align: center; opacity: 0; visibility: hidden; transform: translateY(8px); pointer-events: none; }
+.rl-end.on { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity 400ms ease-out, transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.rl-end-title { max-width: 40ch; margin: 0; text-wrap: balance; }
+.rl-end-note { margin: 0; color: var(--text-secondary); }
+.rl-end-note:empty { display: none; }
+.rl-end-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.rl-end.lost .rl-end-arcade { display: none; }
+.rl-help { width: min(100vw - 24px, 720px); max-height: calc(100svh - 24px); margin: auto; padding: 24px; border: 1px solid var(--text); background: var(--bg); color: var(--text); overflow-y: auto; overscroll-behavior: contain; }
+.rl-help::backdrop { background: color-mix(in srgb, var(--bg) 82%, transparent); }
+.rl-help h2:focus { outline: none; }
+.rl-help > p { margin: 8px 0 0; color: var(--text-secondary); }
+.rl-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 20px; margin: 20px 0; padding: 0; list-style: none; }
+.rl-steps li { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 12px; }
+.rl-steps canvas { width: 128px; height: 96px; border: 1px solid var(--line); }
+.rl-steps strong { display: block; }
+.rl-steps span { color: var(--text-secondary); }
+.rl-keys { display: none; }
+@media (hover: hover) and (pointer: fine) { .rl-keys { display: block; } }
+.rl-help .pq-btn { margin-top: 20px; min-width: 120px; }
+/* On a phone the card is taller than the screen: Start stays in reach at its foot. */
+@media (max-width: 560px) { .rl-help .pq-btn { position: sticky; bottom: 0; width: 100%; box-shadow: 0 0 0 12px var(--bg); } }
+@media (prefers-reduced-motion: reduce) { .rl-end.on { transition: none; } }
+
 /* While the theme changes, nothing fades: every element takes its new colors in the same frame. */
 html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }
 

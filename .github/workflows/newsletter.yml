@@ -14,6 +14,10 @@
 #              secret so the addresses are not shown in the repository settings)
 #   variables: LISTMONK_URL, NEWSLETTER_LIST_ID, NEWSLETTER_TEMPLATE_ID, and optionally
 #              NEWSLETTER_FROM, NEWSLETTER_AUTO_SEND, NEWSLETTER_HOLD_HOURS
+# Optional click report (scripts/newsletter/clicks.ts): readers and clicks for each recent issue,
+# in each run's summary, from a step of its own that gets no other secret:
+#   secret:    MATOMO_TOKEN (a Matomo token with view access, best from a Matomo user that sees
+#              this site only)
 # Optional plain-language pass (scripts/newsletter/plain.ts), on when the first three are set:
 #   secret:    INFERENCE_API_KEY
 #   variables: INFERENCE_URL, INFERENCE_CHAT_MODEL, and optionally INFERENCE_FALLBACK_MODEL
@@ -33,9 +37,9 @@
 name: Update email
 on:
   schedule:
-    # Tuesdays 02:00 UTC: the draft is ready for review that morning (with NEWSLETTER_AUTO_SEND and
-    # the 12-hour hold, it goes out around 14:00 UTC).
-    - cron: '0 2 * * 2'
+    # Fridays 02:00 UTC: the draft is ready for review that morning (with NEWSLETTER_AUTO_SEND and
+    # the 12-hour hold, it goes out around 14:00 UTC, leaving reviewers most of the day to stop it).
+    - cron: '0 2 * * 5'
   workflow_dispatch:
     inputs:
       action:
@@ -108,6 +112,12 @@ jobs:
           [ "$DRY_RUN" = "true" ] && flags+=(--dry-run)
           [ "$FORCE" = "true" ] && flags+=(--force)
           node scripts/newsletter/release.ts "${flags[@]}"
+      - name: Report clicks from recent issues
+        if: always() && (github.event_name != 'workflow_dispatch' || inputs.action == 'dry run' || inputs.action == 'build')
+        continue-on-error: true
+        env:
+          MATOMO_TOKEN: ${{ secrets.MATOMO_TOKEN }}
+        run: node scripts/newsletter/clicks.ts --recent
       - name: Send, stop or delete the issue
         if: github.event_name == 'workflow_dispatch' && (inputs.action == 'send the draft' || inputs.action == 'stop the scheduled issue' || inputs.action == 'delete the issue')
         env:

@@ -39,6 +39,9 @@ const split = (text: string) => {
   return m ? [m[1], text.slice(m[0].length)] : [text, ''];
 };
 
+/** A group's heading named in quotes in the text (“I hold keys for others”) becomes a link to that group on the page. */
+const linkGroups = (html: string) => GROUPS.reduce((h, g) => h.replace(`“${g.title}”`, `“<a href="#${g.id}" class="fy-jump link-draw">${g.title}</a>”`), html);
+
 // Read more: one main link (the first explainer, otherwise the first page link), then at most three
 // brief chips, then "+N more" for the rest. Links that repeat an earlier link or a brief's own source
 // are dropped.
@@ -86,8 +89,9 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
       <h3 class="fy-use-do font-serif">What to do now</h3>
       <ul class="fy-use-actions font-body text-small" id={holder.id} data-group-section={holder.id}>
         {holder.data.actions.map((a, i) => {
-          const [first, rest] = i === 0 ? split(a) : ['', a];
-          return <li>{first && <><b>{first}</b>{' '}</>}<Fragment set:html={linkEips(rest)} /></li>;
+          // In bold: the first point's first sentence, and the lead of a point that has one. Its points run on after it.
+          const [first, rest] = typeof a !== 'string' ? [a.lead, a.points.join(' ')] : i === 0 ? split(a) : ['', a];
+          return <li>{first && <><b>{first}</b>{' '}</>}<Fragment set:html={linkGroups(linkEips(rest))} /></li>;
         })}
       </ul>
     </section>
@@ -128,8 +132,19 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
                     <Fragment set:html={icon('task', { size: 40, class: 'role-do-ic' })} />
                     <h4 class="font-serif">What to do now</h4>
                     <ul class="role-actions font-body text-body">
-                      {p.data.actions.map((a) => <li set:html={linkEips(a)} />)}
+                      {p.data.actions.map((a) => typeof a === 'string'
+                        ? <li set:html={linkEips(a)} />
+                        : <li><b set:html={linkEips(a.lead)} /><ul class="role-points">{a.points.map((pt) => <li set:html={linkEips(pt)} />)}</ul></li>)}
                     </ul>
+                    {p.data.check && (
+                      <div class="role-check font-body text-body">
+                        <h5 class="font-body text-body font-semibold">{p.data.check.title}</h5>
+                        <p set:html={linkEips(p.data.check.text)} />
+                        <a href={p.data.check.link.href} class="pq-link body" target={external(p.data.check.link.href) ? '_blank' : undefined} rel={external(p.data.check.link.href) ? 'noopener' : undefined}>
+                          <span>{p.data.check.link.label}</span>
+                        </a>
+                      </div>
+                    )}
                   </div>
                   <div class="role-more">
                     <div class="role-why font-body text-body">
@@ -249,8 +264,8 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   }
   /* An EIP named in the text: a link to its page on Forkcast, in the accent, with the site's
      underline drawn under it on hover and focus (.link-draw). */
-  .eip-link { color: var(--accent); }
-  .eip-link:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .eip-link, .fy-jump { color: var(--accent); }
+  :is(.eip-link, .fy-jump):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   /* The tertiary button, a card's "Copy link": text with an icon, no border, in the secondary color
      until it is under the pointer. */
   .fy-tert { display: inline-flex; align-items: center; gap: 6px; padding: 7px 0; background: none; border: 0; color: var(--text-secondary); cursor: pointer; white-space: nowrap; transition: color 150ms ease-out; }
@@ -359,6 +374,13 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
   .role-actions li { margin-bottom: 0.35rem; padding-left: 0.2rem; }
   .role-actions li:last-child { margin-bottom: 0; }
   .role-actions li::marker { color: var(--text-secondary); }
+  /* A point's own points, nested under its bold lead. */
+  .role-points { list-style: circle; margin-top: 0.35rem; padding-left: 1.2rem; }
+  /* A tool for this reader, in the "What to do now" box under a line that sets it apart from the
+     points: a title, a sentence and one link. */
+  .role-check { position: relative; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--feature-edge); }
+  .role-check h5 { margin-bottom: 4px; }
+  .role-check p { margin-bottom: 12px; }
   /* What to do now comes first and stands out: a box of its own, filled with a dark purple of the
      range, with its heading a size up and its text in the lightest purples. */
   .role-do { position: relative; outline: 1px solid var(--feature-edge); --bg: var(--feature-strong); --text: var(--feature-text); --text-secondary: var(--feature-text-secondary); padding: 20px; background: var(--bg); color: var(--text); }

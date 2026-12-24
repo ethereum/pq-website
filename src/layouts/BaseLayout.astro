@@ -19,6 +19,8 @@ interface Props {
   /** For pages outside src/lib/seo.ts (the brief pages): the image's alt text and the Markdown twin. */
   imageAlt?: string;
   markdown?: string;
+  /** For a page outside src/lib/seo.ts with a card of its own (the arcade): its words, for the translated cards. */
+  card?: { title: string; line: string };
 }
 
 const {
@@ -32,6 +34,7 @@ const {
   webPage,
   imageAlt,
   markdown,
+  card,
 } = Astro.props;
 
 // Indexable pages (src/lib/seo.ts) get their OG image, its alt text, their Markdown twin, a WebPage
@@ -56,7 +59,7 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <BaseHead title={title} description={description} image={ogImg} imageAlt={ogImgAlt} card={page && !image ? PAGES[page].card : undefined} markdown={markdown ?? (page ? markdownPath(page) : undefined)} type={type} publishedDate={publishedDate} noindex={noindex} />
+    <BaseHead title={title} description={description} image={ogImg} imageAlt={ogImgAlt} card={card ?? (page && !image ? PAGES[page].card : undefined)} markdown={markdown ?? (page ? markdownPath(page) : undefined)} type={type} publishedDate={publishedDate} noindex={noindex} />
     {graphSchema && <script type="application/ld+json" set:html={graphSchema} />}
     <script is:inline>
       (function() {
@@ -71,6 +74,8 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
         } catch (e) {}
         d.dataset.themePref = pref;
         d.dataset.theme = pref === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
+        // War mode (src/lib/war.ts), if the reader left it on.
+        try { if (localStorage.getItem('pq-war') === 'on') d.dataset.war = 'on'; } catch (e) {}
       })();
       // UI text for client scripts (src/ui-globals.d.ts): read from the page's [data-ui-text] blocks,
       // which the translated pages carry in their own language.
@@ -112,6 +117,14 @@ const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
     <script>
       // Matomo events (src/lib/analytics.ts): a no-op where the snippet above is not on the page.
       import '../lib/analytics';
+    </script>
+    <script>
+      // War mode, the Easter egg: W, A and R held together, or the switch in the footer.
+      import '../lib/war';
+    </script>
+    <script>
+      // The arcade, the other Easter egg: typing G twice, or three taps on the homepage's timeline on a touch screen, goes to /arcade/, where the games are.
+      import '../lib/arcade';
     </script>
     <script>
       // Register the service worker site-wide so a visit to any page makes /cambridge/ available offline.

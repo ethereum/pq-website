@@ -1,0 +1,209 @@
+---
+// Q-Day: the game's markup and styles. A dialog that covers the page: the board on a canvas,
+// its buttons in the top corners clear of the machine in the middle, the tray at the foot (bottom left
+// on a wide screen, with the numbers bottom right), the result, and the "How to play" card as a dialog of its own on top.
+// src/lib/towers/game.ts brings it to life when the arcade's Play button is pressed.
+// All copy is here, in the HTML or in a data-t-* attribute, so the translated pages carry it; the
+// card's numbers are filled from TUNE at build time, so the card cannot disagree with the game.
+import { TUNE, KINDS } from '../../lib/towers/tune';
+import { icon } from '../../lib/icons';
+import ThemeSwitch from '../ThemeSwitch.astro';
+
+const blocks = (n: number) => (n === 1 ? '1 block' : `${n} blocks`);
+const NAMES = { sig: 'Signature', press: 'Press', tree: 'Hash tree', hard: 'Harden' } as const;
+const STEPS = [
+  ['Swap old locks', 'Pick a new lock, then tap an old one.'],
+  ['Qubits take both lanes', 'Half your shots miss, and qubits break old locks.'],
+  ['Agents drill into locks that are not hardened', 'Tap the lock to knock them off.'],
+  ['Beat the clock', 'New layers join as the quantum computer comes down.'],
+];
+const LOCKS = [
+  ['sig', 'Fast, with a long reach. One target.'],
+  ['press', 'Hits everything close by.'],
+  ['tree', 'Slows threats and pins qubits to one lane.'],
+] as const;
+---
+<dialog
+  class="rt" id="towers" aria-label="Q-Day"
+  data-t-blocks="{n} blocks" data-t-block="{n} block"
+  data-t-left="{n} old locks left" data-t-left-one="{n} old lock left" data-t-all-done="All locks replaced" data-t-next="{layer} in {n} s"
+  data-t-clock="Q-Day in {n} s" data-t-here="Q-Day is here"
+  data-t-no-first="Place a new lock first" data-t-no-new-only="Harden needs a new lock" data-t-no-is-new="Already a new lock" data-t-no-is-hard="Already hardened"
+  data-t-no-poor="{n} more blocks needed" data-t-no-poor-one="1 more block needed"
+  data-t-start="Start" data-t-resume="Resume"
+  data-t-accounts="Accounts" data-t-validators="Validators" data-t-data="Data"
+  data-t-won="Ethereum aims for PQAI in 2027" data-t-lost-core="The Ethereum mark lost all its health"
+  data-t-lost-old="{n} old locks were left when the quantum computer landed" data-t-lost-old-one="1 old lock was left when the quantum computer landed"
+>
+  <canvas class="rt-canvas font-serif" tabindex="0" role="application" aria-label="Game board. Pick a new lock from the tray, then tap an old one to replace it. With a keyboard, 1 to 3 pick a new lock, 4 picks the upgrade, the arrow keys move between locks and the space bar uses it."></canvas>
+  <div class="rt-top">
+    <button type="button" class="pq-btn quiet" data-how><Fragment set:html={icon('help')} />How to play</button>
+    <div class="rt-side">
+      <ThemeSwitch />
+      <button type="button" class="pq-btn quiet rt-snd" data-sound aria-label="Sound" aria-pressed="false"><span class="rt-on"><Fragment set:html={icon('volume-up')} />On</span><span class="rt-off"><Fragment set:html={icon('volume-mute')} />Off</span></button>
+      <button type="button" class="pq-btn quiet" data-close><Fragment set:html={icon('close')} />Close</button>
+    </div>
+  </div>
+  <div class="rt-hud">
+    <p class="rt-stat"><span data-have></span><span data-old></span><span data-clock></span></p>
+    <div class="rt-tools">
+      <div class="rt-grp" role="group" aria-labelledby="rt-new">
+        <p id="rt-new">New locks</p>
+        <div class="rt-row">
+          {KINDS.map((k, i) => <button type="button" class="rt-tool" data-tool={k} aria-pressed="false"><kbd aria-hidden="true">{i + 1}</kbd><canvas aria-hidden="true"></canvas><b>{NAMES[k]}</b><small>{blocks(TUNE.cost[k])}</small></button>)}
+        </div>
+      </div>
+      <div class="rt-grp rt-up wait" role="group" aria-labelledby="rt-up">
+        <p id="rt-up">Upgrade</p>
+        <div class="rt-row">
+          <button type="button" class="rt-tool" data-tool="hard" aria-pressed="false" aria-disabled="true"><kbd aria-hidden="true">{KINDS.length + 1}</kbd><canvas aria-hidden="true"></canvas><b>{NAMES.hard}</b><small>{blocks(TUNE.cost.hard)}</small></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <section class="rt-end" aria-live="polite">
+    <h2 class="font-serif text-h3" data-end-title></h2>
+    <p class="rt-sub">When the quantum threat arrives, Ethereum will hold.</p>
+    <div class="rt-end-row">
+      <button type="button" class="pq-btn accent lg" data-again>Play again</button>
+      <a class="pq-btn lg rt-end-arcade" href="/arcade/">Arcade</a>
+    </div>
+  </section>
+
+  <dialog class="rt-help" aria-labelledby="rt-help-title">
+    <h2 id="rt-help-title" class="font-serif text-h3" tabindex="-1" autofocus>How to play</h2>
+    <p class="rt-lead">Replace every old lock and protect the Ethereum mark until Q-Day, when the quantum computer arrives.</p>
+    <ol class="rt-steps">
+      {STEPS.map(([title, text]) => <li><canvas aria-hidden="true"></canvas><div class="text-small"><strong>{title}</strong><span>{text}</span></div></li>)}
+    </ol>
+    <h3 class="font-serif">New locks</h3>
+    <ul class="rt-rows">
+      {LOCKS.map(([k, text]) => <li><canvas data-pic={k} aria-hidden="true"></canvas><div class="text-small"><strong>{NAMES[k]} <i>{blocks(TUNE.cost[k])}</i></strong><span>{text}</span></div></li>)}
+    </ul>
+    <h3 class="font-serif">Upgrade</h3>
+    <ul class="rt-rows">
+      <li><canvas data-pic="hard" aria-hidden="true"></canvas><div class="text-small"><strong>{NAMES.hard} <i>{blocks(TUNE.cost.hard)}</i></strong><span>Hits harder, faster and further. Agents can't land on it.</span></div></li>
+    </ul>
+    <h3 class="font-serif">Threats</h3>
+    <ul class="rt-rows">
+      <li><canvas data-pic="atom" aria-hidden="true"></canvas><div class="text-small"><strong>Qubits <i>{TUNE.hurt.atom} damage</i></strong><span>On both lanes until a hash tree pins them. They break old locks.</span></div></li>
+      <li><canvas data-pic="cubes" aria-hidden="true"></canvas><div class="text-small"><strong>Agents <i>{TUNE.hurt.cube} damage</i></strong><span>Come in swarms and drill into locks that are not hardened.</span></div></li>
+    </ul>
+    <h3 class="font-serif">Good to know</h3>
+    <ul class="rt-notes text-small">
+      <li>You earn a block every {TUNE.beat} seconds, and more for stopping threats.</li>
+      <li>Old locks only hit agents.</li>
+      <li class="rt-keys">Keys: 1 to 4 pick, arrows move, space uses.</li>
+    </ul>
+    <div class="rt-foot"><button type="button" class="pq-btn accent lg" data-go>Start</button></div>
+  </dialog>
+</dialog>
+
+<style>
+  .rt { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--text); overflow: hidden; -webkit-user-select: none; user-select: none; }
+  /* While the game is open the page behind it does not scroll, and shows no scroll bar. */
+  :global(html:has(.rt[open])) { overflow: hidden; }
+  .rt-canvas { display: block; width: 100%; height: 100%; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  .rt-canvas:focus { outline: none; }
+  .rt-top { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 12px; padding-top: max(12px, env(safe-area-inset-top)); pointer-events: none; }
+  .rt-top > * { pointer-events: auto; }
+  .rt-side { display: flex; gap: 8px; }
+  .rt .pq-btn { min-height: 44px; justify-content: center; }
+  .rt-side :global(.theme-switch) { width: 44px; height: 44px; }
+  /* Sound: a speaker with waves and "On", or a crossed speaker and "Off". */
+  .rt-snd span { display: none; align-items: center; gap: 6px; }
+  .rt-snd[aria-pressed='true'] .rt-on, .rt-snd[aria-pressed='false'] .rt-off { display: inline-flex; }
+
+  /* The tray: what you have, and what it buys. New locks and the upgrade are two groups, with a gap between. */
+  .rt-hud { position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, calc(100% - 20px)); display: grid; gap: 10px; transition: opacity 300ms ease-out, transform 300ms ease-out; }
+  .rt-hud.off { opacity: 0; transform: translate(-50%, 24px); pointer-events: none; visibility: hidden; }
+  .rt-stat { display: flex; justify-content: space-between; gap: 10px; margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-secondary); white-space: nowrap; }
+  .rt-stat :global(b) { color: var(--text); font-weight: 900; font-variant-numeric: tabular-nums; }
+  .rt-stat .say { color: var(--text); }
+  .rt-tools { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 26px; }
+  .rt-grp { display: grid; gap: 10px; align-content: end; }
+  .rt-grp p { margin: 0; font-weight: 700; font-size: var(--fs-small); line-height: 1.2; }
+  .rt-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+  .rt-up p { color: var(--accent); }
+  .rt-tool { position: relative; display: grid; justify-items: center; align-content: start; gap: 1px; min-height: 44px; padding: 4px 4px 8px; border: 1px solid var(--line); border-radius: 0; background: var(--card); color: var(--text); font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .rt-tool canvas { width: 100%; height: 56px; }
+  .rt-tool b { font-weight: 700; font-size: var(--fs-small); line-height: 1.2; white-space: nowrap; }
+  /* The key that picks it, for a keyboard. */
+  .rt-tool kbd { display: none; position: absolute; top: 3px; right: 5px; font: inherit; font-size: var(--fs-mono-label); line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+  @media (hover: hover) and (pointer: fine) { .rt-tool kbd { display: block; } }
+  .rt-tool small { font-size: var(--fs-mono-data); line-height: var(--lh-mono-data); color: var(--text-secondary); white-space: nowrap; }
+  .rt-tool[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .rt-tool:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  @media (hover: hover) { .rt-tool:hover { border-color: var(--text); } .rt-tool[aria-pressed='true']:hover { border-color: var(--accent); } }
+  .rt-tool.poor canvas, .rt-tool.poor b { opacity: 0.42; }
+  .rt-tool.shake { animation: rt-no 280ms; }
+  .rt-up .rt-tool { background: color-mix(in srgb, var(--accent) 9%, var(--card)); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  /* Harden waits for the first new lock: dashed and dimmed until then, and a pulse when it wakes. */
+  .rt-up.wait p { color: var(--text-secondary); }
+  .rt-up.wait .rt-tool { border-style: dashed; border-color: var(--line); background: transparent; box-shadow: none; }
+  .rt-up.wait .rt-tool > * { opacity: 0.42; }
+  .rt-up.fresh .rt-tool { animation: rt-fresh 700ms ease-out 2; }
+  @keyframes rt-no { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  @keyframes rt-fresh { 0% { box-shadow: 0 0 0 0 var(--accent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+  /* On a wide screen the tray is bottom left, and the numbers are across from it, bottom right. */
+  @media (min-aspect-ratio: 20/21) {
+    .rt-hud { left: max(16px, 3vw); right: max(16px, 3vw); transform: none; bottom: max(12px, 2.4vh); width: auto; grid-template-columns: min(500px, 45vw) minmax(0, 1fr); align-items: end; pointer-events: none; }
+    .rt-hud.off { transform: translateY(24px); }
+    .rt-tools { grid-area: 1 / 1; pointer-events: auto; }
+    .rt-stat { grid-area: 1 / 2; justify-content: flex-end; gap: 28px; font-size: var(--fs-body); line-height: 1.2; }
+  }
+  @media (max-width: 400px) { .rt-tool b { font-size: var(--fs-mono-data); } .rt-row { gap: 6px; } }
+  @media (max-height: 700px) { .rt-tool canvas { height: 42px; } }
+  @media (max-height: 480px) {
+    .rt-hud { left: 10px; right: 10px; bottom: 8px; gap: 4px; grid-template-columns: min(330px, 42vw) minmax(0, 1fr); }
+    .rt-stat { font-size: var(--fs-small); gap: 14px; }
+    .rt-grp p { font-size: var(--fs-mono-data); }
+    .rt-tools { gap: 21px; } .rt-grp { gap: 4px; } .rt-row { gap: 5px; }
+    .rt-tool { padding: 2px 2px 4px; } .rt-tool b { font-size: var(--fs-mono-data); } .rt-tool small { font-size: var(--fs-mono-label); } .rt-tool canvas { height: 30px; }
+  }
+
+  /* The result, under the board. */
+  .rt-end { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); width: min(460px, calc(100% - 24px)); display: grid; justify-items: center; gap: 8px; padding: 16px; text-align: center; opacity: 0; visibility: hidden; transform: translate(-50%, 12px); pointer-events: none; }
+  .rt-end.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); pointer-events: auto; transition: opacity 400ms ease-out, transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .rt-end.lost { background: var(--card); border: 1px solid var(--line); }
+  .rt-end h2 { margin: 0; text-wrap: balance; }
+  .rt-sub { margin: 0; color: var(--text-secondary); text-wrap: balance; }
+  .rt-end.lost .rt-sub { display: none; }
+  .rt-end-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+  .rt-end.lost .rt-end-arcade { display: none; }
+
+  /* How to play: four steps, then every lock and threat further down. */
+  .rt-help { width: min(100vw - 24px, 760px); max-height: calc(100svh - 24px); margin: auto; padding: 24px 24px 0; border: 1px solid var(--text); background: var(--bg); color: var(--text); overflow-y: auto; overscroll-behavior: contain; -webkit-user-select: text; user-select: text; }
+  .rt-help::backdrop { background: color-mix(in srgb, var(--bg) 82%, transparent); }
+  .rt-help h2 { margin: 0; }
+  .rt-help h2:focus { outline: none; }
+  .rt-help h3 { margin: 24px 0 12px; padding-top: 20px; border-top: 1px solid var(--line); font-size: var(--fs-lead); line-height: var(--lh-h3); }
+  .rt-help p { margin: 8px 0 0; color: var(--text-secondary); }
+  .rt-help .rt-lead { color: var(--text); }
+  .rt-steps, .rt-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 20px 0; padding: 0; list-style: none; }
+  .rt-rows { margin: 0; }
+  .rt-steps li { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-items: center; gap: 14px; }
+  .rt-rows li { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: start; gap: 14px; }
+  .rt-steps canvas { width: 116px; height: 96px; border: 1px solid var(--line); }
+  .rt-rows canvas { width: 72px; height: 72px; border: 1px solid var(--line); }
+  .rt-help strong { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; }
+  .rt-help strong i { font-style: normal; font-weight: 400; color: var(--text-secondary); }
+  .rt-help li span { display: block; color: var(--text-secondary); }
+  .rt-notes { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: var(--text-secondary); }
+  .rt-keys { display: none; }
+  @media (hover: hover) and (pointer: fine) { .rt-keys { display: list-item; } }
+  /* Start stays in reach at the card's foot. */
+  .rt-foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; margin: 24px -24px 0; padding: 12px 24px; border-top: 1px solid var(--line); background: var(--bg); }
+  /* What scrolls under it fades out just above. */
+  .rt-foot::before { content: ''; position: absolute; inset: auto 0 100%; height: 40px; margin-bottom: 1px; background: linear-gradient(to top, var(--bg), transparent); pointer-events: none; }
+  .rt-foot .pq-btn { min-width: 120px; }
+  @media (max-width: 640px) {
+    .rt-help { padding: 16px 16px 0; }
+    .rt-steps, .rt-rows { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .rt-steps li { grid-template-columns: 104px minmax(0, 1fr); gap: 12px; }
+    .rt-steps canvas { width: 104px; height: 84px; }
+    .rt-foot { margin: 16px -16px 0; padding: 10px 16px; }
+    .rt-foot .pq-btn { flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rt-hud, .rt-end.on { transition: none; } .rt-tool.shake, .rt-up.fresh .rt-tool { animation: none; } }
+</style>
