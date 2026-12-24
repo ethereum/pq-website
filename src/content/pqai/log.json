@@ -685,7 +685,7 @@
     "source": "ethereum/pm ACDT #107 consensus breakout transcript at a340863d (14 Dec)",
     "checked": "2026-12-14",
     "state": "new",
-    "note": "ethPandaOps offered to launch a PQ Orbit devnet from genesis the week of 14 December, while others favored local tests first. A Hegotá-to-Izar transition test targets early January. No launch was confirmed for either pq-devnet-5 or pq-devnet-6. The group favored leaving EIP-8148 out of Hegotá and expected the scope decision on 17 December.",
+    "note": "ethPandaOps offered to launch a PQ Orbit devnet from genesis the week of 14 December, while others favored local tests first. A Hegotá-to-Izar transition test targets early January. No launch was confirmed for either pq-devnet-5 or pq-devnet-6. The group favored leaving EIP-8148 out of Hegotá, with the scope decision due on 17 December.",
     "url": "https://github.com/ethereum/pm/blob/a340863da3776f3671515ca64ca3bedbe7e67f90/.github/ACDbot/artifacts/acdt/2026-12-14_107/transcript_cl.vtt"
   },
   {
@@ -1783,7 +1783,7 @@
     "order": 179,
     "what": "The execution fixtures for hegota-devnet-1 ship",
     "source": "ethereum/execution-specs tests-hegota-devnet@v1.0.0 at 370d8cba (22 Dec, 00:49 UTC)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-22",
     "state": "new",
     "note": "The release includes the revised Frames tests, VOUCH, SENDALL and the earlier registration fee. It keeps the Frame base charge at 12,000 gas. The deployment draft targets 22–23 December for launch, pending tooling and compatible client builds.",
     "url": "https://github.com/ethereum/execution-specs/releases/tag/tests-hegota-devnet%40v1.0.0"
@@ -1793,7 +1793,7 @@
     "order": 180,
     "what": "The Gloas specification adds the attester slashing pause",
     "source": "ethereum/consensus-specs v1.7.1 at 80ea799e (22 Dec, 15:12 UTC), PR 6043",
-    "checked": "2026-12-24",
+    "checked": "2026-12-22",
     "state": "new",
     "note": "The release includes the pause from Gloas until Izar, with proposer slashings retained. Heze also gains registration tests. The hegota-devnet-1 draft still lists v1.7.0.",
     "url": "https://github.com/ethereum/consensus-specs/releases/tag/v1.7.1"
@@ -2091,11 +2091,11 @@
   {
     "id": "log-210",
     "order": 210,
-    "what": "The light-client proposal simplifies core updates",
+    "what": "The light-client proposal renames its core containers",
     "source": "ethereum/EIPs pull request 13007 at b24a7fbd (23 Dec, 23:55 UTC)",
     "checked": "2026-12-24",
     "state": "new",
-    "note": "The open EIP-8576 revision drops a duplicate header field and pins a new version of the executable specification. It has no separate fork assignment.",
+    "note": "The open EIP-8576 revision renames its core set containers, API path and event topic, removes a duplicate header field and pins a new version of the executable specification. It has no separate fork assignment.",
     "url": "https://github.com/ethereum/EIPs/pull/13007/commits/b24a7fbd0272f297c34ac5e983ce49ad430bd8e0"
   },
   {
@@ -2135,7 +2135,7 @@
     "source": "ChainSafe/lodestar v2.1.0-rc.2 at 03114ff7 (24 Dec, 17:49 UTC), pull request 11370",
     "checked": "2026-12-24",
     "state": "new",
-    "note": "The prerelease includes Ethereum Improvement Proposal (EIP) 8560 and sets the Mainnet activation epoch to 501,248. Client rollout and activation remain pending.",
+    "note": "The prerelease includes Ethereum Improvement Proposal (EIP) 8560 and sets the Mainnet activation epoch to 501,248. The setting first appeared in v2.1.0-rc.1 earlier on 24 December. Client rollout and activation remain pending.",
     "url": "https://github.com/ChainSafe/lodestar/releases/tag/v2.1.0-rc.2"
   },
   {

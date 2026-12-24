@@ -134,11 +134,11 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8483",
     "discussion": "https://ethereum-magicians.org/t/eip-8483-post-quantum-material-registration/30186",
     "evidence": "https://github.com/ethereum/EIPs/commit/113fd3392a07ea82caefceed53ace32b2ae64f8f",
-    "next": "On 22 December, All Core Devs Consensus #194 agreed to remove the registration fee. The published draft still lists a fee of 0.0005 ETH. The open revision for hegota-devnet-2 removes the fee and updates the contracts. A 24 December edit bases the case for removing the fee on a new spam analysis. The separate consensus-specs pull request on any-leaf proof notes closed without merging.",
+    "next": "On 22 December, All Core Devs Consensus #194 agreed to remove the registration fee. The published draft still lists a fee of 0.0005 ETH. The open revision for hegota-devnet-2 removes the fee and updates the contracts. A 24 December edit bases the case for removing the fee on a new spam analysis. A separate consensus-specs pull request that would have updated the leaf notes for registration proofs closed without merging on 24 December.",
     "caveat": "The first joint Hegotá devnet runs the earlier contract. The registration contract accepts requests before Hegotá once it is deployed, and the consensus layer records them from Hegotá. A later fork specifies when the registered keys take effect.",
     "claim": "decision",
     "short": "Validator PQ key registration (EIP-8483)",
-    "update": "The 18 December draft adds the standalone leanXMSS verifier and updates the registration contracts' addresses and bytecode. It also adds a fixed allowance of 12,000 items for system operations in the block-level access list (BAL). Consensus-specs v1.7.0 includes the shared 80-byte registration or consolidation field. The 22 December execution fixture release tests these contracts with the earlier 0.0005 ETH fee. A separate 23 December execution fixture release lets consensus clients test the registration contracts without Frame transactions."
+    "update": "The 18 December draft adds the standalone leanXMSS verifier and updates the registration contracts’ addresses and bytecode. It also adds a fixed allowance of 12,000 items for system operations in the block-level access list (BAL). Consensus-specs v1.7.0 includes the shared 80-byte registration or consolidation field. The 22 December execution fixture release tests these contracts with the earlier 0.0005 ETH fee. A separate 23 December execution fixture release lets consensus clients test the registration contracts without Frame transactions."
   },
   {
     "id": "eip8292",
@@ -1340,7 +1340,7 @@
     "kind": "Proposals",
     "layer": "consensus",
     "title": "EIP-8560 / Temporarily disable attester slashings",
-    "summary": "The proposal pauses penalties for conflicting validator votes until Izar. Penalties for conflicting block proposals continue. A 23 December revision sets 7 January 2027 as the Mainnet start date for the pause, ahead of Glamsterdam.",
+    "summary": "The proposal pauses penalties for conflicting validator votes until Izar. Penalties for conflicting block proposals continue. A 23 December revision lists 7 January 2027 as the Mainnet start date for the pause, ahead of Glamsterdam.",
     "detail": "Nodes would reject blocks that contain attester slashings and ignore attester slashings received outside blocks. Each network sets its own activation epoch. Izar would restore attester slashings when validators move to post-quantum signatures.",
     "status": "Last Call, pause listed for 7 Jan 2027",
     "document": "Last Call",
@@ -1479,7 +1479,7 @@
     "status": "Released development specification",
     "document": "",
     "discussion": "https://github.com/ethereum/consensus-specs/pull/6014",
-    "evidence": "https://github.com/ethereum/consensus-specs/releases/tag/v1.7.3",
+    "evidence": "https://github.com/ethereum/consensus-specs/tree/f6c5571616b2e22b1975a7da6757a026f909c49b",
     "date": "2026-12-16",
     "author": "Consensus-specs contributors",
     "url": "https://github.com/ethereum/consensus-specs/commit/16d41698f890079bacc7e7f8e3b37661b4c55e67",
@@ -1487,7 +1487,7 @@
     "caveat": "Izar has no Mainnet activation date.",
     "claim": "prototype",
     "short": "Izar development spec",
-    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 chose PQ Orbit for Izar and agreed to a preparatory fork that would stop processing key registrations roughly 1,000 epochs before Izar. Consensus-specs v1.7.2 added PQ Orbit and rules for retaining registrations and processing pending consolidations at Izar. Version 1.7.3 removes separate requests for voluntary exits and withdrawal sweep thresholds. A validator’s deposit can set its withdrawal sweep threshold. A post-quantum key registration can set the threshold when the Izar upgrade applies the registration. After that, the threshold cannot change."
+    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 chose PQ Orbit for Izar and agreed to a preparatory fork that would stop processing key registrations roughly 1,000 epochs before Izar. Consensus-specs v1.7.2 added PQ Orbit. Its revised transition keeps post-quantum registrations in Heze when validators or builders begin to exit, and processes pending consolidations first at Izar. Version 1.7.3 removes separate requests for voluntary exits and withdrawal sweep thresholds. A validator’s deposit can set its withdrawal sweep threshold. A post-quantum key registration can set the threshold when the Izar upgrade applies the registration. After that, the threshold cannot change."
   },
   {
     "id": "pqcl11",

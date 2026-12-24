@@ -1181,7 +1181,7 @@
     "label": "24 Dec 2026",
     "claim": "prototype",
     "title": "The orb-devnet-1 draft starts at Izar",
-    "text": "The ethPandaOps draft tests PQ Orbit from genesis and postpones testing the transition from Heze to Izar to a later devnet. orb-devnet-1 has no confirmed launch date.",
+    "text": "The ethPandaOps draft tests PQ Orbit from genesis and postpones testing the transition from Heze to Izar to a later devnet. The draft set no launch date.",
     "refs": [
       "pq-orbit",
       "izar-spec"
