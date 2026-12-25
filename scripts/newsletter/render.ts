@@ -58,6 +58,9 @@ export type Issue = {
   progress: Progress;
   /** https://pq.ethereum.org/updates/ */
   updatesUrl: string;
+  /** Optional: the date of the last issue that went out, YYYY-MM-DD: the intro counts from it. Without
+   *  it (the first issue), the intro counts from the oldest entry. */
+  since?: string;
   /** Optional: the issue's number ("Edition #001"): the issues sent before it, plus one. */
   edition?: number;
   /** Optional: how many entries are shown in full. The rest follow as a short list of linked titles,
@@ -127,8 +130,11 @@ export function render(issue: Issue): Rendered {
   const rest = entries.slice(top.length);
   if (!entries.length) throw new Error('render: an issue needs at least one entry');
   const site = updatesUrl;
-  const oldest = entries[entries.length - 1].date;
-  const intro = `${count(entries.length)} on post-quantum and AI-era Ethereum since ${fmtDate(oldest)}.`;
+  // From the last issue, not the oldest entry: an entry added after an issue went out can be dated a
+  // day or two before it, and "since 17 Dec" reads wrong when the last issue was on the 18th.
+  const intro = issue.since
+    ? `${count(entries.length)} on post-quantum and AI-era Ethereum since the last issue on ${fmtDate(issue.since)}.`
+    : `${count(entries.length)} on post-quantum and AI-era Ethereum since ${fmtDate(entries[entries.length - 1].date)}.`;
   const n = entries.length;
   const preheader = `${lead(entries)}${n > 1 ? ` + ${n - 1} more` : ''}. Next milestone: ${p.next.label}, ${p.next.when}.`;
   const allUrl = tagged(updatesUrl, site, date, 'all-updates');

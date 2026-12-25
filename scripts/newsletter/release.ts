@@ -198,8 +198,11 @@ async function main() {
   }
 
   // The edition: the issues that went out (or are on their way) before this one, plus one.
-  const edition = live.filter((c) => ['scheduled', 'running', 'paused', 'finished'].includes(c.status)).length + 1;
-  const issue: Issue = { date: today, entries, progress, updatesUrl: updates.url, edition, featured: num('NEWSLETTER_FEATURED', 6) };
+  const earlier = live.filter((c) => ['scheduled', 'running', 'paused', 'finished'].includes(c.status));
+  const edition = earlier.length + 1;
+  // The last issue's date (UTC), for the intro: "since the last issue on 18 Dec". Newest first.
+  const since = earlier[0] ? new Date(earlier[0].created_at).toISOString().slice(0, 10) : undefined;
+  const issue: Issue = { date: today, entries, progress, updatesUrl: updates.url, since, edition, featured: num('NEWSLETTER_FEATURED', 6) };
   const r = render(issue);
   const template = await readFile(join(HERE, 'campaign-template.html'), 'utf8');
   await writeFile(join(out, 'body.html'), r.html);
