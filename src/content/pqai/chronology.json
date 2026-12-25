@@ -1208,7 +1208,7 @@
     "label": "25 Dec 2026",
     "claim": "prototype",
     "title": "Lighthouse and Lodestar release support for the attester slashing pause",
-    "text": "Lighthouse v9.0.0 and Lodestar v2.1.0 implement the pause for Mainnet, Hoodi and Sepolia on 7 January 2027. Lodestar v2.1.1 fixes how beacon nodes load Mainnet settings when operators omit the network flag. Client rollout and activation are still pending.",
+    "text": "Lighthouse v9.0.0 and Lodestar v2.1.0 implement the pause for Mainnet, Hoodi and Sepolia on 7 January 2027. Lodestar v2.1.1 fixes how beacon nodes load Mainnet settings when operators omit the network flag. Operator upgrades and activation are still pending.",
     "refs": [
       "eip8560"
     ]
@@ -1221,7 +1221,7 @@
     "label": "25 Dec 2026",
     "claim": "proposal",
     "title": "The proposed light-client specification moves to Izar",
-    "text": "Ethereum Improvement Proposal (EIP) 8576 links to an open consensus-specs proposal for an optional light-client protocol. A separate proposed change would add a commitment to the core validators to the Izar state. Both edits are open.",
+    "text": "The open Ethereum Improvement Proposal (EIP) 8576 draft links to a consensus-specs proposal for an optional light-client protocol on Izar. A separate proposal would add a commitment to the core validators to the Izar state. Both consensus-specs proposals are open.",
     "refs": [
       "pq-orbit",
       "izar-spec"
@@ -1264,7 +1264,7 @@
     "label": "25 Dec 2026",
     "claim": "prototype",
     "title": "leanVM moves its aggregation program and compiler to Lean",
-    "text": "Two merges on the development branch moved the signature aggregation program and compiler to Lean, then reduced the cost of generating proofs and moved the branch to protocol version 17. The devnet drafts still pin bindings v0.25.0.",
+    "text": "Two merges on the development branch moved the signature aggregation program and compiler to Lean, then reduced the cost of generating proofs and moved the branch to protocol version 17. The hegota-devnet-1 and orb-devnet-1 drafts still pin bindings v0.25.0.",
     "refs": [
       "leanvm"
     ]

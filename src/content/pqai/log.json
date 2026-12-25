@@ -2023,7 +2023,7 @@
     "order": 203,
     "what": "The Minimal Ethereum Keystore proposal is published",
     "source": "ethereum/EIPs 4289f36d (23 Dec, 16:28 UTC)",
-    "checked": "2026-12-25",
+    "checked": "2026-12-24",
     "state": "new",
     "note": "EIP-8571 is a Core draft for a shared contract that holds key records for accounts. It has no fork assignment. The edit that would use a shared Keystore in EIP-8141 remains open.",
     "url": "https://github.com/ethereum/EIPs/commit/4289f36de37548c346516783c44091441c18c423"
@@ -2113,7 +2113,7 @@
     "order": 212,
     "what": "The Hegotá devnet-1 draft moves to consensus-specs v1.7.3",
     "source": "ethPandaOps hegota-devnet-1 draft (24 Dec), consensus-specs v1.7.3 at f6c55716",
-    "checked": "2026-12-25",
+    "checked": "2026-12-24",
     "state": "new",
     "note": "The deployment draft calls for the devnet to pause attester slashings from genesis and still lists tooling and compatible client builds as launch requirements. The public deployment repository only lists devnet-0, and the devnet-1 explorer hostname did not resolve. There is no public launch record as of 24 December.",
     "url": "https://notes.ethereum.org/@ethpandaops/hegota-devnet-1"
@@ -2141,7 +2141,7 @@
   {
     "id": "log-215",
     "order": 215,
-    "what": "The proposed registration contract changes add a rationale for removing the fee",
+    "what": "The proposed registration contract changes revise the rationale for removing the fee",
     "source": "ethereum/EIPs pull request 12998 at b50ea91e (24 Dec, 19:19 UTC)",
     "checked": "2026-12-25",
     "state": "new",
@@ -2165,7 +2165,7 @@
     "source": "ethereum/consensus-specs pull request 6039 at 44fd0e29 (closed 24 Dec, 16:15 UTC)",
     "checked": "2026-12-25",
     "state": "new",
-    "note": "The proposal to resolve chains of pending validator consolidations at Izar closed without merging. Under the proposal, if A was set to consolidate into B and B into C, A would consolidate into C.",
+    "note": "The proposal to resolve chains of pending validator consolidations at Izar closed without merging. Under the proposal, if A was set to consolidate into B and B into C, and C had registered its own post-quantum key, A would consolidate directly into C.",
     "url": "https://github.com/ethereum/consensus-specs/pull/6039#issuecomment-8039126720"
   },
   {
@@ -2232,7 +2232,7 @@
     "id": "log-224",
     "order": 224,
     "what": "A proposed Izar state field would identify the core validators",
-    "source": "ethereum/consensus-specs pull request 6101 at cf52212c (25 Dec 2026)",
+    "source": "ethereum/consensus-specs pull request 6101 at cf52212c (25 Dec 2026, 12:23 UTC)",
     "checked": "2026-12-25",
     "state": "new",
     "note": "The open edit would commit to the core validators and their keys and effective balances in the Izar state. It replaces pull request 6054 against the experimental branch. The state change and the optional light-client specification are separate proposals.",
@@ -2282,7 +2282,7 @@
     "id": "log-229",
     "order": 229,
     "what": "An open Izar edit proposes late registration and a deposit pause",
-    "source": "ethereum/consensus-specs pull request 6104 at 3c62d1ab (25 Dec 2026)",
+    "source": "ethereum/consensus-specs pull request 6104 at 3c62d1ab (25 Dec 2026, 13:13 UTC)",
     "checked": "2026-12-25",
     "state": "new",
     "note": "A validator that missed key registration before Izar could register after the upgrade and move its balance to a new validator after the request finalizes. The edit would also stop processing new deposits at Izar. The edit remains open.",
@@ -2341,7 +2341,7 @@
   {
     "id": "log-235",
     "order": 235,
-    "what": "A proposed EIP-8205 edit would reject preregistration from 0x00 credentials",
+    "what": "A proposed EIP-8205 edit would reject preregistrations with 0x00 withdrawal credentials",
     "source": "ethereum/EIPs pull request 13036 at f6b5d759 (25 Dec 2026, 05:17 UTC)",
     "checked": "2026-12-25",
     "state": "new",

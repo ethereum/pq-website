@@ -138,7 +138,7 @@
     "caveat": "The first joint Hegotá devnet runs the earlier contract. The registration contract accepts requests before Hegotá once it is deployed, and the consensus layer records them from Hegotá. A later fork specifies when the registered keys take effect.",
     "claim": "decision",
     "short": "Validator PQ key registration (EIP-8483)",
-    "update": "The 18 December draft adds the standalone leanXMSS verifier and updates the registration contracts’ addresses and bytecode. It also adds a fixed allowance of 12,000 items for system operations in the block-level access list (BAL). Consensus-specs v1.7.0 includes the shared 80-byte registration or consolidation field. The 22 December execution fixture release tests these contracts with the earlier 0.0005 ETH fee. A separate 23 December execution fixture release lets consensus clients test the registration contracts without Frame transactions. On 25 December, consensus-specs added guidance for clients to record the one-time signing key used for the registration proof of possession."
+    "update": "The 18 December draft adds the standalone leanXMSS verifier and updates the registration contracts’ addresses and bytecode. It also adds a fixed allowance of 12,000 items for system operations in the block-level access list (BAL). Consensus-specs v1.7.0 includes the shared 80-byte registration or consolidation field. The 22 December execution fixture release tests these contracts with the earlier 0.0005 ETH fee. A separate 23 December execution fixture release lets consensus clients test the registration contracts without Frame transactions. On 25 December, the consensus-specs development branch added guidance for clients to record the one-time signing key used for the registration proof of possession."
   },
   {
     "id": "eip8292",
@@ -1172,7 +1172,7 @@
     "author": "Caspar, Francesco and Barnabé (Ethlabs)",
     "discussion": "https://github.com/ethereum/EIPs/pull/12904",
     "evidence": "https://eips.ethereum.org/EIPS/eip-8558",
-    "next": "On 22 December, All Core Devs Consensus #194 agreed that orb-devnet-1 would test the switch to PQ Orbit at the Izar fork. The 24 December ethPandaOps draft changed the test plan. It starts at Izar with PQ Orbit active from genesis and moves the transition from Heze to a later devnet. The draft targets consensus-specs v1.7.3 and leanVM bindings v0.25.0. The launch date remains open. An open proposal, EIP-8576, specifies how light clients could verify PQ Orbit. On 25 December, the proposal linked to a separate, optional light-client specification for Izar. A separate open edit proposes adding a commitment to the core validators to the Izar state.",
+    "next": "On 22 December, All Core Devs Consensus #194 agreed to tie PQ Orbit’s activation in orb-devnet-1 to the Izar fork epoch. The 24 December ethPandaOps draft sets that epoch at genesis, so PQ Orbit is active from the start. The draft moves the transition from Heze to a later devnet. The draft targets consensus-specs v1.7.3 and leanVM bindings v0.25.0. The launch date remains open. An open proposal, EIP-8576, specifies how light clients could verify PQ Orbit. On 25 December, the proposal linked to a separate, optional light-client specification for Izar. A separate open edit proposes adding a commitment to the core validators to the Izar state.",
     "caveat": "EIP-8558 remains a draft. The final PQ Orbit parameters and the Izar activation date are open. Q1 2027 is the authors’ target for PQ Orbit.",
     "claim": "position",
     "short": "PQ Orbit (no leanVM)",
@@ -1330,7 +1330,7 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8559",
     "discussion": "https://ethereum-magicians.org/t/leanxmss-signing-protection-interchange/30778",
     "evidence": "https://github.com/ethereum/EIPs/commit/a38a2ca2e7cd25b32281c1c55eeccc290a2e77f8",
-    "next": "At the 18 December breakout, participants discussed how clients and tools could reserve separate ranges of one-time signing keys. The allocation scheme remains open. On 25 December, Izar development guidance clarified that the signing history includes the leaf used for the registration proof of possession. The guidance also describes creating a new validator or consolidating into a new validator when the key has no leaves left. An open proposal, EIP-8581, would allow key rotation without an exit after post-quantum migration.",
+    "next": "At the 18 December breakout, participants discussed how clients and tools could reserve separate ranges of one-time signing keys. The allocation scheme remains open. On 25 December, Izar development guidance clarified that the signing history includes the leaf used for the registration proof of possession. The guidance also says a validator whose key has no leaves left can exit and create a new validator with a new key, or consolidate into a new validator with a different key. An open proposal, EIP-8581, would allow key rotation without an exit after post-quantum migration.",
     "caveat": "The format is a draft under review. Clients would still need to coordinate which leaves they use.",
     "claim": "proposal",
     "short": "8559 Signing history"
@@ -1487,7 +1487,7 @@
     "caveat": "Izar has no Mainnet activation date.",
     "claim": "prototype",
     "short": "Izar development spec",
-    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 chose PQ Orbit for Izar and agreed to a preparatory fork that would stop processing key registrations roughly 1,000 epochs before Izar. Consensus-specs v1.7.2 added PQ Orbit. Heze no longer deletes a validator’s or builder’s post-quantum key registration when the validator or builder begins to exit. The Izar transition processes pending consolidations before post-quantum consolidations. Version 1.7.3 removes separate requests for voluntary exits and withdrawal sweep thresholds. A validator’s deposit can set its withdrawal sweep threshold. A post-quantum key registration can set the threshold when the Izar upgrade applies the registration. After that, the threshold cannot change."
+    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 chose PQ Orbit for Izar and agreed to a preparatory fork that would stop processing key registrations roughly 1,000 epochs before Izar. Consensus-specs v1.7.2 added PQ Orbit and revised the fork transition. Under the revised rules, Heze no longer deletes a validator’s or builder’s post-quantum key registration when the validator or builder begins to exit. The Izar transition processes pending consolidations before post-quantum consolidations. Version 1.7.3 removes separate requests for voluntary exits and withdrawal sweep thresholds. A validator’s deposit can set its withdrawal sweep threshold. A post-quantum key registration can set the threshold when the Izar upgrade applies the registration. After that, the threshold cannot change."
   },
   {
     "id": "pqcl11",
