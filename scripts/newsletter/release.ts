@@ -166,7 +166,7 @@ async function main() {
   // A draft is an issue no one has reviewed yet: making another would pile up unsent copies of the
   // same entries. --force does not skip this; delete or start the draft first.
   const waiting = live.find((c) => c.status === 'draft');
-  if (waiting) return stop(`"${waiting.name}" (campaign ${waiting.id}) is still a draft waiting for review: send or delete it (run "Update email" with "send the draft" or "delete the issue").`);
+  if (waiting) return stop(`"${waiting.name}" (campaign ${waiting.id}) is still a draft waiting for review: send or delete it (run "Update email" with "send now" or "delete the issue").`);
 
   const last = live[0];
   if (last && !args.force) {
@@ -261,9 +261,9 @@ async function main() {
 
   if (autoSend) await lm!.status(created.id, holdHours > 0 ? 'scheduled' : 'running');
   const when = !autoSend
-    ? `draft, waiting for review: read the test copy, then run "Update email" with "send the draft" (or "delete the issue") and campaign ${created.id}`
+    ? `draft, waiting for review: read the test copy, then run "Update email" with "send now" (or "delete the issue") and campaign ${created.id}`
     : holdHours > 0
-      ? `scheduled for ${sendAt.toISOString().slice(0, 16).replace('T', ' ')} UTC: to stop it, run "Update email" with "stop the scheduled issue" and campaign ${created.id}`
+      ? `scheduled for ${sendAt.toISOString().slice(0, 16).replace('T', ' ')} UTC: to stop it, run "Update email" with "stop the scheduled issue" (or "send now" to send it straight away) and campaign ${created.id}`
       : 'sending now';
   log(when);
   await summary([
