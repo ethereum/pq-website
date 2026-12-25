@@ -923,7 +923,7 @@
     "order": 93,
     "what": "An open EIP-8558 revision follows the experimental consensus spec",
     "source": "ethereum/EIPs pull request 12933 at f2903529 (15 Dec)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "The proposal adopts 7,168 core seats and 1,024 sampled seats, adds a 128-signature per-block cap for the sampled group and drops the proposed raise of the maximum effective balance to 8,192 ETH. The published draft still uses its earlier parameters.",
     "url": "https://github.com/ethereum/EIPs/pull/12933"
@@ -1553,7 +1553,7 @@
     "order": 156,
     "what": "The next execution call gets its own agenda",
     "source": "ethereum/pm issue 2353 (19 Dec, edited 17:28 UTC)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "The agenda lists 29 December at 14:00 UTC, with Glamsterdam and Hegotá. The previous execution call set 29 December as the target for freezing the Hegotá specification. It said the freeze could slip if questions remain unresolved.",
     "url": "https://github.com/ethereum/pm/issues/2353"
@@ -1673,7 +1673,7 @@
     "order": 168,
     "what": "ACDT #108 defers open gas and hashing choices",
     "source": "ethereum/pm 2104cca5, corrected transcript (21 Dec, 01:08–01:24); EIPs #12981 and #12845",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "confirmed",
     "note": "The call kept the existing gas accounting and linear hashing for hegota-devnet-1. It will revisit reservoir gas for a later devnet. Participants reported a reference implementation and local tree-hashing test. The 29 December execution call targets a decision on Frame hashing.",
     "url": "https://github.com/ethereum/pm/blob/2104cca5f8c40e71cb617826a3d0e9bfcad4fdc1/.github/ACDbot/artifacts/acdt/2026-12-21_108/transcript_corrected.vtt"
@@ -1803,7 +1803,7 @@
     "order": 181,
     "what": "ACDC #194 schedules EIP-4758 for Hegotá",
     "source": "ethereum/pm 8428d91c, corrected transcript (22 Dec, 00:04–00:09)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "confirmed",
     "note": "The call moved EIP-4758 from proposed to scheduled for inclusion. Compatibility and security review continues. EIP-8565 remains selected for devnet testing with no fork scheduling decision.",
     "url": "https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt"
@@ -1813,7 +1813,7 @@
     "order": 182,
     "what": "ACDC #194 confirms EIP-8560 for Glamsterdam",
     "source": "ethereum/pm 8428d91c, corrected transcript (22 Dec, 00:09–00:15)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "confirmed",
     "note": "The call scheduled the attester slashing pause for Glamsterdam and kept proposer slashings. Testnet upgrades need client support and coordination. The call set no rollout dates.",
     "url": "https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt"
@@ -1823,7 +1823,7 @@
     "order": 183,
     "what": "ACDC #194 chooses zero registration fee",
     "source": "ethereum/pm 8428d91c, corrected transcript (22 Dec, 00:15–00:25)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "confirmed",
     "note": "The call agreed to eliminate the EIP-8483 registration fee. The published draft and hegota-devnet-1 fixtures still use 0.0005 ETH.",
     "url": "https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt"
@@ -1833,7 +1833,7 @@
     "order": 184,
     "what": "ACDC #194 schedules PQ Orbit for Izar",
     "source": "ethereum/pm 8428d91c, corrected transcript (22 Dec, 00:59–01:02, 01:06–01:08, 01:17–01:23 and 01:25–01:26)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "confirmed",
     "note": "The call named PQ Orbit the lead change for Izar and agreed to test activation at the Izar fork in orb-devnet-1. The current peer-to-peer stack is the baseline. The call left the final design parameters and activation date open.",
     "url": "https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt"
@@ -1843,7 +1843,7 @@
     "order": 185,
     "what": "ACDC #194 agrees to stage the Izar upgrade",
     "source": "ethereum/pm 8428d91c, corrected transcript (22 Dec, 01:08–01:18)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "confirmed",
     "note": "A preparatory fork would stop processing registrations roughly 1,000 epochs before Izar. The specification and schedule remain open.",
     "url": "https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt"
@@ -1881,7 +1881,7 @@
   {
     "id": "log-189",
     "order": 189,
-    "what": "The draft registration contract update removes the fee",
+    "what": "An open edit proposes removing the registration fee",
     "source": "ethereum/EIPs pull request 12998 at abd19634 (22 Dec)",
     "checked": "2026-12-22",
     "state": "new",
@@ -1913,7 +1913,7 @@
     "order": 192,
     "what": "A proposed meta-EIP edit lists the Hegotá registration contracts",
     "source": "ethereum/EIPs pull request 13012 at b49e3a00 (22 Dec)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "The open edit to EIP-8081 would add the validator and builder registration contracts to a new list of system contracts. The published Hegotá meta-EIP has no such list.",
     "url": "https://github.com/ethereum/EIPs/pull/13012"
@@ -1943,7 +1943,7 @@
     "order": 195,
     "what": "Two proposals would specify leanSPHINCS and its Frame verifier separately",
     "source": "ethereum/EIPs pull requests 13011 at 88202d4b and 13013 at 9a9272c7 (22 Dec)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "The open proposals would define the signature scheme and extract the native Frame verifier from EIP-8141 into its own EIP. The merged Frame draft still specifies the verifier inline.",
     "url": "https://github.com/ethereum/EIPs/pull/13013"
@@ -1953,7 +1953,7 @@
     "order": 196,
     "what": "An open edit to EIP-8141 (pull request 13003) revisits the default account",
     "source": "ethereum/EIPs pull request 13003 at d85abe2d (21 Dec)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "The open edit would move the default account’s key records to a shared contract that the proposal calls the canonical Keystore. It would also let the default code answer some calls. The published Frame draft still stores the key in the account.",
     "url": "https://github.com/ethereum/EIPs/pull/13003"
@@ -1973,9 +1973,9 @@
     "order": 198,
     "what": "The revised Izar transition merges",
     "source": "ethereum/consensus-specs #6050 at a2e9a122 (22 Dec, 22:03 UTC)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
-    "note": "Under the merged rules, Heze keeps post-quantum registrations when validators or builders begin to exit. At Izar, the transition processes pending consolidations before post-quantum consolidations. The separate proposal on chains of pending consolidations was open at the time of the merge.",
+    "note": "Under the merged rules, Heze no longer deletes a validator’s or builder’s post-quantum key registration when the validator or builder begins to exit. At Izar, the transition processes pending consolidations before post-quantum consolidations. The separate proposal on chains of pending consolidations was open at the time of the merge.",
     "url": "https://github.com/ethereum/consensus-specs/commit/a2e9a12251796d8574ed1fbd95be02409147cbd0"
   },
   {
@@ -2013,7 +2013,7 @@
     "order": 202,
     "what": "EIP-8560 moves to Last Call",
     "source": "ethereum/EIPs #13006 at e9ce5c34 (23 Dec, 16:24 UTC)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "The published Last Call deadline is 6 January 2027. The 22 December pull request snapshot proposed 31 December.",
     "url": "https://github.com/ethereum/EIPs/commit/e9ce5c346c224354d21092e1c03e022e816857b5"
@@ -2023,7 +2023,7 @@
     "order": 203,
     "what": "The Minimal Ethereum Keystore proposal is published",
     "source": "ethereum/EIPs 4289f36d (23 Dec, 16:28 UTC)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "EIP-8571 is a Core draft for a shared contract that holds key records for accounts. It has no fork assignment. The edit that would use a shared Keystore in EIP-8141 remains open.",
     "url": "https://github.com/ethereum/EIPs/commit/4289f36de37548c346516783c44091441c18c423"
@@ -2033,7 +2033,7 @@
     "order": 204,
     "what": "The consensus-specs development branch removes two Izar validator requests",
     "source": "ethereum/consensus-specs #6069 at 0a523c91 (23 Dec, 16:20 UTC)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "The development branch removes the separate voluntary exit and sweep threshold requests from Izar. A validator’s deposit can set its withdrawal sweep threshold. A post-quantum key registration can set the threshold when the Izar upgrade applies the registration. After that, the threshold cannot change. The change postdates v1.7.2.",
     "url": "https://github.com/ethereum/consensus-specs/commit/0a523c914337c6d275fbac8fed61fecace6a1ff3"
@@ -2043,7 +2043,7 @@
     "order": 205,
     "what": "EIP-8560 records earlier Mainnet activation and testnet dates",
     "source": "ethereum/EIPs #13022 at ac34b0a5 (23 Dec, 20:43 UTC)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "The merged revision makes the start of the pause a setting for each network. It lists epoch 501,248 on Mainnet, which begins on 7 January 2027 at 06:27:35 UTC, ahead of Gloas. It lists Hoodi and Sepolia for 7 January 2027 as well. The author’s pull request states that client teams agreed to the earlier Mainnet start. The pause still ends at Izar.",
     "url": "https://github.com/ethereum/EIPs/commit/ac34b0a5761332f33805f910d6aab52ccc495954"
@@ -2053,7 +2053,7 @@
     "order": 206,
     "what": "The next post-quantum consensus breakout is scheduled",
     "source": "ethereum/pm issue 2352 (23 Dec, edited 11:45 UTC)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "confirmed",
     "note": "The agenda confirms 5 January 2027 at 14:00 UTC for breakout #12.",
     "url": "https://github.com/ethereum/pm/issues/2352"
@@ -2083,7 +2083,7 @@
     "order": 209,
     "what": "Execution fixtures isolate post-quantum registration for testing",
     "source": "ethereum/execution-specs tests-heze-devnet@v4.0.0 at 5d9bdfaf (23 Dec, 23:23 UTC)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "The release adds a testing fork for the registration contracts from Ethereum Improvement Proposal (EIP) 8483 on top of Amsterdam. Consensus clients can test registration without the Frame transaction changes.",
     "url": "https://github.com/ethereum/execution-specs/releases/tag/tests-heze-devnet%40v4.0.0"
@@ -2091,19 +2091,19 @@
   {
     "id": "log-210",
     "order": 210,
-    "what": "The light-client proposal renames its core containers",
+    "what": "The light-client proposal renames the containers for core validators",
     "source": "ethereum/EIPs pull request 13007 at b24a7fbd (23 Dec, 23:55 UTC)",
     "checked": "2026-12-24",
     "state": "new",
-    "note": "The open EIP-8576 revision renames its core set containers, API path and event topic, removes a duplicate header field and pins a new version of the executable specification. It has no separate fork assignment.",
+    "note": "The open EIP-8576 revision renames the containers for core validators, the corresponding application programming interface (API) path and the event topic. The core is the group selected by validator effective balance. The revision also removes a duplicate header field and pins a new version of the executable specification. The proposal has no separate fork assignment.",
     "url": "https://github.com/ethereum/EIPs/pull/13007/commits/b24a7fbd0272f297c34ac5e983ce49ad430bd8e0"
   },
   {
     "id": "log-211",
     "order": 211,
-    "what": "Consensus-specs v1.7.3 sets the slashing pause per network",
+    "what": "Consensus-specs v1.7.3 sets the attester slashing pause’s start epoch per network",
     "source": "ethereum/consensus-specs v1.7.3 at f6c55716 (24 Dec, 07:17 UTC), pull request 6072",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "The release uses a network setting for the start of the attester slashing pause and sets Mainnet to epoch 501,248. It removes the separate Izar voluntary exit and sweep threshold requests. The release does not set a Mainnet date for Izar.",
     "url": "https://github.com/ethereum/consensus-specs/releases/tag/v1.7.3"
@@ -2113,7 +2113,7 @@
     "order": 212,
     "what": "The Hegotá devnet-1 draft moves to consensus-specs v1.7.3",
     "source": "ethPandaOps hegota-devnet-1 draft (24 Dec), consensus-specs v1.7.3 at f6c55716",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "The deployment draft calls for the devnet to pause attester slashings from genesis and still lists tooling and compatible client builds as launch requirements. The public deployment repository only lists devnet-0, and the devnet-1 explorer hostname did not resolve. There is no public launch record as of 24 December.",
     "url": "https://notes.ethereum.org/@ethpandaops/hegota-devnet-1"
@@ -2123,27 +2123,27 @@
     "order": 213,
     "what": "The orb-devnet-1 draft moves the Izar transition to a later test",
     "source": "ethPandaOps orb-devnet-1 draft (24 Dec), consensus-specs v1.7.3 at f6c55716",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
-    "note": "The devnet would start with Izar and PQ Orbit active at genesis. It leaves the transition from Heze and tests of key registration and mass consolidation at the fork for a later devnet. The deployment has no public launch record or launch date.",
+    "note": "The devnet would start with Izar and PQ Orbit active at genesis. The draft moves the Heze-to-Izar transition to a later devnet. The later devnet would test key registration through the registration contract. It would also test consolidating many validators at the fork. The deployment has no public launch record or launch date.",
     "url": "https://notes.ethereum.org/@ethpandaops/orb-devnet-1"
   },
   {
     "id": "log-214",
     "order": 214,
-    "what": "Lodestar publishes a release candidate for the Mainnet slashing pause",
+    "what": "Lodestar publishes a release candidate for the Mainnet attester slashing pause",
     "source": "ChainSafe/lodestar v2.1.0-rc.2 at 03114ff7 (24 Dec, 17:49 UTC), pull request 11370",
     "checked": "2026-12-24",
     "state": "new",
-    "note": "The prerelease includes Ethereum Improvement Proposal (EIP) 8560 and sets the Mainnet activation epoch to 501,248. The setting first appeared in v2.1.0-rc.1 earlier on 24 December. Client rollout and activation remain pending.",
+    "note": "The prerelease includes Ethereum Improvement Proposal (EIP) 8560 and sets the Mainnet activation epoch to 501,248. The setting first appeared in v2.1.0-rc.1 at 00:17 UTC on 24 December. Client rollout and activation remain pending.",
     "url": "https://github.com/ChainSafe/lodestar/releases/tag/v2.1.0-rc.2"
   },
   {
     "id": "log-215",
     "order": 215,
-    "what": "The draft registration contract update adds a spam analysis for the zero fee",
+    "what": "The proposed registration contract changes add a rationale for removing the fee",
     "source": "ethereum/EIPs pull request 12998 at b50ea91e (24 Dec, 19:19 UTC)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "The hegota-devnet-2 proposal revises its rationale for removing the registration fee around a new spam analysis. The edit remains open. The published draft and the devnet-1 fixtures still specify the earlier fee.",
     "url": "https://github.com/ethereum/EIPs/pull/12998/commits/b50ea91eda5c21bc84460ad6d244e916a486f0c8"
@@ -2153,7 +2153,7 @@
     "order": 216,
     "what": "The Frame draft allows a sender to deploy its own account",
     "source": "ethereum/EIPs ab15ef23 (24 Dec, 20:36 UTC)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "A new account can deploy itself with its first Frame transaction through the public pool of pending transactions. The draft requires the sender to pay and use the factory contract defined in Ethereum Improvement Proposal (EIP) 7997. The draft change does not establish a devnet or Mainnet activation.",
     "url": "https://github.com/ethereum/EIPs/commit/ab15ef231550cb202792fa99e16e821ba10fbc7b"
@@ -2163,19 +2163,19 @@
     "order": 217,
     "what": "The proposed Izar consolidation chain change closes",
     "source": "ethereum/consensus-specs pull request 6039 at 44fd0e29 (closed 24 Dec, 16:15 UTC)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
-    "note": "The proposal to follow chains of pending validator consolidations at the Izar upgrade closed without merging.",
+    "note": "The proposal to resolve chains of pending validator consolidations at Izar closed without merging. Under the proposal, if A was set to consolidate into B and B into C, A would consolidate into C.",
     "url": "https://github.com/ethereum/consensus-specs/pull/6039#issuecomment-8039126720"
   },
   {
     "id": "log-218",
     "order": 218,
-    "what": "The separate registration proof note closes",
+    "what": "A proposal to update leanXMSS leaf notes for registration proofs of possession closes",
     "source": "ethereum/consensus-specs pull request 5995 at b0286745 (closed 24 Dec, 17:08 UTC)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
-    "note": "The proposal to update consensus-specs notes for registration proofs of possession closed without merging. The closing comment describes the proposed edit as stale for Izar.",
+    "note": "A separate pull request to update the consensus-specs leanXMSS leaf notes for registration proofs of possession closed without merging on 24 December. The closing comment describes the proposed edit as stale for Izar.",
     "url": "https://github.com/ethereum/consensus-specs/pull/5995#issuecomment-8040549499"
   },
   {
@@ -2183,9 +2183,189 @@
     "order": 219,
     "what": "The Frame gas proposal aligns state charges across transaction types",
     "source": "ethereum/EIPs pull request 12981 at 8356d650 (24 Dec, 13:24 UTC)",
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "state": "new",
     "note": "The open proposal uses reservoir gas for state charges when changing account keys, setting delegation and approving a Frame transaction. The hegota-devnet-1 draft lists the proposal among items pending decisions at the 28 December testing call, for hegota-devnet-2. The hegota-devnet-1 fixtures keep their existing gas accounting.",
     "url": "https://github.com/ethereum/EIPs/pull/12981/commits/8356d6500b2d022b72735397e8786f3303f2054f"
+  },
+  {
+    "id": "log-220",
+    "order": 220,
+    "what": "An open draft proposes codeless post-quantum accounts",
+    "source": "ethereum/EIPs pull request 13034 at 2c7fdfa1 (24 Dec 2026, 21:16 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The open draft would let externally owned accounts use post-quantum keys without deploying code. It would also give existing accounts a way to rotate keys while keeping their address. No Ethereum Improvement Proposal number or fork assignment is in the draft.",
+    "url": "https://github.com/ethereum/EIPs/pull/13034/commits/2c7fdfa1667dc40352ab846dd3c6a8d551de5ec2"
+  },
+  {
+    "id": "log-221",
+    "order": 221,
+    "what": "Lighthouse releases support for the attester slashing pause",
+    "source": "sigp/lighthouse v9.0.0 at b31bb4ed (25 Dec 2026, 04:47 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The stable release lists 7 January 2027 for Mainnet at 06:27:35 UTC, Hoodi at 06:30:48 UTC and Sepolia at 06:32:00 UTC. The release asks operators on those networks to upgrade the beacon node and validator client before the pause. Proposer slashings continue.",
+    "url": "https://github.com/sigp/lighthouse/releases/tag/v9.0.0"
+  },
+  {
+    "id": "log-222",
+    "order": 222,
+    "what": "An open PQ Orbit edit follows the Izar spec for preregistration and exits",
+    "source": "ethereum/EIPs pull request 13038 at c7948c85 (25 Dec 2026, 05:52 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The edit would remove withdrawal credential preregistration and separate voluntary exit requests from the published EIP-8558 draft to match the Izar development specification. Validators would exit through withdrawal requests. The edit remains open.",
+    "url": "https://github.com/ethereum/EIPs/pull/13038/commits/c7948c85016545754842d9cfa42660f48fe46b23"
+  },
+  {
+    "id": "log-223",
+    "order": 223,
+    "what": "Lodestar releases support for the attester slashing pause",
+    "source": "ChainSafe/lodestar v2.1.0 at 3d690ecd (25 Dec 2026, 12:15 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The stable release specifies the pause on Mainnet at epoch 501,248, on Hoodi at epoch 148,672 and on Sepolia at epoch 373,880, all on 7 January 2027. The release asks operators on those networks to upgrade before activation.",
+    "url": "https://github.com/ChainSafe/lodestar/releases/tag/v2.1.0"
+  },
+  {
+    "id": "log-224",
+    "order": 224,
+    "what": "A proposed Izar state field would identify the core validators",
+    "source": "ethereum/consensus-specs pull request 6101 at cf52212c (25 Dec 2026)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The open edit would commit to the core validators and their keys and effective balances in the Izar state. It replaces pull request 6054 against the experimental branch. The state change and the optional light-client specification are separate proposals.",
+    "url": "https://github.com/ethereum/consensus-specs/pull/6101/commits/cf52212c74a8d2caa1556f44ccd4cd5d4b2ba278"
+  },
+  {
+    "id": "log-225",
+    "order": 225,
+    "what": "EIP-8576 links to an optional light-client specification for Izar",
+    "source": "ethereum/EIPs pull request 13007 at a8ba2564 (25 Dec 2026, 12:29 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The open EIP points to consensus-specs pull request 6102, which supersedes pull request 6055 against the experimental branch. Beacon nodes could serve the light-client protocol as an optional feature. The protocol depends on a separately proposed Izar state field. No separate fork assignment has been made for EIP-8576.",
+    "url": "https://github.com/ethereum/EIPs/pull/13007/commits/a8ba2564900eaa5ace9daacf80cb27b39768ac2a"
+  },
+  {
+    "id": "log-226",
+    "order": 226,
+    "what": "The zero-fee registration proposal clarifies how requests are processed",
+    "source": "ethereum/EIPs pull request 12998 at f0f4e775 (25 Dec 2026, 15:26 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The open edit explains how the migration fork would interpret withdrawal sweep threshold values and when the consensus layer would ignore a request. The published draft and the hegota-devnet-1 fixtures still specify a 0.0005 ETH registration fee.",
+    "url": "https://github.com/ethereum/EIPs/pull/12998/commits/f0f4e775357ef102e5865f66572c8cf5529f283b"
+  },
+  {
+    "id": "log-227",
+    "order": 227,
+    "what": "Izar guidance explains what to do when a signing key runs out of leaves",
+    "source": "ethereum/consensus-specs f9429800 (25 Dec 2026, 16:12 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The merged guidance says a validator that runs out of one-time signing keys can exit and create a new validator or consolidate into a new validator with a different key. An execution request for key rotation remains a separate proposal. The guidance postdates v1.7.3.",
+    "url": "https://github.com/ethereum/consensus-specs/commit/f9429800aea3620a0fd10aed9a5cac10b3b10598"
+  },
+  {
+    "id": "log-228",
+    "order": 228,
+    "what": "Izar guidance includes the registration proof in signing history",
+    "source": "ethereum/consensus-specs 78a0928f (25 Dec 2026, 16:18 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The merged guidance says the record of used one-time signing keys includes the leaf used for the proof of possession submitted to the post-quantum registration contract. The guidance postdates v1.7.3.",
+    "url": "https://github.com/ethereum/consensus-specs/commit/78a0928f1e2cedbcebcf720cff58ea7ba711170a"
+  },
+  {
+    "id": "log-229",
+    "order": 229,
+    "what": "An open Izar edit proposes late registration and a deposit pause",
+    "source": "ethereum/consensus-specs pull request 6104 at 3c62d1ab (25 Dec 2026)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "A validator that missed key registration before Izar could register after the upgrade and move its balance to a new validator after the request finalizes. The edit would also stop processing new deposits at Izar. The edit remains open.",
+    "url": "https://github.com/ethereum/consensus-specs/pull/6104/commits/3c62d1ab78cc9f016540ca4bcbbae6f805238b11"
+  },
+  {
+    "id": "log-230",
+    "order": 230,
+    "what": "A proposed Keystore edit adds security guidance",
+    "source": "ethereum/EIPs pull request 13039 at 2af2966b (25 Dec 2026, 18:28 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The open edit expands the security considerations in EIP-8571 and leaves the contract interface and code unchanged. The published EIP remains a draft with no fork assignment.",
+    "url": "https://github.com/ethereum/EIPs/pull/13039/commits/2af2966b5aef8304107a6bd6dda6fbd07dc1885b"
+  },
+  {
+    "id": "log-231",
+    "order": 231,
+    "what": "Lodestar fixes how beacon nodes load Mainnet settings",
+    "source": "ChainSafe/lodestar v2.1.1 at f2578ea5 (25 Dec 2026, 19:39 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The hotfix applies the full Mainnet configuration when the network option is omitted. The release says the hotfix is required for operators who omit the option on a Mainnet beacon node. The attester slashing pause instructions in v2.1.0 still apply.",
+    "url": "https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1"
+  },
+  {
+    "id": "log-232",
+    "order": 232,
+    "what": "A draft proposes rotating validator keys without an exit",
+    "source": "ethereum/EIPs pull request 13024 at e5dc108b (24 Dec 2026, 18:11 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The open EIP-8581 proposal would let a validator’s withdrawal address replace the post-quantum signing key and verifiable random function root through the registration contract after migration. It has no fork assignment.",
+    "url": "https://github.com/ethereum/EIPs/pull/13024/commits/e5dc108b8749a90cdb71092f7652425c6d8b9050"
+  },
+  {
+    "id": "log-233",
+    "order": 233,
+    "what": "An alternate Frame account proposal uses the published Keystore",
+    "source": "ethereum/EIPs pull request 13025 at e4859302 (24 Dec 2026, 21:50 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The open edit would move keys for the default Frame account to the contract described by EIP-8571. A separate open edit, pull request 13031, would allow Keystore calls during Frame verification in the public pool of pending transactions. The published Frame draft still stores the key in the account.",
+    "url": "https://github.com/ethereum/EIPs/pull/13025/commits/e485930245250f4d8eee7bfde6d90bb981837348"
+  },
+  {
+    "id": "log-234",
+    "order": 234,
+    "what": "An open VOUCH edit would support accounts without classical signing keys",
+    "source": "ethereum/EIPs pull request 13032 at ec981307 (24 Dec 2026, 21:13 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The proposed change to EIP-8565 would let an account vouch for a message without a classical signature. It would also update references to vouching in EIP-7851, EIP-8141 and EIP-8151. The edit remains open.",
+    "url": "https://github.com/ethereum/EIPs/pull/13032/commits/ec9813076a062715c3c83d0268a37f6bb8465929"
+  },
+  {
+    "id": "log-235",
+    "order": 235,
+    "what": "A proposed EIP-8205 edit would reject preregistration from 0x00 credentials",
+    "source": "ethereum/EIPs pull request 13036 at f6b5d759 (25 Dec 2026, 05:17 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The open edit would reject 0x00 withdrawal credentials before checking the preregistration signature. The proposal is separate from the Izar development specification, which does not include EIP-8205.",
+    "url": "https://github.com/ethereum/EIPs/pull/13036/commits/f6b5d759765818b2be4cafef7a73a3ab1ed88971"
+  },
+  {
+    "id": "log-236",
+    "order": 236,
+    "what": "leanVM moves the aggregation program and its compiler to Lean",
+    "source": "leanEthereum/leanVM a6dbe020 (25 Dec 2026, 00:02 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The merged change writes the guest program and its compiler in Lean. Lean checks the compiled program against its source functions. The change sets protocol version 16 and is separate from the bindings releases used for devnet testing.",
+    "url": "https://github.com/leanEthereum/leanVM/commit/a6dbe02005b94faaf5a57adb9438e2455ae7bbfa"
+  },
+  {
+    "id": "log-237",
+    "order": 237,
+    "what": "leanVM updates the aggregation program to reduce the cost of generating proofs",
+    "source": "leanEthereum/leanVM eb4376b6 (25 Dec 2026, 15:32 UTC)",
+    "checked": "2026-12-25",
+    "state": "new",
+    "note": "The merged optimization moves the development branch to protocol version 17. No new bindings release accompanies the change. The hegota-devnet-1 and orb-devnet-1 drafts still pin bindings v0.25.0.",
+    "url": "https://github.com/leanEthereum/leanVM/commit/eb4376b65a647e916d96cc12ddee3803f1796fa9"
   }
 ]

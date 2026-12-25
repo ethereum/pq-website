@@ -1166,7 +1166,7 @@
     "date": "2026-12-24",
     "label": "24 Dec 2026",
     "claim": "prototype",
-    "title": "Consensus-specs v1.7.3 sets the slashing pause per network",
+    "title": "Consensus-specs v1.7.3 sets the attester slashing pause’s start epoch per network",
     "text": "The release sets the Mainnet start for the attester slashing pause to epoch 501,248. It also removes separate requests for voluntary exits and withdrawal sweep thresholds from the Izar development specification.",
     "refs": [
       "eip8560",
@@ -1198,6 +1198,75 @@
     "text": "Ethereum Improvement Proposal (EIP) 8141 lets a new account deploy itself through the public pool of pending transactions if the account pays for the deployment and uses the factory contract defined in EIP-7997. The change is in the published draft.",
     "refs": [
       "eip8141"
+    ]
+  },
+  {
+    "id": "rec-82",
+    "category": "announcements",
+    "order": 79,
+    "date": "2026-12-25",
+    "label": "25 Dec 2026",
+    "claim": "prototype",
+    "title": "Lighthouse and Lodestar release support for the attester slashing pause",
+    "text": "Lighthouse v9.0.0 and Lodestar v2.1.0 implement the pause for Mainnet, Hoodi and Sepolia on 7 January 2027. Lodestar v2.1.1 fixes how beacon nodes load Mainnet settings when operators omit the network flag. Client rollout and activation are still pending.",
+    "refs": [
+      "eip8560"
+    ]
+  },
+  {
+    "id": "rec-83",
+    "category": "research",
+    "order": 80,
+    "date": "2026-12-25",
+    "label": "25 Dec 2026",
+    "claim": "proposal",
+    "title": "The proposed light-client specification moves to Izar",
+    "text": "Ethereum Improvement Proposal (EIP) 8576 links to an open consensus-specs proposal for an optional light-client protocol. A separate proposed change would add a commitment to the core validators to the Izar state. Both edits are open.",
+    "refs": [
+      "pq-orbit",
+      "izar-spec"
+    ]
+  },
+  {
+    "id": "rec-84",
+    "category": "research",
+    "order": 81,
+    "date": "2026-12-25",
+    "label": "25 Dec 2026",
+    "claim": "prototype",
+    "title": "Izar guidance clarifies how to track one-time signing keys",
+    "text": "The consensus-specs development branch added guidance that the signing history includes the leaf used for a registration proof of possession. The guidance also describes how a validator can move to a new key when all its leaves are used. These changes came after v1.7.3.",
+    "refs": [
+      "eip8559",
+      "eip8483",
+      "izar-spec"
+    ]
+  },
+  {
+    "id": "rec-85",
+    "category": "research",
+    "order": 82,
+    "date": "2026-12-25",
+    "label": "25 Dec 2026",
+    "claim": "proposal",
+    "title": "An Izar proposal would allow late registration and stop processing new deposits",
+    "text": "An open consensus-specs proposal would let validators that missed the registration deadline register a key after Izar and reuse their stake in a new validator. It would also stop processing new deposits at the fork.",
+    "refs": [
+      "izar-spec",
+      "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-86",
+    "category": "research",
+    "order": 83,
+    "date": "2026-12-25",
+    "label": "25 Dec 2026",
+    "claim": "prototype",
+    "title": "leanVM moves its aggregation program and compiler to Lean",
+    "text": "Two merges on the development branch moved the signature aggregation program and compiler to Lean, then reduced the cost of generating proofs and moved the branch to protocol version 17. The devnet drafts still pin bindings v0.25.0.",
+    "refs": [
+      "leanvm"
     ]
   }
 ]
