@@ -15,7 +15,7 @@ const http400 = (m: string) => new Error(`listmonk PUT: HTTP 400: ${m}`);
  *  - "draft" only from scheduled, and the send time stays;
  *  - the campaign update works on a draft, scheduled or paused campaign; clearing the send time of
  *    a scheduled one makes it a draft, and other statuses stay as they are.
- *  - "scheduled" only from a draft that has a send time.
+ *  - "scheduled" only from a draft or paused campaign that has a send time.
  *  `after` changes the campaign once the first read is done, and `afterWrite` once the first change
  *  is made (the scheduler or a person acting in between); `ignore` makes the update and status calls
  *  no-ops; `keepSendAt` makes the update save everything but the cleared send time. */
@@ -50,7 +50,7 @@ function fake(c: Campaign | undefined, opts: { after?: Partial<Campaign>; afterW
       if (!cur) throw new Error('HTTP 404');
       if (s === 'running' && !['draft', 'paused'].includes(cur.status)) throw http400('only paused or draft campaigns can be started');
       if (s === 'draft' && cur.status !== 'scheduled') throw http400('only scheduled campaigns can be made drafts');
-      if (s === 'scheduled' && (cur.status !== 'draft' || !cur.send_at)) throw http400('only drafts with a send time can be scheduled');
+      if (s === 'scheduled' && (!['draft', 'paused'].includes(cur.status) || !cur.send_at)) throw http400('only drafts or paused campaigns with a send time can be scheduled');
       if (!opts.ignore) cur = { ...cur, status: s === 'running' && cur.send_at ? 'scheduled' : s };
       wrote();
     },
