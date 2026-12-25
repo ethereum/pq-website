@@ -2175,7 +2175,7 @@
     "source": "ethereum/consensus-specs pull request 5995 at b0286745 (closed 24 Dec, 17:08 UTC)",
     "checked": "2026-12-25",
     "state": "new",
-    "note": "A separate pull request to update the consensus-specs leanXMSS leaf notes for registration proofs of possession closed without merging on 24 December. The closing comment describes the proposed edit as stale for Izar.",
+    "note": "The pull request to update the consensus-specs leanXMSS leaf notes for registration proofs of possession closed without merging on 24 December. The closing comment describes the proposed edit as stale for Izar.",
     "url": "https://github.com/ethereum/consensus-specs/pull/5995#issuecomment-8040549499"
   },
   {
@@ -2282,7 +2282,7 @@
     "id": "log-229",
     "order": 229,
     "what": "An open Izar edit proposes late registration and a deposit pause",
-    "source": "ethereum/consensus-specs pull request 6104 at 3c62d1ab (25 Dec 2026, 13:13 UTC)",
+    "source": "ethereum/consensus-specs pull request 6104 at 3c62d1ab (25 Dec 2026, 18:14 UTC)",
     "checked": "2026-12-25",
     "state": "new",
     "note": "A validator that missed key registration before Izar could register after the upgrade and move its balance to a new validator after the request finalizes. The edit would also stop processing new deposits at Izar. The edit remains open.",
