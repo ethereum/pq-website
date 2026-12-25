@@ -31,8 +31,8 @@ const utc = (iso: string) => `${new Date(iso).toISOString().slice(0, 16).replace
 
 /** Checks the campaign is one of this list's issues in a state the action applies to, then acts.
  *  Returns what was done; throws when the campaign is not one to act on, or when listmonk did not
- *  end up where the action means it to. */
-export async function handleDraft(lm: Client, action: Action, id: number, listId: number): Promise<string> {
+ *  end up where the action means it to. `now` is for tests. */
+export async function handleDraft(lm: Client, action: Action, id: number, listId: number, now = () => Date.now()): Promise<string> {
   let c: Campaign;
   try {
     c = await lm.campaign(id);
@@ -40,25 +40,54 @@ export async function handleDraft(lm: Client, action: Action, id: number, listId
     throw new Error(`campaign ${id} not found: ${(err as Error).message}`);
   }
   if (!c.tags?.includes(TAG)) throw new Error(`campaign ${id} ("${c.name}") is not an update email (no ${TAG} tag)`);
-  if (!c.lists?.some((l) => l.id === listId)) throw new Error(`campaign ${id} ("${c.name}") is not for list ${listId}`);
+  // Exactly the list release.ts makes issues for: one edited to reach other lists too is left alone,
+  // as sending it would reach them, and the update below would drop lists this API user can't see.
+  if (c.lists?.length !== 1 || c.lists[0].id !== listId) throw new Error(`campaign ${id} ("${c.name}") is not for list ${listId} alone (lists: ${c.lists?.map((l) => l.id).join(', ') || 'none'})`);
   if (!FROM[action].includes(c.status)) throw new Error(`campaign ${id} ("${c.name}") is ${c.status}: "${action}" needs ${FROM[action].map((s) => `a ${s === 'draft' ? 'draft' : 'scheduled issue'}`).join(' or ')}`);
   const name = `"${c.subject ?? c.name}" (campaign ${id})`;
   if (action === 'delete') {
     await lm.deleteCampaign(id);
     return `${name} is deleted; the next run makes a new issue`;
   }
+  /** The campaign's state as listmonk has it now, for an error message. */
+  const state = async () => {
+    try {
+      const x = await lm.campaign(id);
+      return `listmonk has it ${x.status}${x.send_at ? `, sending at ${utc(x.send_at)}` : ''}`;
+    } catch (err) {
+      return `its status could not be read back (${(err as Error).message})`;
+    }
+  };
+  /** Runs a listmonk call; when listmonk refuses it (the scheduler may have started the issue in
+   *  the meantime), says where the campaign stands. */
+  const call = async <T>(what: string, fn: () => Promise<T>) => {
+    try {
+      return await fn();
+    } catch (err) {
+      throw new Error(`${name}: listmonk refused to ${what} (${(err as Error).message}); ${await state()}`);
+    }
+  };
+
   // Both stop and send start with no send time: a scheduled campaign becomes a draft, and a draft
-  // with a leftover send time loses it.
-  if (c.status === 'scheduled' || c.send_at) await lm.unschedule(c);
+  // with a leftover send time loses it. The update returns the campaign as saved; it has to be a
+  // draft with no send time before anything else is done. (An issue the scheduler started and
+  // someone paused would stay paused through the update, and "running" would resume it.)
+  if (c.status === 'scheduled' || c.send_at) {
+    const saved = await call('clear the send time', () => lm.unschedule(c));
+    if (saved.status !== 'draft' || saved.send_at) throw new Error(`${name} is not a draft with no send time after the update: listmonk has it ${saved.status}${saved.send_at ? `, sending at ${utc(saved.send_at)}` : ''}. Nothing else was done`);
+  }
   if (action === 'stop') {
     const after = await lm.campaign(id);
-    if (after.status !== 'draft' || after.send_at) throw new Error(`${name} did not stop: listmonk has it ${after.status}${after.send_at ? `, sending at ${utc(after.send_at)}` : ''}`);
+    if (after.status !== 'draft' || after.send_at) throw new Error(`${name} did not stop: ${await state()}`);
+    // At its send time, listmonk's scheduler may have picked the issue up just before the update,
+    // and start it after this read: a draft now doesn't prove it won't go out.
+    if (c.send_at && Date.parse(c.send_at) <= now()) return `${name} is back to a draft, but its send time (${utc(c.send_at)}) had passed, so it may already be sending: check its status in listmonk`;
     return `${name} is stopped and back to a draft: send it or delete it`;
   }
-  await lm.status(id, 'running');
+  await call('start sending', () => lm.status(id, 'running'));
   const after = await lm.campaign(id);
   if (STARTED.includes(after.status)) return `${name} is sending now`;
-  throw new Error(`${name} is not sending: listmonk has it ${after.status}${after.send_at ? `, sending at ${utc(after.send_at)}` : ''}`);
+  throw new Error(`${name} is not sending: ${await state()}`);
 }
 
 async function main() {
