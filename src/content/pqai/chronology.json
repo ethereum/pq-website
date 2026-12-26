@@ -1268,5 +1268,31 @@
     "refs": [
       "leanvm"
     ]
+  },
+  {
+    "id": "rec-87",
+    "category": "research",
+    "order": 84,
+    "date": "2026-12-26",
+    "label": "26 Dec 2026",
+    "claim": "proposal",
+    "title": "Two proposals extend post-quantum account options",
+    "text": "The open draft for codeless post-quantum accounts received the number EIP-8585. A separate submission would let accounts with a key delegate application calls and keep using the default Frame code to authenticate transactions. Neither proposal has a fork assignment.",
+    "refs": [
+      "eip8141"
+    ]
+  },
+  {
+    "id": "rec-88",
+    "category": "announcements",
+    "order": 85,
+    "date": "2026-12-26",
+    "label": "26 Dec 2026",
+    "claim": "prototype",
+    "title": "Teku releases support for the attester slashing pause",
+    "text": "Teku 26.12.1 implements the pause on Mainnet, Hoodi and Sepolia on 7 January 2027. The release notes tell operators on all three networks to upgrade before their activation epoch. Proposer slashings continue.",
+    "refs": [
+      "eip8560"
+    ]
   }
 ]

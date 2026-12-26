@@ -252,5 +252,16 @@
     "url": "https://github.com/ethereum/pm/issues/2352",
     "ref": "pqcl11",
     "start": "2027-01-05T14:00:00Z"
+  },
+  {
+    "id": "event-20",
+    "order": 20,
+    "when": "7 Jan 2027",
+    "state": "Scheduled",
+    "title": "ACDC #195",
+    "text": "The All Core Devs Consensus agenda lists 7 January 2027 at 14:00 UTC and includes Glamsterdam and Hegotá.",
+    "url": "https://github.com/ethereum/pm/issues/2358",
+    "ref": "acdc194",
+    "start": "2027-01-07T14:00:00Z"
   }
 ]
