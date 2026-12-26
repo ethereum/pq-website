@@ -2385,7 +2385,7 @@
     "source": "ethereum/EIPs pull request 13034 at c62e0ddc (26 Dec 2026, 04:01 UTC)",
     "checked": "2026-12-26",
     "state": "new",
-    "note": "The revision adds EIP-8585, the number an EIP associate assigned on 25 December, to the open submission. The draft would let externally owned accounts adopt post-quantum keys without deploying code. It has no fork assignment.",
+    "note": "The revision adds EIP-8585, the number assigned in a 25 December review comment, to the open submission. The draft would let externally owned accounts adopt post-quantum keys without deploying code. It has no fork assignment.",
     "url": "https://github.com/ethereum/EIPs/pull/13034/commits/c62e0ddcaf7d56ef75a24cff3dcbe2722fae1edf"
   },
   {
@@ -2425,17 +2425,17 @@
     "source": "ethereum/EIPs pull request 13004 at f5e2b5be (26 Dec 2026, 14:23 UTC)",
     "checked": "2026-12-26",
     "state": "new",
-    "note": "The open EIP-7851 edit clarifies that a delegation to the reserved Frame account address can authenticate a transaction through default code even though the address itself has no code. It asks wallets setting that delegation to check the keys the account already holds. Its 26 December revision would exempt SETSELFDELEGATE for the sender while the first deploy frame of a Frame transaction creates it.",
+    "note": "The open EIP-7851 edit clarifies that an ECDSA-disabled delegation to the reserved Frame account address can authenticate a transaction through default code even though the address itself has no code. It asks wallets setting that delegation to check the keys the account already holds. Its 26 December revision would let a node checking a transaction for the public pool accept SETSELFDELEGATE when it runs for the sender while the first deploy frame of a Frame transaction creates that sender.",
     "url": "https://github.com/ethereum/EIPs/pull/13004/commits/f5e2b5be655164020d7a77ac2af9f571f5d626a2"
   },
   {
     "id": "log-244",
     "order": 244,
-    "what": "The VOUCH proposal states how long a contract’s vouch lasts",
+    "what": "The VOUCH proposal clarifies how a vouch is cleared",
     "source": "ethereum/EIPs pull request 13032 at a4c655f4 (26 Dec 2026, 14:43 UTC)",
     "checked": "2026-12-26",
     "state": "new",
-    "note": "The open revision states that ecRecover returns a contract for a vouched hash until the call is reverted, the vouch is cleared or the transaction ends. It also warns that an account’s signature on a Frame transaction covers any vouch frame in it. The proposed behavior remains outside the published draft and the hegota-devnet-1 fixtures.",
+    "note": "The open revision adds that ecRecover stops returning a contract for a vouched hash once the vouch is cleared, as well as when the call is reverted or the transaction ends. It limits a wallet warning about Frame transactions to vouch frames with a nonzero value, since a zero value clears a vouch. It also mentions accounts whose owners discarded their old key after migrating. The proposed behavior remains outside the published draft and the hegota-devnet-1 fixtures.",
     "url": "https://github.com/ethereum/EIPs/pull/13032/commits/a4c655f47c97a327432996baa8dbb970b343d5dc"
   },
   {
@@ -2491,11 +2491,11 @@
   {
     "id": "log-250",
     "order": 250,
-    "what": "The zero-fee registration edit is marked ready for review",
+    "what": "The zero-fee registration pull request is no longer a GitHub draft",
     "source": "ethereum/EIPs pull request 12998 at f0f4e775 (26 Dec 2026, 19:52 UTC)",
     "checked": "2026-12-26",
     "state": "new",
-    "note": "The open EIP-8483 edit for hegota-devnet-2 left draft status, and one of the EIP’s listed authors approved it. The published draft and the hegota-devnet-1 fixtures still specify a 0.0005 ETH registration fee.",
+    "note": "The open pull request that would update EIP-8483 for hegota-devnet-2 is no longer marked as a draft on GitHub. A second listed author of EIP-8483 approved it on 26 December. EIP-8483 itself remains a Draft, and the published draft and the hegota-devnet-1 fixtures still specify a 0.0005 ETH registration fee.",
     "url": "https://github.com/ethereum/EIPs/pull/12998"
   }
 ]
