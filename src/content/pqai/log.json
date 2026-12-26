@@ -2381,11 +2381,11 @@
   {
     "id": "log-239",
     "order": 239,
-    "what": "The codeless post-quantum account draft receives number EIP-8585",
+    "what": "The codeless post-quantum account draft adds its number, EIP-8585",
     "source": "ethereum/EIPs pull request 13034 at c62e0ddc (26 Dec 2026, 04:01 UTC)",
     "checked": "2026-12-26",
     "state": "new",
-    "note": "The revision assigns EIP-8585 to the open submission. The draft would let externally owned accounts adopt post-quantum keys without deploying code. It has no fork assignment.",
+    "note": "The revision adds EIP-8585, the number an EIP associate assigned on 25 December, to the open submission. The draft would let externally owned accounts adopt post-quantum keys without deploying code. It has no fork assignment.",
     "url": "https://github.com/ethereum/EIPs/pull/13034/commits/c62e0ddcaf7d56ef75a24cff3dcbe2722fae1edf"
   },
   {
@@ -2395,7 +2395,7 @@
     "source": "ethereum/EIPs pull request 13041 at e815ecd1 (26 Dec 2026, 04:57 UTC)",
     "checked": "2026-12-26",
     "state": "new",
-    "note": "An account with a key could delegate application calls to a contract and keep using default Frame code to authenticate transactions. Changing the application delegate would leave the key in place. The open submission has no EIP number or fork assignment.",
+    "note": "An account with a key could delegate application calls to a contract and keep using the default Frame code to authenticate transactions. Changing the application delegate would leave the key in place. The open submission has no EIP number or fork assignment.",
     "url": "https://github.com/ethereum/EIPs/pull/13041/commits/e815ecd165fd822010d035ce8ea204e1c8ded2d6"
   },
   {
@@ -2425,17 +2425,17 @@
     "source": "ethereum/EIPs pull request 13004 at f5e2b5be (26 Dec 2026, 14:23 UTC)",
     "checked": "2026-12-26",
     "state": "new",
-    "note": "The open EIP-7851 edit clarifies that a delegation to the reserved Frame account address can authenticate a transaction through default code even though the address itself has no code. It asks wallets setting that delegation to check the keys the account already holds.",
+    "note": "The open EIP-7851 edit clarifies that a delegation to the reserved Frame account address can authenticate a transaction through default code even though the address itself has no code. It asks wallets setting that delegation to check the keys the account already holds. Its 26 December revision would exempt SETSELFDELEGATE for the sender while the first deploy frame of a Frame transaction creates it.",
     "url": "https://github.com/ethereum/EIPs/pull/13004/commits/f5e2b5be655164020d7a77ac2af9f571f5d626a2"
   },
   {
     "id": "log-244",
     "order": 244,
-    "what": "The VOUCH proposal clarifies contract compatibility",
+    "what": "The VOUCH proposal states how long a contract’s vouch lasts",
     "source": "ethereum/EIPs pull request 13032 at a4c655f4 (26 Dec 2026, 14:43 UTC)",
     "checked": "2026-12-26",
     "state": "new",
-    "note": "The open revision describes how accounts, including contracts, could vouch for a hash without a classical signature. Contracts that verify signatures themselves or reject the vouch input before calling ecRecover cannot use that input. The proposed behavior remains outside the published draft and the hegota-devnet-1 fixtures.",
+    "note": "The open revision states that ecRecover returns a contract for a vouched hash until the call is reverted, the vouch is cleared or the transaction ends. It also warns that an account’s signature on a Frame transaction covers any vouch frame in it. The proposed behavior remains outside the published draft and the hegota-devnet-1 fixtures.",
     "url": "https://github.com/ethereum/EIPs/pull/13032/commits/a4c655f47c97a327432996baa8dbb970b343d5dc"
   },
   {
@@ -2455,7 +2455,7 @@
     "source": "ethereum/EIPs pull request 13031 at 766d91a7 (26 Dec 2026, 14:53 UTC)",
     "checked": "2026-12-26",
     "state": "new",
-    "note": "The open Frame transaction edit would allow Keystore calls when verifying public transactions. Its 26 December revision would make a node refuse a transaction in the public pool if any call used to validate it halts exceptionally, even when the calling code handles the failure.",
+    "note": "The open Frame transaction edit would allow Keystore calls when validating transactions for the public pool of pending transactions. Its 26 December revision would make a node refuse a transaction in the public pool if any call used to validate it halts exceptionally, even when the calling code handles the failure.",
     "url": "https://github.com/ethereum/EIPs/pull/13031/commits/766d91a7502cbd9e380eed9002817769f049013d"
   },
   {
@@ -2487,5 +2487,15 @@
     "state": "new",
     "note": "The open revision would let a validator that missed registration make a late request before its balance becomes withdrawable. It would reuse that balance in a new validator after the request finalizes. The draft would also stop processing new validator and builder deposits at Izar.",
     "url": "https://github.com/ethereum/consensus-specs/pull/6104/commits/f9d13ee6ffe6c754b72f66e04250e34c0a951903"
+  },
+  {
+    "id": "log-250",
+    "order": 250,
+    "what": "The zero-fee registration edit is marked ready for review",
+    "source": "ethereum/EIPs pull request 12998 at f0f4e775 (26 Dec 2026, 19:52 UTC)",
+    "checked": "2026-12-26",
+    "state": "new",
+    "note": "The open EIP-8483 edit for hegota-devnet-2 left draft status, and one of the EIP’s listed authors approved it. The published draft and the hegota-devnet-1 fixtures still specify a 0.0005 ETH registration fee.",
+    "url": "https://github.com/ethereum/EIPs/pull/12998"
   }
 ]
