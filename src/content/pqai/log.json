@@ -2121,11 +2121,11 @@
   {
     "id": "log-213",
     "order": 213,
-    "what": "The orb-devnet-1 draft moves the Izar transition to a later test",
+    "what": "The orb-devnet-1 draft leaves testing of the Izar transition for a later devnet",
     "source": "ethPandaOps orb-devnet-1 draft (24 Dec), consensus-specs v1.7.3 at f6c55716",
     "checked": "2026-12-27",
     "state": "new",
-    "note": "The devnet would start with Izar and PQ Orbit active at genesis. The draft moves the Heze-to-Izar transition to a later devnet. The later devnet would test key registration through the registration contract. It would also test consolidating many validators at the fork. The deployment has no public launch record or launch date.",
+    "note": "The devnet would start with Izar and PQ Orbit active at genesis. The draft leaves testing of the Heze-to-Izar transition for a later devnet. The later devnet would test key registration through the registration contract. It would also test consolidating many validators at the fork. The deployment has no public launch record or launch date.",
     "url": "https://notes.ethereum.org/@ethpandaops/orb-devnet-1"
   },
   {
@@ -2305,7 +2305,7 @@
     "source": "ChainSafe/lodestar v2.1.1 at f2578ea5 (25 Dec 2026, 19:39 UTC)",
     "checked": "2026-12-27",
     "state": "new",
-    "note": "The hotfix applies the full Mainnet configuration when operators leave `--network` unset. The release says operators who leave `--network` unset on a Mainnet beacon node must update. The attester slashing pause instructions in v2.1.0 still apply.",
+    "note": "The hotfix applies the full Mainnet configuration when operators do not set the --network option. The release says operators who do not set --network on a Mainnet beacon node must update. The attester slashing pause instructions in v2.1.0 still apply.",
     "url": "https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1"
   },
   {
@@ -2505,7 +2505,7 @@
     "source": "ethereum/EIPs pull request 12998 merged at 7107043e (26 Dec 2026, 22:24 UTC)",
     "checked": "2026-12-27",
     "state": "new",
-    "note": "The merged EIP-8483 revision removes the validator and builder registration fee, updates the contracts and specifies how the execution layer can stop and later resume processing their queues. The EIP remains a Draft. The hegota-devnet-1 fixtures still charge 0.0005 ETH.",
+    "note": "The merged EIP-8483 revision removes the validator and builder registration fee, updates the contracts. A system call that turns off a queue no longer processes the requests in it, and a later call resumes from the same place. The EIP remains a Draft. The hegota-devnet-1 fixtures still charge 0.0005 ETH.",
     "url": "https://github.com/ethereum/EIPs/commit/7107043e221513e888054c266b6fb0b1b53b7c1d"
   },
   {
@@ -2521,11 +2521,11 @@
   {
     "id": "log-253",
     "order": 253,
-    "what": "The application code proposal receives EIP number 8586",
+    "what": "The application code proposal adds its number, EIP-8586",
     "source": "ethereum/EIPs pull request 13041 at 4f448df3 (27 Dec 2026, 04:10 UTC)",
     "checked": "2026-12-27",
     "state": "new",
-    "note": "The revision adds EIP number 8586 to the open submission. The proposal would let a keyed account delegate application calls while keeping the default transaction authentication code. It has no fork assignment.",
+    "note": "The revision adds EIP-8586, the number assigned in a 26 December review comment, to the open submission. The proposal would let an account with a key delegate application calls while keeping the default transaction authentication code. It has no fork assignment.",
     "url": "https://github.com/ethereum/EIPs/pull/13041/commits/4f448df3252aadb364ab61b09e689bdf0075af40"
   },
   {
@@ -2575,7 +2575,7 @@
     "source": "status-im/nimbus-eth2 v26.12.1 at 0608140f (27 Dec 2026, 18:50 UTC)",
     "checked": "2026-12-27",
     "state": "new",
-    "note": "The stable release supports the 7 January 2027 attester slashing pause on Mainnet, Hoodi and Sepolia. Nimbus tells operators on all three networks to update before the pause.",
+    "note": "The stable release supports the 7 January 2027 attester slashing pause on Mainnet, Hoodi and Sepolia. Nimbus tells operators on all three networks to update by 7 January 2027.",
     "url": "https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1"
   },
   {
@@ -2606,6 +2606,6 @@
     "checked": "2026-12-27",
     "state": "new",
     "note": "The open proposal would remove signature aggregation from EIP-8530 and limit its scope to the switch from BLS to XMSS. The published draft still describes aggregation and has no fork assignment.",
-    "url": "https://github.com/ethereum/EIPs/pull/13019"
+    "url": "https://github.com/ethereum/EIPs/pull/13019/commits/7e78515ea516817b4e19a179fd5bab4841b24517"
   }
 ]

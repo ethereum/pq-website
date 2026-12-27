@@ -1208,7 +1208,7 @@
     "label": "25 Dec 2026",
     "claim": "prototype",
     "title": "Lighthouse and Lodestar release support for the attester slashing pause",
-    "text": "Lighthouse v9.0.0 and Lodestar v2.1.0 support the pause that starts on 7 January 2027 on Mainnet, Hoodi and Sepolia. Lodestar v2.1.1 fixes how beacon nodes load Mainnet settings when operators leave `--network` unset. Operator upgrades and activation are still pending.",
+    "text": "Lighthouse v9.0.0 and Lodestar v2.1.0 support the pause that starts on 7 January 2027 on Mainnet, Hoodi and Sepolia. Lodestar v2.1.1 fixes how beacon nodes load Mainnet settings when operators do not set the --network option. Operator upgrades and activation are still pending.",
     "refs": [
       "eip8560"
     ]
@@ -1315,8 +1315,8 @@
     "date": "2026-12-27",
     "label": "27 Dec 2026",
     "claim": "proposal",
-    "title": "The application code proposal receives EIP number 8586",
-    "text": "The open submission would let a keyed account delegate application calls to a contract while the default Frame code continues to authenticate transactions. The proposal has no fork assignment.",
+    "title": "The application code proposal adds its assigned number, EIP-8586",
+    "text": "The open submission would let an account with a key delegate application calls to a contract while the default Frame code continues to authenticate transactions. The proposal has no fork assignment.",
     "refs": [
       "eip8141"
     ]
@@ -1328,7 +1328,7 @@
     "date": "2026-12-27",
     "label": "27 Dec 2026",
     "claim": "proposal",
-    "title": "A proposal specifies how to turn off key registration before Izar",
+    "title": "A draft EIP would turn off key registration at a fixed block",
     "text": "The open draft would stop both Ethereum Improvement Proposal (EIP) 8483 contracts from accepting new requests and stop the execution layer from collecting queued requests. The draft leaves the block number open. The consensus call on 22 December agreed to stop processing registrations before Izar.",
     "refs": [
       "eip8483",
@@ -1343,7 +1343,7 @@
     "label": "27 Dec 2026",
     "claim": "prototype",
     "title": "Nimbus releases support for the attester slashing pause",
-    "text": "Nimbus v26.12.1 supports the attester slashing pause that starts on 7 January 2027 on Mainnet, Hoodi and Sepolia. Nimbus tells operators on all three networks to update before the pause.",
+    "text": "Nimbus v26.12.1 supports the attester slashing pause that starts on 7 January 2027 on Mainnet, Hoodi and Sepolia. Nimbus tells operators on all three networks to update by 7 January 2027.",
     "refs": [
       "eip8560"
     ]

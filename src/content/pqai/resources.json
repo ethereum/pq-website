@@ -126,7 +126,7 @@
     "layer": "consensus",
     "title": "EIP-8483 / Post-Quantum Material Registration",
     "summary": "Validators and builders can register leanXMSS public keys with a proof of possession. All Core Devs Consensus (ACDC) #193 scheduled registration for Hegotá on 10 December. The 16 December draft gives validators one field for key registration or a consolidation target.",
-    "detail": "A validator's withdrawal address registers its 40-byte leanXMSS key and 40 bytes reserved for a verifiable random function (VRF). A builder's execution address registers its 40-byte key alone. A registration includes a 2,264-byte proof of possession. A validator registration can also carry a withdrawal sweep threshold for a later fork to interpret. Validators with 0x01 or 0x02 withdrawal credentials can register, and a switch from 0x01 to 0x02 keeps the registration. A later fork will specify when keys take effect and whether registrations carry over for validators that still have 0x01 credentials. The proposal requires EIP-7002, EIP-7251, EIP-7685, EIP-7732, EIP-7928 and EIP-7997.",
+    "detail": "A validator’s withdrawal address register its 40-byte leanXMSS key and 40 bytes reserved for a verifiable random function (VRF). A builder’s execution address registers its 40-byte key alone. A registration includes a 2,264-byte proof of possession. A validator registration can also carry a withdrawal sweep threshold for a later fork to interpret. Validators with 0x01 or 0x02 withdrawal credentials can register, and a switch from 0x01 to 0x02 keeps the registration. A later fork will specify when keys take effect and whether registrations carry over for validators that still have 0x01 credentials. The proposal requires EIP-7002, EIP-7251, EIP-7685, EIP-7732, EIP-7928 and EIP-7997.",
     "status": "Scheduled for Hegotá",
     "document": "Draft",
     "date": "2026-12-18",
@@ -135,10 +135,10 @@
     "discussion": "https://ethereum-magicians.org/t/eip-8483-post-quantum-material-registration/30186",
     "evidence": "https://github.com/ethereum/EIPs/commit/7107043e221513e888054c266b6fb0b1b53b7c1d",
     "next": "An open draft would turn off both registration contracts at a block whose number has yet to be chosen.",
-    "caveat": "The first joint Hegotá devnet runs the earlier contract. The registration contract accepts requests before Hegotá once it is deployed, and the consensus layer records them from Hegotá. A later fork specifies when the registered keys take effect.",
+    "caveat": "The first joint Hegotá devnet runs the earlier contract. The registration contracts accept requests before Hegotá once they are deployed, and the consensus layer records them from Hegotá. A later fork specifies when the registered keys take effect.",
     "claim": "decision",
     "short": "Validator PQ key registration (EIP-8483)",
-    "update": "The 18 December draft added the standalone leanXMSS verifier and a fixed allowance of 12,000 items for system operations in the block-level access list (BAL). Consensus-specs v1.7.0 includes the shared 80-byte registration or consolidation field. The 22 December execution fixtures for hegota-devnet-1 still charge 0.0005 ETH per registration. Separate 23 December fixtures let consensus clients test the registration contracts without Frame transactions. On 25 December, the consensus-specs development branch added guidance to record the one-time signing key used for the registration proof of possession. All Core Devs Consensus #194 agreed to remove the fee on 22 December. The 26 December revision of the published draft removes the fee and updates the contract addresses and bytecode."
+    "update": "The 18 December draft added the standalone leanXMSS verifier and a fixed allowance of 12,000 items for system operations in the block-level access list (BAL). Consensus-specs v1.7.0 includes the shared 80-byte registration or consolidation field. The 22 December execution fixtures for hegota-devnet-1 still charge 0.0005 ETH per registration. All Core Devs Consensus #194 agreed to remove the fee on 22 December. Separate 23 December fixtures let consensus clients test the registration contracts without Frame transactions. On 25 December, the consensus-specs development branch added guidance to record the one-time signing key used for the registration proof of possession. The 26 December revision of the published draft removes the fee and updates the contract addresses and bytecode."
   },
   {
     "id": "eip8292",
@@ -439,7 +439,7 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8365",
     "discussion": "https://ethereum-magicians.org/t/eip-8365-bls-withdrawal-credential-retirement/29284",
     "evidence": "https://forkcast.org/api/eips/8365.json",
-    "next": "One open proposal would keep deposits already in the queue at activation eligible. Another, submitted on 27 December, would exempt deposits processed before Heze from the guard.",
+    "next": "One open proposal would keep deposits already in the queue at activation eligible. Another, submitted on 27 December, would exempt deposits processed before Heze, the consensus part of Hegotá, from the guard.",
     "caveat": "The deposit guard leaves existing validators with BLS withdrawal credentials in place.",
     "claim": "decision",
     "short": "8365 No new 0x00",
@@ -629,7 +629,7 @@
     "status": "Draft meta-EIP",
     "author": "AllCoreDevs / meta-EIP authors",
     "date": "2026-12-11",
-    "next": "The 11 December meta-EIP predates the 17 December execution decisions and the 22 December decision to schedule EIP-4758. The next execution call, on 29 December, is the target for freezing the specification. An open meta-EIP edit would add the scope decisions from the 17 and 22 December calls, including the decision to schedule EIP-4758. A separate open edit proposes listing the two EIP-8483 system contracts.",
+    "next": "The 11 December meta-EIP predates the 17 December execution decisions and the 22 December decision to schedule EIP-4758. The next execution call, on 29 December, is the target for freezing the specification. An open meta-EIP edit would add most of the scope decisions from the 17 and 22 December calls, including the decision to schedule EIP-4758. A separate open edit proposes listing the two EIP-8483 system contracts.",
     "caveat": "Hegotá has no Mainnet activation date.",
     "discussion": "",
     "document": "",
@@ -1353,7 +1353,7 @@
     "caveat": "Glamsterdam remains scheduled for Mainnet on 26 January 2027. Izar has no activation date.",
     "claim": "proposal",
     "short": "8560 Attester slashing pause",
-    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 scheduled the pause for Glamsterdam. Consensus-specs v1.7.2 starts the pause at Gloas, the consensus part of Glamsterdam. On 23 December, Ethereum Improvement Proposal (EIP) 8560 moved to Last Call. A later revision on 23 December lists 7 January 2027 as the Mainnet start, ahead of Glamsterdam. The pull request for that revision states that client teams agreed to the earlier start. Consensus-specs v1.7.3 sets the start epoch through each network’s configuration. The Mainnet configuration sets epoch 501,248. Lighthouse v9.0.0 and Lodestar v2.1.0, both released on 25 December, implement the pause on Mainnet, Hoodi and Sepolia. Lodestar released v2.1.1 at 19:39 UTC on 25 December to fix how beacon nodes load Mainnet settings when operators leave `--network` unset. Teku 26.12.1 on 26 December and Nimbus v26.12.1 on 27 December added support on the same networks. Both releases tell operators on those networks to upgrade before the pause."
+    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 scheduled the pause for Glamsterdam. Consensus-specs v1.7.2 starts the pause at Gloas, the consensus part of Glamsterdam. On 23 December, Ethereum Improvement Proposal (EIP) 8560 moved to Last Call. A later revision on 23 December lists 7 January 2027 as the Mainnet start, ahead of Glamsterdam. The pull request for that revision states that client teams agreed to the earlier start. Consensus-specs v1.7.3 sets the start epoch through each network’s configuration. The Mainnet configuration sets epoch 501,248. Lighthouse v9.0.0 and Lodestar v2.1.0, both released on 25 December, implement the pause on Mainnet, Hoodi and Sepolia. Lodestar released v2.1.1 at 19:39 UTC on 25 December to fix how beacon nodes load Mainnet settings when operators do not set the --network option. Teku 26.12.1 on 26 December and Nimbus v26.12.1 on 27 December added support on the same networks. Teku tells operators on those networks to upgrade before the pause, and Nimbus by 7 January."
   },
   {
     "id": "eip8561",
@@ -1483,7 +1483,7 @@
     "date": "2026-12-16",
     "author": "Consensus-specs contributors",
     "url": "https://github.com/ethereum/consensus-specs/commit/16d41698f890079bacc7e7f8e3b37661b4c55e67",
-    "next": "An open draft submitted on 27 December would turn off both registration contracts at a fixed block. The 22 December consensus call agreed to pause registrations before Izar. The draft leaves the block number open. On 21 December, the consensus breakout tentatively agreed to cancel Izar automatically if the registration cutoff checkpoint fails to finalize. The proposal to resolve chains of pending validator consolidations closed without merging on 24 December. An open 25 December proposal would let validators that missed key registration rejoin with a new key after Izar and would stop processing new deposits at the fork. A 26 December revision of that proposal would ignore a late request once the validator’s balance has become withdrawable. A separate open proposal addresses how validator deposits made before Izar are processed across the upgrade. Two open edits from 27 December would simplify how Izar fills in post-quantum key and root fields for validators with legacy keys.",
+    "next": "An open draft submitted on 27 December would turn off both registration contracts at a fixed block. The 22 December consensus call agreed to stop processing registrations before Izar. The draft leaves the block number open. On 21 December, the consensus breakout tentatively agreed to cancel Izar automatically if the registration cutoff checkpoint fails to finalize. The proposal to resolve chains of pending validator consolidations closed without merging on 24 December. An open 25 December proposal would let validators that missed key registration rejoin with a new key after Izar and would stop processing new deposits at the fork. A 26 December revision of that proposal would ignore a late request once the validator’s balance has become withdrawable. A separate open proposal addresses how validator deposits made before Izar are processed across the upgrade. Two open edits from 27 December would simplify how Izar fills in post-quantum key and root fields for validators with legacy keys.",
     "caveat": "Izar has no Mainnet activation date.",
     "claim": "prototype",
     "short": "Izar development spec",
