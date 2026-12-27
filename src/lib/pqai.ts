@@ -54,6 +54,13 @@ export async function pqai() {
 
 export { ordered };
 
+/** A log source split into what its link names and a trailing note in brackets, which goes after the
+ *  link: "ethereum/EIPs 4289f36d (23 Dec, 16:28 UTC)" -> ["ethereum/EIPs 4289f36d", "(23 Dec, 16:28 UTC)"]. */
+export function sourceParts(source: string): [string, string] {
+  const m = source.match(/^(.*\S)\s+(\([^()]*\))$/);
+  return m ? [m[1], m[2]] : [source, ''];
+}
+
 /** 2026-11-19 -> 19 Nov 2026 */
 export function fmtDate(iso: string, month: 'short' | 'long' = 'short') {
   const [y, m, d] = iso.split('-').map(Number);

@@ -11,7 +11,7 @@ import { UPDATE_SOURCES } from '../data/update-sources';
 import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
 import { LAST_UPDATED_DISPLAY } from '../config/site';
-import { ordered, pqai, fmtDate, positionDate, BUILD_NOW } from './pqai';
+import { ordered, pqai, fmtDate, positionDate, BUILD_NOW, sourceParts } from './pqai';
 import { calendarWeeks, type CalItem } from './calendar';
 import { announcements } from './announcements';
 import { faqSlug } from './faq-slug';
@@ -318,7 +318,7 @@ async function library() {
   const out = [await head('library', 'Library'), '', `## ${briefs.length} briefs`, '', link('library', 'h-index'), '', `Each brief is a dated snapshot, last checked ${fmtDate(research.checked)}, not a live monitor. Fork stage and document status are separate fields. JSON: ${SITE}/api/briefs.json`];
   for (const r of rows) out.push('', briefBlock(r.id, '###', { R, C, L }));
   out.push('', '## Repositories and papers', '', link('library', 'h-resources'), '', ...resourceCards().map((c) => `- [${c.title}](${c.href})${c.text ? `: ${c.text}` : ''}`));
-  out.push('', '## Sources', '', link('library', 'h-sources'), '', ...UPDATE_SOURCES.map((s) => `- [${s.label}](${s.href})`), '', table(['Claim', 'Source', 'Checked', 'State'], log.map((l) => [l.data.what + (l.data.note ? ` (${l.data.note})` : ''), `[${l.data.source}](${l.data.url})`, fmtDate(l.data.checked), l.data.state])));
+  out.push('', '## Sources', '', link('library', 'h-sources'), '', ...UPDATE_SOURCES.map((s) => `- [${s.label}](${s.href})`), '', table(['Claim', 'Source', 'Checked', 'State'], log.map((l) => [l.data.what + (l.data.note ? ` (${l.data.note})` : ''), (([label, note]) => `[${label}](${l.data.url})${note ? ` ${note}` : ''}`)(sourceParts(l.data.source)), fmtDate(l.data.checked), l.data.state])));
   return out.join('\n');
 }
 
