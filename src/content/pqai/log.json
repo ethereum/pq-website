@@ -2505,7 +2505,7 @@
     "source": "ethereum/EIPs pull request 12998 merged at 7107043e (26 Dec 2026, 22:24 UTC)",
     "checked": "2026-12-27",
     "state": "new",
-    "note": "The merged EIP-8483 revision removes the validator and builder registration fee, updates the contracts. A system call that turns off a queue no longer processes the requests in it, and a later call resumes from the same place. The EIP remains a Draft. The hegota-devnet-1 fixtures still charge 0.0005 ETH.",
+    "note": "The merged EIP-8483 revision removes the validator and builder registration fee and updates the contracts. A system call that turns off a queue no longer processes the requests in it, and a later call resumes from the same place. The EIP remains a Draft. The hegota-devnet-1 fixtures still charge 0.0005 ETH.",
     "url": "https://github.com/ethereum/EIPs/commit/7107043e221513e888054c266b6fb0b1b53b7c1d"
   },
   {
@@ -2561,7 +2561,7 @@
   {
     "id": "log-257",
     "order": 257,
-    "what": "A draft proposes turning off key registration before Izar",
+    "what": "A draft EIP would turn off key registration at a fixed block",
     "source": "ethereum/EIPs pull request 13044 at bbb759f2 (27 Dec 2026, 18:06 UTC)",
     "checked": "2026-12-27",
     "state": "new",
