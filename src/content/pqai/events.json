@@ -210,7 +210,7 @@
     "when": "29 Dec 2026",
     "state": "Scheduled",
     "title": "ACDE #252",
-    "text": "All Core Devs Execution (ACDE) #252 meets on 29 December at 14:00 UTC. The call is the conditional target for the Hegotá specification freeze and for a decision on linear or Simple Serialize (SSZ) tree hashing for Frame transactions.",
+    "text": "All Core Devs Execution (ACDE) #252 meets on 29 December at 14:00 UTC. The call is the conditional target for the Hegotá specification freeze and for a choice between a linear signing hash and a Simple Serialize (SSZ) tree hash for Frame transactions.",
     "url": "https://github.com/ethereum/pm/issues/2353",
     "ref": "acde251",
     "start": "2026-12-29T14:00:00Z"
@@ -252,5 +252,16 @@
     "url": "https://github.com/ethereum/pm/issues/2352",
     "ref": "pqcl11",
     "start": "2027-01-05T14:00:00Z"
+  },
+  {
+    "id": "event-20",
+    "order": 20,
+    "when": "7 Jan 2027",
+    "state": "Scheduled",
+    "title": "ACDC #195",
+    "text": "The All Core Devs Consensus agenda lists 7 January 2027 at 14:00 UTC and includes Glamsterdam and Hegotá.",
+    "url": "https://github.com/ethereum/pm/issues/2358",
+    "ref": "acdc194",
+    "start": "2027-01-07T14:00:00Z"
   }
 ]
