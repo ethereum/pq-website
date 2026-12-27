@@ -1208,7 +1208,7 @@
     "label": "25 Dec 2026",
     "claim": "prototype",
     "title": "Lighthouse and Lodestar release support for the attester slashing pause",
-    "text": "Lighthouse v9.0.0 and Lodestar v2.1.0 implement the pause for Mainnet, Hoodi and Sepolia on 7 January 2027. Lodestar v2.1.1 fixes how beacon nodes load Mainnet settings when operators omit the network flag. Operator upgrades and activation are still pending.",
+    "text": "Lighthouse v9.0.0 and Lodestar v2.1.0 support the pause that starts on 7 January 2027 on Mainnet, Hoodi and Sepolia. Lodestar v2.1.1 fixes how beacon nodes load Mainnet settings when operators leave `--network` unset. Operator upgrades and activation are still pending.",
     "refs": [
       "eip8560"
     ]
@@ -1220,8 +1220,8 @@
     "date": "2026-12-25",
     "label": "25 Dec 2026",
     "claim": "proposal",
-    "title": "The proposed light-client specification moves to Izar",
-    "text": "The open Ethereum Improvement Proposal (EIP) 8576 draft links to a consensus-specs proposal for an optional light-client protocol on Izar. A separate proposal would add a commitment to the core validators to the Izar state. Both consensus-specs proposals are open.",
+    "title": "A new light-client proposal builds on the Izar specification",
+    "text": "The open Ethereum Improvement Proposal (EIP) 8576 draft links to an optional light-client protocol built on the Izar specification. The new consensus-specs proposal replaces one that targeted the experimental PQ Orbit branch. A separate proposal would add a commitment to the core validators to the Izar state. Both consensus-specs proposals are open.",
     "refs": [
       "pq-orbit",
       "izar-spec"
@@ -1291,6 +1291,59 @@
     "claim": "prototype",
     "title": "Teku releases support for the attester slashing pause",
     "text": "Teku 26.12.1 implements the pause for Mainnet, Hoodi and Sepolia, which EIP-8560 lists for 7 January 2027. The release notes tell operators on all three networks to upgrade before their activation epoch. Proposer slashings continue.",
+    "refs": [
+      "eip8560"
+    ]
+  },
+  {
+    "id": "rec-89",
+    "category": "research",
+    "order": 86,
+    "date": "2026-12-26",
+    "label": "26 Dec 2026",
+    "claim": "proposal",
+    "title": "The published key registration draft removes the fee",
+    "text": "Ethereum Improvement Proposal (EIP) 8483 removes the fee for validator and builder registrations and updates the contracts. This implements the 22 December consensus call’s fee decision in the draft. The hegota-devnet-1 fixtures still charge 0.0005 ETH.",
+    "refs": [
+      "eip8483"
+    ]
+  },
+  {
+    "id": "rec-90",
+    "category": "research",
+    "order": 87,
+    "date": "2026-12-27",
+    "label": "27 Dec 2026",
+    "claim": "proposal",
+    "title": "The application code proposal receives EIP number 8586",
+    "text": "The open submission would let a keyed account delegate application calls to a contract while the default Frame code continues to authenticate transactions. The proposal has no fork assignment.",
+    "refs": [
+      "eip8141"
+    ]
+  },
+  {
+    "id": "rec-91",
+    "category": "research",
+    "order": 88,
+    "date": "2026-12-27",
+    "label": "27 Dec 2026",
+    "claim": "proposal",
+    "title": "A proposal specifies how to turn off key registration before Izar",
+    "text": "The open draft would stop both Ethereum Improvement Proposal (EIP) 8483 contracts from accepting new requests and stop the execution layer from collecting queued requests. The draft leaves the block number open. The consensus call on 22 December agreed to stop processing registrations before Izar.",
+    "refs": [
+      "eip8483",
+      "izar-spec"
+    ]
+  },
+  {
+    "id": "rec-92",
+    "category": "announcements",
+    "order": 89,
+    "date": "2026-12-27",
+    "label": "27 Dec 2026",
+    "claim": "prototype",
+    "title": "Nimbus releases support for the attester slashing pause",
+    "text": "Nimbus v26.12.1 supports the attester slashing pause that starts on 7 January 2027 on Mainnet, Hoodi and Sepolia. Nimbus tells operators on all three networks to update before the pause.",
     "refs": [
       "eip8560"
     ]
