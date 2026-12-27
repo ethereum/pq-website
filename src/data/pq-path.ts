@@ -64,7 +64,7 @@ export const PATH_MARKER_AFTER = 'After leanVM';
 export const PATH_READY = 'Users & apps';
 
 /** The line under the drawing, and under it in the Markdown version. */
-export const PATH_NOTE = 'Review draft of 23 December 2026, from the team\'s annotations. PQ Orbit’s place in Izar and the preparatory fork before it come from All Core Devs Consensus #194. Izar’s date is still open. Other dates and placements are not yet checked against published sources.';
+export const PATH_NOTE = 'Review draft of 23 December 2026, from the team\'s annotations. ACDC #194 placed PQ Orbit in Izar and agreed on a preparatory fork, about 1,000 epochs (roughly four days) before Izar, that stops key registrations. Izar\'s date is still open. Other dates and placements are not yet checked against published sources.';
 
 export type PathNode = {
   id: string;

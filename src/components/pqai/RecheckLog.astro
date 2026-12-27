@@ -10,10 +10,10 @@ const log = (await ordered('log')).sort((a, b) => b.data.checked.localeCompare(a
 const STATE: Record<string, string> = { confirmed: 'Confirmed', new: 'Added', unverified: 'Unverified' };
 const th = 'font-mono text-mono-label font-medium uppercase text-left py-3 px-4 border-b-2 border-text text-text-secondary';
 const td = 'py-3.5 px-4 border-b border-line align-top';
-/** A source's text up to its last word, and that word; a trailing date such as "(23 Nov)" counts as one
+/** A source's text up to its last word, and that word; a trailing date such as "18 Nov" counts as one
  *  word, so it never breaks across lines and stays whole for translation. */
 const split = (s: string) => {
-  const date = s.match(/\(?\d{1,2} [A-Z][a-z]{2,8}(?: \d{4})?\)?$/);
+  const date = s.match(/\d{1,2} [A-Z][a-z]{2,8}(?: \d{4})?$/);
   const i = date ? date.index! : s.lastIndexOf(' ') + 1;
   return [s.slice(0, i), s.slice(i)];
 };
@@ -22,14 +22,18 @@ const split = (s: string) => {
  <table class="w-full border-collapse font-body text-small min-w-[760px]">
     <thead><tr><th scope="col" class={`${th} w-full`}>Claim</th><th scope="col" class={`${th} pl-10`}>Source</th><th scope="col" class={th}>Checked</th><th scope="col" class={th}>State</th></tr></thead>
     <tbody>
-      {log.map((l) => (
+      {log.map((l) => {
+        const [label, note] = sourceParts(l.data.source);
+        const [head, last] = split(label);
+        return (
         <tr>
  <td class={`${td} w-full`}><div class="max-w-[44ch]"><span class="font-semibold">{l.data.what}</span>{l.data.note && <span class="block mt-1 text-small text-text-secondary">{l.data.note}</span>}</div></td>
-          <td class={`${td} pl-10 leading-[1.5]`}><div class="w-[26ch]"><a class="link-draw text-accent" href={l.data.url} target="_blank" rel="noopener">{split(sourceParts(l.data.source)[0])[0]}<span class="whitespace-nowrap">{split(sourceParts(l.data.source)[0])[1]}<span class="arrow-ext ml-1.5" aria-hidden="true"></span></span></a>{sourceParts(l.data.source)[1] && ' '}{sourceParts(l.data.source)[1] && <span class="whitespace-nowrap">{sourceParts(l.data.source)[1]}</span>}</div></td>
+          <td class={`${td} pl-10 leading-[1.5]`}><div class="w-[26ch]"><a class="link-draw text-accent" href={l.data.url} target="_blank" rel="noopener">{head}<span class="whitespace-nowrap">{last}<span class="arrow-ext ml-1.5" aria-hidden="true"></span></span></a>{note && ` ${note}`}</div></td>
  <td class={`${td} font-mono text-mono-label uppercase whitespace-nowrap`}>{fmtDate(l.data.checked)}</td>
  <td class={`${td} whitespace-nowrap`}><span class:list={['font-mono text-mono-label uppercase px-1.5 py-0.5 border', l.data.state === 'confirmed' ? 'border-text' : l.data.state === 'new' ? 'border-line' : 'border-line border-dashed text-text-secondary']}>{STATE[l.data.state]}</span></td>
         </tr>
-      ))}
+        );
+      })}
     </tbody>
   </table>
 </div>
