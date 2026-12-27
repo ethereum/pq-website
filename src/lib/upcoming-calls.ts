@@ -23,6 +23,10 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 // An issue's title ends with the call's date ("…, December 10, 2026"): the name is the rest, with a
 // colon for a spaced hyphen ("All Core Devs: Consensus (ACDC) #193"; docs/content-style.md).
 const TITLE_DATE_RE = /[\s,]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4}\s*$/i;
+/** A call's name from its issue title: the date dropped, a colon for a spaced hyphen, and no space
+ *  inside brackets ("EIP Editing Office Hour (EIP + ERC ) Meeting #123" upstream). */
+export const callName = (title: string) =>
+  title.replace(TITLE_DATE_RE, '').replace(/\s+-\s+/g, ': ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim();
 /** A call stays listed until this long after its start. */
 const RUNS_MS = 90 * 60_000;
 
@@ -37,7 +41,7 @@ export function parseUpcoming(issues: Issue[], now: number): UpcomingCall[] {
     if (month < 0) continue;
     const start = new Date(Date.UTC(Number(m[3]), month, Number(m[2]), Number(m[4]), Number(m[5])));
     if (Number.isNaN(start.getTime())) continue;
-    calls.push({ name: i.title.replace(TITLE_DATE_RE, '').replace(/\s+-\s+/g, ': ').trim(), start: start.toISOString(), href: i.html_url });
+    calls.push({ name: callName(i.title), start: start.toISOString(), href: i.html_url });
   }
   return stillToCome(calls, now);
 }
