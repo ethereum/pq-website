@@ -1493,8 +1493,8 @@
     "date": "2026-12-28",
     "label": "28 Dec 2026",
     "claim": "position",
-    "title": "Vitalik Buterin calls for an earlier consensus layer transition",
-    "text": "At All Core Devs Testing (ACDT) #109, Vitalik Buterin said the consensus layer transition should come sooner while execution layer work continues at roughly the same pace. He said his team had yet to create a feasible attack on the elliptic curve used in Ethereum. Ansgar Dietrichs said he would propose at All Core Devs Execution (ACDE) #252 that pre-registration go in its own fork and Frame transactions follow in a later fork. He gave “end of Q1, early Q2 for frames” as his working target.",
+    "title": "Vitalik Buterin and Ansgar Dietrichs back an earlier consensus layer transition",
+    "text": "At All Core Devs Testing (ACDT) #109, Vitalik Buterin said the consensus layer transition should come sooner while execution layer work continues at roughly the same pace. He said his team had not yet created a feasible attack on the elliptic curve used in Ethereum. He said his team’s progress and reported AI-assisted analysis of elliptic curves support the view that elliptic curves will be weakened significantly, and that pairing-friendly curves give attacks more to work with. Ansgar Dietrichs said he would propose at All Core Devs Execution (ACDE) #252 that pre-registration go in its own fork and Frame transactions follow in a later fork. He said work on the fork with Frame transactions remains on track for “end of Q1, early Q2”.",
     "refs": [
       "acdt109"
     ]

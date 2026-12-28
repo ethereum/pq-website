@@ -234,12 +234,6 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Reason:** The diagram links no source for mid-January, and EIP-8483 gives no deployment date. Submitting keys to the contract is also not the end of the step: the consensus layer records them from Hegotá, and they take effect only at a later fork. EIP-8483 is still a Draft.
 - **Source:** https://eips.ethereum.org/EIPS/eip-8483
 
-## /faq/, "When will the transition happen?" (src/data/faq.ts), whole first paragraph
-
-- **Suggested, bringing the entries above together:** "No single fixed date. On 8 December 2026, Ethlabs said it believes Ethereum will be PQAI, secured against quantum computers and AI, by H1 2027. The Ethereum Foundation favors releasing the Hegotá upgrade on Mainnet in Q1 2027. Both are targets: Hegotá and Izar do not have confirmed Mainnet activation dates. Wallets and applications will finish migrating on their own timelines."
-- **Reason:** The answer gives H1 2027 with no name. Ethlabs' sentence is about Ethereum as a whole ("We believe Ethereum will be PQAI by H1 2027"), so the suggestion keeps that scope and presents it as Ethlabs' belief.
-- **Source:** https://x.com/ethlabs_org/status/2130347698826125795, https://blog.ethereum.org/2026/12/08/pqai-2
-
 ### Orbit devnets (`orb-devnet`)
 
 - **Current:** `sub: 'orb-devnet-0 is live'`
@@ -263,3 +257,9 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Current:** “Other dates and placements are not yet checked against published sources.”
 - **Suggested:** “Other dates and fork placements still need to be checked against published sources.”
 - **Reason:** The note refers to which upgrades include the proposed changes. “Fork placements” makes that explicit.
+
+## /faq/, "When will the transition happen?" (src/data/faq.ts), whole first paragraph
+
+- **Suggested, bringing the entries above together:** "No single fixed date. On 8 December 2026, Ethlabs said it believes Ethereum will be PQAI, secured against quantum computers and AI, by H1 2027. The Ethereum Foundation favors releasing the Hegotá upgrade on Mainnet in Q1 2027. Both are targets: Hegotá and Izar do not have confirmed Mainnet activation dates. Wallets and applications will finish migrating on their own timelines."
+- **Reason:** The answer gives H1 2027 with no name. Ethlabs' sentence is about Ethereum as a whole ("We believe Ethereum will be PQAI by H1 2027"), so the suggestion keeps that scope and presents it as Ethlabs' belief.
+- **Source:** https://x.com/ethlabs_org/status/2130347698826125795, https://blog.ethereum.org/2026/12/08/pqai-2

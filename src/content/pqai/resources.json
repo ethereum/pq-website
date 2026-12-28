@@ -109,7 +109,7 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8141",
     "discussion": "https://ethereum-magicians.org/t/eip-8141-frame-transaction/27617",
     "evidence": "https://github.com/ethereum/EIPs/commit/ab15ef231550cb202792fa99e16e821ba10fbc7b",
-    "next": "All Core Devs Execution #252 targets 29 December for a choice between a linear signing hash and a Simple Serialize (SSZ) tree hash. The open tree-hashing proposal keeps RLP for transmission. The 28 December testing call chose reservoir gas accounting and a 9,000 gas Frame base charge for hegota-devnet-2. The call left the scope of transient storage open. An open edit would let contracts use that storage across all frames within a transaction. The leanSPHINCS audit scope includes multi-user security, quantum security and seed recovery. Two open proposals would specify the leanSPHINCS scheme and its Frame verifier separately. The open EIP-8586 draft would let an account keep the default code for transaction authentication while delegating application calls to a contract. The 28 December revision of the open EIP-8585 draft would bind an ecRecover proof to the account and let public transaction validation read its Keystore record.",
+    "next": "All Core Devs Execution #252 targets 29 December for a choice between a linear signing hash and a Simple Serialize (SSZ) tree hash. At the 28 December testing call, Ansgar Dietrichs said he would propose at that call that pre-registration go in its own fork and that Frame transactions follow in a later fork. The open tree-hashing proposal keeps RLP for transmission. The 28 December testing call chose reservoir gas accounting and a 9,000 gas Frame base charge for hegota-devnet-2. The call left the scope of transient storage open. An open edit would let contracts use that storage across all frames within a transaction. The leanSPHINCS audit scope includes multi-user security, quantum security and seed recovery. Two open proposals would specify the leanSPHINCS scheme and its Frame verifier separately. The open EIP-8586 draft would let an account keep the default code for transaction authentication while delegating application calls to a contract. The 28 December revision of the open EIP-8585 draft would bind an ecRecover proof to the account and let public transaction validation read its Keystore record.",
     "caveat": "The first joint Hegotá devnet runs the earlier 11 December fixtures. The scheme remains under audit.",
     "claim": "decision",
     "short": "8141 Frames",
@@ -134,7 +134,7 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8483",
     "discussion": "https://ethereum-magicians.org/t/eip-8483-post-quantum-material-registration/30186",
     "evidence": "https://github.com/ethereum/EIPs/commit/7107043e221513e888054c266b6fb0b1b53b7c1d",
-    "next": "The published draft of EIP-8588 would disable both registration contracts at a fixed time. The draft leaves the time open.",
+    "next": "The published draft of EIP-8588 would disable both registration contracts at a fixed time. The draft leaves the time open. At the 28 December testing call, Ansgar Dietrichs said he would propose at the 29 December execution call that this EIP go in its own fork, with Frame transactions in a later fork.",
     "caveat": "The first joint Hegotá devnet runs the earlier contract. The registration contracts accept requests before Hegotá once they are deployed, and the consensus layer records them from Hegotá. A later fork specifies when the registered keys take effect.",
     "claim": "decision",
     "short": "Validator PQ key registration (EIP-8483)",
@@ -1620,7 +1620,7 @@
     "claim": "session",
     "short": "ACDT #109",
     "document": "",
-    "next": "Vitalik Buterin said the consensus layer transition should come sooner while execution layer work continues at roughly the same pace. He said his team had yet to create a feasible attack on the elliptic curve used in Ethereum. Ansgar Dietrichs said he would propose at All Core Devs Execution (ACDE) #252 that pre-registration go in its own fork and Frame transactions follow in a later fork. He gave “end of Q1, early Q2 for frames” as his working target. The 29 December call is the conditional target for the Hegotá specification freeze and a decision on Frame hashing. Fork sequencing and naming remain open.",
+    "next": "Vitalik Buterin said the consensus layer transition should come sooner while execution layer work continues at roughly the same pace. He said his team had not yet created a feasible attack on the elliptic curve used in Ethereum. He said his team’s progress and reported AI-assisted analysis of elliptic curves support the view that elliptic curves will be weakened significantly, and that pairing-friendly curves give attacks more to work with. Ansgar Dietrichs said he would propose at All Core Devs Execution (ACDE) #252 that pre-registration go in its own fork and Frame transactions follow in a later fork. He said work on the fork with Frame transactions remains on track for “end of Q1, early Q2”. The 29 December call is the conditional target for the Hegotá specification freeze and a decision on Frame hashing. Fork sequencing and naming remain open.",
     "caveat": "The Frame gas decisions apply to testing. The scope of transient storage and the Frame-specific SELFDESTRUCT alternative remain open."
   },
   {
@@ -1640,6 +1640,6 @@
     "short": "8588 Registration cutoff",
     "document": "Draft",
     "next": "The 22 December consensus call agreed to stop processing registrations roughly 1,000 epochs before Izar. The published EIP leaves the activation time open. On 28 December, the consensus breakout moved away from the 22 December plan for a registration cutoff and a preparatory fork before Izar so that validators could register after Izar. Later in the breakout, participants leaned toward leaving late registration out pending feedback from node operators. The cutoff plan and late registration both remain open.",
-    "caveat": "The publication specifies a mechanism for the cutoff. Izar and the preparatory upgrade have no scheduled Mainnet activation dates."
+    "caveat": "The publication specifies a mechanism for the cutoff. Izar has no scheduled Mainnet activation date, and whether a preparatory fork comes before it is open."
   }
 ]
