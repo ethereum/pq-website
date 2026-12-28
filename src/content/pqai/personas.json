@@ -217,7 +217,8 @@
           "[Lodestar v2.1.0](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.0). Use [v2.1.1](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1) if you run a Mainnet beacon node without setting the network option.",
           "[Teku 26.12.1](https://github.com/Consensys-Incorporated/teku/releases/tag/26.12.1)",
           "[Nimbus v26.12.1](https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1)",
-          "Prysm and Grandine: not yet released as of 28 December 2026. Check the official release pages for [Prysm](https://github.com/OffchainLabs/prysm/releases) and [Grandine](https://github.com/grandinetech/grandine/releases)."
+          "Prysm: support was merged on 23 December, with no compatible stable release as of 28 December 2026. Check [Prysm’s release page](https://github.com/OffchainLabs/prysm/releases).",
+          "Grandine: support is tracked in an open issue, with no compatible release as of 28 December 2026. Check [Grandine’s release page](https://github.com/grandinetech/grandine/releases)."
         ]
       },
       "Keep your validator’s slashing protection enabled.",
