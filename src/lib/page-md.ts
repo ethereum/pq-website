@@ -230,6 +230,7 @@ async function updates() {
   const rows = await updateRows([...chronology].reverse(), await feedPosts());
   const posts = await announcements();
   const out = [await head('updates', 'Updates')];
+  for (const p of (await ordered('personas')).filter((x) => x.data.until)) out.push('', `[${p.data.name}](${SITE}/for-you/#${p.id})`);
   if (posts.length) out.push('', '## Latest announcement', '', link('updates', 'main-content'), '', `[${posts[0].title}](${posts[0].url}), ${fmtDate(posts[0].date)}, on the Ethereum Foundation blog.`);
   out.push('', '## All updates', '', link('updates', 'h-record'), '', 'Newest first. Each entry has its date, its kind and its sources.');
   for (const r of rows) {

@@ -153,11 +153,19 @@ const map = defineCollection({
   }),
 });
 
-/** "What to do" page (/for-you/): what the transition means for each kind of reader. `briefs` must be brief ids. */
+const personaActions = z.array(z.union([z.string(), z.object({ lead: z.string(), points: z.array(z.string()).min(1) })])).min(1);
+/** "What to do" page (/for-you/): what the transition means for each kind of reader. `briefs` must be brief ids.
+ *  A link in `actions` or `changes` is written as in Markdown: [label](url). */
 const personas = defineCollection({
   loader: file(`${PQAI}/personas.json`),
   schema: z.object({
     order: z.number(),
+    /** For guidance tied to a date: the last day it shows (UTC). Builds after that show `after` in its place, or leave
+     *  it out if there is none (`ordered` in src/lib/pqai.ts). A new date needs a deploy the day after it:
+     *  see docs/dated-guidance.md. */
+    until: isoDate.optional(),
+    /** What the entry says after `until`: it keeps its id, so links to it still land on it. */
+    after: z.object({ name: z.string(), changes: z.string(), actions: personaActions }).optional(),
     group: z.enum(['use', 'build', 'run', 'keys', 'study', 'follow']),
     /** How soon this reader has work to do. Act now: work you can start today. Prepare: plan before a
      *  fork is scheduled. Watch: nothing to do yet. A judgment for the PQ team to confirm. */
@@ -166,7 +174,7 @@ const personas = defineCollection({
     who: z.string(),
     changes: z.string(),
     /** A point is a sentence or two. One that needs more is a `lead` (shown in bold) with its `points` nested under it. */
-    actions: z.array(z.union([z.string(), z.object({ lead: z.string(), points: z.array(z.string()).min(1) })])).min(1),
+    actions: personaActions,
     /** In the "What to do now" box, under a line after the points: a tool this reader can use today, as a title, a sentence and one link. */
     check: z.object({ title: z.string(), text: z.string(), link: z.object({ label: z.string(), href: z.string() }) }).optional(),
     /** "How it works": explainers on /learn/ that matter for this reader. */

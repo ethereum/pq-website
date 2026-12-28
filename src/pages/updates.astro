@@ -5,7 +5,7 @@ import HeroCard from '../components/pqai/HeroCard.astro';
 import UpdatesFeed from '../components/pqai/UpdatesFeed.astro';
 import Sources from '../components/pqai/Sources.astro';
 import Subscribe from '../components/pqai/Subscribe.astro';
-import { pqai, fmtDate } from '../lib/pqai';
+import { ordered, pqai, fmtDate } from '../lib/pqai';
 import { announcements } from '../lib/announcements';
 import { feedPosts } from '../lib/feeds';
 import { NEWSLETTER_ENABLED } from '../config/newsletter';
@@ -22,6 +22,9 @@ const latestName = latest
   ? (latest.n !== null && chronology.find((c) => c.data.title.startsWith(`PQAI #${latest.n}:`))?.data.title) || latest.title
   : 'PQAI';
 const [day, month, year] = latest ? fmtDate(latest.date).split(' ') : [];
+// Guidance on /for-you/ tied to a date (an entry with `until` in personas.json), linked under the statement
+// until that day.
+const notices = (await ordered('personas')).filter((p) => p.data.until);
 // The page changes when a post is published, as read from the blog's feed at build time.
 const dateModified = [modified('updates'), latest?.date ?? ''].sort().at(-1);
 ---
@@ -34,6 +37,7 @@ const dateModified = [modified('updates'), latest?.date ?? ''].sort().at(-1);
 >
   <!-- The header, tall, as on the plan: the title and the statement, then the latest announcement on a card. -->
   <PageHeader page="updates" tall>
+    {notices.map((n) => <p class="font-body text-body mt-5 measure"><a href={`/for-you/#${n.id}`} class="underline underline-offset-4">{n.data.name}</a></p>)}
     {!latest && <p class="font-body text-body text-text-secondary mt-5 measure">The first PQAI post will appear on the <a href="https://blog.ethereum.org" target="_blank" rel="noopener" class="underline underline-offset-4">Ethereum Foundation blog</a>, and this page will list it.</p>}
     {latest && <HeroCard slot="wide" class="up-latest" label="Latest announcement" name={latestName} leafTop={`${day} ${month}`} leafBottom={year} href={latest.url} link="Read the post" external />}
   </PageHeader>

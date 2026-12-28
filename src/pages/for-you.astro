@@ -1,7 +1,8 @@
 ---
 // "What to do" (/for-you/): what the transition means for each kind of reader, grouped by how they meet Ethereum.
 // Content is in src/content/pqai/personas.json. Every claim there comes from the FAQ, the briefs
-// or the transition page; this page adds no new facts.
+// or the transition page; this page adds no new facts. The one exception is guidance tied to a date (an
+// entry with `until`), which links its own sources.
 // Layout: the page header, tall, with the holder's answer on a purple banner in it ("I use
 // Ethereum": what to do, shown in full); the section bar (the other groups); then the groups, each a
 // heading with its drawing opposite and one card per role, the most urgent first. A card is a <details>: closed, it shows the role's status, name and
@@ -15,7 +16,7 @@ import { ordered, pqai } from '../lib/pqai';
 import { groupIcon, groupSprite, type GroupId } from '../lib/group-icons';
 import { icon } from '../lib/icons';
 import { GROUPS, URGENCY, URGENCIES, urgencyMark } from '../lib/reader-groups';
-import { linkEips } from '../lib/eip-links';
+import { linkEips, linkText } from '../lib/eip-links';
 import { explainerLink } from '../config/explainers';
 
 const personas = await ordered('personas');
@@ -133,8 +134,8 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
                     <h4 class="font-serif">What to do now</h4>
                     <ul class="role-actions font-body text-body">
                       {p.data.actions.map((a) => typeof a === 'string'
-                        ? <li set:html={linkEips(a)} />
-                        : <li><b set:html={linkEips(a.lead)} /><ul class="role-points">{a.points.map((pt) => <li set:html={linkEips(pt)} />)}</ul></li>)}
+                        ? <li set:html={linkText(a)} />
+                        : <li><b set:html={linkEips(a.lead)} /><ul class="role-points">{a.points.map((pt) => <li set:html={linkText(pt)} />)}</ul></li>)}
                     </ul>
                     {p.data.check && (
                       <div class="role-check font-body text-body">
@@ -149,7 +150,7 @@ const go = (href: string) => icon(external(href) ? 'arrow-up-right' : 'arrow-rig
                   <div class="role-more">
                     <div class="role-why font-body text-body">
                       <h4 class="font-body text-body font-semibold">What changes</h4>
-                      <p set:html={linkEips(p.data.changes)} />
+                      <p set:html={linkText(p.data.changes)} />
                     </div>
                     <div class="role-src">
                       <h4 class="font-body text-body font-semibold">Read more</h4>
