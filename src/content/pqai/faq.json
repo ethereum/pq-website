@@ -4,7 +4,7 @@
     "group": "transition",
     "order": 0,
     "question": "Is Ethereum quantum resistant?",
-    "answer": "Not yet. No publicly known quantum computer can break Ethereum’s cryptography today. A large enough one would expose three schemes: the signatures on accounts (ECDSA) and validators (BLS), and the commitments for data (KZG).\n\nWork to replace each is under way, at different stages; the <a href=\"/transition/\">transition page</a> shows where each stands. Ethlabs targets H1 2027 for the transition.\n\nIf you hold ETH, the <a href=\"/for-you/#holders\">What to do</a> page explains what this means for you.",
+    "answer": "Not yet. No publicly known quantum computer can break Ethereum’s cryptography today. A large enough one would expose three schemes: the signatures on accounts (ECDSA) and validators (BLS), and the commitments for data (KZG).\n\nWork to replace each is under way, at different stages; the <a href=\"/transition/\">transition page</a> shows where each stands. Ethlabs targets the first half of 2027 for Ethereum’s post-quantum transition.\n\nIf you hold ETH, the <a href=\"/for-you/#holders\">What to do</a> page explains what this means for you.",
     "refs": [
       "pqai0",
       "eip8141"
