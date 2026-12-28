@@ -13,6 +13,8 @@ interface Props {
   type?: string;
   publishedDate?: string;
   noindex?: boolean;
+  /** Matomo on this page. On by default, except on a noindex page: one that should be counted (the arcade) sets it. */
+  analytics?: boolean;
   structuredData?: object | object[];
   /** Fields added to the page's WebPage node (the homepage's `about`, the FAQ's questions). */
   webPage?: Record<string, unknown>;
@@ -30,6 +32,7 @@ const {
   type,
   publishedDate,
   noindex,
+  analytics = !noindex,
   structuredData,
   webPage,
   imageAlt,
@@ -53,7 +56,7 @@ const graphSchema = schemaItems.length > 0
   ? JSON.stringify({ "@context": "https://schema.org", "@graph": schemaItems.map(s => { const { "@context": _, ...rest } = s as any; return rest; }) })
   : null;
 
-const trackAnalytics = process.env.CONTEXT === 'production' && !noindex;
+const trackAnalytics = process.env.CONTEXT === 'production' && analytics;
 ---
 
 <!DOCTYPE html>

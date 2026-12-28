@@ -29,6 +29,8 @@ interface Props {
   structuredData?: object | object[];
   /** Keep the page out of search results (explainers in draft). */
   noindex?: boolean;
+  /** Matomo on a noindex page, which has none otherwise (the arcade). */
+  analytics?: boolean;
   /** Long pages: show the sections as a sticky bar under the nav below 1024px (the side rail above). */
   sectionBar?: boolean;
   /** The side rail from 1024px. Off on pages that follow the homepage and have none. */
@@ -37,12 +39,12 @@ interface Props {
   prompt?: boolean;
 }
 
-const { page, activeNav, sections = [], structuredData, webPage, noindex = false, sectionBar = false, rail = true, prompt = true, image, imageAlt, markdown, type, card } = Astro.props;
+const { page, activeNav, sections = [], structuredData, webPage, noindex = false, analytics, sectionBar = false, rail = true, prompt = true, image, imageAlt, markdown, type, card } = Astro.props;
 const title = page ? PAGES[page].title : Astro.props.title ?? 'Post-Quantum Ethereum';
 const description = page ? PAGES[page].description : Astro.props.description;
 ---
 
-<BaseLayout title={title} description={description} image={image} imageAlt={imageAlt} markdown={markdown} type={type} structuredData={structuredData} webPage={webPage} noindex={noindex} card={card}>
+<BaseLayout title={title} description={description} image={image} imageAlt={imageAlt} markdown={markdown} type={type} structuredData={structuredData} webPage={webPage} noindex={noindex} analytics={analytics} card={card}>
   <slot name="head" slot="head" />
   <Nav activeNav={activeNav} />
   {rail && sections.length >= 2 && <SideNav sections={sections} />}

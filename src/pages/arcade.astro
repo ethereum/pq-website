@@ -5,7 +5,8 @@
 // beside the screen, a swipe or the stick) change the game. Play drops a coin in the slot, the picture closes in on the screen and goes dark, and the game
 // opens in its dialog over the page, fetched then.
 // Typing G twice anywhere on the site comes here, or three taps on the homepage's timeline on a touch screen (src/lib/arcade.ts). Not linked from the nav or the
-// footer, noindex, and left out of the sitemap (astro.config.mjs).
+// footer, noindex, and left out of the sitemap (astro.config.mjs). It is counted in Matomo all the same (`analytics`),
+// with an event when a game opens, since a game has no page view of its own.
 import MissionLayout from '../layouts/MissionLayout.astro';
 import TowersGame from '../components/arcade/TowersGame.astro';
 import { icon } from '../lib/icons';
@@ -29,7 +30,7 @@ const GAMES = [
 // The deck's buttons, as a player's right hand finds them: three in an arc and one under the first.
 const BUTTONS = [[0.75, 0.42], [1.8, 0.1], [2.85, 0], [0.2, 1.62]];
 ---
-<MissionLayout title={ARCADE.title} description={ARCADE.description} image={ARCADE.image} imageAlt={cardAlt(ARCADE.card, ARCADE.path)} card={ARCADE.card} activeNav="" rail={false} prompt={false} noindex>
+<MissionLayout title={ARCADE.title} description={ARCADE.description} image={ARCADE.image} imageAlt={cardAlt(ARCADE.card, ARCADE.path)} card={ARCADE.card} activeNav="" rail={false} prompt={false} noindex analytics>
   <div class="arc" data-arcade data-game={GAMES[0].id}>
     <div class="arc-cab">
       <span class="arc-side l" aria-hidden="true"></span><span class="arc-side r" aria-hidden="true"></span>
@@ -258,6 +259,7 @@ const BUTTONS = [[0.75, 0.42], [1.8, 0.1], [2.85, 0], [0.2, 1.62]];
 </style>
 
 <script>
+  import { track } from '../lib/analytics';
   // The cabinet: which game it shows, the recording on its screen, and the start (coin, close in, dark, open).
   const root = document.querySelector<HTMLElement>('[data-arcade]');
   if (root) {
@@ -340,7 +342,7 @@ const BUTTONS = [[0.75, 0.42], [1.8, 0.1], [2.85, 0], [0.2, 1.62]];
 
     // Start: a coin in the slot, the picture closes in on the screen and goes dark, then the game opens over it.
     async function start() {
-      const open = OPEN[ids[at]];
+      const id = ids[at], open = OPEN[id];
       if (!open || busy) return;
       busy = true;
       // Nothing keeps the focus, so closing the game does not come back to a ring round Play.
@@ -354,7 +356,7 @@ const BUTTONS = [[0.75, 0.42], [1.8, 0.1], [2.85, 0], [0.2, 1.62]];
         cab.style.setProperty('--zoom', String(zoom));
         root!.classList.add('zoom'); await wait(920);
       } else { root!.classList.add('zoom'); await wait(220); }
-      await open().catch(() => {});
+      await open().then(() => track('arcade', 'play', id)).catch(() => {});
       // The game is over the page now: put the cabinet back under it and let the dark go.
       root!.classList.add('lift'); root!.classList.remove('zoom', 'coin');
       await wait(320);
