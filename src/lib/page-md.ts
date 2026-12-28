@@ -257,13 +257,17 @@ async function events() {
  *  heading on the page (wk- and its Monday); the two groups have none of their own and link the title. */
 async function calendar() {
   const today = new Date(BUILD_NOW).toISOString().slice(0, 10);
-  const line = (i: CalItem) => `- ${fmtDate(i.date)}${i.time ? `, ${i.time} UTC` : ''}${i.when ? ` (${i.whose}: ${i.when})` : ''}: ${i.href ? `[${i.title}](${i.href.startsWith('/') ? SITE + i.href : i.href})` : i.title}${i.text ? `. ${i.text}` : ''}`;
-  const weeks = (await calendarWeeks()).map((w) => ({ w, items: w.days.flatMap((d) => d.items) })).filter((x) => x.items.length);
+  const line = (i: CalItem) => `- ${fmtDate(i.date)}${i.time ? `, ${i.time} UTC` : ''}: ${i.href ? `[${i.title}](${i.href.startsWith('/') ? SITE + i.href : i.href})` : i.title}${i.text ? `. ${i.text}` : ''}`;
+  const all = await calendarWeeks();
+  // The forks' target periods have no day: they are listed on their own, not under the week they are pinned to.
+  const goals = all.flatMap((w) => w.days.flatMap((d) => d.items)).filter((i) => i.kind === 'goal' && i.date >= today);
+  const weeks = all.map((w) => ({ w, items: w.days.flatMap((d) => d.items).filter((i) => i.kind !== 'goal') })).filter((x) => x.items.length);
   const block = (list: typeof weeks) => list.flatMap(({ w, items }) => ['', `### ${w.label}`, '', link('calendar', `wk-${w.start}`), '', ...items.map(line)]);
   const ahead = weeks.filter(({ w }) => w.days[6].date >= today), before = weeks.filter(({ w }) => w.days[6].date < today).reverse();
   return [
     await head('calendar', 'Calendar'),
     '', '## This week and after', '', link('calendar', 'h-cal'), ...(ahead.length ? block(ahead) : ['', 'Nothing scheduled.']),
+    ...(goals.length ? ['', '## Target periods, with no date', '', link('calendar', 'h-cal'), '', ...goals.map((i) => `- [${i.title}](${SITE}${i.href}). ${i.whose}: ${i.when}. ${i.text}`)] : []),
     ...(before.length ? ['', '## Earlier', '', link('calendar', 'h-cal'), ...block(before)] : []),
     '', `Times are UTC. Calendar feed: ${SITE}/events.ics. All events: ${SITE}/events/`,
   ].join('\n');

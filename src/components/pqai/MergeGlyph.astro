@@ -31,8 +31,9 @@
 const STEPS = [
   { id: 'two', label: 'Proof of work', date: 'Until Sep 2022' },
   { id: 'merge', label: 'The Merge', date: '15 Sep 2022' },
-  // `short` and `shortDate`: the label and the date below 640px, where the three steps are narrow.
-  { id: 'pq', label: 'Post-quantum and AI era', short: 'PQAI era', date: 'Ethlabs: H1 2027', shortDate: 'H1 2027' },
+  // `short`: the label below 640px, where the three steps are narrow. `whose`: whose target the date is. It
+  // shows at every width; where the step is narrow, the date goes under it, on a line of its own.
+  { id: 'pq', label: 'Post-quantum and AI era', short: 'PQAI era', whose: 'Ethlabs:', date: 'H1 2027' },
 ];
 ---
 <figure class="merge-glyph" data-merge-glyph>
@@ -42,7 +43,7 @@ const STEPS = [
   <figcaption>
     <ol class="mg-steps">
       {STEPS.map((s, i) => (
-        <li><button type="button" class:list={['mg-step', `mg-step-${s.id}`]} data-step={i} aria-pressed={i === 2 ? 'true' : 'false'}><span class="pq-label">{s.short ? <><span class="max-sm:hidden">{s.label}</span><span class="sm:hidden">{s.short}</span></> : s.label}</span><span class="font-serif">{s.shortDate ? <><span class="max-sm:hidden">{s.date}</span><span class="sm:hidden">{s.shortDate}</span></> : s.date}</span></button></li>
+        <li><button type="button" class:list={['mg-step', `mg-step-${s.id}`]} data-step={i} aria-pressed={i === 2 ? 'true' : 'false'}><span class="pq-label">{s.short ? <><span class="max-sm:hidden">{s.label}</span><span class="sm:hidden">{s.short}</span></> : s.label}</span><span class="font-serif">{s.whose ? <><span class="whitespace-nowrap">{s.whose}</span> <span class="whitespace-nowrap">{s.date}</span></> : s.date}</span></button></li>
       ))}
     </ol>
   </figcaption>

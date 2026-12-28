@@ -208,7 +208,8 @@
     "who": "You run an Ethereum node at home.",
     "changes": "Signatures get much larger and verification gets heavier, so hardware and bandwidth requirements need watching to keep home nodes viable. Researchers are building aggregation with leanVM, a minimal zero-knowledge virtual machine (zkVM), to keep that in check.",
     "actions": [
-      "Nothing to change yet. No post-quantum fork has a date.",
+      "Nothing to change for post-quantum signatures yet. Hegotá and Izar do not have confirmed Mainnet activation dates.",
+      "Keep your node software up to date for other upgrades. Glamsterdam is scheduled for Mainnet on 26 January 2027.",
       "Follow the bandwidth and hardware numbers in the trade-offs being worked through."
     ],
     "learn": [
@@ -478,7 +479,7 @@
     "urgency": "watch",
     "name": "Journalists, policymakers and the curious",
     "who": "You want to understand what is happening and explain it.",
-    "changes": "Ethlabs targets H1 2027. No fork has a date. Ethereum's long-dormant exposure is about 0.1% of supply (an EF estimate), against roughly 5% for Bitcoin.",
+    "changes": "Ethlabs targets H1 2027. Hegotá and Izar do not have confirmed Mainnet activation dates. Ethereum's long-dormant exposure is about 0.1% of supply (an EF estimate), against roughly 5% for Bitcoin.",
     "actions": [
       "Start with the summary at the top of the homepage, then the FAQ.",
       "Describe H1 2027 as Ethlabs' target, not a fork date.",

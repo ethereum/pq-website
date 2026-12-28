@@ -36,7 +36,7 @@ async function pages() {
   /** The page's Markdown twin, after its description. */
   const md = (h: string) => { const id = h.startsWith('/') ? pageFromPath(h) : undefined; return id ? ` Markdown: ${SITE}${markdownPath(id)}` : ''; };
   const out = [
-    `- [Home](${SITE}/): PQAI27 in brief: Ethereum is safe today and Ethlabs targets H1 2027, whether you need to do anything, where each layer stands, why now, we've done this before, latest decisions.${md('/')}`,
+    `- [Home](${SITE}/): PQAI27 in brief: no publicly known quantum computer can currently break Ethereum's cryptography, Ethlabs targets H1 2027, whether you need to do anything, where each layer stands, why now, we've done this before, latest decisions.${md('/')}`,
     `- [${FOR_YOU.label}](${SITE}${FOR_YOU.href}): What the transition means for ETH holders, app and wallet developers, rollups, tooling providers, node operators, stakers, staking pools, client developers, DAOs, custodians, researchers, auditors and the public.${md(FOR_YOU.href)}`,
   ];
   for (const g of NAV_GROUPS) {

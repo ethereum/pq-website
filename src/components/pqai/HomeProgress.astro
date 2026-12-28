@@ -38,8 +38,9 @@ const BACKING: Record<string, string> = {
  *  words only. Do not lengthen or reword it in a content sync (no layers, no devnet names); suggest a
  *  change in content-review/suggestions.md. */
 const RECENT: Item[] = [{ when: 'Dec 2026', label: 'Post-quantum devnets live', href: '/plan/#devnets' }];
-/** Expected after what is scheduled, before the target. */
-const AHEAD = [{ when: 'EF preference: Q1 2027', label: 'Hegotá: first PQAI upgrade' }, { when: 'Date open', label: 'Izar: PQ Orbit' }];
+/** Expected after what is scheduled, before the target. `whose`: whose date it is; in a narrow column the
+ *  date goes under it, on a line of its own. */
+const AHEAD: { whose?: string; when: string; label: string }[] = [{ whose: 'EF preference:', when: 'Q1 2027', label: 'Hegotá: first PQAI upgrade' }, { when: 'Date open', label: 'Izar: PQ Orbit' }];
 /** Whose target it is, and for what. */
 const TARGET_LABEL = 'Ethlabs target for PQAI';
 
@@ -50,7 +51,7 @@ const all: Item[] = [...EARLIER, ...dates.filter((d) => d.state === 'Done').sort
 const start = from ? all.findIndex((d) => d.ref === from) : 0;
 if (start < 0) throw new Error(`HomeProgress: no event done with the ref "${from}" to start from`);
 const done = all.slice(start);
-const next = [...dates.filter((d) => d.state !== 'Done' && d.state !== 'Target' && d.state !== 'Deadline' && d.date > BUILD_TODAY).sort((a, b) => a.date.localeCompare(b.date)), ...AHEAD];
+const next = [...dates.filter((d) => d.state !== 'Done' && d.state !== 'Target' && d.state !== 'Deadline' && d.date > BUILD_TODAY).sort((a, b) => a.date.localeCompare(b.date)), ...AHEAD] as { whose?: string; when: string; label: string }[];
 const target = dates.find((d) => d.state === 'Target');
 if (!target) throw new Error('dates.json: the homepage progress bar needs the Target, with a `hero` field');
 // A column to each item, the target's last. Today: half-way along the last event's column.
@@ -73,7 +74,7 @@ const briefToday = (0.5 / briefColumns) * 100;
     ))}
     <li class="hp-now pq-label">Today</li>
     {next.map((d) => (
-      <li class="hp-item"><span class="hp-when">{d.when}</span><span class="hp-name">{d.label}</span></li>
+      <li class="hp-item"><span class="hp-when">{d.whose ? <><span class="whitespace-nowrap">{d.whose}</span> <span class="whitespace-nowrap">{d.when}</span></> : d.when}</span><span class="hp-name">{d.label}</span></li>
     ))}
     <li class="hp-item hp-target"><span class="hp-when">Target: {target.when}</span><span class="hp-name">{TARGET_LABEL}</span></li>
   </ol>

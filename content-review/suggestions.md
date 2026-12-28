@@ -200,3 +200,35 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Current:** “The published leanSPHINCS parameters (github.com/ethereum/lean-sphincs) give a 36-byte public key and a 5,646-byte signature; the scheme is under audit. The route for retiring existing ECDSA keys is still open.”
 - **Suggested:** “The 21 December Frame transaction draft verifies leanSPHINCS signatures of 6,772 bytes with 40-byte public keys. The first joint Hegotá devnet uses the earlier 36-byte keys and 5,646-byte signatures. The scheme is under audit. Hegotá is scheduled to include EIP-7851 and EIP-8151. The testing call selected EIP-8565 for the second joint devnet.”
 - **Reason:** The latest Frames draft and the first joint devnet use different verifier revisions. The 17 December execution call scheduled the two migration proposals, and the 21 December testing call selected VOUCH for devnet testing. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/4f04861db98989304507e1bce87ae11e0de4f33f), [ACDE #251](https://forkcast.org/calls/acde/251/), [ACDT #108](https://forkcast.org/calls/acdt/108/)
+
+## /plan/, the plan diagram (src/data/pq-path.ts)
+
+### Izar's column
+
+- **Current:** `when: 'Q1/Q2 2027', tag: 'L1 PQAI, date open'`
+- **Suggested:** `when: 'Date open', tag: 'L1 PQAI'`
+- **Reason:** No published source gives Izar a quarter. ACDC #194 scheduled PQ Orbit for Izar and set no activation date, and the homepage timeline says "Date open". If the team keeps an estimate, name whose it is, as the homepage does for Hegotá ("EF preference: Q1 2027").
+
+### "0x00 credentials retired" (`cred-00`)
+
+- **Current title:** "0x00 credentials retired"
+- **Suggested title:** "New 0x00 validators blocked"
+- **Current line under it:** "move to 0x01 or 0x02"
+- **Suggested line:** "existing ones keep running"
+- **Current text:** "0x00 (BLS) withdrawal credentials are disabled at Hegotá. Holders must move to 0x01 or 0x02 credentials to preregister. What happens to the stake of those who do not is still open."
+- **Suggested text:** "From Hegotá, deposits can no longer create validators with 0x00 (BLS) withdrawal credentials (EIP-8365). Existing 0x00 validators are not affected: they keep validating, earn rewards, and can still be topped up or converted to 0x01. To register post-quantum keys through EIP-8483, a validator needs 0x01 or 0x02 credentials. Retiring the remaining 0x00 validators would take a separate, later change."
+- **Reason:** EIP-8365 only stops new ones: "Existing `0x00` validators are unaffected", and it calls itself "the first stage of a staged deprecation". EIP-8483 says the consensus layer ignores registrations for 0x00 validators, which "must first change to execution withdrawal credentials". The current title reads as if existing validators lose their credentials at Hegotá. It was there before the date attribution change.
+- **Source:** https://eips.ethereum.org/EIPS/eip-8365, https://eips.ethereum.org/EIPS/eip-8483 ("Validators without execution withdrawal credentials")
+
+### "mid-Jan 2027 (target)" (`prereg`)
+
+- **Current:** `sub: 'mid-Jan 2027 (target)'`, `when: 'Mid-January 2027 (target, not decided)'`
+- **Suggested:** `sub: 'date open'`, `when: 'Date open'`, and in the text, "The date is open." in place of "about mid-January 2027, a date that is not decided yet", unless the team can link a source for mid-January.
+- **Reason:** The diagram links no source for mid-January, and EIP-8483 gives no deployment date. Submitting keys to the contract is also not the end of the step: the consensus layer records them from Hegotá, and they take effect only at a later fork. EIP-8483 is still a Draft.
+- **Source:** https://eips.ethereum.org/EIPS/eip-8483
+
+## /faq/, "When will the transition happen?" (src/data/faq.ts), whole first paragraph
+
+- **Suggested, bringing the entries above together:** "No single fixed date. On 8 December 2026, Ethlabs said it believes Ethereum will be PQAI, secured against quantum computers and AI, by H1 2027. The Ethereum Foundation favors releasing the Hegotá upgrade on Mainnet in Q1 2027. Both are targets: Hegotá and Izar do not have confirmed Mainnet activation dates. Wallets and applications will finish migrating on their own timelines."
+- **Reason:** The answer gives H1 2027 with no name. Ethlabs' sentence is about Ethereum as a whole ("We believe Ethereum will be PQAI by H1 2027"), so the suggestion keeps that scope and presents it as Ethlabs' belief.
+- **Source:** https://x.com/ethlabs_org/status/2130347698826125795, https://blog.ethereum.org/2026/12/08/pqai-2
