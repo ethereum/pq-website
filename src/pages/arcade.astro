@@ -260,10 +260,12 @@ const BUTTONS = [[0.75, 0.42], [1.8, 0.1], [2.85, 0], [0.2, 1.62]];
 
 <script>
   import { track } from '../lib/analytics';
+  import { toast } from '../lib/toast';
   // The cabinet: which game it shows, the recording on its screen, and the start (coin, close in, dark, open).
   const root = document.querySelector<HTMLElement>('[data-arcade]');
   if (root) {
-    const OPEN: Record<string, () => Promise<void>> = {
+    /** Fetch a game and open it: true when its dialog opened. */
+    const OPEN: Record<string, () => Promise<boolean>> = {
       towers: () => import('../lib/towers/game').then((m) => m.openTowers(document.getElementById('towers') as HTMLDialogElement)),
       relock: () => import('../lib/relock/game').then((m) => m.openRelock()),
       defender: () => import('../lib/defender-game').then((m) => m.openDefender()),
@@ -334,14 +336,14 @@ const BUTTONS = [[0.75, 0.42], [1.8, 0.1], [2.85, 0], [0.2, 1.62]];
       if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && !go && (nth < 0 || !e.key)) || e.ctrlKey || e.metaKey || e.altKey || e.repeat || busy || document.querySelector('dialog[open]')) return;
       const t = e.target; if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       // Enter and space start the game on the screen, unless they are pressing a button or following a link.
-      if (go) { if (t instanceof HTMLElement && t.closest('button, a, summary, [role="button"]')) return; e.preventDefault(); start(); return; }
+      if (go) { if (t instanceof HTMLElement && t.closest('button, a, summary, [role="button"]')) return; e.preventDefault(); start(true); return; }
       // 1, 2 and 3 go straight to a game.
       if (nth >= 0) { if (nth !== at && nth < ids.length) show(nth, nth > at ? 1 : -1); return; }
       e.preventDefault(); const dir = e.key === 'ArrowLeft' ? -1 : 1; show(at + dir, dir);
     });
 
     // Start: a coin in the slot, the picture closes in on the screen and goes dark, then the game opens over it.
-    async function start() {
+    async function start(byKey = false) {
       const id = ids[at], open = OPEN[id];
       if (!open || busy) return;
       busy = true;
@@ -356,15 +358,22 @@ const BUTTONS = [[0.75, 0.42], [1.8, 0.1], [2.85, 0], [0.2, 1.62]];
         cab.style.setProperty('--zoom', String(zoom));
         root!.classList.add('zoom'); await wait(920);
       } else { root!.classList.add('zoom'); await wait(220); }
-      await open().then(() => track('arcade', 'play', id)).catch(() => {});
+      const opened = await open().catch(() => false);
+      if (opened) {
+        // Counted once the game is on the screen, so one that could not open is not.
+        try { track('arcade', 'open', id); } catch { /* counting never gets in the way of the game */ }
+        // Started from the keyboard, closing the game comes back to Start.
+        if (byKey) document.querySelector('dialog[open]')?.addEventListener('close', () => play.focus(), { once: true });
+      } else if (!document.querySelector('dialog[open]')) toast(pqUi('arcadeFail'));
       // The game is over the page now: put the cabinet back under it and let the dark go.
       root!.classList.add('lift'); root!.classList.remove('zoom', 'coin');
       await wait(320);
       root!.classList.remove('lift'); busy = false;
     }
-    play.addEventListener('click', start);
+    // (A click with no detail is a key press on the button.)
+    play.addEventListener('click', (e) => start(e.detail === 0));
     // The coin slot too: a reader told to insert a coin goes for it.
-    root.querySelector('.arc-slot')?.addEventListener('click', start);
+    root.querySelector('.arc-slot')?.addEventListener('click', () => start());
     show(0);
   }
 </script>

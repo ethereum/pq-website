@@ -12,8 +12,9 @@
 //                                  the list counts too). Forms: footer, banner, card, prompt
 //   newsletter prompt shown        the page's path, the first time the corner prompt shows in a page view
 //   newsletter prompt closed       the page's path, when the reader closes it (SubscribePrompt.astro)
-//   arcade    play                 the game's id (towers = Q-Day, relock, defender), each time one opens from
-//                                  the cabinet (arcade.astro); Play again inside a game is not counted
+//   arcade    open                 the game's id (towers = Q-Day, relock, defender), each time its dialog opens
+//                                  from the cabinet (arcade.astro). An open, not a run: "How to play" can come
+//                                  first, and Play again inside a game is not counted
 
 type Paq = unknown[][];
 declare global {

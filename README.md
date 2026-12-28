@@ -183,7 +183,7 @@ Matomo (site 45) runs on production only, with cookies off. Pages marked `noinde
 | `scroll` | `section` | The section's id | A homepage section reaches the middle of the screen, once per page view |
 | `newsletter` | `subscribe` | The form (`footer`, `banner`, `card`, `prompt`), then the pathname | A sign-up form's request is accepted |
 | `newsletter` | `prompt shown`, `prompt closed` | Pathname | The corner sign-up prompt first shows, or is closed, in a page view |
-| `arcade` | `play` | The game's id (`towers` is Q-Day, `relock`, `defender`) | A game opens from the cabinet on /arcade/; Play again inside a game is not counted |
+| `arcade` | `open` | The game's id (`towers` is Q-Day, `relock`, `defender`) | A game's dialog opens from the cabinet on /arcade/. It counts opens, not runs, finished games or people: "How to play" can come first, and Play again inside a game is not counted |
 
 The edge function `netlify/edge-functions/matomo-ai-tracker.ts` records two things server-side, where the snippet can't see them:
 

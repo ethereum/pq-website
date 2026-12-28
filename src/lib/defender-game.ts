@@ -41,8 +41,9 @@ const TAU = Math.PI * 2;
 
 let dialog: HTMLDialogElement | null = null;
 
-export function openDefender() {
-  if (dialog) return;
+/** Opens the game. True when its dialog opened: not when it is open already, or there is no canvas to draw on. */
+export function openDefender(): boolean {
+  if (dialog) return false;
   const el = document.createElement('dialog');
   dialog = el;
   el.className = 'qd';
@@ -88,7 +89,7 @@ export function openDefender() {
   el.append(canvas, msg, top, livesEl, help);
   document.body.append(el);
   const got = canvas.getContext('2d');
-  if (!got) { el.remove(); dialog = null; return; }
+  if (!got) { el.remove(); dialog = null; return false; }
   const ctx: CanvasRenderingContext2D = got;
 
   // ---- Colors and drawings ------------------------------------------------------------------------
@@ -752,4 +753,5 @@ export function openDefender() {
   enter('ready');
   last = performance.now();
   raf = requestAnimationFrame(frame);
+  return true;
 }

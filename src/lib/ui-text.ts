@@ -68,6 +68,7 @@ export const UI = {
   defTagline: 'When the quantum threat arrives, Ethereum will hold.',
   defPlayAgain: 'Play again',
   arcade: 'Arcade',
+  arcadeFail: 'This game could not open. Reload the page and try again.',
   rlTitle: 'Relock',
   rlBoard: 'The game board. Drag from a purple lock through old locks, then let go. On a keyboard, move with the arrow keys, press space to start and finish a drag, and Q or E to turn the board.',
   rlHow: 'How to play',
