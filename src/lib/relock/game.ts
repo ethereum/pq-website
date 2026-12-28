@@ -14,8 +14,9 @@ import { gameTop } from '../game-top';
 
 let dialog: HTMLDialogElement | null = null;
 
-export function openRelock() {
-  if (dialog) return;
+/** Opens the game. True when its dialog opened: not when it is open already, or there is no canvas to draw on. */
+export function openRelock(): boolean {
+  if (dialog) return false;
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: UiKey): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = pqUi(text); return n; };
   const button = (cls: string, text?: UiKey) => { const b = make('button', `pq-btn ${cls}`, text); b.type = 'button'; return b; };
   const el = make('dialog', 'rl');
@@ -67,7 +68,7 @@ export function openRelock() {
 
   el.append(canvas, turnBox, end, help);
   document.body.append(el);
-  if (!canvas.getContext('2d')) { el.remove(); dialog = null; return; }
+  if (!canvas.getContext('2d')) { el.remove(); dialog = null; return false; }
 
   const calmQ = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => calmQ.matches;
   const snd = createSound();
@@ -214,4 +215,5 @@ export function openRelock() {
   });
   el.showModal();
   sized.observe(canvas);
+  return true;
 }

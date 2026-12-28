@@ -173,7 +173,7 @@ A weekly email with new /updates/ entries is built by `.github/workflows/newslet
 <details>
 <summary><strong>Analytics</strong></summary>
 
-Matomo (site 45) runs on production only, with cookies off. The snippet in `src/layouts/BaseLayout.astro` sends the page view, outlinks and downloads (`enableLinkTracking`) and a heartbeat for time on page (`enableHeartBeatTimer`). `src/lib/analytics.ts` adds these events, with no personal data, query strings or typed text:
+Matomo (site 45) runs on production only, with cookies off. Pages marked `noindex` are left out, unless they set `analytics` (`/arcade/`). The snippet in `src/layouts/BaseLayout.astro` sends the page view, outlinks and downloads (`enableLinkTracking`) and a heartbeat for time on page (`enableHeartBeatTimer`). `src/lib/analytics.ts` adds these events, with no personal data, query strings or typed text:
 
 | Category | Action | Name | When |
 |---|---|---|---|
@@ -183,6 +183,7 @@ Matomo (site 45) runs on production only, with cookies off. The snippet in `src/
 | `scroll` | `section` | The section's id | A homepage section reaches the middle of the screen, once per page view |
 | `newsletter` | `subscribe` | The form (`footer`, `banner`, `card`, `prompt`), then the pathname | A sign-up form's request is accepted |
 | `newsletter` | `prompt shown`, `prompt closed` | Pathname | The corner sign-up prompt first shows, or is closed, in a page view |
+| `arcade` | `open` | The game's id (`towers` is Q-Day, `relock`, `defender`) | A game's dialog opens from the cabinet on /arcade/. It counts opens, not runs, finished games or people: "How to play" can come first, and Play again inside a game is not counted |
 
 The edge function `netlify/edge-functions/matomo-ai-tracker.ts` records two things server-side, where the snippet can't see them:
 

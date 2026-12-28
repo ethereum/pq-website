@@ -10,15 +10,16 @@ import { createView } from './draw';
 import { createFinale, type Finale } from '../relock/finale';
 import { createSound } from '../relock/sound';
 
-export function openTowers(el: HTMLDialogElement) {
-  if (el.open) return;
+/** Opens the game. True when its dialog opened: not when it is open already, or there is no canvas to draw on. */
+export function openTowers(el: HTMLDialogElement): boolean {
+  if (el.open) return false;
   const $ = <T extends HTMLElement = HTMLElement>(sel: string) => el.querySelector<T>(sel) as T;
   const canvas = $<HTMLCanvasElement>('.rt-canvas'), tray = $('.rt-hud'), end = $('.rt-end'), help = $<HTMLDialogElement>('.rt-help'), up = $('.rt-up');
   const howBtn = $('[data-how]'), sndBtn = $('[data-sound]'), closeBtn = $('[data-close]'), goBtn = $('[data-go]'), againBtn = $('[data-again]');
   const haveEl = $('[data-have]'), oldEl = $('[data-old]'), clockEl = $('[data-clock]');
   const tools = [...el.querySelectorAll<HTMLButtonElement>('.rt-tool')], hardBtn = tools.find((b) => b.dataset.tool === 'hard') as HTMLButtonElement;
   const steps = [...help.querySelectorAll<HTMLCanvasElement>('.rt-steps canvas')], guides = [...help.querySelectorAll<HTMLCanvasElement>('.rt-rows canvas')];
-  if (!canvas.getContext('2d')) return;
+  if (!canvas.getContext('2d')) return false;
 
   /** A line of copy from the dialog's data-t-* attributes, with its numbers filled in. */
   const say = (key: string, vars: Record<string, string | number> = {}) => (el.dataset[key] ?? '').replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
@@ -214,4 +215,5 @@ export function openTowers(el: HTMLDialogElement) {
   syncSound();
   el.showModal();
   sized.observe(canvas);
+  return true;
 }

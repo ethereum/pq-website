@@ -1,6 +1,6 @@
 // Matomo events for the browser (site 45), on top of the page view, link tracking and heartbeat set
 // in BaseLayout. Every call goes through track(), which does nothing when the Matomo snippet is not
-// on the page (previews, local builds, noindex pages), so this file is safe to load everywhere.
+// on the page (previews, local builds, noindex pages other than the arcade), so this file is safe to load everywhere.
 // Events carry no personal data: paths and fragments only, never query strings or typed text.
 //
 //   category  action               name
@@ -12,6 +12,9 @@
 //                                  the list counts too). Forms: footer, banner, card, prompt
 //   newsletter prompt shown        the page's path, the first time the corner prompt shows in a page view
 //   newsletter prompt closed       the page's path, when the reader closes it (SubscribePrompt.astro)
+//   arcade    open                 the game's id (towers = Q-Day, relock, defender), each time its dialog opens
+//                                  from the cabinet (arcade.astro). An open, not a run: "How to play" can come
+//                                  first, and Play again inside a game is not counted
 
 type Paq = unknown[][];
 declare global {
