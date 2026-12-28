@@ -153,11 +153,14 @@ const map = defineCollection({
   }),
 });
 
-/** "What to do" page (/for-you/): what the transition means for each kind of reader. `briefs` must be brief ids. */
+/** "What to do" page (/for-you/): what the transition means for each kind of reader. `briefs` must be brief ids.
+ *  A link in `actions` or `changes` is written as in Markdown: [label](url). */
 const personas = defineCollection({
   loader: file(`${PQAI}/personas.json`),
   schema: z.object({
     order: z.number(),
+    /** For guidance tied to a date: the last day it shows (UTC). Builds after that leave it out (`ordered` in src/lib/pqai.ts). */
+    until: isoDate.optional(),
     group: z.enum(['use', 'build', 'run', 'keys', 'study', 'follow']),
     /** How soon this reader has work to do. Act now: work you can start today. Prepare: plan before a
      *  fork is scheduled. Watch: nothing to do yet. A judgment for the PQ team to confirm. */

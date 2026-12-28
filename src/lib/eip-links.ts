@@ -15,3 +15,17 @@ export function linkEips(text: string) {
   }
   return out + esc(text.slice(at));
 }
+
+const LINK = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;
+
+/** As linkEips, and a link written as in Markdown ("[label](https://...)") becomes a link. */
+export function linkText(text: string) {
+  let out = '';
+  let at = 0;
+  for (const m of text.matchAll(LINK)) {
+    out += linkEips(text.slice(at, m.index));
+    out += `<a href="${esc(m[2])}" class="eip-link link-draw" target="_blank" rel="noopener">${esc(m[1])}</a>`;
+    at = m.index! + m[0].length;
+  }
+  return out + linkEips(text.slice(at));
+}

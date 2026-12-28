@@ -200,6 +200,38 @@
     ]
   },
   {
+    "id": "operators-7-jan",
+    "order": 4.5,
+    "until": "2027-01-07",
+    "group": "run",
+    "urgency": "act",
+    "name": "Node operators: update your consensus client before 7 January",
+    "who": "You run a consensus client on Mainnet, Hoodi or Sepolia, with or without validators.",
+    "changes": "The attester slashing pause ([EIP-8560](https://eips.ethereum.org/EIPS/eip-8560)) is a soft fork: from its start until the Izar upgrade, nodes treat a block that contains an attester slashing as invalid. Proposer slashings do not change. On 7 January 2027 the pause starts on Mainnet at epoch 501,248 (06:27:35 UTC), on Hoodi at epoch 148,672 (06:30:48 UTC) and on Sepolia at epoch 373,880 (06:32:00 UTC).",
+    "actions": [
+      "Update to a consensus client release that includes the attester slashing pause before 7 January 2027 at 06:27:35 UTC. Lighthouse and Lodestar ask you to update both the beacon node and the validator client.",
+      {
+        "lead": "Use one of these releases, or a later one. Each link opens the release notes.",
+        "points": [
+          "[Lighthouse v9.0.0](https://github.com/sigp/lighthouse/releases/tag/v9.0.0)",
+          "[Lodestar v2.1.0](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.0). Use [v2.1.1](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1) if you run a Mainnet beacon node without setting the network option.",
+          "[Teku 26.12.1](https://github.com/Consensys-Incorporated/teku/releases/tag/26.12.1)",
+          "[Nimbus v26.12.1](https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1)",
+          "Prysm and Grandine: not yet released as of 28 December 2026. Check the official release pages for [Prysm](https://github.com/OffchainLabs/prysm/releases) and [Grandine](https://github.com/grandinetech/grandine/releases)."
+        ]
+      },
+      "Keep your validator’s slashing protection enabled.",
+      "On Mainnet, the same releases also schedule the Glamsterdam upgrade for 26 January 2027 at 14:40:23 UTC (epoch 505,600). You will also need an execution client release that supports it. Check your execution client’s release notes.",
+      "Nobody from Ethereum, the Ethereum Foundation or a client team will contact you about this. Never share your keys or seed phrase. Get releases only from your client’s official repository or website.",
+      "If you only hold ETH or use a wallet or an app, you do not need to do anything for this change."
+    ],
+    "learn": [],
+    "links": [],
+    "briefs": [
+      "eip8560"
+    ]
+  },
+  {
     "id": "nodes",
     "order": 5,
     "group": "run",
@@ -208,7 +240,7 @@
     "who": "You run an Ethereum node at home.",
     "changes": "Signatures get much larger and verification gets heavier, so hardware and bandwidth requirements need watching to keep home nodes viable. Researchers are building aggregation with leanVM, a minimal zero-knowledge virtual machine (zkVM), to keep that in check.",
     "actions": [
-      "Nothing to change yet. No post-quantum fork has a date.",
+      "Nothing to change for post-quantum signatures yet. No post-quantum fork has a date.",
       "Follow the bandwidth and hardware numbers in the trade-offs being worked through."
     ],
     "learn": [
@@ -239,7 +271,7 @@
     "who": "You run your own validators.",
     "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS). Under PQ Orbit, scheduled for Izar, blocks carry each attester’s signature individually, without aggregation. Validators will be able to register post-quantum keys ahead of time: EIP-8483, scheduled for Hegotá, registers them through the execution withdrawal address. Existing validators are untouched until the switch.",
     "actions": [
-      "Nothing is live yet. Follow EIP-8483 to see how key registration will work.",
+      "Post-quantum key registration is not live yet. Follow EIP-8483 to see how it will work.",
       "Expect stateful signing keys: one key must never sign from two machines."
     ],
     "learn": [],
