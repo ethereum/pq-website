@@ -161,8 +161,8 @@ const personas = defineCollection({
   schema: z.object({
     order: z.number(),
     /** For guidance tied to a date: the last day it shows (UTC). Builds after that show `after` in its place, or leave
-     *  it out if there is none (`ordered` in src/lib/pqai.ts). A new date needs a build the day after it: add
-     *  that day to .github/workflows/dated-guidance.yml. */
+     *  it out if there is none (`ordered` in src/lib/pqai.ts). A new date needs a deploy the day after it:
+     *  see docs/dated-guidance.md. */
     until: isoDate.optional(),
     /** What the entry says after `until`: it keeps its id, so links to it still land on it. */
     after: z.object({ name: z.string(), changes: z.string(), actions: personaActions }).optional(),
