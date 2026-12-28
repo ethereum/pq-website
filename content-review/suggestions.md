@@ -46,6 +46,8 @@ current text, the suggested text and the reason.
 
 - **Current:** “No single fixed date. The target is H1 2027.”
 - **Suggested:** “No single fixed date. Ethlabs gave H1 2027 as its target on 8 December.”
+- **Current (same answer):** “H1 2027 is a target, not a confirmed fork date or a deadline for wallets and applications to finish migrating.”
+- **Suggested:** “H1 2027 is Ethlabs' target, not a confirmed fork date or a deadline for wallets and applications to finish migrating.”
 - **Reason:** H1 2027 comes from [Ethlabs' 8 December statement on X](https://x.com/ethlabs_org/status/2130347698826125795) (“We believe Ethereum will be PQAI by H1 2027”). PQAI #0 reports the earlier Devcon proposal. PQAI #2 gives the EF's Q1 preference for Hegotá.
 
 ## /learn/leanvm/, signature size and verification cost
@@ -121,10 +123,11 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 ### "When will the transition happen?"
 
 - **Current:** "No single fixed date. The target is H1 2027. In its December 2, 2026 statement …" (linked to x.com)
-- **Suggested:** Keep, and add after "The target is H1 2027.": "The EF favors releasing the Hegotá upgrade on Mainnet in Q1 2027, which covers user accounts; PQ Orbit, the first post-quantum consensus, is scheduled for the Izar upgrade after it, which has no Mainnet date. Wallets, applications and other infrastructure will adopt the new protections on their own timelines." Prefer an EF blog link to the X post for the statement, if one exists. Write the date day first, "2 December 2026".
+- **Suggested:** Replace "The target is H1 2027." with "Ethlabs gave H1 2027 as its target on 8 December.", keep the rest, and add after that sentence: "The EF favors releasing the Hegotá upgrade on Mainnet in Q1 2027, which covers user accounts; PQ Orbit, the first post-quantum consensus, is scheduled for the Izar upgrade after it, which has no Mainnet date. Wallets, applications and other infrastructure will adopt the new protections on their own timelines." Prefer an EF blog link to the X post for the statement, if one exists. Write the date day first, "2 December 2026".
 - **Reason:** It aligns the answer with PQAI #2 and separates the development target, the fork and adoption.
 - **Source:** PQAI #2, 8 Dec 2026, https://blog.ethereum.org/2026/12/08/pqai-2
 - **Updated 23 December 2026:** The suggested text now reflects All Core Devs Consensus #194, which scheduled PQ Orbit for Izar on 22 December. Still pending review. [ACDC #194 corrected transcript, 01:06–01:08](https://github.com/ethereum/pm/blob/8428d91c87aaf53e2e32ba4697b5e805cd0812bd/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt)
+- **Updated 28 December 2026:** The suggestion no longer keeps "The target is H1 2027.": H1 2027 is Ethlabs' target, as in "/faq/, transition date" above.
 
 ### "How is work split between the execution and consensus layers?"
 

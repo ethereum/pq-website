@@ -139,7 +139,7 @@ const ext = (u: string) => !own(u).startsWith('/');
                             <article class="cal-block">
                               {art && <div class="cal-art" aria-hidden="true" set:html={art} />}
                               {i.time && <p class="cal-time font-mono text-mono-data"><time datetime={i.start}>{i.time} UTC</time><span class="cal-local" data-cal-local={i.start} hidden></span></p>}
-                              {i.when && <p class="cal-time font-mono text-mono-data">Target: {i.when}</p>}
+                              {i.when && <p class="cal-time font-mono text-mono-data">{i.whose}: {i.when}</p>}
                               {/* The name opens the item's panel; without the script it is the item's link, where it has one. */}
                               {i.href
                                 ? <h3 class="cal-name font-body"><a class="cal-link no-underline" href={own(i.href)} target={ext(i.href) ? '_blank' : undefined} rel={ext(i.href) ? 'noopener' : undefined} data-cal-open><span class="link-draw">{i.title}</span></a></h3>

@@ -604,7 +604,7 @@
     "kind": "Roadmaps",
     "layer": "governance",
     "title": "The published 2029 baseline",
-    "summary": "The published December 2029 target, with a minimum viable contingency (MV-PQ).",
+    "summary": "EF Protocol's published December 2029 target, with a minimum viable contingency (MV-PQ).",
     "detail": "The EF Protocol cluster aims for L1 quantum resistance across execution, consensus and data by December 2029. It adds a minimum viable contingency (MV-PQ) to keep Ethereum running through Q-day with reduced guarantees. It says L1 should plan for Q-day as early as 2030.",
     "url": "https://blog.ethereum.org/2026/09/07/protocol-priorities",
     "status": "Published target, 7 Sep",

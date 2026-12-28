@@ -380,7 +380,7 @@
       "Custodians, exchanges, bridge operators, organizations managing critical keys and individuals holding large amounts should review their exposure and migration plans with their security teams.",
       "Map which of your keys are exposed and long-lived.",
       "Check where custody systems encrypt sensitive data with algorithms a quantum computer could break.",
-      "Plan around the H1 2027 target, not a fork date."
+      "Plan around Ethlabs' H1 2027 target, not a fork date."
     ],
     "learn": [],
     "links": [
@@ -478,10 +478,10 @@
     "urgency": "watch",
     "name": "Journalists, policymakers and the curious",
     "who": "You want to understand what is happening and explain it.",
-    "changes": "The target is H1 2027. No fork has a date. Ethereum's long-dormant exposure is about 0.1% of supply (an EF estimate), against roughly 5% for Bitcoin.",
+    "changes": "Ethlabs targets H1 2027. No fork has a date. Ethereum's long-dormant exposure is about 0.1% of supply (an EF estimate), against roughly 5% for Bitcoin.",
     "actions": [
       "Start with the summary at the top of the homepage, then the FAQ.",
-      "Describe H1 2027 as a target, not a fork date.",
+      "Describe H1 2027 as Ethlabs' target, not a fork date.",
       "Check the Updates page for what has actually been decided."
     ],
     "learn": [],

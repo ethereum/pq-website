@@ -43,6 +43,8 @@ export type CalItem = {
   ref?: string;
   /** A goal's period, as the plan's diagram gives it ("Q1 2027"). */
   when?: string;
+  /** Whose estimate that period is ("EF preference"). */
+  whose?: string;
 };
 /** A day marked the world over; `art` names its drawing (src/lib/cal-art.ts). */
 export type CalHoliday = { id: string; name: string; art?: 'tree' | 'fireworks' };
@@ -97,13 +99,15 @@ function periodEnd(when: string): string | null {
   while ([0, 6].includes(new Date(t).getUTCDay())) t -= DAY;
   return ymd(t);
 }
+/** Whose estimate a fork's period is: the EF favors Hegotá in Q1 2027 (PQAI #2). */
+const WHOSE: Record<string, string> = { h: 'EF preference' };
 /** The forks' targets: the forks the plan gives a period. One with a range of periods is left out. */
 function goals(): CalItem[] {
   const out: CalItem[] = [];
   for (const c of PATH_COLUMNS) {
     if (c.id !== 'h' && c.id !== 'i') continue;
     const date = periodEnd(c.when);
-    if (date) out.push({ id: `goal-${c.id}-${date}`, date, start: date, title: c.fork, text: '', href: '/plan/', kind: 'goal', when: c.when });
+    if (date) out.push({ id: `goal-${c.id}-${date}`, date, start: date, title: c.fork, text: '', href: '/plan/', kind: 'goal', when: c.when, whose: WHOSE[c.id] ?? 'Target' });
   }
   return out;
 }

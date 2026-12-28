@@ -106,8 +106,8 @@ export function standsFigure(layers: LayerStatus[]): Figure {
 const MONTH = 0.22; // world units per month on the ruler
 const monthsFrom = (y: number, m: number) => (y - 2026) * 12 + (m - 9);
 export const TARGET_DATES = [
-  { id: 'm0', label: 'Sep 2026: the 2029 target published', y: 2026, m: 9, h: 0.45 },
-  { id: 'm2', label: 'H1 2027: the target', y: 2027, m: 6, h: 1.7 },
+  { id: 'm0', label: 'Sep 2026: EF Protocol publishes its 2029 target', y: 2026, m: 9, h: 0.45 },
+  { id: 'm2', label: 'H1 2027: Ethlabs\' target', y: 2027, m: 6, h: 1.7 },
 ];
 const xOf = (y: number, m: number) => monthsFrom(y, m) * MONTH;
 // "Now" is the date the research was last checked (research.json), not the build date, so the marker
@@ -124,14 +124,14 @@ const monthTicks = Array.from({ length: monthsFrom(2027, 6) + 1 }, (_, i) => {
 }).join('');
 const post = (x: number, h: number) => box(x - 0.09, RD / 2 - 0.09, RT, 0.18, 0.18, h);
 const MK = 0.36; // the marker's size
-const TARGET_READOUT = 'Target H1 2027';
+const TARGET_READOUT = 'Ethlabs target: H1 2027';
 export const tldrTarget: Figure = {
   name: 'tldr-target',
   size: 'S',
   unit: 1,
   focus: 'm2',
-  title: 'Milestones to the target',
-  desc: `A ruler lies flat on the floor from September 2026 to June 2027, with a tick for every month and a longer tick for every year. Posts stand on it at the published dates only: September 2026, when the 2029 target was published, and H1 2027, the target, the tallest post, carrying the Ethereum mark. A marker in front of the ruler moves once from September 2026 to where the work stood at the last research check, ${CHECKED.checked}.`,
+  title: 'Milestones to Ethlabs\' target',
+  desc: `A ruler lies flat on the floor from September 2026 to June 2027, with a tick for every month and a longer tick for every year. Posts stand on it at the published dates only: September 2026, when EF Protocol published its 2029 target, and H1 2027, Ethlabs' target, the tallest post, carrying the Ethereum mark. A marker in front of the ruler moves once from September 2026 to where the work stood at the last research check, ${CHECKED.checked}.`,
   readout: {},
   parts: [
     { id: 'ruler', faces: [...box(-0.3, 0, 0, END + 0.6, RD, RT), { k: 'detail', d: monthTicks }], label: 'One tick per month, Sep 2026 to Jun 2027' },

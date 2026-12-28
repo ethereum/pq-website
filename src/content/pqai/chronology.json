@@ -247,9 +247,10 @@
     "claim": "target",
     "title": "PQAI #0: a target",
     "key": "PQAI #0",
-    "text": "December 2028 put forward as a target. PQAI #0 on the EF blog reports that Justin Drake put forward the target at Devcon. The target is now H1 2027.",
+    "text": "December 2028 put forward as a target. PQAI #0 on the EF blog reports that Justin Drake put forward the target at Devcon. Ethlabs has since given H1 2027 as its target.",
     "refs": [
-      "pqai0"
+      "pqai0",
+      "ethlabs-futureproof"
     ]
   },
   {

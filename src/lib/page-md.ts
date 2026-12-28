@@ -84,7 +84,7 @@ async function home() {
     `- Last updated: ${LAST_UPDATED_DISPLAY}`,
     '- Publisher: Ethereum Foundation, Post-Quantum team (PQAI27)',
     '',
-    '## The target',
+    '## Ethlabs target',
     '',
     link('home', 'start'),
     '',
@@ -171,7 +171,7 @@ async function forYou() {
 async function roadmap() {
   const positions = (await ordered('positions')).sort((a, b) => positionDate(b.data.when).localeCompare(positionDate(a.data.when)));
   const forks = await ordered('forks');
-  const out = [await head('roadmap', 'The plan'), '', '## The target', '', link('roadmap', 'main-content'), '', await targetLines()];
+  const out = [await head('roadmap', 'The plan'), '', '## Ethlabs target', '', link('roadmap', 'main-content'), '', await targetLines()];
   out.push('', '## Fork sequence', '', link('roadmap', 'main-content'), '', 'Post-quantum milestones and timing estimates from the 14 December 2026 draft Strawmap (https://strawmap.org). In PQAI #2, the Ethereum Foundation favors releasing Hegotá on Mainnet in Q1 2027. Ethlabs targets H1 2027 for PQAI.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
   out.push('', '## The path to post-quantum consensus', '', link('roadmap', 'h-path'), '', PATH_STATUS, '', 'The EF Protocol draft roadmap traces post-quantum work layer by layer, from today\'s devnets to an Ethereum secured by hash-based cryptography.');
   const title = (id: string) => PATH_NODES.find((n) => n.id === id)!.title;
@@ -257,7 +257,7 @@ async function events() {
  *  heading on the page (wk- and its Monday); the two groups have none of their own and link the title. */
 async function calendar() {
   const today = new Date(BUILD_NOW).toISOString().slice(0, 10);
-  const line = (i: CalItem) => `- ${fmtDate(i.date)}${i.time ? `, ${i.time} UTC` : ''}${i.when ? ` (target: ${i.when})` : ''}: ${i.href ? `[${i.title}](${i.href.startsWith('/') ? SITE + i.href : i.href})` : i.title}${i.text ? `. ${i.text}` : ''}`;
+  const line = (i: CalItem) => `- ${fmtDate(i.date)}${i.time ? `, ${i.time} UTC` : ''}${i.when ? ` (${i.whose}: ${i.when})` : ''}: ${i.href ? `[${i.title}](${i.href.startsWith('/') ? SITE + i.href : i.href})` : i.title}${i.text ? `. ${i.text}` : ''}`;
   const weeks = (await calendarWeeks()).map((w) => ({ w, items: w.days.flatMap((d) => d.items) })).filter((x) => x.items.length);
   const block = (list: typeof weeks) => list.flatMap(({ w, items }) => ['', `### ${w.label}`, '', link('calendar', `wk-${w.start}`), '', ...items.map(line)]);
   const ahead = weeks.filter(({ w }) => w.days[6].date >= today), before = weeks.filter(({ w }) => w.days[6].date < today).reverse();
