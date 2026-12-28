@@ -221,7 +221,6 @@
         ]
       },
       "Keep your validator’s slashing protection enabled.",
-      "On Mainnet, the same releases also schedule the Glamsterdam upgrade for 26 January 2027 at 14:40:23 UTC (epoch 505,600). You will also need an execution client release that supports it. Check your execution client’s release notes.",
       "Nobody from Ethereum, the Ethereum Foundation or a client team will contact you about this. Never share your keys or seed phrase. Get releases only from your client’s official repository or website.",
       "If you only hold ETH or use a wallet or an app, you do not need to do anything for this change."
     ],
@@ -229,6 +228,27 @@
     "links": [],
     "briefs": [
       "eip8560"
+    ]
+  },
+  {
+    "id": "operators-26-jan",
+    "order": 4.6,
+    "until": "2027-01-27",
+    "group": "run",
+    "urgency": "act",
+    "name": "Node operators: update both clients before Glamsterdam on 26 January",
+    "who": "You run a node on Mainnet, with or without validators.",
+    "changes": "Glamsterdam is a network upgrade on both layers: Gloas on the consensus layer and Amsterdam on the execution layer. It activates on Mainnet on 26 January 2027 at 14:40:23 UTC (epoch 505,600).",
+    "actions": [
+      "Run a consensus client and an execution client that both support Glamsterdam on Mainnet before 26 January 2027 at 14:40:23 UTC.",
+      "[Lighthouse v9.0.0](https://github.com/sigp/lighthouse/releases/tag/v9.0.0), [Lodestar v2.1.0](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.0), [Teku 26.12.1](https://github.com/Consensys-Incorporated/teku/releases/tag/26.12.1) and [Nimbus v26.12.1](https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1) schedule it. Use [Lodestar v2.1.1](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1) if you run a beacon node without setting the network option.",
+      "Check your execution client’s release notes for a version that supports Glamsterdam on Mainnet.",
+      "Nobody from Ethereum, the Ethereum Foundation or a client team will contact you about this. Never share your keys or seed phrase. Get releases only from your client’s official repository or website."
+    ],
+    "learn": [],
+    "links": [],
+    "briefs": [
+      "acde251"
     ]
   },
   {
