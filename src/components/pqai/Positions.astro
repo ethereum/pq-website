@@ -90,11 +90,13 @@ const tabbed = months.length > 1;
   @media (hover: hover) and (pointer: fine) { .pos-tab[aria-selected='false']:hover { background: color-mix(in srgb, var(--text) 6%, var(--bg)); } }
   @media (prefers-reduced-motion: reduce) { .pos-tab { transition: none; } }
   @media (max-width: 767px) {
-    .pos-tab { padding: 14px 16px; }
+    /* Two long months (Spanish) are wider than a small phone: a month's name then takes two lines. */
+    .pos-tab { padding: 14px 16px; min-width: 0; white-space: normal; text-align: left; }
     .pos-tabs::before, .pos-tabs::after { content: ''; position: absolute; bottom: 0; width: var(--gutter); border-bottom: 1px solid var(--text); }
     .pos-tabs::before { right: 100%; }
     .pos-tabs::after { left: 100%; }
   }
+  @media (max-width: 359px) { .pos-tab { padding-inline: 8px; } }
   /* With no script the tabs are not there, so each month's list keeps its own top rule. */
   :global(html:not(.js)) .pos-panel ol { border-top: 1px solid var(--text); }
   /* An entry: its title, who it is by under that with its date beside, the text, then its links.
