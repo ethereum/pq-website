@@ -16,12 +16,12 @@ test('readSignup trims and lower-cases the address', () => {
 });
 
 test('precheck: a filled bot trap looks like success and stops the sign-up', () => {
-  assert.deepEqual(precheck({ email: 'a@b.org', nonce: 'bot', pow: '' }), { ok: true, status: 200, message: '' });
+  assert.deepEqual(precheck({ email: 'a@b.org', nonce: 'bot', pow: '', lang: 'en' }), { ok: true, status: 200, message: '' });
 });
 
 test('precheck: refuses broken or unusual addresses, lets plain ones through', () => {
-  for (const email of ['nope', '', 'a@b', "o'brien@x.org", 'a b@x.org', 'a@x..org']) assert.equal(precheck({ email, nonce: '', pow: '' })?.status, 400, email);
-  assert.equal(precheck({ email: 'first.last+pq@sub.example.org', nonce: '', pow: '' }), null);
+  for (const email of ['nope', '', 'a@b', "o'brien@x.org", 'a b@x.org', 'a@x..org']) assert.equal(precheck({ email, nonce: '', pow: '', lang: 'en' })?.status, 400, email);
+  assert.equal(precheck({ email: 'first.last+pq@sub.example.org', nonce: '', pow: '', lang: 'en' }), null);
 });
 
 test('proof of work: a solved challenge passes once MIN_SOLVE_MS has gone by', async () => {
