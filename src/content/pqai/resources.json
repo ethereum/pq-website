@@ -134,7 +134,7 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8483",
     "discussion": "https://ethereum-magicians.org/t/eip-8483-post-quantum-material-registration/30186",
     "evidence": "https://github.com/ethereum/EIPs/commit/7107043e221513e888054c266b6fb0b1b53b7c1d",
-    "next": "The published draft of EIP-8588 would disable both registration contracts at a fixed time before Izar. The draft leaves the time open.",
+    "next": "The published draft of EIP-8588 would disable both registration contracts at a fixed time. The draft leaves the time open.",
     "caveat": "The first joint Hegotá devnet runs the earlier contract. The registration contracts accept requests before Hegotá once they are deployed, and the consensus layer records them from Hegotá. A later fork specifies when the registered keys take effect.",
     "claim": "decision",
     "short": "Validator PQ key registration (EIP-8483)",
@@ -190,7 +190,7 @@
     "status": "Not production ready, work in progress",
     "author": "leanEthereum contributors",
     "date": "2026-12-28",
-    "update": "Bindings v0.26.0 shipped on 20 December with a new size budget for nodes in recursive proofs. The release also changes how functions derive a pruned leanXMSS secret key from a seed. The functions take the specification’s size parameter in place of a range of leaves. On 25 December, the development branch moved the signature aggregation program and its compiler to Lean. Lean checks the compiled program against its source functions. A second change reduced the cost of generating proofs and moved the branch to protocol version 17. Bindings v0.27.0, released on 27 December, includes both changes and moves the release from protocol version 13 to 18. It also adds aggregation of leanPCS opening proofs. The 28 December release, v0.27.1, fixes a prover issue on CPUs without the selected instruction set and keeps proof compatibility with v0.27.0.",
+    "update": "Bindings v0.26.0 shipped on 20 December with a new size budget for nodes in recursive proofs. The release also changes how functions derive a pruned leanXMSS secret key from a seed. The functions take the specification’s size parameter in place of a range of leaves. On 25 December, the development branch moved the signature aggregation program and its compiler to Lean. Lean checks the compiled program against its source functions. A second change reduced the cost of generating proofs and moved the branch to protocol version 17. Bindings v0.27.0, released on 27 December, includes both changes and moves the release from protocol version 13 to 18. It also adds aggregation of leanPCS opening proofs. Bindings v0.27.1 shipped on 28 December. The release fixes a crash that could occur when the Windows x64 Node.js addon ran AVX-512 instructions on processors that do not support them. It keeps proof compatibility with v0.27.0.",
     "next": "The first joint Hegotá devnet uses bindings v0.23.0-beta.3. In the 21 December testing call chat, a leanVM contributor said v0.26.0 is not compatible with the second joint devnet, which stays on v0.25.0. orb-devnet-1 runs with bindings v0.25.0.",
     "caveat": "Bindings v0.27.1 is available for testing. The leanVM README describes the project as work in progress.",
     "discussion": "",
@@ -1483,7 +1483,7 @@
     "date": "2026-12-16",
     "author": "Consensus-specs contributors",
     "url": "https://github.com/ethereum/consensus-specs/commit/16d41698f890079bacc7e7f8e3b37661b4c55e67",
-    "next": "The published draft of EIP-8588 would turn off both registration contracts at a fixed time. The 22 December consensus call agreed to stop processing registrations before Izar. The draft leaves the activation time open. On 21 December, the consensus breakout tentatively agreed to cancel Izar automatically if the registration cutoff checkpoint fails to finalize. The proposal to resolve chains of pending validator consolidations closed without merging on 24 December. An open 25 December proposal would let validators that missed key registration rejoin with a new key after Izar and would stop processing new deposits at the fork. A 26 December revision of that proposal would ignore a late request once the validator’s balance has become withdrawable. A separate open proposal addresses how validator deposits made before Izar are processed across the upgrade. At the 28 December testing breakout, participants leaned toward leaving out late registration and discussed preparing Izar to handle requests from a future deposit contract. The breakout left both questions open.",
+    "next": "The published draft of EIP-8588 would turn off both registration contracts at a fixed time. The 22 December consensus call agreed to stop processing registrations before Izar. The draft leaves the activation time open. On 21 December, the consensus breakout tentatively agreed to cancel Izar automatically if the registration cutoff checkpoint fails to finalize. The proposal to resolve chains of pending validator consolidations closed without merging on 24 December. An open 25 December proposal would let validators that missed key registration rejoin with a new key after Izar and would stop processing new deposits at the fork. A 26 December revision of that proposal would ignore a late request once the validator’s balance has become withdrawable. A separate open proposal addresses how validator deposits made before Izar are processed across the upgrade. On 28 December, the consensus breakout moved away from the 22 December plan for a registration cutoff and a preparatory fork before Izar so that validators could register after Izar. Later in the breakout, participants leaned toward leaving late registration out pending feedback from node operators. The cutoff plan and late registration both remain open. Participants also discussed preparing Izar to handle requests from a future deposit contract.",
     "caveat": "Izar has no Mainnet activation date.",
     "claim": "prototype",
     "short": "Izar development spec",
@@ -1610,7 +1610,7 @@
     "layer": "governance",
     "title": "ACDT #109 / Frame gas and devnet testing",
     "summary": "The testing call chose two Frame gas changes for hegota-devnet-2 and heard that orb-devnet-1 had launched.",
-    "detail": "All Core Devs Testing (ACDT) #109 chose reservoir gas accounting and a 9,000 gas base charge for Frame transactions in hegota-devnet-2. The previous fixtures for hegota-devnet-1 keep the 12,000 gas charge and existing accounting.",
+    "detail": "All Core Devs Testing (ACDT) #109 chose reservoir gas accounting and a 9,000 gas base charge for Frame transactions in hegota-devnet-2. The hegota-devnet-1 fixtures keep the 12,000 gas charge and the current state gas accounting.",
     "status": "Devnet decisions, 28 Dec",
     "date": "2026-12-28",
     "author": "All Core Devs Testing",
@@ -1620,7 +1620,7 @@
     "claim": "session",
     "short": "ACDT #109",
     "document": "",
-    "next": "All Core Devs Execution (ACDE) #252 on 29 December is the conditional target for the Hegotá specification freeze and a decision on Frame hashing. Participants discussed putting key registration and Frame transactions in separate forks. Fork sequencing and naming remain open.",
+    "next": "Vitalik Buterin said the consensus layer transition should come sooner while execution layer work continues at roughly the same pace. He said his team had yet to create a feasible attack on the elliptic curve used in Ethereum. Ansgar Dietrichs said he would propose at All Core Devs Execution (ACDE) #252 that pre-registration go in its own fork and Frame transactions follow in a later fork. He gave “end of Q1, early Q2 for frames” as his working target. The 29 December call is the conditional target for the Hegotá specification freeze and a decision on Frame hashing. Fork sequencing and naming remain open.",
     "caveat": "The Frame gas decisions apply to testing. The scope of transient storage and the Frame-specific SELFDESTRUCT alternative remain open."
   },
   {
@@ -1628,7 +1628,7 @@
     "kind": "Proposals",
     "layer": "consensus",
     "title": "EIP-8588 / Closing post-quantum key registration",
-    "summary": "The draft would set a deadline for validators and builders to register keys before the Izar upgrade.",
+    "summary": "The draft would set a deadline for validators and builders to register post-quantum keys.",
     "detail": "Ethereum Improvement Proposal (EIP) 8588 would turn off the two EIP-8483 registration contracts in the first block at or after a set time. From that block, the execution layer would stop collecting requests. Requests still in the queues at the cutoff would stay there.",
     "status": "Draft, activation time unset",
     "date": "2026-12-28",
@@ -1639,7 +1639,7 @@
     "claim": "proposal",
     "short": "8588 Registration cutoff",
     "document": "Draft",
-    "next": "The 22 December consensus call agreed to stop processing registrations roughly 1,000 epochs before Izar. The published EIP leaves the activation time open.",
+    "next": "The 22 December consensus call agreed to stop processing registrations roughly 1,000 epochs before Izar. The published EIP leaves the activation time open. On 28 December, the consensus breakout moved away from the 22 December plan for a registration cutoff and a preparatory fork before Izar so that validators could register after Izar. Later in the breakout, participants leaned toward leaving late registration out pending feedback from node operators. The cutoff plan and late registration both remain open.",
     "caveat": "The publication specifies a mechanism for the cutoff. Izar and the preparatory upgrade have no scheduled Mainnet activation dates."
   }
 ]

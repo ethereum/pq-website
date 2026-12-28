@@ -207,8 +207,8 @@
     "order": 18.5,
     "when": "28 Dec 2026",
     "state": "Done",
-    "claim": "decision",
-    "text": "All Core Devs Testing (ACDT) #109 chose reservoir gas accounting and a 9,000 gas base charge for Frame transactions in hegota-devnet-2. The previous fixtures for hegota-devnet-1 keep the 12,000 gas charge and existing accounting.",
+    "claim": "session",
+    "text": "All Core Devs Testing (ACDT) #109 chose reservoir gas accounting and a 9,000 gas base charge for Frame transactions in hegota-devnet-2. The hegota-devnet-1 fixtures keep the 12,000 gas charge and the current state gas accounting.",
     "ref": "acdt109",
     "start": "2026-12-28T14:00:00Z",
     "outcome": {
