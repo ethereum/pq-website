@@ -69,7 +69,7 @@ export const PAGES: Record<PageId, PageMeta> = {
     path: '/plan/',
     name: 'The plan',
     card: { title: `Ethereum's post-quantum roadmap`, line: `Ethlabs target: ${TARGET}. The forks ahead and the open debates.` },
-    title: `Ethereum post-quantum roadmap and Ethlabs' ${TARGET} target`,
+    title: 'Ethereum post-quantum roadmap',
     description: `Ethereum's post-quantum roadmap: Ethlabs' ${TARGET} target, progress toward it, the fork sequence to quantum resistance and the open debates, with sources.`,
   },
   transition: {
