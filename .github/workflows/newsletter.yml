@@ -2,7 +2,7 @@
 # site and hand it to listmonk, with a test copy to the reviewers. At most one issue every 7 days, and
 # none when nothing is new (that run ends with "No issue").
 #   - By default the issue waits as a draft. Someone reads the test copy and runs this workflow by
-#     hand with "send the draft" (or "delete the issue") and the campaign number from the run's
+#     hand with "send now" (or "delete the issue") and the campaign number from the run's
 #     summary (scripts/newsletter/draft.ts). No further issue is made while a draft waits.
 #   - With NEWSLETTER_AUTO_SEND=true it is scheduled after a hold (NEWSLETTER_HOLD_HOURS, 12 by
 #     default) and goes out on its own unless someone runs "stop the scheduled issue" or "delete the
@@ -25,8 +25,9 @@
 # Run by hand from the Actions tab, with "action":
 #   dry run                   build the issue and attach it to the run; change nothing in listmonk
 #   build                     what the weekly run does: the issue and a test copy
-#   send the draft            send the waiting draft to the list now
-#   stop the scheduled issue  with NEWSLETTER_AUTO_SEND: turn the scheduled issue back into a draft
+#   send now                  send the waiting draft, or the scheduled issue, to the list now
+#   stop the scheduled issue  with NEWSLETTER_AUTO_SEND: turn the scheduled issue back into a draft,
+#                             with no send time left
 #   delete the issue          delete the waiting draft or the scheduled issue
 # (these three need the campaign number, from the summary of the run that made the issue)
 # "copy-edit" off builds the issue in the site's own wording, without the plain-language pass.
@@ -45,12 +46,12 @@ on:
         options:
           - dry run
           - build
-          - send the draft
+          - send now
           - stop the scheduled issue
           - delete the issue
         default: dry run
       campaign:
-        description: 'Send or delete: the campaign number, from the summary of the run that made the draft'
+        description: 'Send, stop or delete: the campaign number, from the summary of the run that made the issue'
         type: string
         required: false
       force:
@@ -107,9 +108,9 @@ jobs:
           MATOMO_TOKEN: ${{ secrets.MATOMO_TOKEN }}
         run: node scripts/newsletter/clicks.ts --recent
       - name: Send, stop or delete the issue
-        if: github.event_name == 'workflow_dispatch' && (inputs.action == 'send the draft' || inputs.action == 'stop the scheduled issue' || inputs.action == 'delete the issue')
+        if: github.event_name == 'workflow_dispatch' && (inputs.action == 'send now' || inputs.action == 'stop the scheduled issue' || inputs.action == 'delete the issue')
         env:
-          ACTION: ${{ inputs.action == 'send the draft' && 'send' || inputs.action == 'stop the scheduled issue' && 'stop' || 'delete' }}
+          ACTION: ${{ inputs.action == 'send now' && 'send' || inputs.action == 'stop the scheduled issue' && 'stop' || 'delete' }}
           CAMPAIGN: ${{ inputs.campaign }}
           LISTMONK_URL: ${{ vars.LISTMONK_URL }}
           LISTMONK_API_USER: ${{ secrets.LISTMONK_API_USER }}

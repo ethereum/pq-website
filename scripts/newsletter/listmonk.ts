@@ -13,6 +13,9 @@ export type Campaign = {
   subject?: string;
   tags?: string[];
   lists?: { id: number; name: string }[];
+  /** When a scheduled campaign goes out; null when it has no send time. */
+  send_at?: string | null;
+  attribs?: Record<string, unknown>;
   body?: string;
 };
 
@@ -89,6 +92,13 @@ export class Listmonk {
   /** Sends the campaign to these addresses now. They must be subscribers in listmonk. */
   test(id: number, c: Record<string, unknown>, emails: string[]) {
     return this.request<boolean>('POST', `/api/campaigns/${id}/test`, { ...c, subscribers: emails });
+  }
+
+  /** Clears the campaign's send time; listmonk turns a scheduled campaign back into a draft when it
+   *  does. listmonk reads the update over the stored campaign, so the other fields keep their values,
+   *  except the lists and attribs, which it needs again (attribs would be saved as JSON null). */
+  unschedule(c: Campaign) {
+    return this.request<Campaign>('PUT', `/api/campaigns/${c.id}`, { lists: (c.lists ?? []).map((l) => l.id), attribs: c.attribs ?? {}, send_at: null });
   }
 
   status(id: number, status: 'scheduled' | 'running' | 'draft') {
