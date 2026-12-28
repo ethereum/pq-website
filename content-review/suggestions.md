@@ -21,6 +21,13 @@ current text, the suggested text and the reason.
 - **Suggested:** "a minimal zkVM for aggregation (leanVM)"
 - **Reason:** Review feedback, 4 Dec 2026: leanMultisig is outdated; the machine is leanVM.
 
+## /faq/, new entry on the attester slashing pause (28 Dec 2026)
+
+- **Current:** No entry.
+- **Suggested question:** “What is the attester slashing pause, and do I need to do anything?”
+- **Suggested answer:** “Most ETH holders have nothing to do today, and this change does not alter that. From 7 January 2027 until the Izar upgrade, Ethereum nodes will reject blocks that contain an attester slashing, a type of validator penalty. This protects validators from forged penalties if today’s signatures are weakened. If you run a node, update your consensus client before then: see [what node operators need to do](https://pq.ethereum.org/for-you/#operators-7-jan). Everyone else, including wallet and app users, does nothing.”
+- **Reason:** The pause starts on Mainnet at epoch 501,248, on 7 January 2027 at 06:27:35 UTC. After 7 January 2027 the linked card stays at the same address and tells operators who have not updated what to do, so the link keeps working; “From 7 January 2027 until” and “before then” need rewording then. [EIP-8560](https://eips.ethereum.org/EIPS/eip-8560)
+
 ## /cambridge/, title and meta description (src/pages/cambridge.astro)
 
 - **Current title:** "Post-Quantum Research Workshop, Cambridge 2026 | pq.ethereum.org"
@@ -197,10 +204,3 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Current:** “The published leanSPHINCS parameters (github.com/ethereum/lean-sphincs) give a 36-byte public key and a 5,646-byte signature; the scheme is under audit. The route for retiring existing ECDSA keys is still open.”
 - **Suggested:** “The 21 December Frame transaction draft verifies leanSPHINCS signatures of 6,772 bytes with 40-byte public keys. The first joint Hegotá devnet uses the earlier 36-byte keys and 5,646-byte signatures. The scheme is under audit. Hegotá is scheduled to include EIP-7851 and EIP-8151. The testing call selected EIP-8565 for the second joint devnet.”
 - **Reason:** The latest Frames draft and the first joint devnet use different verifier revisions. The 17 December execution call scheduled the two migration proposals, and the 21 December testing call selected VOUCH for devnet testing. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/4f04861db98989304507e1bce87ae11e0de4f33f), [ACDE #251](https://forkcast.org/calls/acde/251/), [ACDT #108](https://forkcast.org/calls/acdt/108/)
-
-## /faq/, new entry on the attester slashing pause (28 Dec 2026)
-
-- **Current:** No entry.
-- **Suggested question:** “What is the attester slashing pause, and do I need to do anything?”
-- **Suggested answer:** “Most ETH holders have nothing to do today, and this change does not alter that. From 7 January 2027 until the Izar upgrade, Ethereum nodes will reject blocks that contain an attester slashing, a type of validator penalty. This protects validators from forged penalties if today’s signatures are weakened. If you run a node, update your consensus client before then: see [what node operators need to do](https://pq.ethereum.org/for-you/#operators-7-jan). Everyone else, including wallet and app users, does nothing.”
-- **Reason:** The pause starts on Mainnet at epoch 501,248, on 7 January 2027 at 06:27:35 UTC. After 7 January 2027 the linked card stays at the same address and tells operators who have not updated what to do, so the link keeps working; “From 7 January 2027 until” and “before then” need rewording then. [EIP-8560](https://eips.ethereum.org/EIPS/eip-8560)

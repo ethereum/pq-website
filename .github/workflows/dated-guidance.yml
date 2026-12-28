@@ -1,27 +1,33 @@
-# Rebuilds the site the day after dated guidance ends (`until` in src/content/pqai/personas.json). The site
-# is static, so without a build the old text stays up. Needs the repository secret NETLIFY_BUILD_HOOK: a
-# build hook for the production branch (Netlify, Build & deploy, Build hooks).
-#
-# GitHub runs a schedule only from the default branch, and may run it late or drop it, so each date has a
-# second run. A build that finds nothing to change does no harm. Remove a date once it has passed.
+# Rebuilds the site the day after dated guidance ends, and checks that the new build is live
+# (scripts/dated-guidance.mjs). The site is static, so without a build the old text stays up.
+# Setup, and how to add or remove a date: docs/dated-guidance.md.
 name: Rebuild for dated guidance
 on:
   schedule:
     # The attester slashing pause (until 7 January): 8 January, 00:10 and 06:10 UTC.
-    - cron: '10 0,6 8 1 *'
     # Glamsterdam (until 27 January): 28 January, 00:10 and 06:10 UTC.
-    - cron: '10 0,6 28 1 *'
+    # GitHub may run a schedule late or drop it: the second run is the spare, and does nothing if the
+    # first one worked. Cron has no year, so RUN_ON below has the full dates.
+    - cron: '10 0,6 8,28 1 *'
   workflow_dispatch:
-permissions: {}
+permissions:
+  contents: read
+concurrency:
+  group: dated-guidance
+  cancel-in-progress: false
 jobs:
   rebuild:
-    if: github.repository == 'ethereum/pq-website'
+    if: github.repository == 'ethereum/pq-website' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 30
     steps:
-      - name: Ask Netlify for a production build
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Rebuild and check the live site
         env:
-          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
-        run: |
-          if [ -z "$HOOK" ]; then echo "::error::NETLIFY_BUILD_HOOK is not set, so the site was not rebuilt"; exit 1; fi
-          curl -fsS --retry 3 -X POST -d '{}' "$HOOK"
+          EVENT: ${{ github.event_name }}
+          RUN_ON: 2027-01-08 2027-01-28
+          BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: node scripts/dated-guidance.mjs

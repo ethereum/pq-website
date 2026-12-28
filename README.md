@@ -122,6 +122,7 @@ src/
 netlify/               # Edge functions (email sign-up, Markdown negotiation, analytics) and tests
 scripts/               # Copy linter, newsletter release, maintenance scripts
 docs/content-style.md  # The style guide
+docs/dated-guidance.md # Guidance that ends on a date, and the build that removes it
 netlify.toml           # Build, redirects and headers
 ```
 
