@@ -43,6 +43,8 @@ const words = title.split(' ');
 <style>
   /* Two steps down from the homepage hero title: the titles run to several words. */
   .page-hero-title { font-size: clamp(34px, calc(27.31px + 1.7143vw), 52px); text-wrap: balance; }
+  /* In Spanish the kept-together part is two words with no hyphen, too wide for a phone: it may wrap. */
+  :global(html[lang='es']) .page-hero-title span { white-space: normal; }
   /* The tall header: the title a step larger. */
   .page-hero-tall .page-hero-title { font-size: var(--fs-h1); }
   /* The plan's header (`timeline`), its bits: wider than the other headers' (over half the header, 60% from 1024px),
