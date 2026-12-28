@@ -7,7 +7,9 @@
 // - Milestones: the dated entries of src/content/pqai/dates.json on a day with no call or event. A
 //   day that has its call already says what happened there.
 // - Goals: the forks' target periods, read from the plan's diagram (PATH_COLUMNS in
-//   src/data/pq-path.ts), each on the last weekday of its period ("Q1 2027" is on 31 March). A fork
+//   src/data/pq-path.ts), each pinned to the last weekday of its period ("Q1 2027" is on 31 March).
+//   The day is only where the sheet has room for it: a goal is always shown by its period, with its
+//   activation date open, and never as that day (the panel and /calendar.md say so too). A fork
 //   with a range of periods, its date open (Izar, "Q1/Q2 2027"), has none.
 // - Holidays: the few days marked the world over (HOLIDAYS). They belong to the day, not to its
 //   items: a day's count, and the next event, leave them out.
@@ -43,6 +45,8 @@ export type CalItem = {
   ref?: string;
   /** A goal's period, as the plan's diagram gives it ("Q1 2027"). */
   when?: string;
+  /** Whose estimate that period is ("EF preference"). */
+  whose?: string;
 };
 /** A day marked the world over; `art` names its drawing (src/lib/cal-art.ts). */
 export type CalHoliday = { id: string; name: string; art?: 'tree' | 'fireworks' };
@@ -97,13 +101,17 @@ function periodEnd(when: string): string | null {
   while ([0, 6].includes(new Date(t).getUTCDay())) t -= DAY;
   return ymd(t);
 }
+/** Whose estimate a fork's period is: the EF favors Hegotá in Q1 2027 (PQAI #2). */
+const WHOSE: Record<string, string> = { h: 'EF preference' };
+/** Under every goal: what the period is, and is not. */
+const GOAL_TEXT = 'Activation date open.';
 /** The forks' targets: the forks the plan gives a period. One with a range of periods is left out. */
 function goals(): CalItem[] {
   const out: CalItem[] = [];
   for (const c of PATH_COLUMNS) {
     if (c.id !== 'h' && c.id !== 'i') continue;
     const date = periodEnd(c.when);
-    if (date) out.push({ id: `goal-${c.id}-${date}`, date, start: date, title: c.fork, text: '', href: '/plan/', kind: 'goal', when: c.when });
+    if (date) out.push({ id: `goal-${c.id}-${date}`, date, start: date, title: c.fork, text: GOAL_TEXT, href: '/plan/', kind: 'goal', when: c.when, whose: WHOSE[c.id] ?? 'Target' });
   }
   return out;
 }

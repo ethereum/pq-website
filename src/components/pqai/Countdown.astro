@@ -1,7 +1,7 @@
 ---
 // The countdown (the site's second version; SHOW_COUNTDOWN in src/config/site.ts turns it on): a
 // small panel fixed at the bottom right of every page, counting down to the target in days, hours,
-// minutes and seconds, with its title ("Target: H1 2027") over it and the next milestone under it while it
+// minutes and seconds, with its title ("Ethlabs: H1 2027") over it and the next milestone under it while it
 // is open (under the pointer, or tapped on a touch screen). It sits in the right gutter, 40px from
 // the content where the gutter is wide enough to hold it, and 16px from the screen's edge where it
 // is not. On the homepage it shows once the hero has scrolled out of view; elsewhere, at once.
@@ -20,8 +20,8 @@ const next = (await ordered('dates'))
   .find((h) => h.date > BUILD_TODAY);
 const UNITS = [['d', 'Days'], ['h', 'Hrs'], ['m', 'Min'], ['s', 'Sec']] as const;
 ---
-<aside class="cd" data-countdown={TARGET} aria-label="Countdown to the target, H1 2027">
-  <div class="cd-fold cd-title"><div class="cd-fold-in"><p class="cd-k">Target: H1 2027</p></div></div>
+<aside class="cd" data-countdown={TARGET} aria-label="Countdown to Ethlabs' target, H1 2027">
+  <div class="cd-fold cd-title"><div class="cd-fold-in"><p class="cd-k">Ethlabs: H1 2027</p></div></div>
   <div class="cd-t">
     {UNITS.map(([u, name]) => <span class="cd-u"><b class="font-serif" data-cd={u}>--</b><span>{name}</span></span>)}
   </div>

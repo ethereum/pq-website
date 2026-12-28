@@ -20,7 +20,7 @@ export const SITE_IMAGE = '/og-pqai27.jpg';
 export const SITE_IMAGE_ALT = 'PQAI27: a padlock with the Ethereum mark on it, inside a diamond of hash bits.';
 
 /** "H1 2027", from the target's own text, so the metadata moves with it: the text up to its first comma
- *  or full stop ("H1 2027, the date Ethlabs gave on 8 December. ..."), since every use below reads it
+ *  or full stop ("H1 2027, the target Ethlabs gave on 8 December. ..."), since every use below reads it
  *  as a bare date ("the H1 2027 target"). */
 const TARGET = (targetFile as { id: string; text: string }[]).find((t) => t.id === 'target')!.text.split(/[.,]/)[0].trim();
 const BRIEFS = (resourcesFile as unknown[]).length;
@@ -54,9 +54,9 @@ export const PAGES: Record<PageId, PageMeta> = {
   home: {
     path: '/',
     name: 'Home',
-    card: { title: `Ethereum's plan for quantum computers and AI`, line: `No known quantum computer can break Ethereum today. Target: ${TARGET}.` },
+    card: { title: `Ethereum's plan for quantum computers and AI`, line: `No known quantum computer can break Ethereum today. Ethlabs target: ${TARGET}.` },
     title: 'Ethereum quantum resistance and AI security',
-    description: `No known quantum computer can break Ethereum today, and AI is speeding up bug finding. How the Ethereum Foundation is preparing, with an ${TARGET} target.`,
+    description: `No known quantum computer can break Ethereum today, and AI is speeding up bug finding. How the Ethereum Foundation is preparing. Ethlabs targets ${TARGET}.`,
   },
   'for-you': {
     path: '/for-you/',
@@ -68,9 +68,9 @@ export const PAGES: Record<PageId, PageMeta> = {
   roadmap: {
     path: '/plan/',
     name: 'The plan',
-    card: { title: `Ethereum's post-quantum roadmap`, line: `Target: ${TARGET}. The forks ahead and the open debates.` },
-    title: `Ethereum post-quantum roadmap to ${TARGET}`,
-    description: `Ethereum's post-quantum roadmap: the ${TARGET} target, progress toward it, the fork sequence to quantum resistance and the open debates, with sources.`,
+    card: { title: `Ethereum's post-quantum roadmap`, line: `Ethlabs target: ${TARGET}. The forks ahead and the open debates.` },
+    title: 'Ethereum post-quantum roadmap',
+    description: `Ethereum's post-quantum roadmap: Ethlabs' ${TARGET} target, progress toward it, the fork sequence to quantum resistance and the open debates, with sources.`,
   },
   transition: {
     path: '/transition/',
@@ -130,7 +130,7 @@ export const PAGES: Record<PageId, PageMeta> = {
     name: 'FAQ',
     card: { title: 'Questions on Ethereum, quantum computing and AI', line: 'When could a quantum computer break ECDSA? How does AI change security?' },
     title: 'Ethereum, quantum computing and AI: FAQ',
-    description: `Answers on Ethereum and quantum computing: when quantum computers could break ECDSA, whether your ETH is at risk, the ${TARGET} target and what AI changes.`,
+    description: `Answers on Ethereum and quantum computing: when quantum computers could break ECDSA, whether your ETH is at risk, Ethlabs' ${TARGET} target and what AI changes.`,
   },
   glossary: {
     path: '/glossary/',

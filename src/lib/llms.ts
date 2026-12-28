@@ -22,7 +22,7 @@ async function pageSummaries() {
     transition: 'Why the cryptography has to change, layer by layer: overview, the four things that change (accounts, validators, data, code), and where the work stands',
     learn: 'How each piece works, with interactive figures. Drafts under review: EIP-8141 Frame transactions (https://pq.ethereum.org/learn/frame-transactions/) and leanVM, a proof system built from zero (https://pq.ethereum.org/learn/leanvm/). An explainer on hash-based signatures is coming.',
     faq: `Plain answers on quantum risk and AI-era security, ${words[faqCount] ?? faqCount} in all`,
-    roadmap: 'The H1 2027 target, progress toward it, the post-quantum fork sequence, and the open debates on order and risk',
+    roadmap: 'Ethlabs\' H1 2027 target, progress toward it, the post-quantum fork sequence, and the open debates on order and risk',
     updates: 'The record of decisions, research and ecosystem news since 7 September 2026, with the PQAI posts on the Ethereum Foundation blog',
     events: 'Upcoming public calls from the ethereum/pm agendas, past post-quantum calls from Forkcast, and workshops, including Cambridge (archive: https://pq.ethereum.org/cambridge/, 10–12 October 2026)',
     calendar: 'Every dated call, event and milestone on one calendar, by week, fortnight or month, with each time in UTC and the reader\'s own time zone',
@@ -36,7 +36,7 @@ async function pages() {
   /** The page's Markdown twin, after its description. */
   const md = (h: string) => { const id = h.startsWith('/') ? pageFromPath(h) : undefined; return id ? ` Markdown: ${SITE}${markdownPath(id)}` : ''; };
   const out = [
-    `- [Home](${SITE}/): PQAI27 in brief: Ethereum is safe today and the target is H1 2027, whether you need to do anything, where each layer stands, why now, we've done this before, latest decisions.${md('/')}`,
+    `- [Home](${SITE}/): PQAI27 in brief: no publicly known quantum computer can currently break Ethereum's cryptography, Ethlabs targets H1 2027, whether you need to do anything, where each layer stands, why now, we've done this before, latest decisions.${md('/')}`,
     `- [${FOR_YOU.label}](${SITE}${FOR_YOU.href}): What the transition means for ETH holders, app and wallet developers, rollups, tooling providers, node operators, stakers, staking pools, client developers, DAOs, custodians, researchers, auditors and the public.${md(FOR_YOU.href)}`,
   ];
   for (const g of NAV_GROUPS) {
@@ -84,11 +84,11 @@ Quantum computing will eventually break ECDSA and BLS signatures used in Ethereu
 
 AI tools find implementation flaws faster every year, for attackers and defenders alike, and add uncertainty about how long cryptographic assumptions hold. The answer is hardening: formal verification, reproducible findings and client diversity.
 
-## The target
+## Targets
 
 ${await targetLines()}
 
-PQAI #2 explains the EF's Hegotá target (https://blog.ethereum.org/2026/12/08/pqai-2). Hegotá has no activation date.
+In PQAI #2, the EF favors releasing Hegotá on Mainnet in Q1 2027 (https://blog.ethereum.org/2026/12/08/pqai-2). Hegotá has no activation date.
 
 ## Key projects
 

@@ -16,7 +16,7 @@ export type NavGroup = { id: 'main' | 'resources' | 'more'; label: string; items
 
 /** The top bar's first three links, after the logo (which is Home) and before the Resources menu and the "What to do" button. */
 export const NAV_LINKS: NavItem[] = [
-  { id: 'roadmap', label: 'The plan', desc: 'The 2027 target and what has to be done', href: '/plan/', icon: 'roadmap' },
+  { id: 'roadmap', label: 'The plan', desc: 'Ethlabs\' 2027 target and next steps', href: '/plan/', icon: 'roadmap' },
   { id: 'updates', label: 'Updates', desc: 'Announcements and decisions', href: '/updates/', icon: 'list' },
   { id: 'transition', label: 'Transition', desc: 'Why the cryptography has to change', href: '/transition/', icon: 'locked' },
 ];

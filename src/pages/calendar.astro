@@ -62,9 +62,9 @@ const weekSpan = (w?: (typeof weeks)[number]) => w && spanText(w.days[0].date, w
 const dm = (d: string, year: boolean) => `${Number(d.slice(8))}/${Number(d.slice(5, 7))}${year ? `/${d.slice(2, 4)}` : ''}`;
 const figures = (a: string, b: string) => `${dm(a, a.slice(0, 4) !== today.slice(0, 4) && a.slice(0, 4) !== b.slice(0, 4))} – ${dm(b, b.slice(0, 4) !== today.slice(0, 4))}`;
 const weekFigures = (w?: (typeof weeks)[number]) => w && figures(w.days[0].date, w.days[w.days.some((d) => d.dow > 4 && d.items.length > 0) ? 6 : 4].date);
-// An empty week says when the next item is: the first one after it.
+// An empty week says when the next item is: the first one after it. Not a goal, which has no day.
 const allItems = weeks.flatMap((w) => w.days.flatMap((d) => d.items));
-const nextAfter = (w: (typeof weeks)[number]) => allItems.find((i) => i.date > w.days[6].date)?.date;
+const nextAfter = (w: (typeof weeks)[number]) => allItems.find((i) => i.kind !== 'goal' && i.date > w.days[6].date)?.date;
 const oneDay = (d: string) => (d.slice(0, 4) === today.slice(0, 4) ? dayRangeNoYear : dayRange).format(at(d));
 
 // This site's own pages (the Cambridge workshop) open here, by path; the rest in a new tab.
@@ -139,7 +139,7 @@ const ext = (u: string) => !own(u).startsWith('/');
                             <article class="cal-block">
                               {art && <div class="cal-art" aria-hidden="true" set:html={art} />}
                               {i.time && <p class="cal-time font-mono text-mono-data"><time datetime={i.start}>{i.time} UTC</time><span class="cal-local" data-cal-local={i.start} hidden></span></p>}
-                              {i.when && <p class="cal-time font-mono text-mono-data">Target: {i.when}</p>}
+                              {i.when && <p class="cal-time font-mono text-mono-data">{i.whose}: {i.when}</p>}
                               {/* The name opens the item's panel; without the script it is the item's link, where it has one. */}
                               {i.href
                                 ? <h3 class="cal-name font-body"><a class="cal-link no-underline" href={own(i.href)} target={ext(i.href) ? '_blank' : undefined} rel={ext(i.href) ? 'noopener' : undefined} data-cal-open><span class="link-draw">{i.title}</span></a></h3>
@@ -920,13 +920,15 @@ const ext = (u: string) => !own(u).startsWith('/');
       if (picked === item) { closePanel(); return; }
       closePanel();
       const d = item.dataset;
-      slot('date').textContent = longDay.format(utc(d.date!));
+      // A goal has a period and no day: the period ("EF preference: Q1 2027") stands where the date would.
+      const goal = d.kind === 'goal';
+      slot('date').textContent = goal ? item.querySelector('.cal-time')!.textContent : longDay.format(utc(d.date!));
       slot('title').textContent = item.querySelector('.cal-link')!.textContent;
       const art = item.querySelector('.cal-art svg');
       slot('art').replaceChildren(...(art ? [art.cloneNode(true)] : []));
       slot('art').hidden = !art;
       // Its time, as its block has it: UTC, and past a rule the reader's own clock.
-      const time = item.querySelector('.cal-time');
+      const time = goal ? null : item.querySelector('.cal-time');
       slot('time').replaceChildren(...(time ? [...time.childNodes].map((n) => n.cloneNode(true)) : []));
       slot('time').hidden = !time;
       const text = item.querySelector('.cal-text')?.textContent ?? '';
