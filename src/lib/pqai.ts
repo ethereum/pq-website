@@ -1,13 +1,17 @@
 // Loads the Mission PQAI collections once, in order, with lookups the components share.
 import { getCollection, type CollectionEntry, type CollectionKey } from 'astro:content';
 
-type Ordered = { data: { order: number; until?: string } };
+type Ordered = { data: { order: number; until?: string; after?: object } };
 const byOrder = <T extends Ordered>(a: T, b: T) => a.data.order - b.data.order;
 
 async function ordered<K extends CollectionKey>(name: K) {
   const entries = (await getCollection(name)) as unknown as (CollectionEntry<K> & Ordered)[];
-  // An entry with an end date (`until`) is left out of builds after that day.
-  return entries.filter((e) => !e.data.until || e.data.until >= BUILD_TODAY).sort(byOrder);
+  // An entry with an end date (`until`): builds after that day show its `after` text in its place, with no
+  // end date, or leave it out if it has none.
+  return entries.flatMap((e) => {
+    if (!e.data.until || e.data.until >= BUILD_TODAY) return [e];
+    return e.data.after ? [{ ...e, data: { ...e.data, ...e.data.after, until: undefined, after: undefined } }] : [];
+  }).sort(byOrder);
 }
 
 export type Resource = CollectionEntry<'resources'>;

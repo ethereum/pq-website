@@ -1,0 +1,27 @@
+# Rebuilds the site the day after dated guidance ends (`until` in src/content/pqai/personas.json). The site
+# is static, so without a build the old text stays up. Needs the repository secret NETLIFY_BUILD_HOOK: a
+# build hook for the production branch (Netlify, Build & deploy, Build hooks).
+#
+# GitHub runs a schedule only from the default branch, and may run it late or drop it, so each date has a
+# second run. A build that finds nothing to change does no harm. Remove a date once it has passed.
+name: Rebuild for dated guidance
+on:
+  schedule:
+    # The attester slashing pause (until 7 January): 8 January, 00:10 and 06:10 UTC.
+    - cron: '10 0,6 8 1 *'
+    # Glamsterdam (until 27 January): 28 January, 00:10 and 06:10 UTC.
+    - cron: '10 0,6 28 1 *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  rebuild:
+    if: github.repository == 'ethereum/pq-website'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask Netlify for a production build
+        env:
+          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::error::NETLIFY_BUILD_HOOK is not set, so the site was not rebuilt"; exit 1; fi
+          curl -fsS --retry 3 -X POST -d '{}' "$HOOK"
