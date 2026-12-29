@@ -209,7 +209,7 @@
     "who": "You run a consensus client on Mainnet, Hoodi or Sepolia, with or without validators.",
     "changes": "The attester slashing pause ([EIP-8560](https://eips.ethereum.org/EIPS/eip-8560)) is a soft fork: from its start until the Izar upgrade, nodes treat a block that contains an attester slashing as invalid. Proposer slashings do not change. On 7 January 2027 the pause starts on Mainnet at epoch 501,248 (06:27:35 UTC), on Hoodi at epoch 148,672 (06:30:48 UTC) and on Sepolia at epoch 373,880 (06:32:00 UTC).",
     "actions": [
-      "Update to a consensus client release that includes the attester slashing pause before 7 January 2027 at 06:27:35 UTC. Lighthouse and Lodestar ask you to update both the beacon node and the validator client.",
+      "Update to a consensus client release that includes the attester slashing pause before 7 January 2027 at 06:27:35 UTC. Lighthouse, Lodestar and Prysm ask you to update both the beacon node and the validator client.",
       {
         "lead": "Use a release listed below or a newer release that also includes the pause. The list also shows clients with a release pending.",
         "points": [
@@ -219,7 +219,7 @@
           "[Nimbus v26.12.1](https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1)",
           "[Prysm v7.5.0](https://github.com/OffchainLabs/prysm/releases/tag/v7.5.0)",
           "Grandine merged support on 28 December 2026. A compatible release was pending as of 29 December 2026. Check [Grandine’s release page](https://github.com/grandinetech/grandine/releases).",
-          "Caplin, the consensus client in Erigon, merged support on 26 December, after the Erigon v3.9.0 release. A compatible release was pending as of 29 December 2026. Check [Erigon’s release page](https://github.com/erigontech/erigon/releases)."
+          "Caplin, the consensus client in Erigon, merged support on 26 December, after the Erigon v3.9.0 release. Erigon v3.9.0 is not enough: it starts the pause only at Glamsterdam on 26 January. A compatible release was pending as of 29 December 2026. Check [Erigon’s release page](https://github.com/erigontech/erigon/releases)."
         ]
       },
       "Keep your validator’s slashing protection enabled.",
@@ -230,7 +230,7 @@
       "name": "Node operators: check that your consensus client includes the attester slashing pause",
       "changes": "The attester slashing pause ([EIP-8560](https://eips.ethereum.org/EIPS/eip-8560)) was set to start on Mainnet, Hoodi and Sepolia on 7 January 2027. From its start until the Izar upgrade, nodes treat a block that contains an attester slashing as invalid. A node on an older release can accept a block that updated nodes reject. Proposer slashings do not change.",
       "actions": [
-        "If your consensus client does not include the pause, update it now. Lighthouse and Lodestar ask you to update both the beacon node and the validator client.",
+        "If your consensus client does not include the pause, update it now. Lighthouse, Lodestar and Prysm ask you to update both the beacon node and the validator client.",
         {
           "lead": "Use one of these releases, or a later one. Each link opens the release notes.",
           "points": [
@@ -239,7 +239,7 @@
             "[Teku 26.12.1](https://github.com/Consensys-Incorporated/teku/releases/tag/26.12.1)",
             "[Nimbus v26.12.1](https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1)",
             "[Prysm v7.5.0](https://github.com/OffchainLabs/prysm/releases/tag/v7.5.0)",
-            "For Grandine and Caplin, look for EIP-8560 or the attester slashing pause in the release notes: [Grandine](https://github.com/grandinetech/grandine/releases) and [Caplin, in Erigon](https://github.com/erigontech/erigon/releases)."
+            "For Grandine and Caplin, look for EIP-8560 or the attester slashing pause from 7 January in the release notes: [Grandine](https://github.com/grandinetech/grandine/releases) and [Caplin, in Erigon](https://github.com/erigontech/erigon/releases). Erigon v3.9.0 is not enough: it starts the pause only at Glamsterdam."
           ]
         },
         "Keep your validator’s slashing protection enabled.",
