@@ -254,7 +254,7 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 
 - **Current:** “Consensus clients start processing preregistrations at Hegotá, and registration stays open after it.”
 - **Suggested:** “Heze lets consensus clients record keys. The cutoff and whether validators can register after Izar remain open.”
-- **Reason:** The 29 December call moved registration to Heze and its execution companion. The consensus breakout discussed late registration on 28 December and left it open. [ACDE #252 corrected transcript](https://github.com/ethereum/pm/blob/3507b463e9d8102cf12f8d332511454692ec3510/.github/ACDbot/artifacts/acde/2026-12-29_252/transcript_corrected.vtt)
+- **Reason:** The 29 December call moved registration to Heze and its execution companion. The consensus breakout discussed late registration on 28 December and left it open. [ACDE #252 corrected transcript](https://github.com/ethereum/pm/blob/3507b463e9d8102cf12f8d332511454692ec3510/.github/ACDbot/artifacts/acde/2026-12-29_252/transcript_corrected.vtt), [28 December consensus breakout, 00:28:15–00:30:55 and 01:24:50–01:25:39](https://github.com/ethereum/pm/blob/f8d351bc5d0aa4a86b008ecaac4ab5871ba652bb/.github/ACDbot/artifacts/acdt/2026-12-28_109/transcript_cl.vtt)
 
 ### "leanSPHINCS frame" (`sphincs-frame`)
 
@@ -266,7 +266,7 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 
 - **Current:** “Consensus and execution secured by hash-based cryptography, at Izar.”
 - **Suggested:** “Consensus secured by hash-based cryptography at Izar. Frame transactions, which let accounts sign with hash-based signatures, come in Bogotá, after Izar.”
-- **Reason:** The 29 December execution call kept Frame transactions in Bogotá, aimed at late March, with Heze and Izar before it. The node's link from `sphincs-frame` would also need to move. [ACDE #252 corrected transcript, 00:21:27, 00:22:04 and 01:05:01](https://github.com/ethereum/pm/blob/3507b463e9d8102cf12f8d332511454692ec3510/.github/ACDbot/artifacts/acde/2026-12-29_252/transcript_corrected.vtt)
+- **Reason:** The 29 December execution call kept Frame transactions in Bogotá, aimed at late March, with Heze and Izar before it. The node's link from `sphincs-frame` would also need to move. If accepted, the title "L1 PQAI ready" would no longer fit Izar's column: either retitle the node (for example "Consensus PQ ready") or move the north-star after Bogotá. [ACDE #252 corrected transcript, 00:21:27, 00:22:04 and 01:05:01](https://github.com/ethereum/pm/blob/3507b463e9d8102cf12f8d332511454692ec3510/.github/ACDbot/artifacts/acde/2026-12-29_252/transcript_corrected.vtt)
 
 ### "Izar staker changes" (`staker`)
 

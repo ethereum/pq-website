@@ -88,7 +88,7 @@ AI tools find implementation flaws faster every year, for attackers and defender
 
 ${await targetLines()}
 
-In PQAI #2, the Ethereum Foundation favored releasing Hegotá on Mainnet in Q1 2027 (https://blog.ethereum.org/2026/12/08/pqai-2). Core developers later moved key registration into Heze and a separate execution companion fork ahead of Izar, and kept Frame transactions in Bogotá, a later fork. Mainnet dates are open.
+In PQAI #2, the Ethereum Foundation favored releasing Hegotá on Mainnet in Q1 2027 (https://blog.ethereum.org/2026/12/08/pqai-2). Core developers later moved key registration into Heze and a separate execution companion fork, ahead of Izar. Frame transactions stay in Bogotá, after Izar. Mainnet dates are open.
 
 ## Key projects
 

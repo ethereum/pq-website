@@ -2443,7 +2443,7 @@
     "order": 245,
     "what": "The shared-Keystore Frame draft revises pool admission",
     "source": "ethereum/EIPs pull request 13025 at c58d8881 (26 Dec 2026, 14:53 UTC)",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "state": "new",
     "note": "The open Frame transaction edit would use the shared Keystore for the default account. Its 26 December revision would make a node refuse a transaction in the public pool if any call used to validate it halts exceptionally, even when the calling code handles the failure. It would also prevent nodes from substituting another warm address for the block beneficiary during validation.",
     "url": "https://github.com/ethereum/EIPs/pull/13025/commits/c58d88815daa4f0ed70a83a0715b2cdd0e808842"

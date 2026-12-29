@@ -38,7 +38,7 @@
     "group": "transition",
     "order": 3,
     "question": "Is there a target date?",
-    "answer": "Ethlabs gave H1 2027 as its target on 8 December. In PQAI #2 on 8 December, the Ethereum Foundation favored releasing Hegotá on Mainnet in Q1 2027. On 29 December, core developers moved post-quantum key registration into Heze and a separate execution companion fork, ahead of Izar, and kept Frame transactions in Bogotá, a later fork. PQAI #0 reports that Justin Drake proposed December 2028 at Devcon.\n\nEarlier, the EF Protocol priorities of 7 September 2026 set December 2029 for quantum resistance across execution, consensus and data. Heze, Izar and Bogotá do not have confirmed Mainnet activation dates.",
+    "answer": "Ethlabs gave H1 2027 as its target on 8 December. In PQAI #2 on 8 December, the Ethereum Foundation favored releasing Hegotá on Mainnet in Q1 2027. On 29 December, core developers split Hegotá. Post-quantum key registration moves into Heze and a separate execution companion fork, ahead of Izar. Frame transactions stay in Bogotá, a later fork that Ansgar Dietrichs said still aims for the end of Q1 or early Q2 2027. PQAI #0 reports that Justin Drake proposed December 2028 at Devcon.\n\nEarlier, the EF Protocol priorities of 7 September 2026 set December 2029 for quantum resistance across execution, consensus and data. Heze, Izar and Bogotá do not have confirmed Mainnet activation dates.",
     "refs": [
       "acde252",
       "ethlabs-futureproof",
@@ -129,7 +129,7 @@
     "group": "transition",
     "order": 4,
     "question": "What did core developers decide about Heze, Izar and Bogotá?",
-    "answer": "All Core Devs Execution (ACDE) #252 agreed on 29 December 2026 to move post-quantum key registration, Ethereum Improvement Proposal (EIP) 8483, into Heze and a separate execution companion fork. Validators and builders can submit keys once the registration contracts are deployed. Heze will let consensus clients record them. The earlier consensus decision schedules PQ Orbit for Izar, when validators switch to their registered keys.\n\nBogotá will carry Frame transactions and two proposals that help retire old account keys, EIP-7851 and EIP-8151. The 29 December call chose tree hashing for Frame transactions and a rule that keeps the sender’s account in place if SELFDESTRUCT runs on it during the transaction. Developers chose VOUCH (EIP-8565) for devnet testing. The default account design and the full Bogotá specification freeze are still open.\n\nHeze, Izar and Bogotá have no confirmed Mainnet dates.",
+    "answer": "All Core Devs Execution (ACDE) #252 agreed on 29 December 2026 to move post-quantum key registration, Ethereum Improvement Proposal (EIP) 8483, into Heze and a separate execution companion fork. Validators and builders can submit keys once the registration contracts are deployed. Heze will let consensus clients record them. The earlier consensus decision schedules PQ Orbit for Izar, when validators switch to their registered keys.\n\nBogotá will carry Frame transactions and two proposals that help retire old account keys, EIP-7851 and EIP-8151. The 29 December call chose tree hashing for Frame transactions and a rule that keeps the sender’s account in place if its code runs SELFDESTRUCT during the transaction. Developers chose VOUCH (EIP-8565) for devnet testing. The default account design and the full Bogotá specification freeze are still open.\n\nHeze, Izar and Bogotá have no confirmed Mainnet dates.",
     "refs": [
       "acde252",
       "acde251",

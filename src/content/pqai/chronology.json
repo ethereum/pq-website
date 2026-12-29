@@ -1510,7 +1510,7 @@
     "label": "29 Dec 2026",
     "claim": "decision",
     "title": "ACDE #252 chooses tree hashing and a sender-only SELFDESTRUCT rule for Bogotá",
-    "text": "At All Core Devs Execution (ACDE) #252, Ansgar Dietrichs confirmed both decisions after client discussion. The call chose Simple Serialize (SSZ) tree hashes for the signing hash and transaction ID and kept Recursive Length Prefix (RLP) encoding. It dropped EIP-4758 for Bogotá and chose to keep a Frame transaction’s sender account, with its nonce, code and storage, if SELFDESTRUCT runs on it during the transaction. The balance still goes to the beneficiary.",
+    "text": "At All Core Devs Execution (ACDE) #252, Ansgar Dietrichs confirmed both decisions after client discussion. The call chose Simple Serialize (SSZ) tree hashes for the signing hash and transaction ID and kept Recursive Length Prefix (RLP) encoding. It dropped EIP-4758 for Bogotá and chose to keep a Frame transaction’s sender account, with its nonce, code and storage, if its code runs SELFDESTRUCT during the transaction. The balance still goes to the beneficiary.",
     "refs": [
       "acde252",
       "eip8141"

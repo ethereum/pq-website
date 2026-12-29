@@ -302,7 +302,7 @@
     "when": "5 Jan 2027",
     "state": "Scheduled",
     "title": "Post-quantum execution breakout",
-    "text": "The execution call agreed that the breakout would focus on post-quantum accounts. Jan Camenisch invited discussion there of EIP-8585 and EIP-8586. The start time is open.",
+    "text": "The execution call agreed that the breakout would focus on post-quantum accounts. Jan Camenisch, a co-author of EIP-8585 and EIP-8586, offered to discuss both there. The start time is open.",
     "url": "https://github.com/ethereum/pm/issues/2353",
     "ref": "acde252",
     "start": "2027-01-05"

@@ -137,8 +137,8 @@ const LINKS: Record<string, { href: string; label: string; brief: string }[] | u
           </LayerCard>
         ))}
       </div>
-      <!-- Planning status, under the four boxes: the fork placement is provisional; the EF's Hegotá target and Ethlabs' wider
-           ambition kept apart; the January review; when the page's statuses were last checked. -->
+      <!-- Planning status, under the four boxes: the current fork plan, which notes above predate it, and when the page's
+           statuses were last checked. -->
       <div class="tr-planning">
         {PLANNING.map((t) => <p class="font-body text-small text-text-secondary">{t}</p>)}
         <p class="tr-checked font-mono text-mono-label uppercase text-text-secondary">Status checked {STATUS_CHECKED}</p>
