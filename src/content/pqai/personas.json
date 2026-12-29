@@ -265,7 +265,8 @@
     "actions": [
       "Run a consensus client and an execution client that both support Glamsterdam on Mainnet before 26 January 2027 at 14:40:23 UTC.",
       "[Lighthouse v9.0.0](https://github.com/sigp/lighthouse/releases/tag/v9.0.0), [Lodestar v2.1.0](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.0), [Teku 26.12.1](https://github.com/Consensys-Incorporated/teku/releases/tag/26.12.1), [Nimbus v26.12.1](https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1) and [Prysm v7.5.0](https://github.com/OffchainLabs/prysm/releases/tag/v7.5.0) schedule Glamsterdam. Use [Lodestar v2.1.1](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1) if you run a beacon node without setting --network mainnet.",
-      "Check your execution client’s release notes for a version that supports Glamsterdam on Mainnet.",
+      "[Besu 26.12.1](https://github.com/besu-eth/besu/releases/tag/26.12.1), [Geth v1.17.12](https://github.com/ethereum/go-ethereum/releases/tag/v1.17.12) and [Erigon v3.9.0](https://github.com/erigontech/erigon/releases/tag/v3.9.0) schedule Glamsterdam on Mainnet on the execution layer.",
+      "Nethermind and Reth: no release scheduling Glamsterdam on Mainnet as of 29 December 2026. Check their release pages: [Nethermind](https://github.com/NethermindEth/nethermind/releases) and [Reth](https://github.com/paradigmxyz/reth/releases).",
       "Nobody from the Ethereum Foundation or a client team will message you directly about this. Never share your keys or seed phrase. Get releases only from your client’s official repository or website."
     ],
     "learn": [],

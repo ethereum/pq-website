@@ -23,6 +23,7 @@ current text, the suggested text and the reason.
 
 ## /faq/, new entry on the attester slashing pause (28 Dec 2026)
 
+- **Status:** Applied on 29 December 2026 in `src/content/pqai/faq.json` (`slashing-pause`). The rewording due after 7 January 2027, noted below, is still to do.
 - **Current:** No entry.
 - **Suggested question:** “What is the attester slashing pause, and do I need to do anything?”
 - **Suggested answer:** “Most ETH holders have nothing to do today, and this change does not alter that. From 7 January 2027 until the Izar upgrade, Ethereum nodes will reject blocks that contain an attester slashing, a type of validator penalty. This protects validators from forged penalties if today’s signatures are weakened. If you run a node, update your consensus client before then: see [what node operators need to do](https://pq.ethereum.org/for-you/#operators-7-jan). Everyone else, including wallet and app users, does nothing.”

@@ -173,6 +173,16 @@
     "answer": "<a href=\"/updates/\">Updates</a> follows the work as it happens and links each entry to its specification, call or repository. The breakout calls are public, including the next transaction-signature call, with agendas on ethereum/pm."
   },
   {
+    "id": "slashing-pause",
+    "group": "transition",
+    "order": 5,
+    "question": "What is the attester slashing pause, and do I need to do anything?",
+    "answer": "Most ETH holders have nothing to do today, and this change does not alter that. From 7 January 2027 until the Izar upgrade, Ethereum nodes will reject blocks that contain an attester slashing, a type of validator penalty. This protects validators from forged penalties if today’s signatures are weakened. If you run a node, update your consensus client before then: see <a href=\"/for-you/#operators-7-jan\">what node operators need to do</a>. Everyone else, including wallet and app users, does nothing.",
+    "refs": [
+      "eip8560"
+    ]
+  },
+  {
     "id": "quantum-break",
     "group": "transition",
     "order": 6,
