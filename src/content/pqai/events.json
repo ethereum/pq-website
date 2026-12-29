@@ -235,12 +235,28 @@
     "id": "event-acdt109",
     "order": 18,
     "when": "28 Dec 2026",
-    "state": "Scheduled",
+    "state": "Held",
     "title": "ACDT #109",
-    "text": "All Core Devs Testing meets on 28 December at 14:00 UTC. The hegota-devnet-1 draft lists the choice between a 9,000 and 12,000 gas Frame base charge among the items pending decisions at ACDT #109.",
+    "text": "All Core Devs Testing (ACDT) #109 chose reservoir gas accounting and a 9,000 gas base charge for Frame transactions in hegota-devnet-2. The hegota-devnet-1 fixtures keep the 12,000 gas charge and the current state gas accounting.",
     "url": "https://github.com/ethereum/pm/issues/2354",
-    "ref": "acdt108",
-    "start": "2026-12-28T14:00:00Z"
+    "ref": "acdt109",
+    "start": "2026-12-28T14:00:00Z",
+    "forkcast": "https://forkcast.org/calls/acdt/109/",
+    "outcome": {
+      "label": "Recording and notes",
+      "url": "https://forkcast.org/calls/acdt/109/"
+    }
+  },
+  {
+    "id": "event-acdt110",
+    "order": 18.5,
+    "when": "4 Jan 2027",
+    "state": "Scheduled",
+    "title": "ACDT #110",
+    "text": "The next All Core Devs Testing agenda lists 4 January 2027 at 14:00 UTC.",
+    "url": "https://github.com/ethereum/pm/issues/2360",
+    "ref": "acdt109",
+    "start": "2027-01-04T14:00:00Z"
   },
   {
     "id": "event-19",

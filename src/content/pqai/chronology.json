@@ -1357,10 +1357,146 @@
     "label": "27 Dec 2026",
     "claim": "prototype",
     "title": "leanVM releases bindings v0.27.0",
-    "text": "The release can combine opening proofs from leanPCS, a polynomial commitment scheme, with signatures in one proof. It also includes the aggregation program written in Lean. Its proof system is not compatible with v0.26.0. The hegota-devnet-1 and orb-devnet-1 drafts still pin bindings v0.25.0.",
+    "text": "The release adds aggregation of opening proofs from leanPCS, a polynomial commitment scheme. It also includes the aggregation program written in Lean. Its proof system is not compatible with v0.26.0. The hegota-devnet-1 and orb-devnet-1 drafts still pin bindings v0.25.0.",
     "refs": [
       "leanvm",
       "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-94",
+    "category": "research",
+    "order": 91,
+    "date": "2026-12-28",
+    "label": "28 Dec 2026",
+    "claim": "proposal",
+    "title": "The registration cutoff is published as draft EIP-8588",
+    "text": "Ethereum Improvement Proposal (EIP) 8588 changes the proposed cutoff from a block number to a fixed time. Both registration contracts would stop accepting requests, and collection of queued requests would stop. The draft leaves the activation time open.",
+    "refs": [
+      "eip8588",
+      "izar-spec"
+    ]
+  },
+  {
+    "id": "rec-95",
+    "category": "research",
+    "order": 92,
+    "date": "2026-12-28",
+    "label": "28 Dec 2026",
+    "claim": "proposal",
+    "title": "The EIP-7851 draft explains how accounts can use the default Frame code",
+    "text": "The revision explains when a Frame transaction can run default code for an account that has disabled its old key and delegated to the reserved default account address. Ordinary message calls still follow the delegation indicator.",
+    "refs": [
+      "eip7851",
+      "eip8141"
+    ]
+  },
+  {
+    "id": "rec-96",
+    "category": "announcements",
+    "order": 93,
+    "date": "2026-12-28",
+    "label": "28 Dec 2026",
+    "claim": "live",
+    "title": "orb-devnet-1 starts with PQ Orbit active",
+    "text": "ethPandaOps launched the devnet at 14:01 UTC with Izar and PQ Orbit active from genesis. The network uses GossipSub to collect networking data. Testing preregistration and the full Heze-to-Izar transition is planned for a later devnet.",
+    "refs": [
+      "pq-orbit",
+      "acdt109"
+    ]
+  },
+  {
+    "id": "rec-97",
+    "category": "research",
+    "order": 94,
+    "date": "2026-12-28",
+    "label": "28 Dec 2026",
+    "claim": "session",
+    "title": "ACDT #109 chooses two Frame gas changes for the next Hegotá devnet",
+    "text": "All Core Devs Testing (ACDT) #109 chose reservoir gas accounting and a 9,000 gas base charge for Frame transactions in hegota-devnet-2. The hegota-devnet-1 fixtures keep the 12,000 gas charge and the current state gas accounting.",
+    "refs": [
+      "acdt109",
+      "hegota-devnet-1",
+      "eip8141"
+    ]
+  },
+  {
+    "id": "rec-98",
+    "category": "announcements",
+    "order": 95,
+    "date": "2026-12-28",
+    "label": "28 Dec 2026",
+    "claim": "prototype",
+    "title": "Grandine merges support for the attester slashing pause",
+    "text": "Grandine merged support ahead of the pause that EIP-8560 lists for 7 January 2027. A compatible Grandine release was still pending on 28 December.",
+    "refs": [
+      "eip8560",
+      "acdt109"
+    ]
+  },
+  {
+    "id": "rec-99",
+    "category": "research",
+    "order": 96,
+    "date": "2026-12-28",
+    "label": "28 Dec 2026",
+    "claim": "prototype",
+    "title": "Izar development spec changes legacy key fields and core ordering",
+    "text": "The development spec derives the value in the legacy validator or builder’s new public key field from its existing key. A separate change sets the verifiable random function (VRF) root to zero for legacy validators and deposits with legacy keys. Consensus-specs v1.7.3 predates both changes. Another merge stores the core validators by validator index while keeping the selection rules.",
+    "refs": [
+      "izar-spec"
+    ]
+  },
+  {
+    "id": "rec-100",
+    "category": "research",
+    "order": 97,
+    "date": "2026-12-28",
+    "label": "28 Dec 2026",
+    "claim": "prototype",
+    "title": "leanVM releases bindings v0.27.1",
+    "text": "The release fixes a crash that could occur when the Windows x64 Node.js addon ran AVX-512 instructions on processors that do not support them. It keeps proof compatibility with v0.27.0 and uses protocol version 18.",
+    "refs": [
+      "leanvm"
+    ]
+  },
+  {
+    "id": "rec-101",
+    "category": "research",
+    "order": 98,
+    "date": "2026-12-28",
+    "label": "28 Dec 2026",
+    "claim": "proposal",
+    "title": "The PQ Orbit draft removes guidance on ordering attestations",
+    "text": "The 28 December EIP-8558 revision drops the recommendation to favor attestations from more recent slots and from larger groups. The draft still advises including attester slashings first.",
+    "refs": [
+      "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-102",
+    "category": "announcements",
+    "order": 99,
+    "date": "2026-12-28",
+    "label": "28 Dec 2026",
+    "claim": "decision",
+    "title": "The Glamsterdam meta-EIP lists the attester slashing pause",
+    "text": "The 28 December revision adds EIP-8560 to the scheduled list in EIP-7773. EIP-8560 lists the pause for 7 January 2027, ahead of Glamsterdam’s 26 January Mainnet activation.",
+    "refs": [
+      "eip8560"
+    ]
+  },
+  {
+    "id": "rec-103",
+    "category": "research",
+    "order": 100,
+    "date": "2026-12-28",
+    "label": "28 Dec 2026",
+    "claim": "position",
+    "title": "Vitalik Buterin and Ansgar Dietrichs back an earlier consensus layer transition",
+    "text": "At All Core Devs Testing (ACDT) #109, Vitalik Buterin said the consensus layer transition should come sooner while execution layer work continues at roughly the same pace. He said his team had not yet created a feasible attack on the elliptic curve used in Ethereum. He said his team’s progress and reported AI-assisted analysis of elliptic curves support the view that elliptic curves will be weakened significantly, and that pairing-friendly curves give attacks more to work with. Ansgar Dietrichs said he would propose at All Core Devs Execution (ACDE) #252 that pre-registration go in its own fork and Frame transactions follow in a later fork. He said work on the fork with Frame transactions remains on track for “end of Q1, early Q2”.",
+    "refs": [
+      "acdt109"
     ]
   }
 ]

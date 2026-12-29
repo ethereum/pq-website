@@ -234,6 +234,30 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Reason:** The diagram links no source for mid-January, and EIP-8483 gives no deployment date. Submitting keys to the contract is also not the end of the step: the consensus layer records them from Hegotá, and they take effect only at a later fork. EIP-8483 is still a Draft.
 - **Source:** https://eips.ethereum.org/EIPS/eip-8483
 
+### Orbit devnets (`orb-devnet`)
+
+- **Current:** `sub: 'orb-devnet-0 is live'`
+- **Suggested:** `sub: 'orb-devnet-1 is live'`
+- **Reason:** ethPandaOps archived orb-devnet-0 on 26 December and launched orb-devnet-1 on 28 December. [Archive commit](https://github.com/ethpandaops/ethereum-devnets/commit/c659dfae47f53db0c05df07e8212c87422f82d0c), [orb-devnet-1 notes](https://notes.ethereum.org/@ethpandaops/orb-devnet-1)
+
+- **Current:** “The PQ Orbit devnets. orb-devnet-0 has been live since 17 December 2026 and tests PQ Orbit from genesis. orb-devnet-1 is upcoming, with no launch date set, and activates PQ Orbit at the Izar fork.”
+- **Suggested:** “orb-devnet-0 tested PQ Orbit from genesis and was retired on 26 December 2026. orb-devnet-1 launched on 28 December 2026 with Izar and PQ Orbit active from genesis.”
+- **Reason:** The deployment record and devnet notes establish the retirement and the launch. [Archive commit](https://github.com/ethpandaops/ethereum-devnets/commit/c659dfae47f53db0c05df07e8212c87422f82d0c), [orb-devnet-1 notes](https://notes.ethereum.org/@ethpandaops/orb-devnet-1)
+
+### Plan note (`PATH_NOTE`)
+
+- **Current:** “ACDC #194 placed PQ Orbit in Izar”
+- **Suggested:** “ACDC #194 scheduled PQ Orbit for Izar”
+- **Reason:** “Scheduled for” gives the fork stage and matches the wording used elsewhere on the site. [ACDC #194 transcript](https://github.com/ethereum/pm/blob/f8d351bc5d0aa4a86b008ecaac4ab5871ba652bb/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt)
+
+- **Current:** “agreed on a preparatory fork, about 1,000 epochs (roughly four days) before Izar, that stops key registrations”
+- **Suggested:** “agreed to stop processing key registrations in a preparatory fork about 1,000 epochs (roughly four days) before Izar.”
+- **Reason:** The current phrasing can make “that stops key registrations” read as a description of Izar. The 28 December consensus breakout moved away from the preparatory fork and cutoff, then leaned toward leaving late registration out pending operator feedback. Revisit the sentence to reflect that both questions remain open. [ACDC #194 transcript](https://github.com/ethereum/pm/blob/f8d351bc5d0aa4a86b008ecaac4ab5871ba652bb/.github/ACDbot/artifacts/acdc/2026-12-22_194/transcript_corrected.vtt), [28 December consensus breakout](https://github.com/ethereum/pm/blob/f8d351bc5d0aa4a86b008ecaac4ab5871ba652bb/.github/ACDbot/artifacts/acdt/2026-12-28_109/transcript_cl.vtt)
+
+- **Current:** “Other dates and placements are not yet checked against published sources.”
+- **Suggested:** “Other dates and fork placements still need to be checked against published sources.”
+- **Reason:** The note refers to which upgrades include the proposed changes. “Fork placements” makes that explicit.
+
 ## /faq/, "When will the transition happen?" (src/data/faq.ts), whole first paragraph
 
 - **Suggested, bringing the entries above together:** "No single fixed date. On 8 December 2026, Ethlabs said it believes Ethereum will be PQAI, secured against quantum computers and AI, by H1 2027. The Ethereum Foundation favors releasing the Hegotá upgrade on Mainnet in Q1 2027. Both are targets: Hegotá and Izar do not have confirmed Mainnet activation dates. Wallets and applications will finish migrating on their own timelines."
