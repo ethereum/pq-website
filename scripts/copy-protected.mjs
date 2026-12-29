@@ -55,9 +55,15 @@ const norm = (s) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 /** Every protected string, normalized (tags dropped, whitespace collapsed), longest first. */
 export const PROTECTED = [...faqStrings(), ...ORIGINAL].map(norm).filter(Boolean).sort((a, b) => b.length - a.length);
 
-/** Titles of official posts (the PQAI series on the EF blog), quoted verbatim wherever they appear. Read
- *  from src/content/pqai/posts.json, the published posts. */
-export const OFFICIAL_TITLES = JSON.parse(read('src/content/pqai/posts.json')).map((p) => norm(p.title)).filter(Boolean);
+/** Titles of official posts outside the PQAI series that the site's copy quotes. */
+const OTHER_TITLES = [
+  // https://blog.ethereum.org/en/2026/12/29/cl-upgrade-jan727
+  'Consensus Layer upgrade for January 7, 2027',
+];
+
+/** Titles of official posts, quoted verbatim wherever they appear: the PQAI series on the EF blog, read
+ *  from src/content/pqai/posts.json (the published posts), and the ones listed above. */
+export const OFFICIAL_TITLES = [...JSON.parse(read('src/content/pqai/posts.json')).map((p) => p.title), ...OTHER_TITLES].map(norm).filter(Boolean);
 
 /** Sections of llms.txt and llms-full.txt that mirror protected text (by heading): the original
  *  Overview and three layers, the original FAQ categories, and the /cambridge/ workshop. */

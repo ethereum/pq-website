@@ -2817,5 +2817,15 @@
     "state": "new",
     "note": "The stable release supports the 7 January 2027 attester slashing pause on Mainnet, Hoodi and Sepolia. It is mandatory for beacon nodes and validator clients on all three networks. It also schedules Gloas on Mainnet at epoch 505,600.",
     "url": "https://github.com/OffchainLabs/prysm/releases/tag/v7.5.0"
+  },
+  {
+    "id": "log-283",
+    "order": 283,
+    "what": "The EF publishes the operator announcement for the attester slashing pause",
+    "source": "Ethereum Foundation blog (29 Dec 2026)",
+    "checked": "2026-12-29",
+    "state": "new",
+    "note": "The post lists Lighthouse v9.0.0, Lodestar v2.1.1, Teku 26.12.1, Nimbus v26.12.1 and Prysm v7.5.0, with Grandine, Ethlambda and Silver pending. It does not list Caplin. It expects attester slashings to be re-enabled in Q1 2027, after validator signatures are upgraded to post-quantum signatures.",
+    "url": "https://blog.ethereum.org/en/2026/12/29/cl-upgrade-jan727"
   }
 ]

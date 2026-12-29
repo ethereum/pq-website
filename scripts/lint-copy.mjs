@@ -31,7 +31,7 @@ const decode = (s) => s
   .replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&rarr;/g, '→').replace(/&amp;/g, '&');
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 /** Remove protected text and official post titles from a run of text, so only in-scope copy is checked. */
-const unprotect = (s) => { let t = norm(s); for (const p of [...PROTECTED, ...OFFICIAL_TITLES]) if (t.includes(p)) t = t.split(p).join(' ⟨protected⟩ '); return t; };
+const unprotect = (s) => { let t = norm(s); for (const p of [...OFFICIAL_TITLES, ...PROTECTED]) if (t.includes(p)) t = t.split(p).join(' ⟨protected⟩ '); return t; };
 const urls = (s) => s.replace(/\bhttps?:\/\/\S+/g, ' ').replace(/\b[\w.-]+\.(?:org|com|ch|io|md|pdf|json|xyz|dev|net)(?:\/\S*)?/g, ' ');
 
 /** Every string value in a JSON value. */
