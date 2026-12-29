@@ -2807,5 +2807,15 @@
     "state": "new",
     "note": "The proposed edit to Ethereum Improvement Proposal (EIP) 8141 lets a verifier check claims from earlier proof frames. It makes protocol verifiers available as precompiles so contracts can call them outside proof frames. All Core Devs Testing (ACDT) #109 discussed the proposal and left it open.",
     "url": "https://github.com/ethereum/EIPs/pull/13055/commits/c6152ca8dab3cae2bef9193b90fdeb8f4c9ec990"
+  },
+  {
+    "id": "log-282",
+    "order": 282,
+    "what": "Prysm releases support for the attester slashing pause",
+    "source": "OffchainLabs/prysm v7.5.0 at 53639856 (29 Dec 2026, 02:41 UTC)",
+    "checked": "2026-12-29",
+    "state": "new",
+    "note": "The stable release supports the 7 January 2027 attester slashing pause on Mainnet, Hoodi and Sepolia. It is mandatory for beacon nodes and validator clients on all three networks. It also schedules Gloas on Mainnet at epoch 505,600.",
+    "url": "https://github.com/OffchainLabs/prysm/releases/tag/v7.5.0"
   }
 ]
