@@ -172,7 +172,7 @@ async function roadmap() {
   const positions = (await ordered('positions')).sort((a, b) => positionDate(b.data.when).localeCompare(positionDate(a.data.when)));
   const forks = await ordered('forks');
   const out = [await head('roadmap', 'The plan'), '', '## Ethlabs target', '', link('roadmap', 'main-content'), '', await targetLines()];
-  out.push('', '## Fork sequence', '', link('roadmap', 'main-content'), '', 'Post-quantum milestones and timing estimates from the 14 December 2026 draft Strawmap (https://strawmap.org). In PQAI #2, the Ethereum Foundation favors releasing Hegotá on Mainnet in Q1 2027. Ethlabs targets H1 2027 for PQAI.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
+  out.push('', '## Fork sequence', '', link('roadmap', 'main-content'), '', 'Core developers agreed to put key registration before Frame transactions on 29 December 2026 (https://forkcast.org/calls/acde/252/). The 14 December draft Strawmap (https://strawmap.org) predates that decision. Ethlabs targets H1 2027 for PQAI.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
   out.push('', '## The path to post-quantum consensus', '', link('roadmap', 'h-path'), '', PATH_STATUS, '', 'The EF Protocol draft roadmap traces post-quantum work layer by layer, from today\'s devnets to an Ethereum secured by hash-based cryptography.');
   const title = (id: string) => PATH_NODES.find((n) => n.id === id)!.title;
   for (const c of PATH_COLUMNS) {
@@ -219,7 +219,7 @@ async function transition() {
     out.push('', `### ${L[d.lane].name} lane`, '', link('transition', `row4-${d.lane}`), '', `From "${d.from}" to "${d.to}".`, '');
     if (d.spec.length) out.push(`- Specification: ${await briefLinks(d.spec)}`);
     for (const [k, label] of STAGES) if (d[k].length) out.push(`- ${label}: ${await briefLinks(d[k])}`);
-    if (d.scope.length) out.push(`- Hegotá status: ${d.scope.map((id) => `${R[id].short}: ${R[id].status ?? 'no status'}`).join('; ')}`);
+    if (d.scope.length) out.push(`- Fork status: ${d.scope.map((id) => `${R[id].short}: ${R[id].status ?? 'no status'}`).join('; ')}`);
   }
   return out.join('\n');
 }

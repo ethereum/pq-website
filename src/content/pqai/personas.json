@@ -15,7 +15,7 @@
         "points": [
           "The route planned through Frame transactions upgrades your existing account in place.",
           "Follow your wallet provider's announcements for support.",
-          "ERC-4337 smart accounts could come before Hegotá, but each is a new address you would have to move funds to."
+          "ERC-4337 smart accounts could come before Bogotá, but each is a new address you would have to move funds to."
         ]
       }
     ],
@@ -44,7 +44,7 @@
     "urgency": "prepare",
     "name": "App & smart contract developers",
     "who": "You write contracts or build apps that check signatures.",
-    "changes": "When an account moves to post-quantum keys, contracts that still accept its old Elliptic Curve Digital Signature Algorithm (ECDSA) signature, such as token permits through ecrecover, keep a legacy path open. EIP-8151, scheduled for Hegotá, restricts ecRecover for accounts with regular code. Custom ECDSA verifiers need separate attention. Larger signatures could also raise gas costs.",
+    "changes": "When an account moves to post-quantum keys, contracts that still accept its old Elliptic Curve Digital Signature Algorithm (ECDSA) signature, such as token permits through ecrecover, keep a legacy path open. EIP-8151, scheduled for Bogotá, restricts ecRecover for accounts with regular code. Custom ECDSA verifiers need separate attention. Larger signatures could also raise gas costs.",
     "actions": [
       "List every place your contracts verify a signature: ecrecover, permits and custom verifiers.",
       "Don't assume an account is controlled by a single ECDSA key.",
@@ -97,7 +97,7 @@
     "urgency": "act",
     "name": "Wallet & multisig teams",
     "who": "You build the wallets, smart accounts or multisigs people sign with.",
-    "changes": "Frame transactions (EIP-8141), scheduled for Hegotá, let an account adopt a new signature scheme, but they do not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths. Key management depends on the signature scheme. The current Frames proposal verifies leanSPHINCS, a stateless scheme, natively. The published leanSPHINCS parameters limit a key to 340,000 signatures for standard users and 32,610,000 for automated users, so high-volume signers such as paymasters must count theirs and move to a new key before the limit. Stateful schemes such as XMSS require additional safeguards: restoring a seed alone does not make signing safe, and reusing a one-time signing index can compromise the key.",
+    "changes": "Frame transactions (EIP-8141), scheduled for Bogotá, let an account adopt a new signature scheme, but they do not choose one or migrate anyone automatically. Retiring a legacy key has to close both transaction-level and contract-level paths. Key management depends on the signature scheme. The current Frames proposal verifies leanSPHINCS, a stateless scheme, natively. The published leanSPHINCS parameters limit a key to 340,000 signatures for standard users and 32,610,000 for automated users, so high-volume signers such as paymasters must count theirs and move to a new key before the limit. Stateful schemes such as XMSS require additional safeguards: restoring a seed alone does not make signing safe, and reusing a one-time signing index can compromise the key.",
     "actions": [
       {
         "lead": "Take part in the wallet standardization work before you ship a post-quantum account.",
@@ -282,7 +282,7 @@
     "who": "You run an Ethereum node at home.",
     "changes": "Signatures get much larger and verification gets heavier, so hardware and bandwidth requirements need watching to keep home nodes viable. Researchers are building aggregation with leanVM, a minimal zero-knowledge virtual machine (zkVM), to keep that in check.",
     "actions": [
-      "Nothing to change for post-quantum signatures yet. Hegotá and Izar do not have confirmed Mainnet activation dates.",
+      "Nothing to change for post-quantum signatures yet. Heze, Izar and Bogotá do not have confirmed Mainnet activation dates.",
       "Keep your node software up to date for other upgrades. Glamsterdam is scheduled for Mainnet on 26 January 2027.",
       "Follow the bandwidth and hardware numbers in the trade-offs being worked through."
     ],
@@ -312,9 +312,9 @@
     "urgency": "watch",
     "name": "Solo stakers",
     "who": "You run your own validators.",
-    "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS). Under PQ Orbit, scheduled for Izar, blocks carry each attester’s signature individually, without aggregation. Validators will be able to register post-quantum keys ahead of time: EIP-8483, scheduled for Hegotá, registers them through the execution withdrawal address. Existing validators are untouched until the switch.",
+    "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS). Under PQ Orbit, scheduled for Izar, blocks carry each attester’s signature individually, without aggregation. Validators will be able to register post-quantum keys ahead of time: EIP-8483, scheduled for Heze and its execution companion, registers them through the execution withdrawal address. Existing validators are untouched until the switch.",
     "actions": [
-      "Post-quantum key registration is not live yet. Follow EIP-8483 to see how it will work.",
+      "Post-quantum key registration is not live on Mainnet. Follow EIP-8483 and the Heze rollout for the registration window. The start date is open.",
       "Expect stateful signing keys: one key must never sign from two machines."
     ],
     "learn": [],
@@ -325,7 +325,8 @@
       }
     ],
     "briefs": [
-      "eip8483"
+      "eip8483",
+      "acde252"
     ]
   },
   {
@@ -339,7 +340,7 @@
     "actions": [
       "Register a post-quantum key for every validator you run once EIP-8483 is live, and track which have not.",
       "Plan key management and failover for stateful keys before they are needed.",
-      "Bring operator numbers to the discussion on Hegotá's scope: what key rotation and hardware mean for your operation."
+      "Bring realistic key generation and registration timelines to the Izar discussion. The 29 December execution call heard different estimates from protocol contributors and operators, and no activation date is confirmed."
     ],
     "learn": [
       {
@@ -357,7 +358,8 @@
       "eip8483",
       "eip8530",
       "shadow",
-      "potuz"
+      "potuz",
+      "acde252"
     ]
   },
   {
@@ -553,7 +555,7 @@
     "urgency": "watch",
     "name": "Journalists, policymakers and the curious",
     "who": "You want to understand what is happening and explain it.",
-    "changes": "Ethlabs targets H1 2027. Hegotá and Izar do not have confirmed Mainnet activation dates. Ethereum's long-dormant exposure is about 0.1% of supply (an EF estimate), against roughly 5% for Bitcoin.",
+    "changes": "Ethlabs targets H1 2027. Heze, Izar and Bogotá do not have confirmed Mainnet activation dates. Ethereum's long-dormant exposure is about 0.1% of supply (an EF estimate), against roughly 5% for Bitcoin.",
     "actions": [
       "Start with the summary at the top of the homepage, then the FAQ.",
       "Describe H1 2027 as Ethlabs' target, not a fork date.",

@@ -41,12 +41,12 @@
     "id": "stakers",
     "order": 2,
     "title": "Stakers and staking pools",
-    "text": "Follow the validator signature change, and bring what it means for your keys, operations and hardware to the discussion on Hegotá's scope.",
+    "text": "Follow the validator signature change and bring feedback on key generation, operations and hardware to the Izar planning discussion.",
     "role": "stakers",
     "links": [
       {
-        "label": "Accelerate or slim the forks?",
-        "url": "https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421"
+        "label": "Heze and Izar planning",
+        "url": "https://forkcast.org/calls/acde/252/"
       }
     ]
   },

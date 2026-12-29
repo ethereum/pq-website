@@ -1474,6 +1474,77 @@
     ]
   },
   {
+    "id": "rec-106",
+    "category": "announcements",
+    "order": 103,
+    "date": "2026-12-29",
+    "label": "29 Dec 2026",
+    "claim": "decision",
+    "title": "Key registration moves to an earlier fork",
+    "text": "All Core Devs Execution (ACDE) #252 moved post-quantum key registration (EIP-8483) into a separate execution fork that accompanies Heze. Bogotá is the later fork for Frame transactions. The execution companion to Heze still needs a name. Kevaundray Wedderburn outlined possible dates around 27 January for Heze and late January or early February for Izar. Dima Gusakov of Lido said mid-February was the earliest realistic timing for operators. Mainnet dates remain open.",
+    "refs": [
+      "acde252",
+      "eip8483",
+      "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-107",
+    "category": "ecosystem",
+    "order": 104,
+    "date": "2026-12-29",
+    "label": "29 Dec 2026",
+    "claim": "prototype",
+    "title": "The second joint Hegotá devnet launches",
+    "text": "hegota-devnet-1 launched on 29 December at 15:01 UTC and finalized past the Heze transition at epoch 20. It tests Frame transactions, the VOUCH instruction and post-quantum key registration with 4,400 validators. The devnet retains linear Frame hashing.",
+    "refs": [
+      "hegota-devnet-1",
+      "eip8141"
+    ]
+  },
+  {
+    "id": "rec-108",
+    "category": "announcements",
+    "order": 105,
+    "date": "2026-12-29",
+    "label": "29 Dec 2026",
+    "claim": "decision",
+    "title": "Bogotá chooses tree hashing and a sender-only SELFDESTRUCT rule",
+    "text": "At All Core Devs Execution (ACDE) #252, Ansgar Dietrichs confirmed both decisions after client discussion. The call chose Simple Serialize (SSZ) tree hashes for the signing hash and transaction ID and kept Recursive Length Prefix (RLP) encoding. It dropped EIP-4758 for Bogotá and chose to preserve a Frame transaction sender’s account if it executes SELFDESTRUCT. Ansgar Dietrichs backed targeting a full Bogotá specification freeze in time for the 16–18 January 2027 interoperability workshop. The default account design still needs a decision.",
+    "refs": [
+      "acde252",
+      "eip8141"
+    ]
+  },
+  {
+    "id": "rec-109",
+    "category": "research",
+    "order": 106,
+    "date": "2026-12-29",
+    "label": "29 Dec 2026",
+    "claim": "proposal",
+    "title": "The PQ Orbit draft aligns its key size with the registration spec",
+    "text": "The 29 December draft aligns with EIP-8483 on a 40-byte leanXMSS public key and an 80-byte validator registration payload. It adjusts the padding for execution requests and the size of the deposit field that carries the randomness root. EIP-8558 remains a draft.",
+    "refs": [
+      "pq-orbit",
+      "eip8483"
+    ]
+  },
+  {
+    "id": "rec-110",
+    "category": "ecosystem",
+    "order": 107,
+    "date": "2026-12-29",
+    "label": "29 Dec 2026",
+    "claim": "prototype",
+    "title": "Consensus-specs v1.7.4 exempts pre-Heze deposits from the credential guard",
+    "text": "In consensus-specs v1.7.4, deposits processed before Heze can still create validators with 0x00 withdrawal credentials when applied after Heze or Izar. Top-ups to existing validators still work. The release also includes Izar transition tests and tests around the start of the attester slashing pause.",
+    "refs": [
+      "eip8365",
+      "izar-spec"
+    ]
+  },
+  {
     "id": "rec-102",
     "category": "announcements",
     "order": 99,
@@ -1494,7 +1565,7 @@
     "label": "28 Dec 2026",
     "claim": "position",
     "title": "Vitalik Buterin and Ansgar Dietrichs back an earlier consensus layer transition",
-    "text": "At All Core Devs Testing (ACDT) #109, Vitalik Buterin said the consensus layer transition should come sooner while execution layer work continues at roughly the same pace. He said his team had not yet created a feasible attack on the elliptic curve used in Ethereum. He said his team’s progress and reported AI-assisted analysis of elliptic curves support the view that elliptic curves will be weakened significantly, and that pairing-friendly curves give attacks more to work with. Ansgar Dietrichs said he would propose at All Core Devs Execution (ACDE) #252 that pre-registration go in its own fork and Frame transactions follow in a later fork. He said work on the fork with Frame transactions remains on track for “end of Q1, early Q2”.",
+    "text": "At All Core Devs Testing (ACDT) #109, Vitalik Buterin said the consensus layer transition should come sooner while execution layer work continues at roughly the same pace. He said his team had not yet created a feasible attack on the elliptic curve used in Ethereum. He said his team’s progress and reported AI-assisted analysis of elliptic curves support the view that elliptic curves will be weakened significantly, and that pairing-friendly curves give attacks more to work with. Ansgar Dietrichs said he agreed in principle with moving the consensus layer first. He said he would propose at All Core Devs Execution (ACDE) #252 that pre-registration go in its own fork and Frame transactions follow in a later fork. He said work on the fork with Frame transactions remains on track for “end of Q1, early Q2”.",
     "refs": [
       "acdt109"
     ]

@@ -2,15 +2,22 @@
   {
     "id": "fork-0",
     "order": 0,
-    "fork": "Hegotá (Strawmap estimate: mid 2027)",
-    "milestone": "“max PQAI”: leanXMSS registrations, leanSPHINCS frame, offchain leanVM proofs. The 17 December execution call scheduled two account migration proposals (EIP-7851 and EIP-8151). The 22 December consensus call scheduled EIP-4758.",
-    "layer": "Execution + consensus"
+    "fork": "Heze and its execution companion",
+    "milestone": "All Core Devs Execution (ACDE) #252 moved post-quantum key registration (EIP-8483) into Heze and a small execution companion fork. The companion’s name and the Mainnet date remain open.",
+    "layer": "Consensus and execution"
   },
   {
     "id": "fork-1",
     "order": 1,
-    "fork": "I* / Izar",
-    "milestone": "“max PQAI”: leanXMSS attestations, leanDA sampling, mempool aggregation and PQAI L1. The 22 December consensus call scheduled PQ Orbit as the lead change for Izar and agreed to a preparatory fork that stops processing post-quantum key registrations. Izar has no Mainnet activation date.",
-    "layer": "All layers"
+    "fork": "Izar",
+    "milestone": "All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit as the lead change for Izar. This is the planned switch to post-quantum validator signatures. The registration cutoff and Mainnet date remain open.",
+    "layer": "Consensus"
+  },
+  {
+    "id": "fork-5",
+    "order": 2,
+    "fork": "Bogotá",
+    "milestone": "Frame transactions and the two account migration proposals (EIP-7851 and EIP-8151). ACDE #252 chose tree hashing and a sender-only SELFDESTRUCT rule for Frames. The full specification freeze and Mainnet date remain open.",
+    "layer": "Execution"
   }
 ]

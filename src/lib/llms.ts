@@ -88,12 +88,12 @@ AI tools find implementation flaws faster every year, for attackers and defender
 
 ${await targetLines()}
 
-In PQAI #2, the EF favors releasing Hegotá on Mainnet in Q1 2027 (https://blog.ethereum.org/2026/12/08/pqai-2). Hegotá has no activation date.
+In PQAI #2, the Ethereum Foundation favored releasing Hegotá on Mainnet in Q1 2027 (https://blog.ethereum.org/2026/12/08/pqai-2). Core developers later split its scope into Heze and its execution companion, followed by Izar and then Bogotá. Mainnet dates are open.
 
 ## Key projects
 
 - **leanVM**: The minimal zkVM for aggregating post-quantum signatures, for consensus (leanXMSS) and execution (leanSPHINCS)
-- **Signature parameters**: The 21 December EIP-8141 draft uses 40-byte leanSPHINCS public keys and 6,772-byte signatures. The second joint Hegotá devnet targets leanVM bindings v0.25.0, with 40-byte public keys and 2,264-byte leanXMSS signatures. The first joint devnet uses the earlier 36-byte keys and 1,894-byte leanXMSS and 5,646-byte leanSPHINCS signatures.
+- **Signature parameters**: The 21 December EIP-8141 draft uses 40-byte leanSPHINCS public keys and 6,772-byte signatures. The second joint Hegotá devnet launched on 29 December with leanVM bindings v0.25.0, with 40-byte public keys and 2,264-byte leanXMSS signatures. The first joint devnet uses the earlier 36-byte keys and 1,894-byte leanXMSS and 5,646-byte leanSPHINCS signatures.
 - **EthLib**: a formally verified Lean 4 version of Ethereum's consensus, execution and cryptographic primitives, converted from the consensus-specs and execution-specs with the help of AI. The specifications, written and hardened by protocol experts, are the source, and getting the consensus-specs production-ready is the bottleneck. The EthLib README documents a test suite for the bindings. The archived leanSpec repository is a historical reference
 - **EIP-8530 (PQ Gasper)**: replaces BLS with XMSS in the consensus layer, aggregated in STARK proofs (leanVM); validators that have not registered through EIP-8483 are exited at the fork
 - **PQ Orbit** (first presented as FastPath): scheduled for Izar by All Core Devs Consensus #194 on 22 December 2026. PQ Orbit uses individual post-quantum signatures without leanVM aggregation. The published EIP-8558 draft uses up to 6,144 core seats and 2,048 sampled seats
@@ -102,7 +102,7 @@ In PQAI #2, the EF favors releasing Hegotá on Mainnet in Q1 2027 (https://blog.
 
 ## Roadmap milestones
 
-Post-quantum milestones and timing estimates from the 14 December 2026 draft Strawmap (https://strawmap.org). In PQAI #2, the Ethereum Foundation favors releasing Hegotá on Mainnet in Q1 2027. Ethlabs targets H1 2027 for PQAI.
+Core developers agreed to put key registration before Frame transactions on 29 December 2026 (https://forkcast.org/calls/acde/252/). The 14 December draft Strawmap (https://strawmap.org) predates that decision. Ethlabs targets H1 2027 for PQAI.
 
 ${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).join('\n')}
 
