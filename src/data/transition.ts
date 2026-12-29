@@ -84,7 +84,7 @@ export const AFFECTS: Record<string, { id: string; label: string }[]> = {
 
 /** Planning status, under "Layer by layer": how far to trust the fork placement and the dates, and when it was checked. */
 export const PLANNING = [
-  'On 29 December 2026, All Core Devs Execution (ACDE) #252 split the work planned for Hegotá. Heze and a separate execution fork will handle post-quantum key registration. Izar is scheduled to switch validators to their new keys with PQ Orbit. Bogotá will bring Frame transactions and the account migration proposals. Mainnet dates and the Bogotá specification freeze remain open. Ethlabs targets the first half of 2027 for PQAI.',
+  'On 29 December 2026, All Core Devs Execution (ACDE) #252 split the work planned for Hegotá. Heze and a separate execution fork will handle post-quantum key registration. Izar is scheduled to switch validators to their new keys with PQ Orbit. Bogotá will bring Frame transactions and the account migration proposals. The roadmap notes above follow the EF Protocol strawmap, which predates this split. Mainnet dates and the Bogotá specification freeze remain open. Ethlabs targets the first half of 2027 for PQAI.',
 ];
 export const STATUS_CHECKED = '29 Dec 2026';
 

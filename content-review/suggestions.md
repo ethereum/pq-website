@@ -230,7 +230,7 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 
 - **Current:** `when: 'Q1/Q2 2027', tag: 'L1 PQAI, date open'`
 - **Suggested:** `when: 'Date open', tag: 'L1 PQAI'`
-- **Reason:** No published source gives Izar a quarter. ACDC #194 scheduled PQ Orbit for Izar and set no activation date, and the homepage timeline says "Date open". If the team keeps an estimate, name whose it is, as the homepage does for Hegotá ("EF preference: Q1 2027").
+- **Reason:** No published source gives Izar a quarter. ACDC #194 scheduled PQ Orbit for Izar and set no activation date, and the homepage timeline says "Date open". If the team keeps an estimate, name whose it is.
 
 ### "0x00 credentials retired" (`cred-00`)
 
@@ -250,13 +250,29 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Reason:** The diagram links no source for mid-January, and EIP-8483 gives no deployment date. Submitting keys to the contract is also not the end of the step: the consensus layer records them from Hegotá, and they take effect only at a later fork. EIP-8483 is still a Draft.
 - **Source:** https://eips.ethereum.org/EIPS/eip-8483
 
+### "leanXMSS preregistrations" (`xmss-reg`)
+
 - **Current:** “Consensus clients start processing preregistrations at Hegotá, and registration stays open after it.”
 - **Suggested:** “Heze lets consensus clients record keys. The cutoff and whether validators can register after Izar remain open.”
 - **Reason:** The 29 December call moved registration to Heze and its execution companion. The consensus breakout discussed late registration on 28 December and left it open. [ACDE #252 corrected transcript](https://github.com/ethereum/pm/blob/3507b463e9d8102cf12f8d332511454692ec3510/.github/ACDbot/artifacts/acde/2026-12-29_252/transcript_corrected.vtt)
 
+### "leanSPHINCS frame" (`sphincs-frame`)
+
 - **Current:** “Frame transactions (EIP-8141), scheduled for Hegotá, let each account set its own validation rules.”
 - **Suggested:** “Frame transactions (EIP-8141), scheduled for Bogotá, let each account set its own validation rules.”
 - **Reason:** The execution call separated registration and Frame transactions. The diagram would also need to show Bogotá after Izar. See 00:21:27 and 01:05:01. [ACDE #252 corrected transcript](https://github.com/ethereum/pm/blob/3507b463e9d8102cf12f8d332511454692ec3510/.github/ACDbot/artifacts/acde/2026-12-29_252/transcript_corrected.vtt)
+
+### "L1 PQAI ready" (`pqai-l1-orbit`)
+
+- **Current:** “Consensus and execution secured by hash-based cryptography, at Izar.”
+- **Suggested:** “Consensus secured by hash-based cryptography at Izar. Frame transactions, which let accounts sign with hash-based signatures, come in Bogotá, after Izar.”
+- **Reason:** The 29 December execution call kept Frame transactions in Bogotá, aimed at late March, with Heze and Izar before it. The node's link from `sphincs-frame` would also need to move. [ACDE #252 corrected transcript, 00:21:27, 00:22:04 and 01:05:01](https://github.com/ethereum/pm/blob/3507b463e9d8102cf12f8d332511454692ec3510/.github/ACDbot/artifacts/acde/2026-12-29_252/transcript_corrected.vtt)
+
+### "Izar staker changes" (`staker`)
+
+- **Current:** “ACDC #194 agreed on a preparatory fork, about 1,000 epochs (around four days) before Izar, that stops processing registrations.”
+- **Suggested:** “ACDC #194 agreed on a preparatory fork, about 1,000 epochs (around four days) before Izar, to stop processing registrations. The 28 December consensus breakout reopened that plan, and the registration cutoff is open.”
+- **Reason:** The breakout discussed keeping registration open after Izar and later leaned toward leaving late registration out, pending operator feedback. [28 December consensus breakout, 00:28:15–00:30:55 and 01:24:50–01:25:39](https://github.com/ethereum/pm/blob/f8d351bc5d0aa4a86b008ecaac4ab5871ba652bb/.github/ACDbot/artifacts/acdt/2026-12-28_109/transcript_cl.vtt)
 
 ### Orbit devnets (`orb-devnet`)
 
@@ -288,6 +304,7 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 
 ## /faq/, "When will the transition happen?" (src/data/faq.ts), whole first paragraph
 
+- **Updated 29 December 2026:** This combined paragraph predates the 29 December execution call. Use the newer "/faq/, transition date" suggestion above for the fork names: Heze and its execution companion, then Izar, then Bogotá. [ACDE #252 corrected transcript, 00:21:27 and 01:05:01](https://github.com/ethereum/pm/blob/3507b463e9d8102cf12f8d332511454692ec3510/.github/ACDbot/artifacts/acde/2026-12-29_252/transcript_corrected.vtt)
 - **Suggested, bringing the entries above together:** "No single fixed date. On 8 December 2026, Ethlabs said it believes Ethereum will be PQAI, secured against quantum computers and AI, by H1 2027. The Ethereum Foundation favors releasing the Hegotá upgrade on Mainnet in Q1 2027. Both are targets: Hegotá and Izar do not have confirmed Mainnet activation dates. Wallets and applications will finish migrating on their own timelines."
 - **Reason:** The answer gives H1 2027 with no name. Ethlabs' sentence is about Ethereum as a whole ("We believe Ethereum will be PQAI by H1 2027"), so the suggestion keeps that scope and presents it as Ethlabs' belief.
 - **Source:** https://x.com/ethlabs_org/status/2130347698826125795, https://blog.ethereum.org/2026/12/08/pqai-2

@@ -1509,8 +1509,8 @@
     "date": "2026-12-29",
     "label": "29 Dec 2026",
     "claim": "decision",
-    "title": "Bogotá chooses tree hashing and a sender-only SELFDESTRUCT rule",
-    "text": "At All Core Devs Execution (ACDE) #252, Ansgar Dietrichs confirmed both decisions after client discussion. The call chose Simple Serialize (SSZ) tree hashes for the signing hash and transaction ID and kept Recursive Length Prefix (RLP) encoding. It dropped EIP-4758 for Bogotá and chose to preserve a Frame transaction sender’s account if it executes SELFDESTRUCT. Ansgar Dietrichs backed targeting a full Bogotá specification freeze in time for the 16–18 January 2027 interoperability workshop. The default account design still needs a decision.",
+    "title": "ACDE #252 chooses tree hashing and a sender-only SELFDESTRUCT rule for Bogotá",
+    "text": "At All Core Devs Execution (ACDE) #252, Ansgar Dietrichs confirmed both decisions after client discussion. The call chose Simple Serialize (SSZ) tree hashes for the signing hash and transaction ID and kept Recursive Length Prefix (RLP) encoding. It dropped EIP-4758 for Bogotá and chose to keep a Frame transaction’s sender account, with its nonce, code and storage, if SELFDESTRUCT runs on it during the transaction. The balance still goes to the beneficiary.",
     "refs": [
       "acde252",
       "eip8141"
@@ -1565,7 +1565,7 @@
     "label": "28 Dec 2026",
     "claim": "position",
     "title": "Vitalik Buterin and Ansgar Dietrichs back an earlier consensus layer transition",
-    "text": "At All Core Devs Testing (ACDT) #109, Vitalik Buterin said the consensus layer transition should come sooner while execution layer work continues at roughly the same pace. He said his team had not yet created a feasible attack on the elliptic curve used in Ethereum. He said his team’s progress and reported AI-assisted analysis of elliptic curves support the view that elliptic curves will be weakened significantly, and that pairing-friendly curves give attacks more to work with. Ansgar Dietrichs said he agreed in principle with moving the consensus layer first. He said he would propose at All Core Devs Execution (ACDE) #252 that pre-registration go in its own fork and Frame transactions follow in a later fork. He said work on the fork with Frame transactions remains on track for “end of Q1, early Q2”.",
+    "text": "At All Core Devs Testing (ACDT) #109, Vitalik Buterin said the consensus layer transition should come sooner while execution layer work continues at roughly the same pace. He said his team had not yet created a feasible attack on the elliptic curve used in Ethereum. He said his team’s progress and reported AI-assisted analysis of elliptic curves support the view that elliptic curves will be weakened significantly, and that pairing-friendly curves give attacks more to work with. Ansgar Dietrichs said the recommendation from cryptography experts, that it would in principle be better to move the consensus layer first, made sense to him. He said he would propose at All Core Devs Execution (ACDE) #252 that pre-registration go in its own fork and Frame transactions follow in a later fork. He said work on the fork with Frame transactions remains on track for “end of Q1, early Q2”.",
     "refs": [
       "acdt109"
     ]
