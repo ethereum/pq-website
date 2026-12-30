@@ -311,3 +311,11 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Suggested, bringing the entries above together:** "No single fixed date. On 8 December 2026, Ethlabs said it believes Ethereum will be PQAI, secured against quantum computers and AI, by H1 2027. The Ethereum Foundation favors releasing the Hegotá upgrade on Mainnet in Q1 2027. Both are targets: Hegotá and Izar do not have confirmed Mainnet activation dates. Wallets and applications will finish migrating on their own timelines."
 - **Reason:** The answer gives H1 2027 with no name. Ethlabs' sentence is about Ethereum as a whole ("We believe Ethereum will be PQAI by H1 2027"), so the suggestion keeps that scope and presents it as Ethlabs' belief.
 - **Source:** https://x.com/ethlabs_org/status/2130347698826125795, https://blog.ethereum.org/2026/12/08/pqai-2
+
+## EF blog, "Consensus Layer upgrade for January 7, 2027" (30 Dec 2026), for Protocol to verify
+
+- **Current, in the post's FAQ on Glamsterdam:** "The consensus client releases listed above already include it, but you will also need a compatible execution client."
+- **Discrepancy:** The post lists Silver v0.1.0-alpha.33. That tag's Mainnet configuration sets the pause at epoch 501,248 but leaves the Gloas fork epoch unscheduled (`gloas_fork_epoch: unscheduled()`), so the release would not follow Glamsterdam on Mainnet on 26 January 2027.
+- **Suggested:** Protocol checks with the Silver team. If the configuration is confirmed, the post says that Silver needs a later release for Glamsterdam.
+- **On this site:** Silver is listed for 7 January as an alpha release, and as not ready for 26 January. Change this only when a newer Silver release schedules Gloas on Mainnet.
+- **Source:** [EF announcement](https://blog.ethereum.org/2026/12/29/cl-upgrade-jan727), [Silver's Mainnet configuration at the tag](https://github.com/gattaca-com/silver/blob/v0.1.0-alpha.33/crates/config/chain_spec/src/lib.rs#L849-L852)

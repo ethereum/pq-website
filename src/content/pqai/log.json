@@ -3057,5 +3057,45 @@
     "state": "new",
     "note": "The stable release is mandatory on Mainnet, Hoodi and Sepolia. It starts the attester slashing pause on Mainnet at epoch 501,248 (7 January 2027, 06:27:35 UTC) and schedules Gloas on Mainnet at epoch 505,600 (26 January 2027, 14:40:23 UTC). The bundled Nethermind 2.3.0 does not schedule Glamsterdam on Mainnet.",
     "url": "https://github.com/grandinetech/grandine/releases/tag/3.0.0"
+  },
+  {
+    "id": "log-308",
+    "order": 308,
+    "what": "Silver’s alpha release supports the attester slashing pause",
+    "source": "gattaca-com/silver v0.1.0-alpha.33 at a4651425 (27 Dec 2026, 19:01 UTC)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The alpha release sets the pause at epoch 501,248 on Mainnet, 148,672 on Hoodi and 373,880 on Sepolia. The tagged Mainnet configuration leaves Gloas unscheduled, so this release is not ready for Glamsterdam on Mainnet.",
+    "url": "https://github.com/gattaca-com/silver/releases/tag/v0.1.0-alpha.33"
+  },
+  {
+    "id": "log-309",
+    "order": 309,
+    "what": "Ethlambda v3.0.0 supports the attester slashing pause and Glamsterdam",
+    "source": "lambdaclass/ethlambda v3.0.0 at cdf8b804 (29 Dec 2026, 14:01 UTC)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The stable release sets the pause at epoch 501,248 on Mainnet, 148,672 on Hoodi and 373,880 on Sepolia, and schedules Gloas on Mainnet at epoch 505,600. It removes the built-in execution client. The validator client moves its slashing protection data to SQLite, one way.",
+    "url": "https://github.com/lambdaclass/ethlambda/releases/tag/v3.0.0"
+  },
+  {
+    "id": "log-310",
+    "order": 310,
+    "what": "Ethrex schedules Glamsterdam on Mainnet",
+    "source": "lambdaclass/ethrex v35.0.0 at f698a922 (24 Dec 2026, 20:11 UTC)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The stable execution client release schedules Amsterdam on Mainnet at epoch 505,600 (26 January 2027, 14:40:23 UTC). The project calls the upgrade mandatory for Mainnet nodes before that time.",
+    "url": "https://github.com/lambdaclass/ethrex/releases/tag/v35.0.0"
+  },
+  {
+    "id": "log-311",
+    "order": 311,
+    "what": "The EF adds three clients to its list for the attester slashing pause",
+    "source": "Ethereum Foundation blog, post of 29 Dec 2026, read again on 30 Dec 2026",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The table now also lists Grandine 3.0.0, Ethlambda v3.0.0 and Silver v0.1.0-alpha.33. It still does not list Caplin. The post says every consensus client release it lists includes Glamsterdam. Silver’s tagged Mainnet configuration does not schedule it.",
+    "url": "https://blog.ethereum.org/2026/12/29/cl-upgrade-jan727"
   }
 ]
