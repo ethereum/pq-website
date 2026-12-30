@@ -2,7 +2,7 @@
 // weeks that hold them.
 // - Calls and events: the events set by hand (src/content/pqai/events.json), the calls still to come
 //   from ethereum/pm's agenda issues and the post-quantum calls held, from Forkcast
-//   (src/lib/call-rows.ts). A call that two sources have (the same day, the same "#number") is one
+//   (src/lib/call-rows.ts). A call that two sources have (the same day, series and number) is one
 //   item: the hand-set entry's words, with the other source's time and links.
 // - Milestones: the dated entries of src/content/pqai/dates.json, but not one that is the same event
 //   as a call or event already here (src/lib/same-event.ts). Two different things on one day both show.
@@ -12,7 +12,7 @@
 // nowhere to put it.
 import { ordered, BUILD_NOW, isoFromWhen } from './pqai';
 import { upcomingCallRows, heldCallRows } from './call-rows';
-import { isSameEvent } from './same-event';
+import { callId, isSameEvent } from './same-event';
 
 export type CalKind = 'consensus' | 'execution' | 'testing' | 'signatures' | 'interop' | 'community' | 'milestone';
 export type CalItem = {
@@ -72,8 +72,6 @@ const codeOf = (title: string) =>
     : /^PQAI\b/.test(title) ? 'PQAI'
     : undefined);
 
-/** The same call from two sources: the same day and the same "#number". */
-const callKey = (date: string, title: string) => { const n = title.match(/#(\d+)/)?.[1]; return n ? `${date}#${Number(n)}` : ''; };
 const timeOf = (start?: string) => (start && start.length > 10 ? new Date(start).toISOString().slice(11, 16) : undefined);
 
 /** The days marked, by month and day. Boxing Day is left out: it is not kept everywhere. */
@@ -90,8 +88,9 @@ export const calendarItems = () => (built ??= build());
 
 async function build(): Promise<CalItem[]> {
   const items: CalItem[] = [];
-  const byKey = new Map<string, CalItem>();
-  const add = (it: CalItem) => { items.push(it); const k = callKey(it.date, it.title); if (k) byKey.set(k, it); };
+  const byCall = new Map<string, CalItem>();
+  const known = (date: string, title: string) => byCall.get(callId(date, title) ?? '');
+  const add = (it: CalItem) => { items.push(it); const k = callId(it.date, it.title); if (k) byCall.set(k, it); };
 
   for (const e of await ordered('events')) {
     const d = e.data;
@@ -103,12 +102,12 @@ async function build(): Promise<CalItem[]> {
     const d = c.data;
     if (!d.start) continue;
     const date = d.start.slice(0, 10);
-    const had = byKey.get(callKey(date, d.title));
+    const had = known(date, d.title);
     if (had) { had.time ??= timeOf(d.start); if (had.time) had.start = d.start; had.agenda ??= had.href === d.url ? undefined : d.url; continue; }
     add({ id: `call-${date}-${d.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, date, time: timeOf(d.start), start: d.start, title: d.title, text: '', href: d.url, hrefIs: 'agenda', kind: kindOf(d.title), code: codeOf(d.title) });
   }
   for (const h of await heldCallRows(Infinity)) {
-    const had = byKey.get(callKey(h.date, h.data.title));
+    const had = known(h.date, h.data.title);
     if (had) { if (!had.forkcast) { had.forkcast = h.data.url; if (had.href !== h.data.url) { had.agenda ??= had.href; had.href = h.data.url; } } continue; }
     add({ id: `held-${h.key}`, date: h.date, start: h.date, title: h.data.title, text: '', href: h.data.url, kind: kindOf(h.data.title), code: codeOf(h.data.title), forkcast: h.data.url });
   }
@@ -117,7 +116,7 @@ async function build(): Promise<CalItem[]> {
     const d = m.data;
     const date = d.start?.slice(0, 10) ?? isoFromWhen(d.when);
     if (d.event && !calls.some((i) => i.id === d.event)) throw new Error(`dates.json: ${m.id} names an unknown event, ${d.event}`);
-    if (!date || calls.some((i) => isSameEvent({ date, start: d.start, text: d.text, event: d.event }, i))) continue;
+    if (!date || calls.some((i) => isSameEvent({ date, text: d.text, event: d.event }, i))) continue;
     items.push({ id: m.id, date, time: timeOf(d.start), start: d.start ?? date, title: d.text, text: '', kind: 'milestone', claim: d.claim, ref: d.ref });
   }
   return items.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99').localeCompare(b.time ?? '99'));

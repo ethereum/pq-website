@@ -1,26 +1,43 @@
-// Whether a dated milestone (src/content/pqai/dates.json) is the same event as something already on the
-// calendar that day, and so is left out. Two things on one day are not the same event: on 7 January
-// 2027 the attester slashing pause starts at 06:27:35 UTC and ACDC #195 is at 14:00 UTC, and both show.
-// A milestone is the same event as an item on its day when any of these holds:
-// - it names the item (`event`, the id of an entry in events.json), for an event with no time or number;
-// - both have a time, and it is the same moment;
-// - it opens with the call's name and number ("All Core Devs Consensus (ACDC) #194 scheduled ...").
-// A number later in the text is a mention, not the event.
+// Whether two records are the same event, for the calendar (src/lib/calendar.ts). Two things on one day,
+// even at one moment, are not the same event unless their identity says so:
+// - a milestone (src/content/pqai/dates.json) names its event: `event`, the id of an entry in
+//   events.json. This decides on its own;
+// - or both are the same call: the same day, the same series and the same number. A series has one
+//   identity however its name is written ("ACDC", "All Core Devs: Consensus (ACDC)").
+// A time alone, or a number alone, is no proof: PQ-CL #12 and PQ-EL #12 can be on one day. Where the
+// identity is not clear, the two stay apart and both show.
 // No imports, so `npm run test:calendar` can run it on its own.
-export type DatedItem = { id: string; date: string; start: string; title: string };
-export type DatedMilestone = { date: string; start?: string; text: string; event?: string };
+export type DatedItem = { id: string; date: string; title: string };
+export type DatedMilestone = { date: string; text: string; event?: string };
 
-const timed = (s?: string) => (s && s.length > 10 ? Date.parse(s) : undefined);
-/** The "#194" of a call's title. */
-const numberOf = (title: string) => title.match(/#(\d+)/)?.[1];
-/** The "#194" a text opens with, after nothing but the call's name. */
-const opening = (text: string) => text.match(/^(?:(?:[A-Z][\w-]*|\([A-Z]+\)|breakout|call)\s+){1,8}#(\d+)/)?.[1];
+/** The names each series goes by in events.json, ethereum/pm's issues and Forkcast's index, as `squash`
+ *  leaves them. A series not listed is known by its own name. */
+const SERIES: Record<string, string[]> = {
+  acdc: ['acdc', 'allcoredevsconsensus', 'allcoredevsconsensusacdc'],
+  acde: ['acde', 'allcoredevsexecution', 'allcoredevsexecutionacde'],
+  acdt: ['acdt', 'allcoredevstesting', 'allcoredevstestingacdt'],
+  pqcl: ['pqcl', 'postquantumconsensus', 'postquantumconsensuspqcl', 'postquantumconsensuslayer', 'postquantumconsensuslayerpqcl'],
+  pqel: ['pqel', 'postquantumexecution', 'postquantumexecutionpqel', 'postquantumexecutionlayer', 'postquantumexecutionlayerpqel'],
+  pqts: ['pqts', 'postquantumtransactionsignatures', 'postquantumtransactionsignaturespqts'],
+  pqi: ['pqi', 'pqinterop', 'postquantuminterop', 'postquantuminteroppqi'],
+  frames: ['frame', 'frames', 'frametransaction', 'frametransactions'],
+};
+/** A name down to its letters and digits, without the words for a call. */
+const squash = (name: string) => name.toLowerCase().replace(/\b(?:the|breakouts?|calls?|meeting)\b/g, '').replace(/[^a-z0-9]/g, '');
+const seriesOf = (name: string) => { const s = squash(name); return Object.keys(SERIES).find((k) => SERIES[k].includes(s)) ?? s; };
+
+/** A call's identity, "2027-01-07 acdc #195", or none for a title with no series and number. */
+export function callId(date: string, title: string): string | undefined {
+  const m = title.match(/^([^#]*)#(\d+)/), series = m && seriesOf(m[1]);
+  return series ? `${date} ${series} #${Number(m![2])}` : undefined;
+}
+
+/** The call a text opens with ("All Core Devs Consensus (ACDC) #194 scheduled ..."), after nothing but
+ *  the call's name. A call named later in the text is a mention, not the event. */
+const opening = (text: string) => text.match(/^(?:(?:[A-Z][\w-]*|\([A-Z-]+\)|consensus|execution|breakout|call)\s+){1,8}#\d+/)?.[0] ?? '';
 
 export function isSameEvent(m: DatedMilestone, item: DatedItem): boolean {
   if (m.event) return m.event === item.id;
-  if (m.date !== item.date) return false;
-  const a = timed(m.start), b = timed(item.start);
-  if (a !== undefined && a === b) return true;
-  const n = opening(m.text), k = numberOf(item.title);
-  return !!n && !!k && Number(n) === Number(k);
+  const id = callId(m.date, opening(m.text));
+  return !!id && id === callId(item.date, item.title);
 }
