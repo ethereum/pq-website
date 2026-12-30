@@ -269,6 +269,9 @@ const dates = defineCollection({
      *  deadlines): the date it sits at, the date and label it shows, and its mark. */
     hero: z.object({ date: isoDate, when: z.string(), label: z.string(), claim: claimId.optional() }).optional(),
     ref: z.string(),
+    /** The entry in events.json that this is, where no shared time or call number says so: the
+     *  calendar then shows it once (src/lib/same-event.ts). */
+    event: z.string().optional(),
     /** When a scheduled item starts: an ISO timestamp with a time zone, or a bare date (day-level, for
      *  approximate dates too). Once it passes, the item shows "Held" with its outcome, or "Time passed;
      *  outcome not yet confirmed" (src/lib/event-time.ts). */

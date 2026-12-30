@@ -57,6 +57,7 @@ npm run check                           # astro check
 npm run build && npm run lint:copy      # build, then the copy lint
 npm run test:faq                        # the built FAQ, as a crawler gets it
 npm run test:llms                       # every llms-full.txt section links an id its page renders
+npm run test:calendar                   # two things on one day both show, in the built calendar and calendar.md
 npm run test:edge                       # tests for netlify/lib
 ```
 

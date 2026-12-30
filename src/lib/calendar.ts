@@ -4,14 +4,15 @@
 //   from ethereum/pm's agenda issues and the post-quantum calls held, from Forkcast
 //   (src/lib/call-rows.ts). A call that two sources have (the same day, the same "#number") is one
 //   item: the hand-set entry's words, with the other source's time and links.
-// - Milestones: the dated entries of src/content/pqai/dates.json on a day with no call or event. A
-//   day that has its call already says what happened there.
+// - Milestones: the dated entries of src/content/pqai/dates.json, but not one that is the same event
+//   as a call or event already here (src/lib/same-event.ts). Two different things on one day both show.
 // - Holidays: the few days marked the world over (HOLIDAYS). They belong to the day, not to its
 //   items: a day's count, and the next event, leave them out.
 // Any item with no day ("Weekly", "H1 2027", a fork whose date is open) is left out: a calendar has
 // nowhere to put it.
 import { ordered, BUILD_NOW, isoFromWhen } from './pqai';
 import { upcomingCallRows, heldCallRows } from './call-rows';
+import { isSameEvent } from './same-event';
 
 export type CalKind = 'consensus' | 'execution' | 'testing' | 'signatures' | 'interop' | 'community' | 'milestone';
 export type CalItem = {
@@ -111,11 +112,12 @@ async function build(): Promise<CalItem[]> {
     if (had) { if (!had.forkcast) { had.forkcast = h.data.url; if (had.href !== h.data.url) { had.agenda ??= had.href; had.href = h.data.url; } } continue; }
     add({ id: `held-${h.key}`, date: h.date, start: h.date, title: h.data.title, text: '', href: h.data.url, kind: kindOf(h.data.title), code: codeOf(h.data.title), forkcast: h.data.url });
   }
-  const taken = new Set(items.map((i) => i.date));
+  const calls = [...items];
   for (const m of await ordered('dates')) {
     const d = m.data;
     const date = d.start?.slice(0, 10) ?? isoFromWhen(d.when);
-    if (!date || taken.has(date)) continue;
+    if (d.event && !calls.some((i) => i.id === d.event)) throw new Error(`dates.json: ${m.id} names an unknown event, ${d.event}`);
+    if (!date || calls.some((i) => isSameEvent({ date, start: d.start, text: d.text, event: d.event }, i))) continue;
     items.push({ id: m.id, date, time: timeOf(d.start), start: d.start ?? date, title: d.text, text: '', kind: 'milestone', claim: d.claim, ref: d.ref });
   }
   return items.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99').localeCompare(b.time ?? '99'));
