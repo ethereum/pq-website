@@ -59,8 +59,10 @@ test('every dated milestone shows once in the page and once in the Markdown, unl
 });
 test('7 January 2027 has the slashing pause at 06:27 and ACDC #195 at 14:00', { skip: !(weeks[0] <= '2027-01-07' && end >= '2027-01-07') }, () => {
   const day = items.filter((i) => i.date === '2027-01-07');
-  assert.ok(day.some((i) => i.html.includes('datetime="2027-01-07T06:27:35Z"') && i.html.includes('attester slashing pause')), 'the pause, in the page');
-  assert.ok(day.some((i) => i.html.includes('datetime="2027-01-07T14:00:00Z"') && i.html.includes('ACDC #195')), 'the call, in the page');
+  // The moment, not how it is written: a build that reads ethereum/pm has "14:00:00.000Z" for "14:00:00Z".
+  const at = (i, t) => Date.parse(i.html.match(/<time datetime="([^"]+)"/)?.[1] ?? '') === Date.parse(t);
+  assert.ok(day.some((i) => at(i, '2027-01-07T06:27:35Z') && i.html.includes('attester slashing pause')), 'the pause, in the page');
+  assert.ok(day.some((i) => at(i, '2027-01-07T14:00:00Z') && i.html.includes('ACDC #195')), 'the call, in the page');
   assert.match(md, /^- 7 Jan(?:uary)? 2027, 06:27 UTC: .*attester slashing pause/m);
   assert.match(md, /^- 7 Jan(?:uary)? 2027, 14:00 UTC: .*ACDC #195/m);
 });
