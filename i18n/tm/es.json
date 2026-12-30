@@ -1212,6 +1212,7 @@
   "Follow the work": "Sigue el trabajo",
   "Following": "Estar al tanto",
   "Following the work": "Seguir el trabajo",
+  "For Caplin, the consensus client in Erigon, check <0>Erigon’s release page</0> for a release that starts the pause on {D0}. A mention of <1>EIP-8560</1> alone is not enough: Erigon v3.9.0 starts the pause only at Glamsterdam.": "Para Caplin, el cliente de consenso de Erigon, busca en la <0>página de versiones de Erigon</0> una versión que inicie la pausa el {D0}. Una simple mención de <1>EIP-8560</1> no basta: Erigon v3.9.0 solo inicia la pausa en Glamsterdam.",
   "For most holders there is nothing to do today. The <0>What to do</0> page has guidance for each role.": "Para la mayoría de las personas con ETH, hoy no hay nada que hacer. La página <0>Qué hacer</0> tiene orientación para cada perfil.",
   "For most holders there is nothing to do today. The What to do page has guidance for each role.": "Para la mayoría de las personas con ETH, hoy no hay nada que hacer. La página Qué hacer tiene orientación para cada perfil.",
   "For most holders, quantum computing is not a reason to move ETH today: no publicly known quantum computer can break the signatures that protect Ethereum accounts.": "Para la mayoría de las personas con ETH, la computación cuántica no es hoy un motivo para moverlo: ninguna computadora cuántica conocida públicamente puede romper las firmas que protegen las cuentas de Ethereum.",

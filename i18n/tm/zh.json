@@ -1212,6 +1212,7 @@
   "Follow the work": "关注进展",
   "Following": "持续关注",
   "Following the work": "关注工作进展",
+  "For Caplin, the consensus client in Erigon, check <0>Erigon’s release page</0> for a release that starts the pause on {D0}. A mention of <1>EIP-8560</1> alone is not enough: Erigon v3.9.0 starts the pause only at Glamsterdam.": "对于 Caplin（Erigon 中的共识客户端），请在 <0>Erigon 的发布页面</0>查找在 {D0} 开始暂停的版本。仅提及 <1>EIP-8560</1> 并不足够：Erigon v3.9.0 要到 Glamsterdam 才开始暂停。",
   "For most holders there is nothing to do today. The <0>What to do</0> page has guidance for each role.": "对大多数持有者来说，目前无需采取任何行动。<0>指南</0>页面按角色提供了具体建议。",
   "For most holders there is nothing to do today. The What to do page has guidance for each role.": "对大多数持有者来说，目前无需采取任何行动。“指南”页面按角色提供了具体建议。",
   "For most holders, quantum computing is not a reason to move ETH today: no publicly known quantum computer can break the signatures that protect Ethereum accounts.": "对大多数持有者来说，量子计算目前还不是转移 ETH 的理由：没有任何公开已知的量子计算机能够破解保护以太坊账户的签名。",
