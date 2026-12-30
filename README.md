@@ -34,7 +34,7 @@ Contributions are welcome, whether you fix a typo, correct an outdated date, sug
 | [Resources](https://pq.ethereum.org/resources/) | [Calendar](https://pq.ethereum.org/calendar/) (calls, events and milestones by week), [Events](https://pq.ethereum.org/events/), [Library](https://pq.ethereum.org/library/) (briefs, repositories, papers) and [Videos](https://pq.ethereum.org/videos/) |
 | [FAQ](https://pq.ethereum.org/faq/) and [Glossary](https://pq.ethereum.org/glossary/) | Plain answers and definitions |
 
-Every brief also has its own page at `/briefs/<id>/`. Machine-readable versions are at [`/llms.txt`](https://pq.ethereum.org/llms.txt), [`/api/updates.json`](https://pq.ethereum.org/api/updates.json) and [`/events.ics`](https://pq.ethereum.org/events.ics).
+Every brief also has its own page at `/briefs/<id>/`. For agents and scripts there is [`/llms.txt`](https://pq.ethereum.org/llms.txt), which lists the rest: a Markdown twin of every page (in English, Chinese and Spanish), [`/events.ics`](https://pq.ethereum.org/events.ics), and JSON feeds of the [briefs](https://pq.ethereum.org/api/briefs.json), [dates and forks](https://pq.ethereum.org/api/dates.json), [guidance by role](https://pq.ethereum.org/api/guidance.json), [FAQ](https://pq.ethereum.org/api/faq.json), [events](https://pq.ethereum.org/api/events.json) and [updates](https://pq.ethereum.org/api/updates.json).
 
 ## Ways to contribute
 
@@ -67,6 +67,9 @@ npm run dev            # http://localhost:4321
 | `npm run check` | Type-checks (also `npm run lint`) |
 | `npm run lint:copy` | Checks the built copy against the style guide. Run it after `build` |
 | `npm run test:faq` | Checks the built FAQ: every answer in the HTML, its headings, and the same questions in the JSON-LD, `/api/faq.json` and `/faq.md`. Run it after `build` |
+| `npm run test:seo` | Checks the built site as search engines and agents get it: canonicals, languages, structured data, dates, links, Markdown twins and feeds, and that they all state the same plan. Run it after `build` |
+| `npm run smoke` | Checks a deployed site's headers and formats, read-only: the public site, or the address you give it |
+| `npm run ai:questions` | Writes a sheet for scoring what AI assistants answer ([docs/measurement.md](docs/measurement.md)) |
 | `npm run test:edge` | Tests the Netlify edge functions. Only needed if you change `netlify/` |
 | `npm run test:newsletter` | Tests the update email's plain-language checks. Only needed if you change `scripts/newsletter/` |
 

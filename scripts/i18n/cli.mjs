@@ -5,14 +5,15 @@
 //   npm run i18n -- apply <code> <file>    check translations ({ "<English>": "<translation>" }) and add the good ones
 //                                          (--dry: check only)
 //   npm run i18n -- check [code…]          check every translation the pages use; exits 1 on an error
-//   npm run i18n -- prune [code…]          drop translations no page uses any more
+//   npm run i18n -- prune [code…]          drop translations no page uses any more (dated guidance keeps both its sides)
 //   npm run i18n -- og-font                rebuild the Chinese share-card font subset (scripts/i18n/og-font.mjs)
 //
 // --offline: use i18n/terms.json only, not ETHGlossary.
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { processPage, translateText, unescapeText } from './segment.mjs';
+import { processPage, translateText, unescapeText, escapeText } from './segment.mjs';
+import { linkText } from '../../src/lib/eip-links.ts';
 import { buildSubset, missingChars, CJK_LOCALE } from './og-font.mjs';
 import { loadTM, saveTM, ROOT } from './tm.mjs';
 import { checkEntry, termsIn, splitKey } from './check.mjs';
@@ -180,12 +181,23 @@ async function ogFont() {
   await buildSubset(cardTexts(localesFrom([CJK_LOCALE])[0]), path.join(WORK, 'fonts'));
 }
 
+/** The English of dated guidance on both sides of its date (personas.json, `until` and `after`): a build shows
+ *  one side only, so `prune` must not take the other for unused. */
+function datedSegments(personas = JSON.parse(readFileSync(path.join(ROOT, 'src/content/pqai/personas.json'), 'utf8'))) {
+  const texts = personas.filter((p) => p.until).flatMap((p) => [p, p.after].filter(Boolean)
+    .flatMap((x) => [x.name, x.who, x.changes, ...x.actions.flatMap((a) => (typeof a === 'string' ? [a] : [a.lead, ...a.points]))]).filter(Boolean));
+  return new Set(texts.flatMap((t) => [linkText(t), escapeText(t)].flatMap((html) => processPage(`<!doctype html><html><head></head><body><p>${html}</p></body></html>`).segments.map((s) => s.src))));
+}
+
 function prune(codes) {
   const segs = collect();
+  const dated = datedSegments();
+  // A page can add its own words around one ("This is for you if: …").
+  const datedTexts = [...dated];
   for (const locale of localesFrom(codes)) {
     const tm = loadTM(locale.code);
     const before = tm.size;
-    for (const k of [...tm.keys()]) if (!segs.has(k)) tm.delete(k);
+    for (const k of [...tm.keys()]) if (!segs.has(k) && !dated.has(k) && !datedTexts.some((t) => k.includes(t))) tm.delete(k);
     saveTM(locale.code, tm);
     console.log(`${locale.code}: ${before - tm.size} unused translations removed, ${tm.size} kept.`);
   }

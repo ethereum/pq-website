@@ -28,10 +28,22 @@ export function prefersMarkdown(accept: string | null): boolean {
   return md.q > html.q || (md.q === html.q && md.order < html.order);
 }
 
+/** The languages with pages of their own (i18n/config.mjs; netlify/lib/negotiate.test.ts keeps them in step). */
+export const LOCALE_CODES = ['zh', 'es'];
+const LOCALE = `(/(?:${LOCALE_CODES.join('|')}))?`;
+const HOME = new RegExp(`^${LOCALE}/(?:index\\.html)?$`);
+const PAGE = new RegExp(`^${LOCALE}/((?:briefs/)?[a-z0-9-]+)(?:/|/index\\.html)?$`);
+const HOME_BARE = new RegExp(`^/(${LOCALE_CODES.join('|')})$`);
+
 /** The Markdown twin of a page's path: / -> /index.md, /plan/ (or /plan, /plan/index.html)
- *  -> /plan.md, /briefs/eip8141/ -> /briefs/eip8141.md. Null for anything that is not a page. */
+ *  -> /plan.md, /briefs/eip8141/ -> /briefs/eip8141.md. A translated page's twin is its own, in its
+ *  language: /es/ -> /es/index.md, /es/plan/ -> /es/plan.md. Null for anything that is not a page. A path
+ *  with no twin behind it gets the HTML: English is never served in its place. */
 export function twinPath(pathname: string): string | null {
-  if (pathname === '/' || pathname === '/index.html') return '/index.md';
-  const m = pathname.match(/^\/((?:briefs\/)?[a-z0-9-]+)(?:\/|\/index\.html)?$/);
-  return m ? `/${m[1]}.md` : null;
+  const home = pathname.match(HOME);
+  if (home) return `${home[1] ?? ''}/index.md`;
+  const bare = pathname.match(HOME_BARE);
+  if (bare) return `/${bare[1]}/index.md`;
+  const m = pathname.match(PAGE);
+  return m ? `${m[1] ?? ''}/${m[2]}.md` : null;
 }

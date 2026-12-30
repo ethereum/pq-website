@@ -113,6 +113,7 @@
 
 # Pages can also be served as Markdown to requests that prefer it (netlify/edge-functions/markdown.ts),
 # so their responses vary on Accept. Listed one by one so assets keep a single cache entry.
+# A new page needs its rule here (scripts/check-seo.mjs fails without it).
 [[headers]]
   for = "/"
   [headers.values]
@@ -149,6 +150,11 @@
     Vary = "Accept"
 
 [[headers]]
+  for = "/calendar/"
+  [headers.values]
+    Vary = "Accept"
+
+[[headers]]
   for = "/library/"
   [headers.values]
     Vary = "Accept"
@@ -178,7 +184,8 @@
   [headers.values]
     Vary = "Accept"
 
-# The Markdown twins and the llms files are for agents; the HTML page is the one to index.
+# The Markdown twins and the llms files are for agents; the HTML page is the one to index. The build adds the
+# translated pages' rules, and each twin's canonical link, to dist/_headers (integrations/seo.mjs, i18n.mjs).
 [[headers]]
   for = "/*.md"
   [headers.values]

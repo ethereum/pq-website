@@ -3,7 +3,8 @@
 // (scripts/newsletter/), so an entry reaches subscribers only once it is on the site.
 import type { APIRoute } from 'astro';
 import { allUpdates, CATS } from '../../lib/updates';
-import { BUILD_TODAY } from '../../lib/pqai';
+import { BUILD_NOW, BUILD_TODAY } from '../../lib/pqai';
+import { pageModified } from '../../lib/page-modified';
 
 export const GET: APIRoute = async ({ site }) => {
   const page = new URL('/updates/', site);
@@ -19,6 +20,6 @@ export const GET: APIRoute = async ({ site }) => {
     url: `${page.href}#${r.id}`,
     sources: r.src,
   }));
-  const body = { built: BUILD_TODAY, url: page.href, entries };
+  const body = { built: BUILD_TODAY, built_at: new Date(BUILD_NOW).toISOString(), last_updated: await pageModified('updates'), url: page.href, entries };
   return new Response(JSON.stringify(body, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 };

@@ -10,16 +10,17 @@ import { resourceCards, playlistCards, videoCards } from '../data/resources';
 import { UPDATE_SOURCES } from '../data/update-sources';
 import { days, event as workshop } from '../data/cambridge-agenda';
 import { CAMBRIDGE_PATH, RECORDINGS_URL, recordingUrl } from '../config/cambridge';
-import { LAST_UPDATED_DISPLAY } from '../config/site';
 import { ordered, pqai, fmtDate, positionDate, BUILD_NOW, sourceParts } from './pqai';
 import { calendarWeeks, type CalItem } from './calendar';
 import { announcements } from './announcements';
-import { faqSlug } from './faq-slug';
+import { faqId } from './faq-slug';
 import { faqGroups } from './faq-groups';
 import { feedPosts } from './feeds';
 import { updateRows, CATS } from './updates';
 import { upcomingEvents, pastEvents, type EventRow } from './event-lists';
 import { PAGES, SITE, type PageId } from './seo';
+import { pageModified } from './page-modified';
+import { planStatus } from './plan-status';
 import { callLinks } from './call-links';
 
 /** Plain text of an HTML string: tags dropped, entities decoded, links kept as Markdown. */
@@ -51,7 +52,7 @@ async function head(id: PageId, h1: string) {
     `> ${header?.data.statement ?? p.description}`,
     '',
     `- Page: ${SITE}${p.path}`,
-    `- Last updated: ${LAST_UPDATED_DISPLAY}`,
+    `- Last updated: ${fmtDate(await pageModified(id))}`,
     '- Publisher: Ethereum Foundation, Post-Quantum team',
   ].join('\n');
 }
@@ -81,7 +82,7 @@ async function home() {
     '> AI and quantum computing are changing the security assumptions of the digital world, from banks to browsers. Most ETH holders don\'t need to do anything today.',
     '',
     `- Page: ${SITE}/`,
-    `- Last updated: ${LAST_UPDATED_DISPLAY}`,
+    `- Last updated: ${fmtDate(await pageModified('home'))}`,
     '- Publisher: Ethereum Foundation, Post-Quantum team (PQAI27)',
     '',
     '## Ethlabs target',
@@ -159,7 +160,7 @@ async function forYou() {
     out.push('', `## ${g.title}`, '', link('for-you', `h-${g.id}`), '', g.desc);
     for (const p of people) {
       const d = p.data;
-      out.push('', `### ${d.name}`, '', `- Status: ${URGENCY[d.urgency].label} (${URGENCY[d.urgency].note})`, `- For you if: ${d.who}`, link('for-you', p.id), '', '**What to do now**', '', ...d.actions.flatMap((a) => typeof a === 'string' ? [`- ${a}`] : [`- **${a.lead}**`, ...a.points.map((pt) => `  - ${pt}`)]), ...(d.check ? ['', `**${d.check.title}**`, '', d.check.text, '', `[${d.check.link.label}](${abs(d.check.link.href)})`] : []), '', '**What changes for you**', '', d.changes);
+      out.push('', `### ${d.name}`, '', `- Status: ${URGENCY[d.urgency].label} (${URGENCY[d.urgency].note})`, `- For you if: ${d.who}`, ...(d.until ? [`- Shown until: ${fmtDate(d.until)}`] : []), link('for-you', p.id), '', '**What to do now**', '', ...d.actions.flatMap((a) => typeof a === 'string' ? [`- ${a}`] : [`- **${a.lead}**`, ...a.points.map((pt) => `  - ${pt}`)]), ...(d.check ? ['', `**${d.check.title}**`, '', d.check.text, '', `[${d.check.link.label}](${abs(d.check.link.href)})`] : []), '', '**What changes for you**', '', d.changes);
       const reads = [...d.links.map((l) => `[${l.label}](${abs(l.href)})`)];
       const briefs = await briefLinks(d.briefs);
       if (reads.length || briefs) out.push('', `**Read more:** ${[...reads, briefs].filter(Boolean).join(', ')}`);
@@ -170,9 +171,9 @@ async function forYou() {
 
 async function roadmap() {
   const positions = (await ordered('positions')).sort((a, b) => positionDate(b.data.when).localeCompare(positionDate(a.data.when)));
-  const forks = await ordered('forks');
+  const { forks, split, hegota } = await planStatus();
   const out = [await head('roadmap', 'The plan'), '', '## Ethlabs target', '', link('roadmap', 'main-content'), '', await targetLines()];
-  out.push('', '## Fork sequence', '', link('roadmap', 'main-content'), '', 'Core developers agreed to put key registration before Frame transactions on 29 December 2026 (https://forkcast.org/calls/acde/252/). The 14 December draft Strawmap (https://strawmap.org) predates that decision. Ethlabs targets H1 2027 for PQAI.', '', table(['Fork', 'Milestone', 'Layer'], forks.map((f) => [f.data.fork, f.data.milestone, f.data.layer])));
+  out.push('', '## Fork sequence', '', link('roadmap', 'main-content'), '', `The order set on ${split.when}: [${split.title}](${split.brief}), source ${split.url}`, '', table(['Fork', 'Mainnet date', 'Milestone', 'Layer'], forks.map((f) => [f.fork, f.mainnet ? f.date : 'Open', f.milestone, f.layer])), '', `Hegotá, in earlier entries: ${hegota}`);
   out.push('', '## The path to post-quantum consensus', '', link('roadmap', 'h-path'), '', PATH_STATUS, '', 'The EF Protocol draft roadmap traces post-quantum work layer by layer, from today\'s devnets to an Ethereum secured by hash-based cryptography.');
   const title = (id: string) => PATH_NODES.find((n) => n.id === id)!.title;
   for (const c of PATH_COLUMNS) {
@@ -337,14 +338,14 @@ async function faq() {
   const sources = (refs: string[]) => refs.length ? ['', 'Sources:', ...refs.map((id) => `- [${R[id].title}](${R[id].url || `${SITE}/briefs/${id}/`}), brief: ${SITE}/briefs/${id}/`)] : [];
   for (const g of await faqGroups()) {
     out.push('', `## ${g.title}`, '', link('faq', g.id));
-    for (const q of g.entries) out.push('', `### ${q.question}`, '', link('faq', `q-${faqSlug(q.was ?? q.question)}`), '', plain(q.answer), ...sources(q.refs));
+    for (const q of g.entries) out.push('', `### ${q.question}`, '', link('faq', faqId(q)), '', plain(q.answer), ...sources(q.refs));
   }
   return out.join('\n');
 }
 
 async function cambridge() {
   const p = PAGES.cambridge;
-  const out = [`# 2nd Annual Post-Quantum Research Workshop`, '', `> ${p.description}`, '', `- Page: ${SITE}${p.path}`, `- Location: ${workshop.city}`, '- Dates: 10–12 October 2026 (held)', `- Recordings: ${RECORDINGS_URL}`];
+  const out = [`# 2nd Annual Post-Quantum Research Workshop`, '', `> ${p.description}`, '', `- Page: ${SITE}${p.path}`, `- Location: ${workshop.city}`, '- Dates: 10–12 October 2026 (held)', `- Last updated: ${fmtDate(await pageModified('cambridge'))}`, `- Recordings: ${RECORDINGS_URL}`];
   for (const day of days) {
     out.push('', `## ${day.label}, ${fmtDate(day.date, 'long')}`, '', link('cambridge', `${day.id}-heading`), '', `Tracks: ${Object.entries(day.tracks).map(([room, t]) => `${workshop.rooms[room as keyof typeof workshop.rooms]}: ${t}`).join('; ')}`, '');
     for (const s of [...day.sessions].sort((a, b) => a.start.localeCompare(b.start) || a.room.localeCompare(b.room))) {

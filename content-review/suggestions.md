@@ -78,6 +78,8 @@ current text, the suggested text and the reason.
 
 ## llms.txt, execution layer summary
 
+- **Closed 30 December 2026:** `llms.txt` no longer has a hand-written layer summary. Its fork status comes from the briefs (`src/lib/plan-status.ts`). Kept for the record.
+
 - **Current:** “The published leanSPHINCS parameters (github.com/ethereum/lean-sphincs) give a 36-byte public key and a 5,646-byte signature; the scheme is under audit.”
 - **Suggested:** “The Frame transaction draft and the first joint Hegotá devnet use a 36-byte leanSPHINCS public key and a 5,646-byte signature. The 14 December leanSPHINCS revision specifies a 40-byte public key and a 6,772-byte signature. The scheme is under audit.”
 - **Reason:** The signature repository uses a newer parameter set than the EIP and devnet use. [leanSPHINCS revision](https://github.com/ethereum/lean-sphincs/blob/b8baf1bfaf5037632236cad4cb3479dfc36985fb/README.md), [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141), [ACDT #107](https://forkcast.org/calls/acdt/107/).
@@ -189,6 +191,8 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 
 ## /transition/, Execution layer status line
 
+- **Updated 30 December 2026:** Use the second entry; the first predates ACDE #252. Until it is applied, `/transition/` and `transition.md` are the only current pages that say “scheduled for Hegotá” in the present tense. A note on the page explains it, and `npm run test:seo` allows that one sentence. When it changes, remove `PROTECTED` from `scripts/check-seo.mjs`.
+
 - **Current:** “Frames is scheduled for Hegotá. The migration proposals are still being tested.”
 - **Suggested:** “Frames and the two migration proposals (EIP-7851 and EIP-8151) are scheduled for Hegotá. Testing continues on devnets.”
 - **Reason:** All Core Devs Execution #251 scheduled EIP-7851 and EIP-8151 for Hegotá on 17 December. [ACDE #251 transcript, 00:42:15 and 00:42:39](https://github.com/ethereum/pm/blob/b00119d7cbd3e42cac19e80454572b7cd60456bb/.github/ACDbot/artifacts/acde/2026-12-17_251/transcript_corrected.vtt)
@@ -216,6 +220,8 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Reason:** The 21 December EIP-8141 draft supersedes the smaller verifier described in the earlier proof frame suggestion. The first joint devnet uses the earlier parameters, and the second devnet’s execution fixtures are still pending. [EIP-8141 revision](https://github.com/ethereum/EIPs/commit/4f04861db98989304507e1bce87ae11e0de4f33f)
 
 ### llms.txt / Execution layer summary (21 Dec 2026)
+
+- **Closed 30 December 2026:** both entries below. The summary is now built from the briefs, which say “Scheduled for Bogotá”.
 
 - **Current:** “The published leanSPHINCS parameters (github.com/ethereum/lean-sphincs) give a 36-byte public key and a 5,646-byte signature; the scheme is under audit. The route for retiring existing ECDSA keys is still open.”
 - **Suggested:** “The 21 December Frame transaction draft verifies leanSPHINCS signatures of 6,772 bytes with 40-byte public keys. The first joint Hegotá devnet uses the earlier 36-byte keys and 5,646-byte signatures. The scheme is under audit. Hegotá is scheduled to include EIP-7851 and EIP-8151. The testing call selected EIP-8565 for the second joint devnet.”

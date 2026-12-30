@@ -7,36 +7,32 @@
 // 3. Each URL's <lastmod> in the sitemap is the page's own WebPage dateModified (src/lib/seo.ts), so
 //    the two never disagree. `sitemapLastmod` (astro.config.mjs) is the fallback for a page with none.
 import { readFileSync, existsSync, rmSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { modifiedDate } from '../src/lib/modified.mjs';
 
 const root = new URL('../', import.meta.url);
 /** LAST_UPDATED from src/config/site.ts: the date of the last material content edit. */
 const LAST_UPDATED = readFileSync(new URL('src/config/site.ts', root), 'utf8').match(/LAST_UPDATED = '(\d{4}-\d{2}-\d{2})'/)[1];
-/** The newest entry in the record that has happened, for /updates/. Same rule as src/lib/seo.ts. */
-const LATEST_ENTRY = JSON.parse(readFileSync(new URL('src/content/pqai/chronology.json', root), 'utf8'))
-  .filter((c) => !c.future)
-  .map((c) => c.date)
-  .sort()
-  .at(-1);
+const json = (f) => JSON.parse(readFileSync(new URL(`src/content/pqai/${f}.json`, root), 'utf8'));
 
-/** The newest published PQAI post (src/content/pqai/posts.json), listed on /updates/ and /resources/. */
-const LATEST_POST = JSON.parse(readFileSync(new URL('src/content/pqai/posts.json', root), 'utf8')).map((p) => p.date).sort().at(-1) ?? LAST_UPDATED;
-
-/** The sitemap's <lastmod>: LAST_UPDATED, or for /updates/ and /resources/ the newest entry or post
- *  they show, when that is later. Same rule as src/lib/seo.ts. */
-export function sitemapLastmod(url) {
-  const p = new URL(url).pathname;
-  const dates = [LAST_UPDATED, ...(p === '/updates/' ? [LATEST_ENTRY, LATEST_POST] : p === '/resources/' ? [LATEST_POST] : [])];
-  return dates.filter(Boolean).sort().at(-1);
-}
+/** The sitemap's <lastmod> for a page with no dateModified of its own: the pages' own rule. */
+export const sitemapLastmod = (url) =>
+  modifiedDate(new URL(url).pathname, { lastUpdated: LAST_UPDATED, entries: json('chronology'), posts: json('posts') });
 
 const INTERNAL = ['design', 'dev'];
 /** Pages in the sitemap with no twin: the explainers' index, built only while EXPLAINERS_ENABLED. */
 const NO_TWIN = ['/learn/'];
 // The explainers' index is the one exception; llms.txt links a twin only for the pages that have one.
-const twin = (p) => (p === '/' ? '/index.md' : `${p.replace(/\/$/, '')}.md`);
+export const twinOf = (p) => (p === '/' ? '/index.md' : `${p.replace(/\/$/, '')}.md`);
+/** Netlify `_headers` rules for a page with a Markdown twin: the page varies on Accept (the same address can
+ *  serve either, netlify/edge-functions/markdown.ts); the twin at its own address is not indexed and names the
+ *  page as canonical. netlify.toml sets the first two for the English pages as well. */
+export const headerRules = (page, md) => [
+  `${page}\n  Vary: Accept`,
+  `${md}\n  X-Robots-Tag: noindex\n  Link: <https://pq.ethereum.org${page}>; rel="canonical"`,
+];
 
 export default function seo() {
   return {
@@ -55,7 +51,7 @@ export default function seo() {
         const paths = [...(await readFile(sitemap, 'utf8')).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
         const problems = [];
         for (const p of paths.filter((x) => !NO_TWIN.includes(x))) {
-          const md = twin(p);
+          const md = twinOf(p);
           if (!existsSync(path.join(out, md))) { problems.push(`${p}: no Markdown twin at ${md}`); continue; }
           const html = await readFile(path.join(out, p, 'index.html'), 'utf8');
           if (!html.includes(`<link rel="alternate" type="text/markdown" href="${md}"`)) problems.push(`${p}: no rel=alternate link to ${md}`);
@@ -63,6 +59,11 @@ export default function seo() {
           if (!og || !existsSync(path.join(out, og))) problems.push(`${p}: OG image ${og ?? '(none)'} is missing`);
         }
         if (problems.length) throw new Error(`pq-seo: ${problems.length} problems:\n${problems.join('\n')}`);
+
+        // The English twins name their page as canonical (Netlify reads _headers beside netlify.toml, whose
+        // Vary and noindex rules already cover these).
+        const rules = paths.filter((x) => !NO_TWIN.includes(x)).map((p) => `${twinOf(p)}\n  Link: <https://pq.ethereum.org${p}>; rel="canonical"`);
+        await appendFile(path.join(out, '_headers'), `${rules.join('\n')}\n`);
 
         let xml = await readFile(sitemap, 'utf8');
         for (const p of paths) {

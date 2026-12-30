@@ -65,7 +65,9 @@ const description = page ? PAGES[page].description : Astro.props.description;
     // Scheduled items: recompute Held / passed / Next against the reader's clock.
     if (document.querySelector('[data-when-start]')) applyEventTime();
     // FAQ: each question toggles its panel (aria-expanded). Opening one puts its #q- link in the
-    // address; a #q- link on load (or a hash change) opens that answer and scrolls to it.
+    // address; a #q- link on load (or a hash change) opens that answer and scrolls to it. A link the
+    // answer had before (data-faq-alias, inside the item) does the same, and the address becomes the
+    // current link.
     const setOpen = (item: Element, open: boolean) => {
       item.classList.toggle('open', open);
       item.querySelector('.faq-question')?.setAttribute('aria-expanded', String(open));
@@ -85,8 +87,10 @@ const description = page ? PAGES[page].description : Astro.props.description;
     const openFromHash = () => {
       const h = decodeURIComponent(location.hash.slice(1));
       if (!h.startsWith('q-')) return;
-      const item = document.getElementById(h);
+      const at = document.getElementById(h);
+      const item = at?.hasAttribute('data-faq-alias') ? at.closest<HTMLElement>('.faq-item') : at;
       if (!item?.classList.contains('faq-item')) return;
+      if (item !== at) history.replaceState(null, '', `#${item.id}`);
       setOpen(item, true);
       requestAnimationFrame(() => item.scrollIntoView({ block: 'start' }));
     };

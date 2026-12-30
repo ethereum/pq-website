@@ -1,11 +1,16 @@
 // llms.txt and llms-full.txt (src/pages/llms.txt.ts and src/pages/llms-full.txt.ts). llms.txt is the
-// short guide: the menus, the target, the fork list and the brief count, from the page sources, with
-// the short summaries, the resource list, the workshop and the contact lines written here.
+// short guide. Every date, fork, target and status in it comes from the collections the pages are built
+// from (src/lib/plan-status.ts, the briefs, the lane map); only the page summaries, the overview, the
+// resource list, the workshop and the contact lines are written here. Never write a fork, a date or a
+// proposal's status into this file.
 // llms-full.txt is every page's Markdown twin (src/lib/page-md.ts), joined.
 // The Explainers line follows the menu, so it comes back on its own when EXPLAINERS_ENABLED is on.
-import { NAV_GROUPS, FOR_YOU, LAST_UPDATED_DISPLAY } from '../config/site';
+import { NAV_GROUPS, FOR_YOU } from '../config/site';
+import { LOCALES, publish } from '../../i18n/config.mjs';
 import { faqCategories } from '../data/faq';
-import { ordered, pqai } from './pqai';
+import { ordered, pqai, fmtDate } from './pqai';
+import { planStatus } from './plan-status';
+import { siteModified } from './page-modified';
 import { PAGE_IDS, markdownPath, pageFromPath } from './seo';
 import { pageMarkdown } from './page-md';
 
@@ -55,22 +60,84 @@ const RESOURCES = [
   ["Forkcast, summaries and agendas for Ethereum's core dev calls", 'https://forkcast.org'],
 ];
 
-/** The target and the review, from the target collection (the /plan/ target band). */
-async function targetLines() {
-  return (await ordered('target')).map((t) => `- ${t.data.term}: ${t.data.text}`).join('\n');
+/** The briefs llms.txt names under "Key specifications", in reading order. Their status is their own. */
+const KEY_BRIEFS = ['eip8483', 'pq-orbit', 'eip8530', 'eip8141', 'eip7851', 'eip8151', 'eip8560', 'eip8479', 'leanvm', 'ethlib', 'eip8051', 'eip8052'];
+const LAYER_NAMES: Record<string, string> = { ecdsa: 'Execution Layer', bls: 'Consensus Layer', kzg: 'Data Layer', code: 'Code: all layers' };
+
+/** The text up to the end of its first sentence. */
+const firstSentence = (s: string) => s.match(/^.*?[.!?](?=\s|$)/s)?.[0] ?? s;
+
+async function planLines() {
+  const { scheduled, deadlines, targets, estimates, forks, split, hegota, earlier } = await planStatus();
+  const { R } = await pqai();
+  const dated = (list: typeof scheduled) => list.map((d) => `- ${d.when}${d.passed ? ' (this time has passed)' : ''}: ${firstSentence(d.text)} Source: ${R[d.ref].url}`).join('\n');
+  const steps = (await ordered('personas')).filter((p) => p.data.until);
+  return `### Scheduled dates and deadlines
+
+Each line is a separate step.
+
+${dated([...deadlines, ...scheduled])}
+${steps.length ? `\nWhat to do about them: ${steps.map((p) => `[${p.data.name}](${SITE}/for-you/#${p.id})`).join(', ')}.\n` : ''}
+### Targets
+
+What someone aims for. A target is not an activation date, and not a deadline for moving accounts.
+
+${targets.map((t) => `- ${t.term}: ${t.text} Source: ${t.refs.map((r) => R[r].url).join(', ')}`).join('\n')}
+
+### Estimates
+
+The team's own, from the plan's diagram (${SITE}/plan/#path):
+
+${estimates.map((e) => `- ${e}`).join('\n')}
+
+### Forks to come
+
+The order set on ${split.when} (${split.title}: ${split.url}):
+
+${forks.map((f, i) => `${i + 1}. ${f.fork} (${f.layer}; ${f.mainnet ? `Mainnet ${f.date}` : 'Mainnet date open'}): ${f.milestone}`).join('\n')}
+
+### Earlier names and targets (historical)
+
+Text dated before ${split.when} describes the plan as it was on its day.
+
+- Hegotá: ${hegota}
+${earlier.map((e) => `- ${e.when}: [${e.title}](${e.url})`).join('\n')}`;
 }
 
+/** Each layer in short: the change (locks.json) and its proposals' fork status (map.json, the briefs). */
+async function layerLines() {
+  const { layers, map, R } = await pqai();
+  return (await ordered('locks')).map((l) => {
+    const lane = layers.find((x) => x.data.lock === l.data.name);
+    const scope = map.find((m) => m.data.lane === lane?.id)?.data.scope ?? [];
+    const status = scope.length ? `Fork status: ${scope.map((id) => `${R[id].short}: ${R[id].status}`).join('; ')}.` : 'No fork status.';
+    return `### ${LAYER_NAMES[l.id]}\n\n${l.id === 'code' ? '' : `Today: ${l.data.name}. `}The plan: ${l.data.replacement} ${status} Details: ${SITE}/transition/#layer4-${l.id}`;
+  }).join('\n\n');
+}
 
+/** The translated editions, when this build has them (i18n/config.mjs). */
+const languages = () => publish() ? `## Languages
 
+English is the source. ${LOCALES.map((l) => `${l.english}: ${SITE}/${l.code}/`).join('. ')}. A translated page links its own Markdown twin when it has one, and the English twin, labeled as English, when it does not.
 
+` : '';
 
 export async function llmsShort() {
-  const forks = await ordered('forks');
+  const { R, research } = await pqai();
+  const holders = (await ordered('personas')).find((p) => p.id === 'holders');
+  const holderStep = holders?.data.actions.find((a) => typeof a === 'string');
+  if (!holderStep) throw new Error('llms.txt: personas.json has no "holders" entry with a first action');
   return `# PQAI27: Futureproof Ethereum
 
 > ${TAGLINE}
 
-This is the official website of the Post-Quantum team within the Ethereum Foundation's Protocol cluster. Last updated: ${LAST_UPDATED_DISPLAY}.
+This is the official website of the Post-Quantum team within the Ethereum Foundation's Protocol cluster. Last updated: ${fmtDate(await siteModified())}. This file is a short guide with links; ${SITE}/llms-full.txt has the full text of every page.
+
+## Current plan
+
+For ETH holders: ${firstSentence(holderStep)} (${SITE}/for-you/#holders)
+
+${await planLines()}
 
 ## Pages
 
@@ -84,41 +151,15 @@ Quantum computing will eventually break ECDSA and BLS signatures used in Ethereu
 
 AI tools find implementation flaws faster every year, for attackers and defenders alike, and add uncertainty about how long cryptographic assumptions hold. The answer is hardening: formal verification, reproducible findings and client diversity.
 
-## Targets
+## Key specifications
 
-${await targetLines()}
+Fork status and document status are separate: a draft can be scheduled for a fork. The briefs were last rechecked together on ${fmtDate(research.checked)}; some have changed since.
 
-In PQAI #2, the Ethereum Foundation favored releasing Hegotá on Mainnet in Q1 2027 (https://blog.ethereum.org/2026/12/08/pqai-2). Core developers later moved key registration into Heze and a separate execution companion fork, ahead of Izar. Frame transactions stay in Bogotá, after Izar. Mainnet dates are open.
-
-## Key projects
-
-- **leanVM**: The minimal zkVM for aggregating post-quantum signatures, for consensus (leanXMSS) and execution (leanSPHINCS)
-- **Signature parameters**: The 21 December EIP-8141 draft uses 40-byte leanSPHINCS public keys and 6,772-byte signatures. The second joint Hegotá devnet launched on 29 December with leanVM bindings v0.25.0, with 40-byte public keys and 2,264-byte leanXMSS signatures. The first joint devnet uses the earlier 36-byte keys and 1,894-byte leanXMSS and 5,646-byte leanSPHINCS signatures.
-- **EthLib**: a formally verified Lean 4 version of Ethereum's consensus, execution and cryptographic primitives, converted from the consensus-specs and execution-specs with the help of AI. The specifications, written and hardened by protocol experts, are the source, and getting the consensus-specs production-ready is the bottleneck. The EthLib README documents a test suite for the bindings. The archived leanSpec repository is a historical reference
-- **EIP-8530 (PQ Gasper)**: replaces BLS with XMSS in the consensus layer, aggregated in STARK proofs (leanVM); validators that have not registered through EIP-8483 are exited at the fork
-- **PQ Orbit** (first presented as FastPath): scheduled for Izar by All Core Devs Consensus #194 on 22 December 2026. PQ Orbit uses individual post-quantum signatures without leanVM aggregation. The published EIP-8558 draft uses up to 6,144 core seats and 2,048 sampled seats
-- **EIP-8051**: ML-DSA (Dilithium) precompile for execution layer
-- **EIP-8052**: Falcon precompile for execution layer
-
-## Roadmap milestones
-
-Core developers agreed to put key registration before Frame transactions on 29 December 2026 (https://forkcast.org/calls/acde/252/). The 14 December draft Strawmap (https://strawmap.org) predates that decision. Ethlabs targets H1 2027 for PQAI.
-
-${forks.map((f) => `- ${f.data.fork}: ${f.data.milestone} (${f.data.layer})`).join('\n')}
+${KEY_BRIEFS.map((id) => `- [${R[id].title}](${SITE}/briefs/${id}/): ${R[id].status}.${R[id].document ? ` Document: ${R[id].document}.` : ''} ${firstSentence(R[id].summary)} Source: ${R[id].url}`).join('\n')}
 
 ## Protocol layers
 
-### Execution Layer
-Frame transactions (EIP-8141, scheduled for Hegotá) let accounts set their own validation rules and leave ECDSA without a flag day. The draft has the protocol verify leanSPHINCS natively: stateless, hash-based over Keccak-256, carried in proof frames so they can later be aggregated (EIP-8288). The published leanSPHINCS parameters (github.com/ethereum/lean-sphincs) give a 36-byte public key and a 5,646-byte signature; the scheme is under audit. The route for retiring existing ECDSA keys is still open.
-
-### Consensus Layer
-Izar is scheduled to replace BLS signatures with individual post-quantum signatures (leanXMSS) under PQ Orbit. Work on aggregation with leanVM continues.
-
-### Data Layer
-Post-quantum cryptography for blob handling. The role of aggregation at the data layer is still being explored.
-
-### Code: all layers
-Everything above, implemented in many independent clients. AI tools can find implementation flaws faster than they are fixed, for attackers and defenders alike. Replacement under study: formal verification, independently reproduced findings and client diversity.
+${await layerLines()}
 
 ## Resources
 
@@ -143,10 +184,15 @@ ${RESOURCES.map(([l, u]) => `- ${l.split(',')[0]}: ${u}`).join('\n')}
 
 - Each page listed above with a Markdown link has a Markdown twin, also served at the page's own address to requests that send \`Accept: text/markdown\`.
 - Every brief has its own page, ${SITE}/briefs/<id>/, and Markdown twin, ${SITE}/briefs/<id>.md. The ids are in ${SITE}/api/briefs.json.
-- JSON feeds: ${SITE}/api/briefs.json (every brief and the record), ${SITE}/api/dates.json, ${SITE}/api/events.json, ${SITE}/api/faq.json
-- Calendar of public calls: ${SITE}/events.ics
+- ${SITE}/api/guidance.json: what to do now, by role, with who it applies to, deadlines and sources. Dated guidance says which side of its date the file was built on.
+- ${SITE}/api/dates.json: scheduled dates, deadlines, targets and the forks to come, with how exact each date is
+- ${SITE}/api/briefs.json: every brief and the record, with sources
+- ${SITE}/api/faq.json: every question and answer
+- ${SITE}/api/events.json: public calls and events. As a calendar: ${SITE}/events.ics
+- In the feeds, \`built_at\` is when the file was made and \`last_updated\` is when its content last changed.
+- To cite: link the page section (the \`url\` in a feed, or the "Link" line in the Markdown), and the primary source given with it.
 
-## Links
+${languages()}## Links
 
 - [Full website](https://pq.ethereum.org)
 - [Brief index](https://pq.ethereum.org/library/#index)
@@ -161,7 +207,7 @@ export async function llmsFull() {
 
 > ${TAGLINE}
 > Website: ${SITE}
-> Last updated: ${LAST_UPDATED_DISPLAY}
+> Last updated: ${fmtDate(await siteModified())}
 > Organization: Ethereum Foundation, Post-Quantum team
 
 Every page of the site in Markdown, in the order below. Each page is also at its own address: ${PAGE_IDS.map((id) => `${SITE}${markdownPath(id)}`).join(', ')}. JSON feeds and a calendar are listed in ${SITE}/llms.txt.

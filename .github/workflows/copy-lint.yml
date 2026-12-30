@@ -29,8 +29,36 @@ jobs:
       - run: npm run test:faq
       # Every section of llms-full.txt has a `- Link:` to an id its page renders (scripts/check-llms.mjs).
       - run: npm run test:llms
+      # What search engines and agents get: canonicals, hreflang, structured data, Markdown twins, feeds,
+      # and the same facts in all of them (scripts/check-seo.mjs).
+      - run: npm run test:seo
+      # Content negotiation, and the other edge functions.
+      - run: npm run test:edge
       # Two different things on one day both show on the calendar (scripts/check-calendar.test.mjs).
       - run: npm run test:calendar
       # Warns about expected dates that have passed (scripts/check-dates.mjs). Advisory: never fails the job.
       - run: npm run test:dates && npm run check:dates
         continue-on-error: true
+  # Dated guidance changes by itself on these days (docs/dated-guidance.md): build each one now, and
+  # check what it says and that it is translated, before the day comes.
+  dated-guidance:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        day: ['2027-01-07', '2027-01-08', '2027-01-28']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          PQ_NOW: ${{ matrix.day }}
+      - run: npm run test:seo
+      - run: npm run test:faq
+      - run: npm run test:llms
+      - run: npm run lint:copy
+      - run: npm run i18n -- check --offline
