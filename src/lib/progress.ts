@@ -11,7 +11,7 @@ export type Step = { when: string; label: string; tags?: string[] };
 /** The latest thing done: where the bar starts. As on the homepage's bar (HomeProgress, RECENT). */
 const DONE: Step = { when: 'Dec 2026', label: 'Post-quantum devnets live', tags: ['hegota-devnet-0', 'Daisugi'] };
 /** The next milestone, and what is expected after it, before the target. As on the homepage's bar (HomeProgress, AHEAD). */
-const NEXT: Step = { when: 'EF preference: Q1 2027', label: 'Hegotá: opt-in post-quantum accounts and Frame transactions' };
+const NEXT: Step = { when: 'Date open', label: 'Heze: key registration' };
 const AHEAD: Step[] = [{ when: 'Date open', label: 'Izar: PQ Orbit' }];
 /** What the target is, in words. As on the homepage's bar (HomeProgress, TARGET_LABEL). */
 const TARGET_LABEL = 'Ethlabs target for PQAI';

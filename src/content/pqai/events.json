@@ -206,14 +206,19 @@
   },
   {
     "id": "event-acde252",
-    "order": 15,
+    "order": 18.1,
     "when": "29 Dec 2026",
-    "state": "Scheduled",
+    "state": "Held",
     "title": "ACDE #252",
-    "text": "All Core Devs Execution (ACDE) #252 meets on 29 December at 14:00 UTC. The call is the conditional target for the Hegotá specification freeze and for a choice between a linear signing hash and a Simple Serialize (SSZ) tree hash for Frame transactions.",
+    "text": "All Core Devs Execution (ACDE) #252 agreed to a separate execution fork for post-quantum key registration alongside Heze. It chose tree hashing and a sender-only SELFDESTRUCT rule for Frame transactions in Bogotá. The full Bogotá specification freeze remained open.",
     "url": "https://github.com/ethereum/pm/issues/2353",
-    "ref": "acde251",
-    "start": "2026-12-29T14:00:00Z"
+    "ref": "acde252",
+    "start": "2026-12-29T14:00:00Z",
+    "forkcast": "https://forkcast.org/calls/acde/252/",
+    "outcome": {
+      "label": "Recording and notes",
+      "url": "https://forkcast.org/calls/acde/252/"
+    }
   },
   {
     "id": "event-acdt108",
@@ -279,5 +284,27 @@
     "url": "https://github.com/ethereum/pm/issues/2358",
     "ref": "acdc194",
     "start": "2027-01-07T14:00:00Z"
+  },
+  {
+    "id": "event-21",
+    "order": 18.2,
+    "when": "30 Dec 2026",
+    "state": "Scheduled",
+    "title": "Keystore breakout #1",
+    "text": "The agenda covers the Minimal Ethereum Keystore (EIP-8571) and how it would work with the default Frame account (EIP-8141). The call starts at 16:00 UTC.",
+    "url": "https://github.com/ethereum/pm/issues/2361",
+    "ref": "eip8571",
+    "start": "2026-12-30T16:00:00Z"
+  },
+  {
+    "id": "event-22",
+    "order": 19.5,
+    "when": "5 Jan 2027",
+    "state": "Scheduled",
+    "title": "Post-quantum execution breakout",
+    "text": "The execution call agreed that the breakout would focus on post-quantum accounts. Jan Camenisch, a co-author of EIP-8585 and EIP-8586, offered to discuss both there. The start time is open.",
+    "url": "https://github.com/ethereum/pm/issues/2353",
+    "ref": "acde252",
+    "start": "2027-01-05"
   }
 ]

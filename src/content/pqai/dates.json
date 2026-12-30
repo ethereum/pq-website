@@ -220,11 +220,15 @@
     "id": "date-25",
     "order": 19,
     "when": "29 Dec 2026",
-    "state": "Scheduled",
-    "claim": "checkpoint",
-    "text": "All Core Devs Execution #252 meets on 29 December at 14:00 UTC. The call is the conditional target for the Hegotá specification freeze and for a choice between a linear signing hash and a Simple Serialize (SSZ) tree hash for Frame transactions.",
-    "ref": "acde251",
-    "start": "2026-12-29T14:00:00Z"
+    "state": "Done",
+    "claim": "decision",
+    "text": "All Core Devs Execution (ACDE) #252 agreed to a separate execution fork for post-quantum key registration alongside Heze. It chose tree hashing and a sender-only SELFDESTRUCT rule for Frame transactions in Bogotá. The full Bogotá specification freeze remained open.",
+    "ref": "acde252",
+    "start": "2026-12-29T14:00:00Z",
+    "outcome": {
+      "label": "Recording and notes",
+      "url": "https://forkcast.org/calls/acde/252/"
+    }
   },
   {
     "id": "date-29",
@@ -269,6 +273,20 @@
       "date": "2027-06-30",
       "when": "H1 2027",
       "label": "Ethlabs target"
+    }
+  },
+  {
+    "id": "date-32",
+    "order": 19.1,
+    "when": "29 Dec 2026",
+    "state": "Done",
+    "claim": "prototype",
+    "text": "hegota-devnet-1 launched on 29 December at 15:01 UTC and finalized past the Heze transition at epoch 20.",
+    "ref": "hegota-devnet-1",
+    "start": "2026-12-29T15:01:00Z",
+    "outcome": {
+      "label": "Devnet explorer",
+      "url": "https://dora.hegota-devnet-1.ethpandaops.io/"
     }
   }
 ]

@@ -12,8 +12,8 @@
     "id": "stands",
     "order": 1,
     "heading": "Where it stands",
-    "statement": "Hegotá will prepare Ethereum for post-quantum consensus. PQ Orbit is scheduled for Izar.",
-    "text": "Frame transactions, account migration proposals EIP-7851 and EIP-8151, and post-quantum key registration (EIP-8483) are scheduled for Hegotá. Validators and builders can register keys once the contract is deployed, and the consensus layer will record them from Hegotá. On 22 December, core developers chose a zero registration fee, scheduled EIP-4758 for Hegotá and selected PQ Orbit as the lead change for Izar. The conditional target for a Hegotá specification freeze is 29 December. Both forks have yet to receive Mainnet activation dates.",
+    "statement": "Key registration comes first. Izar brings the validator signature switch. Frame transactions follow in Bogotá.",
+    "text": "On 29 December, All Core Devs Execution (ACDE) #252 put post-quantum key registration in Heze and its separate execution companion. The earlier agreement schedules PQ Orbit for Izar. Bogotá will carry Frame transactions and the account migration proposals. The call chose tree hashing for Frame transactions, and the full specification freeze remains open. Heze, Izar and Bogotá have no confirmed Mainnet dates.",
     "linkLabel": "Updates",
     "href": "/updates/"
   },
@@ -22,7 +22,7 @@
     "order": 2,
     "heading": "The target",
     "statement": "Ethlabs targets H1 2027.",
-    "text": "On 8 December Ethlabs wrote, “We believe Ethereum will be PQAI by H1 2027.” PQAI #0 reports that December 2028 was put forward at Devcon. The Ethereum Foundation separately favors releasing Hegotá on Mainnet in Q1 2027. Hegotá has no activation date.",
+    "text": "On 8 December Ethlabs wrote, “We believe Ethereum will be PQAI by H1 2027.” PQAI #0 reports that December 2028 was put forward at Devcon. The Ethereum Foundation previously favored releasing Hegotá in Q1 2027. Core developers later moved key registration into Heze and a separate execution companion fork, ahead of Izar. Frame transactions stay in Bogotá, after Izar. Mainnet dates are open.",
     "linkLabel": "The roadmap",
     "href": "/plan/",
     "ref": "ethlabs-futureproof"
