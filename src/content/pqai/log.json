@@ -3175,7 +3175,7 @@
     "source": "EIP-8530 draft revision (30 Dec)",
     "checked": "2026-12-30",
     "state": "new",
-    "note": "The draft now matches the Izar specification. It removes the aggregation-specific changes and covers the switch from BLS to individual XMSS signatures.",
+    "note": "The revision aligns the draft with the Izar development specification. It removes the aggregation-specific changes and covers the switch from BLS to individual XMSS signatures.",
     "url": "https://github.com/ethereum/EIPs/commit/962817682b75d9b1c14534210f75ca54f6faa7e9"
   },
   {

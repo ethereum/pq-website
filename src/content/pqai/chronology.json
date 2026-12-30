@@ -1672,7 +1672,7 @@
     "label": "30 Dec 2026",
     "claim": "session",
     "title": "The first Keystore breakout compares two key storage designs",
-    "text": "The breakout discussed using a shared Keystore or storing a single key hash in each account. The default account design remains open. Jan Camenisch offered to present the trade-offs at next week’s account breakout.",
+    "text": "The breakout discussed using a shared Keystore or storing a single key hash in each account. The default account design remains open. Jan Camenisch offered to present the trade-offs at the 5 January post-quantum execution breakout.",
     "calls": [
       {
         "label": "Keystore breakout #1",

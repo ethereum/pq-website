@@ -208,7 +208,7 @@
     "urgency": "act",
     "name": "Node operators: update your consensus client before 7 January",
     "who": "You run a consensus client on Mainnet, Hoodi or Sepolia, with or without validators.",
-    "changes": "The attester slashing pause ([EIP-8560](https://eips.ethereum.org/EIPS/eip-8560)) is a soft fork: from its start until the Izar upgrade, nodes treat a block that contains an attester slashing as invalid. Proposer slashings do not change. On 7 January 2027 the pause starts on Mainnet at epoch 501,248 (06:27:35 UTC), on Hoodi at epoch 148,672 (06:30:48 UTC) and on Sepolia at epoch 373,880 (06:32:00 UTC).",
+    "changes": "The attester slashing pause ([EIP-8560](https://eips.ethereum.org/EIPS/eip-8560)) is a soft fork: from its start, nodes treat a block that contains an attester slashing as invalid. Proposer slashings do not change. On 7 January 2027 the pause starts on Mainnet at epoch 501,248 (06:27:35 UTC), on Hoodi at epoch 148,672 (06:30:48 UTC) and on Sepolia at epoch 373,880 (06:32:00 UTC).",
     "actions": [
       "Read the Ethereum Foundation’s announcement of 29 December 2026: [Consensus layer upgrade for 7 January 2027](https://blog.ethereum.org/en/2026/12/29/cl-upgrade-jan727).",
       "Update to a consensus client release that includes the attester slashing pause before 7 January 2027 at 06:27:35 UTC. If you run validators, update both the beacon node and the validator client.",
@@ -233,7 +233,7 @@
     ],
     "after": {
       "name": "Node operators: check that your consensus client includes the attester slashing pause",
-      "changes": "The attester slashing pause ([EIP-8560](https://eips.ethereum.org/EIPS/eip-8560)) was set to start on Mainnet, Hoodi and Sepolia on 7 January 2027. From its start until the Izar upgrade, nodes treat a block that contains an attester slashing as invalid. A node on an older release can accept a block that updated nodes reject. Proposer slashings do not change.",
+      "changes": "The attester slashing pause ([EIP-8560](https://eips.ethereum.org/EIPS/eip-8560)) was set to start on Mainnet, Hoodi and Sepolia on 7 January 2027. From its start, nodes treat a block that contains an attester slashing as invalid. A node on an older release can accept a block that updated nodes reject. Proposer slashings do not change.",
       "actions": [
         "Read the Ethereum Foundation’s announcement of 29 December 2026: [Consensus layer upgrade for 7 January 2027](https://blog.ethereum.org/en/2026/12/29/cl-upgrade-jan727).",
         "If your consensus client does not include the pause, update it now. If you run validators, update both the beacon node and the validator client.",
