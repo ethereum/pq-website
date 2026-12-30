@@ -212,18 +212,20 @@
       "Read the Ethereum Foundation’s announcement of 29 December 2026: [Consensus layer upgrade for 7 January 2027](https://blog.ethereum.org/en/2026/12/29/cl-upgrade-jan727).",
       "Update to a consensus client release that includes the attester slashing pause before 7 January 2027 at 06:27:35 UTC. If you run validators, update both the beacon node and the validator client.",
       {
-        "lead": "Use a release listed below or a newer release that also includes the pause. The list also shows clients with a release pending.",
+        "lead": "Use a release listed below or a newer release that also includes the pause. The list also shows Caplin, which has a release pending.",
         "points": [
           "[Lighthouse v9.0.0](https://github.com/sigp/lighthouse/releases/tag/v9.0.0)",
           "[Lodestar v2.1.1](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1)",
           "[Teku 26.12.1](https://github.com/Consensys-Incorporated/teku/releases/tag/26.12.1)",
           "[Nimbus v26.12.1](https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1)",
           "[Prysm v7.5.0](https://github.com/OffchainLabs/prysm/releases/tag/v7.5.0)",
-          "Grandine merged support on 28 December 2026. A compatible release was pending as of 29 December 2026. Check [Grandine’s release page](https://github.com/grandinetech/grandine/releases).",
-          "Caplin, the consensus client in Erigon, merged support on 26 December, after the Erigon v3.9.0 release. Erigon v3.9.0 is not enough: it starts the pause only at Glamsterdam on 26 January. A compatible release was pending as of 29 December 2026. Check [Erigon’s release page](https://github.com/erigontech/erigon/releases)."
+          "[Grandine 3.0.0](https://github.com/grandinetech/grandine/releases/tag/3.0.0)",
+          "[Ethlambda v3.0.0](https://github.com/lambdaclass/ethlambda/releases/tag/v3.0.0). It needs a separate execution client. Its validator client converts the slashing protection database on first start, and you cannot undo that. Back up the database and read the [upgrade notes](https://github.com/lambdaclass/ethlambda/releases/tag/v3.0.0) before you update.",
+          "[Silver v0.1.0-alpha.33](https://github.com/gattaca-com/silver/releases/tag/v0.1.0-alpha.33), an alpha release. It includes the 7 January pause but does not schedule Glamsterdam on Mainnet.",
+          "Caplin, the consensus client in Erigon, merged support on 26 December, after the Erigon v3.9.0 release. Erigon v3.9.0 is not enough: it starts the pause only at Glamsterdam on 26 January. A compatible release was pending as of 30 December 2026. Check [Erigon’s release page](https://github.com/erigontech/erigon/releases) for a release that starts the pause on 7 January. A mention of EIP-8560 alone is not enough."
         ]
       },
-      "Execution clients do not need an update for this change, unless yours has a built-in consensus client (Erigon with Caplin).",
+      "Execution clients do not need an update for this change, unless yours has a built-in consensus client (for example, Erigon with Caplin).",
       "Keep your validator’s slashing protection enabled.",
       "Nobody from the Ethereum Foundation or a client team will message you directly about this. Never share your keys or seed phrase. Get releases only from your client’s official repository or website.",
       "If you only hold ETH or use a wallet or an app, you do not need to do anything for this change."
@@ -242,10 +244,13 @@
             "[Teku 26.12.1](https://github.com/Consensys-Incorporated/teku/releases/tag/26.12.1)",
             "[Nimbus v26.12.1](https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1)",
             "[Prysm v7.5.0](https://github.com/OffchainLabs/prysm/releases/tag/v7.5.0)",
-            "For Grandine and Caplin, look for EIP-8560 or the attester slashing pause from 7 January in the release notes: [Grandine](https://github.com/grandinetech/grandine/releases) and [Caplin, in Erigon](https://github.com/erigontech/erigon/releases). Erigon v3.9.0 is not enough: it starts the pause only at Glamsterdam."
+            "[Grandine 3.0.0](https://github.com/grandinetech/grandine/releases/tag/3.0.0)",
+            "[Ethlambda v3.0.0](https://github.com/lambdaclass/ethlambda/releases/tag/v3.0.0). It needs a separate execution client. Its validator client converts the slashing protection database on first start, and you cannot undo that. Back up the database and read the [upgrade notes](https://github.com/lambdaclass/ethlambda/releases/tag/v3.0.0) before you update.",
+            "[Silver v0.1.0-alpha.33](https://github.com/gattaca-com/silver/releases/tag/v0.1.0-alpha.33), an alpha release. It includes the 7 January pause but does not schedule Glamsterdam on Mainnet.",
+            "For Caplin, the consensus client in Erigon, check [Erigon’s release page](https://github.com/erigontech/erigon/releases) for a release that starts the pause on 7 January. A mention of EIP-8560 alone is not enough: Erigon v3.9.0 starts the pause only at Glamsterdam."
           ]
         },
-        "Execution clients do not need an update for this change, unless yours has a built-in consensus client (Erigon with Caplin).",
+        "Execution clients do not need an update for this change, unless yours has a built-in consensus client (for example, Erigon with Caplin).",
         "Keep your validator’s slashing protection enabled.",
         "Nobody from the Ethereum Foundation or a client team will message you directly about this. Never share your keys or seed phrase. Get releases only from your client’s official repository or website.",
         "If you only hold ETH or use a wallet or an app, you do not need to do anything for this change."
@@ -268,9 +273,11 @@
     "changes": "Glamsterdam is a network upgrade on both layers: Gloas on the consensus layer and Amsterdam on the execution layer. It activates on Mainnet on 26 January 2027 at 14:40:23 UTC (epoch 505,600).",
     "actions": [
       "Run a consensus client and an execution client that both support Glamsterdam on Mainnet before 26 January 2027 at 14:40:23 UTC.",
-      "[Lighthouse v9.0.0](https://github.com/sigp/lighthouse/releases/tag/v9.0.0), [Lodestar v2.1.1](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1), [Teku 26.12.1](https://github.com/Consensys-Incorporated/teku/releases/tag/26.12.1), [Nimbus v26.12.1](https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1) and [Prysm v7.5.0](https://github.com/OffchainLabs/prysm/releases/tag/v7.5.0) schedule Glamsterdam.",
-      "[Besu 26.12.1](https://github.com/besu-eth/besu/releases/tag/26.12.1), [Geth v1.17.12](https://github.com/ethereum/go-ethereum/releases/tag/v1.17.12) and [Erigon v3.9.0](https://github.com/erigontech/erigon/releases/tag/v3.9.0) schedule Glamsterdam on Mainnet on the execution layer. Erigon users running Caplin also need a later release for the 7 January pause: see the card above.",
-      "Nethermind and Reth: no release scheduling Glamsterdam on Mainnet as of 29 December 2026. Check their release pages: [Nethermind](https://github.com/NethermindEth/nethermind/releases) and [Reth](https://github.com/paradigmxyz/reth/releases).",
+      "[Lighthouse v9.0.0](https://github.com/sigp/lighthouse/releases/tag/v9.0.0), [Lodestar v2.1.1](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1), [Teku 26.12.1](https://github.com/Consensys-Incorporated/teku/releases/tag/26.12.1), [Nimbus v26.12.1](https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1), [Prysm v7.5.0](https://github.com/OffchainLabs/prysm/releases/tag/v7.5.0) and [Ethlambda v3.0.0](https://github.com/lambdaclass/ethlambda/releases/tag/v3.0.0) schedule Glamsterdam on Mainnet on the consensus layer.",
+      "[Grandine 3.0.0](https://github.com/grandinetech/grandine/releases/tag/3.0.0) also schedules Glamsterdam on Mainnet on the consensus layer. Its Nethermind integration build is not ready on the execution layer: the bundled Nethermind 2.3.0 does not schedule Glamsterdam on Mainnet. If you run that build, update to a newer one with a compatible Nethermind before 26 January 2027 at 14:40:23 UTC.",
+      "Silver: [v0.1.0-alpha.33](https://github.com/gattaca-com/silver/releases/tag/v0.1.0-alpha.33) does not schedule Glamsterdam on Mainnet, and there was no newer release as of 30 December 2026. Check [Silver’s release page](https://github.com/gattaca-com/silver/releases).",
+      "[Besu 26.12.1](https://github.com/besu-eth/besu/releases/tag/26.12.1), [Geth v1.17.12](https://github.com/ethereum/go-ethereum/releases/tag/v1.17.12), [Erigon v3.9.0](https://github.com/erigontech/erigon/releases/tag/v3.9.0) and [Ethrex v35.0.0](https://github.com/lambdaclass/ethrex/releases/tag/v35.0.0) schedule Glamsterdam on Mainnet on the execution layer. Erigon users running Caplin also need a later release for the 7 January pause: see [the 7 January card](https://pq.ethereum.org/for-you/#operators-7-jan).",
+      "Nethermind and Reth: no release scheduling Glamsterdam on Mainnet as of 30 December 2026. Check their release pages: [Nethermind](https://github.com/NethermindEth/nethermind/releases) and [Reth](https://github.com/paradigmxyz/reth/releases).",
       "Nobody from the Ethereum Foundation or a client team will message you directly about this. Never share your keys or seed phrase. Get releases only from your client’s official repository or website."
     ],
     "learn": [],
