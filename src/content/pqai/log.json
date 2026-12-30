@@ -3047,5 +3047,15 @@
     "state": "new",
     "note": "The post lists Lighthouse v9.0.0, Lodestar v2.1.1, Teku 26.12.1, Nimbus v26.12.1 and Prysm v7.5.0, with Grandine, Ethlambda and Silver pending. It does not list Caplin. It expects attester slashings to be re-enabled in Q1 2027, after validator signatures are upgraded to post-quantum signatures.",
     "url": "https://blog.ethereum.org/en/2026/12/29/cl-upgrade-jan727"
+  },
+  {
+    "id": "log-307",
+    "order": 307,
+    "what": "Grandine 3.0.0 supports the attester slashing pause and Glamsterdam",
+    "source": "grandinetech/grandine 3.0.0 at b3b821a4 (30 Dec 2026, 13:52 UTC)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The stable release is mandatory on Mainnet, Hoodi and Sepolia. It starts the attester slashing pause on Mainnet at epoch 501,248 (7 January 2027, 06:27:35 UTC) and schedules Gloas on Mainnet at epoch 505,600 (26 January 2027, 14:40:23 UTC). The bundled Nethermind 2.3.0 does not schedule Glamsterdam on Mainnet.",
+    "url": "https://github.com/grandinetech/grandine/releases/tag/3.0.0"
   }
 ]
