@@ -1,13 +1,16 @@
 // Translated pages, written after the English build (docs/i18n.md).
 // For every English page in dist/ and every locale in i18n/config.mjs, it writes dist/<code>/<page>,
 // with each segment from the locale's translation memory (i18n/tm/<code>.json) and English for anything
-// not translated yet. It then links the languages: the top bar's language switcher, hreflang, the sitemap and
-// a 404 page per locale. Runs after integrations/seo.mjs, whose checks cover the English pages only.
+// not translated yet. It then links the languages: the top bar's language switcher, hreflang, the sitemap,
+// a Markdown twin of each translated page (or, for a page not translated enough, its English twin, labeled
+// as English) and a 404 page per locale. Runs after integrations/seo.mjs, whose checks cover the English pages only.
 import { readFileSync, writeFileSync, mkdirSync, globSync, appendFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { processPage } from '../scripts/i18n/segment.mjs';
 import { loadTM } from '../scripts/i18n/tm.mjs';
+import { pageToMarkdown } from '../scripts/i18n/markdown.mjs';
+import { twinOf, headerRules } from './seo.mjs';
 import { parse as parseToml } from 'smol-toml';
 import { LOCALES, EXCLUDE, publish, MIN_COVERAGE } from '../i18n/config.mjs';
 
@@ -15,10 +18,10 @@ const SITE = 'https://pq.ethereum.org';
 const CODES = LOCALES.map((l) => l.code);
 
 /** netlify.toml's internal page redirects with the locale prefix, in _redirects syntax ('!' forces).
- * Markdown twins are English only, so their redirects are not copied. */
+ * The Markdown twins' redirects are among them. */
 export function localeRedirects(code, toml = readFileSync(fileURLToPath(new URL('../netlify.toml', import.meta.url)), 'utf8')) {
   return (parseToml(toml).redirects ?? [])
-    .filter((r) => r.from.startsWith('/') && r.to.startsWith('/') && r.from !== '/*' && !r.from.endsWith('.md') && r.status >= 300 && r.status < 400)
+    .filter((r) => r.from.startsWith('/') && r.to.startsWith('/') && r.from !== '/*' && r.status >= 300 && r.status < 400)
     .map((r) => `/${code}${r.from} /${code}${r.to} ${r.status}${r.force ? '!' : ''}`);
 }
 
@@ -92,6 +95,7 @@ export default function i18n() {
         }
 
         // Link the languages on every page, English included, and write the translated pages.
+        const headers = [];
         const indexable = (p, code) => p !== '/404.html' && coverage[p][code] >= MIN_COVERAGE;
         for (const p of pages) {
           const alternates = [
@@ -121,9 +125,28 @@ export default function i18n() {
             if (!indexable(p, l.code)) html = html.replace(/<meta name="robots" content="[^"]*"/, '<meta name="robots" content="noindex, follow"');
             const file = fileOf(path.join(dist, l.code), p);
             mkdirSync(path.dirname(file), { recursive: true });
+            // The page's Markdown: its own in this language, from the translated page, when enough of it is
+            // translated; the English one, named as English, when not. Never English under a /<code>/ address.
+            const en = twinOf(p);
+            if (html.includes(`type="text/markdown" href="${en}"`)) {
+              const own = indexable(p, l.code);
+              const md = own ? `/${l.code}${en}` : en;
+              html = html
+                .replace(/<link rel="alternate" type="text\/markdown" href="[^"]*"( title="[^"]*")?/, (_, title = '') => `<link rel="alternate" type="text/markdown" href="${md}"${own ? title : ' title="Markdown (English)"'}`)
+                .replace(`"contentUrl":"${SITE}${en}"`, `"contentUrl":"${SITE}${md}","inLanguage":"${own ? l.lang : 'en'}"`);
+              if (own) {
+                const url = `${SITE}/${l.code}${p}`;
+                // The verification log on /updates/ is on /library/ too, and in that twin.
+                writeFileSync(path.join(dist, md), pageToMarkdown(html, { url, source: `${SITE}${p}`, omit: p === '/updates/' ? ['q-log'] : [] }));
+                headers.push(...headerRules(`/${l.code}${p}`, md));
+              }
+            }
             writeFileSync(file, html);
           }
         }
+
+        if (headers.length) appendFileSync(path.join(dist, '_headers'), `${headers.join('\n')}\n`);
+        logger.info(`${headers.length / 2} translated Markdown twins`);
 
         // Sitemap: each translated page that is indexable, next to its English page.
         const sitemap = path.join(dist, 'sitemap-0.xml');

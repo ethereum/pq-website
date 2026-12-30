@@ -113,8 +113,8 @@ test('es: a month date drops the article a day date needs', () => {
 });
 
 test('netlify.toml redirects get a locale copy; the catch-all 404 does not', () => {
-  const toml = `[[redirects]]\nfrom = "/briefs/"\nto = "/library/#index"\nstatus = 301\nforce = true\n\n[[redirects]]\nfrom = "/blog/*"\nto = "/updates/"\nstatus = 301\n\n[[redirects]]\nfrom = "/*"\nto = "/404"\nstatus = 404\n`;
-  assert.deepEqual(localeRedirects('zh', toml), ['/zh/briefs/ /zh/library/#index 301!', '/zh/blog/* /zh/updates/ 301']);
+  const toml = `[[redirects]]\nfrom = "/briefs/"\nto = "/library/#index"\nstatus = 301\nforce = true\n\n[[redirects]]\nfrom = "/blog/*"\nto = "/updates/"\nstatus = 301\n\n[[redirects]]\nfrom = "/roadmap.md"\nto = "/plan.md"\nstatus = 302\nforce = true\n\n[[redirects]]\nfrom = "/*"\nto = "/404"\nstatus = 404\n`;
+  assert.deepEqual(localeRedirects('zh', toml), ['/zh/briefs/ /zh/library/#index 301!', '/zh/blog/* /zh/updates/ 301', '/zh/roadmap.md /zh/plan.md 302!']);
 });
 
 test('I18N_PUBLISH: unset is off in production only; true and false override', () => {

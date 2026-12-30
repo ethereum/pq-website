@@ -1,6 +1,6 @@
 // Serves a page's Markdown twin (/plan.md, built by src/pages/[page].md.ts) at the page's own
 // address when the request prefers text/markdown, as coding agents' fetch tools do. Browsers and
-// search crawlers never ask for it and get the HTML. A page with no twin falls through to its HTML.
+// search crawlers never ask for it and get the HTML. A translated page has a twin in its own language, or none. A page with no twin falls through to its HTML.
 // Netlify runs this only when the Accept header mentions text/markdown (config below).
 import { prefersMarkdown, twinPath } from '../lib/negotiate.ts';
 
@@ -26,7 +26,7 @@ export default async (request: Request, context: Context) => {
   out.set('content-type', 'text/markdown; charset=utf-8');
   out.set('vary', 'Accept');
   // The HTML page is the one to index.
-  out.set('link', `<${url.origin}${twin === '/index.md' ? '/' : twin.replace(/\.md$/, '/')}>; rel="canonical"`);
+  out.set('link', `<${url.origin}${twin.replace(/(?<=\/)index\.md$|\.md$/, (m) => (m === '.md' ? '/' : ''))}>; rel="canonical"`);
   // The twin's own noindex (netlify.toml) is for its .md address, not for the page's.
   out.delete('x-robots-tag');
   out.delete('content-range');

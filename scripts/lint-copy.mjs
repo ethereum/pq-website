@@ -72,7 +72,8 @@ const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.is
 // The English pages only. Translated pages (dist/zh/, dist/es/; docs/i18n.md) follow their own
 // language's punctuation and are checked by `npm run i18n -- check`.
 const LOCALE_DIRS = new Set(LOCALES.map((l) => l.code));
-const pages = walk(DIST).filter((f) => f.endsWith('.html') && !LOCALE_DIRS.has(relative(DIST, f).split('/')[0]));
+const english = (rel) => !LOCALE_DIRS.has(rel.split('/')[0]);
+const pages = walk(DIST).filter((f) => f.endsWith('.html') && english(relative(DIST, f)));
 let checked = 0;
 for (const f of pages) {
   const rel = relative(DIST, f).replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '');
@@ -89,8 +90,8 @@ const coll = join(ROOT, 'src/content/pqai');
 for (const f of readdirSync(coll).filter((x) => x.endsWith('.json'))) check(strings(JSON.parse(readFileSync(join(coll, f), 'utf8'))), `src/content/pqai/${f}`);
 // 3. llms.txt, llms-full.txt and the pages' Markdown twins (/plan.md and so on), as built from the
 //    page sources (src/lib/llms.ts, src/lib/page-md.ts). Their protected parts are skipped like the
-//    pages; the twin of an excluded page (/cambridge.md) is skipped whole.
-const twins = walk(DIST).map((f) => relative(DIST, f)).filter((f) => f.endsWith('.md') && !EXCLUDED_PAGES.includes(f.slice(0, -3)));
+//    pages; the twin of an excluded page (/cambridge.md) is skipped whole, and so are the translated twins.
+const twins = walk(DIST).map((f) => relative(DIST, f)).filter((f) => f.endsWith('.md') && english(f) && !EXCLUDED_PAGES.includes(f.slice(0, -3)));
 for (const f of ['llms.txt', 'llms-full.txt', ...twins]) {
   const p = join(DIST, f);
   if (!existsSync(p)) continue;

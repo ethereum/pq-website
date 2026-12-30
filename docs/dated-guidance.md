@@ -8,3 +8,15 @@ The site is static, so the change needs a deploy on the day after `until`. On 8 
 28 January 2027, trigger a deploy in Netlify (Deploys, Trigger deploy, Deploy site), or merge any PR to
 main that day. Then check `/for-you/#operators-7-jan` (8 January) and that `#operators-26-jan` is gone
 (28 January).
+
+`npm run smoke` says when the public site was built before a change that is due.
+
+`deadline` names the entry in `dates.json` the guidance is about. `/api/guidance.json` takes the exact time
+from it, with the side of `until` the build is on (`dated.phase`) and what follows (`dated.then`).
+
+Both sides are translated before the day comes. The build only shows one of them, so:
+
+1. Build with the later date, `PQ_NOW=2027-01-08 npm run build`, then `npm run i18n -- status` and `apply`.
+2. `npm run i18n -- prune` keeps the text of both sides, whichever one the build shows.
+3. CI builds 7, 8 and 28 January 2027 and fails if one is untranslated or shows the wrong side
+   (`.github/workflows/copy-lint.yml`). Update its dates when `until` changes or an entry is added.

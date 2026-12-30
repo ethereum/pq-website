@@ -37,7 +37,12 @@ conventions you can't see from the code.
   lives in `src/lib/ui-text.ts` (read with the page global `pqUi()`) or in a `data-t-*` attribute, never in a string
   literal. Never edit `i18n/tm/*.json` except through `npm run i18n -- apply`.
 - `llms.txt`, `llms-full.txt` and the Markdown twins of the pages are built from the page sources
-  (`src/lib/llms.ts`, `src/lib/page-md.ts`). A new page needs its Markdown twin.
+  (`src/lib/llms.ts`, `src/lib/page-md.ts`). A new page needs its Markdown twin. What they say about the current plan comes from
+  `src/lib/plan-status.ts` and `src/lib/guidance.ts`, which read the same data as the pages: never
+  write a fork, date or client version into them.
+- Published links keep working. A question whose wording changes in `faq.json` gets its old wording in
+  `aliases`, so its old `#q-` link still opens it.
+- A page's modification date comes from `src/lib/modified.mjs` everywhere it is shown.
 
 ## Code
 
@@ -58,7 +63,9 @@ npm run build && npm run lint:copy      # build, then the copy lint
 npm run test:faq                        # the built FAQ, as a crawler gets it
 npm run test:llms                       # every llms-full.txt section links an id its page renders
 npm run test:calendar                   # two things on one day both show, in the built calendar and calendar.md
+npm run test:seo                        # what search engines and agents get, and that it all agrees
 npm run test:edge                       # tests for netlify/lib
 ```
 
-Set `PQAI_FEED=off` to build without the network.
+Set `PQAI_FEED=off` to build without the network, and `PQ_NOW=2027-01-08` to build as if on that day
+(dated guidance, `docs/dated-guidance.md`). `npm run smoke` checks a deployed site (`docs/measurement.md`).
