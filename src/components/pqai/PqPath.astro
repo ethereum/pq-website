@@ -141,7 +141,7 @@ const h4 = 'pq-label mb-2';
               <p class="font-body text-small">
                 {down.map((d) => <span class="pp-ln"><a href={`#${pre}-${d}`} data-goto={d} class="pp-link link-draw pq-focus">{byId[d].title}</a></span>)}
                 {n.see?.map((s) => <span class="pp-ln"><a href={s.href} class="pp-link link-draw pq-focus">{s.label}</a></span>)}
-                {!down.length && !n.see && (n.kind === 'north-star' ? 'End state.' : 'Nothing downstream in this view.')}
+                {!down.length && !n.see && 'Nothing downstream in this view.'}
               </p>
             </div>
           </div>
@@ -341,10 +341,15 @@ const h4 = 'pq-label mb-2';
   .pp-graph .pp-cell.ends-group { padding-bottom: 44px; }
   /* The milestone itself: the frame's head, its name in the heading face, with no outline, fill or
      side padding of its own, so its text starts at the left edge of the boxes under it. Selected, its
-     fill reaches 8px past its text on every side. */
+     fill reaches 8px past its text, and 16px at the right, where the second line may run on. */
   .pp-graph .pp-box.is-holder { padding: 0 0 4px; border-width: 0; }
+  /* Its second line may use the frame's own 20px at the right, so it stays on one line. */
+  .pp-graph .pp-box.is-holder .pp-sub { font-size: 12px; letter-spacing: -0.01em; margin-right: -16px; }
+  /* A north star with no frame: less padding at the sides, so its longest word fits its column. */
+  .pp-graph .pp-box.k-north-star:not(.is-holder) { padding-inline: 10px; }
+  @media (min-width: 1240px) and (max-width: 1295px) { .pp-graph .pp-box.k-north-star:not(.is-holder) { padding-inline: 5px; } }
   .pp-graph .pp-box.is-holder:not(.picked), .pp-graph.focus .pp-box.is-holder:is(.k-north-star, .k-milestone):not(.picked) { --box: transparent; border-color: transparent; }
-  .pp-graph .pp-box.is-holder.picked { box-shadow: 0 0 0 8px var(--text); }
+  .pp-graph .pp-box.is-holder.picked { box-shadow: 0 0 0 8px var(--text), 8px 0 0 8px var(--text); }
   /* A frame reaches 20px into the gap, so the gap between columns is 56px, not 40px: two frames side
      by side are 16px apart, and the leanVM marker and the bar's tip, in the middle of the gap, are
      8px clear of a frame. */
@@ -432,7 +437,7 @@ const h4 = 'pq-label mb-2';
             .filter((o) => Math.abs(y2 - y1) < 2 && o.left - g.left > x1 && o.right - g.left < x2 && o.top - g.top < y1 && o.bottom - g.top > y1);
           if (inWay.length) {
             const l = Math.min(...inWay.map((o) => o.left)) - g.left, r = Math.max(...inWay.map((o) => o.right)) - g.left, y = Math.max(...inWay.map((o) => o.bottom)) - g.top + 12;
-            p += `<path data-e="${f}>${id}" d="M${x1} ${y1} H${l - 52} C${l - 26} ${y1} ${l - 26} ${y} ${l} ${y} H${r} C${r + (x2 - r) / 2} ${y} ${r + (x2 - r) / 2} ${y2} ${x2} ${y2}"/>`;
+            p += `<path data-e="${f}>${id}"${past.has(`${f}>${id}`) ? ' class="past"' : ''} d="M${x1} ${y1} H${l - 52} C${l - 26} ${y1} ${l - 26} ${y} ${l} ${y} H${r} C${r + (x2 - r) / 2} ${y} ${r + (x2 - r) / 2} ${y2} ${x2} ${y2}"/>`;
             continue;
           }
           const dx = (x2 - x1) / 2;
