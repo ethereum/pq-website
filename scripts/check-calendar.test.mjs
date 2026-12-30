@@ -9,7 +9,7 @@ import { callId, isSameEvent } from '../src/lib/same-event.ts';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const json = (n) => JSON.parse(read(`src/content/pqai/${n}.json`));
-const decode = (s) => s.replace(/&(?:amp|#38);/g, '&').replace(/&(?:#39|apos);/g, "'").replace(/&(?:quot|#34);/g, '"');
+const decode = (s) => s.replace(/&(?:#39|apos);/g, "'").replace(/&(?:quot|#34);/g, '"').replace(/&(?:amp|#38);/g, '&');
 
 const acdc195 = { id: 'event-20', date: '2027-01-07', title: 'ACDC #195' };
 const pause = { date: '2027-01-07', text: 'EIP-8560 lists 7 January 2027 for the start of the attester slashing pause.' };
@@ -84,7 +84,7 @@ test('7 January 2027 has the slashing pause at 06:27 and ACDC #195 at 14:00', { 
   assert.match(md, /^- 7 Jan(?:uary)? 2027, 14:00 UTC: .*ACDC #195/m);
 });
 test('no call shows twice in the page', () => {
-  const ids = items.filter((i) => i.kind !== 'milestone').map((i) => callId(i.date, (i.html.match(/class="cal-name[^"]*"[^>]*>([\s\S]*?)<\/(?:h3|p)>/)?.[1] ?? '').replace(/<[^>]*>/g, '').trim())).filter(Boolean);
+  const ids = items.filter((i) => i.kind !== 'milestone').map((i) => callId(i.date, i.html.match(/class="cal-name[^>]*>(?:<[^>]*>)*([^<]*)/)?.[1].trim() ?? '')).filter(Boolean);
   assert.ok(ids.length > 0);
   assert.deepEqual(ids.filter((x, k) => ids.indexOf(x) !== k), []);
 });
