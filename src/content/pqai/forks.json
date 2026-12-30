@@ -4,20 +4,23 @@
     "order": 0,
     "fork": "Heze and its execution companion",
     "milestone": "All Core Devs Execution (ACDE) #252 moved post-quantum key registration (EIP-8483) into Heze and a small execution companion fork. The companion’s name and the Mainnet date remain open.",
-    "layer": "Consensus and execution"
+    "layer": "Consensus and execution",
+    "mainnet": null
   },
   {
     "id": "fork-1",
     "order": 1,
     "fork": "Izar",
     "milestone": "All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit as the lead change for Izar. This is the planned switch to post-quantum validator signatures. The registration cutoff and Mainnet date remain open.",
-    "layer": "Consensus"
+    "layer": "Consensus",
+    "mainnet": null
   },
   {
     "id": "fork-5",
     "order": 2,
     "fork": "Bogotá",
     "milestone": "Frame transactions and the two account migration proposals (EIP-7851 and EIP-8151). ACDE #252 chose tree hashing and a sender-only SELFDESTRUCT rule for Frames. The full specification freeze and Mainnet date remain open.",
-    "layer": "Execution"
+    "layer": "Execution",
+    "mainnet": null
   }
 ]

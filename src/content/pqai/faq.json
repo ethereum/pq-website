@@ -129,6 +129,7 @@
     "group": "transition",
     "order": 4,
     "question": "What did core developers decide about Heze, Izar and Bogotá?",
+    "aliases": ["What has actually been decided for Hegotá?"],
     "answer": "All Core Devs Execution (ACDE) #252 agreed on 29 December 2026 to move post-quantum key registration, Ethereum Improvement Proposal (EIP) 8483, into Heze and a separate execution companion fork. Validators and builders can submit keys once the registration contracts are deployed. Heze will let consensus clients record them. The earlier consensus decision schedules PQ Orbit for Izar, when validators switch to their registered keys.\n\nBogotá will carry Frame transactions and two proposals that help retire old account keys, EIP-7851 and EIP-8151. The 29 December call chose tree hashing for Frame transactions and a rule that keeps the sender’s account in place if its code runs SELFDESTRUCT during the transaction. Developers chose VOUCH (EIP-8565) for devnet testing. The default account design and the full Bogotá specification freeze are still open.\n\nHeze, Izar and Bogotá have no confirmed Mainnet dates.",
     "refs": [
       "acde252",
@@ -188,14 +189,15 @@
     "group": "transition",
     "order": 6,
     "question": "Will quantum computers break Ethereum?",
-    "answer": "Not today: no publicly known quantum computer can break Ethereum’s cryptography. A large enough one could, in principle, work out a private key from its public key, which would let an attacker sign transactions as an account or votes as a validator. It could also fake the proofs Ethereum uses to check blob data. The work under way aims to replace all three before such a machine exists.\n\nEach is a separate piece of work, at a different stage. For accounts, Hegotá, the upgrade after Glamsterdam, is scheduled to include Frame transactions (EIP-8141), which let an account use post-quantum signatures. Existing accounts still have to adopt them: the upgrade does not move anyone automatically. Hegotá also lets validators register post-quantum keys ahead of time (EIP-8483), but the switch for validators is still being designed and tested on devnets, and the change to blob data is a draft proposal (EIP-8479).\n\nThe <a href=\"/transition/\">transition page</a> shows where each part stands, and <a href=\"/plan/\">the plan</a> has the current dates.",
+    "answer": "Not today: no publicly known quantum computer can break Ethereum’s cryptography. A large enough one could, in principle, work out a private key from its public key, which would let an attacker sign transactions as an account or votes as a validator. It could also fake the proofs Ethereum uses to check blob data. The work under way aims to replace all three before such a machine exists.\n\nEach is a separate piece of work, at a different stage. For accounts, Bogotá, an upgrade planned after Izar, is scheduled to include Frame transactions (EIP-8141), which let an account use post-quantum signatures. Existing accounts still have to adopt them: the upgrade does not move anyone automatically. For validators, Heze and its execution companion are scheduled to add post-quantum key registration (EIP-8483), and Izar to switch validators to those keys with PQ Orbit, an interim design now on devnets. None of these upgrades has a confirmed Mainnet date. The change to blob data is a draft proposal (EIP-8479).\n\nThe <a href=\"/transition/\">transition page</a> shows where each part stands, and <a href=\"/plan/\">the plan</a> has the current dates.",
     "refs": [
       "google-ef",
       "pqai0",
       "pqai2",
-      "metafork",
+      "acde252",
       "eip8141",
       "eip8483",
+      "pq-orbit",
       "eip8479"
     ]
   },

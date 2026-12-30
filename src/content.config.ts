@@ -164,6 +164,8 @@ const personas = defineCollection({
      *  it out if there is none (`ordered` in src/lib/pqai.ts). A new date needs a deploy the day after it:
      *  see docs/dated-guidance.md. */
     until: isoDate.optional(),
+    /** The entry in dates.json this guidance is about: /api/guidance.json gives its time as the deadline. */
+    deadline: z.string().optional(),
     /** What the entry says after `until`: it keeps its id, so links to it still land on it. */
     after: z.object({ name: z.string(), changes: z.string(), actions: personaActions }).optional(),
     group: z.enum(['use', 'build', 'run', 'keys', 'study', 'follow']),
@@ -226,7 +228,8 @@ const routes = defineCollection({
 /** The fork sequence (the existing roadmap table). */
 const forks = defineCollection({
   loader: file(`${PQAI}/forks.json`),
-  schema: z.object({ order: z.number(), fork: z.string(), milestone: z.string(), layer: z.string() }),
+  /** `mainnet`: the confirmed Mainnet activation date, or null while it is open. Never a target. */
+  schema: z.object({ order: z.number(), fork: z.string(), milestone: z.string(), layer: z.string(), mainnet: isoDate.nullable() }),
 });
 
 /** Events and calls. */
@@ -355,8 +358,9 @@ const faq = defineCollection({
   loader: file(`${PQAI}/faq.json`),
   /** `refs`: source briefs shown as chips under the answer. */
   /** `was`: the question as first worded; its link (#q-…) is still made from this, so old links keep working. */
+  /** `aliases`: other questions this entry was published under; a link made from one opens this answer. */
   /** `group`: where the entry sits on the page (src/config/faq-groups.ts); an unknown group fails the build. */
-  schema: z.object({ order: z.number(), group: z.enum(FAQ_GROUP_IDS).optional(), question: z.string(), was: z.string().optional(), answer: z.string(), refs: z.array(z.string()).default([]) }),
+  schema: z.object({ order: z.number(), group: z.enum(FAQ_GROUP_IDS).optional(), question: z.string(), was: z.string().optional(), aliases: z.array(z.string()).default([]), answer: z.string(), refs: z.array(z.string()).default([]) }),
 });
 
 /** The glossary (/glossary/): one entry per term, in reading order. `refs` must be brief ids; `see`

@@ -8,6 +8,7 @@ import resourcesFile from '../content/pqai/resources.json';
 import chronologyFile from '../content/pqai/chronology.json';
 import postsFile from '../content/pqai/posts.json';
 import { LAST_UPDATED } from '../config/site';
+import { latestDate, modifiedDate } from './modified.mjs';
 
 export const SITE = 'https://pq.ethereum.org';
 /** The site's name for search engines and link previews (WebSite structured data, og:site_name).
@@ -25,15 +26,16 @@ export const SITE_IMAGE_ALT = 'PQAI27: a padlock with the Ethereum mark on it, i
 const TARGET = (targetFile as { id: string; text: string }[]).find((t) => t.id === 'target')!.text.split(/[.,]/)[0].trim();
 const BRIEFS = (resourcesFile as unknown[]).length;
 
-/** When the page last changed: LAST_UPDATED, or for /updates/ and /resources/ the newest entry or
- *  published PQAI post they show, when that is later. The sitemap's <lastmod> uses the same rule
- *  (integrations/seo.mjs). Posts read from the blog's feed at build time but not yet in posts.json
- *  are not counted. */
-const LATEST_ENTRY = (chronologyFile as { date: string; future?: boolean }[]).filter((c) => !c.future).map((c) => c.date).sort().at(-1) ?? LAST_UPDATED;
-const LATEST_POST = (postsFile as { date: string }[]).map((p) => p.date).sort().at(-1) ?? LAST_UPDATED;
-const latest = (...d: string[]) => [...d].sort().at(-1)!;
-export const modified = (id: PageId) =>
-  id === 'updates' ? latest(LAST_UPDATED, LATEST_ENTRY, LATEST_POST) : id === 'resources' ? latest(LAST_UPDATED, LATEST_POST) : LAST_UPDATED;
+const DATES = {
+  lastUpdated: LAST_UPDATED,
+  entries: chronologyFile as { date: string; future?: boolean }[],
+  posts: postsFile as { date: string }[],
+};
+/** When the page's content last changed (the rule is in src/lib/modified.mjs). Posts read from the blog's
+ *  feed at build time but not yet in posts.json are added by src/lib/page-modified.ts. */
+export const modified = (id: PageId): string => modifiedDate(PAGES[id].path, DATES);
+/** When the record, or any page, last changed: for what holds both (llms.txt, /api/briefs.json). */
+export const RECORD_MODIFIED: string = latestDate(LAST_UPDATED, ...DATES.entries.filter((c) => !c.future).map((c) => c.date));
 
 export type PageId = 'home' | 'for-you' | 'roadmap' | 'updates' | 'transition' | 'resources' | 'events' | 'calendar' | 'library' | 'videos' | 'faq' | 'glossary' | 'cambridge';
 
