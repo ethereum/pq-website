@@ -1,10 +1,11 @@
 // "The path to post-quantum consensus" on /plan/: the team's working plan for the post-quantum
 // transition, as a grid. Across, one sequence of columns (PATH_COLUMNS): a fork or a period to each,
 // with its timing as far as it is known. The last column, the work after Bogotá, is drawn as secondary
-// (`later`): a planning horizon with no date, not one fork. Down, a row to each layer (consensus, data,
-// execution), then wallets and users, then the leanVM bar, then verification. leanVM is a bar of its
+// (`later`): a planning horizon with no date, not one fork. Down, a row to consensus and to execution, then
+// wallets and users, then the leanVM bar, then data, whose one box waits on leanVM, then verification. leanVM is a bar of its
 // steps that ends at a marker (PATH_MARKER); the work that waits on it is after the marker. A
-// milestone is a container: a frame around the boxes that deliver it (`holds`), in their column.
+// milestone is a container: a frame around the boxes that deliver it (`holds`), in their column. One
+// that a frame can't reach without running over another row (leanDA, under the leanVM bar) feeds it by a line.
 // Shared by the page (src/components/pqai/PqPath.astro) and its Markdown version
 // (src/lib/page-md.ts), so the two never drift.
 //
@@ -13,16 +14,16 @@
 // annotations and feedback, not from published sources. A content sync or a review pass never changes
 // it; it changes only when the team asks. The devnet table below (DEVNETS) is not exempt.
 
-export type PathRowId = 'cl' | 'dl' | 'el' | 'users' | 'off' | 'fv';
+export type PathRowId = 'cl' | 'el' | 'users' | 'off' | 'dl' | 'fv';
 export type PathColumnId = 'now' | 'pre' | 'h' | 'i' | 'b' | 'j';
 
 /** The rows, top to bottom. */
 export const PATH_ROWS: { id: PathRowId; label: string }[] = [
   { id: 'cl', label: 'Consensus' },
-  { id: 'dl', label: 'Data' },
   { id: 'el', label: 'Execution' },
   { id: 'users', label: 'Wallets and users' },
   { id: 'off', label: 'leanVM proofs' },
+  { id: 'dl', label: 'Data' },
   { id: 'fv', label: 'Verification' },
 ];
 
@@ -105,7 +106,7 @@ export const PATH_NODES: PathNode[] = [
   { id: 'users-ready', col: 'b', row: 'el', kind: 'milestone', title: 'PQ account options', sub: 'Opt-in, Frame transactions', text: 'Bogotá is planned to give accounts the option of post-quantum signatures, through Frame transactions. It is opt-in: wallets and apps must add support, and existing accounts are not migrated automatically. The activation date is open.', from: ['sphincs-frame', 'users-frames'], holds: ['sphincs-frame', 'users-frames'] },
   { id: 'consensus-ready', col: 'i', row: 'cl', kind: 'milestone', title: 'PQ consensus signatures', sub: 'Interim: PQ Orbit', text: 'At Izar, PQ Orbit replaces validators\' BLS signatures with hash-based ones, without waiting for signature aggregation. It is an interim design. Under the current draft (EIP-8558), only the attestations of a core set of validators count toward finality. A rotating sample of the others also attests, but does not count toward it. Full validator participation is meant to return later, once aggregation is ready. The activation date is open.', from: ['orbit-att'], holds: ['orbit-att'] },
   { id: 'pqai-l1-orbit', col: 'b', row: 'cl', kind: 'north-star', title: 'L1 PQAI: consensus + opt-in accounts', sub: 'Izar, then Bogotá', text: 'Two steps on the L1. Validator signatures change first, at Izar. Bogotá then lets accounts authorize transactions with post-quantum signatures. This does not make everything post-quantum secure: data commitments still rely on elliptic curves (KZG), and accounts that have not migrated still rely on ECDSA. The activation dates are open.', from: ['consensus-ready', 'users-ready'] },
-  { id: 'pqai-full-orbit', col: 'j', row: 'cl', kind: 'north-star', title: 'Broader protocol PQ security', sub: 'Consensus, execution and data', when: 'No date, may span several forks', text: 'A planning horizon, not one confirmed fork: full attestation, hash-based data commitments and aggregated account signatures can each ship on their own. Hash-based data commitments improve the infrastructure that rollups build on. Each L2, wallet and app still needs its own migration, so a protocol that supports post-quantum cryptography does not mean that everything on Ethereum uses it.', from: ['orbit-agg', 'leanda-orbit', 'sphincs-agg-orbit'], holds: ['orbit-agg', 'leanda-orbit', 'sphincs-agg-orbit'] },
+  { id: 'pqai-full-orbit', col: 'j', row: 'cl', kind: 'north-star', title: 'Broader protocol PQ security', sub: 'Consensus, execution and data', when: 'No date, may span several forks', text: 'A planning horizon, not one confirmed fork: full attestation, hash-based data commitments and aggregated account signatures can each ship on their own. Hash-based data commitments improve the infrastructure that rollups build on. Each L2, wallet and app still needs its own migration, so a protocol that supports post-quantum cryptography does not mean that everything on Ethereum uses it.', from: ['orbit-agg', 'leanda-orbit', 'sphincs-agg-orbit'], holds: ['orbit-agg', 'sphincs-agg-orbit'] },
 
   // The boxes, in their order across each row.
   { id: 'orb-devnet', col: 'now', row: 'cl', kind: 'devnet', title: 'orb-devnet-0, orb-devnet-1', sub: 'orb-devnet-1 is live', long: 'orb-devnet-0 and orb-devnet-1', text: 'The PQ Orbit devnets. orb-devnet-0 tested PQ Orbit from genesis and was retired on 26 December 2026. orb-devnet-1 launched on 28 December 2026 with PQ Orbit active from genesis, and collects networking data. The full Heze-to-Izar transition is planned for izar-devnet-0.', from: [], see: [{ href: '#devnets', label: 'All devnets' }] },
@@ -131,6 +132,10 @@ export const PATH_NODES: PathNode[] = [
   ], when: 'Today to the end of July 2027 (the team\'s estimate, to be confirmed)', text: 'A minimal zkVM that aggregates hash-based signatures (leanXMSS and leanSPHINCS) and data proofs into one SNARK proof. It runs from today\'s offchain research and devnets through a code freeze, formal verification and external audits, to the end of July 2027 by the team\'s estimate, which is still to be confirmed. The work that needs leanVM comes after that.', from: [], see: [{ href: '/briefs/leanvm/', label: 'leanVM brief' }] },
   { id: 'fv', col: 'now', until: 'j', row: 'fv', kind: 'ongoing', title: 'Formal verification and audits', sub: 'leanVM formal verification and audits · leanXMSS and leanSPHINCS audits · registration contract audit', when: 'Ongoing', text: 'The verification and audit work the plan depends on: leanVM formal verification and audits, leanXMSS and leanSPHINCS audits, and the registration contract audit.', from: [] },
 ];
+
+/** The boxes as both versions list them: row by row, top to bottom, each row's milestone first. */
+const rowOf = (n: PathNode) => PATH_ROWS.findIndex((r) => r.id === n.row);
+export const PATH_NODES_BY_ROW = [...PATH_NODES].sort((a, b) => rowOf(a) - rowOf(b));
 
 /** The post-quantum devnets, for the table in its own section of /plan/ (#devnets). From Forkcast's records
  *  of the PQ-CL and PQTS calls, devnet specifications and deployment records, checked 14 Dec 2026

@@ -7,7 +7,7 @@
 //   So a north star has no column, and no fill behind one: the head of its fork's column has the accent.
 // - A head is one to each column: its timing, a dash, then the fork, and under them what it carries.
 // Its ids are path-<id> and pathPanel; /plan/#path-<id> selects a box on load.
-import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_STATUS, PATH_READY, PATH_MARKER, PATH_MARKER_AFTER, PATH_NOTE } from '../../data/pq-path';
+import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_NODES_BY_ROW, PATH_KINDS, PATH_STATUS, PATH_READY, PATH_MARKER, PATH_MARKER_AFTER, PATH_NOTE } from '../../data/pq-path';
 
 const pre = 'path', panelId = 'pathPanel';
 
@@ -35,7 +35,7 @@ const star = Math.max(...PATH_NODES.filter((n) => n.kind === 'north-star' && !co
 const past = PATH_NODES.flatMap((n) => (order(n.col) > star ? n.from.filter((f) => order(byId[f].col) < star).map((f) => `${f}>${n.id}`) : []));
 // The boxes grouped into cells: one cell to each place in the grid, its boxes stacked.
 const cells: { key: string; place: string; style: string; ids: string[] }[] = [];
-for (const n of PATH_NODES) {
+for (const n of PATH_NODES_BY_ROW) {
   const place = `${n.row}-${n.col}`, key = `${place}-${n.until ?? ''}`;
   let cell = cells.find((c) => c.key === key);
   if (!cell) {
@@ -47,11 +47,13 @@ for (const n of PATH_NODES) {
   }
   cell.ids.push(n.id);
 }
+// The marker runs from the first row to the last one with a box that waits on leanVM (or its bar's own).
+const markEnd = Math.max(ri('off'), ...PATH_NODES.filter((n) => n.after?.length).map((n) => ri(n.row))) + 1;
 const later = (id: string) => !!col[byId[id].col].later;
 // The heads: the accent on a column that holds a north star, unless the column is a later one.
 const heads = PATH_COLUMNS.map((c, i) => ({ ...c, start: 2 + i, star: !c.later && PATH_NODES.some((n) => n.kind === 'north-star' && n.col === c.id) }));
 // The containers: each from the row of its milestone to the last row of what it holds.
-const groups = PATH_NODES.filter((n) => n.holds).map((n) => ({ later: later(n.id), ends: [...n.holds!].sort((a, b) => ri(byId[b].row) - ri(byId[a].row))[0], style: `grid-column: c-${n.col} / e-${n.col}; grid-row: ${ri(n.row)} / ${Math.max(...n.holds!.map((h) => ri(byId[h].row))) + 1};` }));
+const groups = PATH_NODES.filter((n) => n.holds).map((n) => ({ id: n.id, later: later(n.id), ends: [...n.holds!].sort((a, b) => ri(byId[b].row) - ri(byId[a].row))[0], style: `grid-column: c-${n.col} / e-${n.col}; grid-row: ${ri(n.row)} / ${Math.max(...n.holds!.map((h) => ri(byId[h].row))) + 1};` }));
 // A cell's part in a container: the one its milestone heads, and the one it ends in.
 const place = (id: string) => `${byId[id].row}-${byId[id].col}`;
 const inGroup = (ids: string[]) => [
@@ -71,7 +73,7 @@ const h4 = 'pq-label mb-2';
     ))}
   </div></div></div></div>
   <div class="pp-pan"><div class="pp-room"><div class="pp-graph">
-    {groups.map((g) => <div class:list={['pp-group', g.later && 'is-later']} data-ends={g.ends} style={g.style} aria-hidden="true"></div>)}
+    {groups.map((g) => <div class:list={['pp-group', g.later && 'is-later']} data-holder={g.id} data-ends={g.ends} style={g.style} aria-hidden="true"></div>)}
     <svg class="pp-edges" aria-hidden="true"></svg>
     {PATH_ROWS.map((r) => (
       <>
@@ -79,7 +81,7 @@ const h4 = 'pq-label mb-2';
         <p class="pp-row" style={`grid-row: ${ri(r.id)};`}>{r.label}</p>
       </>
     ))}
-    <div class="pp-mark" style={`grid-column: c-${PATH_MARKER.before}; grid-row: 2 / ${ri('off') + 1};`}><span class="pp-mark-chip">{PATH_MARKER.label}</span></div>
+    <div class="pp-mark" style={`grid-column: c-${PATH_MARKER.before}; grid-row: 2 / ${markEnd};`}><span class="pp-mark-chip">{PATH_MARKER.label}</span></div>
     <p class="pp-after" style={`grid-column: c-${PATH_MARKER.before} / -1; grid-row: ${ri('off')};`}><span class="pq-label">{PATH_MARKER_AFTER}</span><span>{PATH_MARKER.after}</span></p>
     {cells.map((cell) => (
       <ul class:list={['pp-cell list-none', byId[cell.ids[0]].kind === 'bar' && 'pp-barcell', byId[cell.ids[0]].row === 'dl' && 'pp-mid', later(cell.ids[0]) && 'is-later', ...inGroup(cell.ids)]} style={cell.style}>
@@ -419,6 +421,15 @@ const h4 = 'pq-label mb-2';
           if (Math.abs(a.left - b.left) < 2 && frame(f) && b.bottom < a.top) {
             const x = a.left + a.width / 2 - g.left;
             p += `<path data-e="${f}>${id}" d="M${x} ${a.top - 13 - g.top} V${b.bottom - g.top}"/>`;
+            continue;
+          }
+          // A box under a container in its column that does not hold it: out of the box's left edge and up
+          // the gap, 10px clear of the column's text, to the foot of the frame (20px under its last box).
+          const ends = root!.querySelector<HTMLElement>(`.pp-group[data-holder="${id}"]`)?.dataset.ends;
+          const last = ends && document.getElementById(`${pre}-${ends}`)!.getBoundingClientRect();
+          if (last && Math.abs(a.left - b.left) < 2 && a.top > last.bottom) {
+            const x = a.left - g.left, y = a.top + a.height / 2 - g.top;
+            p += `<path data-e="${f}>${id}" d="M${x} ${y} H${x - 4} Q${x - 10} ${y} ${x - 10} ${y - 6} V${last.bottom + 20 - g.top}"/>`;
             continue;
           }
           // Two boxes in one column: the line leaves the upper box's right edge and comes back into

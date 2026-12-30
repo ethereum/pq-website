@@ -5,7 +5,7 @@
 // src/pages/index.astro are repeated below and must move with it. llms-full.txt is these pages joined.
 import { GROUPS, URGENCY } from './reader-groups';
 import { OVERVIEW, OVERVIEW_NOTE, LAYERS_INTRO, LAYERS, PLANNING, STATUS_CHECKED } from '../data/transition';
-import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_KINDS, PATH_STATUS, PATH_READY, PATH_MARKER, PATH_MARKER_AFTER, PATH_NOTE, DEVNETS_SHOWN } from '../data/pq-path';
+import { PATH_COLUMNS, PATH_ROWS, PATH_NODES, PATH_NODES_BY_ROW, PATH_KINDS, PATH_STATUS, PATH_READY, PATH_MARKER, PATH_MARKER_AFTER, PATH_NOTE, DEVNETS_SHOWN } from '../data/pq-path';
 import { resourceCards, playlistCards, videoCards } from '../data/resources';
 import { UPDATE_SOURCES } from '../data/update-sources';
 import { days, event as workshop } from '../data/cambridge-agenda';
@@ -176,7 +176,7 @@ async function roadmap() {
   out.push('', '## The path to post-quantum consensus', '', link('roadmap', 'h-path'), '', PATH_STATUS, '', 'The EF Protocol draft roadmap traces post-quantum work layer by layer, from today\'s devnets to an Ethereum secured by hash-based cryptography.');
   const title = (id: string) => PATH_NODES.find((n) => n.id === id)!.title;
   for (const c of PATH_COLUMNS) {
-    const nodes = PATH_NODES.filter((x) => x.col === c.id);
+    const nodes = PATH_NODES_BY_ROW.filter((x) => x.col === c.id);
     // #path-<id> selects that box on load.
     out.push('', `### ${[c.fork, c.when, c.tag].join(' · ')}`, '', link('roadmap', nodes[0] ? `path-${nodes[0].id}` : 'h-path'), '');
     for (const n of nodes) {
