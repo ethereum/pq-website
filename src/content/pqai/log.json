@@ -373,7 +373,7 @@
     "order": 38,
     "what": "leanSpec is archived",
     "source": "leanEthereum/leanSpec repository metadata (29 Nov)",
-    "checked": "2026-12-19",
+    "checked": "2026-12-30",
     "state": "confirmed",
     "note": "Historical reference. EthLib continues work on formal specifications.",
     "url": "https://github.com/leanEthereum/leanSpec"
@@ -2053,7 +2053,7 @@
     "order": 206,
     "what": "The next post-quantum consensus breakout is scheduled",
     "source": "ethereum/pm issue 2352 (23 Dec, edited 11:45 UTC)",
-    "checked": "2026-12-27",
+    "checked": "2026-12-30",
     "state": "confirmed",
     "note": "The agenda confirms 5 January 2027 at 14:00 UTC for breakout #12.",
     "url": "https://github.com/ethereum/pm/issues/2352"
@@ -2413,7 +2413,7 @@
     "order": 242,
     "what": "ACDC #195 receives a public agenda",
     "source": "ethereum/pm issue 2358 (26 Dec 2026, 09:10 UTC)",
-    "checked": "2026-12-27",
+    "checked": "2026-12-30",
     "state": "confirmed",
     "note": "The agenda lists 7 January 2027 at 14:00 UTC and includes Glamsterdam and Hegotá. ACDC #194 announced 7 January for the next full consensus call.",
     "url": "https://github.com/ethereum/pm/issues/2358"
@@ -2825,7 +2825,7 @@
     "source": "ethPandaOps deployment at 4d5921e0 and Dora explorer (29 Dec 2026)",
     "checked": "2026-12-29",
     "state": "new",
-    "note": "hegota-devnet-1 launched on 29 December at 15:01 UTC and finalized past the Heze transition at epoch 20. ethPandaOps configured 4,400 validators, including validators with 0x00 and 0x01 withdrawal credentials. Gloas and the attester slashing pause are active from genesis. The deployment uses consensus-specs v1.7.3 for the genesis configuration and the 22 December execution fixtures. The devnet uses linear Frame hashing and the earlier registration fixtures.",
+    "note": "hegota-devnet-1 launched on 29 December at 15:01 UTC and finalized after Heze activated at epoch 20. ethPandaOps configured 4,400 validators, including validators with 0x00 and 0x01 withdrawal credentials. Gloas and the attester slashing pause are active from genesis. The deployment uses consensus-specs v1.7.3 for the genesis configuration and the 22 December execution fixtures. The devnet uses linear Frame hashing and the earlier registration fixtures.",
     "url": "https://github.com/ethpandaops/ethereum-devnets/blob/4d5921e0eba8378b0de957a87b760f318d22498c/networks/hegota/devnet-1/network.yaml"
   },
   {
@@ -2863,9 +2863,9 @@
     "order": 293,
     "what": "The proposal to make Frame verifiers callable closes",
     "source": "ethereum/EIPs pull request #13055 (closed 29 Dec 2026, 05:10 UTC)",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "state": "new",
-    "note": "The proposed edit closed without merging. Its author said the Keystore still needs authenticators to work on chains without Frame transactions.",
+    "note": "The proposed edit closed without merging. Its author said the Keystore needs authenticators because verifiers cannot run on chains without Frame transactions.",
     "url": "https://github.com/ethereum/EIPs/pull/13055"
   },
   {
@@ -2883,9 +2883,9 @@
     "order": 295,
     "what": "The Izar late-deposit proposal adds branch consistency tests",
     "source": "ethereum/consensus-specs pull request #6071 at 2392f4f8 (29 Dec 2026)",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "state": "new",
-    "note": "The new revisions give a legacy deposit creating a validator with BLS withdrawal credentials no execution address and clarify which public key a new validator gets. A test compares registry indexes, keys and execution addresses across branches that process deposits at different times. The proposal remains open.",
+    "note": "Under the proposed revisions, a legacy deposit that creates a validator with BLS withdrawal credentials leaves that validator without an execution address. The revisions also clarify which public key a new validator gets. A test compares registry indexes, keys and execution addresses across branches that process deposits at different times. The proposal remains open.",
     "url": "https://github.com/ethereum/consensus-specs/pull/6071/commits/2392f4f8d2219708740ec55e564ee65324e14943"
   },
   {
@@ -2903,7 +2903,7 @@
     "order": 297,
     "what": "The first Keystore breakout receives a public agenda",
     "source": "ethereum/pm issue #2361 (29 Dec 2026)",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "state": "new",
     "note": "The agenda lists 30 December at 16:00 UTC to discuss the Minimal Ethereum Keystore and the default Frame account.",
     "url": "https://github.com/ethereum/pm/issues/2361"
@@ -2955,7 +2955,7 @@
     "source": "ethereum/consensus-specs pull request #6125 at 6137c2c3 (29 Dec 2026)",
     "checked": "2026-12-29",
     "state": "new",
-    "note": "The open edit would raise the allowable excess to twice the minimum activation balance so operators could consolidate from a full validator into a new validator.",
+    "note": "The open edit would raise the allowable excess to twice the minimum activation balance so operators could consolidate from a validator at its maximum effective balance into a new validator.",
     "url": "https://github.com/ethereum/consensus-specs/pull/6125/commits/6137c2c3ca104d41d64210500712510f7e850048"
   },
   {
@@ -2983,7 +2983,7 @@
     "order": 306,
     "what": "ACDE #252 records how client teams agreed to the earlier pause",
     "source": "ethereum/pm at 3507b463 (29 Dec 2026, 00:03:38–00:06:52)",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "state": "new",
     "note": "Ben Edgington said client teams agreed to bring the attester slashing pause forward to 7 January. He described the releases as implicit ratification and said the call did not need a separate decision.",
     "url": "https://github.com/ethereum/pm/blob/3507b463e9d8102cf12f8d332511454692ec3510/.github/ACDbot/artifacts/acde/2026-12-29_252/transcript_corrected.vtt"
@@ -3095,7 +3095,227 @@
     "source": "Ethereum Foundation blog, post of 29 Dec 2026, read again on 30 Dec 2026",
     "checked": "2026-12-30",
     "state": "new",
-    "note": "The table now also lists Grandine 3.0.0, Ethlambda v3.0.0 and Silver v0.1.0-alpha.33. It still does not list Caplin. The post says every consensus client release it lists includes Glamsterdam. Silver’s tagged Mainnet configuration does not schedule it.",
+    "note": "The table now also lists Grandine 3.0.0, Ethlambda v3.0.0 and Silver v0.1.0-alpha.33. It still does not list Caplin. The post says every consensus client release it lists includes Glamsterdam. Silver’s tagged Mainnet configuration does not schedule Glamsterdam.",
     "url": "https://blog.ethereum.org/2026/12/29/cl-upgrade-jan727"
+  },
+  {
+    "id": "log-312",
+    "order": 312,
+    "what": "The first Keystore breakout compares key storage designs",
+    "source": "Keystore breakout #1 transcript (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The breakout discussed using a shared Keystore or storing a single key hash in each account. The default account design remains open. Participants deferred the question of making the Keystore a protocol change or an application standard.",
+    "url": "https://github.com/ethereum/pm/blob/b710f935dd8cf6bad4841bc5d843a8e84979be4d/.github/ACDbot/artifacts/one-off-2361/2026-12-30_001/transcript_corrected.vtt"
+  },
+  {
+    "id": "log-313",
+    "order": 313,
+    "what": "The post-quantum execution breakout publishes its start time",
+    "source": "ethereum/pm #2362 (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The agenda sets 5 January 2027 at 15:00 UTC for a working session on post-quantum accounts.",
+    "url": "https://github.com/ethereum/pm/issues/2362"
+  },
+  {
+    "id": "log-314",
+    "order": 314,
+    "what": "The testing call posts its date",
+    "source": "ethereum/pm #2360 (28 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The agenda sets 4 January 2027 at 14:00 UTC. No topics are listed.",
+    "url": "https://github.com/ethereum/pm/issues/2360"
+  },
+  {
+    "id": "log-315",
+    "order": 315,
+    "what": "The Frame draft preserves the transaction sender",
+    "source": "EIP-8141 draft revision (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The merged sender rule preserves the account’s nonce, code and storage if it runs SELFDESTRUCT. The balance still goes to the beneficiary.",
+    "url": "https://github.com/ethereum/EIPs/commit/0bdafbfe924a7239dd0f099dad796f9fe94f69a1"
+  },
+  {
+    "id": "log-316",
+    "order": 316,
+    "what": "The Frame draft adopts tree hashes",
+    "source": "EIP-8141 draft revision (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The draft uses Simple Serialize (SSZ) tree hashing for the signing hash and transaction ID. The wire encoding stays Recursive Length Prefix (RLP). The running hegota-devnet-1 uses linear hashing.",
+    "url": "https://github.com/ethereum/EIPs/commit/b02c5f5f8915879a3fad6748505c53c9709d3742"
+  },
+  {
+    "id": "log-317",
+    "order": 317,
+    "what": "The registration draft changes the contract addresses",
+    "source": "EIP-8483 draft revision (29 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The draft changes both registration contract addresses and removes the check for ether sent to either constructor. The draft still calls for sending zero ether when deploying the contracts.",
+    "url": "https://github.com/ethereum/EIPs/commit/f47b12ce76f518c65223aa782e7defa3f8bf5e9e"
+  },
+  {
+    "id": "log-318",
+    "order": 318,
+    "what": "Execution tests adopt the latest registration contracts",
+    "source": "execution-specs #4280 merge (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The execution specification and tests use the revised EIP-8483 constructors and deployment addresses.",
+    "url": "https://github.com/ethereum/execution-specs/commit/ad16ad0906b3c98d4cdbf2e3f891eaf1d8fd4a51"
+  },
+  {
+    "id": "log-319",
+    "order": 319,
+    "what": "EIP-8530 narrows its scope to the signature switch",
+    "source": "EIP-8530 draft revision (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The draft describes the transition to individual leanXMSS signatures in Izar and leaves aggregation for later.",
+    "url": "https://github.com/ethereum/EIPs/commit/962817682b75d9b1c14534210f75ca54f6faa7e9"
+  },
+  {
+    "id": "log-320",
+    "order": 320,
+    "what": "EIP-8530 describes contract changes",
+    "source": "EIP-8530 draft revision (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The draft describes changes for contracts that check beacon state or submit withdrawal and consolidation requests.",
+    "url": "https://github.com/ethereum/EIPs/commit/7e9692c7af4ce1a83de5d62e9716bac94f24c732"
+  },
+  {
+    "id": "log-321",
+    "order": 321,
+    "what": "Izar development adds the new deposit request types",
+    "source": "consensus-specs #6117 merge (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The Izar development branch adds validator and builder deposit requests for EIP-8394. The deposit contract design and rollout remain open.",
+    "url": "https://github.com/ethereum/consensus-specs/commit/596eac64ef4e95e9110e6df5af23133294a8b45b"
+  },
+  {
+    "id": "log-322",
+    "order": 322,
+    "what": "Izar development removes the consolidation balance limit",
+    "source": "consensus-specs #6131 merge (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The development branch removes the balance limit on consolidation requests. The alternative proposal to raise the limit (#6125) closed without merging.",
+    "url": "https://github.com/ethereum/consensus-specs/commit/64cbc966184fb003dda3620c7c2c3783107391ac"
+  },
+  {
+    "id": "log-323",
+    "order": 323,
+    "what": "The late-registration proposal closes",
+    "source": "consensus-specs #6104 (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The proposal to stop deposits and allow late registrations closed without merging.",
+    "url": "https://github.com/ethereum/consensus-specs/pull/6104"
+  },
+  {
+    "id": "log-324",
+    "order": 324,
+    "what": "Izar development keeps attester slashings paused",
+    "source": "consensus-specs #6135 merge (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The development branch keeps the pause through Izar and leaves restoration to a future upgrade.",
+    "url": "https://github.com/ethereum/consensus-specs/commit/4119e1f7559ca87e752d383c4064a1122ca4ec37"
+  },
+  {
+    "id": "log-325",
+    "order": 325,
+    "what": "Izar development increases the payload timeliness committee",
+    "source": "consensus-specs #6136 merge (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The development preset increases the committee size from 32 to 64 validators.",
+    "url": "https://github.com/ethereum/consensus-specs/commit/e6a406435f2f3c28211bbc96cb28e808d5f2dacb"
+  },
+  {
+    "id": "log-326",
+    "order": 326,
+    "what": "Izar development reduces the core attesting set",
+    "source": "consensus-specs #6137 merge (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The development preset reduces the core from 7,168 to 5,120 validators and limits a block to 576 attestation signatures. The sampled set still has 1,024 seats.",
+    "url": "https://github.com/ethereum/consensus-specs/commit/c2f71151edd5cc12c49b304844f2e4c3788b8cf1"
+  },
+  {
+    "id": "log-327",
+    "order": 327,
+    "what": "Izar development refunds eligible legacy deposits through builder withdrawals",
+    "source": "consensus-specs #6128 merge (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The development branch routes eligible legacy deposits through the builder withdrawal queue. Legacy deposits without an execution address are not refunded.",
+    "url": "https://github.com/ethereum/consensus-specs/commit/a5bfd186899bf9885c0bedb0c740b8a9bca7a87c"
+  },
+  {
+    "id": "log-328",
+    "order": 328,
+    "what": "Izar development shortens the waiting period for unregistered validators",
+    "source": "consensus-specs #6138 merge (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The development branch reduces the withdrawal waiting period for unregistered validators from 16,384 epochs to 2,048 epochs.",
+    "url": "https://github.com/ethereum/consensus-specs/commit/b118d368fdac07d700fd1374645e6a81469c4c71"
+  },
+  {
+    "id": "log-329",
+    "order": 329,
+    "what": "An execution-specs proposal uses Heze for the companion",
+    "source": "execution-specs #4277 (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The open proposal uses Heze for the execution fork that would include only EIP-8483. The proposal also puts Frame transactions in Bogotá. The execution call did not settle the companion’s name.",
+    "url": "https://github.com/ethereum/execution-specs/pull/4277/commits/e7e6bcf4c36ae95376b4aa950c4ee84c20d27af5"
+  },
+  {
+    "id": "log-330",
+    "order": 330,
+    "what": "A proposal updates Frame proof aggregation",
+    "source": "EIPs #13057 (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The open revision would update EIP-8288 to match Frame tree hashing and change dependency ordering and limits. It provisionally uses leanVM bindings v0.27.1.",
+    "url": "https://github.com/ethereum/EIPs/pull/13057/commits/871538db79532fb54bd238daea741a584f01837a"
+  },
+  {
+    "id": "log-331",
+    "order": 331,
+    "what": "A proposal extends the Frame sender rule to all transactions",
+    "source": "EIPs #13067 (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The open proposal would preserve the sender account across all transaction types. The published EIP-8141 draft applies the rule only to Frame transactions.",
+    "url": "https://github.com/ethereum/EIPs/pull/13067/commits/e1cc132cf03e1e30a8b1389a01ca0404db2c605d"
+  },
+  {
+    "id": "log-332",
+    "order": 332,
+    "what": "EIP-8560 remains in Last Call",
+    "source": "Published EIP-8560 (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "Last Call ends on 6 January 2027. The proposed Mainnet start remains 7 January at 06:27:35 UTC.",
+    "url": "https://eips.ethereum.org/EIPS/eip-8560"
+  },
+  {
+    "id": "log-333",
+    "order": 333,
+    "what": "Caplin still needs a release for the January pause",
+    "source": "Erigon releases (30 Dec)",
+    "checked": "2026-12-30",
+    "state": "new",
+    "note": "The latest Erigon release is v3.9.0. It predates the Caplin merge for the 7 January attester slashing pause.",
+    "url": "https://github.com/erigontech/erigon/releases"
   }
 ]

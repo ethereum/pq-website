@@ -1496,7 +1496,7 @@
     "label": "29 Dec 2026",
     "claim": "prototype",
     "title": "The second joint Hegotá devnet launches",
-    "text": "hegota-devnet-1 launched on 29 December at 15:01 UTC and finalized past the Heze transition at epoch 20. It tests Frame transactions, the VOUCH instruction and post-quantum key registration with 4,400 validators. The devnet retains linear Frame hashing.",
+    "text": "hegota-devnet-1 launched on 29 December at 15:01 UTC and finalized after Heze activated at epoch 20. It tests Frame transactions, the VOUCH instruction and post-quantum key registration with 4,400 validators. The devnet retains linear Frame hashing.",
     "refs": [
       "hegota-devnet-1",
       "eip8141"
@@ -1632,6 +1632,71 @@
     "title": "Ethlambda v3.0.0 supports the attester slashing pause and Glamsterdam",
     "text": "Ethlambda v3.0.0 supports the attester slashing pause that starts on 7 January 2027 on Mainnet, Hoodi and Sepolia. It also schedules Glamsterdam on Mainnet for 26 January 2027. The release no longer has a built-in execution client, so every beacon node needs a separate one. Its validator client converts the slashing protection database on first start, which cannot be undone. Ethlambda tells operators to back up that database before they upgrade.",
     "refs": [
+      "eip8560"
+    ]
+  },
+  {
+    "id": "rec-114",
+    "category": "announcements",
+    "order": 107.5,
+    "date": "2026-12-29",
+    "label": "29 Dec 2026",
+    "claim": "proposal",
+    "title": "The registration draft updates both contract addresses",
+    "text": "The 29 December draft changes the deployment addresses and removes the constructors’ check for ether sent at deployment. The execution specification and its tests adopted the new contracts on 30 December. The running devnet still uses the earlier fixtures.",
+    "refs": [
+      "eip8483",
+      "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-115",
+    "category": "announcements",
+    "order": 109,
+    "date": "2026-12-30",
+    "label": "30 Dec 2026",
+    "claim": "proposal",
+    "title": "The Frame draft adopts the Bogotá hashing and sender rules",
+    "text": "On 30 December, the published Frame draft adopted Simple Serialize (SSZ) tree hashes for signing and transaction identification and kept Recursive Length Prefix (RLP) encoding over the network. It also preserves the sender’s nonce, code and storage if the sender runs SELFDESTRUCT. The running devnet keeps its earlier rules.",
+    "refs": [
+      "eip8141",
+      "acde252",
+      "hegota-devnet-1"
+    ]
+  },
+  {
+    "id": "rec-116",
+    "category": "research",
+    "order": 110,
+    "date": "2026-12-30",
+    "label": "30 Dec 2026",
+    "claim": "proposal",
+    "title": "The first Keystore breakout compares two key storage designs",
+    "text": "The breakout discussed using a shared Keystore or storing a single key hash in each account. The default account design remains open. The next execution breakout will return to it.",
+    "calls": [
+      {
+        "label": "Keystore breakout #1",
+        "forkcast": "https://forkcast.org/calls/one-off-2361/001/",
+        "agenda": "https://github.com/ethereum/pm/issues/2361"
+      }
+    ],
+    "refs": [
+      "eip8571",
+      "eip8141"
+    ]
+  },
+  {
+    "id": "rec-117",
+    "category": "announcements",
+    "order": 111,
+    "date": "2026-12-30",
+    "label": "30 Dec 2026",
+    "claim": "proposal",
+    "title": "Izar development keeps attester slashings paused and reduces the core",
+    "text": "The development branch keeps the pause through Izar, reduces the core from 7,168 to 5,120 validators and reduces the number of attestation signatures a block can carry. Other merges add new deposit request types, route eligible legacy deposits through builder withdrawals and shorten the withdrawal waiting period for unregistered validators. The running PQ Orbit devnet uses an earlier release.",
+    "refs": [
+      "izar-spec",
+      "pq-orbit",
       "eip8560"
     ]
   }
