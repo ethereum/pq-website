@@ -13,6 +13,7 @@
     "test:faq": "node scripts/check-faq.mjs",
     "test:llms": "node scripts/check-llms.mjs",
     "check:dates": "node scripts/check-dates.mjs",
+    "test:calendar": "node --test scripts/check-calendar.test.mjs",
     "test:dates": "node --test scripts/check-dates.test.mjs",
     "test:game": "node --test src/lib/relock/sim.test.ts src/lib/towers/sim.test.ts",
     "test:edge": "node --test netlify/lib/negotiate.test.ts netlify/lib/matomo-ai.test.ts netlify/lib/matomo-email.test.ts netlify/lib/subscribe.test.ts",

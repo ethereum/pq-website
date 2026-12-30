@@ -9,7 +9,7 @@
 // ACDE, a metronome for ACDC and so on. A one-off event and a milestone have none.
 // An item's brief and its links are in its panel, not on its block.
 // A day the world over marks (Christmas, the New Year) has its name under its number, and two of them
-// a drawing that moves. A fork's target is on the last weekday of its period, in a dashed frame.
+// a drawing that moves.
 // An item opens in a panel beside the page, as a box of the plan's diagram does (PqPath.astro): its
 // drawing, its time (UTC and the reader's own), its name and day, what it says, its brief and where
 // it links.
@@ -62,9 +62,9 @@ const weekSpan = (w?: (typeof weeks)[number]) => w && spanText(w.days[0].date, w
 const dm = (d: string, year: boolean) => `${Number(d.slice(8))}/${Number(d.slice(5, 7))}${year ? `/${d.slice(2, 4)}` : ''}`;
 const figures = (a: string, b: string) => `${dm(a, a.slice(0, 4) !== today.slice(0, 4) && a.slice(0, 4) !== b.slice(0, 4))} – ${dm(b, b.slice(0, 4) !== today.slice(0, 4))}`;
 const weekFigures = (w?: (typeof weeks)[number]) => w && figures(w.days[0].date, w.days[w.days.some((d) => d.dow > 4 && d.items.length > 0) ? 6 : 4].date);
-// An empty week says when the next item is: the first one after it. Not a goal, which has no day.
+// An empty week says when the next item is: the first one after it.
 const allItems = weeks.flatMap((w) => w.days.flatMap((d) => d.items));
-const nextAfter = (w: (typeof weeks)[number]) => allItems.find((i) => i.kind !== 'goal' && i.date > w.days[6].date)?.date;
+const nextAfter = (w: (typeof weeks)[number]) => allItems.find((i) => i.date > w.days[6].date)?.date;
 const oneDay = (d: string) => (d.slice(0, 4) === today.slice(0, 4) ? dayRangeNoYear : dayRange).format(at(d));
 
 // This site's own pages (the Cambridge workshop) open here, by path; the rest in a new tab.
@@ -135,11 +135,10 @@ const ext = (u: string) => !own(u).startsWith('/');
                     {d.items.length > 0 && (
                       <ul class="cal-items list-none">
                         {d.items.map((i) => { const art = calArt(i.code); return (
-                          <li class="cal-item" data-kind={i.kind} data-date={i.date} data-start={i.time ? i.start : undefined} data-href={i.href && own(i.href)} data-forkcast={i.forkcast && i.forkcast !== i.href ? i.forkcast : undefined} data-agenda={i.agenda} data-link={i.kind === 'goal' ? 'plan' : i.href && i.href === i.forkcast ? 'forkcast' : i.hrefIs ?? 'page'}>
+                          <li class="cal-item" data-kind={i.kind} data-date={i.date} data-start={i.time ? i.start : undefined} data-href={i.href && own(i.href)} data-forkcast={i.forkcast && i.forkcast !== i.href ? i.forkcast : undefined} data-agenda={i.agenda} data-link={i.href && i.href === i.forkcast ? 'forkcast' : i.hrefIs ?? 'page'}>
                             <article class="cal-block">
                               {art && <div class="cal-art" aria-hidden="true" set:html={art} />}
                               {i.time && <p class="cal-time font-mono text-mono-data"><time datetime={i.start}>{i.time} UTC</time><span class="cal-local" data-cal-local={i.start} hidden></span></p>}
-                              {i.when && <p class="cal-time font-mono text-mono-data">{i.whose}: {i.when}</p>}
                               {/* The name opens the item's panel; without the script it is the item's link, where it has one. */}
                               {i.href
                                 ? <h3 class="cal-name font-body"><a class="cal-link no-underline" href={own(i.href)} target={ext(i.href) ? '_blank' : undefined} rel={ext(i.href) ? 'noopener' : undefined} data-cal-open><span class="link-draw">{i.title}</span></a></h3>
@@ -166,7 +165,7 @@ const ext = (u: string) => !own(u).startsWith('/');
           ))}
         </div>
 
-        <aside id="cal-panel" class="cal-panel" aria-label="Event details" data-cal-panel data-t-forkcast="Call page on Forkcast" data-t-watch="Watch on Forkcast" data-t-agenda="Agenda" data-t-page="Event page" data-t-plan="The plan">
+        <aside id="cal-panel" class="cal-panel" aria-label="Event details" data-cal-panel data-t-forkcast="Call page on Forkcast" data-t-watch="Watch on Forkcast" data-t-agenda="Agenda" data-t-page="Event page">
           <span class="cal-panel-bar" aria-hidden="true"><span></span></span>
           <p class="cal-panel-top"><button type="button" class="cal-panel-x font-mono text-mono-label font-medium uppercase" data-cal-close>Close</button></p>
           <div class="cal-panel-body" aria-live="polite">
@@ -197,8 +196,7 @@ const ext = (u: string) => !own(u).startsWith('/');
      --row: a week's height, by view. --cols: five days, or seven with the weekend. */
   .cal-page { padding-top: clamp(20px, 2.5vw, 32px); padding-bottom: var(--sp-section); }
   /* --fs-line: an item's line of description, 14px. The type scale has no step between 13px and 16px. */
-  .cal { --d: 7px; --bw: 1.5px; --cols: 5; --row: 288px; --fs-line: 14px; --lift: cubic-bezier(0.2, 0.7, 0.2, 1); --goal-hover: color-mix(in srgb, var(--text) 5%, var(--feature-wash)); }
-  :global(:root[data-theme='light']) .cal { --goal-hover: color-mix(in srgb, var(--card) 40%, var(--feature-wash)); }
+  .cal { --d: 7px; --bw: 1.5px; --cols: 5; --row: 288px; --fs-line: 14px; --lift: cubic-bezier(0.2, 0.7, 0.2, 1); }
   .cal[data-weekends] { --cols: 7; }
   .cal[data-cal-wait] { visibility: hidden; }
   .cal-week[data-view='week'] { --row: 494px; }
@@ -416,15 +414,6 @@ const ext = (u: string) => !own(u).startsWith('/');
   .is-past :is(.cal-name, .cal-link) { color: var(--text-secondary); }
   /* The item whose panel is open keeps the fill it has under the pointer. */
   .cal-item.is-picked .cal-block { background: color-mix(in srgb, var(--hover-tint, var(--text)) var(--hover-amt, 6%), var(--card)); }
-  /* A goal is not a date in the diary: flat on the sheet, in a dashed frame, in the accent and on the
-     light accent fill, as a milestone of the plan's diagram is. A past one is gray, as any block. */
-  .cal-item[data-kind='goal'] .cal-block { --d: 0px; border-style: dashed; border-color: var(--feature-accent); background: var(--feature-wash); }
-  .is-past .cal-item[data-kind='goal'] .cal-block { border-color: var(--text-secondary); background: var(--bg); }
-  /* Under the pointer (and with its panel open) a goal keeps its fill, a touch lighter, and does not
-     take a block's gray one. */
-  .cal-day:not(.is-past) .cal-item[data-kind='goal'].is-picked .cal-block { background: var(--goal-hover); }
-  @media (hover: hover) and (pointer: fine) { .cal-day:not(.is-past) .cal-item[data-kind='goal']:has(.cal-link):hover .cal-block { background: var(--goal-hover); } }
-  .cal-item[data-kind='goal'] .cal-block::before, .cal-item[data-kind='goal'] .cal-block::after { display: none; }
 
   /* The drawing: across the block, nine sixteenths as tall, in the ink. A series whose drawing is
      not drawn yet keeps its place, in a dashed frame. Shown on a day's only item, in a week or a
@@ -920,15 +909,13 @@ const ext = (u: string) => !own(u).startsWith('/');
       if (picked === item) { closePanel(); return; }
       closePanel();
       const d = item.dataset;
-      // A goal has a period and no day: the period ("EF preference: Q1 2027") stands where the date would.
-      const goal = d.kind === 'goal';
-      slot('date').textContent = goal ? item.querySelector('.cal-time')!.textContent : longDay.format(utc(d.date!));
+      slot('date').textContent = longDay.format(utc(d.date!));
       slot('title').textContent = item.querySelector('.cal-link')!.textContent;
       const art = item.querySelector('.cal-art svg');
       slot('art').replaceChildren(...(art ? [art.cloneNode(true)] : []));
       slot('art').hidden = !art;
       // Its time, as its block has it: UTC, and past a rule the reader's own clock.
-      const time = goal ? null : item.querySelector('.cal-time');
+      const time = item.querySelector('.cal-time');
       slot('time').replaceChildren(...(time ? [...time.childNodes].map((n) => n.cloneNode(true)) : []));
       slot('time').hidden = !time;
       const text = item.querySelector('.cal-text')?.textContent ?? '';
@@ -942,7 +929,7 @@ const ext = (u: string) => !own(u).startsWith('/');
       // for one that leaves the site, and underlines the two as one.
       // A call that has been held is on Forkcast to watch.
       const fork = item.closest('.cal-day')?.classList.contains('is-past') ? 'tWatch' : 'tForkcast';
-      const links = ([[d.href, panel.dataset[d.link === 'forkcast' ? fork : d.link === 'plan' ? 'tPlan' : d.link === 'agenda' ? 'tAgenda' : 'tPage']], [d.forkcast, panel.dataset[fork]], [d.agenda, panel.dataset.tAgenda]] as [string | undefined, string | undefined][]).filter(([href]) => href);
+      const links = ([[d.href, panel.dataset[d.link === 'forkcast' ? fork : d.link === 'agenda' ? 'tAgenda' : 'tPage']], [d.forkcast, panel.dataset[fork]], [d.agenda, panel.dataset.tAgenda]] as [string | undefined, string | undefined][]).filter(([href]) => href);
       slot('links').replaceChildren(...links.map(([href, label]) => {
         const a = document.createElement('a'), name = document.createElement('span');
         a.href = href!; a.className = 'pq-link';

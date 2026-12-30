@@ -227,6 +227,8 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 
 ## /plan/, the plan diagram (src/data/pq-path.ts)
 
+- **Updated 30 December 2026:** The PR "Plan: path diagram after ACDE #252 (for PQ team review)" proposes the entries below to the team, some with changed wording. They stay here until the team has reviewed it.
+
 ### Izar's column
 
 - **Current:** `when: 'Q1/Q2 2027', tag: 'L1 PQAI, date open'`

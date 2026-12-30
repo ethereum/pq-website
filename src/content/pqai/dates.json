@@ -16,6 +16,7 @@
     "claim": "session",
     "text": "2nd Post-Quantum Research Workshop, Cambridge.",
     "ref": "cambridge26",
+    "event": "event-0",
     "hero": {
       "date": "2026-10-10",
       "when": "10–12 Oct",
@@ -30,6 +31,7 @@
     "claim": "session",
     "text": "Devcon 8 keynote on the post-quantum transition, Mumbai.",
     "ref": "devcon",
+    "event": "event-1",
     "hero": {
       "date": "2026-11-03",
       "when": "3 Nov",
@@ -125,6 +127,7 @@
     "claim": "session",
     "text": "The app and wallet call presented account migration designs and gathered feedback on contract compatibility. It made no fork-scope decisions.",
     "ref": "pqai-call1",
+    "event": "event-6",
     "start": "2026-12-15T14:00:00Z"
   },
   {
@@ -159,6 +162,7 @@
     "claim": "session",
     "text": "The post-quantum consensus breakout agrees to pause attester slashings from Glamsterdam until Izar, pending formal confirmation.",
     "ref": "pqcl11",
+    "event": "event-pqcl11",
     "start": "2026-12-18T14:00:00Z",
     "outcome": {
       "label": "Recording and notes",

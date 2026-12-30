@@ -1,10 +1,11 @@
 // "The path to post-quantum consensus" on /plan/: the team's working plan for the post-quantum
 // transition, as a grid. Across, one sequence of columns (PATH_COLUMNS): a fork or a period to each,
-// with its timing as far as it is known. The last column, what follows Izar, is drawn as secondary
-// (`later`): no fork is named for it and it has no date. Down, a row to each layer (consensus, data,
-// execution), then wallets and users, then the leanVM bar, then verification. leanVM is a bar of its
-// steps that ends at a marker (PATH_MARKER); everything that depends on it starts after the marker. A
-// milestone is a container: a frame around the boxes that deliver it (`holds`), in their column.
+// with its timing as far as it is known. The last column, the work after Bogotá, is drawn as secondary
+// (`later`): a planning horizon with no date, not one fork. Down, a row to consensus and to execution, then
+// wallets and users, then the leanVM bar, then data, whose one box waits on leanVM, then verification. leanVM is a bar of its
+// steps that ends at a marker (PATH_MARKER); the work that waits on it is after the marker. A
+// milestone is a container: a frame around the boxes that deliver it (`holds`), in their column. One
+// that a frame can't reach without running over another row (leanDA, under the leanVM bar) feeds it by a line.
 // Shared by the page (src/components/pqai/PqPath.astro) and its Markdown version
 // (src/lib/page-md.ts), so the two never drift.
 //
@@ -13,26 +14,27 @@
 // annotations and feedback, not from published sources. A content sync or a review pass never changes
 // it; it changes only when the team asks. The devnet table below (DEVNETS) is not exempt.
 
-export type PathRowId = 'cl' | 'dl' | 'el' | 'users' | 'off' | 'fv';
-export type PathColumnId = 'now' | 'pre' | 'h' | 'i' | 'j';
+export type PathRowId = 'cl' | 'el' | 'users' | 'off' | 'dl' | 'fv';
+export type PathColumnId = 'now' | 'pre' | 'h' | 'i' | 'b' | 'j';
 
 /** The rows, top to bottom. */
 export const PATH_ROWS: { id: PathRowId; label: string }[] = [
   { id: 'cl', label: 'Consensus' },
-  { id: 'dl', label: 'Data' },
   { id: 'el', label: 'Execution' },
   { id: 'users', label: 'Wallets and users' },
   { id: 'off', label: 'leanVM proofs' },
+  { id: 'dl', label: 'Data' },
   { id: 'fv', label: 'Verification' },
 ];
 
-/** The columns, left to right: the fork, its timing and what it carries. `later`: drawn as secondary. */
+/** The columns, left to right: the fork, its timing and what it carries (a line to each part between dots). `later`: drawn as secondary. */
 export const PATH_COLUMNS: { id: PathColumnId; fork: string; when: string; tag: string; later?: boolean }[] = [
   { id: 'now', fork: 'Today', when: 'Dec 2026', tag: 'Devnets' },
-  { id: 'pre', fork: 'Pre-fork', when: 'Jan 2027', tag: 'Pre-reg + Glamsterdam' },
-  { id: 'h', fork: 'Hegotá', when: 'Q1 2027', tag: 'PQ execution' },
-  { id: 'i', fork: 'Izar', when: 'Q1/Q2 2027', tag: 'L1 PQAI, date open' },
-  { id: 'j', fork: 'Later fork', when: 'After leanVM', tag: 'Full PQAI', later: true },
+  { id: 'pre', fork: 'January 2027', when: 'Separate steps', tag: '7 Jan: pause · 26 Jan: Glamsterdam' },
+  { id: 'h', fork: 'Heze + execution companion', when: 'Date open', tag: 'Key registration' },
+  { id: 'i', fork: 'Izar', when: 'Date open', tag: 'PQ Orbit' },
+  { id: 'b', fork: 'Bogotá', when: 'Date open', tag: 'Frame transactions' },
+  { id: 'j', fork: 'Later work', when: 'No date', tag: 'May span several forks', later: true },
 ];
 
 /** How a box is drawn, and its label where it has no `badge`. `bar`: the leanVM bar, a track of steps. */
@@ -50,21 +52,21 @@ export const PATH_KINDS: Record<PathKind, { label: string }> = {
 };
 
 /** The line over the drawing: what is decided and what is open. */
-export const PATH_STATUS = 'PQ Orbit is scheduled for Izar. All Core Devs Consensus (ACDC) #194 chose it on 22 December 2026. Its final parameters and the Izar activation date are open. PQ Orbit is an interim design: once leanVM is ready to aggregate signatures, a later fork is meant to restore full attestation.';
+export const PATH_STATUS = 'PQ Orbit is scheduled for Izar. All Core Devs Consensus (ACDC) #194 chose it on 22 December 2026. Its final parameters and the Izar activation date are open. PQ Orbit is an interim design: once leanVM is ready to aggregate signatures, later work is meant to bring back full validator participation.';
 
 /** The marker where leanVM is ready: a line down the drawing before the column named. */
 export const PATH_MARKER: { label: string; before: PathColumnId; after: string } = {
-  label: 'leanVM ready, end Jul 2027',
+  label: 'leanVM ready, team estimate Jul 2027',
   before: 'j',
-  after: 'Full attestation, leanDA and leanSPHINCS aggregation start here.',
+  after: 'Full attestation, leanDA and leanSPHINCS aggregation wait on it. Each can ship on its own.',
 };
 export const PATH_MARKER_AFTER = 'After leanVM';
 
-/** The tag on the two steps that together make users and apps PQAI ready, before each one's count. */
-export const PATH_READY = 'Users & apps';
+/** The tag on the two steps to post-quantum account options, before each one's count. */
+export const PATH_READY = 'Account options';
 
 /** The line under the drawing, and under it in the Markdown version. */
-export const PATH_NOTE = 'Review draft of 23 December 2026, from the team\'s annotations. ACDC #194 placed PQ Orbit in Izar and agreed on a preparatory fork, about 1,000 epochs (roughly four days) before Izar, that stops key registrations. Izar\'s date is still open. Other dates and placements are not yet checked against published sources.';
+export const PATH_NOTE = 'Review draft of 30 December 2026, from the team\'s annotations, the 29 December execution call (ACDE #252) and the draft EIPs. Plans can change until the specifications are final. The attester slashing pause (7 January), the registration contract (no date) and Glamsterdam (26 January) are separate steps. Key registration is planned for Heze and a separate execution fork, PQ Orbit for Izar and Frame transactions for Bogotá. None of these forks has a confirmed Mainnet date. The registration cutoff is open: ACDC #194 agreed on a preparatory fork before Izar to stop key registrations, and the 28 December consensus breakout reconsidered it. Later work has no date and no fork. Other fork placements still need to be checked against published sources.';
 
 export type PathNode = {
   id: string;
@@ -75,7 +77,7 @@ export type PathNode = {
   kind: PathKind;
   /** The box's label, where it is not its kind's own. */
   badge?: string;
-  /** A tag in the box: one of the steps that together make users and apps PQAI ready, as its place in the count ("1/2"). */
+  /** A tag in the box: one of the two steps to post-quantum account options, as its place in the count ("1/2"). */
   ready?: string;
   /** Marks on the box: "EIP" (it has one). */
   marks?: string[];
@@ -101,33 +103,39 @@ export type PathNode = {
 
 export const PATH_NODES: PathNode[] = [
   // The milestones first, so each heads the cell it shares with what it holds.
-  { id: 'users-ready', col: 'h', row: 'el', kind: 'milestone', title: 'Users & apps PQAI ready', sub: 'opt-in, frame transactions', text: 'Users and apps can secure their accounts with post-quantum signatures: the leanSPHINCS frame lets an account sign with a hash-based signature inside a frame transaction, and frame transaction wallets offer those accounts.', from: ['sphincs-frame', 'users-frames'], holds: ['sphincs-frame', 'users-frames'] },
-  { id: 'pqai-l1-orbit', col: 'i', row: 'cl', kind: 'north-star', title: 'L1 PQAI ready', sub: 'hash-based', text: 'Consensus and execution secured by hash-based cryptography, at Izar. The activation date is open. Full attestation, leanDA sampling and leanSPHINCS aggregation follow in a later fork, once leanVM is ready.', from: ['orbit-att', 'sphincs-frame'], holds: ['orbit-att'] },
-  { id: 'pqai-full-orbit', col: 'j', row: 'cl', kind: 'north-star', title: 'Full PQAI ready', sub: 'L1 & L2, hash-based', when: 'After leanVM', text: 'Consensus, data and execution all secured by hash-based cryptography. It comes after the L1 is PQAI ready, once leanVM is ready and full attestation, leanDA sampling and leanSPHINCS aggregation are in.', from: ['orbit-agg', 'leanda-orbit', 'sphincs-agg-orbit'], holds: ['orbit-agg', 'leanda-orbit', 'sphincs-agg-orbit'] },
+  { id: 'users-ready', col: 'b', row: 'el', kind: 'milestone', title: 'PQ account options', sub: 'Opt-in, Frame transactions', text: 'Bogotá is planned to give accounts the option of post-quantum signatures, through Frame transactions. It is opt-in: wallets and apps must add support, and existing accounts are not migrated automatically. The activation date is open.', from: ['sphincs-frame', 'users-frames'], holds: ['sphincs-frame', 'users-frames'] },
+  { id: 'consensus-ready', col: 'i', row: 'cl', kind: 'milestone', title: 'PQ consensus signatures', sub: 'Interim: PQ Orbit', text: 'At Izar, PQ Orbit replaces validators\' BLS signatures with hash-based ones, without waiting for signature aggregation. It is an interim design. Under the current draft (EIP-8558), only the attestations of a core set of validators count toward finality. A rotating sample of the others also attests, but does not count toward it. Full validator participation is meant to return later, once aggregation is ready. The activation date is open.', from: ['orbit-att'], holds: ['orbit-att'] },
+  { id: 'pqai-l1-orbit', col: 'b', row: 'cl', kind: 'north-star', title: 'L1 PQAI: consensus + opt-in accounts', sub: 'Izar, then Bogotá', text: 'Two steps on the L1. Validator signatures change first, at Izar. Bogotá then lets accounts authorize transactions with post-quantum signatures. This does not make everything post-quantum secure: data commitments still rely on elliptic curves (KZG), and accounts that have not migrated still rely on ECDSA. The activation dates are open.', from: ['consensus-ready', 'users-ready'] },
+  { id: 'pqai-full-orbit', col: 'j', row: 'cl', kind: 'north-star', title: 'Broader protocol PQ security', sub: 'Consensus, execution and data', when: 'No date, may span several forks', text: 'A planning horizon, not one confirmed fork: full attestation, hash-based data commitments and aggregated account signatures can each ship on their own. Hash-based data commitments improve the infrastructure that rollups build on. Each L2, wallet and app still needs its own migration, so a protocol that supports post-quantum cryptography does not mean that everything on Ethereum uses it.', from: ['orbit-agg', 'leanda-orbit', 'sphincs-agg-orbit'], holds: ['orbit-agg', 'sphincs-agg-orbit'] },
 
   // The boxes, in their order across each row.
-  { id: 'orb-devnet', col: 'now', row: 'cl', kind: 'devnet', title: 'orb-devnet-0, orb-devnet-1', sub: 'orb-devnet-0 is live', long: 'orb-devnet-0 and orb-devnet-1', text: 'The PQ Orbit devnets. orb-devnet-0 has been live since 17 December 2026 and tests PQ Orbit from genesis. orb-devnet-1 is upcoming, with no launch date set, and activates PQ Orbit at the Izar fork.', from: [], see: [{ href: '#devnets', label: 'All devnets' }] },
-  { id: 'daisugi', col: 'now', row: 'el', kind: 'devnet', title: 'Daisugi, hegota-devnet-0', long: 'Daisugi and hegota-devnet-0', text: 'Daisugi was the first devnet to make user transactions quantum-safe, prototyping EIP-8288 on top of frame transactions (EIP-8141). hegota-devnet-0 is the first joint consensus and execution devnet for Hegotá.', from: [], see: [{ href: '#devnets', label: 'All devnets' }] },
+  { id: 'orb-devnet', col: 'now', row: 'cl', kind: 'devnet', title: 'orb-devnet-0, orb-devnet-1', sub: 'orb-devnet-1 is live', long: 'orb-devnet-0 and orb-devnet-1', text: 'The PQ Orbit devnets. orb-devnet-0 tested PQ Orbit from genesis and was retired on 26 December 2026. orb-devnet-1 launched on 28 December 2026 with PQ Orbit active from genesis, and collects networking data. The full Heze-to-Izar transition is planned for izar-devnet-0.', from: [], see: [{ href: '#devnets', label: 'All devnets' }] },
+  { id: 'daisugi', col: 'now', row: 'el', kind: 'devnet', title: 'Daisugi, hegota-devnet-1', long: 'Daisugi, hegota-devnet-0 and hegota-devnet-1', text: 'Daisugi was the first devnet to make user transactions quantum-safe, prototyping EIP-8288 on top of frame transactions (EIP-8141). hegota-devnet-0 is the first joint consensus and execution devnet. hegota-devnet-1, live since 29 December 2026, tests updated signatures and key registration.', from: [], see: [{ href: '#devnets', label: 'All devnets' }] },
   { id: 'users-now', col: 'now', row: 'users', kind: 'opt-in', title: 'Bunker mode, PQ smart accounts', long: 'Bunker mode and post-quantum smart accounts', text: 'PQAI #2 points users to “Bunker mode” to protect their wallets, and says post-quantum smart accounts through ERC-4337 are in active development.', from: [], see: [{ href: '/for-you/', label: 'What to do' }] },
-  { id: 'prereg', col: 'pre', row: 'cl', kind: 'scoped', badge: 'Contract', title: 'Preregistration contract deployed', sub: 'mid-Jan 2027 (target)', when: 'Mid-January 2027 (target, not decided)', text: 'The preregistration contract is deployed about mid-January 2027, a date that is not decided yet. From then, operators can start submitting their post-quantum keys. Glamsterdam follows on 26 January.', from: ['orb-devnet'] },
-  { id: 'xmss-reg', col: 'h', row: 'cl', kind: 'scoped', badge: 'Required before Izar', marks: ['EIP'], title: 'leanXMSS preregistrations', sub: 'EIP-8483', text: 'Every validator must preregister post-quantum (leanXMSS) keys before Izar, through EIP-8483. It is not opt-in: at Izar, BLS keys are deactivated and validators that have not registered are exited. Consensus clients start processing preregistrations at Hegotá, and registration stays open after it.', from: ['prereg'], see: [{ href: '/briefs/eip8483/', label: 'EIP-8483 brief' }] },
-  { id: 'cred-00', col: 'h', row: 'cl', kind: 'cutover', title: '0x00 credentials retired', sub: 'move to 0x01 or 0x02', text: '0x00 (BLS) withdrawal credentials are disabled at Hegotá. Holders must move to 0x01 or 0x02 credentials to preregister. What happens to the stake of those who do not is still open.', from: [] },
-  { id: 'sphincs-frame', col: 'h', row: 'el', kind: 'scoped', ready: '1/2', marks: ['EIP'], title: 'leanSPHINCS frame', sub: 'on frame transactions', text: 'Lets an account sign with a hash-based (SPHINCS-family) signature inside a frame transaction. Frame transactions (EIP-8141), scheduled for Hegotá, let each account set its own validation rules.', from: ['daisugi'] },
-  { id: 'users-frames', col: 'h', row: 'users', kind: 'opt-in', ready: '2/2', title: 'Frame transaction wallets', text: 'With frame transactions on Mainnet, wallets can offer accounts that sign with post-quantum signatures natively.', from: ['users-now', 'sphincs-frame'] },
-  { id: 'orbit-att', col: 'i', row: 'cl', kind: 'cutover', marks: ['EIP'], title: 'PQ Orbit attestations', sub: 'Scheduled by ACDC #194', long: 'PQ Orbit: leanXMSS attestations, not aggregated', text: 'Scheduled for Izar by All Core Devs Consensus (ACDC) #194 on 22 December 2026. Validators attest with hash-based leanXMSS signatures that are not aggregated, so it does not wait for leanVM. Fewer validators attest each epoch: the largest, and a rotating sample of the rest. EIP-8558 is a draft, and its final parameters and the Izar activation date are open. It is meant to be temporary, until signature aggregation is ready.', from: ['xmss-reg'], see: [{ href: '/briefs/pq-orbit/', label: 'PQ Orbit' }] },
-  { id: 'staker', col: 'i', row: 'cl', kind: 'open', badge: 'Under investigation', title: 'Izar staker changes', text: 'Changes at Izar that matter to stakers. ACDC #194 agreed on a preparatory fork, about 1,000 epochs (around four days) before Izar, that stops processing registrations. At Izar, BLS keys are switched off and unregistered validators are exited. Under investigation and not committed: raising the max effective balance from 2,048 to 8,192 ETH, consolidation requests inside preregistration, mass consolidation applied at the fork, a custom sweep threshold (EIP-8148), possible automatic conversion of 0x01 to 0x02 credentials and a new post-quantum deposit contract.', from: ['xmss-reg', 'cred-00'] },
-  { id: 'light-clients', col: 'i', row: 'users', kind: 'open', badge: 'Under investigation', title: 'Light clients', sub: 'sync committee removed', text: 'PQ Orbit drops the sync committee, which breaks today\'s light clients. They are used by at least one large exchange for verification, and by bridges. What replaces them is to be defined.', from: ['orbit-att'] },
-  { id: 'orbit-agg', col: 'j', row: 'cl', kind: 'open', title: 'Full attestation restored', sub: 'all validators attest again', text: 'What follows PQ Orbit is not settled. Every validator attests again through PQ Gasper (EIP-8530), with leanVM aggregating the signatures, or through PQ decoupled consensus (PQ-DC), which was proposed as the next step on the 15 December call. No fork has been named for this; J* is a placeholder.', from: ['pqai-l1-orbit'], after: ['vm-bar-orbit'], see: [{ href: '/briefs/eip8530/', label: 'PQ Gasper (EIP-8530)' }] },
-  { id: 'leanda-orbit', col: 'j', row: 'dl', kind: 'cutover', badge: 'Cutover, after leanVM', marks: ['EIP'], title: 'leanDA sampling', sub: 'L2 post-quantum blobs', text: 'Data availability sampling with hash-based commitments, replacing the elliptic-curve (KZG) commitments used for blobs today. It comes after the L1 is PQAI ready, once leanVM is ready.', from: ['pqai-l1-orbit'], after: ['vm-bar-orbit'] },
-  { id: 'sphincs-agg-orbit', col: 'j', row: 'el', kind: 'cutover', badge: 'Cutover, after leanVM', marks: ['EIP'], title: 'leanSPHINCS aggregation', text: 'Many hash-based transaction signatures proven together in one leanVM proof. It needs leanVM, as leanDA sampling does, so it comes after Izar.', from: ['sphincs-frame'], after: ['vm-bar-orbit'] },
-  { id: 'vm-bar-orbit', col: 'now', until: 'i', row: 'off', kind: 'bar', title: 'leanVM proofs', steps: [
+  { id: 'slashing-pause', col: 'pre', row: 'cl', kind: 'scoped', badge: 'Scheduled', marks: ['EIP'], title: 'Attester slashing pause', sub: '7 Jan, 06:27:35 UTC', when: '7 January 2027, 06:27:35 UTC on Mainnet', text: 'A temporary change to the consensus layer (EIP-8560), with its own start time. It is not part of Glamsterdam, which is scheduled for 26 January 2027, or of key registration. From this time, updated nodes reject blocks that contain an attester slashing, so that forged BLS signatures could not be used to slash honest validators. Proposer slashings stay on. Attester slashings are meant to return after validators move to post-quantum signatures.', from: [], see: [{ href: '/for-you/#operators-7-jan', label: 'What node operators need to do' }, { href: '/briefs/eip8560/', label: 'EIP-8560 brief' }] },
+  { id: 'prereg', col: 'pre', row: 'cl', kind: 'scoped', badge: 'Contract', title: 'Registration contract deployment', sub: 'date open', when: 'Date open', text: 'Deploying the contracts through which validators and builders register post-quantum keys (EIP-8483). They are not on Mainnet yet, and the date is open. This step is in this column because it comes before Heze, not because it is scheduled for January: it is separate from the attester slashing pause and from Glamsterdam. The contracts can queue registrations before a fork, and the consensus layer is planned to record them from Heze.', from: ['orb-devnet'] },
+  { id: 'xmss-reg', col: 'h', row: 'cl', kind: 'scoped', badge: 'Needed for Izar (draft)', marks: ['EIP'], title: 'leanXMSS key registration', sub: 'EIP-8483', text: 'Operators prepare a validator\'s post-quantum (leanXMSS) keys. The account at its withdrawal address authorizes the registration (EIP-8483). Builders register their own keys through a separate contract. Heze is planned to let consensus clients record the keys, alongside a separate execution fork that carries EIP-8483 and has no name yet. To remain active at Izar, a validator needs an eligible finalized PQ registration. Under the draft (EIP-8558), a valid consolidation into another registered validator can preserve the stake in that target, but the validator that is consolidated does not stay active. The registration cutoff and late-registration rules are not final.', from: ['prereg'], see: [{ href: '/briefs/eip8483/', label: 'EIP-8483 brief' }] },
+  { id: 'cred-00', col: 'h', row: 'cl', kind: 'cutover', title: 'New 0x00 validators blocked', sub: 'existing ones stay', text: 'From Heze, EIP-8365 is planned to stop deposits from creating validators with 0x00 (BLS) withdrawal credentials. Existing 0x00 validators can keep running, and can still convert to 0x01. They cannot register a post-quantum key until they convert to execution withdrawal credentials. The current Izar draft (EIP-8558) would remove that conversion, exit validators that have not registered, and leave the funds of those still on 0x00 locked. These are the terms of the draft, not final Mainnet rules.', from: [] },
+  { id: 'sphincs-frame', col: 'b', row: 'el', kind: 'scoped', ready: '1/2', marks: ['EIP'], title: 'leanSPHINCS frame', sub: 'EIP-8141', text: 'Frame transactions (EIP-8141), scheduled for Bogotá, let an account authorize a transaction with a hash-based (leanSPHINCS) signature. Adding a new signature does not retire the old ECDSA key. EIP-7851 lets an account switch that key off for transactions and delegations. EIP-8151 then makes the ecRecover precompile reject it, which closes contract paths such as token permits. Contracts that check ECDSA signatures in their own code are not covered. Bogotá has no confirmed date: on ACDE #252, Ansgar Dietrichs said Frame transactions still aim for the end of Q1 or early Q2 2027.', from: ['daisugi'] },
+  { id: 'users-frames', col: 'b', row: 'users', kind: 'opt-in', ready: '2/2', title: 'Frame transaction wallets', text: 'With Frame transactions (EIP-8141) on Mainnet, wallets can offer accounts that sign with post-quantum signatures. Wallets must support the new account options, and users must adopt them. In-place migration is intended where supported, so not every account is certain to keep its address. Opting in to a new signature does not retire the old ECDSA key. That is a separate step (EIP-7851 and EIP-8151), and until it is done the account is not fully protected.', from: ['users-now', 'sphincs-frame'] },
+  { id: 'orbit-att', col: 'i', row: 'cl', kind: 'cutover', marks: ['EIP'], title: 'PQ Orbit attestations', sub: 'ACDC #194 decision', long: 'PQ Orbit: leanXMSS attestations, not aggregated', text: 'Scheduled for Izar by All Core Devs Consensus (ACDC) #194 on 22 December 2026. Validators attest with hash-based leanXMSS signatures that are not aggregated, so it does not wait for leanVM. Fewer validators attest each epoch: the largest, and a rotating sample of the rest. EIP-8558 is a draft, and its final parameters and the Izar activation date are open. It is meant to be temporary, until signature aggregation is ready.', from: ['xmss-reg'], see: [{ href: '/briefs/pq-orbit/', label: 'PQ Orbit' }] },
+  { id: 'staker', col: 'i', row: 'cl', kind: 'open', badge: 'Under investigation', title: 'Izar staker changes', text: 'Changes at Izar that matter to stakers. ACDC #194 agreed on a preparatory fork, about 1,000 epochs (around four days) before Izar, to stop processing registrations. The 28 December consensus breakout reconsidered that plan, and both the fork and the registration cutoff are open. Under the current draft, Izar switches BLS keys off and exits unregistered validators. Under investigation and not committed: raising the max effective balance from 2,048 to 8,192 ETH, consolidation requests inside preregistration, mass consolidation applied at the fork, a custom sweep threshold (EIP-8148), possible automatic conversion of 0x01 to 0x02 credentials and a new post-quantum deposit contract.', from: ['xmss-reg', 'cred-00'] },
+  { id: 'light-clients', col: 'i', row: 'users', kind: 'open', badge: 'Under investigation', title: 'Light clients', sub: 'no sync committee', text: 'PQ Orbit drops the sync committee, which breaks today\'s light clients. They are used by at least one large exchange for verification, and by bridges. What replaces them is to be defined.', from: ['orbit-att'] },
+  { id: 'orbit-agg', col: 'j', row: 'cl', kind: 'open', title: 'Full attestation restored', sub: 'all validators attest', text: 'Every validator attests again, once signatures can be aggregated. It builds on PQ Orbit and on leanVM, not on Frame transactions. The design is not settled: PQ Gasper (EIP-8530), with leanVM aggregating the signatures, or PQ decoupled consensus (PQ-DC), which was proposed as the next step on the 15 December call. No fork or date is set.', from: ['orbit-att'], after: ['vm-bar-orbit'], see: [{ href: '/briefs/eip8530/', label: 'PQ Gasper (EIP-8530)' }] },
+  { id: 'leanda-orbit', col: 'j', row: 'dl', kind: 'cutover', badge: 'Cutover, after leanVM', marks: ['EIP'], title: 'leanDA sampling', sub: 'replaces KZG', text: 'Data availability sampling with hash-based commitments, replacing the elliptic-curve (KZG) commitments used for blobs today. It waits on its own design and on leanVM proofs, not on Frame transactions. It improves the infrastructure that rollups build on, but each rollup still needs its own migration. No fork or date is set.', from: [], after: ['vm-bar-orbit'] },
+  { id: 'sphincs-agg-orbit', col: 'j', row: 'el', kind: 'cutover', badge: 'Cutover, after leanVM', marks: ['EIP'], title: 'leanSPHINCS aggregation', text: 'Many hash-based transaction signatures proven together in one leanVM proof. It builds on the leanSPHINCS signatures in Frame transactions, and it needs leanVM. No fork or date is set.', from: ['sphincs-frame'], after: ['vm-bar-orbit'] },
+  { id: 'vm-bar-orbit', col: 'now', until: 'b', row: 'off', kind: 'bar', title: 'leanVM proofs', steps: [
     { label: 'Now', text: 'Offchain R&D, devnets' },
     { label: 'Step 1', text: 'Code freeze' },
     { label: 'Step 2', text: 'Formal verification' },
     { label: 'Step 3', text: 'External audits' },
-  ], when: 'Today to the end of July 2027', text: 'A minimal zkVM that aggregates hash-based signatures (leanXMSS and leanSPHINCS) and data proofs into one SNARK proof. It runs from today\'s offchain research and devnets through a code freeze, formal verification and external audits, to the end of July 2027. Everything that needs leanVM starts after that.', from: [], see: [{ href: '/briefs/leanvm/', label: 'leanVM brief' }] },
-  { id: 'fv', col: 'now', until: 'j', row: 'fv', kind: 'ongoing', title: 'Formal verification and audits', sub: 'leanVM formal verification and audits · leanXMSS and leanSPHINCS audits · preregistration contract audit', when: 'Ongoing', text: 'The verification and audit work the plan depends on: leanVM formal verification and audits, leanXMSS and leanSPHINCS audits, and the preregistration contract audit.', from: [] },
+  ], when: 'Today to the end of July 2027 (the team\'s estimate, to be confirmed)', text: 'A minimal zkVM that aggregates hash-based signatures (leanXMSS and leanSPHINCS) and data proofs into one SNARK proof. It runs from today\'s offchain research and devnets through a code freeze, formal verification and external audits, to the end of July 2027 by the team\'s estimate, which is still to be confirmed. The work that needs leanVM comes after that.', from: [], see: [{ href: '/briefs/leanvm/', label: 'leanVM brief' }] },
+  { id: 'fv', col: 'now', until: 'j', row: 'fv', kind: 'ongoing', title: 'Formal verification and audits', sub: 'leanVM formal verification and audits · leanXMSS and leanSPHINCS audits · registration contract audit', when: 'Ongoing', text: 'The verification and audit work the plan depends on: leanVM formal verification and audits, leanXMSS and leanSPHINCS audits, and the registration contract audit.', from: [] },
 ];
+
+/** The boxes as both versions list them: row by row, top to bottom, each row's milestone first. */
+const rowOf = (n: PathNode) => PATH_ROWS.findIndex((r) => r.id === n.row);
+export const PATH_NODES_BY_ROW = [...PATH_NODES].sort((a, b) => rowOf(a) - rowOf(b));
 
 /** The post-quantum devnets, for the table in its own section of /plan/ (#devnets). From Forkcast's records
  *  of the PQ-CL and PQTS calls, devnet specifications and deployment records, checked 14 Dec 2026
