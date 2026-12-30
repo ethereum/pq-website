@@ -283,6 +283,12 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Suggested:** “ACDC #194 agreed on a preparatory fork, about 1,000 epochs (around four days) before Izar, to stop processing registrations. The 28 December consensus breakout reopened that plan, and the registration cutoff is open.”
 - **Reason:** The breakout discussed keeping registration open after Izar and later leaned toward leaving late registration out, pending operator feedback. [28 December consensus breakout, 00:28:15–00:30:55 and 01:24:50–01:25:39](https://github.com/ethereum/pm/blob/f8d351bc5d0aa4a86b008ecaac4ab5871ba652bb/.github/ACDbot/artifacts/acdt/2026-12-28_109/transcript_cl.vtt)
 
+### "Full attestation restored" (`orbit-agg`)
+
+- **Current:** “The design is not settled: PQ Gasper (EIP-8530), with leanVM aggregating the signatures, or PQ decoupled consensus (PQ-DC), which was proposed as the next step on the 15 December call.” Link label: “PQ Gasper (EIP-8530)”.
+- **Suggested:** “The design is not settled. Options include aggregating the leanXMSS signatures with leanVM, or PQ decoupled consensus (PQ-DC), which was proposed as the next step on the 15 December call.” Link label: “Post-quantum consensus signatures (EIP-8530)”.
+- **Reason:** On 30 December, EIPs pull request #13019 removed the aggregation-specific changes from EIP-8530, which now covers only the switch from BLS to XMSS signatures and is titled “Post-Quantum Consensus Signatures”. The brief this node links to now carries that title. [EIP-8530 at 7e9692c7](https://github.com/ethereum/EIPs/blob/7e9692c7af4ce1a83de5d62e9716bac94f24c732/EIPS/eip-8530.md), [EIPs #13019 merge](https://github.com/ethereum/EIPs/commit/962817682b75d9b1c14534210f75ca54f6faa7e9)
+
 ### Orbit devnets (`orb-devnet`)
 
 - **Current:** `sub: 'orb-devnet-0 is live'`

@@ -291,7 +291,7 @@
     "when": "30 Dec 2026",
     "state": "Held",
     "title": "Keystore breakout #1",
-    "text": "The breakout discussed using a shared Keystore or storing a single key hash in each account. The default account design remains open. The 5 January post-quantum execution breakout at 15:00 UTC will return to the default account design.",
+    "text": "The breakout discussed using a shared Keystore or storing a single key hash in each account. The default account design remains open. The 5 January post-quantum execution breakout at 15:00 UTC will focus on post-quantum accounts.",
     "url": "https://github.com/ethereum/pm/issues/2361",
     "ref": "eip8571",
     "start": "2026-12-30T16:00:00Z",
@@ -307,7 +307,7 @@
     "when": "5 Jan 2027",
     "state": "Scheduled",
     "title": "Post-quantum execution breakout",
-    "text": "The post-quantum execution-layer breakout (PQ-EL) starts at 15:00 UTC on 5 January 2027 and will focus on post-quantum accounts.",
+    "text": "The post-quantum execution-layer (PQ-EL) breakout #2 starts at 15:00 UTC on 5 January 2027 and will focus on post-quantum accounts.",
     "url": "https://github.com/ethereum/pm/issues/2362",
     "ref": "acde252",
     "start": "2027-01-05T15:00:00Z"

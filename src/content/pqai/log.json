@@ -2825,7 +2825,7 @@
     "source": "ethPandaOps deployment at 4d5921e0 and Dora explorer (29 Dec 2026)",
     "checked": "2026-12-29",
     "state": "new",
-    "note": "hegota-devnet-1 launched on 29 December at 15:01 UTC and finalized after Heze activated at epoch 20. ethPandaOps configured 4,400 validators, including validators with 0x00 and 0x01 withdrawal credentials. Gloas and the attester slashing pause are active from genesis. The deployment uses consensus-specs v1.7.3 for the genesis configuration and the 22 December execution fixtures. The devnet uses linear Frame hashing and the earlier registration fixtures.",
+    "note": "hegota-devnet-1 launched on 29 December at 15:01 UTC and kept finalizing after Heze activated at epoch 20. ethPandaOps configured 4,400 validators, including validators with 0x00 and 0x01 withdrawal credentials. Gloas and the attester slashing pause are active from genesis. The deployment uses consensus-specs v1.7.3 for the genesis configuration and the 22 December execution fixtures. The devnet uses linear Frame hashing and the earlier registration fixtures.",
     "url": "https://github.com/ethpandaops/ethereum-devnets/blob/4d5921e0eba8378b0de957a87b760f318d22498c/networks/hegota/devnet-1/network.yaml"
   },
   {
@@ -2865,7 +2865,7 @@
     "source": "ethereum/EIPs pull request #13055 (closed 29 Dec 2026, 05:10 UTC)",
     "checked": "2026-12-30",
     "state": "new",
-    "note": "The proposed edit closed without merging. Its author said the Keystore needs authenticators because verifiers cannot run on chains without Frame transactions.",
+    "note": "The proposed edit closed without merging. Its author said the Keystore needs authenticators to work on chains both with and without Frame transactions, because verifiers do not work on chains without them.",
     "url": "https://github.com/ethereum/EIPs/pull/13055"
   },
   {
@@ -2883,7 +2883,7 @@
     "order": 295,
     "what": "The Izar late-deposit proposal adds branch consistency tests",
     "source": "ethereum/consensus-specs pull request #6071 at 2392f4f8 (29 Dec 2026)",
-    "checked": "2026-12-30",
+    "checked": "2026-12-29",
     "state": "new",
     "note": "Under the proposed revisions, a legacy deposit that creates a validator with BLS withdrawal credentials leaves that validator without an execution address. The revisions also clarify which public key a new validator gets. A test compares registry indexes, keys and execution addresses across branches that process deposits at different times. The proposal remains open.",
     "url": "https://github.com/ethereum/consensus-specs/pull/6071/commits/2392f4f8d2219708740ec55e564ee65324e14943"
@@ -3095,7 +3095,7 @@
     "source": "Ethereum Foundation blog, post of 29 Dec 2026, read again on 30 Dec 2026",
     "checked": "2026-12-30",
     "state": "new",
-    "note": "The table now also lists Grandine 3.0.0, Ethlambda v3.0.0 and Silver v0.1.0-alpha.33. It still does not list Caplin. The post says every consensus client release it lists includes Glamsterdam. Silver’s tagged Mainnet configuration does not schedule Glamsterdam.",
+    "note": "The table now also lists Grandine 3.0.0, Ethlambda v3.0.0 and Silver v0.1.0-alpha.33. It still does not list Caplin. The post says the consensus client releases it lists already include Glamsterdam. Silver v0.1.0-alpha.33, one of the listed releases, does not schedule Glamsterdam in its tagged Mainnet configuration.",
     "url": "https://blog.ethereum.org/2026/12/29/cl-upgrade-jan727"
   },
   {
@@ -3105,7 +3105,7 @@
     "source": "Keystore breakout #1 transcript (30 Dec)",
     "checked": "2026-12-30",
     "state": "new",
-    "note": "The breakout discussed using a shared Keystore or storing a single key hash in each account. The default account design remains open. Participants deferred the question of making the Keystore a protocol change or an application standard.",
+    "note": "The breakout discussed using a shared Keystore or storing a single key hash in each account. The default account design remains open. Participants did not settle whether the Keystore should be a protocol change or an application standard.",
     "url": "https://github.com/ethereum/pm/blob/b710f935dd8cf6bad4841bc5d843a8e84979be4d/.github/ACDbot/artifacts/one-off-2361/2026-12-30_001/transcript_corrected.vtt"
   },
   {
@@ -3175,7 +3175,7 @@
     "source": "EIP-8530 draft revision (30 Dec)",
     "checked": "2026-12-30",
     "state": "new",
-    "note": "The draft describes the transition to individual leanXMSS signatures in Izar and leaves aggregation for later.",
+    "note": "The draft now matches the Izar specification. It removes the aggregation-specific changes and covers the switch from BLS to individual XMSS signatures.",
     "url": "https://github.com/ethereum/EIPs/commit/962817682b75d9b1c14534210f75ca54f6faa7e9"
   },
   {
@@ -3245,7 +3245,7 @@
     "source": "consensus-specs #6137 merge (30 Dec)",
     "checked": "2026-12-30",
     "state": "new",
-    "note": "The development preset reduces the core from 7,168 to 5,120 validators and limits a block to 576 attestation signatures. The sampled set still has 1,024 seats.",
+    "note": "The development configuration reduces the core from 7,168 to 5,120 validators, and the preset limits a block to 576 attestation signatures. The sampled set still has 1,024 seats.",
     "url": "https://github.com/ethereum/consensus-specs/commit/c2f71151edd5cc12c49b304844f2e4c3788b8cf1"
   },
   {

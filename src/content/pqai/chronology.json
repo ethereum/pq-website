@@ -1496,7 +1496,7 @@
     "label": "29 Dec 2026",
     "claim": "prototype",
     "title": "The second joint Hegotá devnet launches",
-    "text": "hegota-devnet-1 launched on 29 December at 15:01 UTC and finalized after Heze activated at epoch 20. It tests Frame transactions, the VOUCH instruction and post-quantum key registration with 4,400 validators. The devnet retains linear Frame hashing.",
+    "text": "hegota-devnet-1 launched on 29 December at 15:01 UTC and kept finalizing after Heze activated at epoch 20. It tests Frame transactions, the VOUCH instruction and post-quantum key registration with 4,400 validators. The devnet retains linear Frame hashing.",
     "refs": [
       "hegota-devnet-1",
       "eip8141"
@@ -1643,7 +1643,7 @@
     "label": "29 Dec 2026",
     "claim": "proposal",
     "title": "The registration draft updates both contract addresses",
-    "text": "The 29 December draft changes the deployment addresses and removes the constructors’ check for ether sent at deployment. The execution specification and its tests adopted the new contracts on 30 December. The running devnet still uses the earlier fixtures.",
+    "text": "The 29 December draft changes the deployment addresses and removes the constructors’ check for ether sent at deployment. The running devnet still uses the earlier fixtures.",
     "refs": [
       "eip8483",
       "hegota-devnet-1"
@@ -1656,7 +1656,7 @@
     "date": "2026-12-30",
     "label": "30 Dec 2026",
     "claim": "proposal",
-    "title": "The Frame draft adopts the Bogotá hashing and sender rules",
+    "title": "The Frame draft adopts the tree hashing and sender rules chosen for Bogotá",
     "text": "On 30 December, the published Frame draft adopted Simple Serialize (SSZ) tree hashes for signing and transaction identification and kept Recursive Length Prefix (RLP) encoding over the network. It also preserves the sender’s nonce, code and storage if the sender runs SELFDESTRUCT. The running devnet keeps its earlier rules.",
     "refs": [
       "eip8141",
@@ -1670,9 +1670,9 @@
     "order": 110,
     "date": "2026-12-30",
     "label": "30 Dec 2026",
-    "claim": "proposal",
+    "claim": "session",
     "title": "The first Keystore breakout compares two key storage designs",
-    "text": "The breakout discussed using a shared Keystore or storing a single key hash in each account. The default account design remains open. The next execution breakout will return to it.",
+    "text": "The breakout discussed using a shared Keystore or storing a single key hash in each account. The default account design remains open. Jan Camenisch offered to present the trade-offs at next week’s account breakout.",
     "calls": [
       {
         "label": "Keystore breakout #1",
@@ -1691,7 +1691,7 @@
     "order": 111,
     "date": "2026-12-30",
     "label": "30 Dec 2026",
-    "claim": "proposal",
+    "claim": "prototype",
     "title": "Izar development keeps attester slashings paused and reduces the core",
     "text": "The development branch keeps the pause through Izar, reduces the core from 7,168 to 5,120 validators and reduces the number of attestation signatures a block can carry. Other merges add new deposit request types, route eligible legacy deposits through builder withdrawals and shorten the withdrawal waiting period for unregistered validators. The running PQ Orbit devnet uses an earlier release.",
     "refs": [

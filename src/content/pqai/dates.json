@@ -285,7 +285,7 @@
     "when": "29 Dec 2026",
     "state": "Done",
     "claim": "prototype",
-    "text": "hegota-devnet-1 launched on 29 December at 15:01 UTC and finalized after Heze activated at epoch 20.",
+    "text": "hegota-devnet-1 launched on 29 December at 15:01 UTC and kept finalizing after Heze activated at epoch 20.",
     "ref": "hegota-devnet-1",
     "start": "2026-12-29T15:01:00Z",
     "outcome": {
