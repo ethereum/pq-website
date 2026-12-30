@@ -1498,5 +1498,31 @@
     "refs": [
       "acdt109"
     ]
+  },
+  {
+    "id": "rec-104",
+    "category": "announcements",
+    "order": 101,
+    "date": "2026-12-29",
+    "label": "29 Dec 2026",
+    "claim": "prototype",
+    "title": "Prysm releases support for the attester slashing pause",
+    "text": "Prysm v7.5.0 supports the attester slashing pause that starts on 7 January 2027 on Mainnet, Hoodi and Sepolia. Prysm calls the release mandatory for beacon nodes and validator clients on all three networks and tells operators to update before 7 January 2027.",
+    "refs": [
+      "eip8560"
+    ]
+  },
+  {
+    "id": "rec-105",
+    "category": "announcements",
+    "order": 102,
+    "date": "2026-12-29",
+    "label": "29 Dec 2026",
+    "claim": "reference",
+    "title": "The EF publishes the operator announcement for the attester slashing pause",
+    "text": "The Ethereum Foundation (EF) tells node operators and validators to update their consensus client before 7 January 2027 at 06:27:35 UTC. The announcement lists releases for Lighthouse, Lodestar, Teku, Nimbus and Prysm, with Grandine pending. The EF expects attester slashings to be re-enabled in Q1 2027, after validators move to post-quantum signatures.",
+    "refs": [
+      "eip8560"
+    ]
   }
 ]

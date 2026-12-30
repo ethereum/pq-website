@@ -209,19 +209,21 @@
     "who": "You run a consensus client on Mainnet, Hoodi or Sepolia, with or without validators.",
     "changes": "The attester slashing pause ([EIP-8560](https://eips.ethereum.org/EIPS/eip-8560)) is a soft fork: from its start until the Izar upgrade, nodes treat a block that contains an attester slashing as invalid. Proposer slashings do not change. On 7 January 2027 the pause starts on Mainnet at epoch 501,248 (06:27:35 UTC), on Hoodi at epoch 148,672 (06:30:48 UTC) and on Sepolia at epoch 373,880 (06:32:00 UTC).",
     "actions": [
-      "Update to a consensus client release that includes the attester slashing pause before 7 January 2027 at 06:27:35 UTC. Lighthouse and Lodestar ask you to update both the beacon node and the validator client.",
+      "Read the Ethereum Foundation’s announcement of 29 December 2026: [Consensus layer upgrade for 7 January 2027](https://blog.ethereum.org/en/2026/12/29/cl-upgrade-jan727).",
+      "Update to a consensus client release that includes the attester slashing pause before 7 January 2027 at 06:27:35 UTC. If you run validators, update both the beacon node and the validator client.",
       {
         "lead": "Use a release listed below or a newer release that also includes the pause. The list also shows clients with a release pending.",
         "points": [
           "[Lighthouse v9.0.0](https://github.com/sigp/lighthouse/releases/tag/v9.0.0)",
-          "[Lodestar v2.1.0](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.0). Use [v2.1.1](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1) if you run a Mainnet beacon node without setting --network mainnet.",
+          "[Lodestar v2.1.1](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1)",
           "[Teku 26.12.1](https://github.com/Consensys-Incorporated/teku/releases/tag/26.12.1)",
           "[Nimbus v26.12.1](https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1)",
-          "Prysm merged support on 23 December. The [v7.5.0-rc.2 tag](https://github.com/OffchainLabs/prysm/tree/v7.5.0-rc.2) includes it. A compatible stable release was pending as of 28 December 2026. Check [Prysm’s release page](https://github.com/OffchainLabs/prysm/releases).",
-          "Grandine merged support on 28 December 2026. A compatible release was still pending that day. Check [Grandine’s release page](https://github.com/grandinetech/grandine/releases).",
-          "Caplin, the consensus client in Erigon, merged support on 26 December, after the Erigon v3.9.0 release. A compatible release was pending as of 28 December 2026. Check [Erigon’s release page](https://github.com/erigontech/erigon/releases)."
+          "[Prysm v7.5.0](https://github.com/OffchainLabs/prysm/releases/tag/v7.5.0)",
+          "Grandine merged support on 28 December 2026. A compatible release was pending as of 29 December 2026. Check [Grandine’s release page](https://github.com/grandinetech/grandine/releases).",
+          "Caplin, the consensus client in Erigon, merged support on 26 December, after the Erigon v3.9.0 release. Erigon v3.9.0 is not enough: it starts the pause only at Glamsterdam on 26 January. A compatible release was pending as of 29 December 2026. Check [Erigon’s release page](https://github.com/erigontech/erigon/releases)."
         ]
       },
+      "Execution clients do not need an update for this change, unless yours has a built-in consensus client (Erigon with Caplin).",
       "Keep your validator’s slashing protection enabled.",
       "Nobody from the Ethereum Foundation or a client team will message you directly about this. Never share your keys or seed phrase. Get releases only from your client’s official repository or website.",
       "If you only hold ETH or use a wallet or an app, you do not need to do anything for this change."
@@ -230,17 +232,20 @@
       "name": "Node operators: check that your consensus client includes the attester slashing pause",
       "changes": "The attester slashing pause ([EIP-8560](https://eips.ethereum.org/EIPS/eip-8560)) was set to start on Mainnet, Hoodi and Sepolia on 7 January 2027. From its start until the Izar upgrade, nodes treat a block that contains an attester slashing as invalid. A node on an older release can accept a block that updated nodes reject. Proposer slashings do not change.",
       "actions": [
-        "If your consensus client does not include the pause, update it now. Lighthouse and Lodestar ask you to update both the beacon node and the validator client.",
+        "Read the Ethereum Foundation’s announcement of 29 December 2026: [Consensus layer upgrade for 7 January 2027](https://blog.ethereum.org/en/2026/12/29/cl-upgrade-jan727).",
+        "If your consensus client does not include the pause, update it now. If you run validators, update both the beacon node and the validator client.",
         {
           "lead": "Use one of these releases, or a later one. Each link opens the release notes.",
           "points": [
             "[Lighthouse v9.0.0](https://github.com/sigp/lighthouse/releases/tag/v9.0.0)",
-            "[Lodestar v2.1.0](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.0). Use [v2.1.1](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1) if you run a Mainnet beacon node without setting --network mainnet.",
+            "[Lodestar v2.1.1](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1)",
             "[Teku 26.12.1](https://github.com/Consensys-Incorporated/teku/releases/tag/26.12.1)",
             "[Nimbus v26.12.1](https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1)",
-            "For Prysm, Grandine and Caplin, look for EIP-8560 or the attester slashing pause in the release notes: [Prysm](https://github.com/OffchainLabs/prysm/releases), [Grandine](https://github.com/grandinetech/grandine/releases), [Caplin, in Erigon](https://github.com/erigontech/erigon/releases)."
+            "[Prysm v7.5.0](https://github.com/OffchainLabs/prysm/releases/tag/v7.5.0)",
+            "For Grandine and Caplin, look for EIP-8560 or the attester slashing pause from 7 January in the release notes: [Grandine](https://github.com/grandinetech/grandine/releases) and [Caplin, in Erigon](https://github.com/erigontech/erigon/releases). Erigon v3.9.0 is not enough: it starts the pause only at Glamsterdam."
           ]
         },
+        "Execution clients do not need an update for this change, unless yours has a built-in consensus client (Erigon with Caplin).",
         "Keep your validator’s slashing protection enabled.",
         "Nobody from the Ethereum Foundation or a client team will message you directly about this. Never share your keys or seed phrase. Get releases only from your client’s official repository or website.",
         "If you only hold ETH or use a wallet or an app, you do not need to do anything for this change."
@@ -263,8 +268,9 @@
     "changes": "Glamsterdam is a network upgrade on both layers: Gloas on the consensus layer and Amsterdam on the execution layer. It activates on Mainnet on 26 January 2027 at 14:40:23 UTC (epoch 505,600).",
     "actions": [
       "Run a consensus client and an execution client that both support Glamsterdam on Mainnet before 26 January 2027 at 14:40:23 UTC.",
-      "[Lighthouse v9.0.0](https://github.com/sigp/lighthouse/releases/tag/v9.0.0), [Lodestar v2.1.0](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.0), [Teku 26.12.1](https://github.com/Consensys-Incorporated/teku/releases/tag/26.12.1) and [Nimbus v26.12.1](https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1) schedule Glamsterdam. Use [Lodestar v2.1.1](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1) if you run a beacon node without setting --network mainnet.",
-      "Check your execution client’s release notes for a version that supports Glamsterdam on Mainnet.",
+      "[Lighthouse v9.0.0](https://github.com/sigp/lighthouse/releases/tag/v9.0.0), [Lodestar v2.1.1](https://github.com/ChainSafe/lodestar/releases/tag/v2.1.1), [Teku 26.12.1](https://github.com/Consensys-Incorporated/teku/releases/tag/26.12.1), [Nimbus v26.12.1](https://github.com/status-im/nimbus-eth2/releases/tag/v26.12.1) and [Prysm v7.5.0](https://github.com/OffchainLabs/prysm/releases/tag/v7.5.0) schedule Glamsterdam.",
+      "[Besu 26.12.1](https://github.com/besu-eth/besu/releases/tag/26.12.1), [Geth v1.17.12](https://github.com/ethereum/go-ethereum/releases/tag/v1.17.12) and [Erigon v3.9.0](https://github.com/erigontech/erigon/releases/tag/v3.9.0) schedule Glamsterdam on Mainnet on the execution layer. Erigon users running Caplin also need a later release for the 7 January pause: see the card above.",
+      "Nethermind and Reth: no release scheduling Glamsterdam on Mainnet as of 29 December 2026. Check their release pages: [Nethermind](https://github.com/NethermindEth/nethermind/releases) and [Reth](https://github.com/paradigmxyz/reth/releases).",
       "Nobody from the Ethereum Foundation or a client team will message you directly about this. Never share your keys or seed phrase. Get releases only from your client’s official repository or website."
     ],
     "learn": [],
