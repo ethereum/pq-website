@@ -1,7 +1,7 @@
 ---
 // The drawing of "The path to post-quantum consensus" on /plan/. Its content is src/data/pq-path.ts.
 // - The grid has one track to each column (PATH_COLUMNS), all one width. The last one, what follows
-//   Izar (`later`), is drawn as secondary: its head, frame and boxes in the quiet colors.
+//   Bogotá (`later`), is drawn as secondary: its head, frame and boxes in the quiet colors.
 // - A milestone is a container: a frame around the boxes that deliver it (its `holds`), in their
 //   column, with its name at the head. No line is drawn from a box to the milestone that holds it.
 //   So a north star has no column, and no fill behind one: the head of its fork's column has the accent.
@@ -30,8 +30,8 @@ const kicker = (id: string) => `${placed(id)} · ${row[byId[id].row].label}`;
 // The lines drawn: what feeds a box, but not what a container holds, which is shown by being in it.
 const graph = Object.fromEntries(PATH_NODES.map((n) => [n.id, n.from.filter((f) => !n.holds?.includes(f))]));
 const links = Object.fromEntries(PATH_NODES.map((n) => [n.id, feeds(n.id)]));
-// The lines that pass the north star, from a box before its column to one after it: drawn dashed.
-const star = order('i');
+// The lines that pass the north star (the last one before the later column), from a box before its column to one after it: drawn dashed.
+const star = Math.max(...PATH_NODES.filter((n) => n.kind === 'north-star' && !col[n.col].later).map((n) => order(n.col)));
 const past = PATH_NODES.flatMap((n) => (order(n.col) > star ? n.from.filter((f) => order(byId[f].col) < star).map((f) => `${f}>${n.id}`) : []));
 // The boxes grouped into cells: one cell to each place in the grid, its boxes stacked.
 const cells: { key: string; place: string; style: string; ids: string[] }[] = [];
@@ -155,8 +155,8 @@ const h4 = 'pq-label mb-2';
 <style>
   .pp-ln { display: block; }
   .pq-path { --min: 1200px; }
-  @media (min-width: 1024px) { .pq-path { --min: 0px; } }
-  /* The drawing in its pan area. From 1024px it is as wide as the page's column (at most 1200px), so it
+  @media (min-width: 1240px) { .pq-path { --min: 0px; } }
+  /* The drawing in its pan area. From 1240px it is as wide as the page's column (at most 1200px), so it
      fits the screen whole. Below that it is never narrower than 1200px (--min), so it runs past the
      right edge (the pan area reaches both edges of the screen, past the page gutters) and is panned
      sideways. More of the drawing to a side: that edge fades out over 64px. */
@@ -309,22 +309,23 @@ const h4 = 'pq-label mb-2';
   /* A column's head may run to a second line. */
   .pp-when { flex-wrap: wrap; gap: 2px 8px; }
   /* The dash stays with the fork's name when it does. */
-  .pp-fork { display: inline-flex; align-items: center; }
+  .pp-fork { display: inline-flex; align-items: flex-start; }
+  /* A fork with a long name (Heze and its companion) wraps inside its column. */
+  .pp-fork b { white-space: normal; }
   .pp-tag { white-space: normal; }
   /* The boxes of a row are level at their tops; the north star with the consensus row's. */
   .pp-graph .pp-cell { justify-content: flex-start; }
   /* The data row holds one box, away from the row's name: centred between the row's rules. */
   .pp-graph .pp-cell.pp-mid { justify-content: center; padding-block: 44px; }
   /* A box's label: smaller than the page's labels, so a long one and "EIP" share a line. Its second
-     line is one line, cut short if it runs past the box. */
+     line wraps, so none of it is cut. */
   .pp-meta, .pp-step-l { font-size: 10px; letter-spacing: 0.08em; }
-  .pp-box:not(.k-ongoing) .pp-sub { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* Where the columns are narrower than on a wide screen, it wraps instead, so none of it is cut. */
-  @media (min-width: 1024px) and (max-width: 1295px) { .pp-box:not(.k-ongoing) .pp-sub { white-space: normal; } }
-  /* At the narrowest of these, less padding at a box's sides, so its longest word fits its column. */
-  @media (min-width: 1024px) and (max-width: 1151px) { .pp-box { padding-inline: 10px; } }
+  .pp-box:not(.k-ongoing) .pp-sub { min-width: 0; }
+  /* Where the drawing fits a screen narrower than its full width, less padding at a box's sides, so
+     its longest word fits its column. */
+  @media (min-width: 1240px) and (max-width: 1295px) { .pp-box { padding-inline: 10px; } }
   /* The heads: the date in the secondary color, a short rule as a dash, then the fork. */
-  .pp-dash { flex: none; width: 14px; height: 1px; margin-right: 8px; background: color-mix(in srgb, var(--text) 38%, var(--bg)); }
+  .pp-dash { flex: none; width: 14px; height: 1px; margin: 0.5lh 8px 0 0; background: color-mix(in srgb, var(--text) 38%, var(--bg)); }
   /* The containers. A milestone's frame: an accent outline and the feature fill, around the
      boxes that deliver it. It keeps the row's own spacing: its top is level with the tops of the
      row's other boxes (64px under the rule) and its foot is as far over the row's rule as a box is
@@ -408,6 +409,13 @@ const h4 = 'pq-label mb-2';
         const b = document.getElementById(`${pre}-${id}`)!.getBoundingClientRect();
         for (const f of from) {
           const a = document.getElementById(`${pre}-${f}`)!.getBoundingClientRect();
+          // A container under a box in its column: straight up, from the top of its frame (13px over
+          // its head) to the foot of the box.
+          if (Math.abs(a.left - b.left) < 2 && frame(f) && b.bottom < a.top) {
+            const x = a.left + a.width / 2 - g.left;
+            p += `<path data-e="${f}>${id}" d="M${x} ${a.top - 13 - g.top} V${b.bottom - g.top}"/>`;
+            continue;
+          }
           // Two boxes in one column: the line leaves the upper box's right edge and comes back into
           // the lower one's right edge, bowing out into the gap, so it passes no box in between.
           if (Math.abs(a.left - b.left) < 2) {
@@ -419,6 +427,14 @@ const h4 = 'pq-label mb-2';
           const x1 = a.right + frame(f) - g.left, y1 = a.top + a.height / 2 - g.top;
           const x2 = b.left - frame(id) - g.left;
           const y2 = Math.min(Math.max(y1, b.top - g.top + 18), b.bottom - g.top - 18);
+          // A box of another step stands on a level line: the line dips under it, 12px clear.
+          const inWay = boxes.filter((o) => o.dataset.node !== f && o.dataset.node !== id).map((o) => o.getBoundingClientRect())
+            .filter((o) => Math.abs(y2 - y1) < 2 && o.left - g.left > x1 && o.right - g.left < x2 && o.top - g.top < y1 && o.bottom - g.top > y1);
+          if (inWay.length) {
+            const l = Math.min(...inWay.map((o) => o.left)) - g.left, r = Math.max(...inWay.map((o) => o.right)) - g.left, y = Math.max(...inWay.map((o) => o.bottom)) - g.top + 12;
+            p += `<path data-e="${f}>${id}" d="M${x1} ${y1} H${l - 52} C${l - 26} ${y1} ${l - 26} ${y} ${l} ${y} H${r} C${r + (x2 - r) / 2} ${y} ${r + (x2 - r) / 2} ${y2} ${x2} ${y2}"/>`;
+            continue;
+          }
           const dx = (x2 - x1) / 2;
           p += `<path data-e="${f}>${id}"${past.has(`${f}>${id}`) ? ' class="past"' : ''} d="M${x1} ${y1} C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}"/>`;
         }
