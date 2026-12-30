@@ -4,11 +4,15 @@
 // - the outline: one h1, each group an h2, each question an h3;
 // - the FAQPage JSON-LD has one node, with every question, in page order, its name and answer
 //   matching the page's, no markup in an answer and a URL that lands on the question's anchor;
+// - a question's earlier links (its aliases) are ids inside its own item, used once on the page, and are
+//   the ones /api/faq.json lists;
 // - /api/faq.json and /faq.md have the same questions, in the same order, with the same answers.
 // Exits 1 on the first run of failures, listing each.
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const DIST = new URL('../dist/', import.meta.url);
+const DIST = process.argv[2] ? pathToFileURL(`${path.resolve(process.argv[2])}/`) : new URL('../dist/', import.meta.url);
 const read = (p) => readFileSync(new URL(p, DIST), 'utf8');
 const SITE = 'https://pq.ethereum.org';
 const fails = [];
@@ -40,16 +44,18 @@ const list = html.slice(start, html.indexOf('</section>', start));
 
 // The page's questions, from the HTML alone.
 const items = [...list.matchAll(/<div class="faq-item[^"]*"[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)(?=<div class="faq-item|$)/g)].map(([, id, body]) => {
-  const head = body.match(/^\s*<(h\d)\b[^>]*>\s*<button\b([^>]*)>([\s\S]*?)<\/button>\s*<\/\1>/);
+  const head = body.match(/^\s*(?:<span id="q-[^"]+"[^>]* data-faq-alias[^>]*><\/span>\s*)*<(h\d)\b[^>]*>\s*<button\b([^>]*)>([\s\S]*?)<\/button>\s*<\/\1>/);
   const panel = body.match(/<div class="faq-answer"([^>]*)>/);
   const prose = body.match(/<div class="[^"]*\bfaq-prose\b[^"]*"[^>]*>([\s\S]*?)<\/div>/);
   const paras = prose ? [...prose[1].matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => norm(text(m[1]))) : [];
-  return { id, level: head?.[1], button: head?.[2] ?? '', question: head ? norm(text(head[3])) : '', panel: panel?.[1] ?? null, paras };
+  // Its earlier links: empty spans in the question's own item, before its heading.
+  const aliases = [...body.matchAll(/<span id="([^"]+)"[^>]* data-faq-alias/g)].map((m) => m[1]);
+  return { id, aliases, level: head?.[1], button: head?.[2] ?? '', question: head ? norm(text(head[3])) : '', panel: panel?.[1] ?? null, paras };
 });
 const groups = [...list.matchAll(/<(h\d)\b[^>]*\bid="(g-[^"]+)"[^>]*>/g)];
 
 if (!items.length) fail('no questions in the page HTML');
-const ids = items.map((i) => i.id);
+const ids = items.flatMap((i) => [i.id, ...i.aliases]);
 if (new Set(ids).size !== ids.length) fail('duplicate question ids');
 for (const i of items) {
   if (!i.question) fail(`${i.id}: no question heading with a button`);
@@ -98,6 +104,7 @@ api.forEach((q, n) => {
   if (norm(q.question) !== i.question) fail(`/api/faq.json ${n + 1}: "${q.question}" is not the page's "${i.question}"`);
   if (norm(unlink(q.answer)) !== norm(i.paras.join(' '))) fail(`/api/faq.json ${n + 1}: answer differs from the page's (${i.id})`);
   if (q.url !== `${SITE}/faq/#${i.id}`) fail(`/api/faq.json ${n + 1}: url ${q.url} is not the question's anchor`);
+  if (JSON.stringify(q.aliases ?? []) !== JSON.stringify(i.aliases.map((a) => `${SITE}/faq/#${a}`))) fail(`/api/faq.json ${n + 1}: aliases differ from the page's (${i.id})`);
 });
 
 // /faq.md: each question is a ### heading, then its link, then its answer: the text up to its
