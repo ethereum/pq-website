@@ -91,7 +91,7 @@ export function pageToMarkdown(html, { url, source, omit = [] }) {
     const visit = (x) => {
       if (skipped(x)) return;
       if (x.tagName === 'tr') {
-        const cells = kids(x).filter((c) => c.tagName === 'td' || c.tagName === 'th').map((c) => blocks(c, []).join(' ').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|'));
+        const cells = kids(x).filter((c) => c.tagName === 'td' || c.tagName === 'th').map((c) => blocks(c, []).join(' ').replace(/\s*\n\s*/g, ' ').replace(/[\\|]/g, '\\$&'));
         if (!cells.some(Boolean)) return;
         rows.push(`| ${cells.join(' | ')} |`);
         if (!headed) { headed = true; rows.push(`|${cells.map(() => '---').join('|')}|`); }

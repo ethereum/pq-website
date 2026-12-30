@@ -44,12 +44,17 @@ const list = html.slice(start, html.indexOf('</section>', start));
 
 // The page's questions, from the HTML alone.
 const items = [...list.matchAll(/<div class="faq-item[^"]*"[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)(?=<div class="faq-item|$)/g)].map(([, id, body]) => {
-  const head = body.match(/^\s*(?:<span id="q-[^"]+"[^>]* data-faq-alias[^>]*><\/span>\s*)*<(h\d)\b[^>]*>\s*<button\b([^>]*)>([\s\S]*?)<\/button>\s*<\/\1>/);
+  // Its earlier links: empty spans in the question's own item, before its heading.
+  const aliases = [];
+  const rest = body.replace(/<span\b([^>]*)><\/span>/g, (all, attrs) => {
+    if (!attrs.includes('data-faq-alias')) return all;
+    aliases.push(attrs.match(/\bid="([^"]+)"/)?.[1]);
+    return '';
+  });
+  const head = rest.match(/^\s*<(h\d)\b[^>]*>\s*<button\b([^>]*)>([\s\S]*?)<\/button>\s*<\/\1>/);
   const panel = body.match(/<div class="faq-answer"([^>]*)>/);
   const prose = body.match(/<div class="[^"]*\bfaq-prose\b[^"]*"[^>]*>([\s\S]*?)<\/div>/);
   const paras = prose ? [...prose[1].matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => norm(text(m[1]))) : [];
-  // Its earlier links: empty spans in the question's own item, before its heading.
-  const aliases = [...body.matchAll(/<span id="([^"]+)"[^>]* data-faq-alias/g)].map((m) => m[1]);
   return { id, aliases, level: head?.[1], button: head?.[2] ?? '', question: head ? norm(text(head[3])) : '', panel: panel?.[1] ?? null, paras };
 });
 const groups = [...list.matchAll(/<(h\d)\b[^>]*\bid="(g-[^"]+)"[^>]*>/g)];
