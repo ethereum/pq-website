@@ -30,7 +30,7 @@ export const PATH_ROWS: { id: PathRowId; label: string }[] = [
 /** The columns, left to right: the fork, its timing and what it carries. `later`: drawn as secondary. */
 export const PATH_COLUMNS: { id: PathColumnId; fork: string; when: string; tag: string; later?: boolean }[] = [
   { id: 'now', fork: 'Today', when: 'Dec 2026', tag: 'Devnets' },
-  { id: 'pre', fork: 'January 2027', when: 'Separate steps', tag: '7 Jan: pause · 26 Jan: Glamsterdam' },
+  { id: 'pre', fork: 'January 2027', when: 'Separate steps', tag: 'Pause · Glamsterdam' },
   { id: 'h', fork: 'Heze + execution companion', when: 'Date open', tag: 'Key registration' },
   { id: 'i', fork: 'Izar', when: 'Date open', tag: 'PQ Orbit' },
   { id: 'b', fork: 'Bogotá', when: 'Date open', tag: 'Frame transactions' },

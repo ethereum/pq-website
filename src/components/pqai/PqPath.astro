@@ -324,8 +324,8 @@ const h4 = 'pq-label mb-2';
   .pp-meta, .pp-step-l { font-size: 10px; letter-spacing: 0.08em; }
   .pp-box:not(.k-ongoing) .pp-sub { min-width: 0; }
   /* Where the drawing fits a screen narrower than its full width, less padding at a box's sides, so
-     its longest word fits its column. */
-  @media (min-width: 1240px) and (max-width: 1295px) { .pp-box { padding-inline: 10px; } }
+     its longest word fits its column, and smaller text in the heads, so January's stays on one line. */
+  @media (min-width: 1240px) and (max-width: 1295px) { .pp-box { padding-inline: 10px; } .pp-tag { font-size: 15px; } }
   /* The heads: the date in the secondary color, a short rule as a dash, then the fork. */
   .pp-dash { flex: none; width: 14px; height: 1px; margin: 0.5lh 8px 0 0; background: color-mix(in srgb, var(--text) 38%, var(--bg)); }
   /* The containers. A milestone's frame: an accent outline and the feature fill, around the
