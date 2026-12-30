@@ -68,7 +68,7 @@ const h4 = 'pq-label mb-2';
   <div class="pp-heads-bar"><div class="pp-heads-pan"><div class="pp-room"><div class="pp-heads">
     {heads.map((h) => (
       <p class:list={['pp-head pq-label', h.star && 'is-star', h.later && 'is-later']} style={`grid-column: ${h.start}; grid-row: 1;`}>
-        <span class="pp-when"><span class="pp-date">{h.when}</span><span class="pp-fork"><span class="pp-dash" aria-hidden="true"></span><b>{h.fork}</b></span></span><span class="pp-tag">{h.tag}</span>
+        <span class="pp-when"><span class="pp-date">{h.when}</span><span class="pp-fork"><span class="pp-dash" aria-hidden="true"></span><b>{h.fork}</b></span></span><span class="pp-tag">{h.tag.split(' · ').map((t) => <span class="pp-tag-l">{t}</span>)}</span>
       </p>
     ))}
   </div></div></div></div>
@@ -315,6 +315,7 @@ const h4 = 'pq-label mb-2';
   /* A fork with a long name (Heze and its companion) wraps inside its column. */
   .pp-fork b { white-space: normal; }
   .pp-tag { white-space: normal; }
+  .pp-tag-l { display: block; }
   /* The boxes of a row are level at their tops; the north star with the consensus row's. */
   .pp-graph .pp-cell { justify-content: flex-start; }
   /* The data row holds one box, away from the row's name: centred between the row's rules. */
@@ -324,7 +325,7 @@ const h4 = 'pq-label mb-2';
   .pp-meta, .pp-step-l { font-size: 10px; letter-spacing: 0.08em; }
   .pp-box:not(.k-ongoing) .pp-sub { min-width: 0; }
   /* Where the drawing fits a screen narrower than its full width, less padding at a box's sides, so
-     its longest word fits its column, and smaller text in the heads, so January's stays on one line. */
+     its longest word fits its column, and smaller text in the heads, so each of January's dates stays on one line. */
   @media (min-width: 1240px) and (max-width: 1295px) { .pp-box { padding-inline: 10px; } .pp-tag { font-size: 15px; } }
   /* The heads: the date in the secondary color, a short rule as a dash, then the fork. */
   .pp-dash { flex: none; width: 14px; height: 1px; margin: 0.5lh 8px 0 0; background: color-mix(in srgb, var(--text) 38%, var(--bg)); }
