@@ -223,7 +223,7 @@
           "[Grandine 3.0.0](https://github.com/grandinetech/grandine/releases/tag/3.0.0)",
           "[Ethlambda v3.0.0](https://github.com/lambdaclass/ethlambda/releases/tag/v3.0.0). It needs a separate execution client. Its validator client converts the slashing protection database on first start, and you cannot undo that. Back up the database and read the [upgrade notes](https://github.com/lambdaclass/ethlambda/releases/tag/v3.0.0) before you update.",
           "[Silver v0.1.0-alpha.33](https://github.com/gattaca-com/silver/releases/tag/v0.1.0-alpha.33), an alpha release. It includes the 7 January pause but does not schedule Glamsterdam on Mainnet.",
-          "Caplin, the consensus client in Erigon, merged support on 26 December, after the Erigon v3.9.0 release. Erigon v3.9.0 is not enough: it starts the pause only at Glamsterdam on 26 January. A compatible release was pending as of 30 December 2026. Check [Erigon’s release page](https://github.com/erigontech/erigon/releases) for a release that starts the pause on 7 January. A mention of EIP-8560 alone is not enough."
+          "Caplin, the consensus client in Erigon, merged support on 26 December, after the Erigon v3.9.0 release. Erigon v3.9.0 is not enough: it starts the pause only at Glamsterdam on 26 January. Erigon merged its v3.9.1 release notes on 30 December. A compatible release was pending as of 31 December 2026. Check [Erigon’s release page](https://github.com/erigontech/erigon/releases) for a release that starts the pause on 7 January. A mention of EIP-8560 alone is not enough."
         ]
       },
       "Execution clients do not need an update for this change, unless yours has a built-in consensus client (for example, Erigon with Caplin).",
@@ -330,7 +330,8 @@
     "changes": "Validator BLS signatures are to be replaced by hash-based signatures (leanXMSS). Under PQ Orbit, scheduled for Izar, blocks carry each attester’s signature individually, without aggregation. Validators will be able to register post-quantum keys ahead of time: EIP-8483, scheduled for Heze and its execution companion, registers them through the execution withdrawal address. Existing validators are untouched until the switch.",
     "actions": [
       "Post-quantum key registration is not live on Mainnet. Follow EIP-8483 and the Heze rollout for the registration window. The start date is open.",
-      "Expect stateful signing keys: one key must never sign from two machines."
+      "Expect stateful signing keys: one key must never sign from two machines.",
+      "If your validator uses 0x00 withdrawal credentials, convert to credentials with a withdrawal address. Follow the [Ethereum Foundation’s operator notice](https://blog.ethereum.org/en/2026/12/31/disallow-new-0x00-validators)."
     ],
     "learn": [],
     "links": [
@@ -355,7 +356,8 @@
     "actions": [
       "Register a post-quantum key for every validator you run once EIP-8483 is live, and track which have not.",
       "Plan key management and failover for stateful keys before they are needed.",
-      "Bring realistic key generation and registration timelines to the Izar discussion. The 29 December execution call heard different estimates from protocol contributors and operators, and no activation date is confirmed."
+      "Bring realistic key generation and registration timelines to the Izar discussion. The 29 December execution call heard different estimates from protocol contributors and operators, and no activation date is confirmed.",
+      "Check that your deposit tools reject 0x00 withdrawal credentials before signing a deposit. Follow the [Ethereum Foundation’s operator notice](https://blog.ethereum.org/en/2026/12/31/disallow-new-0x00-validators)."
     ],
     "learn": [
       {

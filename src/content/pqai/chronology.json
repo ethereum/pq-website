@@ -1699,5 +1699,104 @@
       "pq-orbit",
       "eip8560"
     ]
+  },
+  {
+    "id": "rec-118",
+    "category": "announcements",
+    "order": 112,
+    "date": "2026-12-30",
+    "label": "30 Dec 2026",
+    "claim": "prototype",
+    "title": "Heze execution fixtures ship the revised registration contracts",
+    "text": "The v4.1.0 test fixtures move both registration contracts to the latest draft addresses and add deployment tests. The release uses Heze as a placeholder for the execution fork. Final contract addresses await audits.",
+    "refs": [
+      "eip8483",
+      "acde252"
+    ]
+  },
+  {
+    "id": "rec-119",
+    "category": "announcements",
+    "order": 113,
+    "date": "2026-12-31",
+    "label": "31 Dec 2026",
+    "claim": "reference",
+    "title": "The foundation asks operators to retire 0x00 credentials",
+    "text": "The Ethereum Foundation asks deposit operators to use 0x01 or 0x02 withdrawal credentials and existing 0x00 validators to convert before Izar. Its warning for pending deposits follows the Ethereum Improvement Proposal (EIP) 8365 draft. Consensus-specs v1.7.5 exempts deposits whose slot is before Heze, even if they are applied after the fork.",
+    "refs": [
+      "ef-0x00-notice",
+      "eip8365"
+    ]
+  },
+  {
+    "id": "rec-120",
+    "category": "announcements",
+    "order": 114,
+    "date": "2026-12-31",
+    "label": "31 Dec 2026",
+    "claim": "prototype",
+    "title": "Consensus-specs v1.7.5 releases Izar deposit and validator changes",
+    "text": "The release includes new deposit requests, refunds for eligible legacy deposits and a smaller core of 5,120 validators. It raises the processing limit to 128 pending deposits per epoch in the new queue. Attester slashings stay paused in the tagged Izar specification.",
+    "refs": [
+      "izar-spec",
+      "pq-orbit",
+      "eip8560"
+    ]
+  },
+  {
+    "id": "rec-121",
+    "category": "research",
+    "order": 115,
+    "date": "2026-12-31",
+    "label": "31 Dec 2026",
+    "claim": "prototype",
+    "title": "PQ Orbit networking trials report fewer duplicate blocks",
+    "text": "A research post reports that a node on orb-devnet-1 received fewer copies of each block with Gossipsub-Plus. A second test using compatible peers found that Gossipsub-PushPull reduced duplicates further. The networking changes are proposals.",
+    "refs": [
+      "pq-orbit-networking-trials",
+      "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-122",
+    "category": "announcements",
+    "order": 116,
+    "date": "2026-12-31",
+    "label": "31 Dec 2026",
+    "claim": "prototype",
+    "title": "The first Heze-only devnet gets a draft test plan",
+    "text": "ethPandaOps published a plan to queue 46,000 post-quantum key registrations before Heze and watch how clients process them after activation. Launch depends on passing client builds from at least three consensus clients and three execution clients.",
+    "refs": [
+      "heze-devnet-0",
+      "eip8483"
+    ]
+  },
+  {
+    "id": "rec-123",
+    "category": "announcements",
+    "order": 117,
+    "date": "2026-12-31",
+    "label": "31 Dec 2026",
+    "claim": "proposal",
+    "title": "The ecRecover draft drops signer tracking in the public transaction pool",
+    "text": "The revision of EIP-8151 keeps ecRecover available in the execution body of a Frame transaction and points to the Frame rules that exclude it from validation in the public transaction pool. These pool rules leave consensus unchanged.",
+    "refs": [
+      "eip8151",
+      "eip8141"
+    ]
+  },
+  {
+    "id": "rec-124",
+    "category": "announcements",
+    "order": 118,
+    "date": "2026-12-31",
+    "label": "31 Dec 2026",
+    "claim": "proposal",
+    "title": "The deposit contract draft adds separate paths for validators and builders",
+    "text": "EIP-8394 proposes post-quantum deposits and top-ups for validators and builders. A validator operator could preregister the validator’s configuration for a separate funder to finalize. Deployment and activation remain open.",
+    "refs": [
+      "eip8394",
+      "izar-spec"
+    ]
   }
 ]

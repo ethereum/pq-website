@@ -109,12 +109,12 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8141",
     "discussion": "https://ethereum-magicians.org/t/eip-8141-frame-transaction/27617",
     "evidence": "https://github.com/ethereum/EIPs/commit/b02c5f5f8915879a3fad6748505c53c9709d3742",
-    "next": "The 28 December testing call chose reservoir gas accounting and a 9,000 gas Frame base charge for hegota-devnet-2. The call left the scope of transient storage open. An open edit would let contracts use that storage across all frames within a transaction. Two open proposals would specify the leanSPHINCS scheme and its Frame verifier separately. The published EIP-8586 draft would let an account keep the default code for transaction authentication while delegating application calls to a contract. The 28 December revision of EIP-8585 would bind an ecRecover proof to the account and let nodes read the account’s Keystore record when validating a transaction for the public transaction pool. The 30 December breakout compared a shared Keystore with storing a single key hash in each account. The choice remains open. The 5 January post-quantum execution breakout at 15:00 UTC will focus on post-quantum accounts. Jan Camenisch, a co-author of the draft alternatives EIP-8585 and EIP-8586, offered to discuss them there. The separate proposal to let Frame verifiers check earlier claims and run as precompiles closed without merging.",
+    "next": "The 28 December testing call chose reservoir gas accounting and a 9,000 gas Frame base charge for hegota-devnet-2. The call left the scope of transient storage open. An open edit would let contracts use that storage across all frames within a transaction. Two open proposals would specify the leanSPHINCS scheme and its Frame verifier separately. The published EIP-8586 draft would let an account keep the default code for transaction authentication while delegating application calls to a contract. The 28 December revision of EIP-8585 would bind an ecRecover proof to the account and let nodes read the account’s Keystore record when validating a transaction for the public transaction pool. The 30 December breakout compared a shared Keystore with storing a single key hash in each account. The choice remains open. The 5 January post-quantum execution breakout at 15:00 UTC will focus on post-quantum accounts. Jan Camenisch, a co-author of the draft alternatives EIP-8585 and EIP-8586, offered to discuss them there. The separate proposal to let Frame verifiers check earlier claims and run as precompiles closed without merging. Another open revision would put the hash of the leanSPHINCS public key in the claim and move the key into the proof.",
     "caveat": "The hegota-devnet-1 fixtures still use linear hashing and retain EIP-4758 for testing. The leanSPHINCS audit is still open.",
     "claim": "decision",
     "short": "8141 Frames",
     "learn": "/learn/frame-transactions/",
-    "update": "On 21 December, the draft added the larger leanSPHINCS verifier and delegation to default account code that reads the signature scheme and public key from account storage. A later revision removed the Frame-specific SELFDESTRUCT ban after the testing call agreed to test EIP-4758, which keeps the balance transfer and disables account deletion. The draft keeps a minimum charge of 48 gas per proof byte for built-in verifiers and 64 gas per byte for other encoded frame data. The draft base charge is 9,000 gas. The second joint Hegotá devnet fixtures keep 12,000 gas for testing. On 22 December, the draft added guidance for wallets and apps on changes future forks may make to Frame transactions. On 24 December, the draft added a way for a new account to deploy itself with its first Frame transaction through the public pool of pending transactions. The sender must pay for the deployment and use the factory contract defined in EIP-7997. Execution-specs added tests for contract deployment from Frame transactions on 28 December. On 29 December, All Core Devs Execution (ACDE) #252 chose Simple Serialize (SSZ) tree hashes for the signing hash and transaction ID and kept Recursive Length Prefix (RLP) encoding. It dropped EIP-4758 for Bogotá and chose to keep a Frame transaction’s sender account, with its nonce, code and storage, if its code runs SELFDESTRUCT during the transaction. The balance still goes to the beneficiary. Both edits merged into the published draft on 30 December. A separate open proposal would apply the sender rule to all transaction types.",
+    "update": "On 21 December, the draft added the larger leanSPHINCS verifier and delegation to default account code that reads the signature scheme and public key from account storage. A later revision removed the Frame-specific SELFDESTRUCT ban after the testing call agreed to test EIP-4758, which keeps the balance transfer and disables account deletion. The draft keeps a minimum charge of 48 gas per proof byte for built-in verifiers and 64 gas per byte for other encoded frame data. The draft base charge is 9,000 gas. The second joint Hegotá devnet fixtures keep 12,000 gas for testing. On 22 December, the draft added guidance for wallets and apps on changes future forks may make to Frame transactions. On 24 December, the draft added a way for a new account to deploy itself with its first Frame transaction through the public pool of pending transactions. The sender must pay for the deployment and use the factory contract defined in EIP-7997. Execution-specs added tests for contract deployment from Frame transactions on 28 December. On 29 December, All Core Devs Execution (ACDE) #252 chose Simple Serialize (SSZ) tree hashes for the signing hash and transaction ID and kept Recursive Length Prefix (RLP) encoding. It dropped EIP-4758 for Bogotá and chose to keep a Frame transaction’s sender account, with its nonce, code and storage, if its code runs SELFDESTRUCT during the transaction. The balance still goes to the beneficiary. Both edits merged into the published draft on 30 December. A separate open proposal, numbered EIP-8594, would apply the sender rule to all transaction types.",
     "flagLink": {
       "label": "leanSPHINCS parameters and sizes: ethereum/lean-sphincs",
       "href": "https://github.com/ethereum/lean-sphincs"
@@ -133,12 +133,12 @@
     "author": "EIP authors & reviewers",
     "url": "https://eips.ethereum.org/EIPS/eip-8483",
     "discussion": "https://ethereum-magicians.org/t/eip-8483-post-quantum-material-registration/30186",
-    "evidence": "https://github.com/ethereum/EIPs/commit/f47b12ce76f518c65223aa782e7defa3f8bf5e9e",
+    "evidence": "https://github.com/ethereum/EIPs/commit/c7bcb4ae70ce5c8333915df7281cc5e9934b70f5",
     "next": "The 29 December execution call moved the execution part of EIP-8483 into Heze’s separate companion fork. The draft of EIP-8588 leaves the registration cutoff time open. The 28 December consensus breakout reconsidered the 22 December plan to stop registrations in a preparatory fork before Izar. Participants initially favored keeping registrations open so that validators could register after Izar. Later in the breakout, they leaned toward leaving late registration out while they waited for operator feedback. Kevaundray Wedderburn outlined 7 January as a possible date to deploy the contracts. No deployment date is confirmed.",
     "caveat": "The first joint Hegotá devnet runs the earlier contract. The registration contracts can accept requests once deployed. Heze would let consensus clients record them. Izar would activate the registered keys. The Mainnet dates are open.",
     "claim": "decision",
     "short": "Validator PQ key registration (EIP-8483)",
-    "update": "The 18 December draft added the standalone leanXMSS verifier and a fixed allowance of 12,000 items for system operations in the block-level access list (BAL). Consensus-specs v1.7.0 includes the shared 80-byte registration or consolidation field. The 22 December execution fixtures for hegota-devnet-1 still charge 0.0005 ETH per registration. On 22 December, All Core Devs Consensus #194 agreed to remove the fee. Separate 23 December fixtures let consensus clients test the registration contracts without Frame transactions. On 25 December, the consensus-specs development branch added guidance to record the one-time signing key used for the registration proof of possession. The 26 December revision of the published draft removes the fee and updates the contract addresses and bytecode. On 29 December, All Core Devs Execution (ACDE) #252 agreed that EIP-8483 would be the sole change in the execution fork accompanying Heze. Frame transactions are scheduled for the later Bogotá fork. A later draft revision changed both registration contract addresses and removed the constructors’ check for ether sent at deployment. The execution specification and its tests adopted those changes on 30 December. The running devnet uses older fixtures."
+    "update": "The 18 December draft added the standalone leanXMSS verifier and a fixed allowance of 12,000 items for system operations in the block-level access list (BAL). Consensus-specs v1.7.0 includes the shared 80-byte registration or consolidation field. The 22 December execution fixtures for hegota-devnet-1 still charge 0.0005 ETH per registration. On 22 December, All Core Devs Consensus #194 agreed to remove the fee. Separate 23 December fixtures let consensus clients test the registration contracts without Frame transactions. On 25 December, the consensus-specs development branch added guidance to record the one-time signing key used for the registration proof of possession. The 26 December revision of the published draft removes the fee and updates the contract addresses and bytecode. On 29 December, All Core Devs Execution (ACDE) #252 agreed that EIP-8483 would be the sole change in the execution fork accompanying Heze. Frame transactions are scheduled for the later Bogotá fork. A later draft revision changed both registration contract addresses and removed the constructors’ check for ether sent at deployment. The execution specification and its tests adopted those changes on 30 December. The running devnet uses older fixtures. The Heze execution fixtures v4.1.0 include the new contract addresses, which await audits. The 31 December draft revisions clarify which duplicate keys the consensus layer ignores. They also explain checks for validators or builders that have started to exit and how the proposed migration handles partial consolidations."
   },
   {
     "id": "eip8292",
@@ -217,11 +217,12 @@
     "author": "EIP authors & reviewers",
     "url": "https://github.com/ethereum/EIPs/pull/12604",
     "discussion": "https://ethereum-magicians.org/t/eip-8479-post-quantum-peerdas-and-variable-size-blobs/30167",
-    "evidence": "",
+    "evidence": "https://github.com/leanEthereum/leanVM/commit/0ec93dd9bb7bd904f4ee869e609b8425db24bfa5",
     "next": "Build a prototype and measure proof generation, bandwidth, availability, and verifier costs before freezing the guest specification.",
     "caveat": "Fork selection does not activate a proposal. Research designs and parameters may still change.",
     "claim": "proposal",
-    "short": "8479 PQ PeerDAS"
+    "short": "8479 PQ PeerDAS",
+    "update": "On 31 December, the LeanDA prototype in the leanVM development branch adopted 320-bit SHAKE256 digests. The latest tagged leanVM bindings predate the change."
   },
   {
     "id": "eip7851",
@@ -276,7 +277,7 @@
     "author": "EIP authors & reviewers",
     "url": "https://eips.ethereum.org/EIPS/eip-8151",
     "discussion": "https://ethereum-magicians.org/t/eip-8151-account-code-restricted-ecrecover/27690",
-    "evidence": "https://github.com/ethereum/EIPs/commit/70b153fe0fa9a472de8debaaa8e1b0cf83fc1c12",
+    "evidence": "https://github.com/ethereum/EIPs/commit/7b1a4aa652cd533eeb2476462bb83afb3b6cba2b",
     "tool": {
       "label": "Contract lookup",
       "href": "https://ethereum.github.io/pq-chain-analysis/"
@@ -285,7 +286,7 @@
     "caveat": "The proposal remains a draft. Bogotá has no confirmed Mainnet date.",
     "claim": "decision",
     "short": "8151 ecRecover limit",
-    "update": "The 21 December draft removes vouching through ordinary transient storage and leaves vouching to EIP-8565. The 18 December draft added wallet migration guidance, and the 19 December draft explained how a node’s local limit on pending transactions affects rechecks when an account changes its code."
+    "update": "The 21 December draft removes vouching through ordinary transient storage and leaves vouching to EIP-8565. The 18 December draft added wallet migration guidance, and the 19 December draft explained how a node’s local limit on pending transactions affects rechecks when an account changes its code. The 31 December draft drops its public transaction pool rule for tracking recovered addresses. It refers to the Frame rules, which exclude ecRecover calls from validation in the public pool and allow them in the execution body. The pool rule leaves consensus unchanged."
   },
   {
     "id": "eip7702",
@@ -430,20 +431,20 @@
     "kind": "Proposals",
     "layer": "consensus",
     "title": "EIP-8365 / Disallow New 0x00 Validators",
-    "summary": "Stops new validators from using BLS withdrawal credentials. All Core Devs Consensus (ACDC) #193 scheduled it for Hegotá on 10 December. The draft rejects deposits that would create such validators after activation. Those deposits cannot be recovered.",
-    "detail": "The 15 December EIP draft rejects deposits that would create a validator with Boneh–Lynn–Shacham (BLS) withdrawal credentials, including deposits that remain pending at activation. Deposits to existing validators still work. Consensus-specs v1.7.4 exempts deposits processed before Heze.",
+    "summary": "The proposal stops new validators from using Boneh–Lynn–Shacham (BLS) withdrawal credentials. All Core Devs Consensus (ACDC) #193 scheduled it for Heze, the consensus fork then paired with Bogotá.",
+    "detail": "The published draft skips deposits that would create a validator with 0x00 credentials after activation. Those deposits cannot be recovered. Consensus-specs v1.7.5 exempts deposits whose slot is before Heze, even if they are applied after the fork. Top-ups to existing validators can continue through Heze.",
     "status": "Scheduled for Heze",
     "document": "Draft",
     "date": "2026-12-10",
     "author": "EIP authors & reviewers",
     "url": "https://eips.ethereum.org/EIPS/eip-8365",
     "discussion": "https://ethereum-magicians.org/t/eip-8365-bls-withdrawal-credential-retirement/29284",
-    "evidence": "https://forkcast.org/api/eips/8365.json",
-    "next": "The published EIP-8365 draft still describes the original guard. An open Izar proposal would make validator indexes, public keys and execution addresses consistent across branches that apply pending deposits at different times.",
+    "evidence": "https://blog.ethereum.org/en/2026/12/31/disallow-new-0x00-validators",
+    "next": "The 31 December operator notice asks deposit producers to check their withdrawal credentials before Heze. The separate Izar proposal for handling legacy deposits across the upgrade closed without merging.",
     "caveat": "The published EIP and the released development spec differ for deposits processed before Heze. Both leave existing validators with BLS withdrawal credentials in place.",
     "claim": "decision",
     "short": "8365 No new 0x00",
-    "update": "The 15 December draft clarifies that a skipped deposit still counts toward the churn and per-epoch deposit limits. It also explains that processing after activation triggers the rule, even if the deposit was submitted earlier. On 28 December, the Heze and Izar development specifications added an exemption for deposits processed before Heze, even if they are applied after it. The change shipped in consensus-specs v1.7.4 on 29 December."
+    "update": "The 15 December draft clarifies that a skipped deposit still counts toward the churn and per-epoch deposit limits. It also explains that processing after activation triggers the rule, even if the deposit was submitted earlier. On 28 December, the Heze and Izar development specifications added an exemption for deposits processed before Heze, even if they are applied after it. The change shipped in consensus-specs v1.7.4 on 29 December. On 31 December, the Ethereum Foundation published an operator notice that follows the EIP draft’s rule for pending deposits. It urges deposit operators to use 0x01 or 0x02 and existing 0x00 validators to convert before Izar."
   },
   {
     "id": "eip8198",
@@ -1152,7 +1153,7 @@
     "author": "Justin Traglia, Mikhail Kalinin, Kevaundray Wedderburn, Potuz",
     "discussion": "https://ethereum-magicians.org/t/eip-8530-post-quantum-consensus-signatures/30592",
     "evidence": "https://github.com/ethereum/EIPs/commit/7e9692c7af4ce1a83de5d62e9716bac94f24c732",
-    "next": "All Core Devs Consensus (ACDC) #194 selected PQ Orbit for Izar on 22 December. The 30 December EIP-8530 draft removes signature aggregation and covers only the switch from BLS to XMSS.",
+    "next": "All Core Devs Consensus (ACDC) #194 selected PQ Orbit for Izar on 22 December. The 30 December EIP-8530 draft removes signature aggregation and covers only the switch from BLS to XMSS. A 31 December pull request would update the EIP to describe the tagged specification’s refunds for eligible legacy deposits. A separate edit would update the rules for unregistered validators. Both edits remain open.",
     "caveat": "The Izar development specification and the published draft can change independently. Izar has no Mainnet activation date.",
     "claim": "proposal",
     "short": "8530 Consensus signatures"
@@ -1171,7 +1172,7 @@
     "author": "Caspar, Francesco and Barnabé (Ethlabs)",
     "discussion": "https://github.com/ethereum/EIPs/pull/12904",
     "evidence": "https://eips.ethereum.org/EIPS/eip-8558",
-    "next": "On 22 December, All Core Devs Consensus #194 agreed to tie PQ Orbit’s activation in orb-devnet-1 to the Izar fork epoch. orb-devnet-1 launched on 28 December to collect networking data with PQ Orbit active from genesis. It uses GossipSub, consensus-specs v1.7.3 and leanVM bindings v0.25.0. The testing call identified izar-devnet-0 as the test for preregistration and the full transition, pending a specification freeze. An open proposal, EIP-8576, specifies how light clients could verify PQ Orbit. On 25 December, the proposal linked to an open consensus-specs proposal for an optional light-client protocol on Izar. A separate open consensus-specs proposal would add a commitment to the core validators, their keys and balances to the Izar state. EIP-8576 was published as a draft on 28 December. Its optional Izar implementation is still open.",
+    "next": "On 22 December, All Core Devs Consensus #194 agreed to tie PQ Orbit’s activation in orb-devnet-1 to the Izar fork epoch. orb-devnet-1 launched on 28 December to collect networking data with PQ Orbit active from genesis. It uses GossipSub, consensus-specs v1.7.3 and leanVM bindings v0.25.0. The testing call identified izar-devnet-0 as the test for preregistration and the full transition, pending a specification freeze. An open proposal, EIP-8576, specifies how light clients could verify PQ Orbit. On 25 December, the proposal linked to an open consensus-specs proposal for an optional light-client protocol on Izar. A separate open consensus-specs proposal would add a commitment to the core validators, their keys, balances and slashing status to the Izar state. EIP-8576 was published as a draft on 28 December. Its optional Izar implementation is still open.",
     "caveat": "EIP-8558 remains a draft. On the 29 December execution call, Kevaundray Wedderburn presented late January or early February as the target window for Izar in the fastest timeline. Dima Gusakov of Lido said mid-February was the earliest realistic timing for operators. The parameters and the activation date remain open.",
     "claim": "position",
     "short": "PQ Orbit (no leanVM)",
@@ -1179,7 +1180,11 @@
       "label": "First presented as FastPath at PQ-CL #8",
       "href": "/briefs/pqcl8/"
     },
-    "update": "Ethereum Improvement Proposal (EIP) 8558 was published as a draft on 15 December. On 22 December, All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit as the lead change for Izar, with the existing peer-to-peer stack as the baseline. Consensus-specs v1.7.2 added PQ Orbit to the Izar specification on 23 December. The release uses 7,168 core seats and 1,024 sampled seats. The published EIP still lists up to 6,144 core seats and 2,048 sampled seats. An open edit to EIP-8558 proposes the same counts as the release. A separate 25 December proposal would remove the draft’s sections on withdrawal credential preregistration and voluntary exit requests to match the Izar specification. On 28 December, the published draft dropped guidance to favor recent slots and larger groups when choosing attestations to include. The consensus development branch also changed how it orders the stored list of core validators. That list now uses validator index order. The selection rules stay the same. The 29 December draft aligns with EIP-8483 on a 40-byte leanXMSS public key and an 80-byte validator registration payload. It adjusts the padding for execution requests and the size of the deposit field that carries the randomness root. Consensus-specs v1.7.4 also ships the development branch’s core index ordering and legacy key changes. On 30 December, the Izar development branch reduced the core to 5,120 validators, kept 1,024 sampled seats and lowered the block limit to 576 attestation signatures. The existing devnet still runs its earlier configuration."
+    "update": "Ethereum Improvement Proposal (EIP) 8558 was published as a draft on 15 December. On 22 December, All Core Devs Consensus (ACDC) #194 scheduled PQ Orbit as the lead change for Izar, with the existing peer-to-peer stack as the baseline. Consensus-specs v1.7.2 added PQ Orbit to the Izar specification on 23 December. The release uses 7,168 core seats and 1,024 sampled seats. The published EIP still lists up to 6,144 core seats and 2,048 sampled seats. An open edit to EIP-8558 proposes the same counts as the release. A separate 25 December proposal would remove the draft’s sections on withdrawal credential preregistration and voluntary exit requests to match the Izar specification. On 28 December, the published draft dropped guidance to favor recent slots and larger groups when choosing attestations to include. The consensus development branch also changed how it orders the stored list of core validators. That list now uses validator index order. The selection rules stay the same. The 29 December draft aligns with EIP-8483 on a 40-byte leanXMSS public key and an 80-byte validator registration payload. It adjusts the padding for execution requests and the size of the deposit field that carries the randomness root. Consensus-specs v1.7.4 also ships the development branch’s core index ordering and legacy key changes. On 30 December, the Izar development branch reduced the core to 5,120 validators, kept 1,024 sampled seats and lowered the block limit to 576 attestation signatures. The existing devnet still runs its earlier configuration. Consensus-specs v1.7.5 released the smaller core on 31 December. A networking study on orb-devnet-1 reported fewer duplicate blocks with two proposed changes to GossipSub.",
+    "tool": {
+      "label": "PQ Orbit networking trials",
+      "href": "https://ethresear.ch/t/pq-orbit-networking-making-room-for-larger-messages-with-gossipsub-plus-and-gossipsub-pushpull/26582"
+    }
   },
   {
     "id": "acdc193",
@@ -1329,7 +1334,7 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8559",
     "discussion": "https://ethereum-magicians.org/t/leanxmss-signing-protection-interchange/30778",
     "evidence": "https://github.com/ethereum/EIPs/commit/a38a2ca2e7cd25b32281c1c55eeccc290a2e77f8",
-    "next": "At the 18 December breakout, participants discussed how clients and tools could reserve separate ranges of one-time signing keys. The allocation scheme remains open. On 25 December, Izar development guidance clarified that the signing history includes the leaf used for the registration proof of possession. The guidance also says a validator whose key has no leaves left can exit and create a new validator with a new key, or consolidate into a new validator with a different key. An open proposal, EIP-8581, would allow key rotation without an exit after post-quantum migration.",
+    "next": "At the 18 December breakout, participants discussed how clients and tools could reserve separate ranges of one-time signing keys. The allocation scheme remains open. On 25 December, Izar development guidance clarified that the signing history includes the leaf used for the registration proof of possession. The guidance also says a validator whose key has no leaves left can exit and create a new validator with a new key, or consolidate into a new validator with a different key. The draft EIP-8581 would allow key rotation without an exit after post-quantum migration. An open edit would align its proof of possession and fee with the current EIP-8483 draft.",
     "caveat": "The format is a draft under review. Clients would still need to coordinate which leaves they use.",
     "claim": "proposal",
     "short": "8559 Signing history"
@@ -1348,8 +1353,8 @@
     "url": "https://eips.ethereum.org/EIPS/eip-8560",
     "discussion": "https://ethereum-magicians.org/t/eip-8560-temporarily-disable-attester-slashings/30800",
     "evidence": "https://github.com/ethereum/EIPs/commit/ac34b0a5761332f33805f910d6aab52ccc495954",
-    "next": "Last Call ends on 6 January 2027. The published proposal lists 7 January 2027 at 06:27:35 UTC for Mainnet, 06:30:48 UTC for Hoodi and 06:32:00 UTC for Sepolia. Activation depends on operators deploying compatible client releases. Silver published an alpha release on 27 December that supports the pause. Ethlambda published v3.0.0 on 29 December and Grandine published 3.0.0 on 30 December. Caplin has no compatible release yet.",
-    "caveat": "Glamsterdam remains scheduled for Mainnet on 26 January 2027. Izar has no activation date.",
+    "next": "Last Call ends on 6 January 2027. The published proposal lists 7 January 2027 at 06:27:35 UTC for Mainnet, 06:30:48 UTC for Hoodi and 06:32:00 UTC for Sepolia. Activation depends on operators deploying compatible client releases. Silver published an alpha release on 27 December that supports the pause. Ethlambda published v3.0.0 on 29 December and Grandine published 3.0.0 on 30 December. Erigon merged the v3.9.1 release notes for Caplin. A compatible release was still pending on 31 December.",
+    "caveat": "Glamsterdam remains scheduled for Mainnet on 26 January 2027. Izar has no activation date. The published EIP would end the pause at Izar. Consensus-specs v1.7.5 keeps the pause in place through Izar. The restoration date remains open.",
     "claim": "proposal",
     "short": "8560 Attester slashing pause",
     "update": "On 22 December, All Core Devs Consensus (ACDC) #194 scheduled the pause for Glamsterdam. Consensus-specs v1.7.2 starts the pause at Gloas, the consensus part of Glamsterdam. On 23 December, Ethereum Improvement Proposal (EIP) 8560 moved to Last Call. A later revision on 23 December lists 7 January 2027 as the Mainnet start, ahead of Glamsterdam. The pull request for that revision states that client teams agreed to the earlier start. Consensus-specs v1.7.3 sets the start epoch through each network’s configuration. The Mainnet configuration sets epoch 501,248. Lighthouse v9.0.0 and Lodestar v2.1.0, both released on 25 December, implement the pause on Mainnet, Hoodi and Sepolia. Lodestar released v2.1.1 at 19:39 UTC on 25 December to fix how beacon nodes load Mainnet settings when operators do not set --network mainnet. Teku 26.12.1 on 26 December and Nimbus v26.12.1 on 27 December added support on the same networks. Teku tells operators on those networks to upgrade before the pause. Nimbus tells them to update by 7 January. Silver v0.1.0-alpha.33, an alpha release of 27 December, added the pause on the same networks. The 28 December Glamsterdam meta-EIP lists EIP-8560 as scheduled. Grandine merged support on the same day. Prysm v7.5.0 on 29 December added support on Mainnet, Hoodi and Sepolia. Prysm tells operators to update before 7 January. Ethlambda v3.0.0 on 29 December added support on the same networks. Grandine 3.0.0 on 30 December added support on the same networks and tells operators to upgrade before 7 January."
@@ -1476,18 +1481,18 @@
     "title": "Izar / The shared consensus development spec",
     "summary": "The consensus-specs repository added Izar on 16 December as a shared base for PQ Gasper and PQ Orbit.",
     "detail": "The development spec builds on Heze. It specifies common changes for the two proposed post-quantum approaches, including a draft custom validator sweep threshold. A 17 December update renames the field to max_effective_balance.",
-    "status": "Released specification with later development changes",
+    "status": "Consensus-specs v1.7.5, with later development changes",
     "document": "",
     "discussion": "https://github.com/ethereum/consensus-specs/pull/6014",
-    "evidence": "https://github.com/ethereum/consensus-specs/commit/b118d368fdac07d700fd1374645e6a81469c4c71",
+    "evidence": "https://github.com/ethereum/consensus-specs/releases/tag/v1.7.5",
     "date": "2026-12-16",
     "author": "Consensus-specs contributors",
     "url": "https://github.com/ethereum/consensus-specs/commit/16d41698f890079bacc7e7f8e3b37661b4c55e67",
-    "next": "The published EIP-8588 draft would turn off both registration contracts at a fixed time. The 22 December consensus call backed a cutoff before Izar. The cutoff time remains open. The proposal to allow late registrations closed without merging on 30 December. The new deposit contract design and rollout remain open. A separate proposal for processing deposits across the upgrade is still open, as are proposals to change how quickly Izar processes deposits.",
+    "next": "The published EIP-8588 draft would turn off both registration contracts at a fixed time. The 22 December consensus call backed a cutoff before Izar. The cutoff time remains open. The proposals for late registration and alternative legacy deposit handling both closed without merging. The published EIP-8394 draft describes the new deposit contract. Its deployment and the Mainnet fork date remain open.",
     "caveat": "Izar has no Mainnet activation date.",
     "claim": "prototype",
     "short": "Izar development spec",
-    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 chose PQ Orbit for Izar and agreed to a preparatory fork that would stop processing key registrations roughly 1,000 epochs before Izar. Consensus-specs v1.7.2 added PQ Orbit and revised the fork transition. Under the revised rules, Heze no longer deletes a validator’s or builder’s post-quantum key registration when the validator or builder begins to exit. The Izar transition processes pending consolidations before post-quantum consolidations. Version 1.7.3 removes separate requests for voluntary exits and withdrawal sweep thresholds. A validator’s deposit can set its withdrawal sweep threshold. A post-quantum key registration can set the threshold when the Izar upgrade applies the registration. After that, the threshold cannot change. On 28 December, two merges to the development branch simplified how Izar fills in the post-quantum key and randomness fields for validators with legacy keys. The v1.7.3 release predates those changes. In consensus-specs v1.7.4, deposits processed before Heze can still create validators with 0x00 withdrawal credentials when applied after Heze or Izar. Top-ups to existing validators still work. On 30 December, the Izar development branch added requests for the proposed post-quantum deposit contract (EIP-8394), routed eligible legacy deposits through the builder withdrawal queue and removed the balance limit on consolidation requests. It kept attester slashings paused and increased the payload timeliness committee to 64 validators. Later changes that day reduced the core to 5,120 validators and set the withdrawal waiting period for unregistered validators to 2,048 epochs."
+    "update": "On 22 December, All Core Devs Consensus (ACDC) #194 chose PQ Orbit for Izar and agreed to a preparatory fork that would stop processing key registrations roughly 1,000 epochs before Izar. Consensus-specs v1.7.2 added PQ Orbit and revised the fork transition. Under the revised rules, Heze no longer deletes a validator’s or builder’s post-quantum key registration when the validator or builder begins to exit. The Izar transition processes pending consolidations before post-quantum consolidations. Version 1.7.3 removes separate requests for voluntary exits and withdrawal sweep thresholds. A validator’s deposit can set its withdrawal sweep threshold. A post-quantum key registration can set the threshold when the Izar upgrade applies the registration. After that, the threshold cannot change. On 28 December, two merges to the development branch simplified how Izar fills in the post-quantum key and randomness fields for validators with legacy keys. The v1.7.3 release predates those changes. In consensus-specs v1.7.4, deposits processed before Heze can still create validators with 0x00 withdrawal credentials when applied after Heze or Izar. Top-ups to existing validators still work. On 30 December, the Izar development branch added requests for the proposed post-quantum deposit contract (EIP-8394), routed eligible legacy deposits through the builder withdrawal queue and removed the balance limit on consolidation requests. It kept attester slashings paused and increased the payload timeliness committee to 64 validators. Later changes that day reduced the core to 5,120 validators and set the withdrawal waiting period for unregistered validators to 2,048 epochs. Consensus-specs v1.7.5 includes these changes. It also raises the cap on pending deposits in the new queue to 128 per epoch, bases several validator processing limits on core stake and sets a separate limit for entry to the core. Later development changes set a common withdrawable epoch for unslashed legacy validators that Izar exits, allow an earlier seed for ties in the first core and cap the signature list in an attestation at the slot’s capacity."
   },
   {
     "id": "pqcl11",
@@ -1657,9 +1662,89 @@
     "url": "https://forkcast.org/calls/acde/252/",
     "discussion": "https://github.com/ethereum/pm/issues/2353",
     "evidence": "https://github.com/ethereum/pm/blob/3507b463e9d8102cf12f8d332511454692ec3510/.github/ACDbot/artifacts/acde/2026-12-29_252/transcript_corrected.vtt",
-    "next": "Ansgar Dietrichs backed targeting a full Bogotá specification freeze in time for the 16–18 January 2027 interoperability workshop. The default account design still needs a decision. The 30 December breakout compared a shared Keystore with storing a single key hash in each account. The choice remains open. The 5 January post-quantum execution breakout at 15:00 UTC will focus on post-quantum accounts. Jan Camenisch, a co-author of the draft alternatives EIP-8585 and EIP-8586, offered to discuss them there.",
+    "next": "Ansgar Dietrichs backed targeting a full Bogotá specification freeze in time for the 16–18 January 2027 interoperability workshop. The default account design still needs a decision. The 30 December breakout compared a shared Keystore with storing a single key hash in each account. The choice remains open. The 5 January post-quantum execution breakout at 15:00 UTC will focus on post-quantum accounts. Jan Camenisch, a co-author of the draft alternatives EIP-8585 and EIP-8586, offered to discuss them there. The Heze execution fixture release uses Heze as a placeholder and lists Bosphorus and Bangkok as possible names. The companion’s name remains open.",
     "caveat": "Kevaundray Wedderburn outlined the fastest timeline: deploying the registration contracts on 7 January, operators downloading the new client software around 17–18 January, Heze around 27 January and an Izar target window of late January or early February. Dima Gusakov of Lido said mid-February was the earliest realistic timing for operators. Dietrichs kept the Bogotá target at late Q1 or early Q2. Ben Edgington said client teams agreed to bring the attester slashing pause forward to 7 January. He described client releases as implicit ratification. Mainnet dates and the deposit and registration cutoff plans remain open.",
     "claim": "decision",
-    "short": "ACDE #252"
+    "short": "ACDE #252",
+    "tool": {
+      "label": "Heze execution test fixtures",
+      "href": "https://github.com/ethereum/execution-specs/releases/tag/tests-heze-devnet%40v4.1.0"
+    }
+  },
+  {
+    "id": "ef-0x00-notice",
+    "kind": "Security",
+    "layer": "consensus",
+    "title": "Ethereum Foundation notice on 0x00 withdrawal credentials",
+    "short": "0x00 operator notice",
+    "summary": "The Ethereum Foundation asks deposit operators to use 0x01 or 0x02 withdrawal credentials and existing 0x00 validators to convert before Izar.",
+    "detail": "New validators will need a withdrawal address. Existing 0x00 validators can keep validating after Heze. The foundation expects Izar to exit validators that still use 0x00 credentials, leaving their balances locked with no recovery method announced.",
+    "status": "Operator notice, 31 Dec",
+    "document": "",
+    "claim": "reference",
+    "date": "2026-12-31",
+    "author": "Ethereum Foundation blog",
+    "url": "https://blog.ethereum.org/en/2026/12/31/disallow-new-0x00-validators",
+    "discussion": "https://ethereum-magicians.org/t/eip-8365-bls-withdrawal-credential-retirement/29284",
+    "evidence": "https://github.com/ethereum/consensus-specs/blob/fcc2faa420e03a279afd49b439e8cc03d510c324/specs/heze/beacon-chain.md",
+    "next": "The foundation plans to repeat the notice in testnet and Mainnet announcements. Heze and Izar have no confirmed Mainnet dates.",
+    "caveat": "The notice follows the EIP-8365 draft for pending deposits. The tagged consensus spec instead exempts deposits with a slot before Heze, even if they are applied after the fork."
+  },
+  {
+    "id": "heze-devnet-0",
+    "kind": "Implementations",
+    "layer": "consensus",
+    "title": "heze-devnet-0 / Registration load test",
+    "short": "heze-devnet-0",
+    "summary": "The draft plans to test Heze with 46,000 post-quantum key registrations queued before the fork.",
+    "detail": "The network would start with Gloas, the consensus part of Glamsterdam, and activate Heze one day later. It targets consensus-specs v1.7.5 and Heze execution fixtures v4.1.0. The execution scope is Amsterdam plus EIP-8483.",
+    "status": "Draft devnet plan, launch pending",
+    "document": "",
+    "claim": "prototype",
+    "date": "2026-12-31",
+    "author": "ethPandaOps",
+    "url": "https://notes.ethereum.org/@ethpandaops/heze-devnet-0",
+    "discussion": "https://github.com/ethereum/execution-specs/issues/4283",
+    "evidence": "https://github.com/ethereum/execution-specs/releases/tag/tests-heze-devnet%40v4.1.0",
+    "next": "The test plan calls for passing images from at least three consensus clients and three execution clients before launch.",
+    "caveat": "The test plan excludes Izar and Frame transactions. The fixture release uses Heze as a placeholder for the execution companion."
+  },
+  {
+    "id": "eip8394",
+    "kind": "Proposals",
+    "layer": "consensus",
+    "title": "EIP-8394 / Post-quantum deposit system contract",
+    "short": "8394 Post-quantum deposits",
+    "summary": "The draft proposes a contract for new validator and builder deposits and top-ups after the switch to post-quantum keys.",
+    "detail": "The contract would use a registry to track keys in use. A validator operator could preregister a configuration for a separate funder to finalize. The execution layer would forward separate deposit and top-up requests for validators and builders.",
+    "status": "Draft, rollout open",
+    "document": "Draft",
+    "claim": "proposal",
+    "date": "2026-12-31",
+    "author": "Kevaundray Wedderburn, Tom Wambsgans, Francesco Risitano",
+    "url": "https://eips.ethereum.org/EIPS/eip-8394",
+    "discussion": "https://ethereum-magicians.org/t/pq-deposit/30728",
+    "evidence": "https://github.com/ethereum/EIPs/commit/13161a65002e280aa3de6bf331b3dd32a3c25258",
+    "next": "Consensus-specs v1.7.5 includes the initial validator and builder deposit request types. The separate validator and builder top-up requests are in the published EIP draft.",
+    "caveat": "The deposit contract, registry and verifier addresses are unset. Deployment and activation remain open."
+  },
+  {
+    "id": "pq-orbit-networking-trials",
+    "kind": "Research",
+    "layer": "consensus",
+    "title": "PQ Orbit networking trials on orb-devnet-1",
+    "short": "PQ Orbit networking trials",
+    "summary": "A research post reports tests of two ways to reduce the number of duplicate blocks nodes receive.",
+    "detail": "On orb-devnet-1, the author reports that Gossipsub-Plus reduced received block copies by 36% to 58% for a node on a 25 Mbps download and 10 Mbps upload link. Gossipsub-PushPull reduced duplication further in a trial with four compatible peers.",
+    "status": "Research measurements, 31 Dec",
+    "document": "",
+    "claim": "prototype",
+    "date": "2026-12-31",
+    "author": "Csaba Kiraly",
+    "url": "https://ethresear.ch/t/pq-orbit-networking-making-room-for-larger-messages-with-gossipsub-plus-and-gossipsub-pushpull/26582",
+    "discussion": "https://github.com/ethereum/network-specs/pull/345",
+    "evidence": "https://github.com/cskiraly/eth-networking-studies/blob/9158ead667ff2e008a7d34271ed2522a942e2c3e/gossipsub-levels/RESULTS.md",
+    "next": "Both networking proposals remain open in the network-specs repository.",
+    "caveat": "The trials used modified nodes on the devnet. The results describe those test conditions."
   }
 ]
