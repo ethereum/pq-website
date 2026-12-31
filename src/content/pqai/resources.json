@@ -222,7 +222,7 @@
     "caveat": "Fork selection does not activate a proposal. Research designs and parameters may still change.",
     "claim": "proposal",
     "short": "8479 PQ PeerDAS",
-    "update": "On 31 December, the LeanDA prototype in the leanVM development branch adopted 320-bit SHAKE256 digests. The latest tagged leanVM bindings predate the change."
+    "update": "On 31 December, the LeanDA commitment code on leanVM’s main branch moved to 320-bit SHAKE256 digests. The latest tagged leanVM bindings, v0.27.1, predate the change."
   },
   {
     "id": "eip7851",
@@ -441,7 +441,7 @@
     "discussion": "https://ethereum-magicians.org/t/eip-8365-bls-withdrawal-credential-retirement/29284",
     "evidence": "https://blog.ethereum.org/en/2026/12/31/disallow-new-0x00-validators",
     "next": "The 31 December operator notice asks deposit producers to check their withdrawal credentials before Heze. The separate Izar proposal for handling legacy deposits across the upgrade closed without merging.",
-    "caveat": "The published EIP and the released development spec differ for deposits processed before Heze. Both leave existing validators with BLS withdrawal credentials in place.",
+    "caveat": "The published EIP and consensus-specs v1.7.5 differ for 0x00 deposits made before Heze and still pending at the fork. Both leave existing validators with BLS withdrawal credentials in place.",
     "claim": "decision",
     "short": "8365 No new 0x00",
     "update": "The 15 December draft clarifies that a skipped deposit still counts toward the churn and per-epoch deposit limits. It also explains that processing after activation triggers the rule, even if the deposit was submitted earlier. On 28 December, the Heze and Izar development specifications added an exemption for deposits processed before Heze, even if they are applied after it. The change shipped in consensus-specs v1.7.4 on 29 December. On 31 December, the Ethereum Foundation published an operator notice that follows the EIP draft’s rule for pending deposits. It urges deposit operators to use 0x01 or 0x02 and existing 0x00 validators to convert before Izar."
@@ -1673,7 +1673,7 @@
   },
   {
     "id": "ef-0x00-notice",
-    "kind": "Security",
+    "kind": "Discussions",
     "layer": "consensus",
     "title": "Ethereum Foundation notice on 0x00 withdrawal credentials",
     "short": "0x00 operator notice",
@@ -1693,7 +1693,7 @@
   {
     "id": "heze-devnet-0",
     "kind": "Implementations",
-    "layer": "consensus",
+    "layer": "governance",
     "title": "heze-devnet-0 / Registration load test",
     "short": "heze-devnet-0",
     "summary": "The draft plans to test Heze with 46,000 post-quantum key registrations queued before the fork.",

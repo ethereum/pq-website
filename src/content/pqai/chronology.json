@@ -1708,7 +1708,7 @@
     "label": "30 Dec 2026",
     "claim": "prototype",
     "title": "Heze execution fixtures ship the revised registration contracts",
-    "text": "The v4.1.0 test fixtures move both registration contracts to the latest draft addresses and add deployment tests. The release uses Heze as a placeholder for the execution fork. Final contract addresses await audits.",
+    "text": "The v4.1.0 test fixtures move both registration contracts to the addresses in the 29 December EIP-8483 draft and add deployment tests. The release uses Heze as a placeholder for the execution fork. Final contract addresses await audits.",
     "refs": [
       "eip8483",
       "acde252"

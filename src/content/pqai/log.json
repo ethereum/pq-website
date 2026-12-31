@@ -3325,7 +3325,7 @@
     "source": "execution-specs tests-heze-devnet@v4.1.0 (30 Dec 2026, 15:39 UTC)",
     "checked": "2026-12-31",
     "state": "new",
-    "note": "The test release uses the new validator and builder contract addresses and keeps the verifier address. It covers deployment and carries blob gas across the Amsterdam-to-Heze transition. Heze is a placeholder execution fork name. The final addresses await contract audits.",
+    "note": "The test release uses the new validator and builder contract addresses and keeps the verifier address. Its new tests cover contract deployment and blob gas carried across the Amsterdam-to-Heze transition. Heze is a placeholder execution fork name. The final addresses await contract audits.",
     "url": "https://github.com/ethereum/execution-specs/releases/tag/tests-heze-devnet%40v4.1.0"
   },
   {
@@ -3385,7 +3385,7 @@
     "source": "Ethereum Foundation blog (31 Dec 2026)",
     "checked": "2026-12-31",
     "state": "new",
-    "note": "The notice tells deposit operators to use 0x01 or 0x02 credentials and asks existing 0x00 validators to convert before Izar. Its warning about pending deposits follows the EIP-8365 draft. Consensus-specs v1.7.5 still exempts deposits processed before Heze even if applied afterward.",
+    "note": "The notice tells deposit operators to use 0x01 or 0x02 credentials and asks existing 0x00 validators to convert before Izar. Its warning about pending deposits follows the EIP-8365 draft. Consensus-specs v1.7.5 exempts deposits whose slot is before Heze, even if they are applied after the fork.",
     "url": "https://blog.ethereum.org/en/2026/12/31/disallow-new-0x00-validators"
   },
   {
@@ -3425,7 +3425,7 @@
     "source": "EIP-8483 draft revision (31 Dec 2026, 14:48 UTC)",
     "checked": "2026-12-31",
     "state": "new",
-    "note": "The contract can queue requests that the consensus layer later ignores. The first revision describes duplicate-key checks and requires a consolidation target to be active, registered and still eligible to receive a consolidation.",
+    "note": "The contract can queue requests that the consensus layer later ignores. The first revision describes duplicate-key checks and requires a consolidation target to be active, registered and not exiting.",
     "url": "https://github.com/ethereum/EIPs/commit/f475fd96a1aa6233d173d792f0eac1b9a7b680ed"
   },
   {
@@ -3445,7 +3445,7 @@
     "source": "EIP-8483 draft revision (31 Dec 2026, 17:15 UTC)",
     "checked": "2026-12-31",
     "state": "new",
-    "note": "The consensus layer ignores requests from a validator or builder that has started to exit and retains existing registrations. The draft explains how Izar’s proposed migration limits the transfer to the target’s sweep threshold and leaves the remaining balance with the exiting validator.",
+    "note": "The consensus layer ignores requests for a validator or builder that has started to exit, and keeps existing registrations. The draft explains how Izar’s proposed migration limits the transfer to the target’s sweep threshold and leaves the remaining balance with the exiting validator.",
     "url": "https://github.com/ethereum/EIPs/commit/c7bcb4ae70ce5c8333915df7281cc5e9934b70f5"
   },
   {
@@ -3482,7 +3482,7 @@
     "id": "log-350",
     "order": 350,
     "what": "A Frame proposal would use a public key hash as the verification claim",
-    "source": "EIPs #13074 at c4450318 (opened 31 Dec 2026)",
+    "source": "EIPs #13074 at c4450318 (opened 30 Dec 2026, 14:31 UTC)",
     "checked": "2026-12-31",
     "state": "new",
     "note": "The proposal puts the leanSPHINCS public key hash in the claim and puts the public key with the signature in the proof. The proposal remains open.",
@@ -3565,14 +3565,14 @@
     "source": "leanEthereum/leanVM #1293 merge (31 Dec 2026, 10:55 UTC)",
     "checked": "2026-12-31",
     "state": "new",
-    "note": "The LeanDA prototype in the leanVM development branch now uses 320-bit SHAKE256 digests. The latest tagged bindings remain v0.27.1.",
+    "note": "The LeanDA commitment code on leanVM’s main branch now uses 320-bit SHAKE256 digests. The latest tagged bindings remain v0.27.1.",
     "url": "https://github.com/leanEthereum/leanVM/commit/0ec93dd9bb7bd904f4ee869e609b8425db24bfa5"
   },
   {
     "id": "log-359",
     "order": 359,
     "what": "The PQ Gasper devnet notes remain a draft",
-    "source": "ethpandaops/pq-devnets #102 at 1ab1d23b (31 Dec 2026 recheck)",
+    "source": "ethpandaops/pq-devnets #102 at 1ab1d23b (16 Dec 2026, rechecked 31 Dec)",
     "checked": "2026-12-31",
     "state": "new",
     "note": "The open plan for pq-devnet-5 uses Woof with announce and pull and a transition from Heze to post-quantum consensus with aggregated signatures. The published draft gives no launch date.",
