@@ -18,5 +18,7 @@ Both sides are translated before the day comes. The build only shows one of them
 
 1. Build with the later date, `PQ_NOW=2027-01-08 npm run build`, then `npm run i18n -- status` and `apply`.
 2. `npm run i18n -- prune` keeps the text of both sides, whichever one the build shows.
-3. CI builds 7, 8 and 28 January 2027 and fails if one is untranslated or shows the wrong side
-   (`.github/workflows/copy-lint.yml`). Update its dates when `until` changes or an entry is added.
+3. CI builds 7, 8 and 28 January 2027 and fails if one shows the wrong side, or is untranslated on a
+   translated page that is published (`.github/workflows/copy-lint.yml`). A page below `MIN_COVERAGE`
+   is out of the index and shows English until the translation sync (`docs/i18n.md`), so a content
+   change does not wait for its translation. Update the dates when `until` changes or an entry is added.

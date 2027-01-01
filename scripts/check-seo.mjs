@@ -282,10 +282,13 @@ for (const p of personas) {
   }
   check(notice === (phase === 'before'), `/updates/: ${notice ? 'still links' : 'does not link'} ${p.id}, which is ${phase}`);
 }
-// Every word of the operators' guidance is translated, on this side of its dates.
+// Every word of the operators' guidance is translated, on this side of its dates, on each translated page
+// that is published (in the sitemap). A page below MIN_COVERAGE is out of the index and falls back to
+// English by design (docs/i18n.md), so new English waits for the translation sync instead of failing here.
 if (publish()) for (const l of LOCALES) {
   const tm = loadTM(l.code);
   for (const p of ['/for-you/', '/updates/', '/faq/', '/plan/']) {
+    if (!inSitemap.has(`/${l.code}${p}`)) continue;
     // The English page as it is before the languages are linked: the switcher's own names are translate="no".
     const missing = processPage(page(p).html, { locale: l, translate: (s) => tm.get(s) ?? null }).segments.filter((s) => !s.done);
     check(!missing.length, `/${l.code}${p}: ${missing.length} untranslated, such as "${missing[0]?.src.slice(0, 100)}"`);
@@ -302,8 +305,13 @@ for (const p of faqPages) {
   check(JSON.stringify(item) === JSON.stringify(questions.map((q) => q.id)), `${p}: its questions' ids are not /api/faq.json's`);
   const named = JSON.stringify(ld).match(/"url":"[^"]*\/faq\/#q-[^"]+"/g)?.map((x) => x.slice(7, -1)) ?? [];
   check(JSON.stringify(named) === JSON.stringify(questions.map((q) => `${SITE}${p}#${q.id}`)), `${p}: its JSON-LD links are not the questions' own`);
-  const md = read(p === '/faq/' ? '/faq.md' : p.replace(/\/$/, '.md'));
-  for (const q of questions) check(md.includes(`${SITE}${p}#${q.id}`), `${p}: its Markdown does not link #${q.id}`);
+  // The Markdown the page names: its own, or the English one while it is not translated enough (checked
+  // with the English page).
+  const twin = page(p).markdown?.[0];
+  if (twin && (twin !== twinOf('/faq/') || p === '/faq/')) {
+    const md = read(twin);
+    for (const q of questions) check(md.includes(`${SITE}${p}#${q.id}`), `${p}: its Markdown does not link #${q.id}`);
+  }
   for (const q of questions) for (const a of q.aliases ?? []) {
     const id = new URL(a).hash.slice(1);
     // Inside the item it opens, so the page's script (src/layouts/MissionLayout.astro) finds it.
