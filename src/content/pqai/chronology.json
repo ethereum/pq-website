@@ -1798,5 +1798,87 @@
       "eip8394",
       "izar-spec"
     ]
+  },
+  {
+    "id": "rec-125",
+    "category": "announcements",
+    "order": 119,
+    "date": "2027-01-01",
+    "label": "1 Jan 2027",
+    "claim": "reference",
+    "title": "Erigon v3.9.1 adds Caplin support for the 7 January pause",
+    "text": "Erigon tagged v3.9.1 and published its Docker image. Its Caplin configuration sets the start of the attester slashing pause on Mainnet, Hoodi and Sepolia.",
+    "refs": [
+      "eip8560"
+    ]
+  },
+  {
+    "id": "rec-126",
+    "category": "announcements",
+    "order": 120,
+    "date": "2027-01-01",
+    "label": "1 Jan 2027",
+    "claim": "prototype",
+    "title": "The Heze devnet plan updates the execution fork setting",
+    "text": "ethPandaOps revised the heze-devnet-0 plan to use the bogotaTime setting at the Heze epoch without changing the Engine API versions. Several clients tested locally. Launch still needs passing images from at least three consensus clients and three execution clients.",
+    "refs": [
+      "heze-devnet-0"
+    ]
+  },
+  {
+    "id": "rec-127",
+    "category": "announcements",
+    "order": 121,
+    "date": "2027-01-01",
+    "label": "1 Jan 2027",
+    "claim": "prototype",
+    "title": "The third PQ Orbit devnet launches",
+    "text": "ethPandaOps retired orb-devnet-1 and launched orb-devnet-2 at 15:01 UTC with Izar active from genesis. The new network finalized epochs. It tests 160 to 640 scheduled votes per slot by varying the number of validators in the core.",
+    "refs": [
+      "orb-devnet-2",
+      "pq-orbit"
+    ]
+  },
+  {
+    "id": "rec-128",
+    "category": "announcements",
+    "order": 122,
+    "date": "2027-01-01",
+    "label": "1 Jan 2027",
+    "claim": "prototype",
+    "title": "leanVM releases bindings v0.28.0",
+    "text": "The release adds aggregation of data availability blobs and moves the proof protocol from version 18 to 26. Proofs from bindings v0.27.1 are incompatible with the new release.",
+    "refs": [
+      "leanvm",
+      "eip8479"
+    ]
+  },
+  {
+    "id": "rec-129",
+    "category": "announcements",
+    "order": 123,
+    "date": "2027-01-01",
+    "label": "1 Jan 2027",
+    "claim": "proposal",
+    "title": "Two proposals address withdrawals for validators still on 0x00 at Izar",
+    "text": "One open proposal would keep the ability to set a withdrawal address for those validators. The other would let them recover their balances through a contract in a later upgrade. A reply on the 4 January testing call’s agenda asks which path Izar should take.",
+    "refs": [
+      "izar-spec",
+      "ef-0x00-notice"
+    ]
+  },
+  {
+    "id": "rec-130",
+    "category": "announcements",
+    "order": 124,
+    "date": "2027-01-01",
+    "label": "1 Jan 2027",
+    "claim": "proposal",
+    "title": "The post-quantum deposit draft uses two execution request types",
+    "text": "EIP-8394 uses one request type for validators and one for builders. Each carries both deposits and top-ups. An earlier revision on the same day clarifies how validator preregistration works and sends ether from funding calls to the burn address. Deployment remains open.",
+    "refs": [
+      "eip8394",
+      "izar-spec"
+    ]
   }
 ]

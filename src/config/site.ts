@@ -3,8 +3,8 @@ import { EXPLAINERS_ENABLED } from './explainers';
 import { icon, type IconName } from '../lib/icons';
 
 /** Visible "Last updated" date. Bump on material content edits only, never at build time. */
-export const LAST_UPDATED = '2026-12-31';
-export const LAST_UPDATED_DISPLAY = '31 Dec 2026';
+export const LAST_UPDATED = '2027-01-01';
+export const LAST_UPDATED_DISPLAY = '1 Jan 2027';
 
 /** The site's second version: a small countdown to the target, fixed at the bottom right of every page
  *  (src/components/pqai/Countdown.astro). `false` is the first version, without it. */
