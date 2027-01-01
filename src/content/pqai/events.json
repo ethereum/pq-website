@@ -258,7 +258,7 @@
     "when": "4 Jan 2027",
     "state": "Scheduled",
     "title": "ACDT #110",
-    "text": "All Core Devs Testing (ACDT) #110 is scheduled for 4 January 2027 at 14:00 UTC. A participant in the agenda thread proposed Sepolia upgrades for Heze on 12 January at 10:16 UTC and Izar on 18 January at 09:12 UTC. The same thread proposes Hoodi upgrades for Heze on 15 January at 12:29:12 UTC and Izar on 22 January at 08:19:36 UTC. The testnet dates await confirmation.",
+    "text": "All Core Devs Testing (ACDT) #110 is scheduled for 4 January 2027 at 14:00 UTC. A participant in the agenda thread proposed Sepolia upgrades for Heze on 12 January at 10:16 UTC and Izar on 18 January at 09:12 UTC. The participant later added Hoodi upgrades for Heze on 15 January at 12:29:12 UTC and Izar on 22 January at 08:19:36 UTC. The testnet dates await confirmation.",
     "url": "https://github.com/ethereum/pm/issues/2360",
     "ref": "acdt109",
     "start": "2027-01-04T14:00:00Z"

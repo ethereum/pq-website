@@ -3775,7 +3775,7 @@
     "source": "EIPs #13088 at 51c13e91 (opened 1 Jan 2027, 13:11 UTC)",
     "checked": "2027-01-01",
     "state": "new",
-    "note": "The proposed verifier would let proof frames using ML-DSA-65 enter the public pool through the protocol’s existing verification rules. The published EIP-8141 draft still lists leanSPHINCS for this role.",
+    "note": "The proposed verifier would let proof frames using Module-Lattice-Based Digital Signature Algorithm (ML-DSA) parameter set 65 enter the public pool through the protocol’s existing verification rules. The published EIP-8141 draft still lists leanSPHINCS for this role.",
     "url": "https://github.com/ethereum/EIPs/pull/13088/commits/51c13e9117dd60ad79288d48afe3a4fe87422f6b"
   },
   {
@@ -3795,7 +3795,7 @@
     "source": "consensus-specs #6152 at 674f64b5 (opened 1 Jan 2027, 06:12 UTC)",
     "checked": "2027-01-01",
     "state": "new",
-    "note": "The open change would preserve pending payments from unregistered builders until the first Izar payload can settle them.",
+    "note": "The open change would keep an unregistered builder’s pending payment for the last Heze block, if it has not reached the quorum, so the next block can settle it. Older payments are still cleared.",
     "url": "https://github.com/ethereum/consensus-specs/pull/6152/commits/674f64b5a9da4799847bacf431a36046c6978c1a"
   },
   {

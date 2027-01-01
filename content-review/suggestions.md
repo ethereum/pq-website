@@ -291,13 +291,15 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 
 ### Orbit devnets (`orb-devnet`)
 
-- **Current:** `sub: 'orb-devnet-0 is live'`
-- **Suggested:** `sub: 'orb-devnet-1 is live'`
-- **Reason:** ethPandaOps archived orb-devnet-0 on 26 December and launched orb-devnet-1 on 28 December. [Archive commit](https://github.com/ethpandaops/ethereum-devnets/commit/c659dfae47f53db0c05df07e8212c87422f82d0c), [orb-devnet-1 notes](https://notes.ethereum.org/@ethpandaops/orb-devnet-1)
+- **Applied:** the two earlier suggestions here (orb-devnet-1 live, orb-devnet-0 retired) are in `src/data/pq-path.ts`.
 
-- **Current:** “The PQ Orbit devnets. orb-devnet-0 has been live since 17 December 2026 and tests PQ Orbit from genesis. orb-devnet-1 is upcoming, with no launch date set, and activates PQ Orbit at the Izar fork.”
-- **Suggested:** “orb-devnet-0 tested PQ Orbit from genesis and was retired on 26 December 2026. orb-devnet-1 launched on 28 December 2026 with Izar and PQ Orbit active from genesis.”
-- **Reason:** The deployment record and devnet notes establish the retirement and the launch. [Archive commit](https://github.com/ethpandaops/ethereum-devnets/commit/c659dfae47f53db0c05df07e8212c87422f82d0c), [orb-devnet-1 notes](https://notes.ethereum.org/@ethpandaops/orb-devnet-1)
+- **Current:** `title: 'orb-devnet-0, orb-devnet-1'`, `sub: 'orb-devnet-1 is live'` and `long: 'orb-devnet-0 and orb-devnet-1'`
+- **Suggested:** `title: 'PQ Orbit devnets'`, `sub: 'orb-devnet-2 is live'` and `long: 'orb-devnet-0, orb-devnet-1 and orb-devnet-2'`
+- **Reason:** ethPandaOps retired orb-devnet-1 on 1 January 2027 and launched orb-devnet-2 the same day. Dora shows finalized epochs on orb-devnet-2. [Archive commit](https://github.com/ethpandaops/ethereum-devnets/commit/c4b8fbed9e2424cdedce95b4752ace9058d67b91), [Dora explorer](https://dora.orb-devnet-2.ethpandaops.io/)
+
+- **Current:** “The PQ Orbit devnets. orb-devnet-0 tested PQ Orbit from genesis and was retired on 26 December 2026. orb-devnet-1 launched on 28 December 2026 with PQ Orbit active from genesis, and collects networking data. The full Heze-to-Izar transition is planned for izar-devnet-0.”
+- **Suggested:** “orb-devnet-0 and orb-devnet-1 tested PQ Orbit from genesis and are retired. orb-devnet-2 launched on 1 January 2027 to measure how different core sizes affect the network. The full Heze-to-Izar transition is planned for izar-devnet-0.”
+- **Reason:** The new deployment tests different core sizes with Izar active from genesis. [Deployment configuration](https://github.com/ethpandaops/ethereum-devnets/blob/a6ad49e7f814831d4f5dbe6db3aa2ac8c26b13c6/networks/orb/devnet-2/network.yaml)
 
 ### Plan note (`PATH_NOTE`)
 
@@ -331,14 +333,3 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Suggested:** Protocol checks with the Silver team. If the configuration is confirmed, the post says that Silver needs a later release for Glamsterdam.
 - **On this site:** Silver is listed for 7 January as an alpha release, and as not ready for 26 January. Change this only when a newer Silver release schedules Gloas on Mainnet.
 - **Source:** [EF announcement](https://blog.ethereum.org/2026/12/29/cl-upgrade-jan727), [Silver's Mainnet configuration at the tag](https://github.com/gattaca-com/silver/blob/v0.1.0-alpha.33/crates/config/chain_spec/src/lib.rs#L849-L852)
-
-
-## /plan/, PQ Orbit devnets in the fork diagram (1 Jan 2027)
-
-- **Current:** “orb-devnet-0, orb-devnet-1” and “orb-devnet-1 is live”
-- **Suggested:** “PQ Orbit devnets” and “orb-devnet-2 is live”
-- **Reason:** ethPandaOps retired orb-devnet-1 on 1 January. Dora shows finalized epochs on orb-devnet-2. [Archive commit](https://github.com/ethpandaops/ethereum-devnets/commit/c4b8fbed9e2424cdedce95b4752ace9058d67b91), [Dora epoch 32](https://dora.orb-devnet-2.ethpandaops.io/api/v1/epoch/32)
-
-- **Current:** “The PQ Orbit devnets. orb-devnet-0 tested PQ Orbit from genesis and was retired on 26 December 2026. orb-devnet-1 launched on 28 December 2026 with PQ Orbit active from genesis, and collects networking data. The full Heze-to-Izar transition is planned for izar-devnet-0.”
-- **Suggested:** “orb-devnet-0 and orb-devnet-1 tested PQ Orbit from genesis and are retired. orb-devnet-2 launched on 1 January 2027 to measure how different core sizes affect the network. The full Heze-to-Izar transition is planned for izar-devnet-0.”
-- **Reason:** The new deployment tests different core sizes with Izar active from genesis. [Deployment configuration](https://github.com/ethpandaops/ethereum-devnets/blob/a6ad49e7f814831d4f5dbe6db3aa2ac8c26b13c6/networks/orb/devnet-2/network.yaml), [Dora genesis epoch](https://dora.orb-devnet-2.ethpandaops.io/api/v1/epoch/0)

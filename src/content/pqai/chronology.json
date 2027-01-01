@@ -1805,7 +1805,7 @@
     "order": 119,
     "date": "2027-01-01",
     "label": "1 Jan 2027",
-    "claim": "reference",
+    "claim": "prototype",
     "title": "Erigon v3.9.1 adds Caplin support for the 7 January pause",
     "text": "Erigon tagged v3.9.1 and published its Docker image. Its Caplin configuration sets the start of the attester slashing pause on Mainnet, Hoodi and Sepolia.",
     "refs": [
@@ -1833,7 +1833,7 @@
     "label": "1 Jan 2027",
     "claim": "prototype",
     "title": "The third PQ Orbit devnet launches",
-    "text": "ethPandaOps retired orb-devnet-1 and launched orb-devnet-2 at 15:01 UTC with Izar active from genesis. The new network finalized epochs. It tests 160 to 640 scheduled votes per slot by varying the number of validators in the core.",
+    "text": "ethPandaOps retired orb-devnet-1 and launched orb-devnet-2, whose genesis was at 15:01 UTC, with Izar active from genesis. The new network finalized epochs. It tests 160 to 640 scheduled votes per slot by varying the number of validators in the core.",
     "refs": [
       "orb-devnet-2",
       "pq-orbit"
