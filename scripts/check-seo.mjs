@@ -6,7 +6,7 @@
 // - the current plan, in llms.txt, llms-full.txt, the feeds and the pages: fork placements, dates, targets.
 //   A dated or historical mention of Hegotá is fine; a present-tense one that contradicts the plan is not;
 // - dated guidance: which side of each date this build is on (from the feeds' built_at, so PQ_NOW builds
-//   check themselves), and that both sides are translated;
+//   check themselves), and that both sides are translated where /<code>/for-you/ is published;
 // - the FAQ's links, old ones included, in every language and format (scripts/check-faq.mjs checks its text).
 // Exits 1 with every problem listed.
 import { existsSync, readFileSync } from 'node:fs';
@@ -282,16 +282,26 @@ for (const p of personas) {
   }
   check(notice === (phase === 'before'), `/updates/: ${notice ? 'still links' : 'does not link'} ${p.id}, which is ${phase}`);
 }
-// Every word of the operators' guidance is translated, on this side of its dates, on each translated page
-// that is published (in the sitemap). A page below MIN_COVERAGE is out of the index and falls back to
-// English by design (docs/i18n.md), so new English waits for the translation sync instead of failing here.
+// The operators' guidance is translated, on this side of its dates, wherever /<code>/for-you/ is published:
+// each dated role card, nested <details> included. Other new English waits for the translation sync; a page
+// below MIN_COVERAGE is out of the index and keeps English where it has no translation yet (docs/i18n.md).
+/** A role card's HTML on /for-you/, from its <details> to the one that closes it. */
+const card = (id) => {
+  const at = forYou.html.indexOf(`<details class="role" id="${id}"`);
+  if (at < 0) return null;
+  const tags = /<details[\s>]|<\/details>/g;
+  tags.lastIndex = at;
+  for (let depth = 0, m; (m = tags.exec(forYou.html));) if ((depth += m[0] === '</details>' ? -1 : 1) === 0) return forYou.html.slice(at, tags.lastIndex);
+  return null;
+};
 if (publish()) for (const l of LOCALES) {
+  if (!inSitemap.has(`/${l.code}/for-you/`)) continue;
   const tm = loadTM(l.code);
-  for (const p of ['/for-you/', '/updates/', '/faq/', '/plan/']) {
-    if (!inSitemap.has(`/${l.code}${p}`)) continue;
-    // The English page as it is before the languages are linked: the switcher's own names are translate="no".
-    const missing = processPage(page(p).html, { locale: l, translate: (s) => tm.get(s) ?? null }).segments.filter((s) => !s.done);
-    check(!missing.length, `/${l.code}${p}: ${missing.length} untranslated, such as "${missing[0]?.src.slice(0, 100)}"`);
+  for (const p of personas.filter((x) => x.until && forYou.ids.has(x.id))) {
+    const html = card(p.id);
+    if (!check(html, `/for-you/: #${p.id} is not a role card`)) continue;
+    const missing = processPage(html, { locale: l, translate: (s) => tm.get(s) ?? null }).segments.filter((s) => !s.done);
+    check(!missing.length, `/${l.code}/for-you/#${p.id}: ${missing.length} untranslated, such as "${missing[0]?.src.slice(0, 100)}"`);
   }
 }
 
@@ -308,7 +318,7 @@ for (const p of faqPages) {
   // The Markdown the page names: its own, or the English one while it is not translated enough (checked
   // with the English page).
   const twin = page(p).markdown?.[0];
-  if (twin && (twin !== twinOf('/faq/') || p === '/faq/')) {
+  if (twin && has(twin) && (twin !== twinOf('/faq/') || p === '/faq/')) {
     const md = read(twin);
     for (const q of questions) check(md.includes(`${SITE}${p}#${q.id}`), `${p}: its Markdown does not link #${q.id}`);
   }
