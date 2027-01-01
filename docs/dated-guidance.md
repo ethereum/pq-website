@@ -19,7 +19,8 @@ Both sides are translated before the day comes. The build only shows one of them
 1. Build with the later date, `PQ_NOW=2027-01-08 npm run build`, then `npm run i18n -- status` and `apply`.
 2. `npm run i18n -- prune` keeps the text of both sides, whichever one the build shows.
 3. CI builds 7, 8 and 28 January 2027 and fails if one shows the wrong side, or if a dated card is
-   untranslated where `/<code>/for-you/` is published (`.github/workflows/copy-lint.yml`). Other new
-   English waits for the translation sync: a page below `MIN_COVERAGE` is out of the index and keeps
-   English where it has no translation yet (`docs/i18n.md`). An edit to a dated card still needs its
-   translation to pass. Update the dates when `until` changes or an entry is added.
+   untranslated while `/<code>/for-you/` is in the sitemap (`.github/workflows/copy-lint.yml`). Content
+   PRs are English only and usually take every translated page below `MIN_COVERAGE` (each page carries
+   every brief), so the check is off there and fails the next translation sync instead, until it
+   translates both sides (`docs/i18n.md`). Both sides are translated before the day only if a
+   translation sync merges in between. Update the dates when `until` changes or an entry is added.

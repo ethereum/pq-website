@@ -40,7 +40,8 @@ jobs:
       - run: npm run test:dates && npm run check:dates
         continue-on-error: true
   # Dated guidance changes by itself on these days (docs/dated-guidance.md): build each one now, and
-  # check what it says and that it is translated, before the day comes.
+  # check what it says and, where /<code>/for-you/ is in the sitemap, that its dated cards are
+  # translated, before the day comes.
   dated-guidance:
     runs-on: ubuntu-latest
     strategy:

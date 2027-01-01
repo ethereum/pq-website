@@ -6,7 +6,7 @@
 // - the current plan, in llms.txt, llms-full.txt, the feeds and the pages: fork placements, dates, targets.
 //   A dated or historical mention of Hegotá is fine; a present-tense one that contradicts the plan is not;
 // - dated guidance: which side of each date this build is on (from the feeds' built_at, so PQ_NOW builds
-//   check themselves), and that both sides are translated where /<code>/for-you/ is published;
+//   check themselves), and that both sides are translated where /<code>/for-you/ is in the sitemap;
 // - the FAQ's links, old ones included, in every language and format (scripts/check-faq.mjs checks its text).
 // Exits 1 with every problem listed.
 import { existsSync, readFileSync } from 'node:fs';
@@ -282,9 +282,10 @@ for (const p of personas) {
   }
   check(notice === (phase === 'before'), `/updates/: ${notice ? 'still links' : 'does not link'} ${p.id}, which is ${phase}`);
 }
-// The operators' guidance is translated, on this side of its dates, wherever /<code>/for-you/ is published:
-// each dated role card, nested <details> included. Other new English waits for the translation sync; a page
-// below MIN_COVERAGE is out of the index and keeps English where it has no translation yet (docs/i18n.md).
+// The operators' guidance is translated, on this side of its dates, wherever /<code>/for-you/ is in the
+// sitemap (MIN_COVERAGE): each dated role card, nested <details> included. Content PRs are English only and
+// usually take every page below it (each page carries every brief, pqai-briefs), so this fails the
+// translation sync that brings the page back, not the content PR (docs/dated-guidance.md).
 /** A role card's HTML on /for-you/, from its <details> to the one that closes it. */
 const card = (id) => {
   const at = forYou.html.indexOf(`<details class="role" id="${id}"`);
