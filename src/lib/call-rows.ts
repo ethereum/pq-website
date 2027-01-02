@@ -6,7 +6,9 @@ import { fetchUpcoming, type UpcomingCall } from './upcoming-calls';
 import { heldCalls, seriesPage } from './forkcast-calls';
 import { fmtDate, BUILD_NOW } from './pqai';
 
-export type CallRow = { data: { when: string; state: string; title: string; text: string; url: string; forkcast?: string; start?: string } };
+// `fetched`: the title is another site's (an agenda issue's, a Forkcast page's), read at build time, and
+// stays as it is on a translated page (translate="no", docs/i18n.md).
+export type CallRow = { data: { when: string; state: string; title: string; text: string; url: string; forkcast?: string; start?: string; fetched?: true } };
 
 const DAY = 86_400_000;
 let upcoming: Promise<UpcomingCall[]> | undefined;
@@ -26,7 +28,7 @@ const readUpcoming = () =>
 export async function upcomingCallRows({ limit = Infinity, days = Infinity } = {}): Promise<CallRow[]> {
   const calls = (await readUpcoming()).filter((c) => Date.parse(c.start) - BUILD_NOW <= days * DAY).slice(0, limit);
   return Promise.all(calls.map(async (c) => ({
-    data: { when: fmtDate(c.start.slice(0, 10)), state: 'Scheduled', title: c.name, text: `${c.start.slice(11, 16)} UTC`, url: c.href, forkcast: await seriesPage(c.name), start: c.start },
+    data: { when: fmtDate(c.start.slice(0, 10)), state: 'Scheduled', title: c.name, text: `${c.start.slice(11, 16)} UTC`, url: c.href, forkcast: await seriesPage(c.name), start: c.start, fetched: true },
   })));
 }
 
@@ -41,6 +43,6 @@ export async function heldCallRows(limit: number): Promise<(CallRow & { date: st
   return (await heldCalls(PQ_SERIES, limit)).map((c) => ({
     date: c.date,
     key: `${c.series}-${c.number}`,
-    data: { when: fmtDate(c.date), state: '', title: c.name, text: '', url: c.href },
+    data: { when: fmtDate(c.date), state: '', title: c.name, text: '', url: c.href, fetched: true },
   }));
 }

@@ -124,6 +124,9 @@ const webSiteSchema = {
          words as .hp-note in HomeProgress, which is not shown there). -->
     <p class="hero-note"><span>The post-quantum threat affects everyone.</span> <span>Ethereum is ahead.</span></p>
   </section>
+  <!-- Where a translated page that is not fully translated yet shows its note (scripts/i18n/gap.mjs):
+       under the hero, not above it. Empty and hidden otherwise. -->
+  <div data-i18n-gap-slot hidden></div>
 
   <!-- WHERE WE STAND TODAY: the heading, then a row to each audience under a rule: who it is for
        on the left (Users, Developers) and, on the right, what it means for them: a lead sentence

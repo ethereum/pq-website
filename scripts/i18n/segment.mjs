@@ -55,7 +55,8 @@ const isAtomic = (n) => ATOMIC.has(n.tagName) || noTranslate(n);
  * ctx.translate(src) -> translation | null (null: keep English)
  * ctx.locale        -> the locale from config.mjs, or null to only collect segments
  * ctx.rewrite(tag, attrs, name, value) -> new value | undefined (links, lang, canonical)
- * Returns { html, segments: [{ src, kind, words, done }] } with segments in page order.
+ * Returns { html, segments: [{ src, kind, words, done, main }] } with segments in page order; `main`:
+ * the segment is inside <main>.
  */
 /** Spanish text before a month-only date, with the day-date article fixed: "del" and "al" lose theirs
  *  ("antes de enero", "a enero"), "el" after a preposition goes ("desde enero"), and a bare "el"
@@ -95,6 +96,9 @@ export function processPage(html, ctx = {}) {
 
   // The context of the element being walked (data-i18n-ctx on it or an ancestor): part of the key.
   let ctxStack = [null];
+  // How deep inside <main> the walk is: segments there are the page's own content, not the nav, the
+  // footer or <title> (scripts/i18n/gap.mjs counts only those).
+  let inMain = 0;
   /** Resolve one segment: returns the translated src, or null to keep English. */
   function resolve(src, kind) {
     const w = words(src);
@@ -103,7 +107,7 @@ export function processPage(html, ctx = {}) {
     const c = ctxStack.at(-1);
     const key = c ? `${c}::${src}` : src;
     const tr = locale ? ctx.translate?.(key) ?? null : null;
-    segments.push({ src: key, kind, words: w, done: tr != null });
+    segments.push({ src: key, kind, words: w, done: tr != null, main: inMain > 0 });
     return tr;
   }
 
@@ -205,8 +209,10 @@ export function processPage(html, ctx = {}) {
 
   function walk(n) {
     const c = isEl(n) ? attr(n, 'data-i18n-ctx') : undefined;
+    const main = n.tagName === 'main';
     if (c !== undefined) ctxStack.push(c || null);
-    try { walkIn(n); } finally { if (c !== undefined) ctxStack.pop(); }
+    if (main) inMain++;
+    try { walkIn(n); } finally { if (c !== undefined) ctxStack.pop(); if (main) inMain--; }
   }
 
   function walkIn(n) {

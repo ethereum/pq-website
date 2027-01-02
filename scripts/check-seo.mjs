@@ -3,19 +3,23 @@
 // - every sitemap URL, in English, Chinese and Spanish: one page, one title and description, a canonical that
 //   is itself, reciprocal hreflang, no noindex, its image, valid JSON-LD, one modification date everywhere,
 //   working internal links and #fragments, and its Markdown twin in its own language with its headers;
+// - the note on a page not fully translated: never on an English page or a 404 page, and on each translated
+//   page exactly when its <main> is English enough to call for it (scripts/i18n/gap.mjs);
 // - the current plan, in llms.txt, llms-full.txt, the feeds and the pages: fork placements, dates, targets.
 //   A dated or historical mention of Hegotá is fine; a present-tense one that contradicts the plan is not;
 // - dated guidance: which side of each date this build is on (from the feeds' built_at, so PQ_NOW builds
 //   check themselves), and that both sides are translated where /<code>/for-you/ is in the sitemap;
 // - the FAQ's links, old ones included, in every language and format (scripts/check-faq.mjs checks its text).
 // Exits 1 with every problem listed.
-import { existsSync, readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { existsSync, readFileSync, globSync } from 'node:fs';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { parse as parseToml } from 'smol-toml';
 import { LOCALES, publish } from '../i18n/config.mjs';
 import { processPage } from './i18n/segment.mjs';
 import { loadTM } from './i18n/tm.mjs';
+import { visibleWords, wantsGap } from './i18n/gap.mjs';
+import { pagePaths } from '../integrations/i18n.mjs';
 import { twinOf } from '../integrations/seo.mjs';
 
 const SITE = 'https://pq.ethereum.org';
@@ -167,6 +171,27 @@ if (publish()) for (const { p } of sitemap.filter((x) => !localeOf(x.p))) for (c
   check(/noindex/.test(page(q).robots), `${q}: not in the sitemap, but indexable`);
   check(page(q).markdown?.[0] === twinOf(p) && page(q).markdown[1] === 'Markdown (English)', `${q}: its Markdown link must be the English twin, named as English`);
   check(!has(`/${l.code}${twinOf(p)}`), `${q}: a Markdown twin was written from a page that is not translated enough`);
+}
+
+// The note on a page not fully translated (scripts/i18n/gap.mjs): never on an English page or a 404 page;
+// on a translated page exactly when enough of its <main> is still English, counted here again from the
+// English page and the memory.
+const NOTE = /<div class="i18n-gap[\s"]/;
+let noted = 0;
+for (const f of globSync('**/*.html', { cwd: fileURLToPath(DIST) })) {
+  const l = LOCALES.find((x) => f.startsWith(`${x.code}/`));
+  if (!l || f === `${l.code}/404.html`) check(!NOTE.test(read(f)), `/${f}: has the note for a page not fully translated, which only translated pages get`);
+}
+if (publish()) for (const l of LOCALES) {
+  const tm = loadTM(l.code);
+  for (const p of pagePaths(fileURLToPath(DIST)).filter((x) => x !== '/404.html')) {
+    const en = read(fileOf(p)), own = page(`/${l.code}${p}`)?.html;
+    if (!check(own, `/${l.code}${p}: not built`)) continue;
+    const words = visibleWords(processPage(en, { locale: l, translate: (s) => tm.get(s) ?? null }).segments);
+    const shown = NOTE.test(own);
+    noted += shown;
+    check(shown === wantsGap(en, words), `/${l.code}${p}: ${shown ? 'has' : 'lacks'} the note, with ${words.total - words.done} of ${words.total} words in <main> still English`);
+  }
 }
 
 // ---- 2. The files for agents ----
@@ -343,4 +368,4 @@ if (fails.length) {
   console.error(`check-seo: ${fails.length} problem(s)\n` + [...new Set(fails)].slice(0, 80).map((f) => `  - ${f}`).join('\n') + (fails.length > 80 ? `\n  … and ${fails.length - 80} more` : ''));
   process.exit(1);
 }
-console.log(`check-seo: ${sitemap.length} pages, ${twins} Markdown twins and ${links} links; ${questions.length} questions in ${faqPages.length} languages; built ${today}: dated guidance ${before} before, ${after} after, ${ended} ended.`);
+console.log(`check-seo: ${sitemap.length} pages, ${twins} Markdown twins and ${links} links; ${questions.length} questions in ${faqPages.length} languages; ${noted} translated pages with the note; built ${today}: dated guidance ${before} before, ${after} after, ${ended} ended.`);

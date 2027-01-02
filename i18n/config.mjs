@@ -44,3 +44,35 @@ export const ISLANDS = {
  *  entities, matched by Wikidata sameAs). */
 export const LD_KEYS = ['name', 'description', 'headline', 'alternativeHeadline', 'text', 'caption', 'abstract'];
 export const LD_KEEP_TYPES = ['Organization', 'Person', 'Thing', 'WebSite'];
+
+/** The note on a translated page that is not fully translated yet (scripts/i18n/gap.mjs). It is written
+ *  after the page is translated, so it never counts toward coverage and never goes through the memory:
+ *  its words are here, one entry per locale, reviewed by hand. A new locale needs its entry.
+ *  `text` is the note, with {share} for how much is still English; `about` and `under` fill {share}
+ *  with {pct} (a whole number); `since` is the sentence that follows when the build can date the gap,
+ *  with {date} in the locale's date format; `link` is the link to the English page; `sep` goes between
+ *  the sentences and before the link (none after a Chinese full stop).
+ *  In English: "This page is not fully translated yet: about 12% of it is still in English. English
+ *  updates since 2 January 2027 are still being translated." / "less than 1%" / "Read it in English" */
+export const GAP_NOTICE = {
+  zh: {
+    text: '本页尚未完全翻译，{share}的内容仍为英文。',
+    since: '自 {date} 以来的英文更新仍在翻译中。',
+    about: '约 {pct}% ',
+    under: '不到 1% ',
+    link: '阅读英文版',
+    sep: '',
+  },
+  es: {
+    text: 'Esta página aún no está traducida del todo: {share} del texto sigue en inglés.',
+    since: 'Las actualizaciones en inglés desde el {date} aún se están traduciendo.',
+    about: 'alrededor del {pct}%',
+    under: 'menos del 1%',
+    link: 'Leer en inglés',
+    sep: ' ',
+  },
+};
+
+/** The note shows only when at least this many words of a page's own content are still English, so a
+ *  month name or one new label does not raise it. */
+export const GAP_MIN_WORDS = 10;

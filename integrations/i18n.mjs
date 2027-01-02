@@ -3,13 +3,15 @@
 // with each segment from the locale's translation memory (i18n/tm/<code>.json) and English for anything
 // not translated yet. It then links the languages: the top bar's language switcher, hreflang, the sitemap,
 // a Markdown twin of each translated page (or, for a page not translated enough, its English twin, labeled
-// as English) and a 404 page per locale. Runs after integrations/seo.mjs, whose checks cover the English pages only.
+// as English) and a 404 page per locale. A page not fully translated gets a note saying so
+// (scripts/i18n/gap.mjs). Runs after integrations/seo.mjs, whose checks cover the English pages only.
 import { readFileSync, writeFileSync, mkdirSync, globSync, appendFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { processPage } from '../scripts/i18n/segment.mjs';
 import { loadTM } from '../scripts/i18n/tm.mjs';
 import { pageToMarkdown } from '../scripts/i18n/markdown.mjs';
+import { visibleWords, addGapNotice, gapLinkTo, driftSince, englishDate } from '../scripts/i18n/gap.mjs';
 import { twinOf, headerRules } from './seo.mjs';
 import { parse as parseToml } from 'smol-toml';
 import { LOCALES, EXCLUDE, publish, MIN_COVERAGE } from '../i18n/config.mjs';
@@ -51,8 +53,17 @@ export default function i18n() {
           return p && known.has(p) ? `/${code}${p}${m[2]}` : undefined;
         };
 
+        // Since when each locale's pages have been behind the English, for the note: from git, once per
+        // build, with one log line either way.
+        const drift = Object.fromEntries(LOCALES.map((l) => [l.code, driftSince(l.code)]));
+        const reasons = new Set(Object.values(drift).map((d) => d.reason));
+        logger.info(reasons.size === 1 && !reasons.has(undefined)
+          ? `gap date: ${[...reasons][0]}`
+          : `gap date ${Object.entries(drift).map(([code, d]) => `${code}: ${d.date ? `${englishDate(d.date)} (after ${d.sync.slice(0, 7)})` : `none, ${d.reason}`}`).join('; ')}`);
+
         // Translate every page, keeping each one's coverage for hreflang and the sitemap.
         const coverage = {};
+        const visible = {};
         const results = {};
         for (const locale of LOCALES) {
           const tm = loadTM(locale.code);
@@ -89,6 +100,7 @@ export default function i18n() {
             const d = r.segments.reduce((a, s) => a + (s.done ? s.words : 0), 0);
             total += w; done += d;
             (coverage[p] ??= {})[locale.code] = w ? d / w : 1;
+            (visible[p] ??= {})[locale.code] = visibleWords(r.segments);
             results[`${locale.code}${p}`] = r.html;
           }
           logger.info(`${locale.code}: ${pages.length} pages, ${total ? Math.round((done / total) * 100) : 100}% of words translated`);
@@ -121,7 +133,10 @@ export default function i18n() {
 
           writeFileSync(fileOf(dist, p), finish(readFileSync(fileOf(dist, p), 'utf8'), 'en'));
           for (const l of LOCALES) {
-            let html = finish(results[`${l.code}${p}`], l.code);
+            // The note on a page not fully translated, with how much of what the reader sees is still English.
+            // Added after translating, so it never counts; its words are in i18n/config.mjs (GAP_NOTICE).
+            const page = p === '/404.html' ? results[`${l.code}${p}`] : addGapNotice(results[`${l.code}${p}`], l.code, visible[p][l.code], p, drift[l.code].date);
+            let html = finish(page, l.code);
             if (!indexable(p, l.code)) html = html.replace(/<meta name="robots" content="[^"]*"/, '<meta name="robots" content="noindex, follow"');
             const file = fileOf(path.join(dist, l.code), p);
             mkdirSync(path.dirname(file), { recursive: true });
@@ -137,7 +152,8 @@ export default function i18n() {
               if (own) {
                 const url = `${SITE}/${l.code}${p}`;
                 // The verification log on /updates/ is on /library/ too, and in that twin.
-                writeFileSync(path.join(dist, md), pageToMarkdown(html, { url, source: `${SITE}${p}`, omit: p === '/updates/' ? ['q-log'] : [] }));
+                // The note, if the page has one, links the English twin there.
+                writeFileSync(path.join(dist, md), pageToMarkdown(gapLinkTo(html, en), { url, source: `${SITE}${p}`, omit: p === '/updates/' ? ['q-log'] : [] }));
                 headers.push(...headerRules(`/${l.code}${p}`, md));
               }
             }

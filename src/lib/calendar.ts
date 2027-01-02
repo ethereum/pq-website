@@ -37,6 +37,8 @@ export type CalItem = {
   /** The agenda, when the title links to Forkcast. */
   agenda?: string;
   forkcast?: string;
+  /** The title is another site's, read at build time (src/lib/call-rows.ts): not translated. */
+  fetched?: true;
   /** A brief to open. */
   ref?: string;
 };
@@ -104,12 +106,12 @@ async function build(): Promise<CalItem[]> {
     const date = d.start.slice(0, 10);
     const had = known(date, d.title);
     if (had) { had.time ??= timeOf(d.start); if (had.time) had.start = d.start; had.agenda ??= had.href === d.url ? undefined : d.url; continue; }
-    add({ id: `call-${date}-${d.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, date, time: timeOf(d.start), start: d.start, title: d.title, text: '', href: d.url, hrefIs: 'agenda', kind: kindOf(d.title), code: codeOf(d.title) });
+    add({ id: `call-${date}-${d.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, date, time: timeOf(d.start), start: d.start, title: d.title, text: '', href: d.url, hrefIs: 'agenda', kind: kindOf(d.title), code: codeOf(d.title), fetched: true });
   }
   for (const h of await heldCallRows(Infinity)) {
     const had = known(h.date, h.data.title);
     if (had) { if (!had.forkcast) { had.forkcast = h.data.url; if (had.href !== h.data.url) { had.agenda ??= had.href; had.href = h.data.url; } } continue; }
-    add({ id: `held-${h.key}`, date: h.date, start: h.date, title: h.data.title, text: '', href: h.data.url, kind: kindOf(h.data.title), code: codeOf(h.data.title), forkcast: h.data.url });
+    add({ id: `held-${h.key}`, date: h.date, start: h.date, title: h.data.title, text: '', href: h.data.url, kind: kindOf(h.data.title), code: codeOf(h.data.title), forkcast: h.data.url, fetched: true });
   }
   const calls = [...items];
   for (const m of await ordered('dates')) {

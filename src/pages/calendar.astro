@@ -141,8 +141,8 @@ const ext = (u: string) => !own(u).startsWith('/');
                               {i.time && <p class="cal-time font-mono text-mono-data"><time datetime={i.start}>{i.time} UTC</time><span class="cal-local" data-cal-local={i.start} hidden></span></p>}
                               {/* The name opens the item's panel; without the script it is the item's link, where it has one. */}
                               {i.href
-                                ? <h3 class="cal-name font-body"><a class="cal-link no-underline" href={own(i.href)} target={ext(i.href) ? '_blank' : undefined} rel={ext(i.href) ? 'noopener' : undefined} data-cal-open><span class="link-draw">{i.title}</span></a></h3>
-                                : <p class="cal-name font-body"><button type="button" class="cal-link" data-cal-open>{i.title}</button></p>}
+                                ? <h3 class="cal-name font-body"><a class="cal-link no-underline" href={own(i.href)} target={ext(i.href) ? '_blank' : undefined} rel={ext(i.href) ? 'noopener' : undefined} data-cal-open><span class="link-draw" translate={i.fetched ? 'no' : undefined}>{i.title}</span></a></h3>
+                                : <p class="cal-name font-body"><button type="button" class="cal-link" data-cal-open translate={i.fetched ? 'no' : undefined}>{i.title}</button></p>}
                               {i.text && <p class="cal-text font-body text-small text-text-secondary">{i.text}</p>}
                               {/* The brief: not shown on the block, copied into the panel. */}
                               {i.ref && <p class="cal-chips" hidden><BriefChip id={i.ref} /></p>}
