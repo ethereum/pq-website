@@ -679,6 +679,13 @@ html:not(.js) .faq-toggle {
 .wrap-pad { padding-left: max(var(--gutter), calc((100% - var(--wrap)) / 2)); padding-right: max(var(--gutter), calc((100% - var(--wrap)) / 2)); }
 .measure, main p, footer p { max-width: 68ch; }
 
+/* The note on a translated page that is not fully translated yet, first in <main> (scripts/i18n/gap.mjs,
+   written by the build, so none of it is in src/ for Tailwind to see): small secondary text on an
+   accent rule, with a link to the English page. */
+.i18n-gap { padding-top: 16px; }
+.i18n-gap p { margin: 0; padding: 8px 0 8px 14px; border-left: 2px solid var(--accent); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-secondary); }
+.i18n-gap a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; white-space: nowrap; }
+
 /* ---- One spacing scale ------------------------------------------------------------------------
    Between sections, top and bottom: --sp-section. Inverted and dot-grid bands: 24px more on both
    sides. Section header to its content: --sp-head. Groups inside a section: --sp-group. Around a

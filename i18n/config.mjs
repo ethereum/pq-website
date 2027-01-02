@@ -44,3 +44,25 @@ export const ISLANDS = {
  *  entities, matched by Wikidata sameAs). */
 export const LD_KEYS = ['name', 'description', 'headline', 'alternativeHeadline', 'text', 'caption', 'abstract'];
 export const LD_KEEP_TYPES = ['Organization', 'Person', 'Thing', 'WebSite'];
+
+/** The note on a translated page that is not fully translated yet (scripts/i18n/gap.mjs). It is written
+ *  after the page is translated, so it never counts toward coverage and never goes through the memory:
+ *  its words are here, one entry per locale, reviewed by hand. A new locale needs its entry.
+ *  `text` is the note, with {share} for how much is still English; `about` and `under` fill {share}
+ *  with {pct} (a whole number); `link` is the link to the English page.
+ *  In English: "This page is not fully translated yet: about 12% of it is still in English. The English
+ *  page is always up to date." / "less than 1%" / "Read it in English" */
+export const GAP_NOTICE = {
+  zh: {
+    text: '本页尚未完全翻译，{share}的内容仍为英文。英文页面始终是最新版本。',
+    about: '约 {pct}% ',
+    under: '不到 1% ',
+    link: '阅读英文版',
+  },
+  es: {
+    text: 'Esta página aún no está traducida del todo: {share} del texto sigue en inglés. La página en inglés siempre está al día.',
+    about: 'alrededor del {pct}%',
+    under: 'menos del 1%',
+    link: 'Leer en inglés',
+  },
+};
