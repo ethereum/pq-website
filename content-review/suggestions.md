@@ -283,15 +283,23 @@ Proposed in the PR "FAQ: correct outdated protocol details and clarify quantum s
 - **Suggested:** “ACDC #194 agreed on a preparatory fork, about 1,000 epochs (around four days) before Izar, to stop processing registrations. The 28 December consensus breakout reopened that plan, and the registration cutoff is open.”
 - **Reason:** The breakout discussed keeping registration open after Izar and later leaned toward leaving late registration out, pending operator feedback. [28 December consensus breakout, 00:28:15–00:30:55 and 01:24:50–01:25:39](https://github.com/ethereum/pm/blob/f8d351bc5d0aa4a86b008ecaac4ab5871ba652bb/.github/ACDbot/artifacts/acdt/2026-12-28_109/transcript_cl.vtt)
 
+### "Full attestation restored" (`orbit-agg`)
+
+- **Current:** “The design is not settled: PQ Gasper (EIP-8530), with leanVM aggregating the signatures, or PQ decoupled consensus (PQ-DC), which was proposed as the next step on the 15 December call.” Link label: “PQ Gasper (EIP-8530)”.
+- **Suggested:** “The design is not settled. Options include aggregating the leanXMSS signatures with leanVM, or PQ decoupled consensus (PQ-DC), which was proposed as the next step on the 15 December call.” Link label: “Post-quantum consensus signatures (EIP-8530)”.
+- **Reason:** On 30 December, EIPs pull request #13019 removed the aggregation-specific changes from EIP-8530, which now covers only the switch from BLS to XMSS signatures and is titled “Post-Quantum Consensus Signatures”. The brief this node links to now carries that title. [EIP-8530 at 7e9692c7](https://github.com/ethereum/EIPs/blob/7e9692c7af4ce1a83de5d62e9716bac94f24c732/EIPS/eip-8530.md), [EIPs #13019 merge](https://github.com/ethereum/EIPs/commit/962817682b75d9b1c14534210f75ca54f6faa7e9)
+
 ### Orbit devnets (`orb-devnet`)
 
-- **Current:** `sub: 'orb-devnet-0 is live'`
-- **Suggested:** `sub: 'orb-devnet-1 is live'`
-- **Reason:** ethPandaOps archived orb-devnet-0 on 26 December and launched orb-devnet-1 on 28 December. [Archive commit](https://github.com/ethpandaops/ethereum-devnets/commit/c659dfae47f53db0c05df07e8212c87422f82d0c), [orb-devnet-1 notes](https://notes.ethereum.org/@ethpandaops/orb-devnet-1)
+- **Applied:** the two earlier suggestions here (orb-devnet-1 live, orb-devnet-0 retired) are in `src/data/pq-path.ts`.
 
-- **Current:** “The PQ Orbit devnets. orb-devnet-0 has been live since 17 December 2026 and tests PQ Orbit from genesis. orb-devnet-1 is upcoming, with no launch date set, and activates PQ Orbit at the Izar fork.”
-- **Suggested:** “orb-devnet-0 tested PQ Orbit from genesis and was retired on 26 December 2026. orb-devnet-1 launched on 28 December 2026 with Izar and PQ Orbit active from genesis.”
-- **Reason:** The deployment record and devnet notes establish the retirement and the launch. [Archive commit](https://github.com/ethpandaops/ethereum-devnets/commit/c659dfae47f53db0c05df07e8212c87422f82d0c), [orb-devnet-1 notes](https://notes.ethereum.org/@ethpandaops/orb-devnet-1)
+- **Current:** `title: 'orb-devnet-0, orb-devnet-1'`, `sub: 'orb-devnet-1 is live'` and `long: 'orb-devnet-0 and orb-devnet-1'`
+- **Suggested:** `title: 'PQ Orbit devnets'`, `sub: 'orb-devnet-2 is live'` and `long: 'orb-devnet-0, orb-devnet-1 and orb-devnet-2'`
+- **Reason:** ethPandaOps retired orb-devnet-1 on 1 January 2027 and launched orb-devnet-2 the same day. Dora shows finalized epochs on orb-devnet-2. [Archive commit](https://github.com/ethpandaops/ethereum-devnets/commit/c4b8fbed9e2424cdedce95b4752ace9058d67b91), [Dora explorer](https://dora.orb-devnet-2.ethpandaops.io/)
+
+- **Current:** “The PQ Orbit devnets. orb-devnet-0 tested PQ Orbit from genesis and was retired on 26 December 2026. orb-devnet-1 launched on 28 December 2026 with PQ Orbit active from genesis, and collects networking data. The full Heze-to-Izar transition is planned for izar-devnet-0.”
+- **Suggested:** “orb-devnet-0 and orb-devnet-1 tested PQ Orbit from genesis and are retired. orb-devnet-2 launched on 1 January 2027 to measure how different core sizes affect the network. The full Heze-to-Izar transition is planned for izar-devnet-0.”
+- **Reason:** The new deployment tests different core sizes with Izar active from genesis. [Deployment configuration](https://github.com/ethpandaops/ethereum-devnets/blob/a6ad49e7f814831d4f5dbe6db3aa2ac8c26b13c6/networks/orb/devnet-2/network.yaml)
 
 ### Plan note (`PATH_NOTE`)
 

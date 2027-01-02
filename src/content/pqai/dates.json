@@ -250,7 +250,7 @@
     "when": "7 Jan 2027",
     "state": "Scheduled",
     "claim": "target",
-    "text": "Ethereum Improvement Proposal (EIP) 8560 lists 7 January 2027 for the start of the attester slashing pause on Mainnet, Hoodi and Sepolia. The Mainnet epoch begins at 06:27:35 UTC. Lighthouse and Lodestar published compatible releases on 25 December. Teku published a compatible release on 26 December, Nimbus published one on 27 December, and Prysm published one on 29 December. Silver published a compatible alpha release on 27 December. Ethlambda published a compatible release on 29 December. Grandine published one on 30 December. Activation depends on operators deploying compatible client releases.",
+    "text": "Ethereum Improvement Proposal (EIP) 8560 lists 7 January 2027 for the start of the attester slashing pause on Mainnet, Hoodi and Sepolia. The Mainnet epoch begins at 06:27:35 UTC. Lighthouse and Lodestar published compatible releases on 25 December. Teku published a compatible release on 26 December, Nimbus published one on 27 December, and Prysm published one on 29 December. Silver published a compatible alpha release on 27 December. Ethlambda published a compatible release on 29 December. Grandine published one on 30 December. Erigon published a compatible v3.9.1 Docker image on 1 January. Activation depends on operators deploying compatible client releases.",
     "ref": "eip8560",
     "start": "2027-01-07T06:27:35Z"
   },
@@ -285,7 +285,7 @@
     "when": "29 Dec 2026",
     "state": "Done",
     "claim": "prototype",
-    "text": "hegota-devnet-1 launched on 29 December at 15:01 UTC and finalized past the Heze transition at epoch 20.",
+    "text": "hegota-devnet-1 launched on 29 December at 15:01 UTC and kept finalizing after Heze activated at epoch 20.",
     "ref": "hegota-devnet-1",
     "start": "2026-12-29T15:01:00Z",
     "outcome": {

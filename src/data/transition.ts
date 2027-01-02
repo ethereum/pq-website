@@ -35,7 +35,7 @@ export const LAYERS = {
     status: "PQ Orbit is scheduled for Izar. PQ Orbit's final parameters and the Izar activation date are still open.",
     links: [
       { id: 'eip8483', label: 'Registering validator keys (EIP-8483)' },
-      { id: 'eip8530', label: 'PQ Gasper, with leanVM (EIP-8530)' },
+      { id: 'eip8530', label: 'Post-quantum consensus signatures (EIP-8530)' },
       { id: 'pq-orbit', label: 'PQ Orbit, launching without leanVM' },
       { id: 'leanvm', label: 'leanVM' },
     ],
