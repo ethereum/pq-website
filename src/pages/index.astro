@@ -124,6 +124,9 @@ const webSiteSchema = {
          words as .hp-note in HomeProgress, which is not shown there). -->
     <p class="hero-note"><span>The post-quantum threat affects everyone.</span> <span>Ethereum is ahead.</span></p>
   </section>
+  <!-- Where a translated page that is not fully translated yet shows its note (scripts/i18n/gap.mjs):
+       under the hero, not above it. Empty and hidden otherwise. -->
+  <div data-i18n-gap-slot hidden></div>
 
   <!-- WHERE WE STAND TODAY: the heading, then a row to each audience under a rule: who it is for
        on the left (Users, Developers) and, on the right, what it means for them: a lead sentence
@@ -507,9 +510,8 @@ const webSiteSchema = {
     /* The hero drawing's ripples may pass the screen's edge: they are cut there, and never widen the page. */
     #main-content:has(> .hero) { overflow-x: clip; }
     /* The header is clear at the top of a page (see Nav), and here the hero runs up behind it, so the
-       drawing and its stars show through. Not under the note on a page not fully translated
-       (scripts/i18n/gap.mjs), which comes first when there is one. */
-    #main-content > .hero:first-child { margin-top: calc(-1 * var(--head-h)); }
+       drawing and its stars show through. */
+    #main-content > .hero { margin-top: calc(-1 * var(--head-h)); }
     /* The copy under the headline and the buttons come in with the headline, as the page loads. */
     /* The paragraph comes out of the same blur as the headline's words; the rest do not. */
     .hero-sub .hero-l { --up-blur: 6px; }

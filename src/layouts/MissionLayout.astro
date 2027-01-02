@@ -37,9 +37,12 @@ interface Props {
   rail?: boolean;
   /** The corner sign-up prompt (SubscribePrompt.astro). Off on the page a sign-up leads to. */
   prompt?: boolean;
+  /** The note on a translated page not fully translated yet (scripts/i18n/gap.mjs). Off on a page laid out
+   *  to one screen (the arcade). */
+  gapNote?: boolean;
 }
 
-const { page, activeNav, sections = [], structuredData, webPage, noindex = false, analytics, sectionBar = false, rail = true, prompt = true, image, imageAlt, markdown, type, card } = Astro.props;
+const { page, activeNav, sections = [], structuredData, webPage, noindex = false, analytics, sectionBar = false, rail = true, prompt = true, gapNote = true, image, imageAlt, markdown, type, card } = Astro.props;
 const title = page ? PAGES[page].title : Astro.props.title ?? 'Post-Quantum Ethereum';
 const description = page ? PAGES[page].description : Astro.props.description;
 ---
@@ -50,7 +53,7 @@ const description = page ? PAGES[page].description : Astro.props.description;
   {rail && sections.length >= 2 && <SideNav sections={sections} />}
   {sectionBar && sections.length >= 2 && <SectionBar sections={sections} />}
 
-  <main id="main-content">
+  <main id="main-content" data-i18n-gap={gapNote ? undefined : 'off'}>
     <slot />
   </main>
 

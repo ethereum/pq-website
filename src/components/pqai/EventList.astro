@@ -11,7 +11,7 @@ import { nextIndex, timeAttrs, timeState } from '../../lib/event-time';
 // `next`: mark the earliest item still to come as "Next" (the upcoming list).
 // A row need not have a brief (`ref`), a state or a line of text: a call read from the agenda
 // issues or from Forkcast (src/lib/call-rows.ts) may have none.
-type Row = { data: Omit<PqEvent['data'], 'ref' | 'order'> & { ref?: string } };
+type Row = { data: Omit<PqEvent['data'], 'ref' | 'order'> & { ref?: string; fetched?: true } };
 // `states`: show each item's state under its date (the default). Off, the date stands alone.
 interface Props { entries?: Row[]; next?: boolean; states?: boolean }
 const states = Astro.props.states ?? true;
@@ -32,7 +32,7 @@ const ext = (u: string) => !own(u).startsWith('/');
           {states && e.data.state && <WhenState class="pq-claim dl-state" item={e.data} base={e.data.state} next={i === nx} />}
         </div>
         <div class="dl-text">
-          <a href={href} target={out ? '_blank' : undefined} rel={out ? 'noopener' : undefined} class="font-body text-body font-medium no-underline pq-focus"><span class="link-draw">{e.data.title}</span></a>
+          <a href={href} target={out ? '_blank' : undefined} rel={out ? 'noopener' : undefined} class="font-body text-body font-medium no-underline pq-focus"><span class="link-draw" translate={e.data.fetched ? 'no' : undefined}>{e.data.title}</span></a>
           {e.data.text && <p class="font-body text-small text-text-secondary mt-1">{e.data.text}</p>}
         </div>
         <span class="dl-ref">
